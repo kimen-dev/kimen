@@ -5,9 +5,9 @@ import * as ConfirmationStories from '../ki-confirmation.stories';
 
 # ki-confirmation
 
-Use the default slot for the facts the person needs to decide. Describe any
-lasting effect in `consequence`, and set `tone="danger"` when approval is
-destructive.
+Put a `<dl>` directly in the default slot for the facts the person needs to
+decide. Load `@kimen/tokens/css/base` for the two-column layout. Describe any
+lasting effect in `consequence`, and set `tone="danger"` for destructive approval.
 
 <Canvas of={ConfirmationStories.Playground} />
 <Controls of={ConfirmationStories.Playground} />
@@ -23,3 +23,8 @@ text. Use `--ki-confirmation-border`, `--ki-confirmation-radius` and
 `--ki-confirmation-padding` for its frame. The optional
 `--ki-confirmation-bg-image` and `--ki-confirmation-backdrop-filter`
 default to `none`.
+
+`--ki-confirmation-gap` sets the spacing between sections. Use
+`--ki-confirmation-heading-gap` for the question and tool identifier, and
+`--ki-confirmation-details-row-gap` and `--ki-confirmation-details-column-gap`
+for the list. The preference uses the `ki-checkbox` size and label spacing.

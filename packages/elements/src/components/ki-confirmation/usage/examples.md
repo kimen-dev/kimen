@@ -1,5 +1,7 @@
 # Confirm an assistant action
 
+Load `@kimen/tokens/css/base` to align the description list in the default slot.
+
 ```html
 <ki-confirmation
   id="send-email-prompt"

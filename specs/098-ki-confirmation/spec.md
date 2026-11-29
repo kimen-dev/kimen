@@ -12,10 +12,10 @@ identity, resolution, expiry and any conversation-scoped permission.
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S4, S5, S6, S18, S19, S20 | |
-| Keyboard path | S7, S8 | |
+| Keyboard path | S7, S8, S23 | |
 | Assistive-tech outcome | S9, S10, S11 | |
 | Form participation | S12 | The prompt has no form value. The scenario exercises isolation when embedded in a form. |
-| Theming | S13, S14, S15, S16, S17 | |
+| Theming | S13, S14, S15, S16, S17, S21, S22, S23 | |
 
 ## Interpretations
 
@@ -48,6 +48,19 @@ identity, resolution, expiry and any conversation-scoped permission.
   and outcome use text to keep Button and Note in the stand-alone bundle.
 - **Agent's choice, pending founder confirmation.** Focus stays in the group
   when a person's decision disables the currently focused control.
+
+## Amendment (2026-11-29)
+
+W11 keeps the default details slot. The optional Kimen page stylesheet lays
+out a direct description list with token-backed columns, row spacing and ink.
+The catalog currently derives scalar attributes and writes them as HTML
+attributes. A typed details array would require changes to the catalog contract
+and renderer.
+
+The preference retains its conversation scope and uses the Kimen Checkbox
+tokens and mark. The pending header groups the question and inline tool identifier.
+Details, warning, preference and decisions follow the existing 12px section gap
+at default density.
 
 ## Behavior contract
 
@@ -194,4 +207,25 @@ Feature: Confirmation asks for a person's decision
     Given a generated confirmation with either decision label missing
     When the catalog validates the confirmation
     Then it rejects the confirmation and identifies the missing label
+
+  # S21
+  Scenario: A description list presents aligned facts using the page theme
+    Given a pending request with a two-row description list and the Kimen page stylesheet
+    When the request appears
+    Then each label and value share a row, with supporting ink for labels and high-emphasis ink for values
+    And the row and column spacing follow the theme
+
+  # S22
+  Scenario: The tool identifier belongs to the question's header
+    Given a request with details, a warning and a conversation preference
+    When the request appears
+    Then the tool identifier appears as inline code in supporting ink beneath the question
+    And the header, details, warning, preference and decisions follow the section rhythm
+
+  # S23
+  Scenario: The conversation preference follows the themed checkbox and keyboard path
+    Given a pending request that offers an unchecked conversation preference
+    When the person toggles the preference by keyboard
+    Then the themed checkbox is selected
+    And the toggle dispatches no decision or enclosing activation
 ```

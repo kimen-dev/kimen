@@ -3,8 +3,8 @@
 // Style Dictionary sources and the component usage, and writes the files.
 //
 // A token belongs to a COMPONENT SOURCE when its base definition lives in
-// `tokens/component/<name>.tokens.json` (the file name, not the token name:
-// `code-block` declares `--ki-code-*`). Every other token belongs to the core,
+// `tokens/component/<name>.tokens.json`. The file name identifies the source
+// unless the token declares a narrower stylesheet group. Every other token belongs to the core,
 // except the `--ki-foundation-*` tokens, which no split sheet carries (spec 166
 // D1): no onmars token reads them, and material3 inlines the ones it reads.
 //

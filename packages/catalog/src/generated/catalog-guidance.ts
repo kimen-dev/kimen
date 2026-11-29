@@ -462,7 +462,7 @@ export const catalogGuidance: CatalogGuidance = {
       "tone": "Use danger when approval is destructive. Unknown values use neutral."
     },
     "slots": {
-      "": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list."
+      "": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns."
     },
     "whenNotToUse": "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.",
     "whenToUse": "Show the exact action and the details a person needs before\ngranting permission. A trusted host maps the two decision events to its\ndeclared actions and records the outcome in state."

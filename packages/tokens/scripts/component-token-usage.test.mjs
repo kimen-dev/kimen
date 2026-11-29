@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,7 +15,7 @@ import { DENSITIES, MODES, modeValueName } from './theme-stylesheet.mjs';
 const tokenReads = (css) =>
   Array.from(css.matchAll(/\bvar\(\s*(--ki-[a-z0-9-]+)\s*[,)]/gu), ([, name]) => name);
 
-test('every public component token is read by a component stylesheet or aliased by a token', async () => {
+test('every public component token is read by a stylesheet or aliased by a token', async () => {
   const workspaceRoot = fileURLToPath(new URL('../../../', import.meta.url));
   const tokenPackageRoot = join(workspaceRoot, 'packages/tokens');
   const componentsRoot = join(workspaceRoot, 'packages/elements/src/components');
@@ -60,7 +61,11 @@ test('every public component token is read by a component stylesheet or aliased 
       }
     }
   }
-  for (const contents of Object.values(await readComponentCss({ componentsRoot }))) {
+  const pageContract = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  for (const contents of [
+    ...Object.values(await readComponentCss({ componentsRoot })),
+    pageContract,
+  ]) {
     const css = contents.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gu, '');
     for (const name of tokenReads(css)) used.add(name);
   }

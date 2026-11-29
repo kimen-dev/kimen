@@ -140,3 +140,24 @@ Feature: Confirmation asks for a person's decision
     Given a generated confirmation with either decision label missing
     When the catalog validates the confirmation
     Then it rejects the confirmation and identifies the missing label
+
+  # S21
+  Scenario: A description list presents aligned facts using the page theme
+    Given a pending request with a two-row description list and the Kimen page stylesheet
+    When the request appears
+    Then each label and value share a row, with supporting ink for labels and high-emphasis ink for values
+    And the row and column spacing follow the theme
+
+  # S22
+  Scenario: The tool identifier belongs to the question's header
+    Given a request with details, a warning and a conversation preference
+    When the request appears
+    Then the tool identifier appears as inline code in supporting ink beneath the question
+    And the header, details, warning, preference and decisions follow the section rhythm
+
+  # S23
+  Scenario: The conversation preference follows the themed checkbox and keyboard path
+    Given a pending request that offers an unchecked conversation preference
+    When the person toggles the preference by keyboard
+    Then the themed checkbox is selected
+    And the toggle dispatches no decision or enclosing activation

@@ -1313,7 +1313,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list.";
+        readonly "": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns.";
       };
       readonly tag: "ki-confirmation";
       readonly whenNotToUse: "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.";

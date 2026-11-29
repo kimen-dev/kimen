@@ -32,8 +32,8 @@ function stopClick(event: Event): void {
  * block the rest of the interface with a modal decision (use ki-dialog).
  * The displayed action identifier is text and carries no execution authority.
  *
- * @slot - Details the person needs to make the decision. Use readable text or
- * semantic markup such as a description list.
+ * @slot - Details the person needs to make the decision. The Kimen page
+ * stylesheet aligns a direct description list in two columns.
  * @part group - The painted, labelled prompt or outcome surface.
  * @part heading - The pending question.
  * @part remember - The label of the conversation preference checkbox.
@@ -185,12 +185,15 @@ export class KiConfirmation {
           key={revision}
           part="remember"
           ref={(label) => {
-            // Contain the label's click as well as the input's activation.
+            // Contain clicks on the label and its native input.
             label?.addEventListener('click', stopClick);
           }}
         >
           <input type="checkbox" tabIndex={0} disabled={this.decided} />
-          {this.rememberLabel}
+          <svg class="remember-box" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M4 9.5 7.5 13 14 5" stroke="currentColor" />
+          </svg>
+          <span>{this.rememberLabel}</span>
         </label>
       ),
       <div key="decisions" part="decisions">
@@ -217,9 +220,9 @@ export class KiConfirmation {
 
   #renderAction() {
     return (
-      <code key="action" dir="auto">
-        {this.action}
-      </code>
+      <span key="action" class="action">
+        <code dir="auto">{this.action}</code>
+      </span>
     );
   }
 
@@ -236,10 +239,10 @@ export class KiConfirmation {
 
   #renderPrompt() {
     return [
-      <h3 key="heading" part="heading">
-        {this.heading}
-      </h3>,
-      this.action && this.#renderAction(),
+      <header key="header">
+        <h3 part="heading">{this.heading}</h3>
+        {this.action && this.#renderAction()}
+      </header>,
       <slot key="details" />,
       this.consequence && (
         <ki-note key="consequence" tone="warning">

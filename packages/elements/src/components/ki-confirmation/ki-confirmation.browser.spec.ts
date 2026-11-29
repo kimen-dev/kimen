@@ -1,5 +1,6 @@
 // @spec:098-ki-confirmation
 import tokensCss from '@kimen/tokens/css?raw';
+import pageCss from '@kimen/tokens/css/base?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
@@ -24,7 +25,7 @@ const remember = () => page.getByRole('checkbox', { name: rememberLabel });
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + pageCss;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -103,10 +104,11 @@ it.each([false, true])(
 it('S3: refusal emits only denial and consumes the enclosing click', async () => {
   const host = mount({ remember: true });
   const { approved, denied } = watchDecisions(host);
-  await remember().click();
   const enclosing = vi.fn();
   fixture.addEventListener('click', enclosing);
   try {
+    await page.getByText(rememberLabel, { exact: true }).click();
+    await expect.element(remember()).toBeChecked();
     await deny().click();
     expect(denied).toHaveBeenCalledOnce();
     expect(approved).not.toHaveBeenCalled();
@@ -385,4 +387,118 @@ it('S18: a hastily presented request with no tool cannot be approved', async () 
   mount({ action: ' ' });
   await expect.element(group()).toBeVisible();
   await expect.element(approve()).not.toBeInTheDocument();
+});
+
+it('S21: the page stylesheet aligns slotted facts and lets the host theme them', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const host = mount();
+    const list = host.querySelector('dl');
+    if (!list) throw new Error('Expected the slotted description list');
+    list.insertAdjacentHTML('beforeend', '<dt>To</dt><dd>Ana Rivera</dd>');
+    await expect.element(group()).toBeVisible();
+    await expect.element(page.getByText('Weekly report')).toBeVisible();
+    const [subjectLabel, recipientLabel] = list.querySelectorAll('dt');
+    const [subject, recipient] = list.querySelectorAll('dd');
+    if (!subjectLabel || !recipientLabel || !subject || !recipient) {
+      throw new Error('Expected two description list rows');
+    }
+    expect(subjectLabel.getBoundingClientRect().top).toBe(subject.getBoundingClientRect().top);
+    expect(recipientLabel.getBoundingClientRect().top).toBe(recipient.getBoundingClientRect().top);
+    expect(subject.getBoundingClientRect().left).toBe(recipient.getBoundingClientRect().left);
+    expect(getComputedStyle(list).rowGap).toBe('4px');
+    expect(getComputedStyle(subject).marginInlineStart).toBe('0px');
+
+    host.style.setProperty('--ki-confirmation-details-row-gap', '6px');
+    host.style.setProperty('--ki-confirmation-details-column-gap', '16px');
+    host.style.setProperty('--ki-confirmation-supporting-fg', 'rgb(31, 43, 51)');
+    host.style.setProperty('--ki-confirmation-fg', 'rgb(10, 21, 32)');
+    expect(getComputedStyle(list).rowGap).toBe('6px');
+    expect(getComputedStyle(list).columnGap).toBe('16px');
+    expect(getComputedStyle(subjectLabel).color).toBe('rgb(31, 43, 51)');
+    expect(getComputedStyle(subject).color).toBe('rgb(10, 21, 32)');
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S22: the inline tool identifier uses a tighter gap than the five sections', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const host = mount({ consequence: 'The recipients will see the report.', remember: true });
+    await expect.element(group()).toBeVisible();
+    const surface = group().element();
+    const header = surface.querySelector('header');
+    const action = header?.querySelector('code');
+    if (!header || !action) throw new Error('Expected an inline tool identifier in the header');
+    expect(header.querySelector('h3')?.textContent).toBe(heading);
+    expect(action.textContent).toBe('send_email');
+    expect(getComputedStyle(action).display).toBe('inline');
+    expect(getComputedStyle(header).rowGap).toBe('4px');
+    expect(getComputedStyle(surface).rowGap).toBe('12px');
+
+    const sections = [
+      header,
+      host.querySelector('dl'),
+      surface.querySelector('ki-note'),
+      surface.querySelector('[part="remember"]'),
+      surface.querySelector('[part="decisions"]'),
+    ].map((section) => {
+      if (!section) throw new Error('Expected all five prompt sections');
+      return section.getBoundingClientRect();
+    });
+    let previous: DOMRect | undefined;
+    for (const section of sections) {
+      if (previous) expect(section.top - previous.bottom).toBeCloseTo(12);
+      previous = section;
+    }
+
+    host.style.setProperty('--ki-confirmation-supporting-fg', 'rgb(31, 43, 51)');
+    host.style.setProperty('--ki-markdown-inline-code-bg', 'rgb(216, 235, 244)');
+    expect(getComputedStyle(action).color).toBe('rgb(31, 43, 51)');
+    expect(getComputedStyle(action).backgroundColor).toBe('rgb(216, 235, 244)');
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S23: Space selects the themed conversation preference without dispatching a decision', async () => {
+  await browser.emulateReducedMotion('reduce');
+  const enclosing = vi.fn();
+  fixture.addEventListener('click', enclosing);
+  fixture.addEventListener('change', enclosing);
+  try {
+    const host = mount({ remember: true });
+    const { approved, denied } = watchDecisions(host);
+    host.style.setProperty('--ki-checkbox-control-size', '22px');
+    host.style.setProperty('--ki-checkbox-gap', '12px');
+    await expect.element(remember()).toBeVisible();
+    await expect.element(remember()).not.toBeChecked();
+    const label = host.shadowRoot?.querySelector('label[part="remember"]');
+    const box = label?.querySelector('.remember-box');
+    const mark = box?.querySelector('path');
+    if (!label || !box || !mark) throw new Error('Expected the checkbox label, box and mark');
+    expect(getComputedStyle(box).inlineSize).toBe('22px');
+    expect(getComputedStyle(label).columnGap).toBe('12px');
+    expect(getComputedStyle(mark).visibility).toBe('hidden');
+
+    expect(await host.focusPrompt()).toBe(true);
+    await userEvent.keyboard('{Tab}');
+    expect(remember().element().matches(':focus')).toBe(true);
+    await userEvent.keyboard(' ');
+    await expect.element(remember()).toBeChecked();
+    expect(getComputedStyle(mark).visibility).toBe('visible');
+    host.style.setProperty('--ki-checkbox-checked-rest-bg', 'initial');
+    host.style.setProperty('--ki-surface-primary-med-em', 'rgb(31, 43, 51)');
+    expect(getComputedStyle(box).backgroundColor).toBe('rgb(31, 43, 51)');
+    expect(approved).not.toHaveBeenCalled();
+    expect(denied).not.toHaveBeenCalled();
+    expect(enclosing).not.toHaveBeenCalled();
+    await approve().click();
+    await expect.element(remember()).toBeDisabled();
+  } finally {
+    fixture.removeEventListener('click', enclosing);
+    fixture.removeEventListener('change', enclosing);
+    await browser.emulateReducedMotion(null);
+  }
 });

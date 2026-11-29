@@ -795,9 +795,8 @@ function contextDeclarations({ base, baseModes, densities = new Map(), overrides
   return result;
 }
 
-// The page contract may declare one literal, in one place (spec 001 S17):
-// before its elements register, it lays Kimen tags out as blocks, so the items
-// of a group do not run together on one line. That rule is layout, not paint —
+// Before its elements register (spec 001 S17), the page contract lays Kimen
+// tags out as blocks so group items do not run together on one line.
 // `display: block` on `:where(ki-…):where(:not(:defined))`, at zero
 // specificity, and nothing else — and it stops matching the moment a tag
 // registers.
@@ -816,8 +815,9 @@ function isPreRegistrationLayout(rule, property, value) {
  *
  * The exemption is narrow and fails closed in both directions: declaring any
  * `--ki-*` custom property here would smuggle a token past the surface gate,
- * and declaring a literal value would bypass Art. VI. Both are rejected. That
- * includes `color-scheme`: the default theme stylesheet owns it, and a
+ * and declaring a literal visual value would bypass Art. VI. Both are rejected.
+ * Only the scoped pre-registration and confirmation grid layouts use literals.
+ * The default theme stylesheet owns `color-scheme`. A
  * `:root { color-scheme }` loaded after it would tie with
  * `[data-ki-color-scheme]` on the root and win by order, silently undoing a
  * forced scheme.
@@ -833,6 +833,12 @@ function onePageContract({ subpath, target, css }) {
         throw new Error(`${label} must not publish token ${property}`);
       }
       if (isPreRegistrationLayout(rule, property, value)) continue;
+      if (
+        rule.selector === ':where(ki-confirmation>dl:has(>dt))' &&
+        ((property === 'display' && value === 'grid') ||
+          (property === 'grid-template-columns' && value === 'fit-content(50%) minmax(0, 1fr)'))
+      )
+        continue;
       const references = [...value.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)/gu)].map(
         (match) => match[1],
       );

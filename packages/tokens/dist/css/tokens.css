@@ -1685,6 +1685,10 @@
   --ki-confirmation-border-width:var(--ki-size-border-hairline);
   --ki-confirmation-gap:var(--ki-space-xl);
   --ki-confirmation-inline-gap:var(--ki-space-md);
+  --ki-confirmation-heading-gap:var(--ki-layout-spacing-xs);
+  --ki-confirmation-supporting-fg:var(--ki-text-supporting);
+  --ki-confirmation-details-row-gap:var(--ki-layout-spacing-xs);
+  --ki-confirmation-details-column-gap:var(--ki-layout-spacing-xl);
   --ki-conversation-max-width:var(--ki-layout-conversation-max-width);
   --ki-conversation-gap:var(--ki-layout-spacing-3xl);
   --ki-message-user-bg:var(--ki-surface-s2);
