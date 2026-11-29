@@ -832,6 +832,40 @@ it.each(['ltr', 'rtl'] as const)(
   },
 );
 
+it('S31 fits an unlabelled switch into its minimum inline target', async () => {
+  const el = await mount();
+  el.setAttribute('aria-label', 'Email notifications');
+  el.replaceChildren('  ');
+  await expect.element(page.getByRole('switch', { name: 'Email notifications' })).toBeVisible();
+
+  const minTarget = document.createElement('span');
+  minTarget.style.cssText = 'position: absolute; inline-size: var(--ki-switch-min-target)';
+  el.after(minTarget);
+
+  await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(48);
+  expect(el.getBoundingClientRect().width).toBeCloseTo(minTarget.getBoundingClientRect().width);
+  expect(getComputedStyle(labelPart(el)).display).toBe('none');
+});
+
+it('S32 restores and collapses spacing as the switch label slot changes', async () => {
+  const el = await mount();
+  el.replaceChildren();
+  const label = labelPart(el);
+  await expect.poll(() => getComputedStyle(label).display).toBe('none');
+  const bareWidth = el.getBoundingClientRect().width;
+
+  const content = document.createElement('span');
+  content.textContent = 'Email notifications';
+  el.append(content);
+  await expect.element(page.getByRole('switch', { name: 'Email notifications' })).toBeVisible();
+  expect(el.getBoundingClientRect().width).toBeGreaterThan(
+    bareWidth + content.getBoundingClientRect().width,
+  );
+
+  content.remove();
+  await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+});
+
 it('S28 keeps an inline switch at its intrinsic width', async () => {
   const el = await mount();
   document.body.style.inlineSize = '559px';

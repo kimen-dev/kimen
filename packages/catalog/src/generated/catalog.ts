@@ -4416,12 +4416,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Label content. This is the accessible name source.";
+        readonly "": "Visible label and accessible name. The label collapses when empty.";
         readonly end: "Trailing value outside the label.";
       };
       readonly tag: "ki-switch";
       readonly whenNotToUse: "selections collected for later form submission; use\nki-checkbox for recorded choices, ki-radio-group for mutually exclusive\nchoices, and ki-button for actions.";
-      readonly whenToUse: "binary settings whose change takes effect immediately, always\nwith a slotted label.";
+      readonly whenToUse: "binary settings whose change takes effect immediately. Give the\nswitch a visible label or an accessible name from its context.";
     };
     readonly "ki-tab": {
       readonly description: "One selectable tab inside a `ki-tabs` view switcher.";

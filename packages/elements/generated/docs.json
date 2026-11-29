@@ -29205,8 +29205,9 @@
         },
         {
           "name": "--ki-list-gap",
-          "description": "dimension used by the list component for gap (MarsUI compositions stack rows contiguously; --ki-list-gap stays as the theme hook).",
-          "default": "var(--ki-space-zero)"
+          "description": "Gap between list rows.",
+          "default": "var(--ki-space-xxs)",
+          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-list-item-divider-color",
@@ -29222,8 +29223,15 @@
         },
         {
           "name": "--ki-list-padding",
-          "description": "dimension used by the list component for padding.",
-          "default": "var(--ki-space-zero)"
+          "description": "List container padding.",
+          "default": "var(--ki-space-xs)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-list-radius",
+          "description": "List container corner radius.",
+          "default": "var(--ki-radius-component-lg)",
+          "material3Default": "var(--ki-radius-0)"
         },
         {
           "name": "--ki-motion-distance-xs",
@@ -46985,7 +46993,7 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "binary settings whose change takes effect immediately, always\nwith a slotted label."
+          "text": "binary settings whose change takes effect immediately. Give the\nswitch a visible label or an accessible name from its context."
         },
         {
           "name": "whenNotToUse",
@@ -46993,7 +47001,7 @@
         },
         {
           "name": "slot",
-          "text": "- Label content. This is the accessible name source."
+          "text": "- Visible label and accessible name. The label collapses when empty."
         },
         {
           "name": "slot",
@@ -47262,7 +47270,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "Label content. This is the accessible name source."
+          "docs": "Visible label and accessible name. The label collapses when empty."
         },
         {
           "name": "end",
@@ -47489,9 +47497,9 @@
         },
         {
           "name": "--ki-switch-lg-min-target",
-          "description": "dimension used by the switch component for min target at size lg.",
-          "default": "var(--ki-space-10xl)",
-          "material3Default": "var(--ki-space-9xl)"
+          "description": "Minimum inline size of the switch.",
+          "default": "var(--ki-space-16xl)",
+          "material3Default": "var(--ki-space-15xl)"
         },
         {
           "name": "--ki-switch-lg-thumb-inset",
@@ -47542,8 +47550,9 @@
         },
         {
           "name": "--ki-switch-min-target",
-          "description": "dimension used by the switch component for min target at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes.",
-          "default": "var(--ki-space-9xl)"
+          "description": "Minimum inline size of the switch.",
+          "default": "var(--ki-space-14xl)",
+          "material3Default": "var(--ki-space-15xl)"
         },
         {
           "name": "--ki-switch-sm-control-height",
@@ -47574,8 +47583,9 @@
         },
         {
           "name": "--ki-switch-sm-min-target",
-          "description": "dimension used by the switch component for min target at size sm.",
-          "default": "var(--ki-space-9xl)"
+          "description": "Minimum inline size of the switch.",
+          "default": "var(--ki-space-12xl)",
+          "material3Default": "var(--ki-space-15xl)"
         },
         {
           "name": "--ki-switch-sm-thumb-inset",
@@ -47778,9 +47788,9 @@
         },
         {
           "name": "--ki-switch-xl-min-target",
-          "description": "dimension used by the switch component for min target at size xl.",
-          "default": "var(--ki-space-12xl)",
-          "material3Default": "var(--ki-space-9xl)"
+          "description": "Minimum inline size of the switch.",
+          "default": "var(--ki-space-18xl)",
+          "material3Default": "var(--ki-space-15xl)"
         },
         {
           "name": "--ki-switch-xl-thumb-inset",

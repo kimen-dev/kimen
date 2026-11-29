@@ -136,7 +136,7 @@ methods, CSS custom properties and examples.
 - [ki-stepper](llms/ki-stepper.md): Show the current place in onboarding, checkout or a wizard.
 - [ki-suggestion](llms/ki-suggestion.md): offer one short, actionable prompt in a suggestion group.
 - [ki-suggestions](llms/ki-suggestions.md): offer suggested prompts to start or continue an assistant conversation.
-- [ki-switch](llms/ki-switch.md): binary settings whose change takes effect immediately, always with a slotted label.
+- [ki-switch](llms/ki-switch.md): binary settings whose change takes effect immediately.
 - [ki-tab](llms/ki-tab.md): label one peer content view inside `ki-tabs`, with optional decorative `icon` and `start` or `end` slot media.
 - [ki-tab-panel](llms/ki-tab-panel.md): hold the content for one peer tab view, sharing `value` with its `ki-tab`.
 - [ki-table](llms/ki-table.md): Show records with shared fields that people compare, scan or sort.

@@ -144,7 +144,7 @@ methods, CSS custom properties and examples.
 - [ki-stepper](https://kimen.dev/llms/ki-stepper.md): Show the current place in onboarding, checkout or a wizard.
 - [ki-suggestion](https://kimen.dev/llms/ki-suggestion.md): offer one short, actionable prompt in a suggestion group.
 - [ki-suggestions](https://kimen.dev/llms/ki-suggestions.md): offer suggested prompts to start or continue an assistant conversation.
-- [ki-switch](https://kimen.dev/llms/ki-switch.md): binary settings whose change takes effect immediately, always with a slotted label.
+- [ki-switch](https://kimen.dev/llms/ki-switch.md): binary settings whose change takes effect immediately.
 - [ki-tab](https://kimen.dev/llms/ki-tab.md): label one peer content view inside `ki-tabs`, with optional decorative `icon` and `start` or `end` slot media.
 - [ki-tab-panel](https://kimen.dev/llms/ki-tab-panel.md): hold the content for one peer tab view, sharing `value` with its `ki-tab`.
 - [ki-table](https://kimen.dev/llms/ki-table.md): Show records with shared fields that people compare, scan or sort.

@@ -48,7 +48,7 @@ hold one independently focusable control in its trailing slot.
 | Keyboard path | S5, S6, S7 |
 | Assistive-tech outcome | S8, S9 |
 | Form participation | S10, S11, S12 |
-| Theming | S13, S14, S15, S16, S17 |
+| Theming | S13, S14, S15, S16, S17, S18 |
 
 ## Gherkin Scenarios
 
@@ -169,4 +169,15 @@ Feature: Interactive list rows
     Given a dense Settings list is used with a coarse pointer
     When the user taps the Account link
     Then the row meets the touch target minimum and has no lingering hover paint
+
+  # S18
+  Scenario: A selected row is separated from the list edges and the next row
+    Given a selection list in the onmars theme with two adjacent options
+    When the first option is selected
+    Then its background is inset from the list edges
+    And a gap separates its background from the next row
 ```
+
+## Amendment (2026-11-29)
+
+The onmars selection list places an inset around its rows and a gap between them. Its container uses the large component radius.

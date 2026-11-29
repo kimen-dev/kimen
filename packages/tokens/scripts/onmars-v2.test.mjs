@@ -27,6 +27,10 @@ const published = [
   'card-elevation',
   'dialog-radius',
   'elevation-e4',
+  'list-padding',
+  'list-gap',
+  'switch-min-target',
+  'switch-control-width',
   'tooltip-fg',
   'tooltip-bg',
   'tooltip-padding-block',
@@ -104,6 +108,27 @@ test('S2 onmars resolves the new corner, card and tooltip roles', () => {
     'tooltip-shadow':
       '0 2px 6px 0 rgba(0,0,0,0.4),0 12px 28px 0 transparent,0 10px 24px 0 rgba(0,0,0,0.45)',
   });
+});
+
+test('lists resolve distinct onmars and Material 3 container geometry', () => {
+  assertValues('./css', 'light', {
+    'list-padding': '0.25rem',
+    'list-gap': '0.125rem',
+  });
+  assertValues('./css/material3', 'light', {
+    'list-padding': '0',
+    'list-gap': '0',
+  });
+  assert.match(base, /--ki-list-radius:var\(--ki-radius-component-lg\);/u);
+  assert.match(material3, /--ki-list-radius:var\(--ki-radius-0\);/u);
+});
+
+test('the default switch minimum inline target matches the control footprint in both themes', () => {
+  for (const [theme, { contexts }] of Object.entries(sheets)) {
+    assertValues(theme, 'light', {
+      'switch-min-target': contexts.light[name('switch-control-width')],
+    });
+  }
 });
 
 test('S3 renamed onmars easing and spring compatibility resolve to the same curve', () => {

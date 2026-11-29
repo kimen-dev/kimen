@@ -285,6 +285,13 @@ Feature: Checkbox
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S25
+  Scenario: An empty checkbox label leaves no extra inline space
+    Given a checkbox named by an accessible label with no visible label or hint
+    When default-slot content is inserted and later removed
+    Then label spacing is present only while the content is present
+    And a visible label hint on its own retains the label spacing
+
   # Family: keyboard path
   # S5
   Scenario: The keyboard reaches the checkbox with visible focus
@@ -385,7 +392,7 @@ Feature: Checkbox
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S19, S20, S23, S24 | |
+| Core behavior | S1, S2, S3, S19, S20, S23, S24, S25 | |
 | Keyboard path | S5, S6 | |
 | Assistive-tech outcome | S7, S8, S9 | |
 | Form participation | S10, S11, S12, S13, S14, S15 | |
@@ -533,3 +540,7 @@ Feature: Checkbox
   unextracted default rather than a verified necessity; a design extraction
   against the masters above is outstanding, and its outcome — including any
   size or label-direction axis — is a founder decision.
+
+## Amendment (2026-11-29)
+
+An empty default label contributes no gap. A visible label hint still occupies the label region.

@@ -85,3 +85,9 @@ Feature: List
     When a list of three contacts enters the page
     Then every row renders fully opaque immediately
     And row hover feedback applies without transitions
+
+  # S13
+  Scenario: Trailing content aligns at the end of each row
+    Given an onmars list with a badge, metadata text and a switch without a visible label in separate trailing slots
+    When the list is displayed
+    Then those three visible elements have the same inset from the inline end of their rows

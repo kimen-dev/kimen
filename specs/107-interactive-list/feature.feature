@@ -114,3 +114,10 @@ Feature: Interactive list rows
     Given a dense Settings list is used with a coarse pointer
     When the user taps the Account link
     Then the row meets the touch target minimum and has no lingering hover paint
+
+  # S18
+  Scenario: A selected row is separated from the list edges and the next row
+    Given a selection list in the onmars theme with two adjacent options
+    When the first option is selected
+    Then its background is inset from the list edges
+    And a gap separates its background from the next row

@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2464
+The value tables list 564 semantic and 2465
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -2300,7 +2300,7 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-contrast-more-list-item-divider-color` | `rgba(0, 0, 0, 0.48)` | --ki-list-item-divider-color under more contrast: row dividers at 3:1 or more. |
 | `--ki-list-bg` | `#ffffff` | color used by the list component for background. |
-| `--ki-list-gap` | `0rem` | dimension used by the list component for gap (MarsUI compositions stack rows contiguously; --ki-list-gap stays as the theme hook). |
+| `--ki-list-gap` | `0.125rem` | Gap between list rows. |
 | `--ki-list-item-checkbox-radius` | `2px` | Corner radius of a multiple-selection indicator. |
 | `--ki-list-item-checkbox-selected-bg` | `#1d1a16` | Fill of the selected multiple-choice indicator. |
 | `--ki-list-item-checkbox-selected-fg` | `#ffffff` | Check mark ink on the selected indicator. |
@@ -2358,7 +2358,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-list-item-xl-primary-line-height` | `1.5rem` | dimension used by the list component for xl primary line height (List 10063:2066 xl). |
 | `--ki-list-item-xl-secondary-font-size` | `0.8125rem` | dimension used by the list component for xl secondary font size (List 10063:2066 xl description: UI/para). |
 | `--ki-list-item-xl-secondary-line-height` | `1.25rem` | dimension used by the list component for xl secondary line height (List 10063:2066 xl). |
-| `--ki-list-padding` | `0rem` | dimension used by the list component for padding. |
+| `--ki-list-padding` | `0.25rem` | List container padding. |
+| `--ki-list-radius` | `12px` | List container corner radius. |
 
 ### `ki-markdown`
 
@@ -3237,7 +3238,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-switch-lg-control-width` | `3.5rem` | dimension used by the switch component for the control footprint width at size lg. |
 | `--ki-switch-lg-label-font-size` | `0.9375rem` | Label font size. |
 | `--ki-switch-lg-label-line-height` | `1.5rem` | Label line height. |
-| `--ki-switch-lg-min-target` | `2rem` | dimension used by the switch component for min target at size lg. |
+| `--ki-switch-lg-min-target` | `3.5rem` | Minimum inline size of the switch. |
 | `--ki-switch-lg-thumb-inset` | `0.125rem` | dimension used by the switch component for thumb inset at size lg. |
 | `--ki-switch-lg-thumb-radius` | `6px` | dimension used by the switch component for thumb radius at size lg. |
 | `--ki-switch-lg-thumb-size` | `1.25rem` | dimension used by the switch component for thumb block size at size lg. |
@@ -3246,13 +3247,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-switch-lg-track-radius` | `8px` | dimension used by the switch component for track radius at size lg. |
 | `--ki-switch-lg-track-width` | `3rem` | dimension used by the switch component for track width at size lg. |
 | `--ki-switch-lg-well-radius` | `10px` | dimension used by the switch component for the well radius at size lg. |
-| `--ki-switch-min-target` | `1.75rem` | dimension used by the switch component for min target at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes. |
+| `--ki-switch-min-target` | `3rem` | Minimum inline size of the switch. |
 | `--ki-switch-sm-control-height` | `1.75rem` | dimension used by the switch component for the control footprint height at size sm. |
 | `--ki-switch-sm-control-width` | `2.5rem` | dimension used by the switch component for the control footprint width at size sm. |
 | `--ki-switch-sm-gap` | `0.5rem` | dimension used by the switch component for the gap between the control and its label at size sm. |
 | `--ki-switch-sm-label-font-size` | `0.8125rem` | dimension used by the switch component for the label font size at size sm. |
 | `--ki-switch-sm-label-line-height` | `1.25rem` | dimension used by the switch component for the label line height at size sm. |
-| `--ki-switch-sm-min-target` | `1.75rem` | dimension used by the switch component for min target at size sm. |
+| `--ki-switch-sm-min-target` | `2.5rem` | Minimum inline size of the switch. |
 | `--ki-switch-sm-thumb-inset` | `0.125rem` | dimension used by the switch component for thumb inset at size sm. |
 | `--ki-switch-sm-thumb-radius` | `4px` | dimension used by the switch component for thumb radius at size sm. |
 | `--ki-switch-sm-thumb-size` | `0.875rem` | dimension used by the switch component for thumb block size at size sm. |
@@ -3288,7 +3289,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-switch-xl-control-width` | `4rem` | dimension used by the switch component for the control footprint width at size xl. |
 | `--ki-switch-xl-label-font-size` | `0.9375rem` | Label font size. |
 | `--ki-switch-xl-label-line-height` | `1.5rem` | Label line height. |
-| `--ki-switch-xl-min-target` | `2.5rem` | dimension used by the switch component for min target at size xl. |
+| `--ki-switch-xl-min-target` | `4rem` | Minimum inline size of the switch. |
 | `--ki-switch-xl-thumb-inset` | `0.25rem` | dimension used by the switch component for thumb inset at size xl. |
 | `--ki-switch-xl-thumb-radius` | `6px` | dimension used by the switch component for thumb radius at size xl. |
 | `--ki-switch-xl-thumb-size` | `1.5rem` | dimension used by the switch component for thumb block size at size xl. |

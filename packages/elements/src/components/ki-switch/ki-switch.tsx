@@ -11,6 +11,7 @@ import {
 } from '@stencil/core';
 import { FieldMessage, fieldDescribedBy, fieldInvalid, fieldText } from '../../utils/field-message';
 import { forwardHostClick } from '../../utils/host-click';
+import { slotHasContent } from '../../utils/slot-content';
 import { resolveSubmittedValue } from './ki-switch.form';
 
 export type KiSwitchSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -22,13 +23,13 @@ export type KiSwitchSize = 'sm' | 'md' | 'lg' | 'xl';
  * `setCustomValidity(message)`, `validity`, `validationMessage` and
  * `willValidate` synchronously on a defined custom element.
  *
- * @whenToUse binary settings whose change takes effect immediately, always
- * with a slotted label.
+ * @whenToUse binary settings whose change takes effect immediately. Give the
+ * switch a visible label or an accessible name from its context.
  * @whenNotToUse selections collected for later form submission; use
  * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
  * choices, and ki-button for actions.
  *
- * @slot - Label content. This is the accessible name source.
+ * @slot - Visible label and accessible name. The label collapses when empty.
  * @slot end - Trailing value outside the label.
  * @part track - On/off channel.
  * @part thumb - Traveling handle.
@@ -370,6 +371,12 @@ export class KiSwitch {
     forceUpdate(this.host);
   }
 
+  @State() private hasLabel = false;
+
+  private syncLabel = (event: Event): void => {
+    this.hasLabel = slotHasContent(event);
+  };
+
   render() {
     const messages = {
       help: fieldText(this.helpText),
@@ -409,8 +416,8 @@ export class KiSwitch {
               </svg>
             </span>
           </span>
-          <span part="label">
-            <slot />
+          <span part="label" hidden={!this.hasLabel}>
+            <slot onSlotchange={this.syncLabel} />
           </span>
         </label>
         <slot name="end" />

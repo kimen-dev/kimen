@@ -58,6 +58,12 @@ Feature: Radio group
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S32
+  Scenario: An empty radio option label leaves no extra inline space
+    Given a radio option with an empty default slot
+    When default-slot content is inserted and later removed
+    Then label spacing is present only while the content is present
+
   # Family: keyboard path
   # S5
   Scenario: Tab reaches the group as a single stop on the selected option

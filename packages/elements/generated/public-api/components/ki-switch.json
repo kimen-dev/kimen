@@ -350,7 +350,7 @@
       "--ki-switch-lg-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the switch component for min target at size lg.",
+        "description": "Minimum inline size of the switch.",
         "replacement": null,
         "required": false,
         "type": null
@@ -422,7 +422,7 @@
       "--ki-switch-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the switch component for min target at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes.",
+        "description": "Minimum inline size of the switch.",
         "replacement": null,
         "required": false,
         "type": null
@@ -470,7 +470,7 @@
       "--ki-switch-sm-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the switch component for min target at size sm.",
+        "description": "Minimum inline size of the switch.",
         "replacement": null,
         "required": false,
         "type": null
@@ -758,7 +758,7 @@
       "--ki-switch-xl-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the switch component for min target at size xl.",
+        "description": "Minimum inline size of the switch.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1000,7 +1000,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Label content. This is the accessible name source.",
+        "description": "Visible label and accessible name. The label collapses when empty.",
         "replacement": null,
         "required": false,
         "type": null

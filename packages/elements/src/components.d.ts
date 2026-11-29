@@ -4123,8 +4123,8 @@ export namespace Components {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -6816,8 +6816,8 @@ declare global {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -11557,8 +11557,8 @@ declare namespace LocalJSX {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -14344,8 +14344,8 @@ declare module "@stencil/core" {
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
              * `willValidate` synchronously on a defined custom element.
-             * @whenToUse binary settings whose change takes effect immediately, always
-             * with a slotted label.
+             * @whenToUse binary settings whose change takes effect immediately. Give the
+             * switch a visible label or an accessible name from its context.
              * @whenNotToUse selections collected for later form submission; use
              * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
              * choices, and ki-button for actions.

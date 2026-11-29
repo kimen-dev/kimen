@@ -18,6 +18,7 @@ import {
   fieldValidationMessage,
 } from '../../utils/field-message';
 import { forwardHostClick } from '../../utils/host-click';
+import { slotHasContent } from '../../utils/slot-content';
 import { LabelHint } from '../../utils/label-hint';
 import { checkboxFormValue } from './ki-checkbox.form';
 
@@ -481,7 +482,14 @@ export class KiCheckbox {
     forceUpdate(this.host);
   }
 
+  @State() private hasLabel = false;
+
+  private syncLabel = (event: Event): void => {
+    this.hasLabel = slotHasContent(event);
+  };
+
   render() {
+    const labelHint = fieldText(this.labelHint);
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid ? this.message : '',
@@ -513,14 +521,14 @@ export class KiCheckbox {
             <path d="M5 9h8" stroke="currentColor" />
           </svg>
         </span>
-        <span part="label">
+        <span part="label" hidden={!this.hasLabel && !labelHint}>
           {/* The slotted label keeps its own inline flow in one wrapper, so a
               hint beside it (spec 047) lays out two items, not one per
               slotted node. */}
           <span class="label-text">
-            <slot />
+            <slot onSlotchange={this.syncLabel} />
           </span>
-          <LabelHint hint={fieldText(this.labelHint)} />
+          <LabelHint hint={labelHint} />
         </span>
       </label>,
       <FieldMessage {...messages} />,

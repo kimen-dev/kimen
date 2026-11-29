@@ -277,6 +277,26 @@ describe('ki-checkbox in a real browser', () => {
     expect(el.shadowRoot?.activeElement).not.toBe(inputOf(el));
   });
 
+  it('S25 collapses spacing for an empty label and restores it for label content or a hint', async () => {
+    cleanup();
+    const el = await mount('   ');
+    el.setAttribute('aria-label', 'Email notifications');
+    const label = labelPartOf(el);
+    await expect.poll(() => getComputedStyle(label).display).toBe('none');
+    const bareWidth = el.getBoundingClientRect().width;
+    expect(bareWidth).toBeCloseTo(controlOf(el).getBoundingClientRect().width);
+
+    el.textContent = 'Email notifications';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+
+    el.replaceChildren();
+    await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+
+    el.setAttribute('label-hint', '(optional)');
+    await expect.element(page.getByText('(optional)')).toBeVisible();
+    expect(el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+  });
+
   it('S20 activating the slotted label toggles the checkbox', async () => {
     cleanup();
     const el = await mount();

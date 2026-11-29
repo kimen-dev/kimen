@@ -1,5 +1,6 @@
-import { Component, Element, h, Prop } from '@stencil/core';
+import { Component, Element, h, Prop, State } from '@stencil/core';
 import { forwardHostClick } from '../../utils/host-click';
+import { slotHasContent } from '../../utils/slot-content';
 
 /* eslint-disable jsx-a11y/label-has-associated-control -- The slotted option label is the accessible text for the native input inside the shadow label. */
 
@@ -59,6 +60,12 @@ export class KiRadio {
     this.releaseHostClick = undefined;
   }
 
+  @State() private hasLabel = false;
+
+  private syncLabel = (event: Event): void => {
+    this.hasLabel = slotHasContent(event);
+  };
+
   render() {
     return (
       <label>
@@ -69,8 +76,8 @@ export class KiRadio {
           value={this.value}
         />
         <span part="control" aria-hidden="true"></span>
-        <span part="label">
-          <slot />
+        <span part="label" hidden={!this.hasLabel}>
+          <slot onSlotchange={this.syncLabel} />
         </span>
       </label>
     );

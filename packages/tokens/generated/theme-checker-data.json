@@ -1725,6 +1725,7 @@
     ["list-item-xl-secondary-font-size",2],
     ["list-item-xl-secondary-line-height",2],
     ["list-padding",2],
+    ["list-radius",2],
     ["markdown-backdrop-filter",0],
     ["markdown-bg",1],
     ["markdown-bg-image",0],

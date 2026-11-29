@@ -414,6 +414,18 @@ Feature: Switch
       | md   |
       | lg   |
       | xl   |
+
+  # S31
+  Scenario: A switch without visible label content fits its minimum inline target
+    Given a switch named by an accessible label and with an empty default slot
+    When the switch is displayed inline
+    Then its inline size equals the theme’s default minimum inline target
+
+  # S32
+  Scenario: Label spacing follows changes to the switch label slot
+    Given an inline switch with no visible label
+    When visible label content is inserted and later removed
+    Then the label and its spacing appear with the content and disappear when the slot becomes empty
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -424,7 +436,7 @@ Feature: Switch
 | Keyboard path | S5, S6, S20 | |
 | Assistive-tech outcome | S7, S8, S9, S29 | |
 | Form participation | S10, S11, S12, S13, S18, S21 | |
-| Theming | S14, S15, S16, S19, S23, S24, S26, S30 | |
+| Theming | S14, S15, S16, S19, S23, S24, S26, S30, S31, S32 | |
 
 ## Requirements *(mandatory)*
 
@@ -603,3 +615,7 @@ Feature: Switch
   unread. If the M3 frames, or a design extraction against the MarsUI
   master, later contradict a scope decision taken here, the correction
   arrives as an additive change, never a breaking one.
+
+## Amendment (2026-11-29)
+
+An empty default slot contributes no label box or gap. The minimum target token sets the inline floor and defaults to the control footprint width. The control height and regional target minimum govern the block axis.

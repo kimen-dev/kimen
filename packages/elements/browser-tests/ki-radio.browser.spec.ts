@@ -1,8 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 // @spec:007-ki-radio-group
-// Option-anatomy browser assertions only; S-ID behavior is owned by the
-// ki-radio-group composite suite (research D9).
+// Option anatomy and label spacing within the radio-group contract.
 import tokensCss from '@kimen/tokens/css?raw';
 import { defineCustomElement } from '../dist/components/ki-radio.js';
 import { expectAccessible } from './axe';
@@ -59,6 +58,24 @@ describe('ki-radio in a real browser', () => {
     const rect = input?.getBoundingClientRect();
     expect(rect?.width).toBeGreaterThanOrEqual(24);
     expect(rect?.height).toBeGreaterThanOrEqual(24);
+    el.remove();
+  });
+
+  it('S32 collapses and restores spacing as the option label slot changes', async () => {
+    document.body.replaceChildren();
+    const el = await mount('   ');
+    const label = el.shadowRoot?.querySelector('[part="label"]');
+    const control = el.shadowRoot?.querySelector('[part="control"]');
+    if (!label || !control) throw new Error('Missing radio parts');
+
+    await expect.poll(() => getComputedStyle(label).display).toBe('none');
+    const bareWidth = el.getBoundingClientRect().width;
+    expect(bareWidth).toBeCloseTo(control.getBoundingClientRect().width);
+
+    el.textContent = 'Email';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+    el.replaceChildren();
+    await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
     el.remove();
   });
 
