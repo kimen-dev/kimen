@@ -897,6 +897,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Localized action prefix in the remove button's accessible name, followed by the chip label.";
           readonly default: "Remove";
         };
+        readonly "reorder-help": {
+          readonly type: "string";
+          readonly description: "Localized tooltip and accessible description for the reorder grip.";
+          readonly default: "Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.";
+        };
+        readonly "reorder-label": {
+          readonly type: "string";
+          readonly description: "Localized action prefix in the grip's accessible name, followed by the chip label.";
+          readonly default: "Move";
+        };
         readonly selected: {
           readonly type: "boolean";
           readonly description: "The pressed state of a filter chip. The user can toggle it in place.";
@@ -925,7 +935,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly tag: "ki-chip";
       readonly whenNotToUse: "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).";
-      readonly whenToUse: "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content.";
+      readonly whenToUse: "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help.";
     };
     readonly "ki-chip-group": {
       readonly description: "A named collection of filter, input or assist chips, with optional ordering.";
@@ -950,7 +960,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly reorderable: {
           readonly type: "boolean";
-          readonly description: "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.";
+          readonly description: "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.";
           readonly default: false;
         };
         readonly type: {

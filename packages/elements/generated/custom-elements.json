@@ -8507,7 +8507,7 @@
           "customElement": true,
           "tagName": "ki-chip",
           "description": "A compact filter toggle, removable picked value, or contextual action.",
-          "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content.",
+          "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help.",
           "whenNotToUse": "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).",
           "attributes": [
             {
@@ -8536,6 +8536,24 @@
               },
               "default": "'Remove'",
               "description": "Localized action prefix in the remove button's accessible name, followed by the chip label."
+            },
+            {
+              "name": "reorder-help",
+              "fieldName": "reorderHelp",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+              "description": "Localized tooltip and accessible description for the reorder grip."
+            },
+            {
+              "name": "reorder-label",
+              "fieldName": "reorderLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move'",
+              "description": "Localized action prefix in the grip's accessible name, followed by the chip label."
             },
             {
               "name": "selected",
@@ -8609,6 +8627,30 @@
               "description": "Localized action prefix in the remove button's accessible name, followed by the chip label.",
               "attribute": "remove-label",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderHelp",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+              "description": "Localized tooltip and accessible description for the reorder grip.",
+              "attribute": "reorder-help",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "reorderLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move'",
+              "description": "Localized action prefix in the grip's accessible name, followed by the chip label.",
+              "attribute": "reorder-label",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -8698,7 +8740,7 @@
             },
             {
               "name": "drag-handle",
-              "description": "The grip enabled by a reorderable parent group."
+              "description": "The leading grip button in a reorderable chip."
             },
             {
               "name": "label",
@@ -8787,6 +8829,11 @@
               "name": "--ki-chip-gap",
               "description": "Gap between content in a compact pill.",
               "default": "var(--ki-control-compact-pill-gap)"
+            },
+            {
+              "name": "--ki-chip-grip-inset",
+              "description": "Leading inset for the reorder grip.",
+              "default": "var(--ki-control-compact-pill-inset-action)"
             },
             {
               "name": "--ki-chip-height",
@@ -9039,7 +9086,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips."
+              "description": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right."
             },
             {
               "name": "type",
@@ -9096,7 +9143,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+              "description": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
               "attribute": "reorderable",
               "reflects": true
             },
@@ -9144,6 +9191,16 @@
               "name": "--ki-chip-group-gap",
               "description": "Gap between adjacent chips and rows.",
               "default": "var(--ki-control-compact-pill-collection-gap)"
+            },
+            {
+              "name": "--ki-chip-group-insertion-color",
+              "description": "Color of the drag insertion marker.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-chip-group-insertion-thickness",
+              "description": "Thickness of the drag insertion marker.",
+              "default": "var(--ki-focus-ring-width)"
             },
             {
               "name": "--ki-chip-height-sm",

@@ -317,6 +317,8 @@ export const catalogGuidance: CatalogGuidance = {
       "disabled": "Prevents activation, removal and moving the chip.",
       "removable": "Gives an input chip a trailing remove button and keyboard deletion.",
       "remove-label": "Localized action prefix in the remove button's accessible name, followed by the chip label.",
+      "reorder-help": "Localized tooltip and accessible description for the reorder grip.",
+      "reorder-label": "Localized action prefix in the grip's accessible name, followed by the chip label.",
       "selected": "The pressed state of a filter chip. The user can toggle it in place.",
       "size": "Visual size of the pill, 24 CSS px for sm and 32 CSS px for md at standard text spacing.",
       "type": "Chip kind. Inherits the immediate chip group's type when omitted. Standalone chips default to filter.",
@@ -327,7 +329,7 @@ export const catalogGuidance: CatalogGuidance = {
       "start": "One decorative glyph or extra-extra-small avatar. A filter check\nreplaces it when selected. Do not slot controls."
     },
     "whenNotToUse": "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).",
-    "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content."
+    "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help."
   },
   "ki-chip-group": {
     "description": "A named collection of filter, input or assist chips, with optional ordering.",
@@ -338,7 +340,7 @@ export const catalogGuidance: CatalogGuidance = {
       "focus-target": "ID of the entry field in the same document or shadow root for focus after the last chip.",
       "label": "Accessible name for the group or list.",
       "reorder-announcement": "Localized polite message using {label}, {position} and {total}. Position is one-based.",
-      "reorderable": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+      "reorderable": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
       "type": "Shared chip kind and collection semantics. Input chips are presented as a list."
     },
     "slots": {

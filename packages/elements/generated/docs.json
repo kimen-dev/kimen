@@ -10095,7 +10095,7 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content."
+          "text": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help."
         },
         {
           "name": "whenNotToUse",
@@ -10131,11 +10131,11 @@
         },
         {
           "name": "part",
-          "text": "drag-handle - The grip enabled by a reorderable parent group."
+          "text": "drag-handle - The leading grip button in a reorderable chip."
         }
       ],
       "usage": {
-        "examples": "# Chip examples\n\nUse a filter group for independent toggles. Read `ki-change.detail.selected` to\nupdate the results. The chip's `value` identifies the filter.\n\n```html\n<ki-chip-group label=\"Team\" type=\"filter\">\n  <ki-chip value=\"design\" selected>Design</ki-chip>\n  <ki-chip value=\"eng\">Engineering</ki-chip>\n</ki-chip-group>\n```\n\nUse an input group for picked values. Link the entry field by ID so focus\nreturns to it after the last chip. Listen to `ki-remove` to update your\ncollection. If a framework owns these nodes, cancel the event and let it\napply the DOM change, then focus the next chip or the linked field.\n\n```html\n<ki-chip-group label=\"Recipients\" type=\"input\" focus-target=\"recipient\">\n  <ki-chip value=\"ana\" removable>\n    <ki-avatar slot=\"start\" size=\"xxs\" initials=\"AG\" label=\"Ana García\"></ki-avatar>\n    Ana García\n  </ki-chip>\n  <ki-chip value=\"luis\" removable>Luis</ki-chip>\n</ki-chip-group>\n<input id=\"recipient\" aria-label=\"Add recipient\">\n```\n\nUse assist for a contextual action. Handle `ki-activate` in application code.\n\n```html\n<ki-chip type=\"assist\" value=\"calendar\">\n  <svg slot=\"start\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\">\n    <rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/>\n    <path d=\"M3 10h18M8 2v6m8-6v6\"/>\n  </svg>\n  Add to calendar\n</ki-chip>\n```\n"
+        "examples": "# Chip examples\n\nUse a filter group for independent toggles. Read `ki-change.detail.selected` to\nupdate the results. The chip's `value` identifies the filter.\n\n```html\n<ki-chip-group label=\"Team\" type=\"filter\">\n  <ki-chip value=\"design\" selected>Design</ki-chip>\n  <ki-chip value=\"eng\">Engineering</ki-chip>\n</ki-chip-group>\n```\n\nUse an input group for picked values. Link the entry field by ID so focus\nreturns to it after the last chip. Listen to `ki-remove` to update your\ncollection. If a framework owns these nodes, cancel the event and let it\napply the DOM change, then focus the next chip or the linked field.\n\n```html\n<ki-chip-group label=\"Recipients\" type=\"input\" focus-target=\"recipient\">\n  <ki-chip value=\"ana\" removable>\n    <ki-avatar slot=\"start\" size=\"xxs\" initials=\"AG\" label=\"Ana García\"></ki-avatar>\n    Ana García\n  </ki-chip>\n  <ki-chip value=\"luis\" removable>Luis</ki-chip>\n</ki-chip-group>\n<ki-input id=\"recipient\" label=\"Add recipient\"></ki-input>\n```\n\nUse assist for a contextual action. Handle `ki-activate` in application code.\n\n```html\n<ki-chip type=\"assist\" value=\"calendar\">\n  <svg slot=\"start\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\">\n    <rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/>\n    <path d=\"M3 10h18M8 2v6m8-6v6\"/>\n  </svg>\n  Add to calendar\n</ki-chip>\n```\n"
       },
       "props": [
         {
@@ -10215,6 +10215,64 @@
             }
           ],
           "default": "'Remove'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "reorderHelp",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "reorder-help",
+          "reflectToAttr": false,
+          "docs": "Localized tooltip and accessible description for the reorder grip.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'"
+            }
+          ],
+          "default": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "reorderLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "reorder-label",
+          "reflectToAttr": false,
+          "docs": "Localized action prefix in the grip's accessible name, followed by the chip label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Move'"
+            }
+          ],
+          "default": "'Move'",
           "values": [
             {
               "type": "string"
@@ -10430,7 +10488,7 @@
         },
         {
           "name": "drag-handle",
-          "docs": "The grip enabled by a reorderable parent group."
+          "docs": "The leading grip button in a reorderable chip."
         },
         {
           "name": "label",
@@ -10529,6 +10587,11 @@
           "name": "--ki-chip-gap",
           "description": "Gap between content in a compact pill.",
           "default": "var(--ki-control-compact-pill-gap)"
+        },
+        {
+          "name": "--ki-chip-grip-inset",
+          "description": "Leading inset for the reorder grip.",
+          "default": "var(--ki-control-compact-pill-inset-action)"
         },
         {
           "name": "--ki-chip-height",
@@ -10738,7 +10801,7 @@
         }
       ],
       "usage": {
-        "examples": "# Chip group examples\n\nA labelled group lets the user reorder direct chips with a drag handle,\ntwo pointer activations on the handles, or Alt+Left/Right. The order is\nannounced on each move. Listen for `ki-reorder` to persist the new order.\n\n```html\n<ki-chip-group label=\"Recipients\" type=\"input\" reorderable focus-target=\"recipient\">\n  <ki-chip value=\"ana\" removable>Ana García</ki-chip>\n  <ki-chip value=\"luis\" removable>Luis</ki-chip>\n</ki-chip-group>\n<input id=\"recipient\" aria-label=\"Add recipient\">\n```\n"
+        "examples": "# Chip group examples\n\n## Recipients\n\nLink the group's `focus-target` to the entry field. On Enter, the app\nuses the entered name to add a removable chip and clears the field. Removing\nthe final chip returns focus to the field.\n\n```html\n<ki-chip-group label=\"Recipients\" type=\"input\" focus-target=\"recipient\">\n  <ki-chip value=\"ana\" removable>Ana García</ki-chip>\n  <ki-chip value=\"luis\" removable>Luis</ki-chip>\n</ki-chip-group>\n<ki-input id=\"recipient\" label=\"Add recipient\"></ki-input>\n```\n\n## Sort by\n\nUse `reorderable` for lists where order matters, such as sort criteria,\npriorities or steps. Leave it off for recipients and tags. Drag the pill to\na gap, press one grip and then another, or press Alt+Left/Right on a focused\nchip. Listen for `ki-reorder` to update the summary from the new chip order.\n\n```html\n<ki-chip-group label=\"Sort by\" type=\"input\" reorderable>\n  <ki-chip value=\"priority\">Priority</ki-chip>\n  <ki-chip value=\"due\">Due date</ki-chip>\n  <ki-chip value=\"owner\">Owner</ki-chip>\n</ki-chip-group>\n<p>Sorted by Priority, then Due date, then Owner.</p>\n```\n"
       },
       "props": [
         {
@@ -10841,7 +10904,7 @@
           "mutable": false,
           "attr": "reorderable",
           "reflectToAttr": true,
-          "docs": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+          "docs": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
           "docsTags": [
             {
               "name": "default",
@@ -10950,6 +11013,11 @@
           "passive": false
         },
         {
+          "event": "dragleave",
+          "capture": false,
+          "passive": true
+        },
+        {
           "event": "drop",
           "capture": false,
           "passive": false
@@ -10987,6 +11055,16 @@
           "name": "--ki-chip-group-gap",
           "description": "Gap between adjacent chips and rows.",
           "default": "var(--ki-control-compact-pill-collection-gap)"
+        },
+        {
+          "name": "--ki-chip-group-insertion-color",
+          "description": "Color of the drag insertion marker.",
+          "default": "var(--ki-focus-ring-color)"
+        },
+        {
+          "name": "--ki-chip-group-insertion-thickness",
+          "description": "Thickness of the drag insertion marker.",
+          "default": "var(--ki-focus-ring-width)"
         },
         {
           "name": "--ki-chip-height-sm",

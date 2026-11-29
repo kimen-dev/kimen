@@ -48,12 +48,14 @@ const { code, lang = 'html', layout = 'row', live = true } = Astro.props;
   import '@kimen/elements/icons/plus';
   import '@kimen/elements/icons/trash-2';
   import '@kimen/elements/icons/x';
+  import { connectChipGroupDemos } from '../../../../packages/elements/src/examples/chip-group';
   import { defineAllComponents } from 'virtual:kimen-component-registrations';
 
   defineAllComponents();
 
   for (const demo of document.querySelectorAll<HTMLElement>('.ki-demo')) {
     const surface = demo.querySelector('.ki-demo-surface');
+    if (surface) connectChipGroupDemos(surface);
     demo.addEventListener('change', (event) => {
       const target = event.target;
       if (!(target instanceof HTMLInputElement) || !target.checked || !surface) return;

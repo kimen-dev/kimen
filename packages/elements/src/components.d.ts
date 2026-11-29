@@ -863,7 +863,8 @@ export namespace Components {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -883,6 +884,16 @@ export namespace Components {
           * @default 'Remove'
          */
         "removeLabel": string;
+        /**
+          * Localized tooltip and accessible description for the reorder grip.
+          * @default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
+         */
+        "reorderHelp": string;
+        /**
+          * Localized action prefix in the grip's accessible name, followed by the chip label.
+          * @default 'Move'
+         */
+        "reorderLabel": string;
         /**
           * The pressed state of a filter chip. The user can toggle it in place.
           * @default false
@@ -925,7 +936,7 @@ export namespace Components {
          */
         "reorderAnnouncement": string;
         /**
-          * Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
+          * Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
           * @default false
          */
         "reorderable": boolean;
@@ -5437,7 +5448,8 @@ declare global {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -8063,7 +8075,8 @@ declare namespace LocalJSX {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -8099,6 +8112,16 @@ declare namespace LocalJSX {
           * @default 'Remove'
          */
         "removeLabel"?: string;
+        /**
+          * Localized tooltip and accessible description for the reorder grip.
+          * @default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
+         */
+        "reorderHelp"?: string;
+        /**
+          * Localized action prefix in the grip's accessible name, followed by the chip label.
+          * @default 'Move'
+         */
+        "reorderLabel"?: string;
         /**
           * The pressed state of a filter chip. The user can toggle it in place.
           * @default false
@@ -8145,7 +8168,7 @@ declare namespace LocalJSX {
          */
         "reorderAnnouncement"?: string;
         /**
-          * Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
+          * Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
           * @default false
          */
         "reorderable"?: boolean;
@@ -12561,6 +12584,8 @@ declare namespace LocalJSX {
         "size": KiChipSize;
         "disabled": boolean;
         "removeLabel": string;
+        "reorderLabel": string;
+        "reorderHelp": string;
     }
     interface KiChipGroupAttributes {
         "label": string;
@@ -13654,7 +13679,8 @@ declare module "@stencil/core" {
             /**
              * A compact filter toggle, removable picked value, or contextual action.
              * @whenToUse apply independent filters, represent values selected in an entry
-             * field, or offer a small contextual action alongside content.
+             * field, or offer a small contextual action alongside content. Register
+             * ki-tooltip alongside direct imports to show the reorder grip's help.
              * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
              * prompts, or mutually exclusive choices (ki-radio-group).
              */

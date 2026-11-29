@@ -3,6 +3,13 @@
   position: relative;
   min-inline-size: 0;
   font-family: var(--ki-chip-group-font-family);
+
+  --_ki-chip-group-insertion-color: var(--ki-chip-group-insertion-color);
+  --_ki-chip-group-insertion-thickness: var(--ki-chip-group-insertion-thickness);
+  --_ki-chip-group-column-gap: max(
+    var(--ki-chip-group-gap),
+    calc(var(--ki-density-target-min) - var(--ki-chip-height-sm))
+  );
 }
 
 :host([hidden]) {
@@ -14,10 +21,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ki-chip-group-gap);
-  column-gap: max(
-    var(--ki-chip-group-gap),
-    calc(var(--ki-density-target-min) - var(--ki-chip-height-sm))
-  );
+  column-gap: var(--_ki-chip-group-column-gap);
+}
+
+:host([reorderable]) [part="group"] {
+  padding-inline-end: var(--_ki-chip-group-column-gap);
 }
 
 .sr-only {

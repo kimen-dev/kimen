@@ -11,6 +11,7 @@ import {
   Watch,
 } from '@stencil/core';
 import { chipControl, isChip, type KiChipType } from '../ki-chip/ki-chip.dom.js';
+import { gapPosition } from './ki-chip-group.drag.js';
 import { adjacentIndex, positionAnnouncement } from './ki-chip-group.keyboard.js';
 
 export interface KiChipReorderDetail {
@@ -37,7 +38,7 @@ export class KiChipGroup {
   /** Shared chip kind and collection semantics. Input chips are presented as a list. */
   @Prop({ reflect: true }) type: KiChipType = 'filter';
 
-  /** Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips. */
+  /** Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right. */
   @Prop({ reflect: true }) reorderable = false;
 
   /**
@@ -57,16 +58,16 @@ export class KiChipGroup {
 
   private picked: HTMLElement | undefined;
   private dragged: HTMLElement | undefined;
+  private marked: HTMLElement | undefined;
 
   disconnectedCallback(): void {
-    this.clearPicked();
-    this.dragged = undefined;
+    this.resetMove();
   }
 
   @Watch('reorderable')
   protected resetMove(): void {
     this.clearPicked();
-    this.dragged = undefined;
+    this.handleDragEnd();
   }
 
   private chips(): HTMLElement[] {
@@ -103,12 +104,21 @@ export class KiChipGroup {
     this.picked = undefined;
   }
 
-  private move(source: HTMLElement, target: HTMLElement): void {
+  private move(source: HTMLElement, target: HTMLElement, after?: boolean): void {
     const chips = this.chips();
     const fromIndex = chips.indexOf(source);
-    const toIndex = chips.indexOf(target);
+    const targetIndex = chips.indexOf(target);
+    const forward = fromIndex < targetIndex;
+    const placeAfter = after ?? forward;
+    const toIndex = targetIndex + Number(placeAfter) - Number(forward);
     const control = chipControl(source);
-    if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex || !control) {
+    if (
+      fromIndex < 0 ||
+      targetIndex < 0 ||
+      source === target ||
+      fromIndex === toIndex ||
+      !control
+    ) {
       return;
     }
     const label = Array.from(source.childNodes)
@@ -116,8 +126,9 @@ export class KiChipGroup {
       .map((node) => node.textContent ?? '')
       .join('')
       .trim();
-    this.host.insertBefore(source, fromIndex < toIndex ? target.nextSibling : target);
-    control.focus();
+    const active = source.shadowRoot?.activeElement;
+    this.host.insertBefore(source, placeAfter ? target.nextSibling : target);
+    (active instanceof HTMLElement ? active : control).focus();
     this.announcement = positionAnnouncement(
       this.reorderAnnouncement,
       label,
@@ -182,39 +193,87 @@ export class KiChipGroup {
   @Listen('dragstart')
   protected handleDragStart(event: DragEvent): void {
     const chip = this.eventChip(event);
-    if (!chip || !chipControl(chip) || !this.fromHandle(event, chip) || !event.dataTransfer) {
+    const pill = chip?.shadowRoot?.querySelector<HTMLElement>('[part="chip"]');
+    if (!chip || !pill || !pill.draggable || !event.dataTransfer) {
+      return;
+    }
+    if (!event.composedPath().includes(pill) && !this.fromHandle(event, chip)) {
       return;
     }
     this.clearPicked();
     this.dragged = chip;
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('application/x-kimen-chip', 'move');
+    const { width, height } = chip.getBoundingClientRect();
+    event.dataTransfer.setDragImage(chip, width / 2, height / 2);
+  }
+
+  private dropPosition(event: DragEvent, source: HTMLElement) {
+    const target = this.eventChip(event);
+    if (target) {
+      const after = Boolean(
+        source.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      return { target, after };
+    }
+    const chips = this.chips();
+    const position = gapPosition(
+      chips.map((chip) => chip.getBoundingClientRect()),
+      event.clientX,
+      event.clientY,
+      getComputedStyle(this.host).direction === 'rtl',
+    );
+    return position && { target: chips[position.index], after: position.after };
+  }
+
+  private markDrop(target?: HTMLElement, after = false): void {
+    if (this.marked !== target) {
+      this.marked?.removeAttribute('data-ki-chip-insert');
+      this.marked = target;
+    }
+    target?.setAttribute('data-ki-chip-insert', after ? 'after' : 'before');
   }
 
   @Listen('dragover', { passive: false })
   protected handleDragOver(event: DragEvent): void {
-    if (this.dragged && this.eventChip(event)) {
-      event.preventDefault();
-      if (event.dataTransfer) {
-        event.dataTransfer.dropEffect = 'move';
-      }
+    if (this.dragged?.parentElement !== this.host) {
+      return;
+    }
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+    const position = this.dropPosition(event, this.dragged);
+    this.markDrop(position?.target, position?.after);
+  }
+
+  @Listen('dragleave')
+  protected handleDragLeave(event: DragEvent): void {
+    const next = event.relatedTarget;
+    if (
+      !(next instanceof Node) ||
+      (!this.host.contains(next) && !this.host.shadowRoot?.contains(next))
+    ) {
+      this.markDrop();
     }
   }
 
   @Listen('drop', { passive: false })
   protected handleDrop(event: DragEvent): void {
     const source = this.dragged;
-    const target = this.eventChip(event);
-    this.dragged = undefined;
-    if (source && target) {
+    const position =
+      source?.parentElement === this.host ? this.dropPosition(event, source) : undefined;
+    this.handleDragEnd();
+    if (source && position?.target) {
       event.preventDefault();
-      this.move(source, target);
+      this.move(source, position.target, position.after);
     }
   }
 
   @Listen('dragend')
   protected handleDragEnd(): void {
     this.dragged = undefined;
+    this.markDrop();
   }
 
   render() {

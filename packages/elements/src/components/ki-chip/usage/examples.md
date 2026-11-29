@@ -23,7 +23,7 @@ apply the DOM change, then focus the next chip or the linked field.
   </ki-chip>
   <ki-chip value="luis" removable>Luis</ki-chip>
 </ki-chip-group>
-<input id="recipient" aria-label="Add recipient">
+<ki-input id="recipient" label="Add recipient"></ki-input>
 ```
 
 Use assist for a contextual action. Handle `ki-activate` in application code.
