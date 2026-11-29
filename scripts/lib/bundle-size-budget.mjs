@@ -163,6 +163,18 @@ const INTEGRATOR_060_SHARED_DELTAS = {
   fullSheetPages: { button: 242, tenComponents: 265 },
 };
 
+// Shared byte deltas for the second integrator batch on 0.6.0 (lots D–P),
+// measured on the combined branch after merging main at 64f08e3b. Each lot's
+// component allowance covers its own growth; these cover what only the
+// combination adds (compression is not additive), approved by the founder.
+const INTEGRATOR_PLANTA_SHARED_DELTAS = {
+  mcpApps: { raw: 1_076, gzip: 932, brotli: 327 },
+  mcpAppsData: { raw: 119 },
+  mcpAppsForm: { gzip: 182 },
+  genuiHost: { raw: 262 },
+  fullSheetPages: { button: 98, tenComponents: 155 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -175,9 +187,11 @@ export function deriveBundleSizeBudgets(components) {
     pages: { ...BASE_BUDGETS.pages },
     fullSheetPages: { ...BASE_BUDGETS.fullSheetPages },
   };
-  for (const [target, deltas] of Object.entries(INTEGRATOR_060_SHARED_DELTAS)) {
-    for (const [metric, bytes] of Object.entries(deltas)) {
-      limits[target][metric] += bytes;
+  for (const shared of [INTEGRATOR_060_SHARED_DELTAS, INTEGRATOR_PLANTA_SHARED_DELTAS]) {
+    for (const [target, deltas] of Object.entries(shared)) {
+      for (const [metric, bytes] of Object.entries(deltas)) {
+        limits[target][metric] += bytes;
+      }
     }
   }
   for (const { tag, metadata } of components) {
