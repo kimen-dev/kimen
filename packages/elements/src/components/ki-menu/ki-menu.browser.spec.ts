@@ -292,6 +292,25 @@ it('S21 the inset matches an action and the divider is centered below the focuse
   await expect
     .poll(() => Boolean(header.querySelector('ki-icon')?.shadowRoot?.querySelector('svg')))
     .toBe(true);
+  // The outline is drawn on the header box, so every control must lie inside it.
+  const withinOutline = (control: Element) => {
+    const box = header.getBoundingClientRect();
+    const rect = control.getBoundingClientRect();
+    return (
+      rect.width > 0 &&
+      rect.left >= box.left &&
+      rect.right <= box.right &&
+      rect.top >= box.top &&
+      rect.bottom <= box.bottom
+    );
+  };
+  const searchIcon = header.querySelector('ki-icon');
+  if (!searchIcon) throw new Error('Missing search icon');
+  expect(withinOutline(searchIcon)).toBe(true);
+  expect(withinOutline(field)).toBe(true);
+  const panel = menu.shadowRoot?.querySelector('[part="popup"]');
+  if (!panel) throw new Error('Missing popup');
+  const emptyWidth = panel.getBoundingClientRect().width;
 
   const dividerRow = header.parentElement;
   const dividerEnd = dividerRow.getBoundingClientRect().bottom;
@@ -306,6 +325,9 @@ it('S21 the inset matches an action and the divider is centered below the focuse
   const clear = page.getByRole('button', { name: 'Clear filter' });
   await expect.element(clear).toBeVisible();
   expect(header.contains(clear.element())).toBe(true);
+  expect(withinOutline(clear.element())).toBe(true);
+  // The clear control takes room from the field, never from the menu width.
+  expect(panel.getBoundingClientRect().width).toBe(emptyWidth);
   await expect
     .poll(() => Boolean(clear.element().querySelector('ki-icon')?.shadowRoot?.querySelector('svg')))
     .toBe(true);

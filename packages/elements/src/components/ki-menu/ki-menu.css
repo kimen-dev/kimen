@@ -66,6 +66,9 @@
 [part="filter"] {
   appearance: none;
   flex: 1;
+
+  /* Fill the panel without sizing it, so the clear control never widens it. */
+  inline-size: 0;
   min-inline-size: 0;
   min-block-size: max(
     var(--ki-density-target-min),
@@ -104,6 +107,7 @@
   border-radius: var(--ki-menu-item-radius);
   background: transparent;
   color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 
