@@ -444,7 +444,17 @@ it.each(['click', 'Tab'])(
     expect(parseFloat(focusedField.outlineWidth)).toBeGreaterThan(0);
     expect(focusedField.boxShadow).not.toBe('none');
     expect(focusedField.borderBlockStartColor).toBe(restBorder);
+    expect(parseFloat(focusedField.borderStartStartRadius)).toBeGreaterThan(0);
     expect(getComputedStyle(control).outlineStyle).toBe('none');
+    // No other box, the host included, paints a second indicator.
+    expect(getComputedStyle(host).outlineStyle).toBe('none');
+    const painted = [...(host.shadowRoot?.querySelectorAll('*') ?? [])].filter((element) => {
+      const style = getComputedStyle(element);
+      return style.outlineStyle !== 'none' || style.boxShadow !== 'none';
+    });
+    expect(painted.map((element) => element.getAttribute('part') ?? element.localName)).toEqual([
+      'field',
+    ]);
   },
 );
 
@@ -454,13 +464,18 @@ it('S22 holds the composer width steady in a shrink-to-fit flex row', async () =
     '<main style="display:inline-flex;max-inline-size:32rem"><button>Options</button>CONTENT</main>',
   );
   const field = part(host, 'field');
+  const control = textbox(host);
   const initialWidth = field.getBoundingClientRect().width;
-  await userEvent.fill(
-    page.getByRole('textbox'),
-    'A wider draft that wraps in the composer '.repeat(6),
-  );
+  const initialHeight = control.clientHeight;
+  await userEvent.click(page.getByRole('textbox'));
+  for (const word of 'A wider draft that wraps in the composer '.repeat(6).trimEnd().split(' ')) {
+    await userEvent.keyboard(`${word} `);
+    expect(field.getBoundingClientRect().width).toBe(initialWidth);
+  }
   await expect.element(sendButton()).toBeEnabled();
   expect(field.getBoundingClientRect().width).toBe(initialWidth);
+  // The draft wrapped inside the composer instead of widening it.
+  expect(control.clientHeight).toBeGreaterThan(initialHeight);
 });
 
 it('S23 fits each typed word and trailing space until scrolling at the height cap', async () => {
@@ -495,6 +510,48 @@ it('S23 fits each typed word and trailing space until scrolling at the height ca
   }
 
   expect.fail('Expected the draft to exceed the height cap and scroll');
+});
+
+it('S23 grows through a line break that a typed trailing space causes', async () => {
+  const host = await mount('', '<main style="inline-size:11rem">CONTENT</main>');
+  const control = textbox(host);
+  const heightCap = Math.round(parseFloat(getComputedStyle(control).maxBlockSize));
+  const overflowBelowCap: string[] = [];
+  // Composed input events reach the host after the composer's own handler, before the next frame.
+  host.addEventListener('input', () => {
+    if (control.scrollHeight > control.clientHeight && control.clientHeight < heightCap) {
+      overflowBelowCap.push(JSON.stringify(control.value));
+    }
+  });
+  await userEvent.click(page.getByRole('textbox'));
+  const oneLine = control.clientHeight;
+
+  // Fill the first line with the longest run of letters that still fits on it.
+  for (let typed = 0; typed < 200 && control.clientHeight === oneLine; typed += 1) {
+    await userEvent.keyboard('a');
+  }
+  expect(control.clientHeight).toBeGreaterThan(oneLine);
+  await userEvent.keyboard('{Backspace}');
+  expect(control.clientHeight).toBe(oneLine);
+
+  // Trailing spaces then wrap onto the next line, and the editor grows with them.
+  for (let typed = 0; typed < 20 && control.clientHeight === oneLine; typed += 1) {
+    await userEvent.keyboard(' ');
+  }
+  expect(control.value).toMatch(/^a+ +$/);
+  expect(control.clientHeight).toBeGreaterThan(oneLine);
+  expect(control.scrollHeight).toBeLessThanOrEqual(control.clientHeight);
+
+  for (const word of 'Short wording wraps across the composer as the draft grows '
+    .repeat(6)
+    .trimEnd()
+    .split(' ')) {
+    await userEvent.keyboard(`${word} `);
+    if (control.scrollHeight > control.clientHeight) break;
+  }
+  expect(control.clientHeight).toBe(heightCap);
+  expect(control.scrollHeight).toBeGreaterThan(control.clientHeight);
+  expect(overflowBelowCap).toEqual([]);
 });
 
 it.each([
