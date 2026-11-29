@@ -107,3 +107,18 @@ Feature: Avatar
     When the page renders
     Then all three avatars render
     And no counter appears, not even "+0"
+
+  # Family: core behavior (appended)
+  # S16
+  Scenario: A presence dot follows the avatar edge
+    Given avatars at every size with a decorative counter dot or a labeled status
+    When the avatars render in either reading direction
+    Then each dot is centered on the lower trailing diagonal of a round avatar
+    And each dot sits in the lower trailing corner of a square avatar
+
+  # Family: assistive-tech outcome (appended)
+  # S17
+  Scenario: A slotted status exposes its label independently of the avatar
+    Given a named avatar with status "Online" and a decorative avatar with status "Busy"
+    When the accessibility tree is queried
+    Then it exposes both statuses as named images independently of the avatar names

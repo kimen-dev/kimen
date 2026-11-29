@@ -199,6 +199,7 @@
   --ki-space-26xl:10rem;
   --ki-space-minus-md:-0.5rem;
   --ki-scale-unit:1;
+  --ki-scale-zero:0;
   --ki-scale-icon-stroke:2;
   --ki-scale-compact:0.75;
   --ki-scale-activity-pulse-min:0.7;

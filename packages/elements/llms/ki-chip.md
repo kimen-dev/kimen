@@ -5,7 +5,8 @@
 ## When to use
 
 apply independent filters, represent values selected in an entry
-field, or offer a small contextual action alongside content.
+field, or offer a small contextual action alongside content. Register
+ki-tooltip alongside direct imports to show the reorder grip's help.
 
 ## When not to use
 
@@ -39,7 +40,7 @@ apply the DOM change, then focus the next chip or the linked field.
   </ki-chip>
   <ki-chip value="luis" removable>Luis</ki-chip>
 </ki-chip-group>
-<input id="recipient" aria-label="Add recipient">
+<ki-input id="recipient" label="Add recipient"></ki-input>
 ```
 
 Use assist for a contextual action. Handle `ki-activate` in application code.
@@ -66,6 +67,8 @@ Use assist for a contextual action. Handle `ki-activate` in application code.
 - `disabled` (boolean, default false): Prevents activation, removal and moving the chip.
 - `removable` (boolean, default false): Gives an input chip a trailing remove button and keyboard deletion.
 - `remove-label` (string, default 'Remove'): Localized action prefix in the remove button's accessible name, followed by the chip label.
+- `reorder-help` (string, default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'): Localized tooltip and accessible description for the reorder grip.
+- `reorder-label` (string, default 'Move'): Localized action prefix in the grip's accessible name, followed by the chip label.
 - `selected` (boolean, default false): The pressed state of a filter chip. The user can toggle it in place.
 - `size` ("md" | "sm", default 'md'): Visual size of the pill, 24 CSS px for sm and 32 CSS px for md at standard text spacing.
 - `type` ("assist" | "filter" | "input" | undefined): Chip kind. Inherits the immediate chip group's type when omitted. Standalone chips default to filter.
@@ -79,7 +82,7 @@ Use assist for a contextual action. Handle `ki-activate` in application code.
 ## Parts
 
 - `chip`: The painted pill.
-- `drag-handle`: The grip enabled by a reorderable parent group.
+- `drag-handle`: The leading grip button in a reorderable chip.
 - `label`: The text wrapper around the default slot.
 - `remove`: The native remove button on a removable input chip.
 - `selection-icon`: The selected filter check.
@@ -113,6 +116,7 @@ None.
 - `--ki-chip-font-size-sm`: Small chip label size. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-chip-font-weight`: Weight for a chip label. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-chip-gap`: Gap between content in a compact pill. Default: `var(--ki-control-compact-pill-gap)`.
+- `--ki-chip-grip-inset`: Leading inset for the reorder grip. Default: `var(--ki-control-compact-pill-inset-action)`.
 - `--ki-chip-height`: Default height of a compact pill. Default: `var(--ki-control-compact-pill-height)`.
 - `--ki-chip-height-sm`: Small height of a compact pill. Default: `var(--ki-control-compact-pill-height-sm)`.
 - `--ki-chip-icon-size`: Icon size inside a compact pill. Default: `var(--ki-control-compact-pill-icon-size)`.

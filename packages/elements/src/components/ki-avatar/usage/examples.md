@@ -19,3 +19,15 @@ Beside a visible name the avatar is decorative — omit `label` so assistive tec
 <ki-avatar label="Ana García" initials="AG"></ki-avatar>
 <ki-avatar label="Ana García" initials="AG" size="xl"></ki-avatar>
 ```
+
+Use `ki-counter dot` in the `counter` slot for decorative presence when the avatar label already carries the state. Use `ki-status` in the `status` slot when presence needs its own accessible name. Both dots sit on the lower trailing edge of round avatars and in the lower trailing corner of square avatars.
+
+```html
+<ki-avatar label="Ana García, online" initials="AG">
+  <ki-counter slot="counter" tone="success" dot></ki-counter>
+</ki-avatar>
+
+<ki-avatar label="Sam Bel" initials="SB">
+  <ki-status slot="status" tone="success" label="Online" ring></ki-status>
+</ki-avatar>
+```

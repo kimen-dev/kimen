@@ -1,3 +1,4 @@
+// @spec:005-ki-select
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -277,6 +278,16 @@ test('a stem is matched literally, so a metacharacter in it pools nothing extra'
   assert.deepEqual(overlayRamps(declarations)[0].fills, [
     '--ki-button-secondary.x-neutral-rest-bg',
   ]);
+});
+
+test('FAB overlays resolve the resting fill of their own variant', () => {
+  const declarations = new Map([
+    ['--ki-fab-menu-item-primary-bg', '#121212'],
+    ['--ki-fab-menu-item-primary-hover-bg', '#121212'],
+    ['--ki-fab-menu-item-primary-hover-overlay', 'rgba(255, 255, 255, 0.05)'],
+    ['--ki-fab-menu-item-primary-active-overlay', 'rgba(255, 255, 255, 0.08)'],
+  ]);
+  assert.deepEqual(overlayRamps(declarations)[0].fills, ['--ki-fab-menu-item-primary-bg']);
 });
 
 test('a rest fill whose name only overlaps the stem tail is not collected', () => {
@@ -624,6 +635,32 @@ test('chroma separates neutral inks and surfaces from brand and tone colours', (
 // Against the built stylesheets: a regression in a mode file must surface as
 // a named failure of that mode, and only of that mode.
 const built = (name) => readFileSync(new URL(`../dist/css/${name}`, import.meta.url), 'utf8');
+
+test('S30: the built onmars select listbox matches the opaque combobox surface in both schemes', () => {
+  const schemes = collectSchemeDeclarations(built('tokens.css'));
+  for (const [scheme, declarations] of Object.entries(schemes)) {
+    const select = resolveColour('--ki-select-listbox-bg', declarations);
+    assert.equal(select.a, 1, scheme);
+    assert.deepEqual(select, resolveColour('--ki-combobox-listbox-bg', declarations), scheme);
+  }
+});
+
+test('onmars filled fields use a neutral surface and the default field ink and boundary', () => {
+  const css = built('tokens.css');
+  for (const { activation } of CONTEXTS) {
+    for (const declarations of Object.values(collectSchemeDeclarations(css, activation))) {
+      const colour = (role) => resolveColour(`--ki-${role}`, declarations);
+      assert.deepEqual(colour('input-filled-bg'), colour('surface-s3'), 'neutral filled tint');
+      assert.deepEqual(colour('input-filled-fg'), colour('input-rest-fg'), 'entered text');
+      assert.deepEqual(
+        colour('input-filled-placeholder-fg'),
+        colour('input-rest-placeholder-fg'),
+        'placeholder ink',
+      );
+      assert.deepEqual(colour('input-filled-indicator'), colour('input-rest-border'), 'hairline');
+    }
+  }
+});
 
 // @spec:060-onmars-v2
 test('S5 the built stylesheets pass every sweep in every context', () => {

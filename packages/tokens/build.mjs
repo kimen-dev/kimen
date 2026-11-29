@@ -155,11 +155,11 @@ const densities = densityRules(levels, onmars);
 
 // Spec 061's style queries compare against the default blur, even when the
 // theme replaces the public filter with a complete value.
-const baseWithBackdropDefaults = new Map([
-  ...onmars,
+const backdropDefaults = [
   ['--_ki-backdrop-filter-default', 'blur(var(--ki-effect-component-backdrop-blur))'],
   ['--_ki-listbox-backdrop-filter-default', 'blur(var(--ki-blur-48))'],
-]);
+];
+const baseWithBackdropDefaults = new Map([...onmars, ...backdropDefaults]);
 // The full sheet declares no private foundation: every one it read is inlined
 // where it is read, and only the published onmars v1 glass images remain
 // (./scripts/component-sheets.mjs, PUBLISHED_FOUNDATIONS).
@@ -365,5 +365,6 @@ await writeThemeCheckerData({
   sharedTokens,
   usage,
   baseModes,
+  privateDefaults: backdropDefaults,
   sheets: [fullCss, material3Css, pageContractCss],
 });

@@ -21,7 +21,6 @@ native activation surface:
 
 ```html
 <ki-checkbox name="newsletter" value="weekly">Send me the weekly digest</ki-checkbox>
-<ki-checkbox name="terms" required>I accept the terms of service</ki-checkbox>
 ```
 
 When checked, the submitted value pairs `name` with `value` (or `on` when
@@ -29,38 +28,42 @@ When checked, the submitted value pairs `name` with `value` (or `on` when
 contribute no form entry:
 
 ```html
-<ki-checkbox name="channels" value="email" checked>Email</ki-checkbox>
-<ki-checkbox name="channels" value="sms">SMS</ki-checkbox>
-<ki-checkbox name="channels" value="fax" disabled>Fax</ki-checkbox>
+<ki-checkbox-group name="channels" label="Notification channels">
+  <ki-checkbox value="email" checked>Email</ki-checkbox>
+  <ki-checkbox value="sms">SMS</ki-checkbox>
+  <ki-checkbox value="fax" disabled>Fax</ki-checkbox>
+</ki-checkbox-group>
 ```
 
 ## Recipe: a "select all" parent with `indeterminate`
 
 `indeterminate` is presentation-only mixed state: it renders the dash mark
 and exposes "mixed" to assistive technology, but never changes the submitted
-value — model data remains binary through `checked`. Any user toggle clears
-it. User activation emits composed `input` then `change`; programmatic
-assignment is silent, so the sync below cannot loop:
+value. Any user toggle clears it. The group reports user changes through
+`ki-change` and its `value` property applies a selection silently:
 
 ```html
 <ki-checkbox id="all">Select all</ki-checkbox>
-<ki-checkbox class="row" name="rows" value="a" checked>Row A</ki-checkbox>
-<ki-checkbox class="row" name="rows" value="b">Row B</ki-checkbox>
-<ki-checkbox class="row" name="rows" value="c">Row C</ki-checkbox>
+<ki-checkbox-group id="rows" name="rows" label="Rows">
+  <ki-checkbox value="a" checked>Row A</ki-checkbox>
+  <ki-checkbox value="b">Row B</ki-checkbox>
+  <ki-checkbox value="c">Row C</ki-checkbox>
+</ki-checkbox-group>
 
 <script type="module">
   const all = document.getElementById('all');
-  const rows = [...document.querySelectorAll('.row')];
+  const group = document.getElementById('rows');
+  const rows = [...group.querySelectorAll('ki-checkbox')];
 
   const sync = () => {
-    const checked = rows.filter((row) => row.checked).length;
+    const checked = group.value.length;
     all.checked = checked === rows.length;
     all.indeterminate = checked > 0 && checked < rows.length;
   };
 
-  for (const row of rows) row.addEventListener('change', sync);
+  group.addEventListener('ki-change', sync);
   all.addEventListener('change', () => {
-    for (const row of rows) row.checked = all.checked;
+    group.value = all.checked ? rows.map((row) => row.value) : [];
   });
   sync();
 </script>

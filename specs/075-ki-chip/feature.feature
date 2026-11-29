@@ -91,3 +91,28 @@ Feature: Chips expose filters, picked values and contextual actions
     Given the application cancels removal of "Ana García"
     When the user activates "Remove Ana García"
     Then the recipient remains and retains focus
+
+  # S14
+  Scenario: Dropping a chip in a gap inserts it between its neighbours
+    Given "Priority", "Due date" and "Owner" in that order in a reorderable group
+    When the user drags the "Owner" pill into the gap after "Priority"
+    Then the reading order is "Priority", "Owner", "Due date"
+
+  # S15
+  Scenario: Dropping after the last chip appends the dragged chip
+    Given "Priority", "Due date" and "Owner" in that order in a reorderable group
+    When the user drops "Priority" in the space after "Owner"
+    Then the reading order is "Due date", "Owner", "Priority"
+
+  # S16
+  Scenario: A drag shows where the chip will be inserted
+    Given "Owner" is being dragged in a reorderable group
+    When the user drags it to the gap after "Priority"
+    Then a visible marker identifies that gap during the drag and clears on release
+
+  # S17
+  Scenario: The grip identifies the chip and explains how to reorder it
+    Given "Priority" in a reorderable group
+    When the user focuses its leading grip
+    Then the grip is named "Move Priority"
+    And the help describes Alt+Left/Right and pressing one grip followed by another

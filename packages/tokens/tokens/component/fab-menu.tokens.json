@@ -17,6 +17,30 @@
         "fg": {
           "$value": "{ki.text.primary-on-primary-light}",
           "$description": "Glyph ink on the closed secondary trigger."
+        },
+        "hover": {
+          "bg": {
+            "$value": "{ki.fab-menu.trigger.bg}",
+            "$description": "Fill when hovered.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.primary.hover.overlay}",
+            "$description": "Layer when hovered.",
+            "$type": "color"
+          }
+        },
+        "active": {
+          "bg": {
+            "$value": "{ki.fab-menu.trigger.bg}",
+            "$description": "Fill when pressed.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.primary.active.overlay}",
+            "$description": "Layer when pressed.",
+            "$type": "color"
+          }
         }
       },
       "scrim": {

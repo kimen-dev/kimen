@@ -1907,14 +1907,6 @@
         "required": false,
         "type": null
       },
-      "--ki-counter-ring-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Thickness of the separating ring.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-density-control-offset": {
         "default": null,
         "deprecatedSince": null,

@@ -108,3 +108,23 @@ Feature: Rating displays a score or collects a choice on a small scale
     Given a coarse pointer and a whole-star rating in a touch-density region
     When the rating appears
     Then every choice has a target at least 44 by 44 CSS pixels
+
+  # S18
+  Scenario: Diagnose an unavailable glyph in development
+    Given the application has not imported zap
+    When a rating requests zap in development
+    Then the artwork uses stars
+    And the console names the missing zap import only once
+
+  # S19
+  Scenario: Diagnose labels that still name stars
+    Given the application imports heart and the choice labels still name stars
+    When a heart rating appears in development
+    Then the console warns that the choice labels must name hearts
+
+  # S20
+  Scenario: Present a rating in hearts
+    Given the application imports heart and the choice labels name hearts
+    When a two-heart rating appears on a five-heart scale
+    Then the artwork shows two filled hearts and three outlined hearts
+    And the choices are named for hearts

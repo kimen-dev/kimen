@@ -1,10 +1,21 @@
-import { Component, Element, Event, type EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import {
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Host,
+  Prop,
+  State,
+  type VNode,
+} from '@stencil/core';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press.js';
 import { focusThroughShadow } from '../../utils/shadow-focus.js';
+import { reorderGrip } from '../ki-chip-group/ki-chip-group.grip.js';
 import { chipControl, chipType, isChip, type KiChipType, parentChipGroup } from './ki-chip.dom.js';
 
 export type KiChipSize = 'sm' | 'md';
@@ -19,7 +30,8 @@ const glyphs = {
  * A compact filter toggle, removable picked value, or contextual action.
  *
  * @whenToUse apply independent filters, represent values selected in an entry
- * field, or offer a small contextual action alongside content.
+ * field, or offer a small contextual action alongside content. Register
+ * ki-tooltip alongside direct imports to show the reorder grip's help.
  * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
  * prompts, or mutually exclusive choices (ki-radio-group).
  * @slot - The visible text label. Use text or non-interactive markup.
@@ -30,7 +42,7 @@ const glyphs = {
  * @part start - The decorative leading content.
  * @part selection-icon - The selected filter check.
  * @part remove - The native remove button on a removable input chip.
- * @part drag-handle - The grip enabled by a reorderable parent group.
+ * @part drag-handle - The leading grip button in a reorderable chip.
  */
 @Component({ tag: 'ki-chip', styleUrl: 'ki-chip.css', shadow: true })
 export class KiChip {
@@ -56,6 +68,13 @@ export class KiChip {
 
   /** Localized action prefix in the remove button's accessible name, followed by the chip label. */
   @Prop({ reflect: true }) removeLabel = 'Remove';
+
+  /** Localized action prefix in the grip's accessible name, followed by the chip label. */
+  @Prop() reorderLabel = 'Move';
+
+  /** Localized tooltip and accessible description for the reorder grip. */
+  @Prop() reorderHelp =
+    'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.';
 
   /** Emitted after a filter chip changes its pressed state. */
   @Event({ eventName: 'ki-change', cancelable: false }) kiChange!: EventEmitter<{
@@ -175,7 +194,7 @@ export class KiChip {
     return chipType(this.type ?? this.groupType);
   }
 
-  private glyph(kind: keyof typeof glyphs) {
+  private glyph(kind: keyof typeof glyphs): VNode {
     return (
       <svg
         viewBox="0 0 24 24"
@@ -198,6 +217,7 @@ export class KiChip {
     const checked = kind === 'filter' && this.selected;
     const shortcuts =
       this.reorderable && !this.disabled ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined;
+    const drag = shortcuts ? { draggable: true } : {};
     const lead = checked ? (
       <span part="selection-icon" aria-hidden="true">
         {this.glyph('check')}
@@ -215,15 +235,11 @@ export class KiChip {
 
     return (
       <Host key="host" role={this.groupType === 'input' ? 'listitem' : undefined}>
-        {this.reorderable && !this.disabled && (
-          <span key="drag-handle" part="drag-handle" draggable={true} aria-hidden="true">
-            {this.glyph('grip')}
-          </span>
-        )}
         {input ? (
           <span
             part="chip"
             data-kind="input"
+            {...drag}
             data-disabled={this.disabled ? '' : undefined}
             {...(shortcuts && !this.removable
               ? { tabindex: 0, 'aria-keyshortcuts': shortcuts }
@@ -255,6 +271,7 @@ export class KiChip {
             part="chip"
             type="button"
             data-kind={kind}
+            {...drag}
             disabled={this.disabled}
             aria-pressed={kind === 'filter' ? String(this.selected) : undefined}
             aria-keyshortcuts={shortcuts}
@@ -267,6 +284,8 @@ export class KiChip {
             {label}
           </button>
         )}
+        {shortcuts &&
+          reorderGrip(this.glyph('grip'), this.reorderLabel, this.reorderHelp, shortcuts)}
       </Host>
     );
   }

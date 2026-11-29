@@ -5,6 +5,10 @@ import { componentSourceOf, declaredNames } from './component-sheets.mjs';
 
 const CUSTOM_PROPERTY = /\bvar\(\s*(--ki-[a-z0-9-]+)/giu;
 const TYPE_FLAGS = { color: 1, dimension: 2, duration: 3, time: 3 };
+// Match the role at the end of a surface name, so children such as menu
+// items and scrims stay out. The paired filter must exist in the same inventory.
+const PANEL_BG =
+  /(?:^|-)(?:listbox|menu|popover|preview|dialog(?:-fullscreen)?|drawer|date-picker|time-input-list|search-view|toast|tooltip(?:-rich)?)-bg$/u;
 
 // Group names with identical flags, factoring out their common hyphenated
 // prefixes. Each branch is [prefix, children]; an empty leaf names the prefix
@@ -18,16 +22,24 @@ function nameTree(names) {
   );
 }
 
-export function packThemeCheckerData({ modes, tokens }) {
+export function packThemeCheckerData({ modes, tokens, floatingPanels = [], privateDefaults = [] }) {
   const groups = Map.groupBy(tokens, ([, flags]) => flags);
   const packed = [
     modes,
     [...groups].map(([flags, rows]) => [flags, nameTree(rows.map(([name]) => name))]),
+    floatingPanels,
+    privateDefaults,
   ];
   return brotliCompressSync(JSON.stringify(packed)).toString('base64');
 }
 
-export async function writeThemeCheckerData({ sharedTokens, usage, baseModes, sheets }) {
+export async function writeThemeCheckerData({
+  sharedTokens,
+  usage,
+  baseModes,
+  privateDefaults,
+  sheets,
+}) {
   const byPath = new Map(sharedTokens.map((token) => [token.original.key, token]));
   // Style Dictionary leaves the type unset on untyped aliases such as
   // button.label-padding-inline. DTCG takes their type from the target.
@@ -52,6 +64,15 @@ export async function writeThemeCheckerData({ sharedTokens, usage, baseModes, sh
 
   const data = {
     modes: baseModes.map(({ mode }) => mode),
+    floatingPanels: [...names]
+      .filter(
+        (name) =>
+          PANEL_BG.test(name) &&
+          componentSourceOf(byName.get(name)?.filePath) !== null &&
+          names.has(`${name.slice(0, -3)}-backdrop-filter`),
+      )
+      .sort(),
+    privateDefaults,
     tokens: [...names]
       .filter((name) => name.startsWith('--ki-'))
       .sort()
@@ -75,6 +96,8 @@ export async function writeThemeCheckerData({ sharedTokens, usage, baseModes, sh
     [
       '{',
       `  "modes": ${JSON.stringify(data.modes)},`,
+      `  "floatingPanels": ${JSON.stringify(data.floatingPanels)},`,
+      `  "privateDefaults": ${JSON.stringify(data.privateDefaults)},`,
       '  "tokens": [',
       data.tokens.map((entry) => `    ${JSON.stringify(entry)}`).join(',\n'),
       '  ]',

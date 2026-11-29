@@ -155,6 +155,12 @@
   color: var(--ki-text-danger-high-em);
 }
 
+[part="help"],
+[part="error"] {
+  contain: inline-size;
+  overflow-wrap: anywhere;
+}
+
 [part="error"]:empty {
   position: absolute;
 }

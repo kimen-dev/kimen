@@ -17,6 +17,8 @@ export const KiChip: StencilVueComponent<JSX.KiChip> = /*@__PURE__*/ defineConta
   'size',
   'disabled',
   'removeLabel',
+  'reorderLabel',
+  'reorderHelp',
   'ki-change',
   'ki-remove',
   'ki-activate'

@@ -20,7 +20,7 @@ export type KiFabPosition = 'static' | 'fixed';
 // Shadow DOM keeps the native control and its focus styling together.
 @Component({
   tag: 'ki-fab',
-  styleUrl: 'ki-fab.css',
+  styleUrls: ['ki-fab.css', 'ki-fab.surface.css'],
   shadow: true,
 })
 export class KiFab {
@@ -109,7 +109,8 @@ export class KiFab {
   render() {
     const href = this.href?.trim();
     const attrs = {
-      class: 'control',
+      class: 'control fab-control',
+      'data-variant': this.variant,
       part: 'control',
       'aria-label': this.label,
       'data-expanded': this.extended && !this.collapsed ? '' : undefined,

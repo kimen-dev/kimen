@@ -28,3 +28,12 @@ document or shadow root. Set the trigger's accessible name directly.
 
 For an important count update, update the trigger name and the counter, then
 write one localized announcement to the pre-existing status region.
+
+The separator cuts the counter out of the trigger. It matches the page surface
+by default. On a card with an `s2` background, set the ring color on the card.
+
+```css
+.card {
+  --ki-counter-ring: var(--ki-surface-s2);
+}
+```

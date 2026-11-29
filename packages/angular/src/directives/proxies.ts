@@ -163,14 +163,14 @@ export declare interface KiAiLabel extends Components.KiAiLabel {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiAlert,
-  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'tone']
+  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'layout', 'tone']
 })
 @Component({
   selector: 'ki-alert',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'tone'],
+  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'layout', 'tone'],
 })
 export class KiAlert {
   protected el: HTMLKiAlertElement;
@@ -497,14 +497,14 @@ export declare interface KiCheckboxGroup extends Components.KiCheckboxGroup {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiChip,
-  inputs: ['disabled', 'removable', 'removeLabel', 'selected', 'size', 'type', 'value']
+  inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value']
 })
 @Component({
   selector: 'ki-chip',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'removable', 'removeLabel', 'selected', 'size', 'type', 'value'],
+  inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value'],
 })
 export class KiChip {
   protected el: HTMLKiChipElement;
@@ -841,7 +841,7 @@ export declare interface KiDivider extends Components.KiDivider {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiDrawer,
-  inputs: ['closeLabel', 'closeOnBackdrop', 'heading', 'modal', 'open', 'placement', 'size'],
+  inputs: ['closeLabel', 'heading', 'modal', 'open', 'placement', 'size'],
   methods: ['show', 'close']
 })
 @Component({
@@ -849,7 +849,7 @@ export declare interface KiDivider extends Components.KiDivider {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['closeLabel', 'closeOnBackdrop', { name: 'heading', required: true }, 'modal', 'open', 'placement', 'size'],
+  inputs: ['closeLabel', { name: 'heading', required: true }, 'modal', 'open', 'placement', 'size'],
 })
 export class KiDrawer {
   protected el: HTMLKiDrawerElement;
@@ -938,14 +938,14 @@ export declare interface KiFabMenu extends Components.KiFabMenu {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiFabMenuItem,
-  inputs: ['href', 'iconName', 'value']
+  inputs: ['href', 'iconName', 'value', 'variant']
 })
 @Component({
   selector: 'ki-fab-menu-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['href', 'iconName', 'value'],
+  inputs: ['href', 'iconName', 'value', 'variant'],
 })
 export class KiFabMenuItem {
   protected el: HTMLKiFabMenuItemElement;
@@ -1293,14 +1293,14 @@ export declare interface KiMarkdown extends Components.KiMarkdown {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiMenu,
-  inputs: ['anchor', 'clearLabel', 'filterLabel', 'filterResultsLabel', 'open', 'placement']
+  inputs: ['anchor', 'filterLabel', 'filterResultsLabel', 'open', 'placement']
 })
 @Component({
   selector: 'ki-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['anchor', 'clearLabel', 'filterLabel', 'filterResultsLabel', 'open', 'placement'],
+  inputs: ['anchor', 'filterLabel', 'filterResultsLabel', 'open', 'placement'],
 })
 export class KiMenu {
   protected el: HTMLKiMenuElement;

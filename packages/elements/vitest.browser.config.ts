@@ -32,6 +32,7 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 
 const browser = configuredBrowser as SupportedBrowser;
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
+const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
   ['browser-tests', 'src/components/ki-*'].map(
     (directory) => `${directory}/**/${suffix}.browser.spec.{ts,tsx}`,
@@ -248,6 +249,12 @@ export default defineConfig({
           async ({ page }, theme: 'onmars' | 'material3', withFonts: boolean) =>
             measureThemeFonts(page, theme, withFonts),
         ),
+        captureOverlayFixture: defineBrowserCommand(async ({ iframe }) => {
+          const png = await iframe
+            .locator('#overlay-arrow-fixture')
+            .screenshot({ scale: 'device' });
+          return png.toString('base64');
+        }),
         // `null` restores the suite BASELINE (light — Playwright's context
         // default every spec was written against), not the host preference:
         // `emulateMedia({ colorScheme: null })` re-exposes the machine's
@@ -612,6 +619,7 @@ export default defineConfig({
             ...browserSpecPatterns('*.dark'),
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
+            overlayArrowSpec,
             ...visualExcludes,
           ],
           // Files in one browser setup have isolated DOMs but share the
@@ -644,6 +652,18 @@ export default defineConfig({
           include: inputDeviceSpecs,
           fileParallelism: false,
         },
+        // Rasterize the seam at actual device scales in each release engine.
+        ...[1, 1.25, 1.5, 2].map((deviceScaleFactor) => ({
+          browser,
+          name: `${browser}-overlay-arrow-${deviceScaleFactor}`,
+          include: [overlayArrowSpec],
+          provider: playwright({
+            ...(browser === 'chromium' ? { launchOptions: { channel: 'chromium' } } : {}),
+            contextOptions: { deviceScaleFactor, viewport: { width: 640, height: 480 } },
+          }),
+          provide: { overlayDeviceScale: deviceScaleFactor },
+          fileParallelism: false,
+        })),
       ],
     },
   },

@@ -13,5 +13,16 @@ export default {
     row(avatarSizeRow(` label="Ada Lovelace" src="${avatarPortrait}"`)),
     row(avatarSizeRow(' label="Ada Lovelace" initials="AL"')),
     row(avatarSizeRow(' label="Unknown member"')),
+    row(`
+      <ki-avatar label="Ada Lovelace, online" initials="AL" size="xxs">
+        <ki-counter slot="counter" tone="success" dot></ki-counter>
+      </ki-avatar>
+      <ki-avatar label="Ada Lovelace" src="${avatarPortrait}" size="lg" dir="rtl">
+        <ki-status slot="status" tone="success" label="Online" ring></ki-status>
+      </ki-avatar>
+      <ki-avatar label="Team inbox, 12 pending" initials="TI">
+        <ki-counter slot="counter" tone="neutral" value="12"></ki-counter>
+      </ki-avatar>
+    `),
   ].join(''),
 } satisfies VisualGallery;

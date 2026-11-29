@@ -5,6 +5,7 @@ export type ThemeFindingCode =
   | 'unitless-dimension'
   | 'type-mismatch'
   | 'unread-token'
+  | 'unblurred-translucent-panel'
   | 'mode-token'
   | 'invalid-css'
   | 'unreadable-file';

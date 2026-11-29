@@ -8,6 +8,8 @@
   --ki-text-high-em: 10px;
   --ki-motion-duration-fast: 80;
   --ki-text-supporting: "red";
+  --ki-select-listbox-bg: rgb(255 255 255 / 80%);
+  --ki-select-listbox-backdrop-filter: none;
 }
 
 :root:has([data-ki-contrast="more"]) {

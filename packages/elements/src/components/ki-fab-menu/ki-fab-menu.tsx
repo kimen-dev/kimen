@@ -38,7 +38,11 @@ export interface KiFabMenuSelectDetail {
  * @part scrim - The optional pointer-dismissible overlay behind the menu.
  */
 // The native trigger and its controlled menu share a shadow root for the ARIA ID reference.
-@Component({ tag: 'ki-fab-menu', styleUrl: 'ki-fab-menu.css', shadow: true })
+@Component({
+  tag: 'ki-fab-menu',
+  styleUrls: ['ki-fab-menu.css', '../ki-fab/ki-fab.surface.css'],
+  shadow: true,
+})
 export class KiFabMenu {
   @Element() private readonly host!: HTMLElement;
 
@@ -288,6 +292,7 @@ export class KiFabMenu {
           />
         )}
         <button
+          class="fab-control"
           part="trigger"
           type="button"
           tabIndex={0}

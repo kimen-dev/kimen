@@ -18,8 +18,12 @@ export const Filters: Story = {
         Filters
       </ki-button>
       <ki-popover {...args} for="story-filters">
-        <ki-checkbox checked>Open incidents</ki-checkbox>
-        <ki-checkbox>Assigned to me</ki-checkbox>
+        <ki-checkbox-group label="Show">
+          <ki-checkbox value="open" checked>
+            Open incidents
+          </ki-checkbox>
+          <ki-checkbox value="assigned">Assigned to me</ki-checkbox>
+        </ki-checkbox-group>
       </ki-popover>
     </div>
   ),

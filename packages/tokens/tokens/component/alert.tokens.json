@@ -11,7 +11,11 @@
       },
       "gap": {
         "$value": "{ki.space.xl}",
-        "$description": "12px gap between the alert icon, text and actions."
+        "$description": "Gap between the alert's rows: the text and the actions."
+      },
+      "icon-gap": {
+        "$value": "{ki.space.xl}",
+        "$description": "Gap between the inline icon and the text."
       },
       "text-gap": {
         "$value": "{ki.space.xs}",
@@ -274,6 +278,16 @@
         "glyph-size": {
           "$value": "{ki.space.5xl}",
           "$description": "20px glyph inside the alert icon frame."
+        }
+      },
+      "inline": {
+        "icon-size": {
+          "$value": "{ki.space.7xl}",
+          "$description": "dimension used by the alert component for the inline icon frame."
+        },
+        "icon-glyph-size": {
+          "$value": "{ki.space.3xl}",
+          "$description": "dimension used by the alert component for the inline icon glyph."
         }
       },
       "actions": {

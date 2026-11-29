@@ -1,0 +1,40 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-dialog/cssProperties/--ki-dialog-footer-padding-block-end": "230b079e2c1a7e884ec8fca73e7b9a1dc10587e11b9f3dd1ff92d64bb428c9ba",
+    "/packages/@kimen~1elements/components/ki-dialog/cssProperties/--ki-dialog-footer-padding-block-start": "4b073bacb89bf1cd03367dacd15181a44c26d08b26ec2eeb9378bb9422ef3f37",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-dialog-footer-padding-block-end": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-dialog-footer-padding-block-start": "034276fa6ab4c73ee7b166f84a216ff98ad79138ca9e116480fae809f56ebf65",
+    "/packages/@kimen~1tokens/tokens/--ki-dialog-footer-padding-block-end": "1532ce1336ba1510fca5db490e3f2cafa1488bf83410ba5f9f9e0f753d775a95",
+    "/packages/@kimen~1tokens/tokens/--ki-dialog-footer-padding-block-start": "e5581aa67ed9b97f722065790ac7433d9171997eeda7f0e4e9a671048028e747"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "The onmars dialog footer block padding defaults change from 24px to 16px.",
+  "release": "major",
+  "schemaVersion": 2
+}

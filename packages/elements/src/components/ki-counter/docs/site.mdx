@@ -38,6 +38,18 @@ trigger such as a link, set `for` to its ID in the same document or shadow root.
 Include the meaning in the trigger's accessible name. For important changes,
 update a pre-existing polite status region once with the localized message.
 
+## Separator ring
+
+The ring cuts the counter out of the trigger and paints outside the indicator.
+It uses the page surface by default. On a different surface, set
+`--ki-counter-ring` on the container to match the background behind the trigger.
+
+```css
+.card {
+  --ki-counter-ring: var(--ki-surface-s2);
+}
+```
+
 ## API reference
 
 <CemApi tag="ki-counter" />

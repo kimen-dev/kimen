@@ -702,9 +702,10 @@ describe('ki-tooltip pointer path in a real browser', () => {
   });
 
   // Tooltip master (12089:7621): every direction draws a pointer toward the
-  // trigger, 16px across and 8px deep. Drawn as a square turned 45 degrees and
-  // centred on the bubble edge, so its box is 16x16 and its centre on that edge.
-  // A flex host gives the CSS anchor and its slotted button the same centre.
+  // trigger, 16px across and 8px deep at the bubble's edge. Check the exposed
+  // depth instead of the rotated box, which includes the overlap: a square
+  // turned 45 degrees is twice as wide as it is deep past the edge. A flex
+  // host gives the CSS anchor and its slotted button the same centre.
   it.each(placements)(
     'S1 S11 a %s tooltip points its arrow at the centre of the trigger',
     async (placement) => {
@@ -718,16 +719,17 @@ describe('ki-tooltip pointer path in a real browser', () => {
       const bubble = requireTooltip(host).getBoundingClientRect();
       const arrow = arrowOf(host).getBoundingClientRect();
       const target = centre(trigger.getBoundingClientRect());
-      const tip = centre(arrow);
+      const center = centre(arrow);
 
-      expect(arrow.width).toBeCloseTo(16, 0);
-      expect(arrow.height).toBeCloseTo(16, 0);
+      expect(arrow.width).toBeCloseTo(arrow.height, 1);
       if (placement === 'top' || placement === 'bottom') {
-        expect(tip.x).toBeCloseTo(target.x, 0);
-        expect(tip.y).toBeCloseTo(placement === 'top' ? bubble.bottom : bubble.top, 0);
+        expect(center.x).toBeCloseTo(target.x, 0);
+        const depth = placement === 'top' ? arrow.bottom - bubble.bottom : bubble.top - arrow.top;
+        expect(depth).toBeCloseTo(8, 0);
       } else {
-        expect(tip.y).toBeCloseTo(target.y, 0);
-        expect(tip.x).toBeCloseTo(placement === 'start' ? bubble.right : bubble.left, 0);
+        expect(center.y).toBeCloseTo(target.y, 0);
+        const depth = placement === 'start' ? arrow.right - bubble.right : bubble.left - arrow.left;
+        expect(depth).toBeCloseTo(8, 0);
       }
     },
   );

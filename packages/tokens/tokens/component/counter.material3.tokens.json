@@ -4,6 +4,10 @@
       "ring": {
         "$value": "{ki.surface.s0}",
         "$description": "Material 3 base surface for the separating ring."
+      },
+      "ring-width": {
+        "$value": "{ki.notification-marker.ring-width}",
+        "$description": "Material 3 separator thickness."
       }
     }
   }

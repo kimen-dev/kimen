@@ -272,6 +272,11 @@ export namespace Components {
          */
         "heading"?: string;
         /**
+          * Layout of the icon relative to the text. Use `stacked` to place it above the text.
+          * @default 'inline'
+         */
+        "layout": 'inline' | 'stacked';
+        /**
           * Semantic intent for visual styling and live-region urgency. `danger` and `warning` expose `role="alert"`; `neutral`, `success`, `info`, absent, and unrecognized values expose `role="status"`. Unknown values keep rendering and fall back to the neutral token matrix by CSS construction.  When to use: choose the tone that describes the page or section state. When NOT to use: do not use tone for layout, density, or filled-vs-outlined styling; those are token/theme decisions.
           * @default 'neutral'
          */
@@ -361,7 +366,6 @@ export namespace Components {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface KiAvatar {
         /**
@@ -863,7 +867,8 @@ export namespace Components {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -883,6 +888,16 @@ export namespace Components {
           * @default 'Remove'
          */
         "removeLabel": string;
+        /**
+          * Localized tooltip and accessible description for the reorder grip.
+          * @default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
+         */
+        "reorderHelp": string;
+        /**
+          * Localized action prefix in the grip's accessible name, followed by the chip label.
+          * @default 'Move'
+         */
+        "reorderLabel": string;
         /**
           * The pressed state of a filter chip. The user can toggle it in place.
           * @default false
@@ -925,7 +940,7 @@ export namespace Components {
          */
         "reorderAnnouncement": string;
         /**
-          * Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
+          * Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
           * @default false
          */
         "reorderable": boolean;
@@ -1339,6 +1354,8 @@ export namespace Components {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
+     * The ring cuts the counter out of the trigger. Match the surface behind it
+     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -1592,11 +1609,6 @@ export namespace Components {
          */
         "closeLabel"?: string;
         /**
-          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
-          * @default true
-         */
-        "closeOnBackdrop": boolean;
-        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -1776,6 +1788,11 @@ export namespace Components {
           * Stable selection identifier. When omitted, the menu reports the trimmed visible label.
          */
         "value"?: string;
+        /**
+          * Color variant of this action. The default uses the theme's menu action palette.
+          * @default 'secondary'
+         */
+        "variant": KiFabVariant1;
     }
     /**
      * A decorative glyph centered on a tinted tile.
@@ -2239,7 +2256,7 @@ export namespace Components {
          */
         "aiSuggestionText": string;
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -2480,11 +2497,6 @@ export namespace Components {
          */
         "anchor": string;
         /**
-          * Accessible name of the button that clears a nonempty filter.
-          * @default 'Clear filter'
-         */
-        "clearLabel": string;
-        /**
           * Accessible name and placeholder of the filter. Omit to hide the field.
           * @default ''
          */
@@ -2624,7 +2636,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Place the bar edge to edge or inset it as a raised surface.
+          * Place the bar edge to edge or inset it as a raised pill.
           * @default 'fixed'
          */
         "variant": KiMobileNavVariant;
@@ -3204,7 +3216,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Lucide icon name. Import custom names before mounting. Unavailable names use star.
+          * Lucide glyph for every step. Use a glyph the page or host has registered; unknown names fall back to star. When you change it, also set option-label and option-singular-label.
           * @default 'star'
          */
         "iconName": string;
@@ -3224,12 +3236,12 @@ export namespace Components {
          */
         "name"?: string;
         /**
-          * Accessible name pattern for the other choices. Use {value} for the choice.
+          * Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.
           * @default '{value} stars'
          */
         "optionLabel": string;
         /**
-          * Accessible name pattern for the one-star choice. Use {value} for the choice.
+          * Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.
           * @default '{value} star'
          */
         "optionSingularLabel": string;
@@ -3882,14 +3894,15 @@ export namespace Components {
         "variant": 'ring' | 'dots';
     }
     /**
-     * An invisible flex container for one row or column with Kimen spacing steps.
-     * @whenToUse keep the same spacing in hand-written and generated layouts.
-     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
+     * A passive flex layout for content on one axis.
+     * @whenToUse arrange content in a vertical sequence or a horizontal row with
+     * consistent token spacing.
+     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface KiStack {
         /**
-          * Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
+          * Cross-axis alignment, stretch by default.
           * @default 'stretch'
          */
         "align": KiStackAlign;
@@ -3904,12 +3917,12 @@ export namespace Components {
          */
         "gap": KiLayoutGap;
         /**
-          * Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
+          * Main-axis distribution, start by default. Use between to distribute spare space.
           * @default 'start'
          */
         "justify": KiStackJustify;
         /**
-          * Allows items to continue on a new flex line when space runs out. Defaults to false.
+          * Allow items to continue on a new line. Defaults to false.
           * @default false
          */
         "wrap": boolean;
@@ -3971,12 +3984,10 @@ export namespace Components {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -4132,8 +4143,8 @@ export namespace Components {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately. Give the
-     * switch a visible label or an accessible name from its context.
+     * @whenToUse binary settings whose change takes effect immediately, always
+     * with a slotted label.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -4317,7 +4328,7 @@ export namespace Components {
      */
     interface KiTextarea {
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -4806,7 +4817,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Accessible name for the compact header's disclosure button. Override for localization.
+          * Accessible name for the compact navigation button and menu. Override for localization.
           * @default 'Open navigation'
          */
         "navigationLabel": string;
@@ -4836,7 +4847,7 @@ export namespace Components {
          */
         "sticky": boolean;
         /**
-          * Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
+          * Supporting text displayed under the screen heading.
           * @default ''
          */
         "subtitle": string;
@@ -5219,7 +5230,6 @@ declare global {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface HTMLKiAvatarElement extends Components.KiAvatar, HTMLStencilElement {
     }
@@ -5446,7 +5456,8 @@ declare global {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -5646,6 +5657,8 @@ declare global {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
+     * The ring cuts the counter out of the trigger. Match the surface behind it
+     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -6693,9 +6706,10 @@ declare global {
         new (): HTMLKiSpinnerElement;
     };
     /**
-     * An invisible flex container for one row or column with Kimen spacing steps.
-     * @whenToUse keep the same spacing in hand-written and generated layouts.
-     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
+     * A passive flex layout for content on one axis.
+     * @whenToUse arrange content in a vertical sequence or a horizontal row with
+     * consistent token spacing.
+     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface HTMLKiStackElement extends Components.KiStack, HTMLStencilElement {
@@ -6722,12 +6736,10 @@ declare global {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -6824,8 +6836,8 @@ declare global {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately. Give the
-     * switch a visible label or an accessible name from its context.
+     * @whenToUse binary settings whose change takes effect immediately, always
+     * with a slotted label.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -7444,6 +7456,11 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
+          * Layout of the icon relative to the text. Use `stacked` to place it above the text.
+          * @default 'inline'
+         */
+        "layout"?: 'inline' | 'stacked';
+        /**
           * Fired once after the user dismisses the alert — emitted after the alert is hidden and focus has been handed to the next control. `detail` is `null` and the event is not cancelable (the alert is already gone when it runs). When to use: record acknowledgement, or advance an application flow after a user closes the alert. When NOT to use: do not treat it as a veto point, and do not expect it for programmatic `dismissed` changes — it fires only for user activation.
          */
         "onKi-dismiss"?: (event: KiAlertCustomEvent<null>) => void;
@@ -7553,7 +7570,6 @@ declare namespace LocalJSX {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface KiAvatar {
         /**
@@ -8071,7 +8087,8 @@ declare namespace LocalJSX {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -8107,6 +8124,16 @@ declare namespace LocalJSX {
           * @default 'Remove'
          */
         "removeLabel"?: string;
+        /**
+          * Localized tooltip and accessible description for the reorder grip.
+          * @default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
+         */
+        "reorderHelp"?: string;
+        /**
+          * Localized action prefix in the grip's accessible name, followed by the chip label.
+          * @default 'Move'
+         */
+        "reorderLabel"?: string;
         /**
           * The pressed state of a filter chip. The user can toggle it in place.
           * @default false
@@ -8153,7 +8180,7 @@ declare namespace LocalJSX {
          */
         "reorderAnnouncement"?: string;
         /**
-          * Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
+          * Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
           * @default false
          */
         "reorderable"?: boolean;
@@ -8607,6 +8634,8 @@ declare namespace LocalJSX {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
+     * The ring cuts the counter out of the trigger. Match the surface behind it
+     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -8868,11 +8897,6 @@ declare namespace LocalJSX {
          */
         "closeLabel"?: string;
         /**
-          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
-          * @default true
-         */
-        "closeOnBackdrop"?: boolean;
-        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -8882,7 +8906,7 @@ declare namespace LocalJSX {
          */
         "modal"?: boolean;
         /**
-          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. A scrim click reports detail.reason as 'backdrop'.
+          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. The event carries the reason in detail.reason.
          */
         "onKi-close"?: (event: KiDrawerCustomEvent<KiDrawerCloseDetail>) => void;
         /**
@@ -9068,6 +9092,11 @@ declare namespace LocalJSX {
           * Stable selection identifier. When omitted, the menu reports the trimmed visible label.
          */
         "value"?: string;
+        /**
+          * Color variant of this action. The default uses the theme's menu action palette.
+          * @default 'secondary'
+         */
+        "variant"?: KiFabVariant1;
     }
     /**
      * A decorative glyph centered on a tinted tile.
@@ -9555,7 +9584,7 @@ declare namespace LocalJSX {
          */
         "aiSuggestionText"?: string;
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -9812,11 +9841,6 @@ declare namespace LocalJSX {
          */
         "anchor"?: string;
         /**
-          * Accessible name of the button that clears a nonempty filter.
-          * @default 'Clear filter'
-         */
-        "clearLabel"?: string;
-        /**
           * Accessible name and placeholder of the filter. Omit to hide the field.
           * @default ''
          */
@@ -9972,7 +9996,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Place the bar edge to edge or inset it as a raised surface.
+          * Place the bar edge to edge or inset it as a raised pill.
           * @default 'fixed'
          */
         "variant"?: KiMobileNavVariant;
@@ -10594,7 +10618,7 @@ declare namespace LocalJSX {
          */
         "form"?: string;
         /**
-          * Lucide icon name. Import custom names before mounting. Unavailable names use star.
+          * Lucide glyph for every step. Use a glyph the page or host has registered; unknown names fall back to star. When you change it, also set option-label and option-singular-label.
           * @default 'star'
          */
         "iconName"?: string;
@@ -10618,12 +10642,12 @@ declare namespace LocalJSX {
          */
         "onKi-change"?: (event: KiRatingCustomEvent<{ value: number }>) => void;
         /**
-          * Accessible name pattern for the other choices. Use {value} for the choice.
+          * Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.
           * @default '{value} stars'
          */
         "optionLabel"?: string;
         /**
-          * Accessible name pattern for the one-star choice. Use {value} for the choice.
+          * Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.
           * @default '{value} star'
          */
         "optionSingularLabel"?: string;
@@ -11320,14 +11344,15 @@ declare namespace LocalJSX {
         "variant"?: 'ring' | 'dots';
     }
     /**
-     * An invisible flex container for one row or column with Kimen spacing steps.
-     * @whenToUse keep the same spacing in hand-written and generated layouts.
-     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
+     * A passive flex layout for content on one axis.
+     * @whenToUse arrange content in a vertical sequence or a horizontal row with
+     * consistent token spacing.
+     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface KiStack {
         /**
-          * Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
+          * Cross-axis alignment, stretch by default.
           * @default 'stretch'
          */
         "align"?: KiStackAlign;
@@ -11342,12 +11367,12 @@ declare namespace LocalJSX {
          */
         "gap"?: KiLayoutGap;
         /**
-          * Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
+          * Main-axis distribution, start by default. Use between to distribute spare space.
           * @default 'start'
          */
         "justify"?: KiStackJustify;
         /**
-          * Allows items to continue on a new flex line when space runs out. Defaults to false.
+          * Allow items to continue on a new line. Defaults to false.
           * @default false
          */
         "wrap"?: boolean;
@@ -11409,12 +11434,10 @@ declare namespace LocalJSX {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -11574,8 +11597,8 @@ declare namespace LocalJSX {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately. Give the
-     * switch a visible label or an accessible name from its context.
+     * @whenToUse binary settings whose change takes effect immediately, always
+     * with a slotted label.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -11775,7 +11798,7 @@ declare namespace LocalJSX {
      */
     interface KiTextarea {
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -12284,7 +12307,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Accessible name for the compact header's disclosure button. Override for localization.
+          * Accessible name for the compact navigation button and menu. Override for localization.
           * @default 'Open navigation'
          */
         "navigationLabel"?: string;
@@ -12314,7 +12337,7 @@ declare namespace LocalJSX {
          */
         "sticky"?: boolean;
         /**
-          * Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
+          * Supporting text displayed under the screen heading.
           * @default ''
          */
         "subtitle"?: string;
@@ -12453,6 +12476,7 @@ declare namespace LocalJSX {
     }
     interface KiAlertAttributes {
         "tone": KiAlertTone | (string & {});
+        "layout": 'inline' | 'stacked';
         "heading": string;
         "dismissible": boolean;
         "dismissLabel": string;
@@ -12578,6 +12602,8 @@ declare namespace LocalJSX {
         "size": KiChipSize;
         "disabled": boolean;
         "removeLabel": string;
+        "reorderLabel": string;
+        "reorderHelp": string;
     }
     interface KiChipGroupAttributes {
         "label": string;
@@ -12722,7 +12748,6 @@ declare namespace LocalJSX {
         "open": boolean;
         "size": string;
         "modal": boolean;
-        "closeOnBackdrop": boolean;
         "closeLabel": string;
     }
     interface KiEmptyStateAttributes {
@@ -12762,6 +12787,7 @@ declare namespace LocalJSX {
         "iconName": string;
         "href": string;
         "value": string;
+        "variant": KiFabVariant;
     }
     interface KiFeatureIconAttributes {
         "tone": KiFeatureIconTone;
@@ -12905,7 +12931,6 @@ declare namespace LocalJSX {
         "open": boolean;
         "placement": KiMenuPlacement;
         "filterLabel": string;
-        "clearLabel": string;
         "filterResultsLabel": string;
     }
     interface KiMenuGroupAttributes {
@@ -13559,7 +13584,6 @@ declare module "@stencil/core" {
              * @whenNotToUse as a clickable control (compose the avatar inside an
              * interactive host such as ki-button), for logos or arbitrary illustrations
              * (plain `img`), or unlabeled when no adjacent text names the identity.
-             * Use the counter slot for a decorative count or presence dot.
              */
             "ki-avatar": LocalJSX.IntrinsicElements["ki-avatar"] & JSXBase.HTMLAttributes<HTMLKiAvatarElement>;
             /**
@@ -13673,7 +13697,8 @@ declare module "@stencil/core" {
             /**
              * A compact filter toggle, removable picked value, or contextual action.
              * @whenToUse apply independent filters, represent values selected in an entry
-             * field, or offer a small contextual action alongside content.
+             * field, or offer a small contextual action alongside content. Register
+             * ki-tooltip alongside direct imports to show the reorder grip's help.
              * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
              * prompts, or mutually exclusive choices (ki-radio-group).
              */
@@ -13750,6 +13775,8 @@ declare module "@stencil/core" {
              * @whenToUse mark unread or pending items on a trigger, or presence on an
              * avatar. Supply the full meaning in the host's accessible name and use a
              * page-owned polite live region for important updates.
+             * The ring cuts the counter out of the trigger. Match the surface behind it
+             * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
              * @whenNotToUse for an object's status (use ki-badge), a count inside a list
              * row (use text or ki-badge), or an announcement that needs its own semantics.
              */
@@ -14277,9 +14304,10 @@ declare module "@stencil/core" {
              */
             "ki-spinner": LocalJSX.IntrinsicElements["ki-spinner"] & JSXBase.HTMLAttributes<HTMLKiSpinnerElement>;
             /**
-             * An invisible flex container for one row or column with Kimen spacing steps.
-             * @whenToUse keep the same spacing in hand-written and generated layouts.
-             * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
+             * A passive flex layout for content on one axis.
+             * @whenToUse arrange content in a vertical sequence or a horizontal row with
+             * consistent token spacing.
+             * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
              * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
              */
             "ki-stack": LocalJSX.IntrinsicElements["ki-stack"] & JSXBase.HTMLAttributes<HTMLKiStackElement>;
@@ -14296,12 +14324,10 @@ declare module "@stencil/core" {
              * A tiny, non-interactive status dot that marks the state of a nearby item.
              * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
              * on) the item it describes: presence on an avatar, health of a service
-             * list entry, connection state in a toolbar. Label it (`label`) or pair it
-             * with adjacent visible text — color is never the only carrier of the
-             * meaning (WCAG 1.4.1).
+             * list entry, connection state in a toolbar. Use the avatar's `status` slot
+             * for edge placement. Label it (`label`) or pair it with visible state text.
              * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-             * never renders text), notification counters or the overlay attachment
-             * mechanism (a future, separate nav-badge concern), messages that need
+             * never renders text), notification counts (ki-counter), messages that need
              * attention or announcement (ki-alert — the dot has no live region),
              * progress or loading (ki-progress). An unlabeled dot without adjacent
              * visible text is an authoring mistake (WCAG 1.4.1).
@@ -14362,8 +14388,8 @@ declare module "@stencil/core" {
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
              * `willValidate` synchronously on a defined custom element.
-             * @whenToUse binary settings whose change takes effect immediately. Give the
-             * switch a visible label or an accessible name from its context.
+             * @whenToUse binary settings whose change takes effect immediately, always
+             * with a slotted label.
              * @whenNotToUse selections collected for later form submission; use
              * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
              * choices, and ki-button for actions.

@@ -25,6 +25,10 @@
         "$value": "{ki.control.compact-pill.inset-action}",
         "$description": "Trailing inset beside a pill action."
       },
+      "grip-inset": {
+        "$value": "{ki.control.compact-pill.inset-action}",
+        "$description": "Leading inset for the reorder grip."
+      },
       "gap": {
         "$value": "{ki.control.compact-pill.gap}",
         "$description": "Gap between content in a compact pill."

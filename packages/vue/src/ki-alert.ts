@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiAlert } from '@kimen/elements/components
 
 export const KiAlert: StencilVueComponent<JSX.KiAlert> = /*@__PURE__*/ defineContainer<JSX.KiAlert>('ki-alert', defineKiAlert, [
   'tone',
+  'layout',
   'heading',
   'dismissible',
   'dismissLabel',

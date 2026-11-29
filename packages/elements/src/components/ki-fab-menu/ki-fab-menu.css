@@ -38,39 +38,23 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  min-inline-size: max(var(--ki-fab-size), var(--ki-density-target-min));
-  min-block-size: max(var(--ki-fab-size), var(--ki-density-target-min));
   margin: 0;
   padding: 0;
   appearance: none;
   border: 0;
-  border-radius: var(--ki-fab-radius);
-  background-color: var(--ki-fab-bg);
-  background-image: var(--ki-fab-bg-image);
-  backdrop-filter: var(--ki-fab-backdrop-filter);
-  color: var(--ki-fab-fg);
-  box-shadow: var(--ki-fab-shadow);
   cursor: pointer;
   font: inherit;
   font-size: var(--ki-fab-icon-size);
   line-height: 1;
 }
 
-/* The default secondary trigger has a pair of its own, so a theme can give
- * the menu's FAB the primary ink without restyling the secondary ki-fab. */
 [part="trigger"][data-variant="secondary"] {
-  --ki-fab-bg: var(--ki-fab-menu-trigger-bg);
-  --ki-fab-fg: var(--ki-fab-menu-trigger-fg);
-}
-
-[part="trigger"][data-variant="primary"] {
-  --ki-fab-bg: var(--ki-fab-primary-bg);
-  --ki-fab-fg: var(--ki-fab-primary-fg);
-}
-
-[part="trigger"][data-variant="surface"] {
-  --ki-fab-bg: var(--ki-fab-surface-bg);
-  --ki-fab-fg: var(--ki-fab-surface-fg);
+  --_ki-fab-rest-bg: var(--ki-fab-menu-trigger-bg);
+  --_ki-fab-ink: var(--ki-fab-menu-trigger-fg);
+  --_ki-fab-hover-bg: var(--ki-fab-menu-trigger-hover-bg);
+  --_ki-fab-hover-overlay: var(--ki-fab-menu-trigger-hover-overlay);
+  --_ki-fab-active-bg: var(--ki-fab-menu-trigger-active-bg);
+  --_ki-fab-active-overlay: var(--ki-fab-menu-trigger-active-overlay);
 }
 
 [part="trigger"]:disabled {
@@ -109,7 +93,7 @@
     var(--ki-fab-offset) -
     var(--ki-fab-mobile-nav-block-size) -
     env(safe-area-inset-bottom) -
-    max(var(--ki-fab-size), var(--ki-density-target-min)) -
+    max(var(--ki-fab-size), var(--_ki-fab-target-min)) -
     var(--ki-fab-menu-trigger-gap)
   );
 }
@@ -125,25 +109,17 @@ slot {
   display: none;
 }
 
-@media (hover: hover) {
-  [part="trigger"]:not(:disabled):hover {
-    box-shadow: var(--ki-fab-hover-shadow);
+@media (prefers-reduced-motion: no-preference) {
+  [part="trigger"] {
+    transition-property: background-color, box-shadow, transform;
+    transition-duration: var(--ki-motion-duration-fast);
+    transition-timing-function: var(--ki-motion-easing-out);
   }
 }
 
 @media (forced-colors: active) {
-  [part="trigger"] {
-    border: var(--ki-fab-forced-colors-border-width) solid ButtonBorder;
-    background-color: ButtonFace;
-    color: ButtonText;
-  }
-
   [part="trigger"]:disabled {
     color: GrayText;
-  }
-
-  [part="trigger"]:focus-visible {
-    outline-color: Highlight;
   }
 
   [part="scrim"] {

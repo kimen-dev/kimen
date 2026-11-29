@@ -343,15 +343,30 @@ Feature: Avatar
     When the page renders
     Then all three avatars render
     And no counter appears, not even "+0"
+
+  # Family: core behavior (appended)
+  # S16
+  Scenario: A presence dot follows the avatar edge
+    Given avatars at every size with a decorative counter dot or a labeled status
+    When the avatars render in either reading direction
+    Then each dot is centered on the lower trailing diagonal of a round avatar
+    And each dot sits in the lower trailing corner of a square avatar
+
+  # Family: assistive-tech outcome (appended)
+  # S17
+  Scenario: A slotted status exposes its label independently of the avatar
+    Given a named avatar with status "Online" and a decorative avatar with status "Busy"
+    When the accessibility tree is queried
+    Then it exposes both statuses as named images independently of the avatar names
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S14, S15 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S14, S15, S16 | |
 | Keyboard path | S7 | |
-| Assistive-tech outcome | S8, S9, S10 | |
+| Assistive-tech outcome | S8, S9, S10, S17 | |
 | Form participation | | N/A — ki-avatar and ki-avatar-group are static, non-interactive identity visuals: they never carry user input, contribute no value to form data and are not form-associated (charter-listed valid N/A, 010/016 precedent). |
 | Theming | S11, S12, S13 | |
 
@@ -368,9 +383,10 @@ Feature: Avatar
   runtime states of one element; no `type` attribute exists.
 - **FR-002**: The `label` attribute MUST be the avatar's accessible name:
   with a label the avatar exposes image semantics named by it (in every
-  content mode); without a label the avatar is decorative and MUST expose
+  content mode); without a label the avatar visual is decorative and MUST expose
   nothing to assistive technology. The portrait never carries a second
-  alternative text of its own — the label is the single name.
+  alternative text of its own — the label is the single name. A labeled status
+  remains independently exposed for both named and decorative avatars.
 - **FR-003**: Initials MUST render verbatim from the `initials` attribute —
   never derived from the label, never truncated by the component. When a
   label is present the initials are presentational: assistive technology
@@ -545,11 +561,8 @@ Feature: Avatar
 - Image loading policy (lazy/eager, referrer, CORS) follows the platform
   defaults of the underlying image; tuning attributes could land later as
   additive MINOR.
-- Host-level image semantics (FR-002) are a justified structural-role
-  deviation from "semantic HTML first", exactly as 016 recorded for
-  list/listitem: the named content lives across the shadow boundary, and an
-  image role with a name is document-structure semantics, not an APG
-  interactive widget pattern.
+- The avatar visual carries the image semantics (FR-002). The status slot
+  is a sibling so its label remains accessible.
 - No motion: avatars are static in v1 (no load transitions), so
   `prefers-reduced-motion` is not applicable.
 - An empty `ki-avatar-group` and foreign children inside it are authoring

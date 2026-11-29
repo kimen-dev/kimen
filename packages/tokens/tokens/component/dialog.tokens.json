@@ -167,12 +167,12 @@
       },
       "footer": {
         "padding-block-start": {
-          "$value": "{ki.space.7xl}",
-          "$description": "Footer section block padding start (24px)."
+          "$value": "{ki.space.3xl}",
+          "$description": "Block-start padding of the dialog footer."
         },
         "padding-block-end": {
-          "$value": "{ki.space.7xl}",
-          "$description": "Footer section block padding end (24px)."
+          "$value": "{ki.space.3xl}",
+          "$description": "Block-end padding of the dialog footer."
         },
         "padding-inline": {
           "$value": "{ki.space.5xl}",

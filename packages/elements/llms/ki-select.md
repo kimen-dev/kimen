@@ -154,13 +154,14 @@ None.
 - `--ki-select-lg-radius`: Radius at size lg. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-select-line-height`: Trigger value line height (24px). Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-select-listbox-backdrop-filter`: Complete backdrop filter behind the select listbox. Default: `var(--ki-effect-component-listbox-backdrop-filter)`.
-- `--ki-select-listbox-bg`: Listbox background. Onmars v2 is opaque. Adjust the backdrop filter separately for a blurred surface. Default: onmars `var(--ki-surface-special-blur-base-light)`, material3 `var(--ki-surface-s2)`.
+- `--ki-select-listbox-bg`: Listbox background, opaque in onmars. Adjust the backdrop filter separately for a blurred surface. Default: onmars `var(--ki-surface-raised)`, material3 `var(--ki-surface-s2)`.
 - `--ki-select-listbox-bg-image`: Optional CSS background image layered over the listbox fill. Use none for a solid fill. Default: `var(--ki-surface-image-listbox)`.
 - `--ki-select-listbox-max-block-size`: dimension used by the select component for listbox max block size (surface size scale; the former ki.space.25xl reference misused the spacing scale). Default: `var(--ki-size-surface-xs)`.
 - `--ki-select-listbox-offset`: dimension used by the select component for listbox offset. Default: `var(--ki-space-xs)`.
 - `--ki-select-listbox-padding`: Listbox padding (8px). Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-xs)`.
 - `--ki-select-listbox-radius`: Listbox radius (16px). Default: onmars `var(--ki-radius-big-component-xs)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-select-listbox-shadow`: Listbox elevation shadow. Material 3 uses level 2 for menus. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e2)`.
+- `--ki-select-min-inline-size`: Minimum inline size of the select. Default: `var(--ki-layout-spacing-26xl)`.
 - `--ki-select-min-target`: dimension used by the select component for min target. Default: `var(--ki-space-7xl)`.
 - `--ki-select-padding-inline`: dimension used by the select component for padding inline. Default: `var(--ki-space-lg)`.
 - `--ki-select-placeholder-fg`: color used by the select component for placeholder foreground. Default: `var(--ki-text-supporting)`.

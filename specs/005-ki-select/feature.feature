@@ -202,3 +202,16 @@ Feature: Select
     Given a select with a custom trigger hover background
     When the user hovers over the trigger
     Then the trigger shows the themed hover background
+
+  # S30
+  Scenario: The onmars listbox uses the opaque raised surface
+    Given a select and a combobox under the same onmars color scheme
+    When the user opens each listbox
+    Then the select listbox is opaque and matches the combobox listbox
+    And the select listbox paints without a background image or backdrop filter
+
+  # S31
+  Scenario: The select minimum width can be themed
+    Given an empty select with a custom minimum width in a content-sized row
+    When the row renders
+    Then the select uses the themed minimum width

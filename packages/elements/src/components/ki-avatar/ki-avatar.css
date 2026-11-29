@@ -121,12 +121,34 @@
 
 slot[name="counter"]::slotted(:not([for])) {
   position: absolute;
-  inset-block-start: calc(-1 * var(--ki-counter-ring-width));
-  inset-inline-end: calc(-1 * var(--ki-counter-ring-width));
+  inset-block-start: 0;
+  inset-inline-end: 0;
   pointer-events: none;
 }
 
 slot[name="counter"]::slotted([dot]:not([for])) {
-  inset-block: auto 0;
-  inset-inline-end: 0;
+  --_avatar-presence-size: var(--ki-counter-dot-size);
+}
+
+slot[name="status"]::slotted(ki-status) {
+  --_avatar-presence-size: var(--ki-status-size);
+
+  position: absolute;
+  pointer-events: none;
+}
+
+/* At 45° the curve starts r × (1 − 1/√2) in from the corner.
+ * Center the dot there. A zero radius keeps the entire dot in the corner. */
+slot[name="counter"]::slotted([dot]:not([for])),
+slot[name="status"]::slotted(ki-status) {
+  --_avatar-presence-inset: calc(
+    min(var(--ki-avatar-radius), var(--_avatar-size) / 2) *
+    0.2929 -
+    sign(var(--ki-avatar-radius)) *
+    var(--_avatar-presence-size) /
+    2
+  );
+
+  inset-block: auto var(--_avatar-presence-inset);
+  inset-inline-end: var(--_avatar-presence-inset);
 }

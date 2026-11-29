@@ -22,6 +22,7 @@
   --_ki-select-label-line-height: var(--ki-select-label-line-height);
 
   display: inline-grid;
+  min-inline-size: var(--ki-select-min-inline-size);
   position: relative;
   gap: var(--ki-select-label-gap);
   font-family: var(--ki-typography-family-body);
@@ -470,6 +471,8 @@
    ink aligns with the label's. */
 [part="help"],
 [part="error"] {
+  contain: inline-size;
+  overflow-wrap: anywhere;
   padding-inline: var(--ki-select-label-padding-inline);
 }
 

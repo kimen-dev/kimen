@@ -299,6 +299,7 @@
   --ki-chip-inset:var(--ki-control-compact-pill-inset);
   --ki-chip-inset-sm:var(--ki-control-compact-pill-inset-sm);
   --ki-chip-inset-action:var(--ki-control-compact-pill-inset-action);
+  --ki-chip-grip-inset:var(--ki-control-compact-pill-inset-action);
   --ki-chip-gap:var(--ki-control-compact-pill-gap);
   --ki-chip-radius:var(--ki-control-compact-pill-radius);
   --ki-chip-border-width:var(--ki-control-compact-pill-border-width);
@@ -378,10 +379,6 @@
   --ki-prompt-input-border:var(--ki-outline-control);
   --ki-prompt-input-border-width:var(--ki-control-multiline-border-width);
   --ki-prompt-input-radius:var(--ki-radius-big-component-xs);
-  --ki-prompt-input-focus-ring-color:var(--ki-focus-ring-color);
-  --ki-prompt-input-focus-ring-width:var(--ki-focus-ring-width);
-  --ki-prompt-input-focus-ring-offset:var(--ki-focus-ring-offset);
-  --ki-prompt-input-focus-ring-shadow:var(--ki-focus-primary);
   --ki-prompt-input-padding:var(--ki-space-md);
   --ki-prompt-input-editor-padding-block:var(--ki-space-xs);
   --ki-prompt-input-editor-padding-inline:var(--ki-space-md);

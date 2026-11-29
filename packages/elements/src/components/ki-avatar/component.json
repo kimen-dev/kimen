@@ -5,6 +5,9 @@
   "pointer": {
     "hoverWitness": false
   },
+  "visual": {
+    "material3Dark": true
+  },
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {

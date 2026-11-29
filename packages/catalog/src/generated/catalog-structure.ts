@@ -143,6 +143,7 @@ export const catalogStructure: Catalog = {
         "dismissed": {"type":"boolean","description":"","default":false},
         "dismissible": {"type":"boolean","description":"","default":false},
         "heading": {"type":"string","description":""},
+        "layout": {"type":"enum","values":["inline","stacked"],"description":"","default":"inline"},
         "tone": {"type":"enum","values":["danger","info","neutral","success","warning"],"description":"","default":"neutral"}
       },
       "slots": {
@@ -189,7 +190,8 @@ export const catalogStructure: Catalog = {
         "src": {"type":"string","description":"","format":"url"}
       },
       "slots": {
-        "counter": ""
+        "counter": "",
+        "status": ""
       },
       "tag": "ki-avatar",
       "whenNotToUse": "",
@@ -424,6 +426,8 @@ export const catalogStructure: Catalog = {
         "disabled": {"type":"boolean","description":"","default":false},
         "removable": {"type":"boolean","description":"","default":false},
         "remove-label": {"type":"string","description":"","default":"Remove"},
+        "reorder-help": {"type":"string","description":"","default":"Use Alt+Left or Alt+Right, or press this grip and then another to move the chip."},
+        "reorder-label": {"type":"string","description":"","default":"Move"},
         "selected": {"type":"boolean","description":"","default":false},
         "size": {"type":"enum","values":["md","sm"],"description":"","default":"md"},
         "type": {"type":"enum","values":["assist","filter","input"],"description":""},
@@ -726,7 +730,6 @@ export const catalogStructure: Catalog = {
       },
       "props": {
         "close-label": {"type":"string","description":"","default":"Close"},
-        "close-on-backdrop": {"type":"boolean","description":"","default":true},
         "heading": {"type":"string","description":"","required":true},
         "modal": {"type":"boolean","description":"","default":true},
         "open": {"type":"boolean","description":"","default":false},
@@ -813,7 +816,8 @@ export const catalogStructure: Catalog = {
       "props": {
         "href": {"type":"string","description":"","format":"url"},
         "icon-name": {"type":"string","description":""},
-        "value": {"type":"string","description":""}
+        "value": {"type":"string","description":""},
+        "variant": {"type":"enum","values":["primary","secondary","surface"],"description":"","default":"secondary"}
       },
       "slots": {
         "": ""
@@ -1118,7 +1122,6 @@ export const catalogStructure: Catalog = {
       },
       "props": {
         "anchor": {"type":"string","description":"","default":"","format":"idref"},
-        "clear-label": {"type":"string","description":"","default":"Clear filter"},
         "filter-label": {"type":"string","description":"","default":""},
         "filter-results-label": {"type":"string","description":"","default":"Matching actions: {count}"},
         "open": {"type":"boolean","description":"","default":false},

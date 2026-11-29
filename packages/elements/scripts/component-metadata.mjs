@@ -64,6 +64,13 @@ export function readComponentMetadata(componentRoot, tag) {
   ) {
     invalid('tokenNamespace');
   }
+  if (
+    Object.hasOwn(metadata, 'tokenDependencies') &&
+    (!Array.isArray(metadata.tokenDependencies) ||
+      metadata.tokenDependencies.some((tag) => typeof tag !== 'string' || !COMPONENT_TAG.test(tag)))
+  ) {
+    invalid('tokenDependencies');
+  }
   if (Object.hasOwn(metadata, 'catalog') && typeof metadata.catalog !== 'boolean') {
     invalid('catalog');
   }

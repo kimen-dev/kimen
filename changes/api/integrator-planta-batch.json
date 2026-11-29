@@ -1,0 +1,27 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-alert/cssProperties/--ki-alert-gap": "03493d2d6069d4ed34b2ca41dc5e675f6fbb9de08614d5bf48f895bfaa398154",
+    "/packages/@kimen~1elements/components/ki-alert/cssProperties/--ki-alert-icon-gap": "09f4b0c84142c1677bfcd7071db039042af90fe88b652c291b22c8e8685a58bc",
+    "/packages/@kimen~1elements/components/ki-avatar/cssProperties/--ki-status-size": "ab146c8b85be77b0fe13d189dd132d02858649dd04d5d8e552496f87a5283935",
+    "/packages/@kimen~1elements/components/ki-select/cssProperties/--ki-select-listbox-bg": "6372d87fcd9735e993d4679ea0e6bbafb3a614888903b029a9ca308dd1549cf6",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "67b09f2f1d8f0fdb01177009a353fd7c82f328d6c703106f9f428093c5a91476",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "99c059d015306d650eb152b4e059ca41f9132ed908308abd757014e8d993b9ab",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "c45520f37c4e21b896cb66daca814f56f64d44e3ae44e61ff88871ca0bd841cc",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "e037fc83d8f2e4144caa02216cf3f4c6a9d345370320d6a5cf804a79caf65871",
+    "/packages/@kimen~1tokens/tokens/--ki-alert-gap/description": "37afac606fc20683582396348e55844ddb28d9a3c345122f2b1820fb0d7bacaa",
+    "/packages/@kimen~1tokens/tokens/--ki-alert-icon-gap": "71bf00c448c20767df97ffb51091dc37c761725eaa050cc8f267fbb1a723ed70",
+    "/packages/@kimen~1tokens/tokens/--ki-select-listbox-bg/description": "6680b6b0026e3ecdc11cc71ea19bb2023050dca202b359bff3f022db92b0f9b1"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Integration of the second integrator batch: combined component JSX types and the token descriptions rewritten after merging the provenance cleanup",
+  "release": "major",
+  "schemaVersion": 2
+}

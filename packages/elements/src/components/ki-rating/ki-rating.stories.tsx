@@ -1,8 +1,20 @@
+import '../../../icons/heart.js';
+
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 import type { KiRating } from './ki-rating';
 
-type Args = Pick<KiRating, 'label' | 'value' | 'precision' | 'readonly' | 'disabled'>;
+type Args = Pick<
+  KiRating,
+  | 'label'
+  | 'value'
+  | 'precision'
+  | 'readonly'
+  | 'disabled'
+  | 'iconName'
+  | 'optionSingularLabel'
+  | 'optionLabel'
+>;
 type Story = StoryObj<Args>;
 
 const meta: Meta<Args> = {
@@ -21,6 +33,15 @@ export const Average: Story = {
 };
 export const HalfSteps: Story = {
   args: { precision: 0.5, value: 2.5 },
+};
+export const Hearts: Story = {
+  args: {
+    label: 'How much did you like it?',
+    value: 2,
+    iconName: 'heart',
+    optionSingularLabel: '{value} heart',
+    optionLabel: '{value} hearts',
+  },
 };
 export const Disabled: Story = {
   args: { label: 'Feedback closed', value: 3, disabled: true },

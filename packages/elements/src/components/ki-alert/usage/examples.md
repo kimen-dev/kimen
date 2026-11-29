@@ -29,7 +29,7 @@ An optional `heading` adds emphasized text inside the live region; it is a `stro
 </ki-alert>
 ```
 
-The `icon` slot takes a decorative glyph, drawn in the tone's colors in a round frame at the top of the card. Without one, every non-neutral tone draws its own Lucide glyph there (`info`, `circle-check`, `triangle-alert`, `octagon-alert`); slot an icon to replace it, or to give a neutral alert one. The `actions` slot takes the responses to the message as `size="sm"` buttons, in a row after the message and outside the live region. An action never dismisses the alert by itself: set `dismissed` when it should go, and focus moves on to the next control:
+The `icon` slot takes a decorative glyph in a round, tone-colored frame beside the text. Every non-neutral tone provides a default Lucide glyph (`info`, `circle-check`, `triangle-alert`, `octagon-alert`). Slot an icon to replace that glyph or to give a neutral alert one. Slot `size="sm"` buttons into `actions` to align them below the message, outside the live region. Set `dismissed` from an action to hide the alert and move focus to the next control.
 
 ```html
 <ki-alert tone="warning" heading="Session ending" dismissible>
@@ -39,5 +39,13 @@ The `icon` slot takes a decorative glyph, drawn in the tone's colors in a round 
   Your session expires in one minute. Choose Stay signed in to keep working.
   <ki-button slot="actions" type="button" variant="secondary" size="sm">Sign out</ki-button>
   <ki-button slot="actions" type="button" variant="primary" size="sm">Stay signed in</ki-button>
+</ki-alert>
+```
+
+Use `layout="stacked"` to place the icon above the text.
+
+```html
+<ki-alert layout="stacked" tone="info" heading="Scheduled maintenance">
+  Your dashboard will be unavailable on Sunday morning.
 </ki-alert>
 ```

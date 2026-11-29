@@ -10,15 +10,9 @@
 }
 
 :host([for]) {
-  --_counter-outset: var(--ki-counter-ring-width);
-
   position: fixed;
-  inset-block-start: calc(var(--_counter-anchor-block) - var(--_counter-outset));
-  inset-inline-end: calc(var(--_counter-anchor-inline) - var(--_counter-outset));
-}
-
-:host([for][dot]) {
-  --_counter-outset: 0;
+  inset-block-start: var(--_counter-anchor-block);
+  inset-inline-end: var(--_counter-anchor-inline);
 }
 
 :host([for]:not([data-anchor-positioned])) {
@@ -43,8 +37,8 @@
   min-inline-size: var(--ki-counter-size);
   min-block-size: var(--ki-counter-size);
   padding-inline: var(--ki-counter-padding-inline);
-  border: var(--ki-counter-ring-width) solid var(--ki-counter-ring);
   border-radius: var(--ki-counter-radius);
+  box-shadow: 0 0 0 var(--ki-counter-ring-width) var(--ki-counter-ring);
   background-color: var(--_counter-bg);
   background-image: var(--ki-counter-bg-image);
   backdrop-filter: var(--ki-counter-backdrop-filter);
@@ -84,7 +78,8 @@
     background-color: CanvasText;
     background-image: none;
     backdrop-filter: none;
-    border-color: Canvas;
+    border: var(--ki-counter-ring-width) solid Canvas;
+    box-shadow: none;
     color: Canvas;
   }
 }

@@ -25,19 +25,11 @@
   place-content: center;
   align-items: center;
   box-sizing: border-box;
-  min-inline-size: max(var(--ki-fab-size), var(--ki-density-target-min));
-  min-block-size: max(var(--ki-fab-size), var(--ki-density-target-min));
   max-inline-size: 100%;
   margin: 0;
   padding: 0;
   appearance: none;
   border: 0;
-  border-radius: var(--ki-fab-radius);
-  background-color: var(--ki-fab-bg);
-  background-image: var(--ki-fab-bg-image);
-  backdrop-filter: var(--ki-fab-backdrop-filter);
-  color: var(--ki-fab-fg);
-  box-shadow: var(--ki-fab-shadow);
   cursor: pointer;
   font-family: inherit;
   font-size: var(--ki-fab-font-size);
@@ -50,7 +42,7 @@
 .control[data-expanded] {
   grid-template-columns: var(--ki-fab-icon-size) minmax(0, 1fr);
   column-gap: var(--ki-fab-gap);
-  padding-block: var(--ki-fab-gap);
+  padding-block: var(--ki-fab-padding-block);
   padding-inline: var(--ki-fab-padding-inline-start) var(--ki-fab-padding-inline-end);
 }
 
@@ -71,14 +63,12 @@
   --ki-fab-icon-size: var(--ki-fab-xl-icon-size);
 }
 
-:host([variant="primary"]) .control {
-  --ki-fab-bg: var(--ki-fab-primary-bg);
-  --ki-fab-fg: var(--ki-fab-primary-fg);
-}
-
-:host([variant="surface"]) .control {
-  --ki-fab-bg: var(--ki-fab-surface-bg);
-  --ki-fab-fg: var(--ki-fab-surface-fg);
+:host(:is([size="lg"], [size="xl"])) .control {
+  --ki-fab-font-weight: var(--ki-fab-lg-font-weight);
+  --ki-fab-gap: var(--ki-fab-lg-gap);
+  --ki-fab-padding-block: var(--ki-fab-lg-padding-block);
+  --ki-fab-padding-inline-start: var(--ki-fab-lg-padding-inline-start);
+  --ki-fab-padding-inline-end: var(--ki-fab-lg-padding-inline-end);
 }
 
 .icon {
@@ -108,32 +98,14 @@
   visibility: visible;
 }
 
-@media (hover: hover) {
-  .control:hover {
-    box-shadow: var(--ki-fab-hover-shadow);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .control {
-    transition-property: grid-template-columns, column-gap, padding-inline;
-    transition-duration: var(--ki-fab-collapse-duration);
-    transition-timing-function: var(--ki-fab-collapse-easing);
-  }
-}
-
-@media (forced-colors: active) {
-  .control {
-    border: var(--ki-fab-forced-colors-border-width) solid ButtonBorder;
-    background-color: ButtonFace;
-    color: ButtonText;
-  }
-
-  a.control {
-    color: LinkText;
-  }
-
-  .control:focus-visible {
-    outline-color: Highlight;
+    transition:
+      grid-template-columns var(--ki-fab-collapse-duration) var(--ki-fab-collapse-easing),
+      column-gap var(--ki-fab-collapse-duration) var(--ki-fab-collapse-easing),
+      padding-inline var(--ki-fab-collapse-duration) var(--ki-fab-collapse-easing),
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
   }
 }

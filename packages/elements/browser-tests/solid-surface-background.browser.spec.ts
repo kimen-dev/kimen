@@ -1,10 +1,13 @@
 // @spec:062-solid-surface-background
+// @spec:005-ki-select
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 import {
   byPart,
   findDeep,
   installKimen,
   mount,
+  parseColor,
   resetRoot,
   themeDocument,
   uninstallKimen,
@@ -32,7 +35,7 @@ const surfaces = [
   {
     tag: 'ki-select',
     part: 'listbox',
-    onmars: { light: 'rgba(255, 255, 255, 0.8)', dark: 'rgba(36, 36, 36, 0.8)' },
+    onmars: { light: 'rgb(249, 247, 244)', dark: 'rgb(34, 32, 29)' },
     material3: { light: 'rgb(243, 237, 247)', dark: 'rgb(33, 31, 38)' },
     token: '--ki-select-listbox-bg',
     markup: '<ki-select label="Country"><ki-option value="es">Spain</ki-option></ki-select>',
@@ -117,6 +120,33 @@ describe.each(surfaces)('$part background', (overlay) => {
     expect(style.backgroundColor).toBe(overlay[theme][scheme]);
   });
 });
+
+it.each(['light', 'dark'] as const)(
+  'S30 paints the same opaque %s listbox in onmars select and combobox',
+  async (scheme) => {
+    try {
+      themeDocument('onmars', scheme);
+      const select = surfaces[2];
+      const fixture = await mount(
+        select.markup +
+          '<ki-combobox label="Destination"><ki-option value="es">Spain</ki-option></ki-combobox>',
+      );
+      const listbox = await showSurface(fixture, select);
+      const style = getComputedStyle(listbox);
+      const fill = style.backgroundColor;
+      expect(parseColor(fill).a).toBe(1);
+      expect(style.backgroundImage).toBe('none');
+      expect(style.backdropFilter).toBe('none');
+
+      await page.getByRole('combobox', { name: 'Destination' }).fill('Spain');
+      const options = page.getByRole('listbox', { name: 'Destination' });
+      await expect.element(options).toBeVisible();
+      expect(fill).toBe(getComputedStyle(options.element()).backgroundColor);
+    } finally {
+      resetRoot();
+    }
+  },
+);
 
 describe.each(glassSurfaces)('onmars v1 $part background', (overlay) => {
   it('S4 still takes the legacy colors from the theme scope', async () => {

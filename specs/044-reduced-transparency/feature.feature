@@ -6,7 +6,7 @@ Feature: Opaque surfaces when the person asks for less transparency
 
   # S1
   Scenario: Glass surfaces become opaque under the system preference
-    Given an onmars light page with an open "Country" select, a tooltip "Copy link" and a secondary button "Cancel"
+    Given an onmars light page with an open "Country" select themed with a glass fill, a tooltip "Copy link" and a secondary button "Cancel"
     When the page renders under a "reduce" transparency system preference
     Then the listbox, the tooltip and the button paint opaque surfaces
     And none of them blurs what is behind it
@@ -47,19 +47,19 @@ Feature: Opaque surfaces when the person asks for less transparency
 
   # S6
   Scenario: A page can declare reduced transparency without the system preference
-    Given an onmars light page whose root declares the transparency "reduce"
+    Given an onmars light page that declares reduced transparency and has an open glass-themed "Country" select
     When the page renders under no transparency system preference
     Then the open "Country" listbox paints an opaque surface without blur
 
   # S7
   Scenario: More contrast also removes transparency
-    Given an onmars light page with an open "Country" select
+    Given an onmars light page with an open "Country" select themed with a glass fill
     When the page renders under a "more" contrast system preference
     Then the listbox paints an opaque surface without blur
 
   # S8
   Scenario: Without a preference or a declaration glass is unchanged
-    Given an onmars light page with an open "Country" select
+    Given an onmars light page with an open "Country" select themed with a glass fill and blur
     When the page renders under no transparency or contrast system preference
     Then the listbox keeps its translucent glass surface and its backdrop blur
 
@@ -77,25 +77,25 @@ Feature: Opaque surfaces when the person asks for less transparency
 
   # S11
   Scenario: A page's own opaque value for a glass surface wins
-    Given an onmars light page whose stylesheet sets the reduced-transparency value of the floating glass surface to "#fafafa"
+    Given an onmars light page that gives the "Country" select a glass fill and sets its reduced-transparency fill to "#fafafa"
     When the page renders under a "reduce" transparency system preference
     Then the open "Country" listbox paints "#fafafa"
 
   # S12
   Scenario: Reduced transparency applies over a theme of the page's own
-    Given a light page themed "acme" by its own stylesheet, which makes the floating glass surface translucent
+    Given a light page themed "acme" by its own stylesheet, which gives the "Country" select a translucent glass fill
     When the page renders under a "reduce" transparency system preference
     Then the open "Country" listbox paints an opaque surface without blur
 
   # S13
   Scenario: A declared transparency applies over a theme of the page's own
-    Given a light page themed "acme" by its own stylesheet, which makes the floating glass surface translucent
+    Given a light page themed "acme" by its own stylesheet, which gives the "Country" select a translucent glass fill
     And the page root declares the transparency "reduce"
     When the page renders under no transparency system preference
     Then the open "Country" listbox paints an opaque surface without blur
 
   # S14
   Scenario: A theme of the page's own chooses its reduced-transparency values
-    Given an onmars light page with a region themed "acme" by its own stylesheet, which sets the reduced-transparency value of the floating glass surface to "#fafafa"
+    Given an onmars light page with a region themed "acme" by its own stylesheet, which gives the "Country" select a glass fill and sets its reduced-transparency fill to "#fafafa"
     When the page renders under a "reduce" transparency system preference
     Then the open "Country" listbox inside the region paints "#fafafa"

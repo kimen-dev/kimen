@@ -28,6 +28,11 @@
   line-height: var(--ki-typography-line-height-body-1);
 }
 
+[part="help"],
+[part="error"] {
+  contain: inline-size;
+}
+
 [part="field"] {
   --_cell-size: max(
     var(--ki-density-target-min),
@@ -38,10 +43,13 @@
   container-type: inline-size;
   justify-self: start;
   min-inline-size: 0;
-  inline-size: min(
-    100%,
-    calc(var(--_cell-size) * var(--_length) + var(--ki-code-input-gap) * (var(--_length) - 1))
+  inline-size: calc(
+    var(--_cell-size) *
+    var(--_length) +
+    var(--ki-code-input-gap) *
+    (var(--_length) - 1)
   );
+  max-inline-size: 100%;
 }
 
 [part="input"] {

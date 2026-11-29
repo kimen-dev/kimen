@@ -57,7 +57,7 @@ An optional `heading` adds emphasized text inside the live region; it is a `stro
 </ki-alert>
 ```
 
-The `icon` slot takes a decorative glyph, drawn in the tone's colors in a round frame at the top of the card. Without one, every non-neutral tone draws its own Lucide glyph there (`info`, `circle-check`, `triangle-alert`, `octagon-alert`); slot an icon to replace it, or to give a neutral alert one. The `actions` slot takes the responses to the message as `size="sm"` buttons, in a row after the message and outside the live region. An action never dismisses the alert by itself: set `dismissed` when it should go, and focus moves on to the next control:
+The `icon` slot takes a decorative glyph in a round, tone-colored frame beside the text. Every non-neutral tone provides a default Lucide glyph (`info`, `circle-check`, `triangle-alert`, `octagon-alert`). Slot an icon to replace that glyph or to give a neutral alert one. Slot `size="sm"` buttons into `actions` to align them below the message, outside the live region. Set `dismissed` from an action to hide the alert and move focus to the next control.
 
 ```html
 <ki-alert tone="warning" heading="Session ending" dismissible>
@@ -67,6 +67,14 @@ The `icon` slot takes a decorative glyph, drawn in the tone's colors in a round 
   Your session expires in one minute. Choose Stay signed in to keep working.
   <ki-button slot="actions" type="button" variant="secondary" size="sm">Sign out</ki-button>
   <ki-button slot="actions" type="button" variant="primary" size="sm">Stay signed in</ki-button>
+</ki-alert>
+```
+
+Use `layout="stacked"` to place the icon above the text.
+
+```html
+<ki-alert layout="stacked" tone="info" heading="Scheduled maintenance">
+  Your dashboard will be unavailable on Sunday morning.
 </ki-alert>
 ```
 
@@ -83,13 +91,14 @@ The `icon` slot takes a decorative glyph, drawn in the tone's colors in a round 
 - `dismissed` (boolean, default false): Reflected dismissed state. User dismissal sets it; applications may also set or clear it. While true, the host remains in the document but renders no alert subtree and leaves the accessibility tree. Clearing it re-shows the alert and creates a dynamic live-region appearance. When to use: persist or restore acknowledgement state from application data. When NOT to use: do not listen for programmatic changes as dismissal events; `ki-dismiss` is only for user activation.
 - `dismissible` (boolean, default false): Renders one native dismiss button when true. The button sits outside the live-region boundary, so its accessible name is not announced as part of the alert message. When false, the alert adds no tab stop. When to use: allow a person to acknowledge and clear a persistent message. When NOT to use: do not use dismissible for auto-expiring messages; those belong to `ki-toast`.
 - `heading` (string | undefined): Optional emphasized text rendered before the message inside the live region. Empty strings render no heading. The heading is a `strong` element, not a document heading, so it never changes page outline. When to use: add a short label when it helps identify the status message. When NOT to use: do not use heading for page structure; use a real heading outside the alert when the document needs one.
+- `layout` ("inline" | "stacked", default 'inline'): Layout of the icon relative to the text. Use `stacked` to place it above the text.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning" | string & {}, default 'neutral'): Semantic intent for visual styling and live-region urgency. `danger` and `warning` expose `role="alert"`; `neutral`, `success`, `info`, absent, and unrecognized values expose `role="status"`. Unknown values keep rendering and fall back to the neutral token matrix by CSS construction. When to use: choose the tone that describes the page or section state. When NOT to use: do not use tone for layout, density, or filled-vs-outlined styling; those are token/theme decisions.
 
 ## Slots
 
 - (default): Message body. It lives inside the live-region boundary.
-- `actions`: Optional responses to this message, in a row at the bottom of the card, outside the live region. Slot `size="sm"` buttons. The alert never activates them and an action does not dismiss the alert; the application does, by setting `dismissed`. When NOT to use: a response the person cannot skip belongs in `ki-dialog`.
-- `icon`: Optional decorative glyph shown in a round frame at the top of the card, in the tone's colors. Hidden from assistive technology: it never carries meaning the heading and message lack. Without one, a non-neutral alert draws its tone's default glyph. When to use: replace the default glyph, or give a neutral alert one. When NOT to use: never as the only cue for the message.
+- `actions`: Optional responses in a row below the message, aligned with the text, outside the live region. Slot `size="sm"` buttons. The alert never activates them and an action does not dismiss the alert; the application does, by setting `dismissed`. When NOT to use: a response the person cannot skip belongs in `ki-dialog`.
+- `icon`: Decorative glyph in a round, tone-colored frame beside the text by default or above it with `layout="stacked"`. Hidden from assistive technology: it never carries meaning the heading and message lack. Without one, a non-neutral alert draws its tone's default glyph. When to use: replace the default glyph, or give a neutral alert one. When NOT to use: never as the only cue for the message.
 
 ## Parts
 
@@ -133,10 +142,11 @@ None.
 - `--ki-alert-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: `var(--ki-focus-primary)`.
 - `--ki-alert-focus-ring-width`: dimension used by the alert component for focus ring width. Default: `var(--ki-focus-ring-width)`.
 - `--ki-alert-font-size`: dimension used by the alert component for font size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-alert-gap`: 12px gap between the alert icon, text and actions. Default: `var(--ki-space-xl)`.
+- `--ki-alert-gap`: Gap between the alert's rows: the text and the actions. Default: `var(--ki-space-xl)`.
 - `--ki-alert-heading-font-family`: Font family for the alert heading. Override it to give alerts their own heading typeface. Default: `var(--ki-typography-family-heading)`.
 - `--ki-alert-heading-font-size`: dimension used by the alert component for heading font size. Default: `var(--ki-typography-size-body-2)`.
 - `--ki-alert-heading-font-weight`: Heading font weight (600). Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-alert-icon-gap`: Gap between the inline icon and the text. Default: `var(--ki-space-xl)`.
 - `--ki-alert-icon-glyph-size`: 20px glyph inside the alert icon frame. Default: `var(--ki-space-5xl)`.
 - `--ki-alert-icon-radius`: Corner radius of the alert icon frame. The default makes it circular. Default: `var(--ki-radius-round)`.
 - `--ki-alert-icon-size`: 32px frame around the alert icon. Default: `var(--ki-space-10xl)`.
@@ -145,6 +155,8 @@ None.
 - `--ki-alert-info-fg`: Heading and message color on the info card. Keep at least 4.5:1 against its fill. Default: `var(--ki-text-high-em)`.
 - `--ki-alert-info-icon-bg`: Background behind the info icon, tinted to match the card tone. Default: `var(--ki-surface-info-tint)`.
 - `--ki-alert-info-icon-fg`: Color of the info icon. Keep it distinguishable against the icon frame. Default: `var(--ki-text-info-high-em)`.
+- `--ki-alert-inline-icon-glyph-size`: dimension used by the alert component for the inline icon glyph. Default: `var(--ki-space-3xl)`.
+- `--ki-alert-inline-icon-size`: dimension used by the alert component for the inline icon frame. Default: `var(--ki-space-7xl)`.
 - `--ki-alert-line-height`: dimension used by the alert component for line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-alert-message-line-height`: Message line height (20px at the default 13px text size). The heading uses its own line height. Default: `var(--ki-typography-line-height-para)`.
 - `--ki-alert-neutral-bg`: Neutral card fill. Pair with the neutral border for a subtle edge in Onmars. Default: onmars `var(--ki-surface-special-light-s0-dark-s2)`, material3 `var(--ki-surface-s2)`.
