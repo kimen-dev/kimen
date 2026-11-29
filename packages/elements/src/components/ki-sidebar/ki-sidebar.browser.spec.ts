@@ -105,7 +105,7 @@ it('S12 changes to rail width without animations under reduced motion', async ()
   }
 });
 
-it('S13 keeps the configured row height in the first rail layout and every sampled frame', async () => {
+it('S13 keeps the configured row height in every frame after the sidebar changes mode', async () => {
   try {
     await motion.emulateReducedMotion('reduce');
     const sidebar = mount();
@@ -118,45 +118,67 @@ it('S13 keeps the configured row height in the first rail layout and every sampl
     }
     const collapse = page.getByRole('button', { name: 'Collapse sidebar' });
     await expect.element(collapse).toBeVisible();
+    const toggle = collapse.element() as HTMLButtonElement;
     await expect
       .poll(() => items.every((item) => Boolean(item.shadowRoot?.querySelector('[part="item"]'))))
       .toBe(true);
     const measure = () => ({
       width: sidebar.getBoundingClientRect().width,
       heights: items.map((item) => item.getBoundingClientRect().height),
-      labelsAreClipped: items.every((item) => {
+      clipped: items.map((item) => {
         const label = item.shadowRoot?.querySelector('[part="label"]');
-        return label && getComputedStyle(label).clipPath !== 'none';
+        return Boolean(label && getComputedStyle(label).clipPath !== 'none');
       }),
     });
     const expanded = measure();
     expect(expanded.heights).toEqual([rowHeight, rowHeight]);
-    // Sample at the reflected width change, before a child re-render can
-    // correct the layout, and then sample each of the next four frames.
-    const firstRailLayout = await new Promise<ReturnType<typeof measure>>((resolve) => {
-      const observer = new MutationObserver(() => {
-        observer.disconnect();
-        resolve(measure());
+    expect(expanded.clipped).toEqual([false, false]);
+    // Sample the layout the toggle frame paints, at the reflected attribute and
+    // before a child re-render could correct it, then each of the next four frames.
+    const sampleToggle = async () => {
+      const toggleFrame = await new Promise<ReturnType<typeof measure>>((resolve) => {
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          resolve(measure());
+        });
+        observer.observe(sidebar, { attributes: true, attributeFilter: ['collapsed'] });
+        toggle.click();
       });
-      observer.observe(sidebar, { attributes: true, attributeFilter: ['collapsed'] });
-      (collapse.element() as HTMLButtonElement).click();
+      const samples = [toggleFrame];
+      for (let frame = 0; frame < 4; frame++) {
+        samples.push(
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => {
+              resolve(measure());
+            }),
+          ),
+        );
+      }
+      return samples;
+    };
+    // A ResizeObserver also reports each frame's item layout just before paint.
+    const laidOut: number[] = [];
+    const resize = new ResizeObserver((entries) => {
+      for (const entry of entries) laidOut.push(entry.borderBoxSize[0]?.blockSize ?? Number.NaN);
     });
-    const samples = [firstRailLayout];
-    for (let frame = 0; frame < 4; frame++) {
-      samples.push(
-        await new Promise((resolve) =>
-          requestAnimationFrame(() => {
-            resolve(measure());
-          }),
-        ),
-      );
-    }
-    for (const sample of samples) {
+    for (const item of items) resize.observe(item);
+    const rail = await sampleToggle();
+    await expect.element(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    const open = await sampleToggle();
+    resize.disconnect();
+    for (const sample of rail) {
       expect(sample.width).toBeLessThan(expanded.width);
       expect(sample.heights).toEqual([rowHeight, rowHeight]);
-      expect(sample.labelsAreClipped).toBe(true);
+      expect(sample.clipped).toEqual([true, true]);
     }
-    await expect.element(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    for (const sample of open) {
+      expect(sample.width).toBe(expanded.width);
+      expect(sample.heights).toEqual([rowHeight, rowHeight]);
+      expect(sample.clipped).toEqual([false, false]);
+    }
+    expect(laidOut.length).toBeGreaterThan(0);
+    expect(laidOut.filter((height) => height !== rowHeight)).toEqual([]);
+    await expect.element(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
   } finally {
     await motion.emulateReducedMotion(null);
   }
