@@ -98,8 +98,8 @@ button {
 }
 
 @media (hover: hover) {
-  button:hover:not(:disabled) {
-    color: var(--ki-segmented-selected-fg);
+  button:hover:not(:disabled, [aria-checked="true"]) {
+    color: var(--ki-segmented-item-hover-fg);
   }
 }
 

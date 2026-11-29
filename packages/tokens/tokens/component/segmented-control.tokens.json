@@ -45,13 +45,17 @@
         "$value": "{ki.text.supporting}",
         "$description": "Resting ink of an unselected segment, strengthened in contrast-more."
       },
+      "item-hover-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Hover ink of an unselected segment."
+      },
       "item-disabled-fg": {
         "$value": "{ki.text.low-em}",
         "$description": "Ink of an unavailable segment."
       },
       "selected-bg": {
-        "$value": "{ki.surface.special.light-s0-dark-s4}",
-        "$description": "Raised selected surface, lighter than the track in both schemes."
+        "$value": "{ki.button.secondary.selected.bg}",
+        "$description": "Fill of the selected segment."
       },
       "selected-bg-image": {
         "$value": "{ki.surface-image.none}",
@@ -62,16 +66,16 @@
         "$description": "Complete CSS backdrop filter behind the selected segment."
       },
       "selected-fg": {
-        "$value": "{ki.text.high-em}",
+        "$value": "{ki.button.secondary.selected.fg}",
         "$description": "Ink of the selected segment."
       },
       "selected-shadow": {
-        "$value": "{ki.elevation.e1}",
-        "$description": "Elevation of the selected segment."
+        "$value": "{ki.elevation.none}",
+        "$description": "Shadow of the selected segment."
       },
       "selected-border-color": {
-        "$value": "{ki.outline.strong}",
-        "$description": "High-contrast selection boundary when elevation or surface differences are subtle."
+        "$value": "{ki.segmented.selected-bg}",
+        "$description": "Outline of the selected segment."
       },
       "selected-border-width": {
         "$value": "{ki.control.border-width}",

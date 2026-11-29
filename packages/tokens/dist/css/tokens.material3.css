@@ -633,7 +633,12 @@
   --ki-scroller-thumb-radius:var(--ki-radius-0);
   --ki-scroller-gutter:var(--ki-space-zero);
   --ki-scroller-track-inset:var(--ki-space-zero);
+  --ki-segmented-item-hover-fg:var(--ki-segmented-selected-fg);
   --ki-segmented-item-disabled-fg:var(--ki-outline-strong);
+  --ki-segmented-selected-bg:var(--ki-surface-special-light-s0-dark-s4);
+  --ki-segmented-selected-fg:var(--ki-text-high-em);
+  --ki-segmented-selected-shadow:var(--ki-elevation-e1);
+  --ki-segmented-selected-border-color:var(--ki-outline-strong);
   --ki-select-height:var(--ki-space-14xl);
   --ki-select-radius:var(--ki-radius-component-xs);
   --ki-select-font-weight:var(--ki-typography-weight-body-normal);

@@ -2335,6 +2335,7 @@
     ["segmented-item-bg-image",0],
     ["segmented-item-disabled-fg",1],
     ["segmented-item-fg",1],
+    ["segmented-item-hover-fg",1],
     ["segmented-item-radius",2],
     ["segmented-radius",2],
     ["segmented-selected-backdrop-filter",0],

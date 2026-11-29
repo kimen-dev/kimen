@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 566 semantic and 2528
+The value tables list 566 semantic and 2529
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -2876,15 +2876,16 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-segmented-item-bg-image` | `none` | Optional image layered over an unselected segment surface. |
 | `--ki-segmented-item-disabled-fg` | `#6b665f` | Ink of an unavailable segment. |
 | `--ki-segmented-item-fg` | `#5e5953` | Resting ink of an unselected segment, strengthened in contrast-more. |
+| `--ki-segmented-item-hover-fg` | `#181613` | Hover ink of an unselected segment. |
 | `--ki-segmented-item-radius` | `8px` | Corner radius of each segment. |
 | `--ki-segmented-radius` | `10px` | Corner radius of the control track. |
 | `--ki-segmented-selected-backdrop-filter` | `none` | Complete CSS backdrop filter behind the selected segment. |
-| `--ki-segmented-selected-bg` | `#ffffff` | Raised selected surface, lighter than the track in both schemes. |
+| `--ki-segmented-selected-bg` | `#1d1a16` | Fill of the selected segment. |
 | `--ki-segmented-selected-bg-image` | `none` | Optional image layered over the selected segment. |
-| `--ki-segmented-selected-border-color` | `rgba(0, 0, 0, 0.48)` | High-contrast selection boundary when elevation or surface differences are subtle. |
+| `--ki-segmented-selected-border-color` | `#1d1a16` | Outline of the selected segment. |
 | `--ki-segmented-selected-border-width` | `1px` | Width of the selection boundary. |
-| `--ki-segmented-selected-fg` | `#181613` | Ink of the selected segment. |
-| `--ki-segmented-selected-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05)` | Elevation of the selected segment. |
+| `--ki-segmented-selected-fg` | `#ffffff` | Ink of the selected segment. |
+| `--ki-segmented-selected-shadow` | `0 0 #0000` | Shadow of the selected segment. |
 | `--ki-segmented-track-backdrop-filter` | `none` | Complete CSS backdrop filter behind the track. |
 | `--ki-segmented-track-bg` | `#f3f0eb` | Solid surface for the segment track. |
 | `--ki-segmented-track-bg-image` | `none` | Optional image layered over the track surface. |

@@ -40958,6 +40958,12 @@
           "default": "var(--ki-text-supporting)"
         },
         {
+          "name": "--ki-segmented-item-hover-fg",
+          "description": "Hover ink of an unselected segment.",
+          "default": "var(--ki-text-high-em)",
+          "material3Default": "var(--ki-segmented-selected-fg)"
+        },
+        {
           "name": "--ki-segmented-item-radius",
           "description": "Corner radius of each segment.",
           "default": "var(--ki-control-radius-item)"
@@ -40969,8 +40975,9 @@
         },
         {
           "name": "--ki-segmented-selected-bg",
-          "description": "Raised selected surface, lighter than the track in both schemes.",
-          "default": "var(--ki-surface-special-light-s0-dark-s4)"
+          "description": "Fill of the selected segment.",
+          "default": "var(--ki-button-secondary-selected-bg)",
+          "material3Default": "var(--ki-surface-special-light-s0-dark-s4)"
         },
         {
           "name": "--ki-segmented-selected-bg-image",
@@ -40979,8 +40986,9 @@
         },
         {
           "name": "--ki-segmented-selected-border-color",
-          "description": "High-contrast selection boundary when elevation or surface differences are subtle.",
-          "default": "var(--ki-outline-strong)"
+          "description": "Outline of the selected segment.",
+          "default": "var(--ki-segmented-selected-bg)",
+          "material3Default": "var(--ki-outline-strong)"
         },
         {
           "name": "--ki-segmented-selected-border-width",
@@ -40990,12 +40998,14 @@
         {
           "name": "--ki-segmented-selected-fg",
           "description": "Ink of the selected segment.",
-          "default": "var(--ki-text-high-em)"
+          "default": "var(--ki-button-secondary-selected-fg)",
+          "material3Default": "var(--ki-text-high-em)"
         },
         {
           "name": "--ki-segmented-selected-shadow",
-          "description": "Elevation of the selected segment.",
-          "default": "var(--ki-elevation-e1)"
+          "description": "Shadow of the selected segment.",
+          "default": "var(--ki-elevation-none)",
+          "material3Default": "var(--ki-elevation-e1)"
         },
         {
           "name": "--ki-segmented-track-padding",
