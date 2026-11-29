@@ -22,6 +22,8 @@ details {
 }
 
 summary {
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
   user-select: none;
   display: inline-flex;
   box-sizing: border-box;

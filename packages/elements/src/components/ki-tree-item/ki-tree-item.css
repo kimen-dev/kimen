@@ -31,6 +31,8 @@
   min-block-size: var(--_ki-tree-row-size);
   padding-inline: calc(var(--_ki-tree-depth, 0) * var(--ki-tree-indent)) var(--ki-tree-item-padding);
   border-radius: var(--ki-tree-item-radius);
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -52,6 +54,8 @@
   min-inline-size: 0;
   gap: var(--ki-tree-item-gap);
   overflow-wrap: anywhere;
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: text;
   user-select: text;
 }
 

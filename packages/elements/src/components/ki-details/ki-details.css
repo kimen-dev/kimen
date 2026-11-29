@@ -38,6 +38,8 @@
   cursor: pointer;
   list-style: none;
   font-weight: var(--ki-typography-weight-body-medium);
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
   user-select: none;
 }
 
