@@ -69,8 +69,8 @@ checks their contrast in CI. Your theme can choose its own primitive values.
 
 Keep the theme stylesheet in your application's repository and load it
 after the Kimen token stylesheets. For your app's only theme, declare the
-overrides on `:root`. To opt in to Planta, use `[data-ki-theme='planta']`
-and set `<html data-ki-theme="planta">` in your app's HTML.
+overrides on `:root`. To make it an opt-in theme named `sage`, use `[data-ki-theme='sage']`
+and set `<html data-ki-theme="sage">` in your app's HTML.
 
 Start with the [generated palette ramp aliases](/docs/tokens/reference/#palette-ramp-aliases).
 They show which semantic tokens read each neutral and status step or
@@ -79,12 +79,12 @@ variant. For example, Onmars defines `--ki-surface-s2` as
 those two steps recolors that surface in both schemes. Translucent variants
 defined as mixes of a ramp step also follow that step.
 
-Planta gives its surfaces green-grey neutrals and pairs them with muted
+Sage gives its surfaces green-grey neutrals and pairs them with muted
 berry for errors and fern green for success. Save these overrides as
-`planta.css` in your app:
+`sage.css` in your app:
 
 ```css
-[data-ki-theme='planta'] {
+[data-ki-theme='sage'] {
   --ki-color-gray-50: #f5f8f4;
   --ki-color-gray-100: #edf2eb;
   --ki-color-gray-200: #e4ebe2;
@@ -105,7 +105,7 @@ berry for errors and fern green for success. Save these overrides as
 }
 ```
 
-In a bundled app, import `./planta.css` after `./kimen` in the client entry.
+In a bundled app, import `./sage.css` after `./kimen` in the client entry.
 Keep the theme's scheme-dependent semantic values in `light-dark()` with
 the light value first. Use the `dark` ramp where dark neutral surfaces need
 their own steps. The [scheme switch](#color-scheme-in-a-theme) chooses the
@@ -115,7 +115,7 @@ active value. Preference modes stay automatic. Follow the
 Run the theme checker against the stylesheet:
 
 ```sh
-npx @kimen/tokens check-theme planta.css
+npx @kimen/tokens check-theme sage.css
 ```
 
 The checker validates token names and override values. It does not measure
