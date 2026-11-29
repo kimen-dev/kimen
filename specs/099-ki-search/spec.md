@@ -20,6 +20,9 @@ actions take the small icon-button corners. The bar follows the medium input
 for hover fill and edge, focus fill, query typography, height and padding
 across densities. The docked view follows menu-item sizing, spacing and
 typography across densities (S27–S32). Material 3 retains its existing values.
+It leaves nine of the new tokens unset (the bar's hover and focus fills, the
+action corner, the query weight and line height, and the row height, touch
+height, text size and line height), so its search keeps its earlier defaults.
 
 **Issue** #378 · **Branch** `feat/378-ki-search`
 
