@@ -6,8 +6,8 @@
   --ki-counter-fg:var(--ki-text-primary-on-danger);
   --ki-counter-bg-image:var(--ki-surface-image-none);
   --ki-counter-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-counter-ring:var(--ki-surface-s0);
-  --ki-counter-ring-width:var(--ki-notification-marker-ring-width);
+  --ki-counter-ring:var(--ki-surface-base);
+  --ki-counter-ring-width:var(--ki-size-border-hairline);
   --ki-counter-radius:var(--ki-notification-marker-radius);
   --ki-counter-padding-inline:var(--ki-notification-marker-padding-inline);
   --ki-counter-font-family:var(--ki-typography-family-body);

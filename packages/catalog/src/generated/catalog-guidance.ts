@@ -515,7 +515,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {},
     "whenNotToUse": "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.",
-    "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates."
+    "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`."
   },
   "ki-date-picker": {
     "description": "A locale-aware date field with an anchored keyboard-operable calendar.",

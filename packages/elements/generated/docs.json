@@ -2605,11 +2605,6 @@
           "default": "var(--ki-notification-marker-dot-size)"
         },
         {
-          "name": "--ki-counter-ring-width",
-          "description": "Thickness of the separating ring.",
-          "default": "var(--ki-notification-marker-ring-width)"
-        },
-        {
           "name": "--ki-motion-duration-fast",
           "description": "Fast interaction transition duration.",
           "default": "var(--ki-duration-fast)",
@@ -16180,7 +16175,7 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates."
+          "text": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`."
         },
         {
           "name": "whenNotToUse",
@@ -16192,7 +16187,7 @@
         }
       ],
       "usage": {
-        "examples": "# Notification count and presence\n\nProvide the actual count or presence in the host's label. The visible counter\nis decorative, so a label can expose the full count even if the pill says\n`99+`.\n\n```html\n<ki-icon-button variant=\"secondary\" label=\"Notifications, 3 unread\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\">\n    <path d=\"M6 17h12l-2-3V9a4 4 0 0 0-8 0v5l-2 3Zm4 3h4\" stroke-width=\"2\" />\n  </svg>\n  <ki-counter slot=\"counter\" value=\"3\"></ki-counter>\n</ki-icon-button>\n\n<ki-avatar initials=\"AG\" label=\"Ana García, online\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n```\n\nThe `for` attribute attaches the indicator to a trigger ID in the same\ndocument or shadow root. Set the trigger's accessible name directly.\n\n```html\n<a id=\"inbox-link\" href=\"/inbox\" aria-label=\"Inbox, 120 unread\">Inbox</a>\n<ki-counter for=\"inbox-link\" value=\"120\" max=\"99\"></ki-counter>\n<p id=\"inbox-updates\" role=\"status\"></p>\n```\n\nFor an important count update, update the trigger name and the counter, then\nwrite one localized announcement to the pre-existing status region.\n"
+        "examples": "# Notification count and presence\n\nProvide the actual count or presence in the host's label. The visible counter\nis decorative, so a label can expose the full count even if the pill says\n`99+`.\n\n```html\n<ki-icon-button variant=\"secondary\" label=\"Notifications, 3 unread\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\">\n    <path d=\"M6 17h12l-2-3V9a4 4 0 0 0-8 0v5l-2 3Zm4 3h4\" stroke-width=\"2\" />\n  </svg>\n  <ki-counter slot=\"counter\" value=\"3\"></ki-counter>\n</ki-icon-button>\n\n<ki-avatar initials=\"AG\" label=\"Ana García, online\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n```\n\nThe `for` attribute attaches the indicator to a trigger ID in the same\ndocument or shadow root. Set the trigger's accessible name directly.\n\n```html\n<a id=\"inbox-link\" href=\"/inbox\" aria-label=\"Inbox, 120 unread\">Inbox</a>\n<ki-counter for=\"inbox-link\" value=\"120\" max=\"99\"></ki-counter>\n<p id=\"inbox-updates\" role=\"status\"></p>\n```\n\nFor an important count update, update the trigger name and the counter, then\nwrite one localized announcement to the pre-existing status region.\n\nThe separator cuts the counter out of the trigger. It matches the page surface\nby default. On a card with an `s2` background, set the ring color on the card.\n\n```css\n.card {\n  --ki-counter-ring: var(--ki-surface-s2);\n}\n```\n"
       },
       "props": [
         {
@@ -16466,13 +16461,15 @@
         },
         {
           "name": "--ki-counter-ring",
-          "description": "Surface-colored ring that separates the indicator from the trigger.",
-          "default": "var(--ki-surface-s0)"
+          "description": "Cutout color. Match the surface behind the trigger.",
+          "default": "var(--ki-surface-base)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-counter-ring-width",
           "description": "Thickness of the separating ring.",
-          "default": "var(--ki-notification-marker-ring-width)"
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "var(--ki-notification-marker-ring-width)"
         },
         {
           "name": "--ki-counter-size",
@@ -25291,11 +25288,6 @@
           "description": "dimension used by the button component for xs radius (Button master 8003:300 binds Radius/small-component/xs, the scale a radius mode reassigns).",
           "default": "var(--ki-radius-component-xs)",
           "material3Default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-counter-ring-width",
-          "description": "Thickness of the separating ring.",
-          "default": "var(--ki-notification-marker-ring-width)"
         },
         {
           "name": "--ki-density-control-offset",

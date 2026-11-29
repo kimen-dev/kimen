@@ -126,8 +126,8 @@
 
 slot[name="counter"]::slotted(:not([for])) {
   position: absolute;
-  inset-block-start: calc(-1 * var(--ki-counter-ring-width));
-  inset-inline-end: calc(-1 * var(--ki-counter-ring-width));
+  inset-block-start: 0;
+  inset-inline-end: 0;
   pointer-events: none;
 }
 
@@ -147,8 +147,11 @@ slot[name="status"]::slotted(ki-status) {
 slot[name="counter"]::slotted([dot]:not([for])),
 slot[name="status"]::slotted(ki-status) {
   --_avatar-presence-inset: calc(
-    min(var(--ki-avatar-radius), var(--_avatar-size) / 2) * 0.2929 -
-      sign(var(--ki-avatar-radius)) * var(--_avatar-presence-size) / 2
+    min(var(--ki-avatar-radius), var(--_avatar-size) / 2) *
+    0.2929 -
+    sign(var(--ki-avatar-radius)) *
+    var(--_avatar-presence-size) /
+    2
   );
 
   inset-block: auto var(--_avatar-presence-inset);

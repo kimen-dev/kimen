@@ -25,6 +25,9 @@ const published = [
   'button-md-radius',
   'card-border-width',
   'card-elevation',
+  'counter-ring',
+  'counter-ring-width',
+  'notification-marker-ring-width',
   'dialog-radius',
   'elevation-e4',
   'tooltip-fg',
@@ -135,5 +138,20 @@ test('S4 Material 3 keeps its page, font, corner and motion values in every cont
       'dialog-radius': '28px',
       'motion-easing-spring': 'cubic-bezier(0.34,1.56,0.64,1)',
     });
+  }
+});
+
+test('counter rings match the page surface in both schemes with theme-specific widths', () => {
+  for (const theme of ['./css', './css/material3']) {
+    for (const scheme of ['light', 'dark']) {
+      const tokens = sheets[theme].contexts[scheme];
+      assert.equal(
+        tokens[name('counter-ring')],
+        tokens[name('surface-base')],
+        `${theme} ${scheme}`,
+      );
+      assert.equal(tokens[name('notification-marker-ring-width')], '0.125rem');
+      assert.equal(tokens[name('counter-ring-width')], theme === './css' ? '1px' : '0.125rem');
+    }
   }
 });

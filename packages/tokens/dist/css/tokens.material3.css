@@ -471,6 +471,8 @@
   --ki-checkbox-indeterminate-disabled-bg:var(--ki-surface-disabled-low-em);
   --ki-checkbox-indeterminate-disabled-fg:var(--ki-text-muted);
   --ki-combobox-listbox-shadow:var(--ki-elevation-e2);
+  --ki-counter-ring:var(--ki-surface-s0);
+  --ki-counter-ring-width:var(--ki-notification-marker-ring-width);
   --ki-date-picker-radius:var(--ki-menu-layout-surface-radius);
   --ki-dialog-radius:var(--ki-radius-big-component-lg);
   --ki-dialog-gap:var(--ki-space-5xl);

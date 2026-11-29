@@ -10,6 +10,8 @@ export type KiCounterTone = 'danger' | 'primary' | 'success' | 'neutral';
  * @whenToUse mark unread or pending items on a trigger, or presence on an
  * avatar. Supply the full meaning in the host's accessible name and use a
  * page-owned polite live region for important updates.
+ * The ring cuts the counter out of the trigger. Match the surface behind it
+ * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
  * @whenNotToUse for an object's status (use ki-badge), a count inside a list
  * row (use text or ki-badge), or an announcement that needs its own semantics.
  *

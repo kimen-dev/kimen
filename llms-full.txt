@@ -663,7 +663,6 @@ CSS custom properties:
 - `--ki-avatar-xxs-icon-size`: dimension used by the avatar component for the xxs generic-figure glyph (MarsUI Icon/User 14px, Space/2xl). Default: `var(--ki-space-2xl)`.
 - `--ki-avatar-xxs-size`: dimension used by the avatar component for the xxs box (20px circle, Figma Space/5xl; specs/019-ki-avatar/design-extraction.md). Default: `var(--ki-space-5xl)`.
 - `--ki-counter-dot-size`: Width and height of the presence dot. Default: `var(--ki-notification-marker-dot-size)`.
-- `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-status-size`: dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006). Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-sm)`.
@@ -3384,6 +3383,8 @@ A decorative count or dot over a trigger or avatar.
 When to use: mark unread or pending items on a trigger, or presence on an
 avatar. Supply the full meaning in the host's accessible name and use a
 page-owned polite live region for important updates.
+The ring cuts the counter out of the trigger. Match the surface behind it
+on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
 When NOT to use: for an object's status (use ki-badge), a count inside a list
 row (use text or ki-badge), or an announcement that needs its own semantics.
 
@@ -3420,6 +3421,15 @@ document or shadow root. Set the trigger's accessible name directly.
 For an important count update, update the trigger name and the counter, then
 write one localized announcement to the pre-existing status region.
 
+The separator cuts the counter out of the trigger. It matches the page surface
+by default. On a card with an `s2` background, set the ring color on the card.
+
+```css
+.card {
+  --ki-counter-ring: var(--ki-surface-s2);
+}
+```
+
 Attributes:
 - `dot` (boolean, default false): Show a dot independently of the count, including when the value is zero.
 - `for` (string | undefined, ID of another element of the same spec): Literal ID of a trigger in the same document or shadow root. Places the indicator at its block-start inline-end corner and hides it while the trigger is unavailable. For a named host slot, omit this property.
@@ -3451,8 +3461,8 @@ CSS custom properties:
 - `--ki-counter-primary-bg`: Primary notification indicator fill. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-counter-primary-fg`: Primary notification count text. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-counter-radius`: Radius of the painted pill or dot. Default: `var(--ki-notification-marker-radius)`.
-- `--ki-counter-ring`: Surface-colored ring that separates the indicator from the trigger. Default: `var(--ki-surface-s0)`.
-- `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
+- `--ki-counter-ring`: Cutout color. Match the surface behind the trigger. Default: onmars `var(--ki-surface-base)`, material3 `var(--ki-surface-s0)`.
+- `--ki-counter-ring-width`: Thickness of the separating ring. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-notification-marker-ring-width)`.
 - `--ki-counter-size`: Minimum width and height of a count pill. Default: `var(--ki-notification-marker-count-size)`.
 - `--ki-counter-success-bg`: Success notification indicator fill. Default: `var(--ki-text-success-high-em)`.
 - `--ki-counter-success-fg`: Success notification count text. Default: `var(--ki-surface-s0)`.
@@ -5077,7 +5087,6 @@ Other CSS custom properties:
 - `--ki-button-toggle-unselected-fg`: Foreground of unselected filled toggle buttons. Default: `var(--ki-text-high-em)`.
 - `--ki-button-xl-radius`: dimension used by the button component for xl radius (Button master 8003:300 binds Radius/small-component/xl, the scale a radius mode reassigns). Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xs-radius`: dimension used by the button component for xs radius (Button master 8003:300 binds Radius/small-component/xs, the scale a radius mode reassigns). Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
-- `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-effect-component-no-backdrop-filter`: An unadorned surface applies no backdrop filter. Default: `none`.

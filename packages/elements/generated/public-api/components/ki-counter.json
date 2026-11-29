@@ -158,7 +158,7 @@
       "--ki-counter-ring": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Surface-colored ring that separates the indicator from the trigger.",
+        "description": "Cutout color. Match the surface behind the trigger.",
         "replacement": null,
         "required": false,
         "type": null
