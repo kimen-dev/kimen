@@ -64,36 +64,20 @@
     "reason": "The existing top bar uses a 64px height."
   },
   {
-    "code": "onmars-control-height",
-    "token": "--ki-mobile-nav-height",
-    "value": "var(--ki-navigation-bar-bar-height)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 64px).",
-    "status": "pending-lot",
-    "reason": "pending lot MobileNav (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-control-radius",
-    "token": "--ki-pagination-item-radius",
-    "value": "var(--ki-radius-component-sm)",
-    "fix": "Pair 40px height with a 10px corner in --ki-pagination-item-radius (found 8px).",
-    "status": "pending-lot",
-    "reason": "pending lot Pagination (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-shadow",
-    "token": "--ki-slider-thumb-shadow",
-    "value": "var(--ki-elevation-e2)",
-    "fix": "Use no shadow on a surface that sits on the page.",
-    "status": "pending-lot",
-    "reason": "pending lot Slider (founder review 2026-11-29)"
-  },
-  {
     "code": "onmars-shadow",
     "token": "--ki-toolbar-shadow",
     "value": "var(--ki-elevation-e3)",
     "fix": "Use no shadow on a surface that sits on the page.",
-    "status": "pending-lot",
-    "reason": "pending lot Toolbar (founder review 2026-11-29)"
+    "status": "permanent",
+    "reason": "Floating toolbar is a floating layer: e3 per the founder's onmars toolbar brief (2026-11-29)"
+  },
+  {
+    "code": "onmars-shadow",
+    "token": "--ki-conversation-jump-shadow",
+    "value": "var(--ki-elevation-e2)",
+    "fix": "Use no shadow on a surface that sits on the page.",
+    "status": "permanent",
+    "reason": "Floating jump-to-latest button is a floating layer over the transcript: e2 like the FAB (founder decision 2026-11-29)"
   },
   {
     "code": "onmars-status-tone",
