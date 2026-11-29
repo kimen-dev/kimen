@@ -686,7 +686,8 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "href": "A nonempty destination renders a native link and preserves relative URL resolution.",
       "icon-name": "Registered Lucide glyph. Import the desired icon before rendering.",
-      "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label."
+      "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label.",
+      "variant": "Color variant of this action. The default uses the theme's menu action palette."
     },
     "slots": {
       "": "The visible action label."
@@ -797,7 +798,7 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "label": "Accessible name for a meaningful glyph. Omit it when nearby text already conveys the meaning.",
       "name": "Lucide name made available by a per-icon import. An unavailable name draws no glyph.",
-      "size": "Glyph size. Inherit follows the surrounding text at 1em. A width and height\nset on the element itself, by the page or a component's slot, size the glyph\ninstead: it fills the element's box."
+      "size": "Glyph size. Inherit follows the surrounding text at 1em."
     },
     "slots": {},
     "whenNotToUse": "make an icon interactive, accept arbitrary SVG or URLs, or\nreplace the accessible name of a control. Use the control's own label.",

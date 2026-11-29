@@ -812,7 +812,8 @@ export const catalogStructure: Catalog = {
       "props": {
         "href": {"type":"string","description":"","format":"url"},
         "icon-name": {"type":"string","description":""},
-        "value": {"type":"string","description":""}
+        "value": {"type":"string","description":""},
+        "variant": {"type":"enum","values":["primary","secondary","surface"],"description":"","default":"secondary"}
       },
       "slots": {
         "": ""

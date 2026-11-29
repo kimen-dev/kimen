@@ -1771,6 +1771,11 @@ export namespace Components {
           * Stable selection identifier. When omitted, the menu reports the trimmed visible label.
          */
         "value"?: string;
+        /**
+          * Color variant of this action. The default uses the theme's menu action palette.
+          * @default 'secondary'
+         */
+        "variant": KiFabVariant1;
     }
     /**
      * A decorative glyph centered on a tinted tile.
@@ -2039,7 +2044,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
+          * Glyph size. Inherit follows the surrounding text at 1em.
           * @default 'inherit'
          */
         "size": KiIconSize;
@@ -9055,6 +9060,11 @@ declare namespace LocalJSX {
           * Stable selection identifier. When omitted, the menu reports the trimmed visible label.
          */
         "value"?: string;
+        /**
+          * Color variant of this action. The default uses the theme's menu action palette.
+          * @default 'secondary'
+         */
+        "variant"?: KiFabVariant1;
     }
     /**
      * A decorative glyph centered on a tinted tile.
@@ -9339,7 +9349,7 @@ declare namespace LocalJSX {
          */
         "name": string;
         /**
-          * Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
+          * Glyph size. Inherit follows the surrounding text at 1em.
           * @default 'inherit'
          */
         "size"?: KiIconSize;
@@ -12744,6 +12754,7 @@ declare namespace LocalJSX {
         "iconName": string;
         "href": string;
         "value": string;
+        "variant": KiFabVariant;
     }
     interface KiFeatureIconAttributes {
         "tone": KiFeatureIconTone;

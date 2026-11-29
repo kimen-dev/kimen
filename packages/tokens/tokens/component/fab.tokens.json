@@ -2,15 +2,15 @@
   "ki": {
     "fab": {
       "size": {
-        "$value": "{ki.layout.floating-action.md}",
+        "$value": "{ki.button.lg.height}",
         "$description": "Minimum FAB footprint in the default size."
       },
       "radius": {
-        "$value": "{ki.radius.component.2xl}",
+        "$value": "{ki.button.lg.radius}",
         "$description": "Corner radius of the default FAB size."
       },
       "icon-size": {
-        "$value": "{ki.glyph.size.lg}",
+        "$value": "{ki.button.lg.icon-size}",
         "$description": "Glyph size of the default FAB."
       },
       "lg": {
@@ -25,6 +25,26 @@
         "icon-size": {
           "$value": "{ki.layout.floating-action.lg-icon}",
           "$description": "Glyph size of the medium FAB."
+        },
+        "font-weight": {
+          "$value": "{ki.typography.weight.body.semibold}",
+          "$description": "Text weight for extended lg and xl FAB labels."
+        },
+        "gap": {
+          "$value": "{ki.layout.spacing.md}",
+          "$description": "Space between icon and label in an extended lg and xl FAB."
+        },
+        "padding-inline-start": {
+          "$value": "{ki.layout.spacing.3xl}",
+          "$description": "Inline start padding of an extended lg and xl FAB."
+        },
+        "padding-inline-end": {
+          "$value": "{ki.layout.spacing.4xl}",
+          "$description": "Inline end padding of an extended lg and xl FAB."
+        },
+        "padding-block": {
+          "$value": "{ki.fab.lg.gap}",
+          "$description": "Block padding of an extended lg or xl FAB."
         }
       },
       "xl": {
@@ -61,6 +81,30 @@
           "$type": "color",
           "$value": "{ki.text.primary-on-primary}",
           "$description": "Ink on the strong primary FAB."
+        },
+        "hover": {
+          "bg": {
+            "$value": "{ki.fab.primary.bg}",
+            "$description": "Fill when hovered.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.primary.hover.overlay}",
+            "$description": "Layer when hovered.",
+            "$type": "color"
+          }
+        },
+        "active": {
+          "bg": {
+            "$value": "{ki.fab.primary.bg}",
+            "$description": "Fill when pressed.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.primary.active.overlay}",
+            "$description": "Layer when pressed.",
+            "$type": "color"
+          }
         }
       },
       "surface": {
@@ -73,6 +117,30 @@
           "$type": "color",
           "$value": "{ki.text.primary-high-em}",
           "$description": "Ink on the raised surface FAB."
+        },
+        "hover": {
+          "bg": {
+            "$value": "{ki.fab.surface.bg}",
+            "$description": "Fill when hovered.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.secondary.hover.overlay}",
+            "$description": "Layer when hovered.",
+            "$type": "color"
+          }
+        },
+        "active": {
+          "bg": {
+            "$value": "{ki.fab.surface.bg}",
+            "$description": "Fill when pressed.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.secondary.active.overlay}",
+            "$description": "Layer when pressed.",
+            "$type": "color"
+          }
         }
       },
       "bg-image": {
@@ -96,27 +164,27 @@
         "$description": "Typeface for FAB labels."
       },
       "font-size": {
-        "$value": "{ki.typography.size.body-2}",
+        "$value": "{ki.button.lg.font-size}",
         "$description": "Text size for extended FAB labels."
       },
       "font-weight": {
-        "$value": "{ki.typography.weight.body.semibold}",
+        "$value": "{ki.button.font-weight}",
         "$description": "Text weight for extended FAB labels."
       },
       "line-height": {
-        "$value": "{ki.typography.line-height.body-2}",
+        "$value": "{ki.button.lg.line-height}",
         "$description": "Line height for extended FAB labels."
       },
       "gap": {
-        "$value": "{ki.layout.spacing.md}",
+        "$value": "{ki.button.lg.gap}",
         "$description": "Space between icon and label in an extended FAB."
       },
       "padding-inline-start": {
-        "$value": "{ki.layout.spacing.3xl}",
+        "$value": "{ki.button.lg.padding-inline}",
         "$description": "Inline start padding of an extended FAB."
       },
       "padding-inline-end": {
-        "$value": "{ki.layout.spacing.4xl}",
+        "$value": "{ki.button.lg.padding-inline}",
         "$description": "Inline end padding of an extended FAB."
       },
       "offset": {
@@ -138,6 +206,38 @@
       "forced-colors-border-width": {
         "$value": "{ki.typography.visually-hidden-size}",
         "$description": "Boundary width for the FAB in forced colors."
+      },
+      "padding-block": {
+        "$value": "{ki.button.padding-block}",
+        "$description": "Block padding of an extended FAB."
+      },
+      "coarse-min-size": {
+        "$value": "{ki.layout.floating-action.md}",
+        "$description": "Minimum FAB and action target with a coarse pointer."
+      },
+      "hover": {
+        "bg": {
+          "$value": "{ki.fab.bg}",
+          "$description": "Fill when hovered.",
+          "$type": "color"
+        },
+        "overlay": {
+          "$value": "{ki.button.secondary.hover.overlay}",
+          "$description": "Layer when hovered.",
+          "$type": "color"
+        }
+      },
+      "active": {
+        "bg": {
+          "$value": "{ki.fab.bg}",
+          "$description": "Fill when pressed.",
+          "$type": "color"
+        },
+        "overlay": {
+          "$value": "{ki.button.secondary.active.overlay}",
+          "$description": "Layer when pressed.",
+          "$type": "color"
+        }
       }
     }
   }

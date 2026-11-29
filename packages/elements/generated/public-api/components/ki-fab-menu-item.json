@@ -24,6 +24,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "variant": {
+        "default": "'secondary'",
+        "deprecatedSince": null,
+        "description": "Color variant of this action. The default uses the theme's menu action palette.",
+        "replacement": null,
+        "required": false,
+        "type": "\"primary\" | \"secondary\" | \"surface\""
       }
     },
     "cssProperties": {
@@ -35,10 +43,34 @@
         "required": false,
         "type": null
       },
+      "--ki-fab-coarse-min-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum FAB and action target with a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-fab-forced-colors-border-width": {
         "default": null,
         "deprecatedSince": null,
         "description": "Boundary width for the FAB in forced colors.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill when pressed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-active-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Layer when pressed.",
         "replacement": null,
         "required": false,
         "type": null
@@ -131,6 +163,22 @@
         "required": false,
         "type": null
       },
+      "--ki-fab-menu-item-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill when hovered.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Layer when hovered.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-fab-menu-item-hover-shadow": {
         "default": null,
         "deprecatedSince": null,
@@ -179,6 +227,54 @@
         "required": false,
         "type": null
       },
+      "--ki-fab-menu-item-primary-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill when pressed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-primary-active-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Layer when pressed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-primary-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a primary action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-primary-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of a primary action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-primary-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill when hovered.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-primary-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Layer when hovered.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-fab-menu-item-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -191,6 +287,54 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Elevation of a resting action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-surface-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill when pressed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-surface-active-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Layer when pressed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-surface-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a surface action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-surface-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of a surface action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-surface-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill when hovered.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-menu-item-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Layer when hovered.",
         "replacement": null,
         "required": false,
         "type": null
@@ -215,6 +359,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-out": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Decelerating interaction transition easing curve.",
         "replacement": null,
         "required": false,
         "type": null
@@ -274,6 +434,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "variant": {
+        "default": "'secondary'",
+        "deprecatedSince": null,
+        "description": "Color variant of this action. The default uses the theme's menu action palette.",
+        "replacement": null,
+        "required": false,
+        "type": "\"primary\" | \"secondary\" | \"surface\""
       }
     },
     "slots": {

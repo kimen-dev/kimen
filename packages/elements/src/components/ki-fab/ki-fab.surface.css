@@ -1,0 +1,86 @@
+:host {
+  --_ki-fab-target-min: var(--ki-density-target-min);
+}
+
+.fab-control {
+  --_ki-fab-rest-bg: var(--ki-fab-bg);
+  --_ki-fab-ink: var(--ki-fab-fg);
+  --_ki-fab-hover-bg: var(--ki-fab-hover-bg);
+  --_ki-fab-hover-overlay: var(--ki-fab-hover-overlay);
+  --_ki-fab-active-bg: var(--ki-fab-active-bg);
+  --_ki-fab-active-overlay: var(--ki-fab-active-overlay);
+  --_ki-fab-state-image:
+    linear-gradient(var(--_ki-fab-overlay), var(--_ki-fab-overlay)), var(--ki-fab-bg-image);
+
+  min-inline-size: max(var(--ki-fab-size), var(--_ki-fab-target-min));
+  min-block-size: max(var(--ki-fab-size), var(--_ki-fab-target-min));
+  border-radius: var(--ki-fab-radius);
+  background-color: var(--_ki-fab-state-bg, var(--_ki-fab-rest-bg));
+  background-image: var(--_ki-fab-state-image, var(--ki-fab-bg-image));
+  backdrop-filter: var(--ki-fab-backdrop-filter);
+  color: var(--_ki-fab-ink);
+  box-shadow: var(--_ki-fab-shadow, var(--ki-fab-shadow));
+}
+
+.fab-control[data-variant="primary"] {
+  --_ki-fab-rest-bg: var(--ki-fab-primary-bg);
+  --_ki-fab-ink: var(--ki-fab-primary-fg);
+  --_ki-fab-hover-bg: var(--ki-fab-primary-hover-bg);
+  --_ki-fab-hover-overlay: var(--ki-fab-primary-hover-overlay);
+  --_ki-fab-active-bg: var(--ki-fab-primary-active-bg);
+  --_ki-fab-active-overlay: var(--ki-fab-primary-active-overlay);
+}
+
+.fab-control[data-variant="surface"] {
+  --_ki-fab-rest-bg: var(--ki-fab-surface-bg);
+  --_ki-fab-ink: var(--ki-fab-surface-fg);
+  --_ki-fab-hover-bg: var(--ki-fab-surface-hover-bg);
+  --_ki-fab-hover-overlay: var(--ki-fab-surface-hover-overlay);
+  --_ki-fab-active-bg: var(--ki-fab-surface-active-bg);
+  --_ki-fab-active-overlay: var(--ki-fab-surface-active-overlay);
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_ki-fab-target-min: max(var(--ki-density-target-min), var(--ki-fab-coarse-min-size));
+  }
+}
+
+@media (hover: hover) {
+  .fab-control:not(:disabled):hover {
+    --_ki-fab-state-bg: var(--_ki-fab-hover-bg);
+    --_ki-fab-overlay: var(--_ki-fab-hover-overlay);
+    --_ki-fab-shadow: var(--ki-fab-hover-shadow);
+  }
+}
+
+.fab-control:not(:disabled):active {
+  --_ki-fab-state-bg: var(--_ki-fab-active-bg);
+  --_ki-fab-overlay: var(--_ki-fab-active-overlay);
+  --_ki-fab-shadow: var(--ki-fab-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fab-control:not(:disabled):active {
+    transform: scale(0.98);
+  }
+}
+
+@media (forced-colors: active) {
+  .fab-control {
+    border: var(--ki-fab-forced-colors-border-width) solid ButtonBorder;
+    background-color: ButtonFace;
+    background-image: none;
+    color: ButtonText;
+  }
+
+  a.fab-control {
+    color: LinkText;
+  }
+
+  .fab-control:focus-visible,
+  .fab-control:not(:disabled):active {
+    outline: var(--ki-focus-ring-width) solid Highlight;
+    outline-offset: var(--ki-focus-ring-offset);
+  }
+}

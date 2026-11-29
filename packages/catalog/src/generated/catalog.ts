@@ -1863,6 +1863,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Stable selection identifier. When omitted, the menu reports the trimmed visible label.";
         };
+        readonly variant: {
+          readonly type: "enum";
+          readonly values: readonly ["primary", "secondary", "surface"];
+          readonly description: "Color variant of this action. The default uses the theme's menu action palette.";
+          readonly default: "secondary";
+        };
       };
       readonly slots: {
         readonly "": "The visible action label.";
@@ -2149,7 +2155,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly size: {
           readonly type: "enum";
           readonly values: readonly ["inherit", "lg", "md", "sm"];
-          readonly description: "Glyph size. Inherit follows the surrounding text at 1em. A width and height\nset on the element itself, by the page or a component's slot, size the glyph\ninstead: it fills the element's box.";
+          readonly description: "Glyph size. Inherit follows the surrounding text at 1em.";
           readonly default: "inherit";
         };
       };

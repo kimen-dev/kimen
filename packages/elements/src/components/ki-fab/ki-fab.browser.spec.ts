@@ -1,9 +1,12 @@
 // @spec:104-ki-fab
 import '../../../icons/pencil.js';
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { expectFabStates } from '../../../browser-tests/fab-state';
+import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineFab } from '../../../dist/components/ki-fab.js';
 
 const styles = document.createElement('style');
@@ -25,7 +28,8 @@ const slottedIcon =
 
 beforeAll(() => {
   defineFab();
-  styles.textContent = tokensCss;
+  defineButton();
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -34,6 +38,7 @@ afterEach(async () => {
   fixture.replaceChildren();
   fixture.removeAttribute('style');
   fixture.removeAttribute('dir');
+  delete fixture.dataset.kiTheme;
   window.scrollTo(0, 0);
   await parkPointer();
 });
@@ -73,13 +78,13 @@ async function expectCollapsed(control: HTMLElement): Promise<void> {
   await expect
     .poll(() => {
       const { width, height } = control.getBoundingClientRect();
-      return Math.max(Math.abs(width - 56), Math.abs(height - 56));
+      return Math.max(Math.abs(width - 48), Math.abs(height - 48));
     })
     .toBeLessThan(0.5);
 }
 
 it.each([
-  ['', 56, 24],
+  ['', 48, 20],
   ['size="lg"', 80, 28],
   ['size="xl"', 96, 36],
 ] as const)('S1: paints the icon FAB (%s) at %dpx square', async (size, width, iconSize) => {
@@ -142,13 +147,13 @@ it('S5: upwards page scrolling restores the label next to the icon', async () =>
   await scrollPageTo(120);
 
   await expect.element(composeText).toBeVisible();
-  await expect.poll(() => control.getBoundingClientRect().width).toBeGreaterThan(56);
+  await expect.poll(() => control.getBoundingClientRect().width).toBeGreaterThan(48);
 });
 
 it('S6: the fixed FAB clears mobile navigation and the page leaves space for its last item', async () => {
   fixture.style.setProperty('--ki-fab-mobile-nav-block-size', '64px');
   fixture.innerHTML =
-    '<main style="padding-block-end:calc(56px + 32px + var(--ki-fab-mobile-nav-block-size))">' +
+    '<main style="padding-block-end:calc(var(--ki-fab-size) + 32px + var(--ki-fab-mobile-nav-block-size))">' +
     '<div style="block-size:180vh">Drafts</div><button type="button">Last draft</button></main>' +
     '<ki-fab label="Compose" icon-name="pencil" position="fixed"></ki-fab>' +
     '<nav aria-label="Mobile navigation" style="position:fixed;inset-inline:0;inset-block-end:0;' +
@@ -298,3 +303,61 @@ it('S15: disabling scroll collapse restores and keeps the label', async () => {
 
   await expect.element(composeText).toBeVisible();
 });
+
+it('S19: the onmars default FAB matches a large button', async () => {
+  fixture.innerHTML =
+    '<ki-fab label="Compose" icon-name="pencil" extended></ki-fab>' +
+    '<ki-button size="lg"><ki-icon name="pencil" slot="start"></ki-icon>Large button</ki-button>';
+  await expect.element(compose).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Large button' })).toBeVisible();
+  const buttonHost = fixture.querySelector<HTMLElement>('ki-button');
+  if (!buttonHost) throw new Error('Missing large button');
+  const button = partOf(buttonHost, 'button');
+  const fab = partOf(host(), 'control');
+  const paint = getComputedStyle(fab);
+  const buttonPaint = getComputedStyle(button);
+  expect(fab.offsetHeight).toBe(48);
+  expect(fab.offsetHeight).toBe(button.offsetHeight);
+  expect(paint.borderStartStartRadius).toBe('12px');
+  expect(paint.borderStartStartRadius).toBe(buttonPaint.borderStartStartRadius);
+  expect(paint.fontSize).toBe(buttonPaint.fontSize);
+  expect(paint.fontWeight).toBe('600');
+  expect(paint.fontWeight).toBe(buttonPaint.fontWeight);
+  const buttonIcon = buttonHost.querySelector('ki-icon');
+  const fabIcon = partOf(host(), 'icon');
+  expect(fabIcon.offsetWidth).toBe(20);
+  await expect
+    .poll(() => buttonIcon?.shadowRoot?.querySelector('svg')?.getBoundingClientRect().width)
+    .toBe(fabIcon.offsetWidth);
+});
+
+it('S20: the Material 3 default FAB retains its geometry', async () => {
+  fixture.dataset.kiTheme = 'material3';
+  fixture.innerHTML = '<ki-fab label="Compose" icon-name="pencil"></ki-fab>';
+  await expect.element(compose).toBeVisible();
+  const fab = partOf(host(), 'control');
+  expect(fab.offsetWidth).toBe(56);
+  expect(fab.offsetHeight).toBe(56);
+  expect(getComputedStyle(fab).borderStartStartRadius).toBe('16px');
+  expect(partOf(host(), 'icon').offsetWidth).toBe(24);
+});
+
+it.each(['onmars', 'material3'] as const)(
+  'S17 S18: the %s FAB responds to hover and press',
+  async (theme) => {
+    fixture.dataset.kiTheme = theme;
+    fixture.innerHTML = '<ki-fab label="Compose"></ki-fab>';
+    await expect.element(compose).toBeVisible();
+    await expectFabStates(partOf(host(), 'control'), '--ki-fab', 'no-preference');
+  },
+);
+
+it.each(['secondary', 'primary', 'surface'])(
+  'S21: the %s FAB reads its own state tokens',
+  async (variant) => {
+    fixture.innerHTML = `<ki-fab label="Compose" variant="${variant}"></ki-fab>`;
+    await expect.element(compose).toBeVisible();
+    const suffix = variant === 'secondary' ? '' : `-${variant}`;
+    await expectFabStates(partOf(host(), 'control'), `--ki-fab${suffix}`, 'reduce', true);
+  },
+);
