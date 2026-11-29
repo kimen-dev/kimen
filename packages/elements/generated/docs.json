@@ -2249,11 +2249,15 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot."
+          "text": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity."
         },
         {
           "name": "slot",
-          "text": "counter - Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
+          "text": "counter - Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label."
+        },
+        {
+          "name": "slot",
+          "text": "status - Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
         },
         {
           "name": "part",
@@ -2273,7 +2277,7 @@
         }
       ],
       "usage": {
-        "examples": "The fallback chain is content, never a mode switch: a portrait that loads wins, `initials` render verbatim otherwise, and a built-in generic figure covers the rest; `label` exposes the avatar as a named non-interactive image:\n\n```html\n<ki-avatar label=\"Ana García\" src=\"/avatars/ana.png\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Sam Bel\" initials=\"SB\"></ki-avatar>\n<ki-avatar label=\"Guest\"></ki-avatar>\n```\n\nBeside a visible name the avatar is decorative — omit `label` so assistive technology hears the name exactly once:\n\n```html\n<p><ki-avatar initials=\"AG\" size=\"sm\"></ki-avatar> Ana García</p>\n```\n\n`size` steps over the shared scale (`xxs` to `xl`, default `md`); an unrecognized value keeps the medium metrics:\n\n```html\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xs\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xl\"></ki-avatar>\n```\n"
+        "examples": "The fallback chain is content, never a mode switch: a portrait that loads wins, `initials` render verbatim otherwise, and a built-in generic figure covers the rest; `label` exposes the avatar as a named non-interactive image:\n\n```html\n<ki-avatar label=\"Ana García\" src=\"/avatars/ana.png\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Sam Bel\" initials=\"SB\"></ki-avatar>\n<ki-avatar label=\"Guest\"></ki-avatar>\n```\n\nBeside a visible name the avatar is decorative — omit `label` so assistive technology hears the name exactly once:\n\n```html\n<p><ki-avatar initials=\"AG\" size=\"sm\"></ki-avatar> Ana García</p>\n```\n\n`size` steps over the shared scale (`xxs` to `xl`, default `md`); an unrecognized value keeps the medium metrics:\n\n```html\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xs\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xl\"></ki-avatar>\n```\n\nUse `ki-counter dot` in the `counter` slot for decorative presence when the avatar label already carries the state. Use `ki-status` in the `status` slot when presence needs its own accessible name. Both dots sit on the lower trailing edge of round avatars and in the lower trailing corner of square avatars.\n\n```html\n<ki-avatar label=\"Ana García, online\" initials=\"AG\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n\n<ki-avatar label=\"Sam Bel\" initials=\"SB\">\n  <ki-status slot=\"status\" tone=\"success\" label=\"Online\" ring></ki-status>\n</ki-avatar>\n```\n"
       },
       "props": [
         {
@@ -2437,7 +2441,11 @@
       "slots": [
         {
           "name": "counter",
-          "docs": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
+          "docs": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label."
+        },
+        {
+          "name": "status",
+          "docs": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
         }
       ],
       "parts": [
@@ -2592,9 +2600,9 @@
           "default": "var(--ki-space-5xl)"
         },
         {
-          "name": "--ki-counter-ring-width",
-          "description": "Thickness of the separating ring.",
-          "default": "var(--ki-notification-marker-ring-width)"
+          "name": "--ki-counter-dot-size",
+          "description": "Width and height of the presence dot.",
+          "default": "var(--ki-notification-marker-dot-size)"
         },
         {
           "name": "--ki-motion-duration-fast",
@@ -2607,6 +2615,12 @@
           "description": "Decelerating interaction transition easing curve.",
           "default": "var(--ki-easing-out)",
           "material3Default": "cubic-bezier(0,0,0,1)"
+        },
+        {
+          "name": "--ki-status-size",
+          "description": "dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006).",
+          "default": "var(--ki-space-md)",
+          "material3Default": "var(--ki-space-sm)"
         }
       ]
     },
@@ -16161,7 +16175,7 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates."
+          "text": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`."
         },
         {
           "name": "whenNotToUse",
@@ -16173,7 +16187,7 @@
         }
       ],
       "usage": {
-        "examples": "# Notification count and presence\n\nProvide the actual count or presence in the host's label. The visible counter\nis decorative, so a label can expose the full count even if the pill says\n`99+`.\n\n```html\n<ki-icon-button variant=\"secondary\" label=\"Notifications, 3 unread\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\">\n    <path d=\"M6 17h12l-2-3V9a4 4 0 0 0-8 0v5l-2 3Zm4 3h4\" stroke-width=\"2\" />\n  </svg>\n  <ki-counter slot=\"counter\" value=\"3\"></ki-counter>\n</ki-icon-button>\n\n<ki-avatar initials=\"AG\" label=\"Ana García, online\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n```\n\nThe `for` attribute attaches the indicator to a trigger ID in the same\ndocument or shadow root. Set the trigger's accessible name directly.\n\n```html\n<a id=\"inbox-link\" href=\"/inbox\" aria-label=\"Inbox, 120 unread\">Inbox</a>\n<ki-counter for=\"inbox-link\" value=\"120\" max=\"99\"></ki-counter>\n<p id=\"inbox-updates\" role=\"status\"></p>\n```\n\nFor an important count update, update the trigger name and the counter, then\nwrite one localized announcement to the pre-existing status region.\n"
+        "examples": "# Notification count and presence\n\nProvide the actual count or presence in the host's label. The visible counter\nis decorative, so a label can expose the full count even if the pill says\n`99+`.\n\n```html\n<ki-icon-button variant=\"secondary\" label=\"Notifications, 3 unread\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\">\n    <path d=\"M6 17h12l-2-3V9a4 4 0 0 0-8 0v5l-2 3Zm4 3h4\" stroke-width=\"2\" />\n  </svg>\n  <ki-counter slot=\"counter\" value=\"3\"></ki-counter>\n</ki-icon-button>\n\n<ki-avatar initials=\"AG\" label=\"Ana García, online\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n```\n\nThe `for` attribute attaches the indicator to a trigger ID in the same\ndocument or shadow root. Set the trigger's accessible name directly.\n\n```html\n<a id=\"inbox-link\" href=\"/inbox\" aria-label=\"Inbox, 120 unread\">Inbox</a>\n<ki-counter for=\"inbox-link\" value=\"120\" max=\"99\"></ki-counter>\n<p id=\"inbox-updates\" role=\"status\"></p>\n```\n\nFor an important count update, update the trigger name and the counter, then\nwrite one localized announcement to the pre-existing status region.\n\nThe separator cuts the counter out of the trigger. It matches the page surface\nby default. On a card with an `s2` background, set the ring color on the card.\n\n```css\n.card {\n  --ki-counter-ring: var(--ki-surface-s2);\n}\n```\n"
       },
       "props": [
         {
@@ -16447,13 +16461,15 @@
         },
         {
           "name": "--ki-counter-ring",
-          "description": "Surface-colored ring that separates the indicator from the trigger.",
-          "default": "var(--ki-surface-s0)"
+          "description": "Cutout color. Match the surface behind the trigger.",
+          "default": "var(--ki-surface-base)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-counter-ring-width",
           "description": "Thickness of the separating ring.",
-          "default": "var(--ki-notification-marker-ring-width)"
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "var(--ki-notification-marker-ring-width)"
         },
         {
           "name": "--ki-counter-size",
@@ -25274,11 +25290,6 @@
           "material3Default": "var(--ki-radius-round)"
         },
         {
-          "name": "--ki-counter-ring-width",
-          "description": "Thickness of the separating ring.",
-          "default": "var(--ki-notification-marker-ring-width)"
-        },
-        {
           "name": "--ki-density-control-offset",
           "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
           "default": "var(--ki-space-zero)"
@@ -27109,7 +27120,7 @@
         }
       ],
       "usage": {
-        "examples": "A labeled field participating in native form submission (`label` is mandatory; it is the accessible name):\n\n```html\n<form>\n  <ki-input label=\"Work email\" name=\"email\" type=\"email\" required>\n    <ki-button slot=\"action\" size=\"sm\" variant=\"primary\" type=\"submit\">Subscribe</ki-button>\n  </ki-input>\n</form>\n```\n\nPlace a one-field form's only submit action inside the field.\n\n```html\n<form role=\"search\">\n  <ki-input type=\"search\" name=\"q\" label=\"Search docs\" placeholder=\"Components, tokens…\">\n    <ki-button slot=\"action\" size=\"sm\" variant=\"secondary\" type=\"submit\">Search</ki-button>\n  </ki-input>\n</form>\n```\n\nThe action has a separate tab stop. Enter in the entry also submits the form.\nFor an icon-only action, give `ki-icon-button size=\"sm\"` a `label` and call\n`form.requestSubmit()` from its click handler.\n\nRead-only and disabled are distinct states — read-only stays focusable and is submitted, disabled is neither:\n\n```html\n<ki-input label=\"Plan\" value=\"Pro\" readonly></ki-input>\n<ki-input label=\"Legacy ID\" value=\"A-1042\" disabled></ki-input>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\nSet `minlength` and `maxlength` to use the native input limits. With\na maximum, `show-count` adds the current length to the field description\nand announces when the user reaches the limit.\n\n```html\n<ki-input label=\"Workspace name\" appearance=\"outlined\" minlength=\"3\" maxlength=\"30\" show-count help-text=\"Shown to members\" value=\"Kimen design\"></ki-input>\n<ki-input label=\"Price\" appearance=\"filled\" value=\"49.00\"><span slot=\"start\">EUR</span><span slot=\"end\">/ month</span></ki-input>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on a submitted answer,\nsuch as a server-side check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-input label=\"Work email\" name=\"email\" type=\"email\" value=\"ana@example.com\" custom-error=\"This email is already registered.\"></ki-input>\n```\n"
+        "examples": "A labeled field participating in native form submission (`label` is mandatory; it is the accessible name):\n\n```html\n<form>\n  <ki-input label=\"Work email\" name=\"email\" type=\"email\" required></ki-input>\n  <ki-button variant=\"primary\">Subscribe</ki-button>\n</form>\n```\n\nPlace a one-field form's only submit action inside the field.\n\n```html\n<form role=\"search\">\n  <ki-input type=\"search\" name=\"q\" label=\"Search docs\" placeholder=\"Components, tokens…\">\n    <ki-button slot=\"action\" size=\"sm\" variant=\"secondary\" type=\"submit\">Search</ki-button>\n  </ki-input>\n</form>\n```\n\nThe action has a separate tab stop. Enter in the entry also submits the form.\nFor an icon-only action, give `ki-icon-button size=\"sm\"` a `label` and call\n`form.requestSubmit()` from its click handler.\n\nRead-only and disabled are distinct states — read-only stays focusable and is submitted, disabled is neither:\n\n```html\n<ki-input label=\"Plan\" value=\"Pro\" readonly></ki-input>\n<ki-input label=\"Legacy ID\" value=\"A-1042\" disabled></ki-input>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface with a bottom indicator. Both keep the label above the field.\nThe default appearance follows the theme.\n\nSet `minlength` and `maxlength` to use the native input limits. With\na maximum, `show-count` adds the current length to the field description\nand announces when the user reaches the limit.\n\n```html\n<ki-input label=\"Workspace name\" appearance=\"outlined\" minlength=\"3\" maxlength=\"30\" show-count help-text=\"Shown to members\" value=\"Kimen design\"></ki-input>\n<ki-input label=\"Price\" appearance=\"filled\" value=\"49.00\"><span slot=\"start\">EUR</span><span slot=\"end\">/ month</span></ki-input>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on a submitted answer,\nsuch as a server-side check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-input label=\"Work email\" name=\"email\" type=\"email\" value=\"ana@example.com\" custom-error=\"This email is already registered.\"></ki-input>\n```\n"
       },
       "props": [
         {
@@ -27152,7 +27163,7 @@
           "mutable": false,
           "attr": "appearance",
           "reflectToAttr": true,
-          "docs": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
+          "docs": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
           "docsTags": [
             {
               "name": "default",
@@ -27795,14 +27806,8 @@
         },
         {
           "name": "--ki-input-appearance-border-width",
-          "description": "Default border width of explicit text fields.",
+          "description": "Resting stroke width of both explicit text field appearances.",
           "default": "var(--ki-control-border-width)"
-        },
-        {
-          "name": "--ki-input-appearance-state-mix",
-          "description": "Default state paint mixed into explicit appearances on hover and readonly.",
-          "default": "var(--ki-scale-unit)",
-          "material3Default": "var(--ki-scale-zero)"
         },
         {
           "name": "--ki-input-border-block-end-width",
@@ -27883,8 +27888,7 @@
         {
           "name": "--ki-input-filled-bg",
           "description": "Surface of a filled text field.",
-          "default": "var(--ki-surface-s3)",
-          "material3Default": "var(--ki-surface-s2)"
+          "default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-input-filled-bg-image",
@@ -27892,47 +27896,18 @@
           "default": "var(--ki-surface-image-none)"
         },
         {
-          "name": "--ki-input-filled-border-block-end-width",
-          "description": "Block-end border width of a filled field.",
-          "default": "var(--ki-input-appearance-border-width)"
-        },
-        {
-          "name": "--ki-input-filled-border-block-start-width",
-          "description": "Block-start border width of a filled field.",
-          "default": "var(--ki-input-appearance-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-input-filled-border-inline-width",
-          "description": "Inline border width of a filled field.",
-          "default": "var(--ki-input-appearance-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-input-filled-end-radius-scale",
-          "description": "Multiplier for the filled field's block-end corner radius.",
-          "default": "var(--ki-scale-unit)",
-          "material3Default": "var(--ki-scale-zero)"
-        },
-        {
           "name": "--ki-input-filled-fg",
           "description": "Entered text on a filled field.",
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-input-filled-focus-indicator-strength",
-          "description": "Focus indicator strength: zero hides it, one uses the focus width and color.",
-          "default": "var(--ki-scale-zero)",
-          "material3Default": "var(--ki-scale-unit)"
-        },
-        {
           "name": "--ki-input-filled-focus-width",
-          "description": "Block-end width when the filled focus indicator is on.",
+          "description": "Stroke width of the block-end indicator while focused.",
           "default": "var(--ki-focus-ring-width)"
         },
         {
           "name": "--ki-input-filled-indicator",
-          "description": "Resting border color of a filled text field.",
+          "description": "Continuous block-end edge of an enabled filled text field.",
           "default": "var(--ki-outline-control)"
         },
         {
@@ -27942,8 +27917,8 @@
         },
         {
           "name": "--ki-input-filled-radius",
-          "description": "Block-start corner radius of a medium filled field.",
-          "default": "var(--ki-input-radius)",
+          "description": "Block-start corner radius of a filled text field.",
+          "default": "var(--ki-radius-component-sm)",
           "material3Default": "var(--ki-radius-component-xs)"
         },
         {
@@ -28121,12 +28096,6 @@
           "default": "var(--ki-space-xxs)"
         },
         {
-          "name": "--ki-input-lg-filled-radius",
-          "description": "Block-start radius of a lg filled field.",
-          "default": "var(--ki-input-lg-radius)",
-          "material3Default": "var(--ki-input-filled-radius)"
-        },
-        {
           "name": "--ki-input-lg-font-size",
           "description": "dimension used by the input component for lg font size: body-2 (Input-cell 8016:286 lg).",
           "default": "var(--ki-typography-size-body-2)"
@@ -28155,12 +28124,6 @@
           "name": "--ki-input-lg-line-height",
           "description": "dimension used by the input component for lg line height (body-2, Input-cell 8016:286 lg).",
           "default": "var(--ki-typography-line-height-body-2)"
-        },
-        {
-          "name": "--ki-input-lg-outlined-radius",
-          "description": "Corner radius of a lg outlined field.",
-          "default": "var(--ki-input-lg-radius)",
-          "material3Default": "var(--ki-input-outlined-radius)"
         },
         {
           "name": "--ki-input-lg-padding-inline",
@@ -28210,9 +28173,8 @@
         },
         {
           "name": "--ki-input-outlined-radius",
-          "description": "Corner radius of a medium outlined field.",
-          "default": "var(--ki-input-radius)",
-          "material3Default": "var(--ki-radius-component-sm)"
+          "description": "Corner radius of an outlined text field.",
+          "default": "var(--ki-radius-component-sm)"
         },
         {
           "name": "--ki-input-padding-inline",
@@ -28279,12 +28241,6 @@
           "default": "var(--ki-text-supporting)"
         },
         {
-          "name": "--ki-input-sm-filled-radius",
-          "description": "Block-start radius of a sm filled field.",
-          "default": "var(--ki-input-sm-radius)",
-          "material3Default": "var(--ki-input-filled-radius)"
-        },
-        {
           "name": "--ki-input-sm-font-size",
           "description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm).",
           "default": "var(--ki-typography-size-caption-2)"
@@ -28315,12 +28271,6 @@
           "default": "var(--ki-typography-line-height-caption-2)"
         },
         {
-          "name": "--ki-input-sm-outlined-radius",
-          "description": "Corner radius of a sm outlined field.",
-          "default": "var(--ki-input-sm-radius)",
-          "material3Default": "var(--ki-input-outlined-radius)"
-        },
-        {
           "name": "--ki-input-sm-padding-inline",
           "description": "dimension used by the input component for sm padding inline (Input-cell 8016:286 sm binds Space/md, 8px).",
           "default": "var(--ki-space-md)"
@@ -28335,12 +28285,6 @@
           "name": "--ki-input-sm-text-padding-inline",
           "description": "dimension used by the input component for the sm inline padding of the native control (Input-cell 8016:286 sm Text_wrap binds Space/xs, 4px; medium uses the gap token).",
           "default": "var(--ki-space-xs)"
-        },
-        {
-          "name": "--ki-input-xl-filled-radius",
-          "description": "Block-start radius of a xl filled field.",
-          "default": "var(--ki-input-xl-radius)",
-          "material3Default": "var(--ki-input-filled-radius)"
         },
         {
           "name": "--ki-input-xl-font-size",
@@ -28373,12 +28317,6 @@
           "default": "var(--ki-typography-line-height-title-2)"
         },
         {
-          "name": "--ki-input-xl-outlined-radius",
-          "description": "Corner radius of a xl outlined field.",
-          "default": "var(--ki-input-xl-radius)",
-          "material3Default": "var(--ki-input-outlined-radius)"
-        },
-        {
           "name": "--ki-input-xl-padding-inline",
           "description": "dimension used by the input component for xl padding inline (Input-cell 8016:286 xl binds Space/2xl, 14px).",
           "default": "var(--ki-space-2xl)"
@@ -28393,12 +28331,6 @@
           "name": "--ki-input-xl-text-padding-inline",
           "description": "dimension used by the input component for the xl inline padding of the native control (Input-cell 8016:286 xl Text_wrap binds Space/sm, 6px; medium uses the gap token).",
           "default": "var(--ki-space-sm)"
-        },
-        {
-          "name": "--ki-input-xs-filled-radius",
-          "description": "Block-start radius of a xs filled field.",
-          "default": "var(--ki-input-xs-radius)",
-          "material3Default": "var(--ki-input-filled-radius)"
         },
         {
           "name": "--ki-input-xs-font-size",
@@ -28429,12 +28361,6 @@
           "name": "--ki-input-xs-line-height",
           "description": "dimension used by the input component for xs line height (caption-2, Input-cell 8016:286 xs).",
           "default": "var(--ki-typography-line-height-caption-2)"
-        },
-        {
-          "name": "--ki-input-xs-outlined-radius",
-          "description": "Corner radius of a xs outlined field.",
-          "default": "var(--ki-input-xs-radius)",
-          "material3Default": "var(--ki-input-outlined-radius)"
         },
         {
           "name": "--ki-input-xs-padding-inline",
@@ -45523,11 +45449,11 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1)."
+          "text": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text."
         },
         {
           "name": "whenNotToUse",
-          "text": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1)."
+          "text": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1)."
         },
         {
           "name": "part",
@@ -45535,7 +45461,7 @@
         }
       ],
       "usage": {
-        "examples": "`tone` declares semantic intent and `label` exposes the dot as a named non-interactive image; an unrecognized tone keeps the neutral appearance:\n\n```html\n<ki-status tone=\"success\" label=\"Online\"></ki-status>\n<ki-status tone=\"danger\" label=\"Build failing\"></ki-status>\n```\n\nWithout a `label` the dot is decorative and contributes nothing to the accessibility tree — adjacent visible text must then carry the meaning (color is never the only carrier, WCAG 1.4.1):\n\n```html\n<p><ki-status tone=\"success\"></ki-status> Online</p>\n```\n\n`ring` keeps the dot distinguishable over media; positioning the overlay is the consumer's layout concern, and the ring never shifts layout:\n\n```html\n<div style=\"position: relative\">\n  <img src=\"avatar.png\" alt=\"\" />\n  <ki-status\n    tone=\"success\"\n    ring\n    label=\"Online\"\n    style=\"position: absolute; inset-block-end: 0; inset-inline-end: 0\"\n  ></ki-status>\n</div>\n```\n"
+        "examples": "`tone` declares semantic intent and `label` exposes the dot as a named non-interactive image; an unrecognized tone keeps the neutral appearance:\n\n```html\n<ki-status tone=\"success\" label=\"Online\"></ki-status>\n<ki-status tone=\"danger\" label=\"Build failing\"></ki-status>\n```\n\nWithout a `label` the dot is decorative and contributes nothing to the accessibility tree — adjacent visible text must then carry the meaning (color is never the only carrier, WCAG 1.4.1):\n\n```html\n<p><ki-status tone=\"success\"></ki-status> Online</p>\n```\n\nUse the avatar's `status` slot to center a labeled presence dot on its lower trailing edge. The optional `ring` separates the dot from the portrait without shifting layout.\n\n```html\n<ki-avatar label=\"Ana García\" src=\"avatar.png\" size=\"lg\">\n  <ki-status slot=\"status\" tone=\"success\" label=\"Online\" ring></ki-status>\n</ki-avatar>\n```\n"
       },
       "props": [
         {
@@ -49666,7 +49592,7 @@
         }
       ],
       "usage": {
-        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit. Use `maxlength-error-text` to\nlocalize the default length error.\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n"
+        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface with a bottom indicator. Both keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit. Use `maxlength-error-text` to\nlocalize the default length error.\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n"
       },
       "props": [
         {
@@ -49680,7 +49606,7 @@
           "mutable": false,
           "attr": "appearance",
           "reflectToAttr": true,
-          "docs": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
+          "docs": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
           "docsTags": [
             {
               "name": "default",
@@ -50305,14 +50231,8 @@
         },
         {
           "name": "--ki-input-appearance-border-width",
-          "description": "Default border width of explicit text fields.",
+          "description": "Resting stroke width of both explicit text field appearances.",
           "default": "var(--ki-control-border-width)"
-        },
-        {
-          "name": "--ki-input-appearance-state-mix",
-          "description": "Default state paint mixed into explicit appearances on hover and readonly.",
-          "default": "var(--ki-scale-unit)",
-          "material3Default": "var(--ki-scale-zero)"
         },
         {
           "name": "--ki-input-count-bg",
@@ -50342,8 +50262,7 @@
         {
           "name": "--ki-input-filled-bg",
           "description": "Surface of a filled text field.",
-          "default": "var(--ki-surface-s3)",
-          "material3Default": "var(--ki-surface-s2)"
+          "default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-input-filled-bg-image",
@@ -50351,47 +50270,18 @@
           "default": "var(--ki-surface-image-none)"
         },
         {
-          "name": "--ki-input-filled-border-block-end-width",
-          "description": "Block-end border width of a filled field.",
-          "default": "var(--ki-input-appearance-border-width)"
-        },
-        {
-          "name": "--ki-input-filled-border-block-start-width",
-          "description": "Block-start border width of a filled field.",
-          "default": "var(--ki-input-appearance-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-input-filled-border-inline-width",
-          "description": "Inline border width of a filled field.",
-          "default": "var(--ki-input-appearance-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-input-filled-end-radius-scale",
-          "description": "Multiplier for the filled field's block-end corner radius.",
-          "default": "var(--ki-scale-unit)",
-          "material3Default": "var(--ki-scale-zero)"
-        },
-        {
           "name": "--ki-input-filled-fg",
           "description": "Entered text on a filled field.",
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-input-filled-focus-indicator-strength",
-          "description": "Focus indicator strength: zero hides it, one uses the focus width and color.",
-          "default": "var(--ki-scale-zero)",
-          "material3Default": "var(--ki-scale-unit)"
-        },
-        {
           "name": "--ki-input-filled-focus-width",
-          "description": "Block-end width when the filled focus indicator is on.",
+          "description": "Stroke width of the block-end indicator while focused.",
           "default": "var(--ki-focus-ring-width)"
         },
         {
           "name": "--ki-input-filled-indicator",
-          "description": "Resting border color of a filled text field.",
+          "description": "Continuous block-end edge of an enabled filled text field.",
           "default": "var(--ki-outline-control)"
         },
         {
@@ -50401,26 +50291,14 @@
         },
         {
           "name": "--ki-input-filled-radius",
-          "description": "Block-start corner radius of a medium filled field.",
-          "default": "var(--ki-input-radius)",
+          "description": "Block-start corner radius of a filled text field.",
+          "default": "var(--ki-radius-component-sm)",
           "material3Default": "var(--ki-radius-component-xs)"
         },
         {
           "name": "--ki-input-label-gap",
           "description": "dimension used by the input component for label gap.",
           "default": "var(--ki-space-xs)"
-        },
-        {
-          "name": "--ki-input-lg-filled-radius",
-          "description": "Block-start radius of a lg filled field.",
-          "default": "var(--ki-input-lg-radius)",
-          "material3Default": "var(--ki-input-filled-radius)"
-        },
-        {
-          "name": "--ki-input-lg-outlined-radius",
-          "description": "Corner radius of a lg outlined field.",
-          "default": "var(--ki-input-lg-radius)",
-          "material3Default": "var(--ki-input-outlined-radius)"
         },
         {
           "name": "--ki-input-outlined-bg",
@@ -50444,45 +50322,8 @@
         },
         {
           "name": "--ki-input-outlined-radius",
-          "description": "Corner radius of a medium outlined field.",
-          "default": "var(--ki-input-radius)",
-          "material3Default": "var(--ki-radius-component-sm)"
-        },
-        {
-          "name": "--ki-input-sm-filled-radius",
-          "description": "Block-start radius of a sm filled field.",
-          "default": "var(--ki-input-sm-radius)",
-          "material3Default": "var(--ki-input-filled-radius)"
-        },
-        {
-          "name": "--ki-input-sm-outlined-radius",
-          "description": "Corner radius of a sm outlined field.",
-          "default": "var(--ki-input-sm-radius)",
-          "material3Default": "var(--ki-input-outlined-radius)"
-        },
-        {
-          "name": "--ki-input-xl-filled-radius",
-          "description": "Block-start radius of a xl filled field.",
-          "default": "var(--ki-input-xl-radius)",
-          "material3Default": "var(--ki-input-filled-radius)"
-        },
-        {
-          "name": "--ki-input-xl-outlined-radius",
-          "description": "Corner radius of a xl outlined field.",
-          "default": "var(--ki-input-xl-radius)",
-          "material3Default": "var(--ki-input-outlined-radius)"
-        },
-        {
-          "name": "--ki-input-xs-filled-radius",
-          "description": "Block-start radius of a xs filled field.",
-          "default": "var(--ki-input-xs-radius)",
-          "material3Default": "var(--ki-input-filled-radius)"
-        },
-        {
-          "name": "--ki-input-xs-outlined-radius",
-          "description": "Corner radius of a xs outlined field.",
-          "default": "var(--ki-input-xs-radius)",
-          "material3Default": "var(--ki-input-outlined-radius)"
+          "description": "Corner radius of an outlined text field.",
+          "default": "var(--ki-radius-component-sm)"
         },
         {
           "name": "--ki-motion-duration-fast",

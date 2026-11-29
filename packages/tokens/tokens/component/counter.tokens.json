@@ -29,11 +29,11 @@
       },
       "ring": {
         "$type": "color",
-        "$value": "{ki.surface.s0}",
-        "$description": "Surface-colored ring that separates the indicator from the trigger."
+        "$value": "{ki.surface.base}",
+        "$description": "Cutout color. Match the surface behind the trigger."
       },
       "ring-width": {
-        "$value": "{ki.notification-marker.ring-width}",
+        "$value": "{ki.size.border.hairline}",
         "$description": "Thickness of the separating ring."
       },
       "radius": {

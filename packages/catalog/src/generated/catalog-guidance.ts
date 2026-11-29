@@ -94,9 +94,10 @@ export const catalogGuidance: CatalogGuidance = {
       "src": "Portrait URL, the first step of the fallback chain. When it fails to\nload — initially or at runtime — the avatar silently falls back to the\ninitials (or the generic figure) with no error, no layout change and no\nevent (FR-001). Loading policy follows the platform image defaults."
     },
     "slots": {
-      "counter": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
+      "counter": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label.",
+      "status": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
     },
-    "whenNotToUse": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot.",
+    "whenNotToUse": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.",
     "whenToUse": "a compact identity visual for a person or entity — a comment\nauthor, a contact list item, a project member. Set `label` whenever the\navatar is the only carrier of the identity (no adjacent visible name);\ncompose several into `ki-avatar-group` for a compact \"who is involved\"\nstack with overflow."
   },
   "ki-avatar-group": {
@@ -514,7 +515,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {},
     "whenNotToUse": "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.",
-    "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates."
+    "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`."
   },
   "ki-date-picker": {
     "description": "A locale-aware date field with an anchored keyboard-operable calendar.",
@@ -871,7 +872,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "ai-suggestion-text": "Localized provenance description read alongside help or an error when\nthe end slot contains an AI label. Use this to translate the description.",
-      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
+      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
       "autocomplete": "Native autocomplete detail token forwarded to the internal input.\nWhen NOT to use: omit when no autofill entry purpose is known.",
       "custom-error": "An error of the application's own, such as a server-side or cross-field\nverdict on the submitted answer (\"Already registered\"). While it holds\ntext the field is invalid, blocks its form, shows the text in place of\nthe help text at once and is announced as invalid. It stops counting at\nthe person's next change of the answer, or when the form is reset, so it\nnever blocks the corrected answer. It outranks `error-text` and an error\nset with `setCustomValidity`.\nWhen to use: report a verdict from a declarative spec, a live update or a\nframework binding. Remove it when a new attempt starts.\nWhen NOT to use: do not use it for `required` or other constraints the\nfield enforces itself; `error-text` words those. Setting the same text\nagain while the prop still holds it shows nothing: remove it first, then\nset it again.",
       "disabled": "Prevents editing, removes the field from keyboard reach and exposes the\nunavailable state through the internal native input.\nWhen NOT to use: do not use disabled for readonly reference values.",
@@ -1630,8 +1631,8 @@ export const catalogGuidance: CatalogGuidance = {
       "tone": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007)."
     },
     "slots": {},
-    "whenNotToUse": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).",
-    "whenToUse": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1)."
+    "whenNotToUse": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).",
+    "whenToUse": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text."
   },
   "ki-step": {
     "description": "One authored step in a Stepper.",
@@ -1788,7 +1789,7 @@ export const catalogGuidance: CatalogGuidance = {
       "change": "Fired when the user commits an edited value (on blur, with native\ntextarea timing), composed across the shadow boundary; `value` is already\ncurrent when listeners run. When to use: react to a committed value. When\nNOT to use: do not use it for per-keystroke updates; the native `input`\nevent carries those."
     },
     "props": {
-      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
+      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
       "autocomplete": "Autofill detail token forwarded to the native textarea.\nWhen to use: expose entry purpose such as `street-address` when available.\nWhen NOT to use: omit when no valid autofill purpose applies.",
       "custom-error": "An error of the application's own, such as a server-side verdict on the\nsubmitted text (\"This title is taken\"). While it holds text the field is\ninvalid, blocks its form, shows the text in place of the help text at\nonce and is announced as invalid. It stops counting at the person's next\nchange of the text, or when the form is reset, so it never blocks the\ncorrected answer. It outranks `error-text` and an error set with\n`setCustomValidity`.\nWhen to use: report a verdict from a declarative spec, a live update or a\nframework binding. Remove it when a new attempt starts.\nWhen NOT to use: do not use it for `required` or a length limit the field\nenforces itself; `error-text` words those. Setting the same text again\nwhile the prop still holds it shows nothing: remove it first, then set it\nagain.",
       "disabled": "Disables editing, focus, validation and form-data contribution.\nWhen to use: make a field temporarily unavailable. When NOT to use: do not\nuse disabled for readonly review text that should submit.",

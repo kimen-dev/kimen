@@ -12,6 +12,6 @@ The `indicator` part paints the count or dot. The element has no own slots,
 events, actions, keyboard stops, or form behavior. It is hidden from
 assistive technology and ignores pointer input. The icon button and avatar
 each accept one decorative counter in their named `counter` slot. Avatar
-counts sit at block-start inline-end and avatar dots at block-end inline-end.
+counts sit at block-start inline-end. Dots follow the lower trailing edge of around avatar and use the lower trailing corner of a square avatar.
 The consumer supplies the meaningful accessible name through the host's
 existing `label` API and owns any page-level polite announcement.

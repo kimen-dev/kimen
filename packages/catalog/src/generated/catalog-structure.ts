@@ -189,7 +189,8 @@ export const catalogStructure: Catalog = {
         "src": {"type":"string","description":"","format":"url"}
       },
       "slots": {
-        "counter": ""
+        "counter": "",
+        "status": ""
       },
       "tag": "ki-avatar",
       "whenNotToUse": "",
@@ -812,8 +813,7 @@ export const catalogStructure: Catalog = {
       "props": {
         "href": {"type":"string","description":"","format":"url"},
         "icon-name": {"type":"string","description":""},
-        "value": {"type":"string","description":""},
-        "variant": {"type":"enum","values":["primary","secondary","surface"],"description":"","default":"secondary"}
+        "value": {"type":"string","description":""}
       },
       "slots": {
         "": ""

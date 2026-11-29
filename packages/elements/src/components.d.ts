@@ -361,7 +361,6 @@ export namespace Components {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface KiAvatar {
         /**
@@ -1339,6 +1338,8 @@ export namespace Components {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
+     * The ring cuts the counter out of the trigger. Match the surface behind it
+     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -2234,7 +2235,7 @@ export namespace Components {
          */
         "aiSuggestionText": string;
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -3962,12 +3963,10 @@ export namespace Components {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -4308,7 +4307,7 @@ export namespace Components {
      */
     interface KiTextarea {
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -5210,7 +5209,6 @@ declare global {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface HTMLKiAvatarElement extends Components.KiAvatar, HTMLStencilElement {
     }
@@ -5637,6 +5635,8 @@ declare global {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
+     * The ring cuts the counter out of the trigger. Match the surface behind it
+     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -6714,12 +6714,10 @@ declare global {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -7545,7 +7543,6 @@ declare namespace LocalJSX {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface KiAvatar {
         /**
@@ -8599,6 +8596,8 @@ declare namespace LocalJSX {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
+     * The ring cuts the counter out of the trigger. Match the surface behind it
+     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -9542,7 +9541,7 @@ declare namespace LocalJSX {
          */
         "aiSuggestionText"?: string;
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -11392,12 +11391,10 @@ declare namespace LocalJSX {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -11758,7 +11755,7 @@ declare namespace LocalJSX {
      */
     interface KiTextarea {
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -13540,7 +13537,6 @@ declare module "@stencil/core" {
              * @whenNotToUse as a clickable control (compose the avatar inside an
              * interactive host such as ki-button), for logos or arbitrary illustrations
              * (plain `img`), or unlabeled when no adjacent text names the identity.
-             * Use the counter slot for a decorative count or presence dot.
              */
             "ki-avatar": LocalJSX.IntrinsicElements["ki-avatar"] & JSXBase.HTMLAttributes<HTMLKiAvatarElement>;
             /**
@@ -13731,6 +13727,8 @@ declare module "@stencil/core" {
              * @whenToUse mark unread or pending items on a trigger, or presence on an
              * avatar. Supply the full meaning in the host's accessible name and use a
              * page-owned polite live region for important updates.
+             * The ring cuts the counter out of the trigger. Match the surface behind it
+             * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
              * @whenNotToUse for an object's status (use ki-badge), a count inside a list
              * row (use text or ki-badge), or an announcement that needs its own semantics.
              */
@@ -14278,12 +14276,10 @@ declare module "@stencil/core" {
              * A tiny, non-interactive status dot that marks the state of a nearby item.
              * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
              * on) the item it describes: presence on an avatar, health of a service
-             * list entry, connection state in a toolbar. Label it (`label`) or pair it
-             * with adjacent visible text — color is never the only carrier of the
-             * meaning (WCAG 1.4.1).
+             * list entry, connection state in a toolbar. Use the avatar's `status` slot
+             * for edge placement. Label it (`label`) or pair it with visible state text.
              * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-             * never renders text), notification counters or the overlay attachment
-             * mechanism (a future, separate nav-badge concern), messages that need
+             * never renders text), notification counts (ki-counter), messages that need
              * attention or announcement (ki-alert — the dot has no live region),
              * progress or loading (ki-progress). An unlabeled dot without adjacent
              * visible text is an authoring mistake (WCAG 1.4.1).

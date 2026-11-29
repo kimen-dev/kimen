@@ -18,7 +18,7 @@ Feature: ki-counter marks new items on a trigger
   Scenario: A presence dot takes precedence over a number
     Given Ana García's avatar has a success counter with a value of 3
     When the counter is set to dot mode
-    Then a dot without digits sits at the avatar's block-end inline-end corner
+    Then a dot without digits sits on the round avatar's lower trailing edge
 
   # S4
   Scenario: An external counter follows the trigger named by its ID
@@ -63,3 +63,17 @@ Feature: ki-counter marks new items on a trigger
     Given the team inbox avatar has a counter for 12 pending items
     When the screen displays the avatar
     Then the count overlaps the avatar's block-start inline-end corner
+
+  # S11
+  Scenario: The separator matches the surface behind the trigger
+    Given a notification counter on the page or in a card with its own surface
+    When the theme renders in light or dark
+    Then the separator matches the page by default
+    And the card can match its own surface through the counter ring token
+
+  # S12
+  Scenario: The separator leaves the dot fill and placement intact
+    Given an avatar and a notification button each with a counter dot
+    When the separator is painted
+    Then each colored dot keeps its full themed diameter
+    And each dot stays aligned to its host's presence position

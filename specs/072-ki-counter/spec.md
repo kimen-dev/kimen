@@ -30,7 +30,7 @@ Feature: ki-counter marks new items on a trigger
   Scenario: A presence dot takes precedence over a number
     Given Ana García's avatar has a success counter with a value of 3
     When the counter is set to dot mode
-    Then a dot without digits sits at the avatar's block-end inline-end corner
+    Then a dot without digits sits on the round avatar's lower trailing edge
 
   # S4
   Scenario: An external counter follows the trigger named by its ID
@@ -75,17 +75,31 @@ Feature: ki-counter marks new items on a trigger
     Given the team inbox avatar has a counter for 12 pending items
     When the screen displays the avatar
     Then the count overlaps the avatar's block-start inline-end corner
+
+  # S11
+  Scenario: The separator matches the surface behind the trigger
+    Given a notification counter on the page or in a card with its own surface
+    When the theme renders in light or dark
+    Then the separator matches the page by default
+    And the card can match its own surface through the counter ring token
+
+  # S12
+  Scenario: The separator leaves the dot fill and placement intact
+    Given an avatar and a notification button each with a counter dot
+    When the separator is painted
+    Then each colored dot keeps its full themed diameter
+    And each dot stays aligned to its host's presence position
 ```
 
 ### Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S10 | |
+| Core behavior | S1, S2, S3, S4, S10, S12 | |
 | Keyboard path | S5 | |
 | Assistive-tech outcome | S6, S7 | |
 | Form participation | — | The decorative counter holds no form value and has no controls. |
-| Theming | S8, S9 | |
+| Theming | S8, S9, S11 | |
 
 ## Requirements
 
@@ -100,6 +114,9 @@ Feature: ki-counter marks new items on a trigger
 - Support a `counter` slot on the shipped `ki-icon-button` and `ki-avatar`,
   and a `for` ID for standalone association. See the
   [public contract](contracts/counter.md).
+- Paint the separator outside the indicator. Match the page surface by
+  default and allow containers to override the color. Use a hairline in
+  onmars and keep the Material 3 width.
 - Register the element in the neutral catalog and framework wrappers. Verify
   the visual states in both themes and schemes.
 
@@ -108,7 +125,7 @@ Feature: ki-counter marks new items on a trigger
 - A missing, non-finite or nonpositive value hides the numeral. Finite
   fractional values round down. A cap below one or an invalid cap uses 99.
   An unrecognized tone uses danger.
-- A dot takes precedence over `value`. Avatar dots use the block-end corner.
+- A dot takes precedence over `value`. Avatar dots follow the lower trailing edge.
   Avatar counts, icon button counters, and ID-linked counters use block-start.
 - Unslotted counters without `for` render inline for custom composition.
   An explicit `for` associates with a literal ID in the same document or

@@ -1,7 +1,7 @@
 // What each ki-* component reads from the token sheet, and which ki-* tags it
 // renders itself (spec 166). @kimen/tokens builds one self-contained token
 // sheet per tag from this: the component sources of every token the tag reads,
-// and those of every tag it renders, transitively.
+// and those of its rendered and declared token dependencies, transitively.
 //
 // The styles are the ones the CEM CSS-property contract is derived from
 // (readComponentCss), so the two can never disagree about what a component
@@ -11,9 +11,11 @@
 // Stencil's registration graph.
 // Naming a tag only to query it (`closest`, `localName`) adds that tag's
 // sources too: a slightly larger sheet, never a missing token.
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { readComponentMetadata } from '../../packages/elements/scripts/component-metadata.mjs';
 import { readComponentCss } from './token-inventory.mjs';
 
 const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
@@ -77,21 +79,29 @@ async function scriptsBelow(directory) {
 /**
  * Every tag under `componentsRoot`, sorted, with the token names (or name
  * prefixes ending in `-`) its styles and scripts read and the other tags it
- * renders.
+ * renders or declares as token dependencies.
  */
 export async function readComponentTokenUsage({ componentsRoot }) {
   const cssByTag = await readComponentCss({ componentsRoot });
   const usage = new Map();
   for (const tag of Object.keys(cssByTag).sort(compareText)) {
+    const componentRoot = join(componentsRoot, tag);
     const scripts = await Promise.all(
-      (await scriptsBelow(join(componentsRoot, tag))).map((path) => readFile(path, 'utf8')),
+      (await scriptsBelow(componentRoot)).map((path) => readFile(path, 'utf8')),
     );
     const text = [cssByTag[tag], ...scripts].join('\n');
-    const renders = new Set(scripts.flatMap(renderedTags));
+    const renders = new Set(
+      scripts.flatMap(renderedTags).filter((tag) => Object.hasOwn(cssByTag, tag)),
+    );
+    // A slotted component can share the sheet without having its tokens read in CSS.
+    if (existsSync(join(componentRoot, 'component.json'))) {
+      const metadata = readComponentMetadata(componentRoot, tag);
+      for (const dependency of metadata.tokenDependencies ?? []) renders.add(dependency);
+    }
     renders.delete(tag);
     usage.set(tag, {
       tokens: new Set([...text.matchAll(READ_TOKEN)].map((match) => match[1])),
-      renders: new Set([...renders].filter((rendered) => Object.hasOwn(cssByTag, rendered))),
+      renders,
     });
   }
   return usage;

@@ -631,6 +631,8 @@ describe.for(THEMES)('forced colors under the %s theme', (theme) => {
     const count = await partOf(fixture, 'ki-counter[value]', '[part="indicator"]');
 
     expect(fillOf(dot)).not.toBeNull();
+    expect(getComputedStyle(dot).borderBlockStartStyle).toBe('solid');
+    expect(Number.parseFloat(getComputedStyle(dot).borderBlockStartWidth)).toBeGreaterThan(0);
     expect(fillOf(count)).not.toBeNull();
     expect(parseColor(getComputedStyle(count).color).ink).not.toBe(textBackdropOf(count));
   });
