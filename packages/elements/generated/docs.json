@@ -30301,7 +30301,11 @@
         },
         {
           "name": "part",
-          "text": "header - The informational header and filter controls."
+          "text": "header - The informational header."
+        },
+        {
+          "name": "part",
+          "text": "filter-row - The filter's search icon, field and clear control, outlined while one of them has focus."
         },
         {
           "name": "part",
@@ -30563,8 +30567,12 @@
           "docs": "The filter field."
         },
         {
+          "name": "filter-row",
+          "docs": "The filter's search icon, field and clear control, outlined while one of them has focus."
+        },
+        {
           "name": "header",
-          "docs": "The informational header and filter controls."
+          "docs": "The informational header."
         },
         {
           "name": "menu",

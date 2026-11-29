@@ -14,7 +14,7 @@
     "/packages/@kimen~1elements/components/ki-menu-group/cssProperties/--ki-menu-touch-target": "75a336410d9133143580837990f9028632c90ede5c6f413a05584fd01a2b1b0d",
     "/packages/@kimen~1elements/components/ki-menu/attributes/clear-label": "47ea62e508719afd7c3124d53923485a915964dd73782ded19e4cc257c6af076",
     "/packages/@kimen~1elements/components/ki-menu/cssProperties/--ki-menu-filter-icon-size": "b64b89b4ca8c67b019415ce61f5dce3cbe9f53bab6c0012f79257d77161591d1",
-    "/packages/@kimen~1elements/components/ki-menu/parts/header": "6879ae47a9fc76c2821817f82110787f3ad2adf83bf651c8995e8684466850c9",
+    "/packages/@kimen~1elements/components/ki-menu/parts/filter-row": "f1aafd63e3b29d1b54afcac82dde7436fc1d8915d329c7492f49ee28eae2ef53",
     "/packages/@kimen~1elements/components/ki-menu/properties/clearLabel": "47ea62e508719afd7c3124d53923485a915964dd73782ded19e4cc257c6af076",
     "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "15f67eddd5a8084e92cd243af25386add212e0304ab2c3b351d8d4cdeae1d092",
     "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "2ce1a5f6e4728cea243523a3a738cb5609bbebd3dbb60a475ca561ff2a4907b0",
@@ -71,7 +71,7 @@
     "@kimen/elements",
     "@kimen/tokens"
   ],
-  "reason": "Change filter keyboard and focus behavior, theme the clear control, and adjust menu group spacing.",
+  "reason": "Change filter keyboard and focus behavior, outline the filter row, theme the clear control, and adjust menu group spacing.",
   "release": "major",
   "schemaVersion": 2
 }

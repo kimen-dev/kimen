@@ -289,10 +289,18 @@
         "required": false,
         "type": null
       },
+      "filter-row": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The filter's search icon, field and clear control, outlined while one of them has focus.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "header": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The informational header and filter controls.",
+        "description": "The informational header.",
         "replacement": null,
         "required": false,
         "type": null

@@ -100,7 +100,8 @@ the event detail.
 ## Parts
 
 - `filter`: The filter field.
-- `header`: The informational header and filter controls.
+- `filter-row`: The filter's search icon, field and clear control, outlined while one of them has focus.
+- `header`: The informational header.
 - `menu`: The named menu containing the actions.
 - `popup`: The anchored surface.
 

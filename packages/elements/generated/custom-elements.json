@@ -24881,8 +24881,12 @@
               "description": "The filter field."
             },
             {
+              "name": "filter-row",
+              "description": "The filter's search icon, field and clear control, outlined while one of them has focus."
+            },
+            {
               "name": "header",
-              "description": "The informational header and filter controls."
+              "description": "The informational header."
             },
             {
               "name": "menu",

@@ -277,24 +277,30 @@ it('S20 a Tab typed in the same burst as the query reaches the clear control', a
   await expect.element(popup()).toBeVisible();
 });
 
-it('S21 the inset matches an action and the divider is centered below the focused header', async () => {
+it('S21 the inset matches an action and the divider is centered below the focused filter row', async () => {
   const { menu } = mount('filter-label="Filter actions"');
   await openMenu();
   const field = filter().element();
-  const header = menu.shadowRoot?.querySelector('[part="header"]');
-  if (!header?.parentElement) throw new Error('Missing filter header');
   const padding = getComputedStyle(action('Rename').element()).paddingInlineStart;
   expect(Number.parseFloat(padding)).toBeGreaterThan(0);
   expect(getComputedStyle(field).paddingInlineStart).toBe(padding);
   expect(getComputedStyle(field).outlineStyle).toBe('none');
-  expect(getComputedStyle(header).outlineStyle).toBe('solid');
-  expect(header.contains(field)).toBe(true);
+  const filterRow = menu.shadowRoot?.querySelector('[part="filter-row"]');
+  if (!filterRow?.parentElement) throw new Error('Missing filter row');
+  expect(getComputedStyle(filterRow).outlineStyle).toBe('solid');
+  expect(filterRow.contains(field)).toBe(true);
   await expect
-    .poll(() => Boolean(header.querySelector('ki-icon')?.shadowRoot?.querySelector('svg')))
+    .poll(() => Boolean(filterRow.querySelector('ki-icon')?.shadowRoot?.querySelector('svg')))
     .toBe(true);
-  // The outline is drawn on the header box, so every control must lie inside it.
+  // The outline is drawn on the filter row box, so every control must lie
+  // inside it and the slotted header content outside it.
+  const headerContent = menu.querySelector('[slot="header"]');
+  if (!headerContent) throw new Error('Missing header content');
+  expect(headerContent.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    filterRow.getBoundingClientRect().top,
+  );
   const withinOutline = (control: Element) => {
-    const box = header.getBoundingClientRect();
+    const box = filterRow.getBoundingClientRect();
     const rect = control.getBoundingClientRect();
     return (
       rect.width > 0 &&
@@ -304,7 +310,7 @@ it('S21 the inset matches an action and the divider is centered below the focuse
       rect.bottom <= box.bottom
     );
   };
-  const searchIcon = header.querySelector('ki-icon');
+  const searchIcon = filterRow.querySelector('ki-icon');
   if (!searchIcon) throw new Error('Missing search icon');
   expect(withinOutline(searchIcon)).toBe(true);
   expect(withinOutline(field)).toBe(true);
@@ -312,7 +318,7 @@ it('S21 the inset matches an action and the divider is centered below the focuse
   if (!panel) throw new Error('Missing popup');
   const emptyWidth = panel.getBoundingClientRect().width;
 
-  const dividerRow = header.parentElement;
+  const dividerRow = filterRow.parentElement;
   const dividerEnd = dividerRow.getBoundingClientRect().bottom;
   const dividerStart =
     dividerEnd - Number.parseFloat(getComputedStyle(dividerRow).borderBlockEndWidth);
@@ -324,7 +330,7 @@ it('S21 the inset matches an action and the divider is centered below the focuse
   await filter().fill('PIN');
   const clear = page.getByRole('button', { name: 'Clear filter' });
   await expect.element(clear).toBeVisible();
-  expect(header.contains(clear.element())).toBe(true);
+  expect(filterRow.contains(clear.element())).toBe(true);
   expect(withinOutline(clear.element())).toBe(true);
   // The clear control takes room from the field, never from the menu width.
   expect(panel.getBoundingClientRect().width).toBe(emptyWidth);
@@ -338,7 +344,29 @@ it('S21 the inset matches an action and the divider is centered below the focuse
   }
 });
 
-it('keeps the header and clear button focus visible in forced colors', async ({ skip }) => {
+it('S21 focusing header content outlines neither the header nor the filter row', async () => {
+  const { menu } = mount('filter-label="Filter actions"');
+  const headerContent = menu.querySelector('[slot="header"]');
+  if (!headerContent) throw new Error('Missing header content');
+  headerContent.innerHTML = '<a href="#account">Account settings</a>';
+  await openMenu();
+  const header = menu.shadowRoot?.querySelector('[part="header"]');
+  if (!header) throw new Error('Missing header');
+  const link = page.getByRole('link', { name: 'Account settings' });
+  (link.element() as HTMLAnchorElement).focus();
+  await expect.poll(() => link.query()?.matches(':focus')).toBe(true);
+  expect(getComputedStyle(header).outlineStyle).toBe('none');
+  const filterRow = menu.shadowRoot?.querySelector('[part="filter-row"]');
+  if (!filterRow) throw new Error('Missing filter row');
+  expect(getComputedStyle(filterRow).outlineStyle).toBe('none');
+  await expect.element(popup()).toBeVisible();
+  // The same row is outlined once the field has focus again.
+  filter().element().focus();
+  await expect.poll(() => getComputedStyle(filterRow).outlineStyle).toBe('solid');
+  expect(getComputedStyle(header).outlineStyle).toBe('none');
+});
+
+it('keeps the filter row and clear button focus visible in forced colors', async ({ skip }) => {
   const { menu } = mount('filter-label="Filter actions"');
   try {
     await browserCommands.emulateForcedColors('active');
@@ -346,19 +374,19 @@ it('keeps the header and clear button focus visible in forced colors', async ({ 
       skip('This engine does not expose forced colors in Playwright.');
     }
     await openMenu();
-    const header = menu.shadowRoot?.querySelector('[part="header"]');
-    if (!header) throw new Error('Missing filter header');
+    const filterRow = menu.shadowRoot?.querySelector('[part="filter-row"]');
+    if (!filterRow) throw new Error('Missing filter row');
     const reference = document.createElement('span');
     reference.style.outlineColor = 'Highlight';
     fixture.append(reference);
     const highlight = getComputedStyle(reference).outlineColor;
-    expect(getComputedStyle(header).outlineColor).toBe(highlight);
+    expect(getComputedStyle(filterRow).outlineColor).toBe(highlight);
     await filter().fill('PIN');
     await userEvent.tab();
     const clear = page.getByRole('button', { name: 'Clear filter' });
     await expect.poll(() => clear.query()?.matches(':focus')).toBe(true);
     expect(getComputedStyle(clear.element()).outlineColor).toBe(highlight);
-    expect(getComputedStyle(header).outlineColor).toBe(highlight);
+    expect(getComputedStyle(filterRow).outlineColor).toBe(highlight);
   } finally {
     await browserCommands.emulateForcedColors(null);
   }

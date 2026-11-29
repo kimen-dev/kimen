@@ -48,7 +48,8 @@ let nextId = 0;
  * @slot header - Informational content above the actions, such as account details.
  * @part popup - The anchored surface.
  * @part menu - The named menu containing the actions.
- * @part header - The informational header and filter controls.
+ * @part header - The informational header.
+ * @part filter-row - The filter's search icon, field and clear control, outlined while one of them has focus.
  * @part filter - The filter field.
  */
 @Component({ tag: 'ki-menu', styleUrl: 'ki-menu.css', shadow: true })
@@ -522,51 +523,45 @@ export class KiMenu {
           this.panel = panel;
         }}
       >
-        <div key="header-row" class={{ 'filter-row': Boolean(this.filterLabel) }}>
-          <div part="header">
-            <slot key="header-slot" name="header" />
-            {this.filterLabel && (
-              <div key="filter" class="filter-controls">
-                <ki-icon key="icon" name="search" aria-hidden="true" />
-                <input
-                  key="search"
-                  part="filter"
-                  type="search"
-                  aria-label={this.filterLabel}
-                  placeholder={this.filterLabel}
-                  autocomplete="off"
-                  value={this.query}
-                  ref={(filter) => {
-                    this.filter = filter ?? undefined;
-                  }}
-                  onInput={this.onFilterInput}
-                />
-                {/* Always rendered: CSS shows it from the field's own value, in the
-                    same task as the input, so a Tab typed before the next render
-                    reaches it. */}
-                <button
-                  key="clear"
-                  type="button"
-                  class="clear"
-                  tabIndex={0}
-                  aria-label={this.clearLabel}
-                  onClick={this.clearFilter}
-                >
-                  <ki-icon name="x" aria-hidden="true" />
-                </button>
-                <span
-                  key="status"
-                  class="status"
-                  role="status"
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  {this.filterResultsLabel.replace('{count}', String(this.matchCount))}
-                </span>
-              </div>
-            )}
-          </div>
+        <div key="header" part="header">
+          <slot key="header-slot" name="header" />
         </div>
+        {this.filterLabel && (
+          <div key="filter" class="filter-section">
+            <div key="filter-row" part="filter-row">
+              <ki-icon key="icon" name="search" aria-hidden="true" />
+              <input
+                key="search"
+                part="filter"
+                type="search"
+                aria-label={this.filterLabel}
+                placeholder={this.filterLabel}
+                autocomplete="off"
+                value={this.query}
+                ref={(filter) => {
+                  this.filter = filter ?? undefined;
+                }}
+                onInput={this.onFilterInput}
+              />
+              {/* Always rendered: CSS shows it from the field's own value, in the
+                  same task as the input, so a Tab typed before the next render
+                  reaches it. */}
+              <button
+                key="clear"
+                type="button"
+                class="clear"
+                tabIndex={0}
+                aria-label={this.clearLabel}
+                onClick={this.clearFilter}
+              >
+                <ki-icon name="x" aria-hidden="true" />
+              </button>
+            </div>
+            <span key="status" class="status" role="status" aria-live="polite" aria-atomic="true">
+              {this.filterResultsLabel.replace('{count}', String(this.matchCount))}
+            </span>
+          </div>
+        )}
         <div
           key="menu"
           part="menu"

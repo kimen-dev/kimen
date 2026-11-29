@@ -38,6 +38,10 @@ or page for a long action list.
 - Menu group titles use dedicated block insets. The first action is at least
   as far from the title text as two adjacent action labels are from each other.
   This also applies after a divider.
+- Lead decision (2026-11-29), applying the founder's intent: the focus outline
+  is drawn on the filter row (`part="filter-row"`: search icon, field and
+  clear control), never on the `header` part or its slotted content. The
+  `header` part again holds only the header slot.
 
 ## MCP Apps bundle measurement
 
