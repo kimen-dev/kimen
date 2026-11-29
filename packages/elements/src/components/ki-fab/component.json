@@ -13,7 +13,7 @@
       "brotli": 1501
     },
     "mcpAppsData": { "raw": 1286 },
-    "mcpAppsForm": { "raw": 1286, "gzip": 33 },
+    "mcpAppsForm": { "raw": 1286, "gzip": 33, "brotli": 64 },
     "mcpServer": {
       "raw": 16862,
       "gzip": 4131,
