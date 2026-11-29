@@ -13,13 +13,23 @@
     "members": ["ki-mobile-nav", "ki-mobile-nav-item"]
   },
   "sizeBudget": {
+    "mcpApps": {
+      "raw": 1604
+    },
+    "mcpAppsData": {
+      "raw": 559
+    },
+    "mcpAppsForm": {
+      "raw": 559
+    },
     "mcpServer": {
       "raw": 19627,
       "gzip": 4252,
       "brotli": 2885
     },
     "tokenStylesheets": {
-      "onmars": 155
+      "onmars": 155,
+      "material3": 106
     }
   }
 }
