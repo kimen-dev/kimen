@@ -8,12 +8,17 @@
 
 The text reads 4.3. The glyphs fill to 4.5 and assistive technology receives one image named “Rated 4.3 out of 5”.
 
+Use the default neutral tone alongside other content.
+
 ## Collect answer feedback
+
+Use `tone="primary"` when the rating is the focus of the view.
 
 ```html
 <form>
   <ki-rating
     label="How useful was this answer?"
+    tone="primary"
     name="usefulness"
     precision="0.5"
     required

@@ -1461,6 +1461,7 @@ export const catalogStructure: Catalog = {
         "required": {"type":"boolean","description":"","default":false},
         "required-message": {"type":"string","description":"","default":"Select a rating."},
         "score-label": {"type":"string","description":"","default":"{value} of {max}"},
+        "tone": {"type":"enum","values":["neutral","primary"],"description":"","default":"neutral"},
         "value": {"type":"number","description":"","default":0,"minimum":0,"maximum":10}
       },
       "slots": {},
@@ -2144,7 +2145,7 @@ export const catalogStructure: Catalog = {
         "label": {"type":"string","description":"","required":true},
         "orientation": {"type":"enum","values":["horizontal","vertical"],"description":"","default":"horizontal"},
         "tone": {"type":"enum","values":["standard","vibrant"],"description":"","default":"standard"},
-        "variant": {"type":"enum","values":["docked","floating","inline"],"description":"","default":"floating"}
+        "variant": {"type":"enum","values":["docked","floating"],"description":"","default":"floating"}
       },
       "slots": {
         "": "",

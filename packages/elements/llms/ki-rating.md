@@ -24,12 +24,17 @@ continuous or large numeric range.
 
 The text reads 4.3. The glyphs fill to 4.5 and assistive technology receives one image named “Rated 4.3 out of 5”.
 
+Use the default neutral tone alongside other content.
+
 ## Collect answer feedback
+
+Use `tone="primary"` when the rating is the focus of the view.
 
 ```html
 <form>
   <ki-rating
     label="How useful was this answer?"
+    tone="primary"
     name="usefulness"
     precision="0.5"
     required
@@ -77,6 +82,7 @@ import '@kimen/elements/icons/heart';
 - `required` (boolean, default false): Requires an editable score before the form can be submitted.
 - `required-message` (string, default 'Select a rating.'): Validation message for an unanswered required rating.
 - `score-label` (string, default '{value} of {max}'): Visible score pattern in input mode. Use {value} and {max} for the scores.
+- `tone` ("neutral" | "primary", default 'neutral'): Neutral by default. Use primary for a featured rating.
 - `value` (number, default 0, minimum 0, maximum 10): Current score. Zero means unanswered in input mode. Editable scores use the nearest allowed step. Read-only scores retain their decimal precision.
 
 ## Slots
@@ -111,7 +117,8 @@ None.
 - `--ki-rating-off-bg`: Backdrop of an outlined glyph. Default: `var(--ki-surface-transparent)`.
 - `--ki-rating-off-fg`: Ink of an outlined glyph. Default: `var(--ki-outline-control)`.
 - `--ki-rating-on-bg`: Backdrop of a filled glyph. Default: `var(--ki-surface-transparent)`.
-- `--ki-rating-on-fg`: Ink of a filled glyph. Default: `var(--ki-text-warning-high-em)`.
+- `--ki-rating-on-fg`: Ink of a filled glyph. Default: onmars `var(--ki-button-primary-neutral-rest-bg)`, material3 `var(--ki-text-warning-high-em)`.
+- `--ki-rating-primary-on-fg`: Ink of a primary filled glyph. Default: onmars `var(--ki-link-fg)`, material3 `var(--ki-text-warning-high-em)`.
 - `--ki-rating-score-bg`: Backdrop of the visible score. Default: `var(--ki-surface-transparent)`.
 - `--ki-rating-score-fg`: Ink of the visible score. Default: `var(--ki-text-supporting)`.
 - `--ki-rating-score-gap`: Space between the glyphs and visible score. Default: `var(--ki-layout-spacing-md)`.

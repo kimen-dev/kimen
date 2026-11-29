@@ -2,8 +2,14 @@
   "ki": {
     "rating": {
       "on-fg": {
-        "$value": "{ki.text.warning-high-em}",
+        "$value": "{ki.button.primary.neutral.rest.bg}",
         "$description": "Ink of a filled glyph."
+      },
+      "primary": {
+        "on-fg": {
+          "$value": "{ki.link.fg}",
+          "$description": "Ink of a primary filled glyph."
+        }
       },
       "on-bg": {
         "$value": "{ki.surface.transparent}",

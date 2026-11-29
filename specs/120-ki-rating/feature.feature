@@ -128,3 +128,30 @@ Feature: Rating displays a score or collects a choice on a small scale
     When a two-heart rating appears on a five-heart scale
     Then the artwork shows two filled hearts and three outlined hearts
     And the choices are named for hearts
+
+  # S21
+  Scenario: Use the neutral tone by default
+    Given a rating with no tone specified
+    When the rating appears
+    Then it reports the neutral tone
+    And its filled glyphs use the neutral ink
+
+  # S22
+  Scenario: Emphasize a featured rating
+    Given a rating with filled, half-filled and empty glyphs
+    When the application sets the tone to primary
+    Then the rating exposes the primary tone as an attribute
+    And the filled areas use the primary ink
+    And the outlined areas keep the empty glyph ink
+
+  # S23
+  Scenario: Keep glyphs legible in both Onmars schemes
+    Given an Onmars rating in either tone with stars or hearts
+    When it shows a score in light or dark mode
+    Then its full, half-filled and empty glyphs have at least 3 to 1 contrast against the surface
+
+  # S24
+  Scenario: Keep the Material 3 glyph palette across tones
+    Given a Material 3 rating in light or dark mode
+    When the application changes its tone
+    Then the filled and empty glyphs keep their Material 3 colours

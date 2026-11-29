@@ -5,6 +5,12 @@
         "$value": "{ki.text.warning-high-em}",
         "$description": "Ink of a filled glyph."
       },
+      "primary": {
+        "on-fg": {
+          "$value": "{ki.text.warning-high-em}",
+          "$description": "Ink of a primary filled glyph."
+        }
+      },
       "on-bg": {
         "$value": "{ki.surface.transparent}",
         "$description": "Backdrop of a filled glyph."
