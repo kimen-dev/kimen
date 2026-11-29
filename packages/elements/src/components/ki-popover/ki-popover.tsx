@@ -385,7 +385,11 @@ export class KiPopover {
         <div class="content" inert={toggletip}>
           <slot />
         </div>
-        {this.arrow ? <span part="arrow" class="arrow" aria-hidden="true" /> : null}
+        {this.arrow ? (
+          <span part="arrow" class="arrow" aria-hidden="true">
+            <span class="stroke" />
+          </span>
+        ) : null}
       </div>,
       toggletip ? (
         <span class="status" role="status">
