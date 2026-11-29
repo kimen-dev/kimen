@@ -462,8 +462,10 @@ Feature: ki-carousel presents a sequence of slides
 
     Examples:
       | layout       |
+      | single       |
       | multi-browse |
       | hero         |
+      | uncontained  |
       | full-screen  |
 
   # S30

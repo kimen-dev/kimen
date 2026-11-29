@@ -3,8 +3,10 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { defineCustomElement as defineCard } from '../../../dist/components/ki-card.js';
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-carousel-item.js';
 import { defineCustomElement } from '../../../dist/components/ki-carousel.js';
+import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
 
 type Carousel = HTMLElement & {
   current: number;
@@ -41,6 +43,8 @@ let pausedClock = false;
 beforeAll(() => {
   defineCustomElement();
   defineItem();
+  defineCard();
+  defineIconButton();
   styles.textContent = tokensCss;
   document.head.append(styles);
   document.body.append(fixture);
@@ -505,26 +509,90 @@ it('S13 follows a navigation background token override', async () => {
   expect(getComputedStyle(part(host, 'next')).backgroundColor).toBe('rgb(255, 255, 0)');
 });
 
-it.each(['multi-browse', 'hero', 'full-screen'])(
+/** What a resting arrow paints, read the same way from the carousel and the reference control. */
+interface RestingControl {
+  inlineSize: number;
+  blockSize: number;
+  radius: string;
+  backgroundColor: string;
+  backgroundImage: string;
+  border: string;
+  color: string;
+  boxShadow: string;
+  glyph: string;
+}
+
+function restingControl(control: HTMLElement, glyph: Element): RestingControl {
+  const style = getComputedStyle(control);
+  const { width, height } = control.getBoundingClientRect();
+  const icon = glyph.getBoundingClientRect();
+  return {
+    inlineSize: width,
+    blockSize: height,
+    radius: style.borderRadius,
+    backgroundColor: style.backgroundColor,
+    backgroundImage: style.backgroundImage,
+    border: ['top', 'right', 'bottom', 'left']
+      .map((side) =>
+        ['width', 'style', 'color']
+          .map((facet) => style.getPropertyValue(`border-${side}-${facet}`))
+          .join(' '),
+      )
+      .join(' | '),
+    color: style.color,
+    boxShadow: style.boxShadow,
+    glyph: `${String(icon.width)}x${String(icon.height)}`,
+  };
+}
+
+it.each(['single', 'multi-browse', 'hero', 'uncontained', 'full-screen'])(
   'S29 gives onmars %s card corners and small flat outline arrows',
   async (layout) => {
     const host = await mount({ layout, current: '2' });
+    const card = document.createElement('ki-card');
+    card.textContent = 'Reference card';
+    const outline = document.createElement('ki-icon-button');
+    outline.setAttribute('size', 'sm');
+    outline.setAttribute('variant', 'outline');
+    outline.setAttribute('label', 'Reference');
+    const outlineGlyph = document.createElement('ki-icon');
+    outlineGlyph.setAttribute('name', 'chevron-right');
+    outline.append(outlineGlyph);
+    fixture.append(card, outline);
+    await expect
+      .poll(
+        () =>
+          card.shadowRoot?.querySelector('[part~="card"]') &&
+          outline.shadowRoot?.querySelector('button'),
+      )
+      .toBeTruthy();
+    await frames();
+    const cardSurface = card.shadowRoot?.querySelector<HTMLElement>('[part~="card"]');
+    const outlineControl = outline.shadowRoot?.querySelector<HTMLElement>('button');
+    if (!cardSurface || !outlineControl) throw new Error('Missing reference parts');
+    const cardRadius = getComputedStyle(cardSurface).borderRadius;
+    const reference = restingControl(outlineControl, outlineGlyph);
 
-    expect(getComputedStyle(part(host, 'viewport')).borderRadius).toBe('14px');
-    expect(getComputedStyle(slide(host, 2)).borderRadius).toBe('14px');
+    // The onmars rules: the card corner, and the small control's size, corner and glyph.
+    expect(cardRadius).toBe('14px');
+    expect(reference).toMatchObject({
+      inlineSize: 32,
+      blockSize: 32,
+      radius: '8px',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      glyph: '18x18',
+    });
+    expect(reference.boxShadow).toMatch(/^(?:none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/u);
+    expect(getComputedStyle(part(host, 'viewport')).borderRadius).toBe(cardRadius);
+    for (const item of host.children) expect(getComputedStyle(item).borderRadius).toBe(cardRadius);
     for (const name of ['previous', 'next']) {
       const arrow = part(host, name);
-      const style = getComputedStyle(arrow);
       const glyph = arrow.querySelector('ki-icon');
       if (!glyph) throw new Error('Missing arrow glyph');
 
-      expect(style.minInlineSize).toBe('32px');
-      expect(style.minBlockSize).toBe('32px');
-      expect(style.borderRadius).toBe('8px');
-      expect(style.borderInlineStartStyle).toBe('solid');
-      expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
-      expect(style.boxShadow).toMatch(/^(?:none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/u);
+      expect(getComputedStyle(arrow).borderInlineStartStyle).toBe('solid');
       expect(getComputedStyle(glyph).fontSize).toBe('18px');
+      expect(restingControl(arrow, glyph), `${name} arrow`).toEqual(reference);
     }
   },
 );
