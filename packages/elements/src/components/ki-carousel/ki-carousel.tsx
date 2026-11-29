@@ -17,7 +17,7 @@ export interface CarouselSlideChangeDetail {
   index: number;
 }
 
-type SlideSize = 'regular' | 'medium' | 'small' | 'end';
+type SlideSize = 'regular' | 'medium' | 'small' | 'end' | 'last';
 
 const ITEM_TAG = ['ki', 'carousel', 'item'].join('-');
 const INDICATOR_LIMIT = 20;
@@ -316,10 +316,14 @@ export class KiCarousel {
   private sizeAt(index: number): SlideSize {
     const offset = index - this.position;
     switch (this.arrangement) {
-      case 'multi-browse':
-        if (offset === 1) return 'medium';
-        if (offset === 2) return 'small';
+      case 'multi-browse': {
+        const last = this.position === this.count && this.count > 1;
+        const preview = last ? -offset : offset;
+        if (preview === 1) return 'medium';
+        if (preview === 2) return 'small';
+        if (last && offset === 0) return 'last';
         break;
+      }
       case 'hero':
         if (offset === 1) return 'small';
         break;
@@ -381,16 +385,18 @@ export class KiCarousel {
     if (target !== this.position) this.select(target, automatic ? 'automatic' : 'control');
   }
 
-  private leadingEdge(): 'top' | 'right' | 'left' {
+  private leadingEdge(useSnap = false): 'top' | 'right' | 'left' {
     if (this.arrangement === 'full-screen') return 'top';
-    return this.viewport && getComputedStyle(this.viewport).direction === 'rtl' ? 'right' : 'left';
+    const rtl = this.viewport && getComputedStyle(this.viewport).direction === 'rtl';
+    const end = useSnap && this.viewport?.dataset.endSize === 'last';
+    return Boolean(rtl) !== end ? 'right' : 'left';
   }
 
   private align(behavior: ScrollBehavior): void {
     const viewport = this.viewport;
     const item = this.items[this.position - 1];
     if (!viewport || !item) return;
-    const edge = this.leadingEdge();
+    const edge = this.leadingEdge(true);
     const distance = item.getBoundingClientRect()[edge] - viewport.getBoundingClientRect()[edge];
     if (Math.abs(distance) < 0.5) return;
     // An absolute target: Firefox resolves a relative scroll against where a
@@ -414,11 +420,11 @@ export class KiCarousel {
   private shownPosition(): number | undefined {
     const viewport = this.viewport;
     if (!viewport?.clientWidth) return undefined;
-    const edge = this.leadingEdge();
+    const edge = this.leadingEdge(true);
     const origin = viewport.getBoundingClientRect()[edge];
     let closest = this.position;
     let distance = Number.POSITIVE_INFINITY;
-    // The starts are monotonic in either direction. Stop once they get farther away.
+    // The snap edges are monotonic in either direction. Stop once they get farther away.
     for (let offset = 0; offset < this.limit; offset += 1) {
       const item = this.items[offset];
       if (!item) break;
