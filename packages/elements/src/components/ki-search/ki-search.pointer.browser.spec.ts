@@ -8,6 +8,7 @@ import { defineAllComponents } from 'virtual:kimen-component-registrations';
 
 const browser = commands as unknown as {
   emulateHoverCapability: (value: 'none' | null) => Promise<boolean>;
+  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
 };
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -46,4 +47,26 @@ it('S21 sizes the history removal control for coarse pointers', async (context) 
   const target = remove.element().getBoundingClientRect();
   expect(target.width).toBeGreaterThanOrEqual(44);
   expect(target.height).toBeGreaterThanOrEqual(44);
+});
+
+it('S25 keeps the query legible and the clear target touch-sized', async (context) => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const emulated = await browser.emulateHoverCapability('none');
+    if (!emulated && !navigator.userAgent.includes('Chrome/')) {
+      context.skip('Coarse pointer emulation is unavailable in this engine');
+    }
+    await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
+    fixture.innerHTML = '<ki-search mode="docked" label="Search Kimen" value="dialog"></ki-search>';
+    const input = page.getByRole('searchbox', { name: 'Search Kimen' });
+    const clear = page.getByRole('button', { name: 'Clear search' });
+    await expect.element(clear).toBeVisible();
+    expect(parseFloat(getComputedStyle(input.element()).fontSize)).toBeGreaterThanOrEqual(16);
+    const target = clear.element().getBoundingClientRect();
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+  } finally {
+    await browser.emulateHoverCapability(null);
+    await browser.emulateReducedMotion(null);
+  }
 });

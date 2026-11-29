@@ -15,5 +15,11 @@ export default {
       </ki-search>
     </div>
   `,
-  prepare: () => settleFrames(3),
+  prepare: async (wrapper) => {
+    if (document.documentElement.dataset.kiTheme !== 'material3') {
+      // The first bar stays collapsed while the populated bar shows keyboard focus.
+      wrapper.querySelector('ki-search[open]')?.shadowRoot?.querySelector('input')?.focus();
+    }
+    await settleFrames(3);
+  },
 } satisfies VisualGallery;

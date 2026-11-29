@@ -145,3 +145,24 @@ Feature: Search
     Given a search field with highlight set to "false"
     When the application removes the attribute
     Then the corresponding property reads true
+
+  # S23
+  Scenario: The onmars search bar follows the medium input
+    Given an onmars page with a collapsed search bar
+    When the pointer hovers over the bar
+    Then the bar shows the medium input’s height, corner and surface
+    And the bar shows its hover outline
+
+  # S24
+  Scenario: The onmars docked view follows the floating menu
+    Given an onmars docked search with suggestions and recent queries
+    When the view opens
+    Then the view shows the menu’s surface, outline and elevation four pixels below the bar
+    And its rows have the menu’s corner radius
+
+  # S25
+  Scenario: The onmars search bar is readable and operable on touch
+    Given a coarse pointer and an onmars search bar with a query
+    When the bar is displayed
+    Then the query text is at least 16 pixels
+    And the clear action offers a target of at least 44 by 44 pixels

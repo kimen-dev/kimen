@@ -2,6 +2,13 @@
 
 **2026-11-27 founder decision (F4).** The gate-driven.dev integrator report led to one boolean attribute rule. An absent attribute uses the property default. A present attribute is true unless its value is exactly `"false"`.
 
+**2026-11-29 founder decision (Lot X2).** The onmars search bar uses the
+medium input’s size, surface, typography and outlined edge. Its actions use
+the small icon-button size with the density target floor. The docked view uses
+the menu’s surface, outline, elevation and row corners, with a 4px inset and a
+4px gap. The fullscreen dialog keeps its existing appearance. Material 3
+keeps its pre-amendment values.
+
 **Issue** #378 · **Branch** `feat/378-ki-search`
 
 Search composes a pill-shaped query field with a view for suggestions, recent
@@ -38,7 +45,7 @@ the visual anatomy. The issue defines the responsive and accessibility contract.
 | Keyboard path | S6, S7, S8, S9, S10, S11 | |
 | Assistive-tech outcome | S12, S13, S14 | |
 | Form participation | S15, S16 | |
-| Theming | S17, S18, S19, S20, S21 | |
+| Theming | S17, S18, S19, S20, S21, S23, S24, S25 | |
 
 ## Gherkin
 
@@ -190,4 +197,25 @@ Feature: Search
     Given a search field with highlight set to "false"
     When the application removes the attribute
     Then the corresponding property reads true
+
+  # S23
+  Scenario: The onmars search bar follows the medium input
+    Given an onmars page with a collapsed search bar
+    When the pointer hovers over the bar
+    Then the bar shows the medium input’s height, corner and surface
+    And the bar shows its hover outline
+
+  # S24
+  Scenario: The onmars docked view follows the floating menu
+    Given an onmars docked search with suggestions and recent queries
+    When the view opens
+    Then the view shows the menu’s surface, outline and elevation four pixels below the bar
+    And its rows have the menu’s corner radius
+
+  # S25
+  Scenario: The onmars search bar is readable and operable on touch
+    Given a coarse pointer and an onmars search bar with a query
+    When the bar is displayed
+    Then the query text is at least 16 pixels
+    And the clear action offers a target of at least 44 by 44 pixels
 ```

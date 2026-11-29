@@ -16630,8 +16630,7 @@
             {
               "name": "--ki-fab-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
-              "material3Default": "var(--ki-fab-bg)"
+              "default": "var(--ki-fab-bg)"
             },
             {
               "name": "--ki-fab-hover-overlay",
@@ -16641,8 +16640,7 @@
             {
               "name": "--ki-fab-hover-shadow",
               "description": "FAB elevation for a pointer that can hover.",
-              "default": "var(--ki-elevation-e3)",
-              "material3Default": "var(--ki-elevation-e4)"
+              "default": "var(--ki-elevation-e4)"
             },
             {
               "name": "--ki-fab-icon-size",
@@ -16651,16 +16649,9 @@
               "material3Default": "var(--ki-glyph-size-lg)"
             },
             {
-              "name": "--ki-fab-lg-font-size",
-              "description": "Text size for extended lg and xl FAB labels.",
-              "default": "var(--ki-button-xl-font-size)",
-              "material3Default": "var(--ki-typography-size-body-2)"
-            },
-            {
               "name": "--ki-fab-lg-font-weight",
               "description": "Text weight for extended lg and xl FAB labels.",
-              "default": "var(--ki-button-font-weight)",
-              "material3Default": "var(--ki-typography-weight-body-semibold)"
+              "default": "var(--ki-typography-weight-body-semibold)"
             },
             {
               "name": "--ki-fab-lg-gap",
@@ -16670,14 +16661,7 @@
             {
               "name": "--ki-fab-lg-icon-size",
               "description": "Glyph size of the medium FAB.",
-              "default": "var(--ki-button-xl-icon-size)",
-              "material3Default": "var(--ki-layout-floating-action-lg-icon)"
-            },
-            {
-              "name": "--ki-fab-lg-line-height",
-              "description": "Line height for extended lg and xl FAB labels.",
-              "default": "var(--ki-button-xl-line-height)",
-              "material3Default": "var(--ki-typography-line-height-body-2)"
+              "default": "var(--ki-layout-floating-action-lg-icon)"
             },
             {
               "name": "--ki-fab-lg-padding-block",
@@ -16697,14 +16681,12 @@
             {
               "name": "--ki-fab-lg-radius",
               "description": "Corner radius of the medium FAB.",
-              "default": "var(--ki-button-xl-radius)",
-              "material3Default": "var(--ki-radius-component-4xl)"
+              "default": "var(--ki-radius-component-4xl)"
             },
             {
               "name": "--ki-fab-lg-size",
               "description": "Minimum footprint of the medium FAB.",
-              "default": "var(--ki-button-xl-height)",
-              "material3Default": "var(--ki-layout-floating-action-lg)"
+              "default": "var(--ki-layout-floating-action-lg)"
             },
             {
               "name": "--ki-fab-line-height",
@@ -16763,8 +16745,7 @@
             {
               "name": "--ki-fab-primary-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-primary-neutral-hover-bg)",
-              "material3Default": "var(--ki-fab-primary-bg)"
+              "default": "var(--ki-fab-primary-bg)"
             },
             {
               "name": "--ki-fab-primary-hover-overlay",
@@ -16780,20 +16761,13 @@
             {
               "name": "--ki-fab-shadow",
               "description": "Resting FAB elevation.",
-              "default": "var(--ki-elevation-e2)",
-              "material3Default": "var(--ki-elevation-e3)"
+              "default": "var(--ki-elevation-e3)"
             },
             {
               "name": "--ki-fab-size",
               "description": "Minimum FAB footprint in the default size.",
               "default": "var(--ki-button-lg-height)",
               "material3Default": "var(--ki-layout-floating-action-md)"
-            },
-            {
-              "name": "--ki-fab-state-easing",
-              "description": "Easing for hover and press transitions.",
-              "default": "var(--ki-motion-easing-standard)",
-              "material3Default": "var(--ki-motion-easing-out)"
             },
             {
               "name": "--ki-fab-surface-active-bg",
@@ -16818,8 +16792,7 @@
             {
               "name": "--ki-fab-surface-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
-              "material3Default": "var(--ki-fab-surface-bg)"
+              "default": "var(--ki-fab-surface-bg)"
             },
             {
               "name": "--ki-fab-surface-hover-overlay",
@@ -16829,20 +16802,17 @@
             {
               "name": "--ki-fab-xl-icon-size",
               "description": "Glyph size of the large FAB.",
-              "default": "var(--ki-button-xl-icon-size)",
-              "material3Default": "var(--ki-layout-floating-action-xl-icon)"
+              "default": "var(--ki-layout-floating-action-xl-icon)"
             },
             {
               "name": "--ki-fab-xl-radius",
               "description": "Corner radius of the large FAB.",
-              "default": "var(--ki-button-xl-radius)",
-              "material3Default": "var(--ki-radius-component-6xl)"
+              "default": "var(--ki-radius-component-6xl)"
             },
             {
               "name": "--ki-fab-xl-size",
               "description": "Minimum footprint of the large FAB.",
-              "default": "var(--ki-button-xl-height)",
-              "material3Default": "var(--ki-layout-floating-action-xl)"
+              "default": "var(--ki-layout-floating-action-xl)"
             },
             {
               "name": "--ki-focus-ring-color",
@@ -17218,8 +17188,7 @@
             {
               "name": "--ki-fab-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
-              "material3Default": "var(--ki-fab-bg)"
+              "default": "var(--ki-fab-bg)"
             },
             {
               "name": "--ki-fab-hover-overlay",
@@ -17229,8 +17198,7 @@
             {
               "name": "--ki-fab-hover-shadow",
               "description": "FAB elevation for a pointer that can hover.",
-              "default": "var(--ki-elevation-e3)",
-              "material3Default": "var(--ki-elevation-e4)"
+              "default": "var(--ki-elevation-e4)"
             },
             {
               "name": "--ki-fab-icon-size",
@@ -17288,8 +17256,7 @@
             {
               "name": "--ki-fab-menu-trigger-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-fab-primary-hover-bg)",
-              "material3Default": "var(--ki-fab-menu-trigger-bg)"
+              "default": "var(--ki-fab-menu-trigger-bg)"
             },
             {
               "name": "--ki-fab-menu-trigger-hover-overlay",
@@ -17329,8 +17296,7 @@
             {
               "name": "--ki-fab-primary-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-primary-neutral-hover-bg)",
-              "material3Default": "var(--ki-fab-primary-bg)"
+              "default": "var(--ki-fab-primary-bg)"
             },
             {
               "name": "--ki-fab-primary-hover-overlay",
@@ -17346,20 +17312,13 @@
             {
               "name": "--ki-fab-shadow",
               "description": "Resting FAB elevation.",
-              "default": "var(--ki-elevation-e2)",
-              "material3Default": "var(--ki-elevation-e3)"
+              "default": "var(--ki-elevation-e3)"
             },
             {
               "name": "--ki-fab-size",
               "description": "Minimum FAB footprint in the default size.",
               "default": "var(--ki-button-lg-height)",
               "material3Default": "var(--ki-layout-floating-action-md)"
-            },
-            {
-              "name": "--ki-fab-state-easing",
-              "description": "Easing for hover and press transitions.",
-              "default": "var(--ki-motion-easing-standard)",
-              "material3Default": "var(--ki-motion-easing-out)"
             },
             {
               "name": "--ki-fab-surface-active-bg",
@@ -17384,8 +17343,7 @@
             {
               "name": "--ki-fab-surface-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
-              "material3Default": "var(--ki-fab-surface-bg)"
+              "default": "var(--ki-fab-surface-bg)"
             },
             {
               "name": "--ki-fab-surface-hover-overlay",
@@ -17634,8 +17592,8 @@
             },
             {
               "name": "--ki-fab-menu-item-bg",
-              "description": "Resting fill of the default action.",
-              "default": "var(--ki-button-secondary-neutral-rest-bg)",
+              "description": "Surface of a floating action: a tonal fill, or in onmars v2 the raised surface with a hairline, so the accent stays on selection.",
+              "default": "var(--ki-surface-special-light-s0-dark-s2)",
               "material3Default": "var(--ki-surface-primary-low-em)"
             },
             {
@@ -17646,7 +17604,7 @@
             {
               "name": "--ki-fab-menu-item-border-color",
               "description": "Color of the action edge, drawn at border-width.",
-              "default": "var(--ki-button-secondary-neutral-rest-border)",
+              "default": "var(--ki-outline-low-em)",
               "material3Default": "var(--ki-outline-none)"
             },
             {
@@ -17663,7 +17621,7 @@
             {
               "name": "--ki-fab-menu-item-fg",
               "description": "Label and icon ink on the action surface.",
-              "default": "var(--ki-button-secondary-neutral-rest-fg)",
+              "default": "var(--ki-text-high-em)",
               "material3Default": "var(--ki-text-primary-on-primary-light)"
             },
             {
@@ -17674,8 +17632,7 @@
             {
               "name": "--ki-fab-menu-item-font-size",
               "description": "Text size for action labels.",
-              "default": "var(--ki-button-md-font-size)",
-              "material3Default": "var(--ki-typography-size-body-2)"
+              "default": "var(--ki-typography-size-body-2)"
             },
             {
               "name": "--ki-fab-menu-item-font-weight",
@@ -17686,14 +17643,13 @@
             {
               "name": "--ki-fab-menu-item-height",
               "description": "Minimum block size and inline target of an action.",
-              "default": "var(--ki-button-md-height)",
+              "default": "var(--ki-fab-size)",
               "material3Default": "var(--ki-layout-floating-action-md)"
             },
             {
               "name": "--ki-fab-menu-item-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
-              "material3Default": "var(--ki-fab-menu-item-bg)"
+              "default": "var(--ki-fab-menu-item-bg)"
             },
             {
               "name": "--ki-fab-menu-item-hover-overlay",
@@ -17703,26 +17659,22 @@
             {
               "name": "--ki-fab-menu-item-hover-shadow",
               "description": "Elevation of a hovered action.",
-              "default": "var(--ki-elevation-e2)",
-              "material3Default": "var(--ki-elevation-e3)"
+              "default": "var(--ki-elevation-e3)"
             },
             {
               "name": "--ki-fab-menu-item-icon-size",
               "description": "Size of the glyph preceding an action label.",
-              "default": "var(--ki-button-md-icon-size)",
-              "material3Default": "var(--ki-glyph-size-md)"
+              "default": "var(--ki-glyph-size-md)"
             },
             {
               "name": "--ki-fab-menu-item-line-height",
               "description": "Line height of an action label.",
-              "default": "var(--ki-button-md-line-height)",
-              "material3Default": "var(--ki-typography-line-height-body-2)"
+              "default": "var(--ki-typography-line-height-body-2)"
             },
             {
               "name": "--ki-fab-menu-item-padding-block",
               "description": "Block padding for a wrapping action label.",
-              "default": "var(--ki-button-padding-block)",
-              "material3Default": "var(--ki-layout-spacing-md)"
+              "default": "var(--ki-layout-spacing-md)"
             },
             {
               "name": "--ki-fab-menu-item-padding-end",
@@ -17766,9 +17718,8 @@
             },
             {
               "name": "--ki-fab-menu-item-radius",
-              "description": "Corner radius of an action.",
-              "default": "var(--ki-button-md-radius)",
-              "material3Default": "var(--ki-control-compact-pill-radius)"
+              "description": "Pill radius of an action.",
+              "default": "var(--ki-control-compact-pill-radius)"
             },
             {
               "name": "--ki-fab-menu-item-shadow",
@@ -17804,12 +17755,6 @@
               "name": "--ki-fab-menu-item-surface-hover-overlay",
               "description": "Layer when hovered.",
               "default": "var(--ki-button-secondary-hover-overlay)"
-            },
-            {
-              "name": "--ki-fab-state-easing",
-              "description": "Easing for hover and press transitions.",
-              "default": "var(--ki-motion-easing-standard)",
-              "material3Default": "var(--ki-motion-easing-out)"
             },
             {
               "name": "--ki-focus-ring-color",
@@ -32828,7 +32773,8 @@
             {
               "name": "--ki-search-bar-bg",
               "description": "Fill of the collapsed and docked bar.",
-              "default": "var(--ki-surface-s2)"
+              "default": "var(--ki-input-rest-bg)",
+              "material3Default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-search-bar-bg-image",
@@ -32836,14 +32782,39 @@
               "default": "var(--ki-surface-image-none)"
             },
             {
+              "name": "--ki-search-bar-border",
+              "description": "Resting edge of the search bar.",
+              "default": "var(--ki-input-outlined-border)",
+              "material3Default": "var(--ki-surface-transparent)"
+            },
+            {
+              "name": "--ki-search-bar-border-width",
+              "description": "Edge width of the search bar.",
+              "default": "var(--ki-input-appearance-border-width)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
               "name": "--ki-search-bar-fg",
               "description": "Query ink over the search bar.",
               "default": "var(--ki-text-high-em)"
             },
             {
+              "name": "--ki-search-bar-focus-shadow",
+              "description": "Halo around the focused search bar.",
+              "default": "var(--ki-input-focus-ring-shadow)",
+              "material3Default": "var(--ki-elevation-none)"
+            },
+            {
               "name": "--ki-search-bar-height",
-              "description": "Minimum height of the search bar, 56px at the default root size.",
-              "default": "var(--ki-layout-spacing-16xl)"
+              "description": "Minimum height of the search bar.",
+              "default": "var(--ki-input-height)",
+              "material3Default": "var(--ki-layout-spacing-16xl)"
+            },
+            {
+              "name": "--ki-search-bar-hover-border",
+              "description": "Hovered edge of the search bar.",
+              "default": "var(--ki-input-hover-border)",
+              "material3Default": "var(--ki-surface-transparent)"
             },
             {
               "name": "--ki-search-bar-placeholder",
@@ -32857,13 +32828,15 @@
             },
             {
               "name": "--ki-search-bar-radius",
-              "description": "Pill corner of the collapsed and docked bar.",
-              "default": "var(--ki-corner-search-bar)"
+              "description": "Corner of the collapsed and docked bar.",
+              "default": "var(--ki-input-radius)",
+              "material3Default": "var(--ki-corner-search-bar)"
             },
             {
               "name": "--ki-search-control-size",
-              "description": "Base size of actions and minimum height of search rows.",
-              "default": "var(--ki-layout-spacing-13xl)"
+              "description": "Base size of a search bar action.",
+              "default": "var(--ki-icon-button-sm-size)",
+              "material3Default": "var(--ki-layout-spacing-13xl)"
             },
             {
               "name": "--ki-search-group-heading-family",
@@ -32871,14 +32844,36 @@
               "default": "var(--ki-typography-family-heading)"
             },
             {
+              "name": "--ki-search-input-size",
+              "description": "Query font size in the search bar.",
+              "default": "var(--ki-input-font-size)",
+              "material3Default": "var(--ki-typography-size-body-2)"
+            },
+            {
               "name": "--ki-search-input-touch-size",
               "description": "Minimum input font size on coarse pointers to avoid focus zoom.",
               "default": "var(--ki-layout-spacing-3xl)"
             },
             {
-              "name": "--ki-search-option-active-bg",
-              "description": "Fill of the focused or hovered suggestion.",
+              "name": "--ki-search-modal-bar-height",
+              "description": "Minimum height of the fullscreen bar.",
+              "default": "var(--ki-layout-spacing-16xl)"
+            },
+            {
+              "name": "--ki-search-modal-bg",
+              "description": "Fill of the fullscreen dialog.",
+              "default": "var(--ki-surface-s1)"
+            },
+            {
+              "name": "--ki-search-modal-option-active-bg",
+              "description": "Fill of a hovered or active fullscreen option.",
               "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-search-option-active-bg",
+              "description": "Fill of a hovered or active docked option.",
+              "default": "var(--ki-menu-item-hover-bg)",
+              "material3Default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-search-option-active-fg",
@@ -32891,19 +32886,48 @@
               "default": "var(--ki-text-supporting)"
             },
             {
+              "name": "--ki-search-option-radius",
+              "description": "Corner of a docked option.",
+              "default": "var(--ki-menu-item-radius)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
               "name": "--ki-search-view-backdrop-filter",
               "description": "Complete backdrop filter for the search view.",
               "default": "var(--ki-effect-component-no-backdrop-filter)"
             },
             {
               "name": "--ki-search-view-bg",
-              "description": "Raised fill of the docked and full-screen view.",
-              "default": "var(--ki-surface-s1)"
+              "description": "Fill of the docked view.",
+              "default": "var(--ki-menu-bg)",
+              "material3Default": "var(--ki-surface-s1)"
             },
             {
               "name": "--ki-search-view-bg-image",
               "description": "Optional image painted over the view fill.",
               "default": "var(--ki-surface-image-none)"
+            },
+            {
+              "name": "--ki-search-view-border",
+              "description": "Edge of the docked view.",
+              "default": "var(--ki-menu-border)",
+              "material3Default": "var(--ki-surface-transparent)"
+            },
+            {
+              "name": "--ki-search-view-border-width",
+              "description": "Edge width of the docked view.",
+              "default": "var(--ki-menu-border-width)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-search-view-control-radius",
+              "description": "Corner of a view action.",
+              "default": "var(--ki-corner-search-bar)"
+            },
+            {
+              "name": "--ki-search-view-control-size",
+              "description": "Base size of dialog actions and result rows.",
+              "default": "var(--ki-layout-spacing-13xl)"
             },
             {
               "name": "--ki-search-view-divider",
@@ -32916,14 +32940,28 @@
               "default": "var(--ki-text-high-em)"
             },
             {
+              "name": "--ki-search-view-gap",
+              "description": "Gap from the bar to the docked view.",
+              "default": "var(--ki-layout-spacing-xs)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-search-view-padding-inline",
+              "description": "Inline inset of the docked view.",
+              "default": "var(--ki-menu-padding)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
               "name": "--ki-search-view-radius",
-              "description": "Corner for the docked view.",
-              "default": "var(--ki-corner-search-view)"
+              "description": "Corner of the docked view.",
+              "default": "var(--ki-menu-radius)",
+              "material3Default": "var(--ki-corner-search-view)"
             },
             {
               "name": "--ki-search-view-shadow",
               "description": "Resting elevation of the docked view.",
-              "default": "var(--ki-elevation-e3)"
+              "default": "var(--ki-menu-shadow)",
+              "material3Default": "var(--ki-elevation-e3)"
             },
             {
               "name": "--ki-search-view-supporting-fg",

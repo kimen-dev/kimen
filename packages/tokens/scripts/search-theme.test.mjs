@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Verify values in the published sheets.
+import { buildPublicStylesheetSurface } from '../../../scripts/lib/css-token-surface.mjs';
+
+const references = {
+  'bar-height': 'input-height',
+  'bar-radius': 'input-radius',
+  'bar-bg': 'input-rest-bg',
+  'control-size': 'icon-button-sm-size',
+  'view-radius': 'menu-radius',
+  'view-bg': 'menu-bg',
+  'view-shadow': 'menu-shadow',
+  'option-active-bg': 'menu-item-hover-bg',
+};
+const name = (token) => `--ki-${token}`;
+const sheet = (file) => readFile(new URL(`../dist/css/${file}`, import.meta.url), 'utf8');
+const onmars = await sheet('tokens.css');
+const material3 = await sheet('tokens.material3.css');
+const themes = buildPublicStylesheetSurface({
+  packageExports: {
+    './css': { target: './dist/css/tokens.css' },
+    './css/material3': { target: './dist/css/tokens.material3.css' },
+  },
+  publicTokenNames: [
+    ...Object.keys(references).map((token) => name(`search-${token}`)),
+    ...Object.values(references).map(name),
+  ],
+  stylesheetSources: { './css': onmars, './css/material3': material3 },
+});
+
+test('onmars search uses the input and menu values in every scheme and mode', () => {
+  for (const [context, values] of Object.entries(themes['./css'].contexts)) {
+    for (const [token, reference] of Object.entries(references)) {
+      assert.equal(
+        values[name(`search-${token}`)],
+        values[name(reference)],
+        `${context}: ${token}`,
+      );
+    }
+  }
+});
+
+test('Material 3 keeps the pre-amendment search geometry in each scheme', () => {
+  for (const scheme of ['light', 'dark']) {
+    const values = themes['./css/material3'].contexts[scheme];
+    assert.equal(values[name('search-bar-height')], '3.5rem');
+    assert.equal(values[name('search-bar-radius')], '9999px');
+    assert.equal(values[name('search-control-size')], '2.75rem');
+    assert.equal(values[name('search-view-radius')], '16px');
+  }
+});

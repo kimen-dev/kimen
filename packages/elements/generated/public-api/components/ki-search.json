@@ -235,6 +235,22 @@
         "required": false,
         "type": null
       },
+      "--ki-search-bar-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting edge of the search bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-bar-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge width of the search bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-bar-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -243,10 +259,26 @@
         "required": false,
         "type": null
       },
+      "--ki-search-bar-focus-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Halo around the focused search bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-bar-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Minimum height of the search bar, 56px at the default root size.",
+        "description": "Minimum height of the search bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-bar-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered edge of the search bar.",
         "replacement": null,
         "required": false,
         "type": null
@@ -270,7 +302,7 @@
       "--ki-search-bar-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Pill corner of the collapsed and docked bar.",
+        "description": "Corner of the collapsed and docked bar.",
         "replacement": null,
         "required": false,
         "type": null
@@ -278,7 +310,7 @@
       "--ki-search-control-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Base size of actions and minimum height of search rows.",
+        "description": "Base size of a search bar action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -291,6 +323,14 @@
         "required": false,
         "type": null
       },
+      "--ki-search-input-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Query font size in the search bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-input-touch-size": {
         "default": null,
         "deprecatedSince": null,
@@ -299,10 +339,34 @@
         "required": false,
         "type": null
       },
+      "--ki-search-modal-bar-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum height of the fullscreen bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-modal-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the fullscreen dialog.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-modal-option-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a hovered or active fullscreen option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-option-active-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Fill of the focused or hovered suggestion.",
+        "description": "Fill of a hovered or active docked option.",
         "replacement": null,
         "required": false,
         "type": null
@@ -323,6 +387,14 @@
         "required": false,
         "type": null
       },
+      "--ki-search-option-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of a docked option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-view-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
@@ -334,7 +406,7 @@
       "--ki-search-view-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Raised fill of the docked and full-screen view.",
+        "description": "Fill of the docked view.",
         "replacement": null,
         "required": false,
         "type": null
@@ -343,6 +415,38 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Optional image painted over the view fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-view-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge of the docked view.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-view-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge width of the docked view.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-view-control-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of a view action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-view-control-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Base size of dialog actions and result rows.",
         "replacement": null,
         "required": false,
         "type": null
@@ -363,10 +467,26 @@
         "required": false,
         "type": null
       },
+      "--ki-search-view-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap from the bar to the docked view.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-view-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline inset of the docked view.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-view-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corner for the docked view.",
+        "description": "Corner of the docked view.",
         "replacement": null,
         "required": false,
         "type": null

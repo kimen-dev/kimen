@@ -159,8 +159,8 @@ it.each([599, 600])('S4 honors the auto breakpoint at %dpx', async (width) => {
     await expect
       .poll(() => {
         const bar = part(search, 'bar').getBoundingClientRect();
-        const list = page.getByRole('listbox').element().getBoundingClientRect();
-        return Math.abs(bar.bottom - list.top) < 12 && Math.abs(bar.left - list.left) < 2;
+        const view = part(search, 'view').getBoundingClientRect();
+        return Math.abs(bar.bottom - view.top) < 12 && Math.abs(bar.left - view.left) < 2;
       })
       .toBe(true);
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
@@ -396,4 +396,43 @@ it('S20 shows the open view without motion when reduced motion is requested', as
   } finally {
     await browser.emulateReducedMotion(null);
   }
+});
+
+it('S23 paints a medium onmars field with a distinct hover edge', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const search = await mount('mode="docked" value="dialog"');
+    await expect.element(searchbox()).toBeVisible();
+    const bar = part(search, 'bar');
+    const paint = getComputedStyle(bar);
+    expect(bar.getBoundingClientRect().height).toBe(40);
+    expect(paint.borderStartStartRadius).toBe('10px');
+    expect(paint.borderBlockStartWidth).toBe('1px');
+    expect(getComputedStyle(query(search)).fontSize).toBe('13px');
+    const clear = page.getByRole('button', { name: 'Clear search' });
+    expect(clear.element().getBoundingClientRect().width).toBe(32);
+    const restingEdge = paint.borderBlockStartColor;
+    await page.getByRole('search', { name: 'Search Kimen' }).hover();
+    await expect.poll(() => paint.borderBlockStartColor).not.toBe(restingEdge);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S24 paints a raised dock with a four-pixel gap and inset, and rounded options', async () => {
+  const search = await mount('mode="docked" open');
+  const option = page.getByRole('option', { name: /^Dialog/ });
+  await expect.element(option).toBeVisible();
+  const bar = part(search, 'bar').getBoundingClientRect();
+  const view = part(search, 'view');
+  const bounds = view.getBoundingClientRect();
+  const paint = getComputedStyle(view);
+  expect(bounds.top - bar.bottom).toBeCloseTo(4);
+  expect(option.element().getBoundingClientRect().top - bounds.top).toBeCloseTo(5);
+  expect(paint.borderBlockStartWidth).toBe('1px');
+  expect(paint.borderStartStartRadius).toBe('12px');
+  expect(paint.boxShadow).not.toBe('none');
+  expect(getComputedStyle(option.element()).borderStartStartRadius).toBe('8px');
+  const recent = page.getByRole('button', { name: 'button tokens', exact: true });
+  expect(getComputedStyle(recent.element()).borderStartStartRadius).toBe('8px');
 });
