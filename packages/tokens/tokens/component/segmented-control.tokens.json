@@ -54,7 +54,7 @@
         "$description": "Ink of an unavailable segment."
       },
       "selected-bg": {
-        "$value": "{ki.button.secondary.selected.bg}",
+        "$value": "{ki.surface.secondary-med-em}",
         "$description": "Fill of the selected segment."
       },
       "selected-bg-image": {
@@ -66,7 +66,7 @@
         "$description": "Complete CSS backdrop filter behind the selected segment."
       },
       "selected-fg": {
-        "$value": "{ki.button.secondary.selected.fg}",
+        "$value": "{ki.text.primary-on-secondary}",
         "$description": "Ink of the selected segment."
       },
       "selected-shadow": {

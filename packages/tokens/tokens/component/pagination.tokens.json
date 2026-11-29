@@ -6,7 +6,7 @@
         "$description": "Minimum size of a numbered page control at standard density."
       },
       "item-radius": {
-        "$value": "{ki.button.md.radius}",
+        "$value": "{ki.radius.component.md}",
         "$description": "Corner radius of numbered page controls and direction links."
       },
       "item-bg": {
@@ -72,7 +72,7 @@
         "$description": "Ink of hovered numbered-layout arrow buttons."
       },
       "link-arrow-icon-size": {
-        "$value": "{ki.icon-button.md.icon-size}",
+        "$value": "{ki.space.5xl}",
         "$description": "Size of the chevron in a page direction link."
       }
     }

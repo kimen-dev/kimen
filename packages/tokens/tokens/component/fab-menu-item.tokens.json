@@ -2,19 +2,19 @@
   "ki": {
     "fab-menu-item": {
       "height": {
-        "$value": "{ki.button.md.height}",
+        "$value": "{ki.space.12xl}",
         "$description": "Minimum block size and inline target of an action."
       },
       "radius": {
-        "$value": "{ki.button.md.radius}",
+        "$value": "{ki.radius.component.md}",
         "$description": "Corner radius of an action."
       },
       "bg": {
-        "$value": "{ki.button.secondary.neutral.rest.bg}",
+        "$value": "{ki.surface.special.secondary-alpha-base}",
         "$description": "Resting fill of the default action."
       },
       "fg": {
-        "$value": "{ki.button.secondary.neutral.rest.fg}",
+        "$value": "{ki.text.high-em}",
         "$description": "Label and icon ink on the action surface."
       },
       "bg-image": {
@@ -30,7 +30,7 @@
         "$description": "Width of the action edge. A tonal action draws none; onmars v2 edges its surface actions with a hairline."
       },
       "border-color": {
-        "$value": "{ki.button.secondary.neutral.rest.border}",
+        "$value": "{ki.outline.secondary-button-top}",
         "$description": "Color of the action edge, drawn at border-width."
       },
       "shadow": {
@@ -46,7 +46,7 @@
         "$description": "Typeface for action labels."
       },
       "font-size": {
-        "$value": "{ki.button.md.font-size}",
+        "$value": "{ki.typography.size.body-1}",
         "$description": "Text size for action labels."
       },
       "font-weight": {
@@ -54,11 +54,11 @@
         "$description": "Text weight of an action label."
       },
       "line-height": {
-        "$value": "{ki.button.md.line-height}",
+        "$value": "{ki.typography.line-height.body-1}",
         "$description": "Line height of an action label."
       },
       "icon-size": {
-        "$value": "{ki.button.md.icon-size}",
+        "$value": "{ki.space.4xl}",
         "$description": "Size of the glyph preceding an action label."
       },
       "content-gap": {
@@ -66,7 +66,7 @@
         "$description": "Space between the action glyph and label."
       },
       "padding-block": {
-        "$value": "{ki.button.padding-block}",
+        "$value": "{ki.space.xs}",
         "$description": "Block padding for a wrapping action label."
       },
       "padding-start": {
@@ -79,7 +79,7 @@
       },
       "hover": {
         "bg": {
-          "$value": "{ki.button.secondary.neutral.hover.bg}",
+          "$value": "{ki.surface.special.light-s2-dark-s3}",
           "$description": "Fill when hovered.",
           "$type": "color"
         },

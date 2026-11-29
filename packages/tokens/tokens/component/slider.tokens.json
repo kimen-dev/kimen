@@ -7,7 +7,7 @@
           "$description": "Inactive rail thickness."
         },
         "bg": {
-          "$value": "{ki.progress.track.color}",
+          "$value": "{ki.surface.s3}",
           "$description": "Inactive rail colour against the surrounding surface."
         },
         "bg-image": {
@@ -63,16 +63,16 @@
           "$description": "Optional grip elevation."
         },
         "radius": {
-          "$value": "{ki.switch.thumb-radius}",
+          "$value": "{ki.radius.component.xs}",
           "$description": "Corner radius of the visible grip."
         },
         "disabled": {
           "bg": {
-            "$value": "{ki.switch.unchecked.disabled.thumb}",
+            "$value": "{ki.surface.special.light-s0-dark-s4}",
             "$description": "Grip surface of a disabled slider."
           },
           "border": {
-            "$value": "{ki.switch.unchecked.disabled.border}",
+            "$value": "{ki.surface.disabled-med-em}",
             "$description": "Grip outline of a disabled slider."
           }
         }

@@ -3,7 +3,7 @@
     "toolbar": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.card.bg}",
+        "$value": "{ki.surface.special.light-s0-dark-s1}",
         "$description": "Background of the standard toolbar."
       },
       "border": {
@@ -48,7 +48,7 @@
       },
       "height": {
         "$type": "dimension",
-        "$value": "{ki.button.lg.height}",
+        "$value": "{ki.space.14xl}",
         "$description": "Minimum height derived from ki-button lg."
       },
       "undocked-min-height": {

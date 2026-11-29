@@ -26,7 +26,7 @@
         "$description": "Corner radius of the player panel."
       },
       "track-bg": {
-        "$value": "{ki.progress.track.color}",
+        "$value": "{ki.surface.s3}",
         "$description": "Colour of the inactive timeline."
       },
       "progress-bg": {
@@ -38,11 +38,11 @@
         "$description": "Font family of the recording title."
       },
       "speed-radius": {
-        "$value": "{ki.select.sm.radius}",
+        "$value": "{ki.radius.component.sm}",
         "$description": "Corner radius of the playback speed button."
       },
       "speed-bg": {
-        "$value": "{ki.select.rest.bg}",
+        "$value": "{ki.surface.special.light-s0-dark-s1}",
         "$description": "Background of the playback speed selector."
       },
       "speed-fg": {
@@ -50,19 +50,19 @@
         "$description": "Ink of the playback speed selector at rest."
       },
       "speed-border": {
-        "$value": "{ki.select.rest.border}",
+        "$value": "{ki.outline.control}",
         "$description": "Edge colour of the playback speed selector."
       },
       "speed-hover-bg": {
-        "$value": "{ki.select.hover.bg}",
+        "$value": "{ki.surface.special.light-s0-dark-s1}",
         "$description": "Background of the hovered speed selector."
       },
       "speed-hover-fg": {
-        "$value": "{ki.select.hover.fg}",
+        "$value": "{ki.text.high-em}",
         "$description": "Ink of the hovered speed selector."
       },
       "speed-hover-border": {
-        "$value": "{ki.select.hover.border}",
+        "$value": "{ki.outline.control-hover}",
         "$description": "Edge colour of the hovered speed selector."
       }
     }

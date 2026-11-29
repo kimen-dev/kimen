@@ -34,7 +34,7 @@
         "$description": "Gap between content in a compact pill."
       },
       "radius": {
-        "$value": "{ki.button.sm.radius}",
+        "$value": "{ki.radius.component.sm}",
         "$description": "Corners of an unselected, input or assist chip."
       },
       "border-width": {
@@ -78,11 +78,11 @@
         "$description": "Label while the activation is held."
       },
       "selected-bg": {
-        "$value": "{ki.button.secondary.selected.bg}",
+        "$value": "{ki.surface.secondary-med-em}",
         "$description": "Selected filter surface."
       },
       "selected-fg": {
-        "$value": "{ki.button.secondary.selected.fg}",
+        "$value": "{ki.text.primary-on-secondary}",
         "$description": "Selected filter label and check."
       },
       "selected-border": {
@@ -150,7 +150,7 @@
         "$description": "Small line height of the chip label."
       },
       "selected-radius": {
-        "$value": "{ki.button.toggle.selected-radius}",
+        "$value": "{ki.radius.round}",
         "$description": "Corners of a selected filter chip."
       }
     }

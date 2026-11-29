@@ -22,27 +22,27 @@
         "$description": "Colour of the inactive timeline."
       },
       "speed-bg": {
-        "$value": "{ki.button.quaternary.neutral.rest.bg}",
+        "$value": "{ki.transparent-inverse}",
         "$description": "Background of the playback speed selector."
       },
       "speed-fg": {
-        "$value": "{ki.button.quaternary.neutral.rest.fg}",
+        "$value": "{ki.text.primary-high-em}",
         "$description": "Ink of the playback speed selector at rest."
       },
       "speed-border": {
-        "$value": "{ki.button.ghost.neutral.rest.border}",
+        "$value": "{ki.outline.none}",
         "$description": "Edge colour of the playback speed selector."
       },
       "speed-hover-bg": {
-        "$value": "{ki.button.quaternary.neutral.hover.bg}",
+        "$value": "{ki.surface.primary-base-em-alpha}",
         "$description": "Background of the hovered speed selector."
       },
       "speed-hover-fg": {
-        "$value": "{ki.button.quaternary.neutral.hover.fg}",
+        "$value": "{ki.text.primary-high-em}",
         "$description": "Ink of the hovered speed selector."
       },
       "speed-hover-border": {
-        "$value": "{ki.button.ghost.neutral.hover.border}",
+        "$value": "{ki.outline.none}",
         "$description": "Edge colour of the hovered speed selector."
       }
     }
