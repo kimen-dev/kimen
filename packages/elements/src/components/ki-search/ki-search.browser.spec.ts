@@ -525,10 +525,14 @@ it.each(schemes)('S27 matches the small icon-button corner in %s', async (scheme
 
   search.remove();
   await mount('mode="fullscreen" value="dialog" open', '', region);
-  const back = page.getByRole('button', { name: 'Back' });
+  // The collapsed bar stays in the tree behind the modal, so name the dialog's own actions.
+  const dialog = page.getByRole('dialog', { name: 'Search Kimen' });
+  const back = dialog.getByRole('button', { name: 'Back' });
   await expect.element(back).toBeVisible();
   expect(paintOf(back.element(), radius)).toEqual(expected);
-  expect(paintOf(clear.element(), radius)).toEqual(expected);
+  expect(paintOf(dialog.getByRole('button', { name: 'Clear search' }).element(), radius)).toEqual(
+    expected,
+  );
 });
 
 it.each(schemes)('S28 matches the medium input hover fill and edge in %s', async (scheme) => {
