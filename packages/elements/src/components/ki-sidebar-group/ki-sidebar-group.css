@@ -33,7 +33,13 @@
   line-height: var(--ki-sidebar-group-line-height);
 }
 
-:host(:is(:is(ki-sidebar-item, ki-sidebar-group):not([hidden], [slot]:not([slot=""])) ~ *))
+/* :host() takes one compound selector: Chromium and Gecko never match a sibling
+   combinator inside it, so ask whether a visible destination comes first. */
+:host(
+    :not(
+      :nth-child(1 of :is(ki-sidebar-item, ki-sidebar-group):not([hidden], [slot]:not([slot=""])))
+    )
+  )
   [part="heading"] {
   padding-block-start: var(--ki-sidebar-group-label-padding-block-start);
 }
