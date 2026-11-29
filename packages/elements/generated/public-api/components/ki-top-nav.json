@@ -235,6 +235,30 @@
         "required": false,
         "type": null
       },
+      "--ki-app-bar-xl-title-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Expanded extra-large app-bar title typeface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-app-bar-xl-title-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Expanded extra-large app-bar title line height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-app-bar-xl-title-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Expanded extra-large app-bar title size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,

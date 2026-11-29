@@ -1086,3 +1086,55 @@ it.each([
     );
   },
 );
+
+type TitleType = Pick<CSSStyleDeclaration, 'fontFamily' | 'fontSize' | 'lineHeight'>;
+
+function titleType(element: Element): TitleType {
+  const { fontFamily, fontSize, lineHeight } = getComputedStyle(element);
+  return { fontFamily, fontSize, lineHeight };
+}
+
+// The type a heading step resolves to where the bar inherits its tokens.
+function headingStep(scope: HTMLElement, step: string, family: string): TitleType {
+  const probe = document.createElement('span');
+  probe.style.fontFamily = `var(--ki-typography-family-${family})`;
+  probe.style.fontSize = `var(--ki-typography-size-${step})`;
+  probe.style.lineHeight = `var(--ki-typography-line-height-${step})`;
+  scope.append(probe);
+  const type = titleType(probe);
+  probe.remove();
+  return type;
+}
+
+it('S38 sets the onmars extra-large heading one heading step above the large heading', async () => {
+  await media.emulateReducedMotion('reduce');
+  try {
+    mountHeader('variant="app-bar" size="lg" title="Release notes"', '');
+    await expect.element(heading()).toBeVisible();
+    expect(titleType(heading().element())).toEqual(headingStep(fixture, 'heading-2', 'heading'));
+
+    const bar = mountHeader('variant="app-bar" size="xl" title="Release notes"', '');
+    await expect.element(heading()).toBeVisible();
+    const display = headingStep(fixture, 'heading-3', 'display');
+    expect(titleType(heading().element())).toEqual(display);
+    const row = await extraLargeButtonHeight();
+    const inset = document.createElement('div');
+    inset.style.blockSize = 'var(--ki-layout-spacing-xl)';
+    fixture.append(inset);
+    const gap = inset.getBoundingClientRect().height;
+    expect(part(bar, 'bar').getBoundingClientRect().height).toBeCloseTo(
+      row + Number.parseFloat(display.lineHeight) + 2 * gap,
+    );
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it('S38 keeps the Material 3 extra-large heading on the large heading type', async () => {
+  mountHeader('data-ki-theme="material3" variant="app-bar" size="lg" title="Release notes"', '');
+  await expect.element(heading()).toBeVisible();
+  const large = titleType(heading().element());
+  mountHeader('data-ki-theme="material3" variant="app-bar" size="xl" title="Release notes"', '');
+  await expect.element(heading()).toBeVisible();
+  expect(titleType(heading().element())).toEqual(large);
+});

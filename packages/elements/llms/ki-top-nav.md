@@ -148,6 +148,9 @@ None.
 - `--ki-app-bar-title-font-family`: Screen heading typeface. Default: `var(--ki-typography-family-heading)`.
 - `--ki-app-bar-title-size`: One-row app-bar title size. Default: `var(--ki-typography-size-title-2)`.
 - `--ki-app-bar-xl-height`: Minimum expanded height of an extra-large app bar before title rows are fitted. Default: onmars `var(--ki-app-bar-height)`, material3 `var(--ki-layout-app-bar-xl-height)`.
+- `--ki-app-bar-xl-title-font-family`: Expanded extra-large app-bar title typeface. Default: onmars `var(--ki-typography-family-display)`, material3 `var(--ki-typography-family-heading)`.
+- `--ki-app-bar-xl-title-line-height`: Expanded extra-large app-bar title line height. Default: onmars `var(--ki-typography-line-height-heading-3)`, material3 `var(--ki-typography-line-height-heading-2)`.
+- `--ki-app-bar-xl-title-size`: Expanded extra-large app-bar title size. Default: onmars `var(--ki-typography-size-heading-3)`, material3 `var(--ki-typography-size-heading-2)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-elevation-e3`: Elevation e3 shadow for floating surfaces such as menus. Default: onmars `0 2px 6px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 12px 28px 0 light-dark(rgba(24,22,19,0.09),transparent),0 10px 24px 0 light-dark(transparent,rgba(0,0,0,0.45))`, material3 `0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.

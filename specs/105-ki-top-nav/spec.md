@@ -120,7 +120,7 @@ the menu-specific S9 and S13, and S31 covers authored attributes.
 | Keyboard path          | S8, S10, S11, S21, S32                  |                                                                          |
 | Assistive-tech outcome | S12, S14, S22, S30                      |                                                                          |
 | Form participation     | N/A                                     | TopNav owns no value. Slotted controls participate on their own terms.    |
-| Theming                | S15, S16, S17, S18, S19, S26, S27, S28, S33, S34, S35, S36, S37 |                                                                          |
+| Theming                | S15, S16, S17, S18, S19, S26, S27, S28, S33, S34, S35, S36, S37, S38 |                                                                          |
 
 ## Gherkin contract
 
@@ -398,6 +398,15 @@ Feature: TopNav
       | variant |
       | header  |
       | app bar |
+
+  # Family: theming
+  # S38
+  Scenario: The extra-large onmars app bar title takes the next heading step
+    Given large and extra-large onmars app bars with a heading
+    When the bars expand
+    Then the large heading keeps the second heading step
+    And the extra-large heading uses the display typeface at the third heading step
+    And the extra-large bar fits that heading below its control row
 ```
 
 ## Founder amendment (2026-11-29, X9)
@@ -406,4 +415,4 @@ The onmars default header and app bar use the extra-large button height. Tall ap
 
 ## Founder decision (2026-11-29, X9 follow-up)
 
-The onmars small header and small app bar use the large button height (48 px). Their menu trigger matches the medium icon button in size and corner. On a coarse pointer the trigger keeps its 44 px target, which leaves 2 px to each bar edge inside 48 px. Material 3 keeps its small bar height and trigger corner.
+The onmars small header and small app bar use the large button height (48 px). Their menu trigger matches the medium icon button in size and corner. On a coarse pointer the trigger keeps its 44 px target, which leaves 2 px to each bar edge inside 48 px. The onmars extra-large app bar sets its heading in the display typeface at the heading step after the large title, and the bar fits that heading with the same row arithmetic as W4 and X9. The large app bar is unchanged. Material 3 keeps all of its bar sizes and title type.

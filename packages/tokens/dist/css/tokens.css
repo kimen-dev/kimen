@@ -3450,6 +3450,9 @@
   --ki-app-bar-title-font-family:var(--ki-typography-family-heading);
   --ki-app-bar-title-size:var(--ki-typography-size-title-2);
   --ki-app-bar-lg-title-size:var(--ki-typography-size-heading-2);
+  --ki-app-bar-xl-title-font-family:var(--ki-typography-family-display);
+  --ki-app-bar-xl-title-size:var(--ki-typography-size-heading-3);
+  --ki-app-bar-xl-title-line-height:var(--ki-typography-line-height-heading-3);
   --ki-tree-bg:var(--ki-surface-s0);
   --ki-tree-fg:var(--ki-text-high-em);
   --ki-tree-bg-image:var(--ki-surface-image-none);

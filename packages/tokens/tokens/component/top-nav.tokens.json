@@ -170,6 +170,18 @@
       "lg-title-size": {
         "$value": "{ki.typography.size.heading-2}",
         "$description": "Expanded two-row app-bar title size."
+      },
+      "xl-title-font-family": {
+        "$value": "{ki.typography.family.display}",
+        "$description": "Expanded extra-large app-bar title typeface."
+      },
+      "xl-title-size": {
+        "$value": "{ki.typography.size.heading-3}",
+        "$description": "Expanded extra-large app-bar title size."
+      },
+      "xl-title-line-height": {
+        "$value": "{ki.typography.line-height.heading-3}",
+        "$description": "Expanded extra-large app-bar title line height."
       }
     }
   }

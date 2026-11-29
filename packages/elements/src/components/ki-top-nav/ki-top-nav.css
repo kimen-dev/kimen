@@ -1,6 +1,9 @@
 :host {
   --_ki-top-nav-title-fit: 1;
-  --_ki-top-nav-heading-height: var(--ki-typography-line-height-heading-2);
+  --_ki-top-nav-title-font-family: var(--ki-app-bar-title-font-family);
+  --_ki-top-nav-title-size: var(--ki-app-bar-lg-title-size);
+  --_ki-top-nav-title-line-height: var(--ki-typography-line-height-heading-2);
+  --_ki-top-nav-heading-height: var(--_ki-top-nav-title-line-height);
   --_ki-top-nav-subtitle-height: 0px;
   --_ki-top-nav-expanded-height: max(
     var(--_ki-top-nav-size-height, 0px),
@@ -32,6 +35,9 @@
 
 :host(.app-bar-xl) {
   --_ki-top-nav-size-height: var(--ki-app-bar-xl-height);
+  --_ki-top-nav-title-font-family: var(--ki-app-bar-xl-title-font-family);
+  --_ki-top-nav-title-size: var(--ki-app-bar-xl-title-size);
+  --_ki-top-nav-title-line-height: var(--ki-app-bar-xl-title-line-height);
 }
 
 /* Keep the height a length so scroll collapse can animate in both directions. */
@@ -62,7 +68,7 @@
 :host(.has-subtitle:not(.has-title)) {
   --_ki-top-nav-heading-height: calc(
     (1 - var(--ki-app-bar-title-fit)) *
-    var(--ki-typography-line-height-heading-2)
+    var(--_ki-top-nav-title-line-height)
   );
 }
 
@@ -353,8 +359,9 @@ nav {
 }
 
 .expanded [part="heading"] {
-  font-size: var(--ki-app-bar-lg-title-size);
-  line-height: var(--ki-typography-line-height-heading-2);
+  font-family: var(--_ki-top-nav-title-font-family);
+  font-size: var(--_ki-top-nav-title-size);
+  line-height: var(--_ki-top-nav-title-line-height);
 }
 
 [part="subtitle"] {

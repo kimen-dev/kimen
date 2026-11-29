@@ -40,6 +40,18 @@
       "xl-height": {
         "$value": "{ki.layout.app-bar.xl-height}",
         "$description": "Minimum expanded height of an extra-large app bar."
+      },
+      "xl-title-font-family": {
+        "$value": "{ki.typography.family.heading}",
+        "$description": "Material 3 keeps the large title typeface."
+      },
+      "xl-title-size": {
+        "$value": "{ki.typography.size.heading-2}",
+        "$description": "Material 3 keeps the large title size."
+      },
+      "xl-title-line-height": {
+        "$value": "{ki.typography.line-height.heading-2}",
+        "$description": "Material 3 keeps the large title line height."
       }
     }
   }

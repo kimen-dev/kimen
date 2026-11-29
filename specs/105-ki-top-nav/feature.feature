@@ -271,3 +271,12 @@ Feature: TopNav
       | variant |
       | header  |
       | app bar |
+
+  # Family: theming
+  # S38
+  Scenario: The extra-large onmars app bar title takes the next heading step
+    Given large and extra-large onmars app bars with a heading
+    When the bars expand
+    Then the large heading keeps the second heading step
+    And the extra-large heading uses the display typeface at the third heading step
+    And the extra-large bar fits that heading below its control row
