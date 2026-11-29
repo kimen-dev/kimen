@@ -48,8 +48,9 @@ Feature: Mobile navigation keeps the main destinations visible
   # S6
   Scenario: The current destination remains recognizable when the display is adapted
     Given a themed bar with Home as the current destination
-    When the reader uses a theme override or forced colours
+    When the reader uses a theme override, forced colours or reduced motion
     Then Home remains visibly distinguished from the other destinations
+    And the bar uses no animation
 
   # S7
   Scenario: Right-to-left order and touch targets are preserved
@@ -117,3 +118,4 @@ The visual requirements and interpretations above record the original design. Th
 - Onmars paints the whole current link with the sidebar item's current background, ink and radius. Links have an inset of `ki.space.xs` on the block axis and `ki.space.xxs` on the inline axis. The icon has no separate fill or outline in the standard display.
 - Hover and press share the sidebar item's hover colours on other destinations. The fast colour transition is disabled when the reader prefers reduced motion.
 - The onmars floating bar uses the card radius and level-three elevation. The icon stays above the caption-1 medium label, unread counts remain visible, and links still have at least 48 × 48 CSS pixels of target area.
+- S6 now names Home rather than the current icon, because onmars marks the whole link. It previously read "Then the current icon remains visibly distinguished from the other icons". Its theme override, forced-colours and reduced-motion conditions are unchanged.

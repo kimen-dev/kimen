@@ -39,8 +39,9 @@ Feature: Mobile navigation keeps the main destinations visible
   # S6
   Scenario: The current destination remains recognizable when the display is adapted
     Given a themed bar with Home as the current destination
-    When the reader uses a theme override or forced colours
+    When the reader uses a theme override, forced colours or reduced motion
     Then Home remains visibly distinguished from the other destinations
+    And the bar uses no animation
 
   # S7
   Scenario: Right-to-left order and touch targets are preserved
