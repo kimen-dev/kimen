@@ -145,6 +145,7 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
         mcpAppsForm: { raw: 700 },
         mcpServer: { raw: 1300, gzip: 190, brotli: 175 },
         tokenStylesheets: { onmars: 100, material3: 50 },
+        tokenTagSheet: { brotli: 200 },
         pages: { tenComponents: 40 },
         fullSheetPages: { button: 30 },
       },

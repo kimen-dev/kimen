@@ -267,6 +267,11 @@ question takes the recommended answer.
 7. **Q7 · Budgets: approved.** The core 7,000 B, the core with `ki-button`
    8,300 B, the ten-component page 11,400 B, and 2,200 B for each tag sheet,
    all brotli. The full sheet keeps its budget.
+
+   **2026-11-29 proposal (Lot W10, pending founder approval).** Add the
+   measured 347 B for the Checkbox and Divider tokens to the Markdown tag
+   sheet's budget through its component metadata. Use 2,200 B as the
+   default and 2,547 B for Markdown.
 8. **Q8 · The package's install size: raised.** The contract measured page
    weight, not install size. One sheet per tag repeats shared sources on
    disk, so the implementation took `@kimen/tokens` from 213,013 B packed

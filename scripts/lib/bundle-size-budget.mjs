@@ -182,8 +182,8 @@ export function deriveBundleSizeBudgets(components) {
   }
   for (const { tag, metadata } of components) {
     for (const [target, allowances] of Object.entries(metadata.sizeBudget ?? {})) {
-      // worstCase is a per-component ceiling (run-size-limit.mjs), not an aggregate allowance.
-      if (target === 'worstCase') continue;
+      // The elements and token size gates apply these limits per component.
+      if (target === 'worstCase' || target === 'tokenTagSheet') continue;
       for (const [metric, bytes] of Object.entries(allowances)) {
         const limit = limits[target][metric] + bytes;
         if (!Number.isSafeInteger(limit)) {
