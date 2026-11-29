@@ -1,11 +1,12 @@
 import '../../../icons/x.js';
 import { Component, Element, Event, h, Method, Prop, State, Watch } from '@stencil/core';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
+import { isOutsideRect } from '../ki-dialog/ki-dialog.backdrop';
 import { isNativePlayer, resolveFocusableTargets } from '../ki-dialog/ki-dialog.focus';
 import { isDownwardSwipe } from './ki-drawer.gesture';
 
 export type KiDrawerPlacement = 'start' | 'end' | 'bottom';
-export type KiDrawerCloseReason = 'button' | 'escape' | 'method' | 'swipe';
+export type KiDrawerCloseReason = 'button' | 'escape' | 'method' | 'swipe' | 'backdrop';
 
 export interface KiDrawerCloseDetail {
   /** The source of the dismissal request. Open-state changes report `method`. */
@@ -58,13 +59,16 @@ export class KiDrawer {
   /** Makes the page behind the sheet inert. Set modal="false" for continued page interaction. */
   @Prop({ mutable: true }) modal = true;
 
+  /** Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable. */
+  @Prop({ attribute: 'close-on-backdrop' }) closeOnBackdrop = true;
+
   /** Accessible name for the built-in Close button. Translate this for localized interfaces. */
   @Prop({ attribute: 'close-label' }) closeLabel?: string = 'Close';
 
   /**
    * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it
    * can fire without a gesture. Call preventDefault() to keep it open, for example when
-   * edits are unsaved. The event carries the reason in detail.reason.
+   * edits are unsaved. A scrim click reports detail.reason as 'backdrop'.
    */
   @Event({ eventName: 'ki-close', bubbles: true, composed: true, cancelable: true })
   private readonly kiClose!: EventEmitter<KiDrawerCloseDetail>;
@@ -79,6 +83,7 @@ export class KiDrawer {
   private focusFrame: number | undefined;
   private internalOpenWrite = false;
   private requestingClose = false;
+  private backdropArmed = false;
   private swipeStart: { pointerId: number; x: number; y: number } | undefined;
 
   componentWillLoad(): void {
@@ -174,6 +179,7 @@ export class KiDrawer {
 
   private releaseOpenEffects(): void {
     this.bodyObserver?.disconnect();
+    this.backdropArmed = false;
     this.swipeStart = undefined;
     if (this.focusFrame !== undefined) {
       cancelAnimationFrame(this.focusFrame);
@@ -196,6 +202,31 @@ export class KiDrawer {
 
   private readonly handleCloseButton = (): void => {
     this.requestClose('button');
+  };
+
+  private isBackdrop(event: MouseEvent): boolean {
+    // The native scrim targets the dialog itself, as does a click on its border.
+    const surface = event.currentTarget as HTMLDialogElement;
+    return (
+      this.modal &&
+      this.closeOnBackdrop &&
+      event.target === surface &&
+      isOutsideRect(event.clientX, event.clientY, surface.getBoundingClientRect())
+    );
+  }
+
+  private readonly handlePointerDown = (event: PointerEvent): void => {
+    this.backdropArmed = event.isPrimary && event.button === 0 && this.isBackdrop(event);
+  };
+
+  private readonly resetBackdrop = (): void => {
+    this.backdropArmed = false;
+  };
+
+  private readonly handleClick = (event: MouseEvent): void => {
+    const dismiss = this.backdropArmed && event.detail > 0 && this.isBackdrop(event);
+    this.backdropArmed = false;
+    if (dismiss) this.requestClose('backdrop');
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
@@ -335,6 +366,8 @@ export class KiDrawer {
     const bottom = this.placement === 'bottom';
     const size = this.size ? `min(${this.size}, 100%)` : undefined;
     return (
+      // The native dialog receives scrim clicks. Escape provides keyboard dismissal.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
       <dialog
         key="drawer"
         ref={(element) => {
@@ -345,8 +378,11 @@ export class KiDrawer {
         aria-labelledby={heading ? 'drawer-heading' : undefined}
         aria-modal={this.modal ? 'true' : undefined}
         onCancel={this.handleCancel}
+        onClick={this.handleClick}
         onClose={this.handleNativeClose}
         onKeyDown={this.handleKeyDown}
+        onPointerCancel={this.resetBackdrop}
+        onPointerDown={this.handlePointerDown}
       >
         {bottom && (
           <div

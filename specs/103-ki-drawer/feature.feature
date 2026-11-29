@@ -111,3 +111,37 @@ Feature: Drawer
     Given an open drawer on a page with a coarse primary pointer
     When the page selects touch density
     Then the Close control grows to at least 44 CSS pixels on each axis
+
+  # Family: core behavior (2026-11-29 amendment)
+  # S14
+  Scenario: Clicking the scrim dismisses a modal drawer and restores focus
+    Given the Edit incident trigger opened a modal drawer with default settings
+    When the user clicks the scrim
+    Then one cancelable ki-close event reports "backdrop"
+    And the drawer closes and focus returns to the Edit incident trigger
+
+  # S15
+  Scenario: Unsaved edits can veto a scrim dismissal
+    Given an open modal drawer whose application cancels scrim close requests
+    When the user clicks the scrim
+    Then one cancelable ki-close event reports "backdrop"
+    And the drawer stays open
+
+  # S16
+  Scenario: A gesture crossing the sheet boundary leaves the drawer open
+    Given an open modal drawer with selectable text
+    When a press starts on one side of the sheet boundary and ends on the other
+    Then the drawer stays open and reports no close request
+
+  # S17
+  Scenario: The application can disable scrim dismissal
+    Given an open modal drawer configured with close-on-backdrop="false"
+    When the user clicks the scrim
+    Then the drawer stays open and reports no close request
+
+  # S18
+  Scenario: Clicking the page leaves a non-modal drawer open
+    Given an open non-modal drawer beside a page action
+    When the user clicks the page action
+    Then the page action runs
+    And the drawer stays open and reports no close request

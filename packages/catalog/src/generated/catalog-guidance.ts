@@ -600,10 +600,11 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-drawer": {
     "description": "An edge-aligned sheet for a focused task that keeps the current page in context.",
     "events": {
-      "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason."
+      "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'."
     },
     "props": {
       "close-label": "Accessible name for the built-in Close button. Translate this for localized interfaces.",
+      "close-on-backdrop": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.",
       "heading": "Title and accessible name. Provide a heading whenever the drawer opens.",
       "modal": "Makes the page behind the sheet inert. Set modal=\"false\" for continued page interaction.",
       "open": "Reflected live state. Setting it to false requests dismissal and may be vetoed.",

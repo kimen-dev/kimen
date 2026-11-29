@@ -15455,6 +15455,15 @@
               "description": "Accessible name for the built-in Close button. Translate this for localized interfaces."
             },
             {
+              "name": "close-on-backdrop",
+              "fieldName": "closeOnBackdrop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable."
+            },
+            {
               "name": "heading",
               "fieldName": "heading",
               "type": {
@@ -15510,6 +15519,18 @@
               "default": "'Close'",
               "description": "Accessible name for the built-in Close button. Translate this for localized interfaces.",
               "attribute": "close-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "closeOnBackdrop",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.",
+              "attribute": "close-on-backdrop",
               "reflects": false
             },
             {
@@ -15604,7 +15625,7 @@
               "type": {
                 "text": "CustomEvent<KiDrawerCloseDetail>"
               },
-              "description": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason."
+              "description": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'."
             }
           ],
           "slots": [

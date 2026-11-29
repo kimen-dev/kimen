@@ -1647,13 +1647,18 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-drawer": {
       readonly description: "An edge-aligned sheet for a focused task that keeps the current page in context.";
       readonly events: {
-        readonly "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason.";
+        readonly "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'.";
       };
       readonly props: {
         readonly "close-label": {
           readonly type: "string";
           readonly description: "Accessible name for the built-in Close button. Translate this for localized interfaces.";
           readonly default: "Close";
+        };
+        readonly "close-on-backdrop": {
+          readonly type: "boolean";
+          readonly description: "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.";
+          readonly default: true;
         };
         readonly heading: {
           readonly type: "string";

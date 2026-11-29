@@ -1592,6 +1592,11 @@ export namespace Components {
          */
         "closeLabel"?: string;
         /**
+          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
+          * @default true
+         */
+        "closeOnBackdrop": boolean;
+        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -8860,6 +8865,11 @@ declare namespace LocalJSX {
          */
         "closeLabel"?: string;
         /**
+          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
+          * @default true
+         */
+        "closeOnBackdrop"?: boolean;
+        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -8869,7 +8879,7 @@ declare namespace LocalJSX {
          */
         "modal"?: boolean;
         /**
-          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. The event carries the reason in detail.reason.
+          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. A scrim click reports detail.reason as 'backdrop'.
          */
         "onKi-close"?: (event: KiDrawerCustomEvent<KiDrawerCloseDetail>) => void;
         /**
@@ -12705,6 +12715,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "size": string;
         "modal": boolean;
+        "closeOnBackdrop": boolean;
         "closeLabel": string;
     }
     interface KiEmptyStateAttributes {
