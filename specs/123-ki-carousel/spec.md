@@ -63,7 +63,7 @@ position. Rotation requires an explicit interval.
 | Keyboard path | S5, S19 | |
 | Assistive-tech outcome | S6–S8, S12 | |
 | Form participation | | N/A. The carousel presents content and has no form value. |
-| Theming | S13–S17, S28 | |
+| Theming | S13–S17, S28–S31 | |
 
 ## Amendment A1: a floor for automatic rotation *(decided 2026-11-24)*
 
@@ -233,6 +233,14 @@ inline size and has a themed intrinsic size in shrink-to-fit containers.
 Horizontal layouts reserve the height of the tallest full slide. Multi-browse
 keeps its large slide width at the end, with the available previews mirrored
 in reading order.
+
+## Amendment A3
+
+**2026-11-29 founder decision (Lot X5).** Onmars gives the carousel the
+card corner and the resting small outline icon button appearance. The arrows
+show the surface overlay on hover and scale to 98% while pressed when motion
+is allowed. The full-screen viewport and slides use the card corner too.
+Material 3 retains its existing shapes and interaction states.
 
 ## Gherkin scenarios
 
@@ -442,4 +450,36 @@ Feature: ki-carousel presents a sequence of slides
     When the reader navigates to a taller slide
     Then its viewport keeps the themed width
     And the tallest slide still fits in the viewport
+
+  # Amendment A3 (decided 2026-11-29): onmars navigation and corners
+
+  # S29
+  Scenario Outline: The onmars carousel matches the small outline control and card corners
+    Given an onmars carousel using the <layout> layout
+    When the carousel appears
+    Then its arrows match the resting small outline icon button without elevation
+    And its viewport and slides have the card corner radius
+
+    Examples:
+      | layout       |
+      | multi-browse |
+      | hero         |
+      | full-screen  |
+
+  # S30
+  Scenario: Hover adds a surface overlay to an onmars arrow
+    Given an enabled onmars navigation arrow
+    When the reader hovers over it
+    Then the onmars hover overlay appears over its resting surface
+
+  # S31
+  Scenario Outline: An onmars arrow respects the reader's motion preference while pressed
+    Given an enabled onmars navigation arrow and a reader who <motion>
+    When the reader presses the arrow
+    Then the arrow <response>
+
+    Examples:
+      | motion                  | response                  |
+      | allows motion           | shrinks to 98% of its size |
+      | requests reduced motion | keeps its resting size    |
 ```

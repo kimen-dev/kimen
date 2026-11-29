@@ -52,10 +52,6 @@
           "$value": "{ki.space.sm}",
           "$description": "6px gap between the icon and label on sm buttons."
         },
-        "radius": {
-          "$value": "{ki.radius.component.sm}",
-          "$description": "Corner radius for sm buttons, linked to the component radius scale."
-        },
         "font-size": {
           "$value": "{ki.typography.size.body-1}",
           "$description": "dimension used by the button component for sm font size."

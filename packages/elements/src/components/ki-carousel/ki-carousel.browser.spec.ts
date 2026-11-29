@@ -505,6 +505,85 @@ it('S13 follows a navigation background token override', async () => {
   expect(getComputedStyle(part(host, 'next')).backgroundColor).toBe('rgb(255, 255, 0)');
 });
 
+it.each(['multi-browse', 'hero', 'full-screen'])(
+  'S29 gives onmars %s card corners and small flat outline arrows',
+  async (layout) => {
+    const host = await mount({ layout, current: '2' });
+
+    expect(getComputedStyle(part(host, 'viewport')).borderRadius).toBe('14px');
+    expect(getComputedStyle(slide(host, 2)).borderRadius).toBe('14px');
+    for (const name of ['previous', 'next']) {
+      const arrow = part(host, name);
+      const style = getComputedStyle(arrow);
+      const glyph = arrow.querySelector('ki-icon');
+      if (!glyph) throw new Error('Missing arrow glyph');
+
+      expect(style.minInlineSize).toBe('32px');
+      expect(style.minBlockSize).toBe('32px');
+      expect(style.borderRadius).toBe('8px');
+      expect(style.borderInlineStartStyle).toBe('solid');
+      expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      expect(style.boxShadow).toMatch(/^(?:none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/u);
+      expect(getComputedStyle(glyph).fontSize).toBe('18px');
+    }
+  },
+);
+
+it('S30 paints the onmars hover overlay over the arrow background', async (test) => {
+  if (!matchMedia('(hover: hover)').matches) test.skip('hover unavailable');
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const host = await mount();
+    const arrow = part(host, 'next');
+    host.style.setProperty('--ki-carousel-control-bg', 'rgb(255, 255, 255)');
+    host.style.setProperty('--ki-carousel-control-state-overlay', 'rgba(0, 0, 0, 0.25)');
+
+    await page.getByRole('button', { name: 'Next slide' }).hover();
+
+    const style = getComputedStyle(arrow);
+    expect(style.backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(style.backgroundImage).toContain('rgba(0, 0, 0, 0.25)');
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it.each(['no-preference', 'reduce'] as const)(
+  'S31 respects %s motion while an onmars arrow is pressed',
+  async (motion) => {
+    await browser.emulateReducedMotion(motion);
+    try {
+      const host = await mount();
+      const arrow = part(host, 'next');
+      const down = new Promise<void>((resolve) => {
+        arrow.addEventListener(
+          'pointerdown',
+          () => {
+            resolve();
+          },
+          { once: true },
+        );
+      });
+      const release = userEvent.click(arrow, { delay: 500 }).then(() => undefined);
+      try {
+        await Promise.race([down, release]);
+        await frames();
+        expect(arrow.matches(':active')).toBe(true);
+        const transform = getComputedStyle(arrow).transform;
+        if (motion === 'reduce') {
+          expect(transform).toBe('none');
+        } else {
+          expect(new DOMMatrixReadOnly(transform).a).toBeCloseTo(0.98);
+        }
+      } finally {
+        await release;
+      }
+    } finally {
+      await browser.emulateReducedMotion(null);
+    }
+  },
+);
+
 it('S14 retains forced-color control boundaries and glyphs', async (test) => {
   await browser.emulateForcedColors('active');
   try {

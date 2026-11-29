@@ -1,5 +1,32 @@
 :where(:root),
 :where([data-ki-theme]) {
+  --ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
+  --ki-card-fg:var(--ki-text-high-em);
+  --ki-card-border-color:var(--ki-outline-low-em);
+  --ki-card-border-width:var(--ki-size-border-hairline);
+  --ki-card-radius:var(--ki-radius-component-xl);
+  --ki-card-elevation:var(--ki-elevation-none);
+  --ki-card-gap:var(--ki-space-xl);
+  --ki-card-media-padding:var(--ki-space-md);
+  --ki-card-padding-block:var(--ki-space-3xl);
+  --ki-card-media-radius:var(--ki-radius-big-component-sm);
+  --ki-card-header-padding:var(--ki-space-3xl);
+  --ki-card-body-padding:var(--ki-space-3xl);
+  --ki-card-footer-padding:var(--ki-space-3xl);
+  --ki-card-bg-image:var(--ki-surface-image-none);
+  --ki-card-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
+  --ki-card-elevated-bg:var(--ki-surface-s1);
+  --ki-card-elevated-fg:var(--ki-text-high-em);
+  --ki-card-elevated-shadow:var(--ki-elevation-e1);
+  --ki-card-filled-bg:var(--ki-surface-s2);
+  --ki-card-filled-fg:var(--ki-text-high-em);
+  --ki-card-outlined-bg:var(--ki-surface-s0);
+  --ki-card-outlined-fg:var(--ki-text-high-em);
+  --ki-card-outlined-border:var(--ki-outline-low-em);
+  --ki-card-outlined-border-width:var(--ki-size-border-hairline);
+  --ki-card-hover-shadow:var(--ki-elevation-e2);
+  --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
+  --ki-card-title-family:var(--ki-typography-family-heading);
   --ki-carousel-item-bg:var(--ki-surface-s2);
   --ki-carousel-item-fg:var(--ki-text-high-em);
   --ki-carousel-item-bg-image:var(--ki-surface-image-none);
@@ -7,18 +34,73 @@
   --ki-carousel-item-padding:var(--ki-space-3xl);
   --ki-carousel-item-min-block-size:var(--ki-space-22xl);
   --ki-carousel-gap:var(--ki-space-xl);
-  --ki-carousel-radius:var(--ki-radius-big-component-xs);
+  --ki-carousel-radius:var(--ki-card-radius);
   --ki-carousel-intrinsic-inline-size:var(--ki-size-surface-sm);
   --ki-carousel-preview-min-inline-size:var(--ki-control-size-sm);
   --ki-carousel-full-screen-block-size:var(--ki-size-surface-xs);
-  --ki-carousel-control-bg:var(--ki-surface-s1);
-  --ki-carousel-control-fg:var(--ki-text-high-em);
+  --ki-carousel-full-screen-radius:var(--ki-carousel-radius);
+  --ki-carousel-control-bg:var(--ki-icon-button-outline-rest-bg);
+  --ki-carousel-control-fg:var(--ki-icon-button-outline-rest-fg);
   --ki-carousel-control-bg-image:var(--ki-surface-image-none);
   --ki-carousel-control-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-carousel-control-shadow:var(--ki-elevation-e2);
-  --ki-carousel-control-radius:var(--ki-radius-round);
-  --ki-carousel-control-border:var(--ki-outline-control);
-  --ki-carousel-control-size:var(--ki-control-size-sm);
-  --ki-carousel-control-icon-size:var(--ki-space-5xl);
+  --ki-carousel-control-shadow:var(--ki-elevation-none);
+  --ki-carousel-control-radius:var(--ki-button-sm-radius);
+  --ki-carousel-control-border:var(--ki-icon-button-outline-rest-border);
+  --ki-carousel-control-size:var(--ki-icon-button-sm-size);
+  --ki-carousel-control-icon-size:var(--ki-icon-button-sm-icon-size);
+  --ki-carousel-control-state-overlay:var(--ki-surface-hover-overlay);
+  --ki-carousel-control-press-transform:var(--ki-motion-transform-control-press);
   --ki-carousel-control-gap:var(--ki-space-xs);
+  --ki-icon-button-xs-size:var(--ki-space-7xl);
+  --ki-icon-button-xs-icon-size:var(--ki-space-3xl);
+  --ki-icon-button-xs-spinner-size:var(--ki-space-3xl);
+  --ki-icon-button-sm-size:var(--ki-space-10xl);
+  --ki-icon-button-sm-icon-size:var(--ki-space-4xl);
+  --ki-icon-button-sm-spinner-size:var(--ki-space-4xl);
+  --ki-icon-button-md-size:var(--ki-space-12xl);
+  --ki-icon-button-md-icon-size:var(--ki-space-5xl);
+  --ki-icon-button-md-spinner-size:var(--ki-space-5xl);
+  --ki-icon-button-lg-size:var(--ki-space-14xl);
+  --ki-icon-button-lg-icon-size:var(--ki-space-7xl);
+  --ki-icon-button-lg-spinner-size:var(--ki-space-7xl);
+  --ki-icon-button-xl-size:var(--ki-space-16xl);
+  --ki-icon-button-xl-icon-size:var(--ki-space-9xl);
+  --ki-icon-button-xl-spinner-size:var(--ki-space-9xl);
+  --ki-icon-button-outline-rest-bg:var(--ki-surface-transparent);
+  --ki-icon-button-outline-rest-fg:var(--ki-text-high-em);
+  --ki-icon-button-outline-rest-border:var(--ki-outline-control);
+  --ki-icon-button-outline-hover-bg:var(--ki-surface-s1);
+  --ki-icon-button-outline-hover-fg:var(--ki-text-high-em);
+  --ki-icon-button-outline-hover-border:var(--ki-outline-control-hover);
+  --ki-icon-button-outline-selected-bg:var(--ki-surface-inverse-white);
+  --ki-icon-button-outline-selected-fg:var(--ki-text-inverse-black);
+  --ki-icon-button-outline-selected-border:var(--ki-outline-none);
+  --ki-icon-button-toggle-radius:var(--ki-radius-round);
+  --ki-icon-button-toggle-selected-radius:var(--ki-radius-component-md);
+  --ki-icon-button-toggle-unselected-hover-overlay:var(--ki-surface-hover-overlay-inverse);
+  --ki-icon-button-primary-selected-bg:var(--ki-surface-primary-med-em);
+  --ki-icon-button-primary-selected-fg:var(--ki-text-primary-on-primary);
+  --ki-icon-button-secondary-selected-bg:var(--ki-surface-secondary-med-em);
+  --ki-icon-button-secondary-selected-fg:var(--ki-text-primary-on-secondary);
+  --ki-icon-button-quaternary-selected-bg:var(--ki-surface-primary-high-em);
+  --ki-icon-button-quaternary-selected-fg:var(--ki-text-primary-on-primary);
+  --ki-icon-button-ghost-selected-bg:var(--ki-text-primary-high-em);
+  --ki-icon-button-ghost-selected-fg:var(--ki-text-primary-on-primary);
+  --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
+  --ki-contrast-more-card-border-color:var(--ki-outline-strong);
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :where([data-ki-theme]) {
+    --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
+    --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
+  }
+}
+
+:root:where([data-ki-contrast='more']),
+:where([data-ki-theme]:is([data-ki-contrast='more'])),
+:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
+  --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
+  --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
 }

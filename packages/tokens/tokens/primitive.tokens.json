@@ -531,6 +531,17 @@
         "$value": 0.98
       }
     },
+    "transform": {
+      "$type": "other",
+      "none": {
+        "$value": "none",
+        "$description": "No visual transform."
+      },
+      "control-press": {
+        "$value": "scale(0.98)",
+        "$description": "Small dip on press."
+      }
+    },
     "radius": {
       "0": {
         "$value": "0px"

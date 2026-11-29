@@ -63,7 +63,7 @@
   overflow-inline: hidden;
   overscroll-behavior-block: contain;
   scroll-snap-type: block mandatory;
-  border-radius: 0;
+  border-radius: var(--ki-carousel-full-screen-radius);
 }
 
 slot {
@@ -96,7 +96,7 @@ slot {
   flex: 0 0 auto;
   min-block-size: 100%;
 
-  --_ki-carousel-item-radius: 0;
+  --_ki-carousel-item-radius: var(--ki-carousel-full-screen-radius);
 }
 
 /* Leave room to reach the preview's snap point before it grows. */
@@ -187,9 +187,30 @@ button[aria-disabled="true"] {
   cursor: default;
 }
 
+.navigation button {
+  --_ki-carousel-control-overlay: linear-gradient(
+    var(--ki-carousel-control-state-overlay),
+    var(--ki-carousel-control-state-overlay)
+  );
+}
+
+.navigation button:not([aria-disabled="true"]):active {
+  background-image: var(--_ki-carousel-control-overlay), var(--ki-carousel-control-bg-image);
+}
+
 @media (hover: hover) {
   button:not([aria-disabled="true"]):hover {
     border-color: var(--ki-carousel-control-fg);
+  }
+
+  .navigation button:not([aria-disabled="true"]):hover {
+    background-image: var(--_ki-carousel-control-overlay), var(--ki-carousel-control-bg-image);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation button:not([aria-disabled="true"]):active {
+    transform: var(--ki-carousel-control-press-transform);
   }
 }
 

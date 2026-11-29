@@ -6,7 +6,7 @@
         "$description": "Gap between carousel slides and between the viewport and the controls."
       },
       "radius": {
-        "$value": "{ki.radius.big-component.xs}",
+        "$value": "{ki.card.radius}",
         "$description": "Corner radius shared by the carousel viewport and slide surfaces."
       },
       "intrinsic-inline-size": {
@@ -21,12 +21,16 @@
         "$value": "{ki.size.surface.xs}",
         "$description": "Block size of the vertical carousel viewport."
       },
+      "full-screen-radius": {
+        "$value": "{ki.carousel.radius}",
+        "$description": "Corner radius of the vertical viewport and its slides."
+      },
       "control-bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.icon-button.outline.rest.bg}",
         "$description": "Surface of the carousel navigation and rotation controls."
       },
       "control-fg": {
-        "$value": "{ki.text.high-em}",
+        "$value": "{ki.icon-button.outline.rest.fg}",
         "$description": "Text and glyph ink against the carousel control surface."
       },
       "control-bg-image": {
@@ -38,24 +42,32 @@
         "$description": "Complete optional backdrop filter for the carousel controls."
       },
       "control-shadow": {
-        "$value": "{ki.elevation.e2}",
+        "$value": "{ki.elevation.none}",
         "$description": "Resting elevation of the carousel controls."
       },
       "control-radius": {
-        "$value": "{ki.radius.round}",
+        "$value": "{ki.button.sm.radius}",
         "$description": "Corner radius of the carousel controls."
       },
       "control-border": {
-        "$value": "{ki.outline.control}",
+        "$value": "{ki.icon-button.outline.rest.border}",
         "$description": "Visible control boundary against the surrounding surface."
       },
       "control-size": {
-        "$value": "{ki.control.size.sm}",
+        "$value": "{ki.icon-button.sm.size}",
         "$description": "Resting carousel control size before applying the density target floor."
       },
       "control-icon-size": {
-        "$value": "{ki.space.5xl}",
+        "$value": "{ki.icon-button.sm.icon-size}",
         "$description": "Glyph size in the carousel navigation controls."
+      },
+      "control-state-overlay": {
+        "$value": "{ki.surface.hover-overlay}",
+        "$description": "Overlay on hovered or pressed navigation arrows."
+      },
+      "control-press-transform": {
+        "$value": "{ki.motion.transform.control-press}",
+        "$description": "Transform of a pressed navigation arrow when motion is allowed."
       },
       "control-gap": {
         "$value": "{ki.space.xs}",

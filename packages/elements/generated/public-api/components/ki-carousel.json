@@ -195,6 +195,14 @@
         "required": false,
         "type": null
       },
+      "--ki-carousel-control-press-transform": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transform of a pressed navigation arrow when motion is allowed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-carousel-control-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -219,10 +227,26 @@
         "required": false,
         "type": null
       },
+      "--ki-carousel-control-state-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Overlay on hovered or pressed navigation arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-carousel-full-screen-block-size": {
         "default": null,
         "deprecatedSince": null,
         "description": "Block size of the vertical carousel viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-carousel-full-screen-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the vertical viewport and its slides.",
         "replacement": null,
         "required": false,
         "type": null

@@ -1,5 +1,13 @@
 {
   "ki": {
+    "button": {
+      "sm": {
+        "radius": {
+          "$value": "{ki.radius.component.sm}",
+          "$description": "Corner radius for sm buttons, linked to the component radius scale."
+        }
+      }
+    },
     "surface-image": {
       "none": {
         "$type": "other",
@@ -2057,6 +2065,16 @@
           "$type": "other",
           "$value": "none",
           "$description": "No scaling on activation."
+        }
+      },
+      "transform": {
+        "none": {
+          "$value": "{ki.transform.none}",
+          "$description": "State change without a transform."
+        },
+        "control-press": {
+          "$value": "{ki.transform.control-press}",
+          "$description": "Transform of a control that dips on press."
         }
       }
     },

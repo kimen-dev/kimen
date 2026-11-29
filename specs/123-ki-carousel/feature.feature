@@ -203,3 +203,35 @@ Feature: ki-carousel presents a sequence of slides
     When the reader navigates to a taller slide
     Then its viewport keeps the themed width
     And the tallest slide still fits in the viewport
+
+  # Amendment A3 (decided 2026-11-29): onmars navigation and corners
+
+  # S29
+  Scenario Outline: The onmars carousel matches the small outline control and card corners
+    Given an onmars carousel using the <layout> layout
+    When the carousel appears
+    Then its arrows match the resting small outline icon button without elevation
+    And its viewport and slides have the card corner radius
+
+    Examples:
+      | layout       |
+      | multi-browse |
+      | hero         |
+      | full-screen  |
+
+  # S30
+  Scenario: Hover adds a surface overlay to an onmars arrow
+    Given an enabled onmars navigation arrow
+    When the reader hovers over it
+    Then the onmars hover overlay appears over its resting surface
+
+  # S31
+  Scenario Outline: An onmars arrow respects the reader's motion preference while pressed
+    Given an enabled onmars navigation arrow and a reader who <motion>
+    When the reader presses the arrow
+    Then the arrow <response>
+
+    Examples:
+      | motion                  | response                  |
+      | allows motion           | shrinks to 98% of its size |
+      | requests reduced motion | keeps its resting size    |
