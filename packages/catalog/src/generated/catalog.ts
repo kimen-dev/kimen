@@ -2339,7 +2339,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly appearance: {
           readonly type: "enum";
           readonly values: readonly ["default", "filled", "outlined"];
-          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.";
+          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.";
           readonly default: "default";
         };
         readonly autocomplete: {
@@ -4565,7 +4565,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly appearance: {
           readonly type: "enum";
           readonly values: readonly ["default", "filled", "outlined"];
-          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.";
+          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.";
           readonly default: "default";
         };
         readonly autocomplete: {

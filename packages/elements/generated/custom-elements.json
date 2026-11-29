@@ -22115,7 +22115,7 @@
                 "text": "\"default\" | \"filled\" | \"outlined\" | undefined"
               },
               "default": "'default'",
-              "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes."
+              "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme."
             },
             {
               "name": "autocomplete",
@@ -22287,7 +22287,7 @@
                 "text": "\"default\" | \"filled\" | \"outlined\" | undefined"
               },
               "default": "'default'",
-              "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
+              "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
               "attribute": "appearance",
               "reflects": true
             },
@@ -22567,8 +22567,14 @@
             },
             {
               "name": "--ki-input-appearance-border-width",
-              "description": "Resting stroke width of both explicit text field appearances.",
+              "description": "Default border width of explicit text fields.",
               "default": "var(--ki-control-border-width)"
+            },
+            {
+              "name": "--ki-input-appearance-state-mix",
+              "description": "Default state paint mixed into explicit appearances on hover and readonly.",
+              "default": "var(--ki-scale-unit)",
+              "material3Default": "var(--ki-scale-zero)"
             },
             {
               "name": "--ki-input-border-block-end-width",
@@ -22649,7 +22655,8 @@
             {
               "name": "--ki-input-filled-bg",
               "description": "Surface of a filled text field.",
-              "default": "var(--ki-surface-s2)"
+              "default": "var(--ki-surface-primary-med-em)",
+              "material3Default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-input-filled-bg-image",
@@ -22657,29 +22664,61 @@
               "default": "var(--ki-surface-image-none)"
             },
             {
+              "name": "--ki-input-filled-border-block-end-width",
+              "description": "Block-end border width of a filled field.",
+              "default": "var(--ki-input-appearance-border-width)"
+            },
+            {
+              "name": "--ki-input-filled-border-block-start-width",
+              "description": "Block-start border width of a filled field.",
+              "default": "var(--ki-input-appearance-border-width)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-input-filled-border-inline-width",
+              "description": "Inline border width of a filled field.",
+              "default": "var(--ki-input-appearance-border-width)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-input-filled-end-radius-scale",
+              "description": "Multiplier for the filled field's block-end corner radius.",
+              "default": "var(--ki-scale-unit)",
+              "material3Default": "var(--ki-scale-zero)"
+            },
+            {
               "name": "--ki-input-filled-fg",
               "description": "Entered text on a filled field.",
-              "default": "var(--ki-text-high-em)"
+              "default": "var(--ki-text-primary-on-primary)",
+              "material3Default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-input-filled-focus-indicator-strength",
+              "description": "Focus indicator strength: zero hides it, one uses the focus width and color.",
+              "default": "var(--ki-scale-zero)",
+              "material3Default": "var(--ki-scale-unit)"
             },
             {
               "name": "--ki-input-filled-focus-width",
-              "description": "Stroke width of the block-end indicator while focused.",
+              "description": "Block-end width when the filled focus indicator is on.",
               "default": "var(--ki-focus-ring-width)"
             },
             {
               "name": "--ki-input-filled-indicator",
-              "description": "Continuous block-end edge of an enabled filled text field.",
-              "default": "var(--ki-outline-control)"
+              "description": "Resting border color of a filled text field.",
+              "default": "var(--ki-surface-transparent)",
+              "material3Default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-input-filled-placeholder-fg",
               "description": "Placeholder on a filled field.",
-              "default": "var(--ki-text-supporting)"
+              "default": "var(--ki-text-secondary-on-primary)",
+              "material3Default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-input-filled-radius",
-              "description": "Block-start corner radius of a filled text field.",
-              "default": "var(--ki-radius-component-sm)",
+              "description": "Block-start corner radius of a medium filled field.",
+              "default": "var(--ki-input-radius)",
               "material3Default": "var(--ki-radius-component-xs)"
             },
             {
@@ -22857,6 +22896,12 @@
               "default": "var(--ki-space-xxs)"
             },
             {
+              "name": "--ki-input-lg-filled-radius",
+              "description": "Block-start radius of a lg filled field.",
+              "default": "var(--ki-input-lg-radius)",
+              "material3Default": "var(--ki-input-filled-radius)"
+            },
+            {
               "name": "--ki-input-lg-font-size",
               "description": "dimension used by the input component for lg font size: body-2 (Input-cell 8016:286 lg).",
               "default": "var(--ki-typography-size-body-2)"
@@ -22885,6 +22930,12 @@
               "name": "--ki-input-lg-line-height",
               "description": "dimension used by the input component for lg line height (body-2, Input-cell 8016:286 lg).",
               "default": "var(--ki-typography-line-height-body-2)"
+            },
+            {
+              "name": "--ki-input-lg-outlined-radius",
+              "description": "Corner radius of a lg outlined field.",
+              "default": "var(--ki-input-lg-radius)",
+              "material3Default": "var(--ki-input-outlined-radius)"
             },
             {
               "name": "--ki-input-lg-padding-inline",
@@ -22934,8 +22985,9 @@
             },
             {
               "name": "--ki-input-outlined-radius",
-              "description": "Corner radius of an outlined text field.",
-              "default": "var(--ki-radius-component-sm)"
+              "description": "Corner radius of a medium outlined field.",
+              "default": "var(--ki-input-radius)",
+              "material3Default": "var(--ki-radius-component-sm)"
             },
             {
               "name": "--ki-input-padding-inline",
@@ -23002,6 +23054,12 @@
               "default": "var(--ki-text-supporting)"
             },
             {
+              "name": "--ki-input-sm-filled-radius",
+              "description": "Block-start radius of a sm filled field.",
+              "default": "var(--ki-input-sm-radius)",
+              "material3Default": "var(--ki-input-filled-radius)"
+            },
+            {
               "name": "--ki-input-sm-font-size",
               "description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm).",
               "default": "var(--ki-typography-size-caption-2)"
@@ -23032,6 +23090,12 @@
               "default": "var(--ki-typography-line-height-caption-2)"
             },
             {
+              "name": "--ki-input-sm-outlined-radius",
+              "description": "Corner radius of a sm outlined field.",
+              "default": "var(--ki-input-sm-radius)",
+              "material3Default": "var(--ki-input-outlined-radius)"
+            },
+            {
               "name": "--ki-input-sm-padding-inline",
               "description": "dimension used by the input component for sm padding inline (Input-cell 8016:286 sm binds Space/md, 8px).",
               "default": "var(--ki-space-md)"
@@ -23046,6 +23110,12 @@
               "name": "--ki-input-sm-text-padding-inline",
               "description": "dimension used by the input component for the sm inline padding of the native control (Input-cell 8016:286 sm Text_wrap binds Space/xs, 4px; medium uses the gap token).",
               "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-input-xl-filled-radius",
+              "description": "Block-start radius of a xl filled field.",
+              "default": "var(--ki-input-xl-radius)",
+              "material3Default": "var(--ki-input-filled-radius)"
             },
             {
               "name": "--ki-input-xl-font-size",
@@ -23078,6 +23148,12 @@
               "default": "var(--ki-typography-line-height-title-2)"
             },
             {
+              "name": "--ki-input-xl-outlined-radius",
+              "description": "Corner radius of a xl outlined field.",
+              "default": "var(--ki-input-xl-radius)",
+              "material3Default": "var(--ki-input-outlined-radius)"
+            },
+            {
               "name": "--ki-input-xl-padding-inline",
               "description": "dimension used by the input component for xl padding inline (Input-cell 8016:286 xl binds Space/2xl, 14px).",
               "default": "var(--ki-space-2xl)"
@@ -23092,6 +23168,12 @@
               "name": "--ki-input-xl-text-padding-inline",
               "description": "dimension used by the input component for the xl inline padding of the native control (Input-cell 8016:286 xl Text_wrap binds Space/sm, 6px; medium uses the gap token).",
               "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-input-xs-filled-radius",
+              "description": "Block-start radius of a xs filled field.",
+              "default": "var(--ki-input-xs-radius)",
+              "material3Default": "var(--ki-input-filled-radius)"
             },
             {
               "name": "--ki-input-xs-font-size",
@@ -23122,6 +23204,12 @@
               "name": "--ki-input-xs-line-height",
               "description": "dimension used by the input component for xs line height (caption-2, Input-cell 8016:286 xs).",
               "default": "var(--ki-typography-line-height-caption-2)"
+            },
+            {
+              "name": "--ki-input-xs-outlined-radius",
+              "description": "Corner radius of a xs outlined field.",
+              "default": "var(--ki-input-xs-radius)",
+              "material3Default": "var(--ki-input-outlined-radius)"
             },
             {
               "name": "--ki-input-xs-padding-inline",
@@ -40114,7 +40202,7 @@
                 "text": "\"default\" | \"filled\" | \"outlined\" | undefined"
               },
               "default": "'default'",
-              "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes."
+              "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme."
             },
             {
               "name": "autocomplete",
@@ -40283,7 +40371,7 @@
                 "text": "\"default\" | \"filled\" | \"outlined\" | undefined"
               },
               "default": "'default'",
-              "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
+              "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
               "attribute": "appearance",
               "reflects": true
             },
@@ -40552,8 +40640,14 @@
             },
             {
               "name": "--ki-input-appearance-border-width",
-              "description": "Resting stroke width of both explicit text field appearances.",
+              "description": "Default border width of explicit text fields.",
               "default": "var(--ki-control-border-width)"
+            },
+            {
+              "name": "--ki-input-appearance-state-mix",
+              "description": "Default state paint mixed into explicit appearances on hover and readonly.",
+              "default": "var(--ki-scale-unit)",
+              "material3Default": "var(--ki-scale-zero)"
             },
             {
               "name": "--ki-input-count-bg",
@@ -40583,7 +40677,8 @@
             {
               "name": "--ki-input-filled-bg",
               "description": "Surface of a filled text field.",
-              "default": "var(--ki-surface-s2)"
+              "default": "var(--ki-surface-primary-med-em)",
+              "material3Default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-input-filled-bg-image",
@@ -40591,35 +40686,79 @@
               "default": "var(--ki-surface-image-none)"
             },
             {
+              "name": "--ki-input-filled-border-block-end-width",
+              "description": "Block-end border width of a filled field.",
+              "default": "var(--ki-input-appearance-border-width)"
+            },
+            {
+              "name": "--ki-input-filled-border-block-start-width",
+              "description": "Block-start border width of a filled field.",
+              "default": "var(--ki-input-appearance-border-width)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-input-filled-border-inline-width",
+              "description": "Inline border width of a filled field.",
+              "default": "var(--ki-input-appearance-border-width)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-input-filled-end-radius-scale",
+              "description": "Multiplier for the filled field's block-end corner radius.",
+              "default": "var(--ki-scale-unit)",
+              "material3Default": "var(--ki-scale-zero)"
+            },
+            {
               "name": "--ki-input-filled-fg",
               "description": "Entered text on a filled field.",
-              "default": "var(--ki-text-high-em)"
+              "default": "var(--ki-text-primary-on-primary)",
+              "material3Default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-input-filled-focus-indicator-strength",
+              "description": "Focus indicator strength: zero hides it, one uses the focus width and color.",
+              "default": "var(--ki-scale-zero)",
+              "material3Default": "var(--ki-scale-unit)"
             },
             {
               "name": "--ki-input-filled-focus-width",
-              "description": "Stroke width of the block-end indicator while focused.",
+              "description": "Block-end width when the filled focus indicator is on.",
               "default": "var(--ki-focus-ring-width)"
             },
             {
               "name": "--ki-input-filled-indicator",
-              "description": "Continuous block-end edge of an enabled filled text field.",
-              "default": "var(--ki-outline-control)"
+              "description": "Resting border color of a filled text field.",
+              "default": "var(--ki-surface-transparent)",
+              "material3Default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-input-filled-placeholder-fg",
               "description": "Placeholder on a filled field.",
-              "default": "var(--ki-text-supporting)"
+              "default": "var(--ki-text-secondary-on-primary)",
+              "material3Default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-input-filled-radius",
-              "description": "Block-start corner radius of a filled text field.",
-              "default": "var(--ki-radius-component-sm)",
+              "description": "Block-start corner radius of a medium filled field.",
+              "default": "var(--ki-input-radius)",
               "material3Default": "var(--ki-radius-component-xs)"
             },
             {
               "name": "--ki-input-label-gap",
               "description": "dimension used by the input component for label gap.",
               "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-input-lg-filled-radius",
+              "description": "Block-start radius of a lg filled field.",
+              "default": "var(--ki-input-lg-radius)",
+              "material3Default": "var(--ki-input-filled-radius)"
+            },
+            {
+              "name": "--ki-input-lg-outlined-radius",
+              "description": "Corner radius of a lg outlined field.",
+              "default": "var(--ki-input-lg-radius)",
+              "material3Default": "var(--ki-input-outlined-radius)"
             },
             {
               "name": "--ki-input-outlined-bg",
@@ -40643,8 +40782,45 @@
             },
             {
               "name": "--ki-input-outlined-radius",
-              "description": "Corner radius of an outlined text field.",
-              "default": "var(--ki-radius-component-sm)"
+              "description": "Corner radius of a medium outlined field.",
+              "default": "var(--ki-input-radius)",
+              "material3Default": "var(--ki-radius-component-sm)"
+            },
+            {
+              "name": "--ki-input-sm-filled-radius",
+              "description": "Block-start radius of a sm filled field.",
+              "default": "var(--ki-input-sm-radius)",
+              "material3Default": "var(--ki-input-filled-radius)"
+            },
+            {
+              "name": "--ki-input-sm-outlined-radius",
+              "description": "Corner radius of a sm outlined field.",
+              "default": "var(--ki-input-sm-radius)",
+              "material3Default": "var(--ki-input-outlined-radius)"
+            },
+            {
+              "name": "--ki-input-xl-filled-radius",
+              "description": "Block-start radius of a xl filled field.",
+              "default": "var(--ki-input-xl-radius)",
+              "material3Default": "var(--ki-input-filled-radius)"
+            },
+            {
+              "name": "--ki-input-xl-outlined-radius",
+              "description": "Corner radius of a xl outlined field.",
+              "default": "var(--ki-input-xl-radius)",
+              "material3Default": "var(--ki-input-outlined-radius)"
+            },
+            {
+              "name": "--ki-input-xs-filled-radius",
+              "description": "Block-start radius of a xs filled field.",
+              "default": "var(--ki-input-xs-radius)",
+              "material3Default": "var(--ki-input-filled-radius)"
+            },
+            {
+              "name": "--ki-input-xs-outlined-radius",
+              "description": "Corner radius of a xs outlined field.",
+              "default": "var(--ki-input-xs-radius)",
+              "material3Default": "var(--ki-input-outlined-radius)"
             },
             {
               "name": "--ki-motion-duration-fast",

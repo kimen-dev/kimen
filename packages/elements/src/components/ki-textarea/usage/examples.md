@@ -35,7 +35,8 @@ Read-only and disabled are distinct states — `readonly` stays focusable, selec
 ## Appearance and character limits
 
 Set `appearance` to `outlined` for a full border or `filled` for a
-tinted surface with a bottom indicator. Both keep the label above the field.
+tinted surface; its shape follows the theme (Material 3 draws a bottom
+indicator). Both keep the label above the field.
 The default appearance follows the theme.
 
 `minlength` uses native minimum-length validation. The textarea keeps edits

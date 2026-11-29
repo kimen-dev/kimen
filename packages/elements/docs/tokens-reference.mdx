@@ -17,7 +17,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > generated manually and is not verified by a CI gate.
 
 Every custom property in the public styling contract: 564 semantic
-and 2464 component tokens. Values are the resolved **onmars light**
+and 2478 component tokens. Values are the resolved **onmars light**
 values; dark mode and the material3 theme reassign the same custom properties,
 so the names and descriptions on this page apply to every theme (see
 *Docs → Tokens & theming* for the model). Primitive tokens are internal and
@@ -2075,7 +2075,8 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-input-action-gap` | `0.25rem` | Gap between the input action and the preceding control or adornment. |
 | `--ki-input-action-padding-end` | `0.25rem` | Inline-end inset between the input action and the inside edge of the field border. |
-| `--ki-input-appearance-border-width` | `1px` | Resting stroke width of both explicit text field appearances. |
+| `--ki-input-appearance-border-width` | `1px` | Default border width of explicit text fields. |
+| `--ki-input-appearance-state-mix` | `1` | Default state paint mixed into explicit appearances on hover and readonly. |
 | `--ki-input-border-block-end-width` | `1px` | dimension used by the input component for border block end width. |
 | `--ki-input-border-block-start-width` | `1px` | dimension used by the input component for border block start width. |
 | `--ki-input-border-inline-end-width` | `1px` | dimension used by the input component for border inline end width. |
@@ -2091,13 +2092,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-disabled-label-fg` | `#cbc7bf` | color used by the input component for disabled label foreground. |
 | `--ki-input-disabled-placeholder-fg` | `#cbc7bf` | color used by the input component for disabled placeholder foreground. |
 | `--ki-input-filled-backdrop-filter` | `none` | Optional backdrop filter of a filled field. |
-| `--ki-input-filled-bg` | `#f3f0eb` | Surface of a filled text field. |
+| `--ki-input-filled-bg` | `#1d1a16` | Surface of a filled text field. |
 | `--ki-input-filled-bg-image` | `none` | Optional background image of a filled field. |
-| `--ki-input-filled-fg` | `#181613` | Entered text on a filled field. |
-| `--ki-input-filled-focus-width` | `0.125rem` | Stroke width of the block-end indicator while focused. |
-| `--ki-input-filled-indicator` | `#86827b` | Continuous block-end edge of an enabled filled text field. |
-| `--ki-input-filled-placeholder-fg` | `#5e5953` | Placeholder on a filled field. |
-| `--ki-input-filled-radius` | `8px` | Block-start corner radius of a filled text field. |
+| `--ki-input-filled-border-block-end-width` | `1px` | Block-end border width of a filled field. |
+| `--ki-input-filled-border-block-start-width` | `1px` | Block-start border width of a filled field. |
+| `--ki-input-filled-border-inline-width` | `1px` | Inline border width of a filled field. |
+| `--ki-input-filled-end-radius-scale` | `1` | Multiplier for the filled field's block-end corner radius. |
+| `--ki-input-filled-fg` | `#ffffff` | Entered text on a filled field. |
+| `--ki-input-filled-focus-indicator-strength` | `0` | Focus indicator strength: zero hides it, one uses the focus width and color. |
+| `--ki-input-filled-focus-width` | `0.125rem` | Block-end width when the filled focus indicator is on. |
+| `--ki-input-filled-indicator` | `rgba(0, 0, 0, 0)` | Resting border color of a filled text field. |
+| `--ki-input-filled-placeholder-fg` | `rgba(255, 255, 255, 0.8)` | Placeholder on a filled field. |
+| `--ki-input-filled-radius` | `10px` | Block-start corner radius of a medium filled field. |
 | `--ki-input-focus-bg` | `#ffffff` | color used by the input component for focus background (MarsUI active state switches the fill to Surface/Special white / dark s2 — modeled with the scheme ladder s0). |
 | `--ki-input-focus-fg` | `#181613` | color used by the input component for focus foreground. |
 | `--ki-input-focus-label-fg` | `#5e5953` | color used by the input component for focus label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). |
@@ -2130,12 +2136,14 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-label-hint-gap` | `0.25rem` | dimension used by the input component for the gap between the label text and the label hint (MarsUI Input_label: Space/xs 4px). |
 | `--ki-input-label-line-height` | `1.25rem` | dimension used by the input component for label line height (MarsUI line_height/para 20px). |
 | `--ki-input-label-padding-inline` | `0.125rem` | dimension used by the input component for label padding inline (MarsUI Input_label row 2px inset aligning the label ink with the cell radius). |
+| `--ki-input-lg-filled-radius` | `12px` | Block-start radius of a lg filled field. |
 | `--ki-input-lg-font-size` | `0.9375rem` | dimension used by the input component for lg font size: body-2 (Input-cell 8016:286 lg). |
 | `--ki-input-lg-height` | `3rem` | dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050). |
 | `--ki-input-lg-icon-size` | `1.25rem` | dimension used by the input component for the lg icon box (Input-cell 8016:286 lg icon 20px). |
 | `--ki-input-lg-label-font-size` | `0.9375rem` | dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
 | `--ki-input-lg-label-line-height` | `1.5rem` | dimension used by the input component for the lg label line height (body-2, Input-label lg; spec 050 D4). |
 | `--ki-input-lg-line-height` | `1.5rem` | dimension used by the input component for lg line height (body-2, Input-cell 8016:286 lg). |
+| `--ki-input-lg-outlined-radius` | `12px` | Corner radius of a lg outlined field. |
 | `--ki-input-lg-padding-inline` | `0.75rem` | dimension used by the input component for lg padding inline (Input-cell 8016:286 lg binds Space/xl, 12px). |
 | `--ki-input-lg-radius` | `12px` | dimension used by the input component for lg radius (Input-cell 8016:286 lg binds Radius/small-component/lg). |
 | `--ki-input-lg-text-padding-inline` | `0.25rem` | dimension used by the input component for the lg inline padding of the native control (Input-cell 8016:286 lg Text_wrap binds Space/xs, 4px; medium uses the gap token). |
@@ -2145,7 +2153,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-outlined-border` | `#86827b` | Full outline of an enabled outlined text field. |
 | `--ki-input-outlined-fg` | `#181613` | Entered text on an outlined field. |
 | `--ki-input-outlined-placeholder-fg` | `#5e5953` | Placeholder on an outlined field. |
-| `--ki-input-outlined-radius` | `8px` | Corner radius of an outlined text field. |
+| `--ki-input-outlined-radius` | `10px` | Corner radius of a medium outlined field. |
 | `--ki-input-padding-inline` | `0.625rem` | dimension used by the input component for padding inline. |
 | `--ki-input-radius` | `10px` | dimension used by the input component for radius (MarsUI Radius/component/radius_md 10px, the md Input_cell binding; component ramp so personality modes reach it). |
 | `--ki-input-readonly-bg` | `#f9f7f4` | color used by the input component for readonly background (retires the deprecated ki.surface.raised alias; same resolved value). |
@@ -2158,30 +2166,36 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-rest-fg` | `#181613` | color used by the input component for rest foreground. |
 | `--ki-input-rest-label-fg` | `#5e5953` | color used by the input component for rest label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). |
 | `--ki-input-rest-placeholder-fg` | `#5e5953` | color used by the input component for rest placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1). |
+| `--ki-input-sm-filled-radius` | `8px` | Block-start radius of a sm filled field. |
 | `--ki-input-sm-font-size` | `0.75rem` | dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm). |
 | `--ki-input-sm-height` | `2rem` | dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050). |
 | `--ki-input-sm-icon-size` | `1rem` | dimension used by the input component for the sm icon box (Input-cell 8016:286 sm icon 16px). |
 | `--ki-input-sm-label-font-size` | `0.75rem` | dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
 | `--ki-input-sm-label-line-height` | `1rem` | dimension used by the input component for the sm label line height (caption-2, Input-label sm; spec 050 D4). |
 | `--ki-input-sm-line-height` | `1rem` | dimension used by the input component for sm line height (caption-2, Input-cell 8016:286 sm). |
+| `--ki-input-sm-outlined-radius` | `8px` | Corner radius of a sm outlined field. |
 | `--ki-input-sm-padding-inline` | `0.5rem` | dimension used by the input component for sm padding inline (Input-cell 8016:286 sm binds Space/md, 8px). |
 | `--ki-input-sm-radius` | `8px` | dimension used by the input component for sm radius (Input-cell 8016:286 sm binds Radius/small-component/sm). |
 | `--ki-input-sm-text-padding-inline` | `0.25rem` | dimension used by the input component for the sm inline padding of the native control (Input-cell 8016:286 sm Text_wrap binds Space/xs, 4px; medium uses the gap token). |
+| `--ki-input-xl-filled-radius` | `14px` | Block-start radius of a xl filled field. |
 | `--ki-input-xl-font-size` | `1.125rem` | dimension used by the input component for xl font size: title-2 (Input-cell 8016:286 xl). |
 | `--ki-input-xl-height` | `3.5rem` | dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050). |
 | `--ki-input-xl-icon-size` | `1.5rem` | dimension used by the input component for the xl icon box (Input-cell 8016:286 xl icon 24px). |
 | `--ki-input-xl-label-font-size` | `0.9375rem` | dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
 | `--ki-input-xl-label-line-height` | `1.5rem` | dimension used by the input component for the xl label line height (body-2, Input-label lg; spec 050 D4). |
 | `--ki-input-xl-line-height` | `1.5rem` | dimension used by the input component for xl line height (title-2, Input-cell 8016:286 xl). |
+| `--ki-input-xl-outlined-radius` | `14px` | Corner radius of a xl outlined field. |
 | `--ki-input-xl-padding-inline` | `0.875rem` | dimension used by the input component for xl padding inline (Input-cell 8016:286 xl binds Space/2xl, 14px). |
 | `--ki-input-xl-radius` | `14px` | dimension used by the input component for xl radius (Input-cell 8016:286 xl binds Radius/small-component/xl). |
 | `--ki-input-xl-text-padding-inline` | `0.375rem` | dimension used by the input component for the xl inline padding of the native control (Input-cell 8016:286 xl Text_wrap binds Space/sm, 6px; medium uses the gap token). |
+| `--ki-input-xs-filled-radius` | `6px` | Block-start radius of a xs filled field. |
 | `--ki-input-xs-font-size` | `0.75rem` | dimension used by the input component for xs font size: caption-2 (Input-cell 8016:286 xs). Figma draws caption_1, 10px; caption_2, 12px, is the smallest text the library ships (spec 050 D7). |
 | `--ki-input-xs-height` | `1.5rem` | dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050). |
 | `--ki-input-xs-icon-size` | `0.875rem` | dimension used by the input component for the xs icon box (Input-cell 8016:286 xs icon 14px). |
 | `--ki-input-xs-label-font-size` | `0.75rem` | dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
 | `--ki-input-xs-label-line-height` | `1rem` | dimension used by the input component for the xs label line height (caption-2, Input-label sm; spec 050 D4). |
 | `--ki-input-xs-line-height` | `1rem` | dimension used by the input component for xs line height (caption-2, Input-cell 8016:286 xs). |
+| `--ki-input-xs-outlined-radius` | `6px` | Corner radius of a xs outlined field. |
 | `--ki-input-xs-padding-inline` | `0.375rem` | dimension used by the input component for xs padding inline (Input-cell 8016:286 xs binds Space/sm, 6px). |
 | `--ki-input-xs-radius` | `6px` | dimension used by the input component for xs radius (Input-cell 8016:286 xs binds Radius/small-component/xs). |
 | `--ki-input-xs-text-padding-inline` | `0.125rem` | dimension used by the input component for the xs inline padding of the native control (Input-cell 8016:286 xs Text_wrap binds Space/xxs, 2px; medium uses the gap token). |

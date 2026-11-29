@@ -1,4 +1,6 @@
 // @spec:112-input-variants
+// @spec:003-ki-input
+// @spec:004-ki-textarea
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from './axe';
@@ -28,6 +30,11 @@ type TextField = HTMLElement & {
 
 const tags = ['ki-input', 'ki-textarea'] as const;
 const appearances = ['outlined', 'filled'] as const;
+const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+const geometryCases = [
+  { tag: 'ki-input', control: 'input', onmarsId: 'S30', materialId: 'S31', invalidId: 'S32' },
+  { tag: 'ki-textarea', control: 'textarea', onmarsId: 'S26', materialId: 'S27', invalidId: 'S28' },
+] as const;
 const themesAndSchemes = THEMES.flatMap((theme) =>
   SCHEMES.map((scheme) => [theme, scheme] as const),
 );
@@ -56,6 +63,34 @@ function ringOf(field: HTMLElement) {
   return { outlineColor, outlineOffset, outlineStyle, outlineWidth };
 }
 
+function cornersOf(field: HTMLElement) {
+  const style = getComputedStyle(field);
+  return [
+    style.borderStartStartRadius,
+    style.borderStartEndRadius,
+    style.borderEndStartRadius,
+    style.borderEndEndRadius,
+  ];
+}
+
+function colorChannels(value: string) {
+  return Object.values(parseColor(value)).map((channel) => Math.round(channel * 100) / 100);
+}
+
+function bottomEdge(style: CSSStyleDeclaration) {
+  return [
+    style.borderBlockEndWidth,
+    style.borderBlockEndStyle,
+    colorChannels(style.borderBlockEndColor),
+  ];
+}
+
+function fieldOf(fixture: HTMLElement, label: string) {
+  const host = fixture.querySelector(`[label="${label}"]`);
+  if (!host) throw new Error(`Missing ${label} field`);
+  return { host, field: part(host, 'field') };
+}
+
 it.for(tags)('S1 keeps labels above the fields and paints each appearance on %s', async (tag) => {
   const fixture = await mount(`
     <${tag} label="Outlined name" appearance="outlined"></${tag}>
@@ -74,11 +109,172 @@ it.for(tags)('S1 keeps labels above the fields and paints each appearance on %s'
   );
   expect(parseFloat(getComputedStyle(outlinedField).borderInlineStartWidth)).toBeGreaterThan(0);
   expect(parseFloat(getComputedStyle(outlinedField).borderBlockStartWidth)).toBeGreaterThan(0);
-  expect(getComputedStyle(filledField).borderInlineStartWidth).toBe('0px');
-  expect(getComputedStyle(filledField).borderBlockStartWidth).toBe('0px');
-  expect(parseFloat(getComputedStyle(filledField).borderBlockEndWidth)).toBeGreaterThan(0);
-  expect(getComputedStyle(filledField).borderEndStartRadius).toBe('0px');
 });
+
+for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
+  it(`${onmarsId} uses the default field's radius at every size with no focus indicator on ${tag}`, async () => {
+    const fixture = await mount(
+      sizes
+        .flatMap((size) =>
+          (['default', ...appearances] as const).map(
+            (appearance) =>
+              `<${tag} label="${appearance} ${size}" size="${size}" appearance="${appearance}"></${tag}>`,
+          ),
+        )
+        .join(''),
+    );
+
+    for (const size of sizes) {
+      const reference = fieldOf(fixture, `default ${size}`).field;
+      const corners = cornersOf(reference);
+      expect(Number.parseFloat(corners[0] ?? '')).toBeGreaterThan(0);
+      for (const appearance of appearances) {
+        const { host, field } = fieldOf(fixture, `${appearance} ${size}`);
+        expect(cornersOf(field)).toEqual(corners);
+        const style = getComputedStyle(field);
+        expect([
+          style.borderBlockStartWidth,
+          style.borderInlineStartWidth,
+          style.borderInlineEndWidth,
+          style.borderBlockEndWidth,
+        ]).toEqual(Array(4).fill(getComputedStyle(reference).borderBlockEndWidth));
+        const bottom = bottomEdge(style);
+
+        part(host, control).focus();
+        expect(ringOf(field).outlineStyle).toBe('solid');
+        expect(bottomEdge(style)).toEqual(bottom);
+        part(host, control).blur();
+      }
+    }
+  });
+
+  it(`${materialId} retains Material 3's shape and focus indicator on ${tag}`, async () => {
+    themeDocument('material3', 'light');
+    const fixture = await mount(
+      sizes
+        .flatMap((size) =>
+          appearances.map(
+            (appearance) =>
+              `<${tag} label="${appearance} ${size}" size="${size}" appearance="${appearance}"></${tag}>`,
+          ),
+        )
+        .join(''),
+    );
+
+    for (const size of sizes) {
+      const outlined = fieldOf(fixture, `outlined ${size}`).field;
+      expect(cornersOf(outlined)).toEqual(['8px', '8px', '8px', '8px']);
+      const outlineStyle = getComputedStyle(outlined);
+      expect([
+        outlineStyle.borderBlockStartWidth,
+        outlineStyle.borderInlineStartWidth,
+        outlineStyle.borderInlineEndWidth,
+        outlineStyle.borderBlockEndWidth,
+      ]).toEqual(['1px', '1px', '1px', '1px']);
+      const { host, field } = fieldOf(fixture, `filled ${size}`);
+      expect(cornersOf(field)).toEqual(['4px', '4px', '0px', '0px']);
+      const style = getComputedStyle(field);
+      expect([
+        style.borderBlockStartWidth,
+        style.borderInlineStartWidth,
+        style.borderInlineEndWidth,
+        style.borderBlockEndWidth,
+      ]).toEqual(['0px', '0px', '0px', '1px']);
+
+      part(host, control).focus();
+      expect(style.borderBlockEndWidth).toBe('2px');
+      expect(colorChannels(style.borderBlockEndColor)).toEqual(
+        colorChannels(ringOf(field).outlineColor),
+      );
+    }
+  });
+
+  it(`${invalidId} paints all four danger edges and the persistent danger ring on ${tag}`, async () => {
+    const fixture = await mount(
+      (['default', ...appearances] as const)
+        .map(
+          (appearance) =>
+            `<${tag} label="${appearance}" appearance="${appearance}" custom-error="Already used"></${tag}>`,
+        )
+        .join(''),
+    );
+    const reference = getComputedStyle(fieldOf(fixture, 'default').field);
+    expect(reference.boxShadow).not.toBe('none');
+
+    for (const appearance of appearances) {
+      const { host, field } = fieldOf(fixture, appearance);
+      part(host, control).focus();
+      const style = getComputedStyle(field);
+      expect([
+        [
+          style.borderBlockStartWidth,
+          style.borderBlockStartStyle,
+          colorChannels(style.borderBlockStartColor),
+        ],
+        [
+          style.borderInlineStartWidth,
+          style.borderInlineStartStyle,
+          colorChannels(style.borderInlineStartColor),
+        ],
+        [
+          style.borderInlineEndWidth,
+          style.borderInlineEndStyle,
+          colorChannels(style.borderInlineEndColor),
+        ],
+        bottomEdge(style),
+      ]).toEqual(Array(4).fill(bottomEdge(reference)));
+      expect(style.boxShadow).toBe(reference.boxShadow);
+    }
+  });
+}
+
+it('uses the selected input size and appearance inside a top-nav search slot', async () => {
+  const fixture = await mount(`
+    <ki-top-nav variant="app-bar" title="Projects">
+      <ki-input slot="search" type="search" label="Search projects" size="lg" appearance="filled"></ki-input>
+    </ki-top-nav>
+    <ki-input label="Search reference" size="lg"></ki-input>
+  `);
+  const { host, field } = fieldOf(fixture, 'Search projects');
+  await expect.element(page.getByRole('searchbox', { name: 'Search projects' })).toBeVisible();
+  expect(host.assignedSlot?.name).toBe('search');
+  expect(cornersOf(field)).toEqual(cornersOf(fieldOf(fixture, 'Search reference').field));
+});
+
+it.for(tags)(
+  'onmars paints readonly, disabled and hovered %s variants like the default',
+  async (tag) => {
+    const fixture = await mount(
+      ['readonly', 'disabled', '']
+        .flatMap((state) =>
+          (['default', ...appearances] as const).map(
+            (appearance) =>
+              `<${tag} label="${appearance} ${state || 'editable'}" appearance="${appearance}" ${state}></${tag}>`,
+          ),
+        )
+        .join(''),
+    );
+    const paintOf = (field: HTMLElement) => {
+      const style = getComputedStyle(field);
+      return [colorChannels(style.backgroundColor), bottomEdge(style)];
+    };
+
+    for (const state of ['readonly', 'disabled']) {
+      const reference = paintOf(fieldOf(fixture, `default ${state}`).field);
+      for (const appearance of appearances) {
+        expect(paintOf(fieldOf(fixture, `${appearance} ${state}`).field)).toEqual(reference);
+      }
+    }
+
+    if (!matchMedia('(hover: hover)').matches) return;
+    await page.getByRole('textbox', { name: 'default editable' }).hover();
+    const hover = paintOf(fieldOf(fixture, 'default editable').field);
+    for (const appearance of appearances) {
+      await page.getByRole('textbox', { name: `${appearance} editable` }).hover();
+      expect(paintOf(fieldOf(fixture, `${appearance} editable`).field)).toEqual(hover);
+    }
+  },
+);
 
 it.for(tags)('S2 exposes an opt-in count at the logical end on %s, including RTL', async (tag) => {
   const fixture = await mount(`
@@ -274,10 +470,22 @@ it.for(themesAndSchemes)(
         const canvas = surfaceOf(fixture);
         const fill = surfaceOf(field);
         const edge = parseColor(style.borderBlockEndColor);
-        const restWidth = parseFloat(style.borderBlockEndWidth);
-        expect(restWidth).toBeGreaterThan(0);
-        expect(contrast(over(edge, canvas), canvas)).toBeGreaterThanOrEqual(3);
-        expect(contrast(over(edge, fill), fill)).toBeGreaterThanOrEqual(3);
+        const restEdge = bottomEdge(style);
+        expect(parseFloat(style.borderBlockEndWidth)).toBeGreaterThan(0);
+        if (appearance === 'filled' && theme === 'onmars') {
+          expect(
+            [
+              style.borderBlockStartColor,
+              style.borderInlineStartColor,
+              style.borderInlineEndColor,
+              style.borderBlockEndColor,
+            ].map((paint) => parseColor(paint).a),
+          ).toEqual([0, 0, 0, 0]);
+          expect(contrast(fill, canvas)).toBeGreaterThanOrEqual(3);
+        } else {
+          expect(contrast(over(edge, canvas), canvas)).toBeGreaterThanOrEqual(3);
+          expect(contrast(over(edge, fill), fill)).toBeGreaterThanOrEqual(3);
+        }
 
         part(host, tag === 'ki-input' ? 'input' : 'textarea').focus();
         const ring = ringOf(field);
@@ -287,9 +495,8 @@ it.for(themesAndSchemes)(
           contrast(over(parseColor(ring.outlineColor), canvas), canvas),
         ).toBeGreaterThanOrEqual(3);
         expect(style.transitionDuration).toBe('0s');
-        if (appearance === 'filled') {
-          expect(parseFloat(style.borderBlockEndWidth)).toBeGreaterThan(restWidth);
-          expect(style.borderBlockEndColor).toBe(ring.outlineColor);
+        if (theme === 'onmars') {
+          expect(bottomEdge(style)).toEqual(restEdge);
         }
         rings.push(ring);
       }

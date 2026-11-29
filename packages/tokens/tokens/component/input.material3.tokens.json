@@ -1,6 +1,46 @@
 {
   "ki": {
     "input": {
+      "appearance-state-mix": {
+        "$value": "{ki.scale.zero}",
+        "$description": "Material 3 retains the explicit appearance paint."
+      },
+      "filled-bg": {
+        "$value": "{ki.surface.s2}",
+        "$description": "Material 3 filled field surface."
+      },
+      "filled-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Material 3 filled field text."
+      },
+      "filled-placeholder-fg": {
+        "$value": "{ki.text.supporting}",
+        "$description": "Material 3 filled field placeholder."
+      },
+      "filled-indicator": {
+        "$value": "{ki.outline.control}",
+        "$description": "Material 3 resting bottom indicator."
+      },
+      "filled-border-block-start-width": {
+        "$value": "{ki.space.zero}",
+        "$description": "Material 3 leaves the block-start border open."
+      },
+      "filled-border-inline-width": {
+        "$value": "{ki.space.zero}",
+        "$description": "Material 3 leaves the inline borders open."
+      },
+      "filled-focus-indicator-strength": {
+        "$value": "{ki.scale.unit}",
+        "$description": "Material 3 shows the bottom indicator on focus."
+      },
+      "filled-end-radius-scale": {
+        "$value": "{ki.scale.zero}",
+        "$description": "Material 3 leaves the block-end corners square."
+      },
+      "outlined-radius": {
+        "$value": "{ki.radius.component.sm}",
+        "$description": "Material 3 outlined radius across sizes."
+      },
       "filled-radius": {
         "$value": "{ki.radius.component.xs}",
         "$description": "Material 3 top corner shape for the explicit filled field."
@@ -246,24 +286,56 @@
         }
       },
       "xs": {
+        "outlined-radius": {
+          "$value": "{ki.input.outlined-radius}",
+          "$description": "Material 3 xs outlined radius."
+        },
+        "filled-radius": {
+          "$value": "{ki.input.filled-radius}",
+          "$description": "Material 3 xs filled block-start radius."
+        },
         "radius": {
           "$value": "{ki.radius.component.xs}",
           "$description": "dimension used by the input component for xs radius in material3: material3 keeps its own field shape at every size (spec 050 D8), as it does for ki-button."
         }
       },
       "sm": {
+        "outlined-radius": {
+          "$value": "{ki.input.outlined-radius}",
+          "$description": "Material 3 sm outlined radius."
+        },
+        "filled-radius": {
+          "$value": "{ki.input.filled-radius}",
+          "$description": "Material 3 sm filled block-start radius."
+        },
         "radius": {
           "$value": "{ki.radius.component.xs}",
           "$description": "dimension used by the input component for sm radius in material3: material3 keeps its own field shape at every size (spec 050 D8), as it does for ki-button."
         }
       },
       "lg": {
+        "outlined-radius": {
+          "$value": "{ki.input.outlined-radius}",
+          "$description": "Material 3 lg outlined radius."
+        },
+        "filled-radius": {
+          "$value": "{ki.input.filled-radius}",
+          "$description": "Material 3 lg filled block-start radius."
+        },
         "radius": {
           "$value": "{ki.radius.component.xs}",
           "$description": "dimension used by the input component for lg radius in material3: material3 keeps its own field shape at every size (spec 050 D8), as it does for ki-button."
         }
       },
       "xl": {
+        "outlined-radius": {
+          "$value": "{ki.input.outlined-radius}",
+          "$description": "Material 3 xl outlined radius."
+        },
+        "filled-radius": {
+          "$value": "{ki.input.filled-radius}",
+          "$description": "Material 3 xl filled block-start radius."
+        },
         "radius": {
           "$value": "{ki.radius.component.xs}",
           "$description": "dimension used by the input component for xl radius in material3: material3 keeps its own field shape at every size (spec 050 D8), as it does for ki-button."

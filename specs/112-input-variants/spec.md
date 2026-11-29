@@ -35,9 +35,9 @@ Issue #348 is in the branch base at `3f8c864`.
   description when an error replaces the help text.
 - Agent's choice, pending founder confirmation. Both explicit appearances use
   shared input tokens across the two elements. The count uses the semantic
-  supporting-text ink so it responds to contrast-more. Filled fields add a
-  thicker focus-coloured indicator and retain the same outline as outlined fields.
-  The Material 3 filled radius follows that theme's extra-small field shape.
+  supporting-text ink so it responds to contrast-more. Material 3 filled fields
+  add a thicker focus-coloured indicator, retain the same focus ring as outlined
+  fields, and use the extra-small radius for the top corners.
 
 ## Gherkin
 
@@ -49,7 +49,7 @@ Feature: Input and textarea appearances and character limits
     Given an outlined and a filled example of each text field
     When the fields are displayed
     Then all labels are above their fields
-    And the outlined fields have a full border and the filled fields have a bottom indicator
+    And the outlined fields have a full border and the filled fields follow the theme’s shape
 
   # S2
   Scenario: The optional count tracks the current value alongside help
@@ -89,5 +89,5 @@ Feature: Input and textarea appearances and character limits
     Given outlined and filled text fields under either supported theme
     When a user focuses a field
     Then both appearances retain the same visible focus ring
-    And each enabled outline or bottom indicator has at least 3:1 contrast in light and dark
+    And each resting field boundary has at least 3:1 contrast in light and dark
 ```

@@ -1,12 +1,35 @@
-/* Both text fields use the same explicit outlines and filled indicators.
-   Theme defaults use each field's original state and size tokens, even
-   when an input hosts another field in a slot. */
+/* Reset appearance overrides at each host, including slotted text fields. */
 :host {
   --_ki-field-border-block-start: initial;
   --_ki-field-border-block-end: initial;
   --_ki-field-border-inline: initial;
+  --_ki-field-appearance-bg: initial;
+  --_ki-field-appearance-border: initial;
   --_ki-field-appearance-fg: initial;
   --_ki-field-appearance-placeholder-fg: initial;
+  --_ki-field-state-weight: 0%;
+  --_ki-field-outlined-radius: var(--ki-input-outlined-radius);
+  --_ki-field-filled-radius: var(--ki-input-filled-radius);
+}
+
+:host([size="xs"]) {
+  --_ki-field-outlined-radius: var(--ki-input-xs-outlined-radius);
+  --_ki-field-filled-radius: var(--ki-input-xs-filled-radius);
+}
+
+:host([size="sm"]) {
+  --_ki-field-outlined-radius: var(--ki-input-sm-outlined-radius);
+  --_ki-field-filled-radius: var(--ki-input-sm-filled-radius);
+}
+
+:host([size="lg"]) {
+  --_ki-field-outlined-radius: var(--ki-input-lg-outlined-radius);
+  --_ki-field-filled-radius: var(--ki-input-lg-filled-radius);
+}
+
+:host([size="xl"]) {
+  --_ki-field-outlined-radius: var(--ki-input-xl-outlined-radius);
+  --_ki-field-filled-radius: var(--ki-input-xl-filled-radius);
 }
 
 :host([appearance="outlined"]) {
@@ -16,47 +39,90 @@
 }
 
 :host([appearance="outlined"]) [part="field"] {
-  border-radius: var(--ki-input-outlined-radius);
+  border-radius: var(--_ki-field-outlined-radius);
 }
 
 :host([appearance="filled"]) {
-  --_ki-field-border-block-start: 0;
-  --_ki-field-border-block-end: var(--ki-input-appearance-border-width);
-  --_ki-field-border-inline: 0;
+  --_ki-field-border-block-start: var(--ki-input-filled-border-block-start-width);
+  --_ki-field-border-block-end: var(--ki-input-filled-border-block-end-width);
+  --_ki-field-border-inline: var(--ki-input-filled-border-inline-width);
 }
 
 :host([appearance="filled"]) [part="field"] {
-  border-radius: 0;
-  border-start-start-radius: var(--ki-input-filled-radius);
-  border-start-end-radius: var(--ki-input-filled-radius);
+  --_ki-field-filled-end-radius: calc(
+    var(--_ki-field-filled-radius) *
+    var(--ki-input-filled-end-radius-scale)
+  );
+
+  border-radius: var(--_ki-field-filled-radius);
+  border-end-start-radius: var(--_ki-field-filled-end-radius);
+  border-end-end-radius: var(--_ki-field-filled-end-radius);
   background-image: var(--ki-input-filled-bg-image);
   backdrop-filter: var(--ki-input-filled-backdrop-filter);
 }
 
 :host([appearance="outlined"]:not(:disabled, :state(user-invalid))) {
-  --_ki-field-appearance-fg: var(--ki-input-outlined-fg);
-  --_ki-field-appearance-placeholder-fg: var(--ki-input-outlined-placeholder-fg);
-}
-
-:host([appearance="outlined"]:not(:disabled, :state(user-invalid))) [part="field"] {
-  background-color: var(--ki-input-outlined-bg);
-  border-color: var(--ki-input-outlined-border);
+  --_ki-field-explicit-bg: var(--ki-input-outlined-bg);
+  --_ki-field-explicit-border: var(--ki-input-outlined-border);
+  --_ki-field-explicit-fg: var(--ki-input-outlined-fg);
+  --_ki-field-explicit-placeholder: var(--ki-input-outlined-placeholder-fg);
 }
 
 :host([appearance="filled"]:not(:disabled, :state(user-invalid))) {
-  --_ki-field-appearance-fg: var(--ki-input-filled-fg);
-  --_ki-field-appearance-placeholder-fg: var(--ki-input-filled-placeholder-fg);
+  --_ki-field-explicit-bg: var(--ki-input-filled-bg);
+  --_ki-field-explicit-border: var(--ki-input-filled-indicator);
+  --_ki-field-explicit-fg: var(--ki-input-filled-fg);
+  --_ki-field-explicit-placeholder: var(--ki-input-filled-placeholder-fg);
 }
 
-:host([appearance="filled"]:not(:disabled, :state(user-invalid))) [part="field"] {
-  background-color: var(--ki-input-filled-bg);
-  border-color: var(--ki-input-filled-indicator);
+/* The theme chooses how much of the default hover and readonly palette to use. */
+@media (hover: hover) {
+  :host(:hover) {
+    --_ki-field-state-weight: calc(100% * var(--ki-input-appearance-state-mix));
+  }
+}
+
+:host([readonly]) {
+  --_ki-field-state-weight: calc(100% * var(--ki-input-appearance-state-mix));
+}
+
+:host(:is([appearance="outlined"], [appearance="filled"]):not(:disabled, :state(user-invalid))) {
+  --_ki-field-appearance-bg: color-mix(
+    in srgb,
+    var(--_ki-field-bg) var(--_ki-field-state-weight),
+    var(--_ki-field-explicit-bg)
+  );
+  --_ki-field-appearance-border: color-mix(
+    in srgb,
+    var(--_ki-field-border) var(--_ki-field-state-weight),
+    var(--_ki-field-explicit-border)
+  );
+  --_ki-field-appearance-fg: color-mix(
+    in srgb,
+    var(--_ki-field-fg) var(--_ki-field-state-weight),
+    var(--_ki-field-explicit-fg)
+  );
+  --_ki-field-appearance-placeholder-fg: color-mix(
+    in srgb,
+    var(--_ki-field-placeholder-fg) var(--_ki-field-state-weight),
+    var(--_ki-field-explicit-placeholder)
+  );
 }
 
 :host([appearance="filled"]:focus-within) {
-  --_ki-field-border-block-end: var(--ki-input-filled-focus-width);
+  --_ki-field-border-block-end: calc(
+    var(--ki-input-filled-border-block-end-width) *
+    (1 - var(--ki-input-filled-focus-indicator-strength)) +
+    var(--ki-input-filled-focus-width) *
+    var(--ki-input-filled-focus-indicator-strength)
+  );
 }
 
 :host([appearance="filled"]:focus-within) [part="field"] {
-  border-block-end-color: var(--_ki-field-appearance-ring-color);
+  border-block-end-color: color-mix(
+    in srgb,
+    var(--_ki-field-appearance-ring-color)
+      calc(100% * var(--ki-input-filled-focus-indicator-strength)),
+    var(--_ki-field-appearance-border, var(--_ki-field-border))
+  );
 }
