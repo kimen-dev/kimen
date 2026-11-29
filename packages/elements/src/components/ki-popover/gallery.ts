@@ -11,8 +11,10 @@ export default {
     <ki-popover for="gallery-filters" label="Incident filters">
       <div style="display:grid; gap:var(--ki-space-md);">
         <strong>Incident filters</strong>
-        <ki-checkbox checked>Open incidents</ki-checkbox>
-        <ki-checkbox>Assigned to me</ki-checkbox>
+        <ki-checkbox-group label="Show">
+          <ki-checkbox value="open" checked>Open incidents</ki-checkbox>
+          <ki-checkbox value="assigned">Assigned to me</ki-checkbox>
+        </ki-checkbox-group>
         <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--ki-space-md);">
           <ki-button size="sm" type="button">Clear</ki-button>
           <ki-button size="sm" variant="primary" type="button">Apply</ki-button>
