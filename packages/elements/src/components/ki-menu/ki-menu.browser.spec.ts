@@ -331,8 +331,10 @@ it('S21 the inset matches an action and the divider is centered below the focuse
   await expect
     .poll(() => Boolean(clear.element().querySelector('ki-icon')?.shadowRoot?.querySelector('svg')))
     .toBe(true);
-  if (CSS.supports('selector(::-webkit-search-cancel-button)')) {
-    expect(getComputedStyle(field, '::-webkit-search-cancel-button').appearance).toBe('none');
+  // WebKit parses this pseudo-element but computes no style for it (length 0).
+  const nativeClear = getComputedStyle(field, '::-webkit-search-cancel-button');
+  if (CSS.supports('selector(::-webkit-search-cancel-button)') && nativeClear.length > 0) {
+    expect(nativeClear.appearance).toBe('none');
   }
 });
 

@@ -548,6 +548,7 @@ export class KiMenu {
                   key="clear"
                   type="button"
                   class="clear"
+                  tabIndex={0}
                   aria-label={this.clearLabel}
                   onClick={this.clearFilter}
                 >
