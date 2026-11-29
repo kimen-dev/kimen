@@ -6,6 +6,7 @@ import { page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-checkbox.js';
 import { expectAccessible, parkPointer } from './axe';
 import { hasVisibleShadow, paintContrast } from './contracts';
+import { partDisplayAtFirstRender } from './first-render';
 import { moveToNewParent } from './reconnect';
 
 type KiCheckboxElement = HTMLElement & {
@@ -295,6 +296,33 @@ describe('ki-checkbox in a real browser', () => {
     el.setAttribute('label-hint', '(optional)');
     await expect.element(page.getByText('(optional)')).toBeVisible();
     expect(el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+  });
+
+  it('S25 lays out a slotted label from the first render', async () => {
+    cleanup();
+    ensureTokens();
+    const el = document.createElement('ki-checkbox') as KiCheckboxElement;
+    el.textContent = 'Email notifications';
+    const firstRender = partDisplayAtFirstRender(el, 'label');
+    document.body.append(el);
+
+    expect(await firstRender).not.toBe('none');
+  });
+
+  it('S25 follows text edits to the label slot', async () => {
+    cleanup();
+    const el = await mount(' ');
+    const text = el.firstChild;
+    if (!(text instanceof Text)) throw new Error('Missing label text node');
+    const label = labelPartOf(el);
+    await expect.poll(() => getComputedStyle(label).display).toBe('none');
+    const bareWidth = el.getBoundingClientRect().width;
+
+    // An in-place text update fires no slotchange.
+    text.data = 'Email notifications';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+    text.data = '';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
   });
 
   it('S20 activating the slotted label toggles the checkbox', async () => {

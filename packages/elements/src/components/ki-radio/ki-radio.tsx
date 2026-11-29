@@ -1,6 +1,6 @@
 import { Component, Element, h, Prop, State } from '@stencil/core';
 import { forwardHostClick } from '../../utils/host-click';
-import { slotHasContent } from '../../utils/slot-content';
+import { watchDefaultSlot } from '../../utils/slot-content';
 
 /* eslint-disable jsx-a11y/label-has-associated-control -- The slotted option label is the accessible text for the native input inside the shadow label. */
 
@@ -46,6 +46,11 @@ export class KiRadio {
 
   private releaseHostClick: (() => void) | undefined;
 
+  /** Whether the default slot holds label content (spec 007 S32). */
+  @State() private hasLabel = false;
+
+  private releaseLabel: (() => void) | undefined;
+
   connectedCallback(): void {
     // `radio.click()` selects the option, as on a native radio (S27 of
     // ki-radio-group, which owns the selection and its events).
@@ -53,18 +58,18 @@ export class KiRadio {
     this.releaseHostClick = forwardHostClick(this.host, () =>
       this.host.shadowRoot?.querySelector('input'),
     );
+    this.releaseLabel?.();
+    this.releaseLabel = watchDefaultSlot(this.host, (filled) => {
+      this.hasLabel = filled;
+    });
   }
 
   disconnectedCallback(): void {
     this.releaseHostClick?.();
     this.releaseHostClick = undefined;
+    this.releaseLabel?.();
+    this.releaseLabel = undefined;
   }
-
-  @State() private hasLabel = false;
-
-  private syncLabel = (event: Event): void => {
-    this.hasLabel = slotHasContent(event);
-  };
 
   render() {
     return (
@@ -77,7 +82,7 @@ export class KiRadio {
         />
         <span part="control" aria-hidden="true"></span>
         <span part="label" hidden={!this.hasLabel}>
-          <slot onSlotchange={this.syncLabel} />
+          <slot />
         </span>
       </label>
     );

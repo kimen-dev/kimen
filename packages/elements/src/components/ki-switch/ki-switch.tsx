@@ -11,7 +11,7 @@ import {
 } from '@stencil/core';
 import { FieldMessage, fieldDescribedBy, fieldInvalid, fieldText } from '../../utils/field-message';
 import { forwardHostClick } from '../../utils/host-click';
-import { slotHasContent } from '../../utils/slot-content';
+import { watchDefaultSlot } from '../../utils/slot-content';
 import { resolveSubmittedValue } from './ki-switch.form';
 
 export type KiSwitchSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -147,6 +147,11 @@ export class KiSwitch {
   private resetChecked = false;
   private releaseHostClick: (() => void) | undefined;
 
+  /** Whether the default slot holds label content (S31, S32). */
+  @State() private hasLabel = false;
+
+  private releaseLabel: (() => void) | undefined;
+
   private get effectiveDisabled(): boolean {
     return this.disabled || this.formDisabled;
   }
@@ -226,6 +231,10 @@ export class KiSwitch {
     // native checkbox (S25).
     this.releaseHostClick?.();
     this.releaseHostClick = forwardHostClick(this.host, () => this.input);
+    this.releaseLabel?.();
+    this.releaseLabel = watchDefaultSlot(this.host, (filled) => {
+      this.hasLabel = filled;
+    });
   }
 
   componentDidLoad(): void {
@@ -236,6 +245,8 @@ export class KiSwitch {
   disconnectedCallback(): void {
     this.releaseHostClick?.();
     this.releaseHostClick = undefined;
+    this.releaseLabel?.();
+    this.releaseLabel = undefined;
   }
 
   @Watch('checked')
@@ -371,12 +382,6 @@ export class KiSwitch {
     forceUpdate(this.host);
   }
 
-  @State() private hasLabel = false;
-
-  private syncLabel = (event: Event): void => {
-    this.hasLabel = slotHasContent(event);
-  };
-
   render() {
     const messages = {
       help: fieldText(this.helpText),
@@ -417,7 +422,7 @@ export class KiSwitch {
             </span>
           </span>
           <span part="label" hidden={!this.hasLabel}>
-            <slot onSlotchange={this.syncLabel} />
+            <slot />
           </span>
         </label>
         <slot name="end" />

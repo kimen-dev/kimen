@@ -6,6 +6,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { defineCustomElement } from '../dist/components/ki-radio.js';
 import { expectAccessible } from './axe';
 import { hasVisibleShadow } from './contracts';
+import { partDisplayAtFirstRender } from './first-render';
 
 type KiRadioElement = HTMLElement & { disabled: boolean; value: string };
 
@@ -75,6 +76,35 @@ describe('ki-radio in a real browser', () => {
     el.textContent = 'Email';
     await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
     el.replaceChildren();
+    await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+    el.remove();
+  });
+
+  it('S32 lays out a slotted option label from the first render', async () => {
+    document.body.replaceChildren();
+    ensureTokens();
+    const el = document.createElement('ki-radio');
+    el.textContent = 'Email';
+    const firstRender = partDisplayAtFirstRender(el, 'label');
+    document.body.append(el);
+
+    expect(await firstRender).not.toBe('none');
+    el.remove();
+  });
+
+  it('S32 follows text edits to the option label slot', async () => {
+    document.body.replaceChildren();
+    const el = await mount(' ');
+    const text = el.firstChild;
+    const label = el.shadowRoot?.querySelector('[part="label"]');
+    if (!(text instanceof Text) || !label) throw new Error('Missing radio label');
+    await expect.poll(() => getComputedStyle(label).display).toBe('none');
+    const bareWidth = el.getBoundingClientRect().width;
+
+    // An in-place text update fires no slotchange.
+    text.data = 'Email';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+    text.data = '';
     await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
     el.remove();
   });

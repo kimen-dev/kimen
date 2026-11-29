@@ -18,8 +18,8 @@ import {
   fieldValidationMessage,
 } from '../../utils/field-message';
 import { forwardHostClick } from '../../utils/host-click';
-import { slotHasContent } from '../../utils/slot-content';
 import { LabelHint } from '../../utils/label-hint';
+import { watchDefaultSlot } from '../../utils/slot-content';
 import { checkboxFormValue } from './ki-checkbox.form';
 
 export type KiCheckboxSize = 'sm' | 'md' | 'lg';
@@ -193,6 +193,11 @@ export class KiCheckbox {
   private resetBaseline = false;
   private releaseHostClick: (() => void) | undefined;
 
+  /** Whether the default slot holds label content (S25). */
+  @State() private hasLabel = false;
+
+  private releaseLabel: (() => void) | undefined;
+
   private get effectiveDisabled(): boolean {
     return this.disabled || this.formDisabled || Boolean(checkboxGroupFor(this.host)?.disabled);
   }
@@ -272,6 +277,10 @@ export class KiCheckbox {
     // native checkbox (S23).
     this.releaseHostClick?.();
     this.releaseHostClick = forwardHostClick(this.host, () => this.input);
+    this.releaseLabel?.();
+    this.releaseLabel = watchDefaultSlot(this.host, (filled) => {
+      this.hasLabel = filled;
+    });
     if (this.input) this.syncGroupState();
   }
 
@@ -292,6 +301,8 @@ export class KiCheckbox {
   disconnectedCallback(): void {
     this.releaseHostClick?.();
     this.releaseHostClick = undefined;
+    this.releaseLabel?.();
+    this.releaseLabel = undefined;
   }
 
   @Watch('checked')
@@ -482,12 +493,6 @@ export class KiCheckbox {
     forceUpdate(this.host);
   }
 
-  @State() private hasLabel = false;
-
-  private syncLabel = (event: Event): void => {
-    this.hasLabel = slotHasContent(event);
-  };
-
   render() {
     const labelHint = fieldText(this.labelHint);
     const messages = {
@@ -526,7 +531,7 @@ export class KiCheckbox {
               hint beside it (spec 047) lays out two items, not one per
               slotted node. */}
           <span class="label-text">
-            <slot onSlotchange={this.syncLabel} />
+            <slot />
           </span>
           <LabelHint hint={labelHint} />
         </span>

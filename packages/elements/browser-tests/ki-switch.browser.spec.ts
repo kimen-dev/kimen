@@ -11,6 +11,7 @@ import { defineCustomElement } from '../dist/components/ki-switch.js';
 import { expectAccessible, settleEntryMotion } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { paintContrast } from './contracts';
+import { partDisplayAtFirstRender } from './first-render';
 import { moveToNewParent } from './reconnect';
 
 type KiSwitchElement = HTMLElement & {
@@ -864,6 +865,39 @@ it('S32 restores and collapses spacing as the switch label slot changes', async 
 
   content.remove();
   await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+});
+
+it('S32 lays out a slotted label from the first render', async () => {
+  cleanup();
+  const el = document.createElement('ki-switch') as KiSwitchElement;
+  el.textContent = 'Email notifications';
+  const firstRender = partDisplayAtFirstRender(el, 'label');
+  document.body.append(el);
+
+  expect(await firstRender).not.toBe('none');
+});
+
+it('S32 follows text edits to the label slot, including after a move', async () => {
+  const el = await mount();
+  const text = document.createTextNode(' ');
+  el.replaceChildren(text);
+  const label = labelPart(el);
+  await expect.poll(() => getComputedStyle(label).display).toBe('none');
+  const bareWidth = el.getBoundingClientRect().width;
+
+  // Lit, Angular and a hand-written `node.data = …` update an assigned text
+  // node in place, which fires no slotchange.
+  text.data = 'Email notifications';
+  await expect.poll(() => getComputedStyle(label).display).not.toBe('none');
+  await expect.element(page.getByRole('switch', { name: 'Email notifications' })).toBeVisible();
+  const labelled = el.getBoundingClientRect().width;
+  expect(labelled).toBeGreaterThan(bareWidth);
+
+  moveToNewParent(el);
+  text.data = '';
+  await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+  text.data = 'Email notifications';
+  await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(labelled);
 });
 
 it('S28 keeps an inline switch at its intrinsic width', async () => {
