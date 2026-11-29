@@ -82,10 +82,12 @@ function glyphColours(shadow: ShadowRoot) {
   return [full?.[0]?.fill, half?.[1]?.fill, half?.[0]?.stroke, empty?.[0]?.stroke];
 }
 
+// The probe is a sibling: an unslotted child of the shadow host is outside the
+// flat tree, and Chromium computes no style for it.
 function tokenColour(element: HTMLElement, token: string) {
   const probe = document.createElement('span');
   probe.style.color = `var(${token})`;
-  element.append(probe);
+  element.after(probe);
   try {
     return getComputedStyle(probe).color;
   } finally {
@@ -497,7 +499,7 @@ it.each([
         await expect.poll(() => glyphColours(shadow)).toEqual(paints);
         expectHalfFill(shadow, 1);
 
-        for (const surface of ['--ki-surface-s0', '--ki-surface-s1']) {
+        for (const surface of ['--ki-surface-s0', '--ki-surface-s1', '--ki-rating-hover-bg']) {
           const background = tokenColour(rating, surface);
           expect(
             Math.min(...paints.map((paint) => paintContrast(paint, background))),
