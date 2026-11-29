@@ -91,7 +91,7 @@ None.
 - `--ki-fab-fg`: Ink on the tinted secondary FAB. Default: `var(--ki-text-primary-on-primary-light)`.
 - `--ki-fab-font-family`: Typeface for FAB labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
-- `--ki-fab-hover-bg`: Fill when hovered. Default: onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-fab-bg)`.
+- `--ki-fab-hover-bg`: Fill when hovered: the resting tint under the hover layer. Default: `var(--ki-fab-bg)`.
 - `--ki-fab-hover-overlay`: Layer when hovered. Default: `var(--ki-button-secondary-hover-overlay)`.
 - `--ki-fab-hover-shadow`: FAB elevation for a pointer that can hover. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)`.
 - `--ki-fab-icon-size`: Glyph size of the default FAB. Default: onmars `var(--ki-button-lg-icon-size)`, material3 `var(--ki-glyph-size-lg)`.

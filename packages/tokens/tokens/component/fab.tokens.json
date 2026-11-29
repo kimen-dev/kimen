@@ -225,8 +225,8 @@
       },
       "hover": {
         "bg": {
-          "$value": "{ki.button.secondary.neutral.hover.bg}",
-          "$description": "Fill when hovered.",
+          "$value": "{ki.fab.bg}",
+          "$description": "Fill when hovered: the resting tint under the hover layer.",
           "$type": "color"
         },
         "overlay": {

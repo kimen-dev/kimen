@@ -9,6 +9,8 @@ import {
   expectFabHoverPaint,
   expectFabKeyboardPress,
   expectFabStates,
+  layeredLuminance,
+  tokenColor,
 } from '../../../browser-tests/fab-state';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineFab } from '../../../dist/components/ki-fab.js';
@@ -387,7 +389,6 @@ it.each(['secondary', 'primary', 'surface'])(
 
 it.each([
   ['primary', '--ki-button-primary-neutral-hover-bg'],
-  ['secondary', '--ki-button-secondary-neutral-hover-bg'],
   ['surface', '--ki-button-secondary-neutral-hover-bg'],
 ])(
   'S22: the onmars %s FAB uses the button hover fill and raises from e2 to e3',
@@ -410,3 +411,20 @@ it.each(['reduce', 'no-preference'] as const)(
     expect(clicks).toHaveBeenCalledTimes(1);
   },
 );
+
+it('S24: the default onmars FAB keeps its tint one step darker on hover', async () => {
+  fixture.innerHTML = '<ki-fab label="Compose"></ki-fab>';
+  await expect.element(compose).toBeVisible();
+  const control = partOf(host(), 'control');
+  const tint = tokenColor(control, '--ki-surface-primary-low-em');
+  const layer = tokenColor(control, '--ki-button-secondary-hover-overlay');
+  const neutral = tokenColor(control, '--ki-button-secondary-neutral-hover-bg');
+  expect(getComputedStyle(control).backgroundColor).toBe(tint);
+  expect(neutral).not.toBe(tint);
+
+  await expectFabHoverPaint(control, '--ki-surface-primary-low-em', 'e3');
+  const hovered = getComputedStyle(control);
+  expect(hovered.backgroundColor).not.toBe(neutral);
+  expect(hovered.backgroundImage).toContain(`linear-gradient(${layer}, ${layer})`);
+  expect(layeredLuminance(layer, tint)).toBeLessThan(layeredLuminance('rgba(0, 0, 0, 0)', tint));
+});

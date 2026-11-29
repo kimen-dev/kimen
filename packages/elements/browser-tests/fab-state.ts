@@ -11,7 +11,7 @@ function paint(control: HTMLElement) {
   return { backgroundColor, backgroundImage, boxShadow, transform };
 }
 
-function tokenColor(control: HTMLElement, token: string): string {
+export function tokenColor(control: HTMLElement, token: string): string {
   const probe = document.createElement('span');
   probe.style.color = `var(${token})`;
   probe.style.position = 'absolute';
@@ -145,4 +145,25 @@ export async function expectFabKeyboardPress(
       await browser.emulateReducedMotion(null);
     }
   }
+}
+
+function channels(color: string): number[] {
+  const values = color.match(/[\d.]+/gu)?.map(Number) ?? [];
+  if (values.length < 3) throw new Error(`Unparsed color ${color}`);
+  return [values[0] ?? 0, values[1] ?? 0, values[2] ?? 0, values[3] ?? 1];
+}
+
+/** WCAG relative luminance of a layer composited over an opaque fill. */
+export function layeredLuminance(layer: string, fill: string): number {
+  const [lr = 0, lg = 0, lb = 0, alpha = 1] = channels(layer);
+  const [fr = 0, fg = 0, fb = 0] = channels(fill);
+  const [r = 0, g = 0, b = 0] = [
+    [lr, fr],
+    [lg, fg],
+    [lb, fb],
+  ].map(([top = 0, bottom = 0]) => {
+    const value = (alpha * top + (1 - alpha) * bottom) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }

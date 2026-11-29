@@ -154,8 +154,8 @@ Feature: Floating action button
     Then the visible state uses the fill and layer for that variant
 
   # S22
-  Scenario: Onmars FABs use the button hover fill and floating elevation
-    Given an onmars FAB at rest with level 2 elevation
+  Scenario: Onmars primary and surface FABs use the button hover fill and floating elevation
+    Given an onmars primary or surface FAB at rest with level 2 elevation
     When the pointer hovers over it
     Then it uses the matching button's hover fill and level 3 elevation
 
@@ -165,3 +165,11 @@ Feature: Floating action button
     Given a focused FAB button
     When the user holds Space
     Then the FAB shows the pressed layer before activation
+
+  # Family: theming
+  # S24
+  Scenario: The default onmars FAB keeps its tint one step darker on hover
+    Given a light onmars FAB on the default tinted fill at level 2 elevation
+    When the pointer hovers over it
+    Then the tint stays under the hover layer, one step darker, at level 3 elevation
+    And the FAB does not take the neutral secondary button's hover fill

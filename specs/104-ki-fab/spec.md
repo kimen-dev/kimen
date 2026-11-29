@@ -167,8 +167,8 @@ Feature: Floating action button
     Then the visible state uses the fill and layer for that variant
 
   # S22
-  Scenario: Onmars FABs use the button hover fill and floating elevation
-    Given an onmars FAB at rest with level 2 elevation
+  Scenario: Onmars primary and surface FABs use the button hover fill and floating elevation
+    Given an onmars primary or surface FAB at rest with level 2 elevation
     When the pointer hovers over it
     Then it uses the matching button's hover fill and level 3 elevation
 
@@ -178,6 +178,14 @@ Feature: Floating action button
     Given a focused FAB button
     When the user holds Space
     Then the FAB shows the pressed layer before activation
+
+  # Family: theming
+  # S24
+  Scenario: The default onmars FAB keeps its tint one step darker on hover
+    Given a light onmars FAB on the default tinted fill at level 2 elevation
+    When the pointer hovers over it
+    Then the tint stays under the hover layer, one step darker, at level 3 elevation
+    And the FAB does not take the neutral secondary button's hover fill
 ```
 
 ## Scenario family coverage
@@ -188,7 +196,7 @@ Feature: Floating action button
 | Keyboard path | S7, S8, S23 | |
 | Assistive-tech outcome | S9, S10 | |
 | Form participation | N/A | The action has no form value. Its native button is type="button" and its link navigates. |
-| Theming | S11–S14, S16, S19–S22 | |
+| Theming | S11–S14, S16, S19–S22, S24 | |
 
 ## Requirements
 
@@ -221,3 +229,11 @@ elevation is level 2 at rest and level 3 on hover. Pressing the native
 button with Space uses the same feedback as a pointer press, including the
 reduced-motion behavior. The geometry in the original size requirement
 records the earlier revision.
+
+Founder decision (2026-11-29): the default onmars FAB rests on the tinted
+primary fill, so hover keeps that tint and adds the button's hover layer
+(one step darker in the light scheme, one step lighter in the dark scheme,
+as on ki-button) instead of switching to the neutral secondary button's
+hover fill.
+Pressing keeps the tint under the pressed layer and the 0.98 dip. The
+primary and surface FABs keep the matching button's hover fill (S22, S24).

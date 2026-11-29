@@ -142,7 +142,7 @@
       "--ki-fab-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Fill when hovered.",
+        "description": "Fill when hovered: the resting tint under the hover layer.",
         "replacement": null,
         "required": false,
         "type": null
