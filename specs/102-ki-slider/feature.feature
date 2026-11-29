@@ -111,3 +111,9 @@ Feature: ki-slider selects one value or an interval
     Given a Volume slider with a rounded rail
     When the theme sets a smaller grip radius
     Then the grip has tighter corners and the rail keeps its shape
+
+  # S15
+  Scenario: A disabled grip looks like a disabled switch thumb
+    Given a disabled onmars Volume slider beside a disabled switch
+    When the page shows both controls
+    Then the slider grip has the fill and edge of the switch thumb

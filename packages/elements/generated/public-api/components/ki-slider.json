@@ -299,6 +299,22 @@
         "required": false,
         "type": null
       },
+      "--ki-slider-thumb-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip surface of a disabled slider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-slider-thumb-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip outline of a disabled slider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-slider-thumb-radius": {
         "default": null,
         "deprecatedSince": null,

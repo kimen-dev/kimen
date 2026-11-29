@@ -22,6 +22,8 @@
   --ki-slider-thumb-border-width:var(--ki-scale-control-thumb-border-width);
   --ki-slider-thumb-shadow:var(--ki-elevation-e1);
   --ki-slider-thumb-radius:var(--ki-switch-thumb-radius);
+  --ki-slider-thumb-disabled-bg:var(--ki-switch-unchecked-disabled-thumb);
+  --ki-slider-thumb-disabled-border:var(--ki-switch-unchecked-disabled-border);
   --ki-slider-mark-width:var(--ki-scale-control-mark-width);
   --ki-slider-vertical-length:var(--ki-scale-control-vertical-length);
   --ki-slider-coarse-target:var(--ki-scale-control-coarse-target);

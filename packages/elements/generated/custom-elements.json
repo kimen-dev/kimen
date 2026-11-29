@@ -36197,6 +36197,18 @@
               "default": "var(--ki-scale-control-thumb-border-width)"
             },
             {
+              "name": "--ki-slider-thumb-disabled-bg",
+              "description": "Grip surface of a disabled slider.",
+              "default": "var(--ki-switch-unchecked-disabled-thumb)",
+              "material3Default": "var(--ki-slider-thumb-bg)"
+            },
+            {
+              "name": "--ki-slider-thumb-disabled-border",
+              "description": "Grip outline of a disabled slider.",
+              "default": "var(--ki-switch-unchecked-disabled-border)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
               "name": "--ki-slider-thumb-radius",
               "description": "Corner radius of the visible grip.",
               "default": "var(--ki-switch-thumb-radius)",

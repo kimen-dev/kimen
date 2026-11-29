@@ -673,6 +673,8 @@
   --ki-slider-track-bg:var(--ki-outline-control);
   --ki-slider-thumb-shadow:var(--ki-elevation-e2);
   --ki-slider-thumb-radius:var(--ki-radius-round);
+  --ki-slider-thumb-disabled-bg:var(--ki-slider-thumb-bg);
+  --ki-slider-thumb-disabled-border:var(--ki-outline-strong);
   --ki-slider-mark-bg:var(--ki-slider-track-bg);
   --ki-citation-preview-shadow:var(--ki-elevation-e1);
   --ki-spinner-indicator:var(--ki-surface-inverse-white);

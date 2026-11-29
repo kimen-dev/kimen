@@ -129,6 +129,8 @@ None.
 - `--ki-slider-thumb-bg-image`: Optional image painted on the grip. Default: `var(--ki-surface-image-none)`.
 - `--ki-slider-thumb-border`: Outline colour of the visible grip. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-slider-thumb-border-width`: Outline thickness of the visible grip. Default: `var(--ki-scale-control-thumb-border-width)`.
+- `--ki-slider-thumb-disabled-bg`: Grip surface of a disabled slider. Default: onmars `var(--ki-switch-unchecked-disabled-thumb)`, material3 `var(--ki-slider-thumb-bg)`.
+- `--ki-slider-thumb-disabled-border`: Grip outline of a disabled slider. Default: onmars `var(--ki-switch-unchecked-disabled-border)`, material3 `var(--ki-outline-strong)`.
 - `--ki-slider-thumb-radius`: Corner radius of the visible grip. Default: onmars `var(--ki-switch-thumb-radius)`, material3 `var(--ki-radius-round)`.
 - `--ki-slider-thumb-shadow`: Optional grip elevation. Default: onmars `var(--ki-elevation-e1)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-slider-thumb-size`: Diameter of the visible grip within the pointer target. Default: `var(--ki-glyph-size-md)`.

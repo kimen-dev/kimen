@@ -213,7 +213,8 @@
 }
 
 .disabled [part="thumb"]::before {
-  border-color: var(--ki-slider-track-bg);
+  border-color: var(--ki-slider-thumb-disabled-border);
+  background-color: var(--ki-slider-thumb-disabled-bg);
   box-shadow: none;
 }
 

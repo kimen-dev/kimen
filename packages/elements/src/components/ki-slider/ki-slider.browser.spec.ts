@@ -6,6 +6,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { paintContrast } from '../../../browser-tests/contracts';
 import { defineCustomElement } from '../../../dist/components/ki-slider.js';
+import { defineCustomElement as defineSwitch } from '../../../dist/components/ki-switch.js';
 
 type Slider = HTMLElement & { value?: number | string };
 const media = commands as unknown as {
@@ -17,6 +18,7 @@ let fixture: HTMLElement;
 
 beforeAll(() => {
   defineCustomElement();
+  defineSwitch();
   const style = document.createElement('style');
   style.textContent = tokensCss + material3Css;
   document.head.append(style);
@@ -341,6 +343,34 @@ it.each(['light', 'dark'] as const)(
       expect(paintContrast(focus.outlineColor, background)).toBeGreaterThanOrEqual(3);
     } finally {
       fixture.style.removeProperty('background-color');
+      await media.emulateReducedMotion('no-preference');
+      await media.emulateColorScheme('light');
+    }
+  },
+);
+
+it.each(['light', 'dark'] as const)(
+  'S15 gives the disabled onmars grip the fill and edge of a disabled switch thumb in %s',
+  async (scheme) => {
+    await media.emulateColorScheme(scheme);
+    await media.emulateReducedMotion('reduce');
+    try {
+      fixture.dataset.kiTheme = 'onmars';
+      const host = await mount(
+        '<ki-slider label="Volume" value="60" disabled></ki-slider>' +
+          '<ki-switch disabled>Wi-Fi</ki-switch>',
+      );
+      const toggle = required(fixture.querySelector('ki-switch'));
+      await expect.poll(() => toggle.shadowRoot?.querySelector('[part="thumb"]')).toBeTruthy();
+      // The switch thumb has no border of its own: the disabled edge around it is the track's.
+      const thumb = getComputedStyle(required(toggle.shadowRoot?.querySelector('[part="thumb"]')));
+      const edge = getComputedStyle(required(toggle.shadowRoot?.querySelector('[part="track"]')));
+      const grip = getComputedStyle(part(host, 'thumb'), '::before');
+
+      expect(grip.backgroundColor).toBe(thumb.backgroundColor);
+      expect(grip.borderTopColor).toBe(edge.borderTopColor);
+      expect(grip.borderTopWidth).not.toBe('0px');
+    } finally {
       await media.emulateReducedMotion('no-preference');
       await media.emulateColorScheme('light');
     }

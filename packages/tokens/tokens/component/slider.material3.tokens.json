@@ -65,6 +65,16 @@
         "radius": {
           "$value": "{ki.radius.round}",
           "$description": "Corner radius of the visible grip."
+        },
+        "disabled": {
+          "bg": {
+            "$value": "{ki.slider.thumb.bg}",
+            "$description": "Grip surface of a disabled slider."
+          },
+          "border": {
+            "$value": "{ki.outline.strong}",
+            "$description": "Grip outline of a disabled slider."
+          }
         }
       },
       "mark-width": {

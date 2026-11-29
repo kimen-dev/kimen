@@ -2578,6 +2578,8 @@
     ["slider-thumb-bg-image",0],
     ["slider-thumb-border",1],
     ["slider-thumb-border-width",2],
+    ["slider-thumb-disabled-bg",1],
+    ["slider-thumb-disabled-border",1],
     ["slider-thumb-radius",2],
     ["slider-thumb-shadow",0],
     ["slider-thumb-size",2],

@@ -65,6 +65,16 @@
         "radius": {
           "$value": "{ki.switch.thumb-radius}",
           "$description": "Corner radius of the visible grip."
+        },
+        "disabled": {
+          "bg": {
+            "$value": "{ki.switch.unchecked.disabled.thumb}",
+            "$description": "Grip surface of a disabled slider."
+          },
+          "border": {
+            "$value": "{ki.switch.unchecked.disabled.border}",
+            "$description": "Grip outline of a disabled slider."
+          }
         }
       },
       "mark-width": {
