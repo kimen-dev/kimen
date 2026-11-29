@@ -8,5 +8,6 @@ export default {
     row('<ki-switch checked>Checked</ki-switch>'),
     row('<ki-switch disabled>Disabled</ki-switch>'),
     row('<ki-switch checked disabled>Checked disabled</ki-switch>'),
+    row('<ki-switch aria-label="Alerts"></ki-switch>'),
   ].join(''),
 } satisfies VisualGallery;

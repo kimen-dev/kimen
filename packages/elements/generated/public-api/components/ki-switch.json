@@ -94,7 +94,7 @@
       "--ki-switch-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "1px track border. Keep the outline at 3:1 against adjacent colors.",
+        "description": "dimension used by the switch component for border width (MarsUI tracks are borderless; the 1px hairline in ki.outline.control is the declared WCAG 1.4.11 deviation at half the former weight, so the control stops reading as an outlined pill).",
         "replacement": null,
         "required": false,
         "type": null
@@ -134,7 +134,7 @@
       "--ki-switch-checked-disabled-thumb": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Thumb fill of the disabled, checked switch.",
+        "description": "color used by the switch component for checked disabled thumb (MarsUI pointer keeps its light construction in every state including disabled).",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +142,7 @@
       "--ki-switch-checked-disabled-track": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Track fill of the disabled, checked switch. The disabled glyph signals the state.",
+        "description": "color used by the switch component for checked disabled track (MarsUI disabled track keeps the OFF rest fill surface/disabled_med_em; the disabled signal lives in the glyph in the master).",
         "replacement": null,
         "required": false,
         "type": null
@@ -230,7 +230,7 @@
       "--ki-switch-focus-ring-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "3px focus glow. Pair it with the opaque focus indicator.",
+        "description": "shadow used by the switch component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator).",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-switch-glyph-dash-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "2px height of the disabled dash.",
+        "description": "dimension used by the switch component for the disabled dash glyph block size (Figma pointer exports: 8x2 rounded dash).",
         "replacement": null,
         "required": false,
         "type": null
@@ -278,7 +278,7 @@
       "--ki-switch-glyph-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "4px height of the state glyph on the thumb.",
+        "description": "dimension used by the switch component for the thumb state glyph block size (Figma pointer exports: 4px check ink height).",
         "replacement": null,
         "required": false,
         "type": null
@@ -294,7 +294,7 @@
       "--ki-switch-glyph-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "8px width of the check or dash on the thumb.",
+        "description": "dimension used by the switch component for the thumb state glyph inline size (Figma pointer exports: 8px check/dash ink box inside the thumb).",
         "replacement": null,
         "required": false,
         "type": null
@@ -350,7 +350,7 @@
       "--ki-switch-lg-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the switch component for min target at size lg.",
+        "description": "Minimum inline size of the switch.",
         "replacement": null,
         "required": false,
         "type": null
@@ -422,7 +422,7 @@
       "--ki-switch-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the switch component for min target at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes.",
+        "description": "Minimum inline size of the switch.",
         "replacement": null,
         "required": false,
         "type": null
@@ -470,7 +470,7 @@
       "--ki-switch-sm-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the switch component for min target at size sm.",
+        "description": "Minimum inline size of the switch.",
         "replacement": null,
         "required": false,
         "type": null
@@ -622,7 +622,7 @@
       "--ki-switch-unchecked-active-track": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Track fill of the unchecked switch while pressed. Keep it distinct from hover.",
+        "description": "color used by the switch component for unchecked active track (one step beyond hover; the master defines no pressed variant).",
         "replacement": null,
         "required": false,
         "type": null
@@ -638,7 +638,7 @@
       "--ki-switch-unchecked-disabled-thumb": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Thumb fill of the disabled, unchecked switch.",
+        "description": "color used by the switch component for unchecked disabled thumb (MarsUI pointer keeps its light construction in every state including disabled).",
         "replacement": null,
         "required": false,
         "type": null
@@ -646,7 +646,7 @@
       "--ki-switch-unchecked-disabled-track": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Track fill of the disabled, unchecked switch. The disabled glyph signals the state.",
+        "description": "color used by the switch component for unchecked disabled track (MarsUI disabled track keeps the OFF rest fill surface/disabled_med_em; the disabled signal lives in the glyph in the master).",
         "replacement": null,
         "required": false,
         "type": null
@@ -670,7 +670,7 @@
       "--ki-switch-unchecked-hover-track": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Track fill of the unchecked switch on hover. Keep it distinct from rest.",
+        "description": "color used by the switch component for unchecked hover track (Kimen-invented one-step ramp over the corrected rest fill; the master defines no hover variant).",
         "replacement": null,
         "required": false,
         "type": null
@@ -694,7 +694,7 @@
       "--ki-switch-unchecked-rest-track": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Track fill of the unchecked switch at rest.",
+        "description": "color used by the switch component for unchecked rest track (MarsUI OFF track = surface/disabled_med_em #dddfe4 light / White-18 dark — a solid soft fill, not an outlined pill).",
         "replacement": null,
         "required": false,
         "type": null
@@ -758,7 +758,7 @@
       "--ki-switch-xl-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the switch component for min target at size xl.",
+        "description": "Minimum inline size of the switch.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1000,7 +1000,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Label content. This is the accessible name source.",
+        "description": "Visible label and accessible name. The label collapses when empty.",
         "replacement": null,
         "required": false,
         "type": null

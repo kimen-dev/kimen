@@ -1,6 +1,7 @@
-import { Component, Element, h, Prop } from '@stencil/core';
+import { Component, Element, h, Prop, State } from '@stencil/core';
 import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { forwardHostClick } from '../../utils/host-click';
+import { watchDefaultSlot } from '../../utils/slot-content';
 
 /**
  * One option in a token-styled radio group.
@@ -44,6 +45,11 @@ export class KiRadio {
 
   private releaseHostClick: (() => void) | undefined;
 
+  /** Whether the default slot holds label content (spec 007 S34). */
+  @State() private hasLabel = false;
+
+  private releaseLabel: (() => void) | undefined;
+
   connectedCallback(): void {
     // `radio.click()` selects the option, as on a native radio (S27 of
     // ki-radio-group, which owns the selection and its events).
@@ -51,11 +57,17 @@ export class KiRadio {
     this.releaseHostClick = forwardHostClick(this.host, () =>
       this.host.shadowRoot?.querySelector('input'),
     );
+    this.releaseLabel?.();
+    this.releaseLabel = watchDefaultSlot(this.host, (filled) => {
+      this.hasLabel = filled;
+    });
   }
 
   disconnectedCallback(): void {
     this.releaseHostClick?.();
     this.releaseHostClick = undefined;
+    this.releaseLabel?.();
+    this.releaseLabel = undefined;
   }
 
   render() {
@@ -72,7 +84,7 @@ export class KiRadio {
           value={this.value}
         />
         <span part="control" aria-hidden="true"></span>
-        <span part="label">
+        <span part="label" hidden={!this.hasLabel}>
           <slot />
         </span>
       </label>

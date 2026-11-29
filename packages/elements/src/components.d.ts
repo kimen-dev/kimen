@@ -4123,8 +4123,8 @@ export namespace Components {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -4797,7 +4797,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Accessible name for the compact header's disclosure button. Override for localization.
+          * Accessible name for the compact navigation button and menu. Override for localization.
           * @default 'Open navigation'
          */
         "navigationLabel": string;
@@ -6816,8 +6816,8 @@ declare global {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -11557,8 +11557,8 @@ declare namespace LocalJSX {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -12267,7 +12267,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Accessible name for the compact header's disclosure button. Override for localization.
+          * Accessible name for the compact navigation button and menu. Override for localization.
           * @default 'Open navigation'
          */
         "navigationLabel"?: string;
@@ -14344,8 +14344,8 @@ declare module "@stencil/core" {
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
              * `willValidate` synchronously on a defined custom element.
-             * @whenToUse binary settings whose change takes effect immediately, always
-             * with a slotted label.
+             * @whenToUse binary settings whose change takes effect immediately. Give the
+             * switch a visible label or an accessible name from its context.
              * @whenNotToUse selections collected for later form submission; use
              * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
              * choices, and ki-button for actions.

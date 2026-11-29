@@ -2,14 +2,17 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
-const { ariaSnapshot } = commands as unknown as {
+const { ariaSnapshot, emulateReducedMotion } = commands as unknown as {
+  emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
   ariaSnapshot: (selector: string) => Promise<string>;
 };
 
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
+import { defineCustomElement as defineKiBadge } from '../dist/components/ki-badge.js';
 import { defineCustomElement as defineKiList } from '../dist/components/ki-list.js';
 import { defineCustomElement as defineKiListItem } from '../dist/components/ki-list-item.js';
+import { defineCustomElement as defineKiSwitch } from '../dist/components/ki-switch.js';
 import { expectAccessible } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 
@@ -17,8 +20,10 @@ const STYLE_ID = 'ki-list-browser-token-style';
 const MATERIAL3_STYLE_ID = 'ki-list-browser-material3-token-style';
 
 beforeAll(() => {
+  defineKiBadge();
   defineKiList();
   defineKiListItem();
+  defineKiSwitch();
 });
 
 function ensureTokens(): void {
@@ -406,38 +411,74 @@ describe('ki-list in a real browser', () => {
   });
 
   it('S7 restyles spacing, separation and text through material3 tokens only', async () => {
-    ensureMaterial3Tokens();
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
-    const list = await mountList(`
-      <ki-list>
-        <ki-list-item>
-          Email
-          <span slot="secondary">ana@onmars.dev</span>
-        </ki-list-item>
-        <ki-list-item>Storage</ki-list-item>
-      </ki-list>
-    `);
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
-    await settle();
-    const firstItem = list.querySelector('ki-list-item');
-    if (!firstItem) {
-      throw new Error('ki-list-item fixture missing');
-    }
-    const parts = itemParts(firstItem);
-    const listPart = list.shadowRoot?.querySelector<HTMLElement>('[part="list"]');
-    if (!listPart) {
-      throw new Error('list part missing');
-    }
-    const primary = parts.content.querySelector('.primary');
-    if (!primary) {
-      throw new Error('primary text part missing');
-    }
+    await emulateReducedMotion('reduce');
+    try {
+      ensureMaterial3Tokens();
+      const list = await mountList(`
+        <ki-list>
+          <ki-list-item>
+            Email
+            <span slot="secondary">ana@onmars.dev</span>
+          </ki-list-item>
+          <ki-list-item>Storage</ki-list-item>
+        </ki-list>
+      `);
+      document.documentElement.setAttribute('data-ki-theme', 'material3');
+      await settle();
+      const firstItem = list.querySelector('ki-list-item');
+      if (!firstItem) {
+        throw new Error('ki-list-item fixture missing');
+      }
+      const parts = itemParts(firstItem);
+      const listPart = list.shadowRoot?.querySelector<HTMLElement>('[part="list"]');
+      if (!listPart) {
+        throw new Error('list part missing');
+      }
+      const primary = parts.content.querySelector('.primary');
+      if (!primary) {
+        throw new Error('primary text part missing');
+      }
 
-    expect(getComputedStyle(listPart).gap).toBe('0px');
-    expect(getComputedStyle(firstItem).borderBlockEndWidth).toBe('1px');
-    expect(getComputedStyle(parts.item).paddingInlineStart).toBe('16px');
-    expect(getComputedStyle(parts.item).columnGap).toBe('16px');
-    expect(getComputedStyle(primary).fontWeight).toBe('400');
+      expect(getComputedStyle(listPart).gap).toBe('0px');
+      expect(getComputedStyle(listPart).padding).toBe('0px');
+      expect(getComputedStyle(listPart).borderRadius).toBe('0px');
+      expect(getComputedStyle(firstItem).borderBlockEndWidth).toBe('1px');
+      expect(getComputedStyle(parts.item).paddingInlineStart).toBe('16px');
+      expect(getComputedStyle(parts.item).columnGap).toBe('16px');
+      expect(getComputedStyle(primary).fontWeight).toBe('400');
+    } finally {
+      document.documentElement.removeAttribute('data-ki-theme');
+      await emulateReducedMotion(null);
+    }
+  });
+
+  it.each(['ltr', 'rtl'] as const)('S13 aligns the visible trailing content in %s', async (dir) => {
+    await emulateReducedMotion('reduce');
+    try {
+      const list = await mountList(`
+        <ki-list dir="${dir}">
+          <ki-list-item>Alerts<ki-switch slot="end" aria-label="Alerts"></ki-switch></ki-list-item>
+          <ki-list-item>Inbox<ki-badge slot="end">4</ki-badge></ki-list-item>
+          <ki-list-item>Last synced<span slot="end">Today</span></ki-list-item>
+        </ki-list>
+      `);
+      await expect.element(page.getByRole('switch', { name: 'Alerts' })).toBeVisible();
+      const end = dir === 'rtl' ? 'left' : 'right';
+      const measured = [...list.querySelectorAll('ki-list-item')].map((item) => {
+        const child = item.querySelector('[slot="end"]');
+        const visible = child?.matches('ki-switch')
+          ? child.shadowRoot?.querySelector('[part="track"]')
+          : child;
+        if (!visible) throw new Error('Missing trailing content');
+        const rowEnd = itemParts(item).item.getBoundingClientRect()[end];
+        const contentEnd = visible.getBoundingClientRect()[end];
+        return dir === 'rtl' ? contentEnd - rowEnd : rowEnd - contentEnd;
+      });
+      expect(measured).toHaveLength(3);
+      for (const inset of measured) expect(inset).toBeCloseTo(8);
+    } finally {
+      await emulateReducedMotion(null);
+    }
   });
 
   it('S9 keeps start leading and end trailing under RTL', async () => {

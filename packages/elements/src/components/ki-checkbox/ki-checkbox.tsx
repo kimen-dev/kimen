@@ -20,6 +20,7 @@ import {
 } from '../../utils/field-message';
 import { forwardHostClick } from '../../utils/host-click';
 import { LabelHint } from '../../utils/label-hint';
+import { watchDefaultSlot } from '../../utils/slot-content';
 import { checkboxFormValue } from './ki-checkbox.form';
 
 export type KiCheckboxSize = 'sm' | 'md' | 'lg';
@@ -193,6 +194,11 @@ export class KiCheckbox {
   private resetBaseline = false;
   private releaseHostClick: (() => void) | undefined;
 
+  /** Whether the default slot holds label content (S27). */
+  @State() private hasLabel = false;
+
+  private releaseLabel: (() => void) | undefined;
+
   private get effectiveDisabled(): boolean {
     return this.disabled || this.formDisabled || Boolean(checkboxGroupFor(this.host)?.disabled);
   }
@@ -272,6 +278,10 @@ export class KiCheckbox {
     // native checkbox (S23).
     this.releaseHostClick?.();
     this.releaseHostClick = forwardHostClick(this.host, () => this.input);
+    this.releaseLabel?.();
+    this.releaseLabel = watchDefaultSlot(this.host, (filled) => {
+      this.hasLabel = filled;
+    });
     if (this.input) this.syncGroupState();
   }
 
@@ -292,6 +302,8 @@ export class KiCheckbox {
   disconnectedCallback(): void {
     this.releaseHostClick?.();
     this.releaseHostClick = undefined;
+    this.releaseLabel?.();
+    this.releaseLabel = undefined;
   }
 
   @Watch('checked')
@@ -483,6 +495,7 @@ export class KiCheckbox {
   }
 
   render() {
+    const labelHint = fieldText(this.labelHint);
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid ? this.message : '',
@@ -514,14 +527,18 @@ export class KiCheckbox {
           </svg>
         </span>
         {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The native input owns activation. This handler controls selection. */}
-        <span part="label" onMouseDown={preventMultiClickSelection}>
+        <span
+          part="label"
+          hidden={!this.hasLabel && !labelHint}
+          onMouseDown={preventMultiClickSelection}
+        >
           {/* The slotted label keeps its own inline flow in one wrapper, so a
               hint beside it (spec 047) lays out two items, not one per
               slotted node. */}
           <span class="label-text">
             <slot />
           </span>
-          <LabelHint hint={fieldText(this.labelHint)} />
+          <LabelHint hint={labelHint} />
         </span>
       </label>,
       <FieldMessage {...messages} />,

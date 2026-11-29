@@ -54,7 +54,7 @@
       "--ki-list-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Gap between list rows. Increase it to separate the contiguous rows.",
+        "description": "Gap between list rows.",
         "replacement": null,
         "required": false,
         "type": null
@@ -70,7 +70,7 @@
       "--ki-list-item-divider-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Divider width between list items. Increase it from zero to show a separator.",
+        "description": "dimension used by the list component for item divider width (no divider renders in any master variant; the color hook ki.list.item.divider-color stays so consumers can opt hairlines back in).",
         "replacement": null,
         "required": false,
         "type": null
@@ -78,7 +78,15 @@
       "--ki-list-padding": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the list component for padding.",
+        "description": "List container padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "List container corner radius.",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +110,7 @@
       "--ki-motion-duration-medium-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms.",
+        "description": "M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base).",
         "replacement": null,
         "required": false,
         "type": null

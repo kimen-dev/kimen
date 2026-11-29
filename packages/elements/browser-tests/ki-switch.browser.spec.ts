@@ -12,6 +12,7 @@ import { defineCustomElement } from '../dist/components/ki-switch.js';
 import { expectAccessible, settleEntryMotion } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { paintContrast } from './contracts';
+import { partDisplayAtFirstRender } from './first-render';
 import { moveToNewParent } from './reconnect';
 
 type KiSwitchElement = HTMLElement & {
@@ -832,6 +833,73 @@ it.each(['ltr', 'rtl'] as const)(
     }
   },
 );
+
+it('S33 fits an unlabelled switch into its minimum inline target', async () => {
+  const el = await mount();
+  el.setAttribute('aria-label', 'Email notifications');
+  el.replaceChildren('  ');
+  await expect.element(page.getByRole('switch', { name: 'Email notifications' })).toBeVisible();
+
+  const minTarget = document.createElement('span');
+  minTarget.style.cssText = 'position: absolute; inline-size: var(--ki-switch-min-target)';
+  el.after(minTarget);
+
+  await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(48);
+  expect(el.getBoundingClientRect().width).toBeCloseTo(minTarget.getBoundingClientRect().width);
+  expect(getComputedStyle(labelPart(el)).display).toBe('none');
+});
+
+it('S34 restores and collapses spacing as the switch label slot changes', async () => {
+  const el = await mount();
+  el.replaceChildren();
+  const label = labelPart(el);
+  await expect.poll(() => getComputedStyle(label).display).toBe('none');
+  const bareWidth = el.getBoundingClientRect().width;
+
+  const content = document.createElement('span');
+  content.textContent = 'Email notifications';
+  el.append(content);
+  await expect.element(page.getByRole('switch', { name: 'Email notifications' })).toBeVisible();
+  expect(el.getBoundingClientRect().width).toBeGreaterThan(
+    bareWidth + content.getBoundingClientRect().width,
+  );
+
+  content.remove();
+  await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+});
+
+it('S34 lays out a slotted label from the first render', async () => {
+  cleanup();
+  const el = document.createElement('ki-switch') as KiSwitchElement;
+  el.textContent = 'Email notifications';
+  const firstRender = partDisplayAtFirstRender(el, 'label');
+  document.body.append(el);
+
+  expect(await firstRender).not.toBe('none');
+});
+
+it('S34 follows text edits to the label slot, including after a move', async () => {
+  const el = await mount();
+  const text = document.createTextNode(' ');
+  el.replaceChildren(text);
+  const label = labelPart(el);
+  await expect.poll(() => getComputedStyle(label).display).toBe('none');
+  const bareWidth = el.getBoundingClientRect().width;
+
+  // Lit, Angular and a hand-written `node.data = …` update an assigned text
+  // node in place, which fires no slotchange.
+  text.data = 'Email notifications';
+  await expect.poll(() => getComputedStyle(label).display).not.toBe('none');
+  await expect.element(page.getByRole('switch', { name: 'Email notifications' })).toBeVisible();
+  const labelled = el.getBoundingClientRect().width;
+  expect(labelled).toBeGreaterThan(bareWidth);
+
+  moveToNewParent(el);
+  text.data = '';
+  await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+  text.data = 'Email notifications';
+  await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(labelled);
+});
 
 it('S28 keeps an inline switch at its intrinsic width', async () => {
   const el = await mount();

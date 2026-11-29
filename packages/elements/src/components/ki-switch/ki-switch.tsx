@@ -12,6 +12,7 @@ import {
 import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { FieldMessage, fieldDescribedBy, fieldInvalid, fieldText } from '../../utils/field-message';
 import { forwardHostClick } from '../../utils/host-click';
+import { watchDefaultSlot } from '../../utils/slot-content';
 import { resolveSubmittedValue } from './ki-switch.form';
 
 export type KiSwitchSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -23,13 +24,13 @@ export type KiSwitchSize = 'sm' | 'md' | 'lg' | 'xl';
  * `setCustomValidity(message)`, `validity`, `validationMessage` and
  * `willValidate` synchronously on a defined custom element.
  *
- * @whenToUse binary settings whose change takes effect immediately, always
- * with a slotted label.
+ * @whenToUse binary settings whose change takes effect immediately. Give the
+ * switch a visible label or an accessible name from its context.
  * @whenNotToUse selections collected for later form submission; use
  * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
  * choices, and ki-button for actions.
  *
- * @slot - Label content. This is the accessible name source.
+ * @slot - Visible label and accessible name. The label collapses when empty.
  * @slot end - Trailing value outside the label.
  * @part track - On/off channel.
  * @part thumb - Traveling handle.
@@ -147,6 +148,11 @@ export class KiSwitch {
   private resetChecked = false;
   private releaseHostClick: (() => void) | undefined;
 
+  /** Whether the default slot holds label content (S33, S34). */
+  @State() private hasLabel = false;
+
+  private releaseLabel: (() => void) | undefined;
+
   private get effectiveDisabled(): boolean {
     return this.disabled || this.formDisabled;
   }
@@ -226,6 +232,10 @@ export class KiSwitch {
     // native checkbox (S25).
     this.releaseHostClick?.();
     this.releaseHostClick = forwardHostClick(this.host, () => this.input);
+    this.releaseLabel?.();
+    this.releaseLabel = watchDefaultSlot(this.host, (filled) => {
+      this.hasLabel = filled;
+    });
   }
 
   componentDidLoad(): void {
@@ -236,6 +246,8 @@ export class KiSwitch {
   disconnectedCallback(): void {
     this.releaseHostClick?.();
     this.releaseHostClick = undefined;
+    this.releaseLabel?.();
+    this.releaseLabel = undefined;
   }
 
   @Watch('checked')
@@ -410,7 +422,7 @@ export class KiSwitch {
             </span>
           </span>
           {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The native input owns activation. This handler controls selection. */}
-          <span part="label" onMouseDown={preventMultiClickSelection}>
+          <span part="label" hidden={!this.hasLabel} onMouseDown={preventMultiClickSelection}>
             <slot />
           </span>
         </label>

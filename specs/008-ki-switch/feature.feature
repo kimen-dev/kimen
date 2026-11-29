@@ -237,3 +237,16 @@ Feature: Switch
     Given a switch with a visible label
     When the reader drags across its label
     Then the dragged text is selected
+
+  # Family: theming
+  # S33
+  Scenario: A switch without visible label content fits its minimum inline target
+    Given a switch named by an accessible label and with an empty default slot
+    When the switch is displayed inline
+    Then its inline size equals the theme’s default minimum inline target
+
+  # S34
+  Scenario: Label spacing follows changes to the switch label slot
+    Given an inline switch with no visible label
+    When visible label content is inserted and later removed
+    Then the label and its spacing appear with the content and disappear when the slot becomes empty

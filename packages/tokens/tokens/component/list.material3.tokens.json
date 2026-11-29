@@ -13,6 +13,11 @@
         "$value": "{ki.space.zero}",
         "$description": "Material 3 dimension used by the list component for gap."
       },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ki.radius.0}",
+        "$description": "List container corner radius."
+      },
       "item": {
         "min-height": {
           "$value": "{ki.space.14xl}",
