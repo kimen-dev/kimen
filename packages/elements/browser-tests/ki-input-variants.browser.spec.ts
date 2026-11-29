@@ -283,6 +283,30 @@ it.for(tags)(
   },
 );
 
+it.for(tags)(
+  'onmars keeps a focused %s variant painted as focused under the pointer',
+  async (tag) => {
+    if (!matchMedia('(hover: hover)').matches) return;
+    const fixture = await mount(
+      appearances
+        .map(
+          (appearance) =>
+            `<${tag} label="${appearance} focused" appearance="${appearance}"></${tag}>`,
+        )
+        .join(''),
+    );
+    for (const appearance of appearances) {
+      const box = page.getByRole('textbox', { name: `${appearance} focused` });
+      const { field } = fieldOf(fixture, `${appearance} focused`);
+      await box.click();
+      await parkPointer();
+      const focused = colorChannels(getComputedStyle(field).backgroundColor);
+      await box.hover();
+      expect(colorChannels(getComputedStyle(field).backgroundColor)).toEqual(focused);
+    }
+  },
+);
+
 it.for(tags)('S2 exposes an opt-in count at the logical end on %s, including RTL', async (tag) => {
   const fixture = await mount(`
     <div dir="rtl" style="inline-size: 12rem">

@@ -266,16 +266,6 @@ slot:is([name="start"], [name="end"])::slotted(*) {
   line-height: var(--_ki-input-line-height);
 }
 
-/* Filled ink also reaches affixes on themes that use the default state palette. */
-:host([appearance="filled"]:not(:disabled, :state(user-invalid)))
-  slot:is([name="start"], [name="end"])::slotted(*) {
-  color: color-mix(
-    in srgb,
-    var(--_ki-field-appearance-placeholder-fg) calc(100% * var(--ki-input-appearance-state-mix)),
-    var(--_ki-input-label-fg)
-  );
-}
-
 /* Icon-shaped adornments get the 18px icon box (MarsUI Left_md/Right_md). */
 slot:is([name="start"], [name="end"])::slotted(svg),
 slot:is([name="start"], [name="end"])::slotted(img) {

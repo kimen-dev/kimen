@@ -75,9 +75,10 @@
   --_ki-field-explicit-placeholder: var(--ki-input-filled-placeholder-fg);
 }
 
-/* The theme chooses how much of the default hover and readonly palette to use. */
+/* The theme chooses how much of the default hover and readonly palette to use.
+   Focus wins over hover: the pointer that just clicked a field rests on it. */
 @media (hover: hover) {
-  :host(:hover) {
+  :host(:hover:not(:focus-within)) {
     --_ki-field-state-weight: calc(100% * var(--ki-input-appearance-state-mix));
   }
 }
