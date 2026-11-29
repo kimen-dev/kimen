@@ -9,15 +9,15 @@
   "formBinding": "text",
   "sizeBudget": {
     "mcpApps": {
-      "raw": 21892,
+      "raw": 21855,
       "gzip": 3344,
       "brotli": 1775
     },
     "mcpAppsData": {
-      "raw": 896
+      "raw": 859
     },
     "mcpAppsForm": {
-      "raw": 5634
+      "raw": 5597
     },
     "mcpServer": {
       "raw": 27018,
@@ -26,7 +26,7 @@
     },
     "tokenStylesheets": {
       "onmars": 84,
-      "material3": 109
+      "material3": 133
     }
   }
 }
