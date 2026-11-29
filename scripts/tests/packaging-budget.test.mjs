@@ -344,15 +344,18 @@ test('each exported generated token stylesheet has one size budget outside the p
   const { default: limits } = await import(new URL('.size-limit.mjs', tokens).href);
   // A pattern export (spec 166 `./css/ki-*`) is every file it resolves to.
   const built = await readdir(new URL('dist/css/', tokens));
-  const exported = Object.values(manifest.exports)
-    .filter((target) => typeof target === 'string' && target.startsWith('./dist/css/'))
-    .flatMap((target) => {
-      if (!target.includes('*')) return [target];
-      const [prefix, suffix] = target.slice('./dist/css/'.length).split('*');
-      return built
-        .filter((file) => file.startsWith(prefix) && file.endsWith(suffix))
-        .map((file) => `./dist/css/${file}`);
-    });
+  const cssTargets = new Set(
+    Object.values(manifest.exports)
+      .map((entry) => entry.default ?? entry)
+      .filter((target) => typeof target === 'string' && target.startsWith('./dist/css/')),
+  );
+  const exported = [...cssTargets].flatMap((target) => {
+    if (!target.includes('*')) return [target];
+    const [prefix, suffix] = target.slice('./dist/css/'.length).split('*');
+    return built
+      .filter((file) => file.startsWith(prefix) && file.endsWith(suffix))
+      .map((file) => `./dist/css/${file}`);
+  });
   const sheets = limits.filter(({ path }) => typeof path === 'string' && path.startsWith('dist/'));
   assert.deepEqual(sheets.map(({ path }) => `./${path}`).sort(), exported.sort());
   // Spec 166's page budgets measure one bundle of the sheets a page loads.

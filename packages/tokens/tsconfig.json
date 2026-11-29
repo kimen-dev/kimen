@@ -5,5 +5,5 @@
     "incremental": false,
     "noEmit": true
   },
-  "include": ["theme-checker/*.d.mts"]
+  "include": ["css/*.d.ts", "theme-checker/*.d.mts"]
 }

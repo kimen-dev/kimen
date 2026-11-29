@@ -41,6 +41,9 @@ import '@kimen/tokens/css/base'; // page contract: paint the page, lay out items
 import '@kimen/tokens/css/material3'; // optional: a second theme
 ```
 
+Both extensionless imports and their `.css` aliases (including `css/tokens.css`
+for `css`) are typed and work with TypeScript 6's strict side-effect import checks.
+
 A theme stylesheet declares only the tokens it changes, so it does nothing on
 its own: the core and the tag sheets (or the full sheet) must be loaded too.
 
