@@ -60,7 +60,11 @@ export class KiRadio {
 
   render() {
     return (
-      <label>
+      // The label text ignores the pointer (`[part="label"]` sets
+      // pointer-events: none), so the second press of a double click lands
+      // on this label: the selection guard has to sit here.
+      // eslint-disable-next-line jsx-a11y/label-has-associated-control, jsx-a11y/no-noninteractive-element-interactions -- The slotted option label is the accessible text for the native input inside this label. The native input owns activation; this handler controls selection.
+      <label onMouseDown={preventMultiClickSelection}>
         <input
           type="radio"
           tabIndex={this.disabled ? -1 : 0}
@@ -68,8 +72,7 @@ export class KiRadio {
           value={this.value}
         />
         <span part="control" aria-hidden="true"></span>
-        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The native input owns activation. This handler controls selection. */}
-        <span part="label" onMouseDown={preventMultiClickSelection}>
+        <span part="label">
           <slot />
         </span>
       </label>

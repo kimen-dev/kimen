@@ -14,35 +14,42 @@ export function expectNoTextSelection(host: Element): void {
   }
 }
 
-function textPosition(target: Element) {
+// The text's line, relative to the padding box of `through`: the element the
+// pointer is aimed at. Playwright refuses to aim at text that ignores the
+// pointer (the ki-radio label), so such text is reached through its host, at
+// the same point a person would press.
+function textPosition(target: Element, through: Element) {
   const range = document.createRange();
   range.selectNodeContents(target);
   const line = range.getBoundingClientRect();
-  const box = target.getBoundingClientRect();
+  const box = through.getBoundingClientRect();
+  const left = box.left + through.clientLeft;
+  const top = box.top + through.clientTop;
   return {
-    start: line.left - box.left,
-    end: line.right - box.left,
-    y: line.top - box.top + line.height / 2,
+    start: line.left - left,
+    end: line.right - left,
+    y: line.top - top + line.height / 2,
   };
 }
 
-export async function doubleClickText(target: Element): Promise<void> {
-  const { start, end, y } = textPosition(target);
-  await userEvent.dblClick(target, { position: { x: start + (end - start) / 3, y } });
+export async function doubleClickText(target: Element, through = target): Promise<void> {
+  const { start, end, y } = textPosition(target, through);
+  await userEvent.dblClick(through, { position: { x: start + (end - start) / 3, y } });
 }
 
 export async function expectDragSelectsText(
   host: Element,
   target: Element,
   text: string,
+  through = target,
 ): Promise<void> {
-  const { start, end, y } = textPosition(target);
+  const { start, end, y } = textPosition(target, through);
   const finish = { x: end - 1, y };
   try {
     await userEvent.pointer([
-      { target, coords: { x: start + 1, y }, keys: '[MouseLeft>]' },
-      { target, coords: finish },
-      { target, coords: finish, keys: '[/MouseLeft]' },
+      { target: through, coords: { x: start + 1, y }, keys: '[MouseLeft>]' },
+      { target: through, coords: finish },
+      { target: through, coords: finish, keys: '[/MouseLeft]' },
     ]);
     expect(selections(host).some((selection) => selection?.toString().includes(text))).toBe(true);
   } finally {

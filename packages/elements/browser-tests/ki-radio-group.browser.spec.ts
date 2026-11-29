@@ -1173,7 +1173,7 @@ it('S32 double-clicking an option label selects the option without selecting its
   const radio = group.querySelector('ki-radio[value="phone"]');
   if (!radio) throw new Error('Missing phone option');
   radio.innerHTML = '<span>Phone notifications</span>';
-  await doubleClickText(page.getByText('Phone notifications', { exact: true }).element());
+  await doubleClickText(page.getByText('Phone notifications', { exact: true }).element(), radio);
   await expect.poll(() => group.value).toBe('phone');
   expectNoTextSelection(radio);
   cleanup();
@@ -1189,6 +1189,7 @@ it('S33 dragging across an option label still selects its text', async () => {
     radio,
     page.getByText('Phone notifications', { exact: true }).element(),
     'notification',
+    radio,
   );
   cleanup();
 });
