@@ -156,6 +156,19 @@ it('rebinds a missing trigger when its ID appears in the same tree', async () =>
   );
 });
 
+// Regression: a zero outset for dots once made the anchored inset invalid,
+// so a dot named by `for` stayed at its static position.
+it('anchors a dot to the top-end corner of the trigger named by its ID', async () => {
+  mount(`<a id="presence-link" href="#presence" style="display: block; inline-size: max-content">Ana García, online</a>
+  <ki-counter for="presence-link" dot tone="success" data-testid="counter"></ki-counter>`);
+  await expect.element(page.getByTestId('counter')).toBeVisible();
+  const dot = counterPart(host('ki-counter'));
+  const link = host('#presence-link').getBoundingClientRect();
+
+  expect(dot.getBoundingClientRect().right).toBeCloseTo(link.right);
+  expect(dot.getBoundingClientRect().top).toBeCloseTo(link.top);
+});
+
 it('S5: keeps activation and tab order on the native button', async () => {
   mount(`<button id="before" type="button" tabindex="0">Before</button>${notificationButton()}
     <button type="button" tabindex="0">After</button>`);
