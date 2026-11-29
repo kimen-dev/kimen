@@ -8953,8 +8953,9 @@
             },
             {
               "name": "--ki-chip-radius",
-              "description": "Fully rounded compact pill shape.",
-              "default": "var(--ki-control-compact-pill-radius)"
+              "description": "Corners of an unselected, input or assist chip.",
+              "default": "var(--ki-button-sm-radius)",
+              "material3Default": "var(--ki-control-compact-pill-radius)"
             },
             {
               "name": "--ki-chip-remove-bg",
@@ -8979,17 +8980,26 @@
             {
               "name": "--ki-chip-selected-bg",
               "description": "Selected filter surface.",
-              "default": "var(--ki-surface-primary-low-em)"
+              "default": "var(--ki-button-secondary-selected-bg)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
             },
             {
               "name": "--ki-chip-selected-border",
-              "description": "Accessible boundary of a selected filter.",
-              "default": "var(--ki-outline-primary-high-em)"
+              "description": "Outline of a selected filter.",
+              "default": "var(--ki-chip-selected-bg)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
             },
             {
               "name": "--ki-chip-selected-fg",
               "description": "Selected filter label and check.",
-              "default": "var(--ki-text-primary-on-primary-light)"
+              "default": "var(--ki-button-secondary-selected-fg)",
+              "material3Default": "var(--ki-text-primary-on-primary-light)"
+            },
+            {
+              "name": "--ki-chip-selected-radius",
+              "description": "Corners of a selected filter chip.",
+              "default": "var(--ki-button-toggle-selected-radius)",
+              "material3Default": "var(--ki-chip-radius)"
             },
             {
               "name": "--ki-density-target-min",
@@ -9060,7 +9070,8 @@
               "tokens": [
                 "--ki-chip-selected-bg",
                 "--ki-chip-selected-border",
-                "--ki-chip-selected-fg"
+                "--ki-chip-selected-fg",
+                "--ki-chip-selected-radius"
               ]
             }
           ]
@@ -44416,7 +44427,7 @@
           "name": "KiToolbar",
           "customElement": true,
           "tagName": "ki-toolbar",
-          "description": "Groups frequent page actions in a floating, docked, or inline toolbar.",
+          "description": "Brings frequent page actions together in a floating pill or docked surface.",
           "whenToUse": "group a small set of related page actions, such as text\nformatting or the commands on a compact message screen.",
           "whenNotToUse": "for site navigation, mutually exclusive choices, or a docked\nbar on a screen already using MobileNav.",
           "attributes": [
@@ -44445,7 +44456,7 @@
                 "text": "\"horizontal\" | \"vertical\""
               },
               "default": "'horizontal'",
-              "description": "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal."
+              "description": "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal."
             },
             {
               "name": "tone",
@@ -44460,10 +44471,10 @@
               "name": "variant",
               "fieldName": "variant",
               "type": {
-                "text": "\"docked\" | \"floating\" | \"inline\""
+                "text": "\"docked\" | \"floating\""
               },
               "default": "'floating'",
-              "description": "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge."
+              "description": "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking."
             }
           ],
           "members": [
@@ -44499,7 +44510,7 @@
                 "text": "\"horizontal\" | \"vertical\""
               },
               "default": "'horizontal'",
-              "description": "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.",
+              "description": "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.",
               "attribute": "orientation",
               "reflects": true
             },
@@ -44520,10 +44531,10 @@
               "name": "variant",
               "privacy": "public",
               "type": {
-                "text": "\"docked\" | \"floating\" | \"inline\""
+                "text": "\"docked\" | \"floating\""
               },
               "default": "'floating'",
-              "description": "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge.",
+              "description": "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking.",
               "attribute": "variant",
               "reflects": true
             }
@@ -44557,11 +44568,6 @@
               "default": "var(--ki-space-xxs)"
             },
             {
-              "name": "--ki-outline-hairline-width",
-              "description": "Width of a hairline component surface edge.",
-              "default": "var(--ki-size-border-hairline)"
-            },
-            {
               "name": "--ki-toolbar-backdrop-filter",
               "description": "Complete backdrop filter behind the surface.",
               "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -44569,19 +44575,12 @@
             {
               "name": "--ki-toolbar-bg",
               "description": "Background of the standard toolbar.",
-              "default": "var(--ki-card-bg)",
-              "material3Default": "var(--ki-surface-s2)"
+              "default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-toolbar-bg-image",
               "description": "Optional image above the solid surface color.",
               "default": "var(--ki-surface-image-none)"
-            },
-            {
-              "name": "--ki-toolbar-border",
-              "description": "Hairline edge color.",
-              "default": "var(--ki-card-border-color)",
-              "material3Default": "var(--ki-outline-none)"
             },
             {
               "name": "--ki-toolbar-docked-padding-inline",
@@ -44595,7 +44594,7 @@
             },
             {
               "name": "--ki-toolbar-fab-gap",
-              "description": "Gap between a floating toolbar and its companion FAB.",
+              "description": "Gap between a floating pill and its companion FAB.",
               "default": "var(--ki-layout-spacing-md)"
             },
             {
@@ -44606,26 +44605,22 @@
             {
               "name": "--ki-toolbar-gap",
               "description": "Gap between toolbar actions.",
-              "default": "var(--ki-space-xs)",
-              "material3Default": "var(--ki-layout-spacing-xs)"
+              "default": "var(--ki-layout-spacing-xs)"
             },
             {
               "name": "--ki-toolbar-height",
-              "description": "Minimum height derived from ki-button lg.",
-              "default": "var(--ki-button-lg-height)",
-              "material3Default": "var(--ki-layout-spacing-18xl)"
+              "description": "Minimum height of the docked toolbar before its safe area.",
+              "default": "var(--ki-layout-spacing-18xl)"
             },
             {
               "name": "--ki-toolbar-padding",
               "description": "Toolbar surface padding.",
-              "default": "var(--ki-space-md)",
-              "material3Default": "var(--ki-layout-spacing-md)"
+              "default": "var(--ki-layout-spacing-md)"
             },
             {
               "name": "--ki-toolbar-radius",
-              "description": "Floating and inline corner radius.",
-              "default": "var(--ki-radius-component-lg)",
-              "material3Default": "var(--ki-radius-round)"
+              "description": "Radius of the floating pill.",
+              "default": "var(--ki-radius-round)"
             },
             {
               "name": "--ki-toolbar-scroll-duration",
@@ -44639,14 +44634,8 @@
             },
             {
               "name": "--ki-toolbar-shadow",
-              "description": "Floating toolbar shadow.",
+              "description": "Resting elevation of the floating pill.",
               "default": "var(--ki-elevation-e3)"
-            },
-            {
-              "name": "--ki-toolbar-undocked-min-height",
-              "description": "Floating and inline minimum height.",
-              "default": "var(--ki-toolbar-height)",
-              "material3Default": "var(--ki-space-zero)"
             },
             {
               "name": "--ki-toolbar-vibrant-bg",

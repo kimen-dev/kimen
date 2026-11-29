@@ -470,6 +470,11 @@
   --ki-checkbox-indeterminate-active-border:var(--ki-outline-none);
   --ki-checkbox-indeterminate-disabled-bg:var(--ki-surface-disabled-low-em);
   --ki-checkbox-indeterminate-disabled-fg:var(--ki-text-muted);
+  --ki-chip-radius:var(--ki-control-compact-pill-radius);
+  --ki-chip-selected-bg:var(--ki-surface-primary-low-em);
+  --ki-chip-selected-fg:var(--ki-text-primary-on-primary-light);
+  --ki-chip-selected-border:var(--ki-outline-primary-high-em);
+  --ki-chip-selected-radius:var(--ki-chip-radius);
   --ki-combobox-listbox-shadow:var(--ki-elevation-e2);
   --ki-counter-ring:var(--ki-surface-s0);
   --ki-counter-ring-width:var(--ki-notification-marker-ring-width);
@@ -778,13 +783,6 @@
   --ki-toast-border:var(--ki-outline-none);
   --ki-toast-shadow:var(--ki-elevation-e3);
   --ki-toast-radius:var(--ki-radius-component-xxs);
-  --ki-toolbar-bg:var(--ki-surface-s2);
-  --ki-toolbar-border:var(--ki-outline-none);
-  --ki-toolbar-radius:var(--ki-radius-round);
-  --ki-toolbar-height:var(--ki-layout-spacing-18xl);
-  --ki-toolbar-undocked-min-height:var(--ki-space-zero);
-  --ki-toolbar-padding:var(--ki-layout-spacing-md);
-  --ki-toolbar-gap:var(--ki-layout-spacing-xs);
   --ki-tooltip-radius:var(--ki-radius-component-xs);
   --ki-tooltip-padding-inline:var(--ki-space-md);
   --ki-tooltip-padding-block:var(--ki-space-xs);

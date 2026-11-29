@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2527
+The value tables list 564 semantic and 2526
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1605,14 +1605,15 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-chip-line-height-sm` | `1rem` | Small line height of the chip label. |
 | `--ki-chip-pressed-bg` | `#ebe7e1` | Surface while the activation is held. |
 | `--ki-chip-pressed-fg` | `#181613` | Label while the activation is held. |
-| `--ki-chip-radius` | `1000px` | Fully rounded compact pill shape. |
+| `--ki-chip-radius` | `8px` | Corners of an unselected, input or assist chip. |
 | `--ki-chip-remove-bg` | `#f3f0eb` | Remove button surface inside an input chip. |
 | `--ki-chip-remove-fg` | `#5e5953` | Resting remove glyph. |
 | `--ki-chip-remove-hover-bg` | `#e0dcd4` | Remove button hover surface. |
 | `--ki-chip-remove-hover-fg` | `#181613` | Remove glyph over the hover surface. |
-| `--ki-chip-selected-bg` | `#ffebe5` | Selected filter surface. |
-| `--ki-chip-selected-border` | `#bc4c26` | Accessible boundary of a selected filter. |
-| `--ki-chip-selected-fg` | `#9a3715` | Selected filter label and check. |
+| `--ki-chip-selected-bg` | `#1d1a16` | Selected filter surface. |
+| `--ki-chip-selected-border` | `#1d1a16` | Outline of a selected filter. |
+| `--ki-chip-selected-fg` | `#ffffff` | Selected filter label and check. |
+| `--ki-chip-selected-radius` | `1000px` | Corners of a selected filter chip. |
 
 ### `ki-chip-group`
 
@@ -3684,21 +3685,19 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-toolbar-backdrop-filter` | `none` | Complete backdrop filter behind the surface. |
-| `--ki-toolbar-bg` | `#ffffff` | Background of the standard toolbar. |
+| `--ki-toolbar-bg` | `#f3f0eb` | Background of the standard toolbar. |
 | `--ki-toolbar-bg-image` | `none` | Optional image above the solid surface color. |
-| `--ki-toolbar-border` | `rgba(24, 22, 19, 0.1)` | Hairline edge color. |
 | `--ki-toolbar-docked-padding-inline` | `0.75rem` | Inline insets for docked actions. |
 | `--ki-toolbar-docked-radius` | `0rem` | Corner radius of the docked toolbar. |
-| `--ki-toolbar-fab-gap` | `0.5rem` | Gap between a floating toolbar and its companion FAB. |
+| `--ki-toolbar-fab-gap` | `0.5rem` | Gap between a floating pill and its companion FAB. |
 | `--ki-toolbar-fg` | `#181613` | Foreground of the standard toolbar. |
 | `--ki-toolbar-gap` | `0.25rem` | Gap between toolbar actions. |
-| `--ki-toolbar-height` | `3rem` | Minimum height derived from ki-button lg. |
+| `--ki-toolbar-height` | `4rem` | Minimum height of the docked toolbar before its safe area. |
 | `--ki-toolbar-padding` | `0.5rem` | Toolbar surface padding. |
-| `--ki-toolbar-radius` | `12px` | Floating and inline corner radius. |
+| `--ki-toolbar-radius` | `1000px` | Radius of the floating pill. |
 | `--ki-toolbar-scroll-duration` | `260ms` | Duration of the scroll visibility transition. |
 | `--ki-toolbar-scroll-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the scroll visibility transition. |
-| `--ki-toolbar-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Floating toolbar shadow. |
-| `--ki-toolbar-undocked-min-height` | `3rem` | Floating and inline minimum height. |
+| `--ki-toolbar-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Resting elevation of the floating pill. |
 | `--ki-toolbar-vibrant-bg` | `#ffebe5` | Accent background of the vibrant toolbar. |
 | `--ki-toolbar-vibrant-fg` | `#9a3715` | Foreground on the vibrant toolbar. |
 

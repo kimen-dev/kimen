@@ -1,5 +1,7 @@
 # Chip — issue #355
 
+**2026-11-29 founder decision (X4).** In onmars, a filter chip uses the small button corners at rest and the secondary toggle fill, ink and pill shape when selected. The selected corners can be themed independently. Material 3 retains its original chip shape and palette.
+
 A filter chip toggles an independent filter. An input chip displays a picked value
 and can remove it. An assist chip triggers a contextual action. Use a badge for
 static status, a button for primary actions and a radio group or segmented control
@@ -13,7 +15,7 @@ for mutually exclusive choices.
 | Keyboard path | S4, S5, S6 | |
 | Assistive-tech outcome | S8, S9, S17 | |
 | Form participation | | The application owns filter selection and picked values. The linked field handles form submission and validation. |
-| Theming | S11 | |
+| Theming | S11, S18 | |
 
 ## Interpretations
 
@@ -171,4 +173,11 @@ Feature: Chips expose filters, picked values and contextual actions
     When the user focuses its leading grip
     Then the grip is named "Move Priority"
     And the help describes Alt+Left/Right and pressing one grip followed by another
+
+  # S18
+  Scenario: Selection changes the shape and ink of an onmars filter chip
+    Given an unselected filter chip in onmars
+    When the user selects it
+    Then it changes from small button corners to a pill
+    And its fill and ink match a selected secondary toggle
 ```
