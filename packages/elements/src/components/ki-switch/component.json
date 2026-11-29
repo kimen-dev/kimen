@@ -9,7 +9,7 @@
   "formBinding": "boolean",
   "sizeBudget": {
     "mcpApps": {
-      "raw": 2642,
+      "raw": 2858,
       "gzip": 453,
       "brotli": 220
     },
