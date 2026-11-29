@@ -1099,7 +1099,7 @@ describe('ki-dialog in a real browser', () => {
     expect(getComputedStyle(internalDialog(el)).paddingBlockStart).toBe('0px');
     expect(padding(heading)).toEqual(['16px', '16px', '20px', '20px']);
     expect(padding(body)).toEqual(['20px', '20px', '20px', '20px']);
-    expect(padding(footer).slice(2)).toEqual(['20px', '20px']);
+    expect(padding(footer)).toEqual(['16px', '16px', '20px', '20px']);
 
     // Hairlines: below the header, above the actions, and nowhere else.
     expect(getComputedStyle(heading).borderBlockEndWidth).toBe('1px');
