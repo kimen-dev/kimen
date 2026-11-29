@@ -211,6 +211,14 @@
         "required": false,
         "type": null
       },
+      "--ki-suggestion-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Layer over the chip surface on a hovering device.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-suggestion-inset": {
         "default": null,
         "deprecatedSince": null,

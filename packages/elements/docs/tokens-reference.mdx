@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2528
+The value tables list 566 semantic and 2530
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -438,6 +438,8 @@ every component at once.
 | `--ki-motion-easing-standard-accelerate` | `cubic-bezier(0.42, 0, 1, 1)` | Accelerating curve for everyday exits. |
 | `--ki-motion-easing-standard-decelerate` | `cubic-bezier(0, 0, 0.58, 1)` | Decelerating curve for everyday entrances. |
 | `--ki-motion-scale-activity-pulse-min` | `0.7` | Smallest visual scale of an activity pulse. |
+| `--ki-motion-scale-none` | `none` | No scaling on activation. |
+| `--ki-motion-scale-pressed` | `0.98` | Scale of a held action. |
 
 ### `ki.navigation-bar`
 
@@ -1605,14 +1607,15 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-chip-line-height-sm` | `1rem` | Small line height of the chip label. |
 | `--ki-chip-pressed-bg` | `#ebe7e1` | Surface while the activation is held. |
 | `--ki-chip-pressed-fg` | `#181613` | Label while the activation is held. |
-| `--ki-chip-radius` | `1000px` | Fully rounded compact pill shape. |
+| `--ki-chip-radius` | `8px` | Corners of an unselected, input or assist chip. |
 | `--ki-chip-remove-bg` | `#f3f0eb` | Remove button surface inside an input chip. |
 | `--ki-chip-remove-fg` | `#5e5953` | Resting remove glyph. |
 | `--ki-chip-remove-hover-bg` | `#e0dcd4` | Remove button hover surface. |
 | `--ki-chip-remove-hover-fg` | `#181613` | Remove glyph over the hover surface. |
-| `--ki-chip-selected-bg` | `#ffebe5` | Selected filter surface. |
-| `--ki-chip-selected-border` | `#bc4c26` | Accessible boundary of a selected filter. |
-| `--ki-chip-selected-fg` | `#9a3715` | Selected filter label and check. |
+| `--ki-chip-selected-bg` | `#1d1a16` | Selected filter surface. |
+| `--ki-chip-selected-border` | `#1d1a16` | Outline of a selected filter. |
+| `--ki-chip-selected-fg` | `#ffffff` | Selected filter label and check. |
+| `--ki-chip-selected-radius` | `1000px` | Corners of a selected filter chip. |
 
 ### `ki-chip-group`
 
@@ -1952,20 +1955,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-font-weight` | `600` | Text weight for extended FAB labels. |
 | `--ki-fab-forced-colors-border-width` | `1px` | Boundary width for the FAB in forced colors. |
 | `--ki-fab-gap` | `0.375rem` | Space between icon and label in an extended FAB. |
-| `--ki-fab-hover-bg` | `#ffebe5` | Fill when hovered: the resting tint under the hover layer. |
+| `--ki-fab-hover-bg` | `#ffebe5` | Fill when hovered. |
 | `--ki-fab-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
-| `--ki-fab-hover-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | FAB elevation for a pointer that can hover. |
+| `--ki-fab-hover-shadow` | `0 4px 12px 0 rgba(24, 22, 19, 0.07), 0 20px 44px 0 rgba(24, 22, 19, 0.12), 0 18px 40px 0 transparent` | FAB elevation for a pointer that can hover. |
 | `--ki-fab-icon-size` | `1.25rem` | Glyph size of the default FAB. |
-| `--ki-fab-lg-font-size` | `1.125rem` | Text size for extended lg and xl FAB labels. |
-| `--ki-fab-lg-font-weight` | `600` | Text weight for extended lg and xl FAB labels. |
+| `--ki-fab-lg-font-weight` | `700` | Text weight for extended lg and xl FAB labels. |
 | `--ki-fab-lg-gap` | `0.5rem` | Space between icon and label in an extended lg and xl FAB. |
-| `--ki-fab-lg-icon-size` | `1.5rem` | Glyph size of the medium FAB. |
-| `--ki-fab-lg-line-height` | `1.5rem` | Line height for extended lg and xl FAB labels. |
+| `--ki-fab-lg-icon-size` | `1.75rem` | Glyph size of the medium FAB. |
 | `--ki-fab-lg-padding-block` | `0.5rem` | Block padding of an extended lg or xl FAB. |
 | `--ki-fab-lg-padding-inline-end` | `1.125rem` | Inline end padding of an extended lg and xl FAB. |
 | `--ki-fab-lg-padding-inline-start` | `1rem` | Inline start padding of an extended lg and xl FAB. |
-| `--ki-fab-lg-radius` | `14px` | Corner radius of the medium FAB. |
-| `--ki-fab-lg-size` | `3.5rem` | Minimum footprint of the medium FAB. |
+| `--ki-fab-lg-radius` | `20px` | Corner radius of the medium FAB. |
+| `--ki-fab-lg-size` | `5rem` | Minimum footprint of the medium FAB. |
 | `--ki-fab-line-height` | `1.5rem` | Line height for extended FAB labels. |
 | `--ki-fab-mobile-nav-block-size` | `0rem` | Height to reserve for mobile navigation, excluding the safe-area inset. |
 | `--ki-fab-offset` | `1rem` | Fixed FAB gap to the viewport edge or mobile navigation. |
@@ -1976,21 +1977,20 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-primary-active-overlay` | `rgba(255, 255, 255, 0.08)` | Layer when pressed. |
 | `--ki-fab-primary-bg` | `#1d1a16` | Strong primary FAB fill. |
 | `--ki-fab-primary-fg` | `#ffffff` | Ink on the strong primary FAB. |
-| `--ki-fab-primary-hover-bg` | `#35322e` | Fill when hovered. |
+| `--ki-fab-primary-hover-bg` | `#1d1a16` | Fill when hovered. |
 | `--ki-fab-primary-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
 | `--ki-fab-radius` | `12px` | Corner radius of the default FAB size. |
-| `--ki-fab-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Resting FAB elevation. |
+| `--ki-fab-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Resting FAB elevation. |
 | `--ki-fab-size` | `3rem` | Minimum FAB footprint in the default size. |
-| `--ki-fab-state-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing for hover and press transitions. |
 | `--ki-fab-surface-active-bg` | `#f9f7f4` | Fill when pressed. |
 | `--ki-fab-surface-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
 | `--ki-fab-surface-bg` | `#f9f7f4` | Raised surface FAB fill. |
 | `--ki-fab-surface-fg` | `#ad411c` | Ink on the raised surface FAB. |
-| `--ki-fab-surface-hover-bg` | `#f3f0eb` | Fill when hovered. |
+| `--ki-fab-surface-hover-bg` | `#f9f7f4` | Fill when hovered. |
 | `--ki-fab-surface-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
-| `--ki-fab-xl-icon-size` | `1.5rem` | Glyph size of the large FAB. |
-| `--ki-fab-xl-radius` | `14px` | Corner radius of the large FAB. |
-| `--ki-fab-xl-size` | `3.5rem` | Minimum footprint of the large FAB. |
+| `--ki-fab-xl-icon-size` | `2.25rem` | Glyph size of the large FAB. |
+| `--ki-fab-xl-radius` | `28px` | Corner radius of the large FAB. |
+| `--ki-fab-xl-size` | `6rem` | Minimum footprint of the large FAB. |
 
 ### `ki-fab-menu`
 
@@ -2005,7 +2005,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-menu-trigger-bg` | `#1d1a16` | Fill of the closed trigger in the default secondary variant: the secondary FAB's tonal fill, or in onmars v2 the primary FAB ink, so the accent stays on selection, links and focus. |
 | `--ki-fab-menu-trigger-fg` | `#ffffff` | Glyph ink on the closed secondary trigger. |
 | `--ki-fab-menu-trigger-gap` | `0.5rem` | Gap between the last action and the FAB. |
-| `--ki-fab-menu-trigger-hover-bg` | `#35322e` | Fill when hovered. |
+| `--ki-fab-menu-trigger-hover-bg` | `#1d1a16` | Fill when hovered. |
 | `--ki-fab-menu-trigger-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
 
 ### `ki-fab-menu-item`
@@ -2015,22 +2015,22 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-menu-item-active-bg` | `#ffffff` | Fill when pressed. |
 | `--ki-fab-menu-item-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
 | `--ki-fab-menu-item-backdrop-filter` | `none` | Complete optional filter behind the action. |
-| `--ki-fab-menu-item-bg` | `#ffffff` | Resting fill of the default action. |
+| `--ki-fab-menu-item-bg` | `#ffffff` | Surface of a floating action: a tonal fill, or in onmars v2 the raised surface with a hairline, so the accent stays on selection. |
 | `--ki-fab-menu-item-bg-image` | `none` | Optional image painted above the action fill. |
-| `--ki-fab-menu-item-border-color` | `rgba(24, 22, 19, 0.14)` | Color of the action edge, drawn at border-width. |
+| `--ki-fab-menu-item-border-color` | `rgba(24, 22, 19, 0.1)` | Color of the action edge, drawn at border-width. |
 | `--ki-fab-menu-item-border-width` | `1px` | Width of the action edge. A tonal action draws none; onmars v2 edges its surface actions with a hairline. |
 | `--ki-fab-menu-item-content-gap` | `0.5rem` | Space between the action glyph and label. |
 | `--ki-fab-menu-item-fg` | `#181613` | Label and icon ink on the action surface. |
 | `--ki-fab-menu-item-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface for action labels. |
-| `--ki-fab-menu-item-font-size` | `0.8125rem` | Text size for action labels. |
+| `--ki-fab-menu-item-font-size` | `0.9375rem` | Text size for action labels. |
 | `--ki-fab-menu-item-font-weight` | `600` | Text weight of an action label. |
-| `--ki-fab-menu-item-height` | `2.5rem` | Minimum block size and inline target of an action. |
-| `--ki-fab-menu-item-hover-bg` | `#f3f0eb` | Fill when hovered. |
+| `--ki-fab-menu-item-height` | `3rem` | Minimum block size and inline target of an action. |
+| `--ki-fab-menu-item-hover-bg` | `#ffffff` | Fill when hovered. |
 | `--ki-fab-menu-item-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
-| `--ki-fab-menu-item-hover-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Elevation of a hovered action. |
-| `--ki-fab-menu-item-icon-size` | `1.125rem` | Size of the glyph preceding an action label. |
+| `--ki-fab-menu-item-hover-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of a hovered action. |
+| `--ki-fab-menu-item-icon-size` | `1.25rem` | Size of the glyph preceding an action label. |
 | `--ki-fab-menu-item-line-height` | `1.5rem` | Line height of an action label. |
-| `--ki-fab-menu-item-padding-block` | `0.25rem` | Block padding for a wrapping action label. |
+| `--ki-fab-menu-item-padding-block` | `0.5rem` | Block padding for a wrapping action label. |
 | `--ki-fab-menu-item-padding-end` | `1rem` | Inline-end padding of an action. |
 | `--ki-fab-menu-item-padding-start` | `0.75rem` | Inline-start padding of an action. |
 | `--ki-fab-menu-item-primary-active-bg` | `#1d1a16` | Fill when pressed. |
@@ -2039,7 +2039,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-menu-item-primary-fg` | `#ffffff` | Ink of a primary action. |
 | `--ki-fab-menu-item-primary-hover-bg` | `#1d1a16` | Fill when hovered. |
 | `--ki-fab-menu-item-primary-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
-| `--ki-fab-menu-item-radius` | `10px` | Corner radius of an action. |
+| `--ki-fab-menu-item-radius` | `1000px` | Pill radius of an action. |
 | `--ki-fab-menu-item-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Elevation of a resting action. |
 | `--ki-fab-menu-item-surface-active-bg` | `#f9f7f4` | Fill when pressed. |
 | `--ki-fab-menu-item-surface-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
@@ -2876,15 +2876,16 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-segmented-item-bg-image` | `none` | Optional image layered over an unselected segment surface. |
 | `--ki-segmented-item-disabled-fg` | `#6b665f` | Ink of an unavailable segment. |
 | `--ki-segmented-item-fg` | `#5e5953` | Resting ink of an unselected segment, strengthened in contrast-more. |
+| `--ki-segmented-item-hover-fg` | `#181613` | Hover ink of an unselected segment. |
 | `--ki-segmented-item-radius` | `8px` | Corner radius of each segment. |
 | `--ki-segmented-radius` | `10px` | Corner radius of the control track. |
 | `--ki-segmented-selected-backdrop-filter` | `none` | Complete CSS backdrop filter behind the selected segment. |
-| `--ki-segmented-selected-bg` | `#ffffff` | Raised selected surface, lighter than the track in both schemes. |
+| `--ki-segmented-selected-bg` | `#1d1a16` | Fill of the selected segment. |
 | `--ki-segmented-selected-bg-image` | `none` | Optional image layered over the selected segment. |
-| `--ki-segmented-selected-border-color` | `rgba(0, 0, 0, 0.48)` | High-contrast selection boundary when elevation or surface differences are subtle. |
+| `--ki-segmented-selected-border-color` | `#1d1a16` | Outline of the selected segment. |
 | `--ki-segmented-selected-border-width` | `1px` | Width of the selection boundary. |
-| `--ki-segmented-selected-fg` | `#181613` | Ink of the selected segment. |
-| `--ki-segmented-selected-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05)` | Elevation of the selected segment. |
+| `--ki-segmented-selected-fg` | `#ffffff` | Ink of the selected segment. |
+| `--ki-segmented-selected-shadow` | `0 0 #0000` | Shadow of the selected segment. |
 | `--ki-segmented-track-backdrop-filter` | `none` | Complete CSS backdrop filter behind the track. |
 | `--ki-segmented-track-bg` | `#f3f0eb` | Solid surface for the segment track. |
 | `--ki-segmented-track-bg-image` | `none` | Optional image layered over the track surface. |
@@ -3224,9 +3225,9 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-suggestion-backdrop-filter` | `none` | Filter behind the chip surface. |
-| `--ki-suggestion-bg` | `rgba(0, 0, 0, 0)` | Resting chip surface. |
+| `--ki-suggestion-bg` | `#ffffff` | Resting chip surface. |
 | `--ki-suggestion-bg-image` | `none` | Image layered over the chip surface. |
-| `--ki-suggestion-border` | `#86827b` | Resting chip boundary. |
+| `--ki-suggestion-border` | `rgba(24, 22, 19, 0.14)` | Resting chip boundary. |
 | `--ki-suggestion-border-width` | `1px` | Boundary width for either suggestion variant. |
 | `--ki-suggestion-card-backdrop-filter` | `none` | Filter behind the card surface. |
 | `--ki-suggestion-card-bg` | `#ffffff` | Resting card surface. |
@@ -3245,22 +3246,25 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-suggestion-card-pressed-description-bg` | `#f3f0eb` | Pressed card surface beneath the description. |
 | `--ki-suggestion-card-pressed-description-fg` | `#5e5953` | Description over the pressed card surface. |
 | `--ki-suggestion-card-pressed-fg` | `#181613` | Title over the pressed card surface. |
-| `--ki-suggestion-card-radius` | `12px` | Corners of a starter card. |
+| `--ki-suggestion-card-radius` | `14px` | Corners of a starter card. |
 | `--ki-suggestion-card-weight` | `600` | Weight of the card title. |
 | `--ki-suggestion-description-line-height` | `1rem` | Line height of the card description. |
 | `--ki-suggestion-description-size` | `0.75rem` | Type size of the card description. |
+| `--ki-suggestion-description-weight` | `500` | Weight of the card description. |
 | `--ki-suggestion-fg` | `#181613` | Resting chip title. |
 | `--ki-suggestion-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface of the suggestion text. |
 | `--ki-suggestion-font-size` | `0.8125rem` | Type size of the prompt title. |
 | `--ki-suggestion-height` | `2rem` | Minimum painted height of a chip. |
 | `--ki-suggestion-hover-bg` | `#f3f0eb` | Chip surface on a hovering device. |
 | `--ki-suggestion-hover-fg` | `#181613` | Title over the chip hover surface. |
+| `--ki-suggestion-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer over the chip surface on a hovering device. |
 | `--ki-suggestion-inset` | `0.75rem` | Inline padding for either variant. |
 | `--ki-suggestion-line-height` | `1.5rem` | Line height of the prompt title. |
 | `--ki-suggestion-pressed-bg` | `#ebe7e1` | Chip surface while a pointer or key holds activation. |
 | `--ki-suggestion-pressed-fg` | `#181613` | Title over the pressed chip surface. |
-| `--ki-suggestion-radius` | `1000px` | Rounded outline of a chip. |
-| `--ki-suggestion-weight` | `500` | Weight of chip titles and card descriptions. |
+| `--ki-suggestion-pressed-scale` | `0.98` | Scale of a held suggestion. |
+| `--ki-suggestion-radius` | `8px` | Corners of a follow-up chip. |
+| `--ki-suggestion-weight` | `600` | Weight of follow-up chip titles. |
 | `--ki-suggestions-card-width` | `15rem` | Maximum inline size of each starter card. |
 | `--ki-suggestions-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface inherited by the suggestion group. |
 | `--ki-suggestions-gap` | `0.5rem` | Spacing between suggestions. |

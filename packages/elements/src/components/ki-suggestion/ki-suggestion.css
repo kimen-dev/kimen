@@ -54,7 +54,7 @@ button {
   );
   background-image: var(
     --_ki-suggestion-button-effect,
-    var(--_ki-suggestion-bg-image, var(--ki-suggestion-bg-image))
+    var(--_ki-suggestion-state-image, var(--_ki-suggestion-bg-image, var(--ki-suggestion-bg-image)))
   );
   backdrop-filter: var(
     --_ki-suggestion-button-effect,
@@ -95,6 +95,13 @@ button::after {
   :host(:hover) :where(.surface) {
     --_ki-suggestion-state-bg: var(--_ki-suggestion-hover-bg, var(--ki-suggestion-hover-bg));
     --_ki-suggestion-state-fg: var(--_ki-suggestion-hover-fg, var(--ki-suggestion-hover-fg));
+
+    /* The chip lays the hover layer over its fill, as ki-button does. A card
+       paints through its surface, so its button never shows the layer. */
+    --_ki-suggestion-state-image: linear-gradient(
+      var(--ki-suggestion-hover-overlay),
+      var(--ki-suggestion-hover-overlay)
+    );
     --_ki-suggestion-description-bg: var(--ki-suggestion-card-hover-description-bg);
     --_ki-suggestion-description-fg: var(--ki-suggestion-card-hover-description-fg);
   }
@@ -103,6 +110,7 @@ button::after {
 .surface:has(> button:is(:active, [data-ki-pressed])) {
   --_ki-suggestion-state-bg: var(--_ki-suggestion-pressed-bg, var(--ki-suggestion-pressed-bg));
   --_ki-suggestion-state-fg: var(--_ki-suggestion-pressed-fg, var(--ki-suggestion-pressed-fg));
+  --_ki-suggestion-state-image: initial;
   --_ki-suggestion-description-bg: var(--ki-suggestion-card-pressed-description-bg);
   --_ki-suggestion-description-fg: var(--ki-suggestion-card-pressed-description-fg);
 }

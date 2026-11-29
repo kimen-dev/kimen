@@ -19,18 +19,23 @@
       "material3": 44
     },
     "mcpApps": {
-      "raw": 586,
-      "brotli": 147
+      "raw": 863,
+      "gzip": 42,
+      "brotli": 250
     },
     "mcpAppsData": {
-      "raw": 284
+      "raw": 354,
+      "gzip": 13,
+      "brotli": 67
     },
     "mcpAppsForm": {
-      "raw": 284
+      "raw": 354,
+      "gzip": 13,
+      "brotli": 61
     },
     "fullSheetPages": {
-      "button": 51,
-      "tenComponents": 51
+      "button": 111,
+      "tenComponents": 111
     }
   }
 }

@@ -33,6 +33,10 @@
         "$value": "{ki.button.secondary.neutral.hover.bg}",
         "$description": "Chip surface on a hovering device."
       },
+      "hover-overlay": {
+        "$value": "{ki.surface.hover-overlay-inverse}",
+        "$description": "Layer over the chip surface on a hovering device."
+      },
       "hover-fg": {
         "$value": "{ki.text.high-em}",
         "$description": "Title over the chip hover surface."

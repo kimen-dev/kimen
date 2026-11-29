@@ -9,6 +9,10 @@
         "$value": "{ki.surface.s2}",
         "$description": "Chip surface on a hovering device."
       },
+      "hover-overlay": {
+        "$value": "{ki.surface.transparent}",
+        "$description": "Layer over the chip surface on a hovering device."
+      },
       "hover-fg": {
         "$value": "{ki.text.high-em}",
         "$description": "Title over the chip hover surface."

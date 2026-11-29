@@ -84,6 +84,7 @@ None.
 - `--ki-suggestion-height`: Minimum painted height of a chip. Default: `var(--ki-control-compact-pill-height)`.
 - `--ki-suggestion-hover-bg`: Chip surface on a hovering device. Default: onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-surface-s2)`.
 - `--ki-suggestion-hover-fg`: Title over the chip hover surface. Default: `var(--ki-text-high-em)`.
+- `--ki-suggestion-hover-overlay`: Layer over the chip surface on a hovering device. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-suggestion-inset`: Inline padding for either variant. Default: `var(--ki-control-compact-pill-inset)`.
 - `--ki-suggestion-line-height`: Line height of the prompt title. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-suggestion-pressed-bg`: Chip surface while a pointer or key holds activation. Default: `var(--ki-surface-s3)`.
