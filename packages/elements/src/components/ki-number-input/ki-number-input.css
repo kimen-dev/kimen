@@ -24,6 +24,11 @@
   line-height: var(--ki-number-input-label-line-height);
 }
 
+[part="help"],
+[part="error"] {
+  contain: inline-size;
+}
+
 [part="field"] {
   --_ki-number-input-control-height: max(
     var(--ki-density-target-min),

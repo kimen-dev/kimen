@@ -9,6 +9,10 @@
         "$value": "{ki.space.7xl}",
         "$description": "dimension used by the select component for min target."
       },
+      "min-inline-size": {
+        "$value": "{ki.layout.spacing.26xl}",
+        "$description": "Minimum inline size of the select."
+      },
       "padding-inline": {
         "$value": "{ki.space.lg}",
         "$description": "dimension used by the select component for padding inline."

@@ -209,3 +209,9 @@ Feature: Select
     When the user opens each listbox
     Then the select listbox is opaque and matches the combobox listbox
     And the select listbox paints without a background image or backdrop filter
+
+  # S31
+  Scenario: The select minimum width can be themed
+    Given an empty select with a custom minimum width in a content-sized row
+    When the row renders
+    Then the select uses the themed minimum width

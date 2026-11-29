@@ -2584,6 +2584,7 @@
   --ki-segment-font-weight:var(--ki-typography-weight-body-medium);
   --ki-select-height:var(--ki-space-12xl);
   --ki-select-min-target:var(--ki-space-7xl);
+  --ki-select-min-inline-size:var(--ki-layout-spacing-26xl);
   --ki-select-padding-inline:var(--ki-space-lg);
   --ki-select-gap:var(--ki-space-xs);
   --ki-select-radius:var(--ki-radius-component-md);
@@ -2621,7 +2622,7 @@
   --ki-select-disabled-border:var(--ki-outline-base-em);
   --ki-select-disabled-label-fg:var(--ki-text-base-em);
   --ki-select-placeholder-fg:var(--ki-text-supporting);
-  --ki-select-listbox-bg:var(--ki-surface-raised);
+  --ki-select-listbox-bg:var(--ki-surface-special-blur-base-light);
   --ki-select-listbox-bg-image:var(--ki-surface-image-listbox);
   --ki-select-listbox-backdrop-blur:var(--ki-blur-48); /* deprecated since 0.1.0, removed in 1.0.0: use --ki-select-listbox-backdrop-filter */
   --ki-select-listbox-backdrop-filter:var(--ki-effect-component-listbox-backdrop-filter);

@@ -654,7 +654,7 @@
       "--ki-select-listbox-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Fill for the floating listbox.",
+        "description": "color used by the select component for listbox background (MarsUI Dropmenu panel Surface/Special/blur_base_light, opaque in onmars v2; pair with --ki-select-listbox-backdrop-filter).",
         "replacement": null,
         "required": false,
         "type": null
@@ -703,6 +703,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "shadow used by the select component for the listbox: MarsUI elevation ramp e3 (brief §5), the medium floating-surface level, replacing the former hand-composed offset/color shadow. Declared level: e3 (M3 analog: menu/dialog band; material3 overrides to e2 = md.sys.elevation.level2 for menus).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-min-inline-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum inline size of the select.",
         "replacement": null,
         "required": false,
         "type": null
