@@ -93,6 +93,16 @@ function required<T>(value: T | null | undefined): T {
   return value;
 }
 
+// The theme's collapsed bar height, resolved where the bar inherits its tokens.
+function appBarHeight(scope: HTMLElement): number {
+  const probe = document.createElement('div');
+  probe.style.blockSize = 'var(--ki-app-bar-height)';
+  scope.append(probe);
+  const { height } = probe.getBoundingClientRect();
+  probe.remove();
+  return height;
+}
+
 function part(host: HTMLElement, name: string): HTMLElement {
   const element = host.shadowRoot?.querySelector<HTMLElement>(`[part~="${name}"]`);
   if (!element) throw new Error(`Missing TopNav part ${name}`);
@@ -250,31 +260,44 @@ it('S3: keeps three direct actions and exposes the remaining two in order', asyn
   );
 });
 
-it('S4: collapses the Material 3 XL bar to its medium height inside a nested scroller', async () => {
-  const { scroller, bar } = mountScrollBar('size="xl" scroll-behavior="collapse"');
-  scroller.setAttribute('data-ki-theme', 'material3');
-  await expect.element(heading()).toBeVisible();
-  const surface = part(bar, 'bar');
-  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-  expect(Math.abs(surface.getBoundingClientRect().height - 9.5 * rem)).toBeLessThanOrEqual(0.5);
-  expect((heading().element() as HTMLElement).getBoundingClientRect().top).toBeGreaterThan(
-    page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
-  );
-  scroller.scrollTop = 160;
-  await expect
-    .poll(() => Math.abs(surface.getBoundingClientRect().height - 4 * rem) <= 0.5)
-    .toBe(true);
-  expect((heading().element() as HTMLElement).getBoundingClientRect().top).toBeLessThan(
-    page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
-  );
-  expect(
-    Math.abs(surface.getBoundingClientRect().top - scroller.getBoundingClientRect().top),
-  ).toBeLessThanOrEqual(0.5);
-  scroller.scrollTop = 0;
-  await expect
-    .poll(() => Math.abs(surface.getBoundingClientRect().height - 9.5 * rem) <= 0.5)
-    .toBe(true);
-});
+// Material 3 keeps its fixed 152px expanded and 64px collapsed heights; onmars
+// fits the title rows and collapses to its own app bar height.
+it.each([
+  { theme: 'onmars', expandedRem: null, mediumRem: null },
+  { theme: 'material3', expandedRem: 9.5, mediumRem: 4 },
+])(
+  'S4: collapses the $theme XL bar to its medium height inside a nested scroller',
+  async ({ theme, expandedRem, mediumRem }) => {
+    const { scroller, bar } = mountScrollBar('size="xl" scroll-behavior="collapse"');
+    if (theme === 'material3') scroller.setAttribute('data-ki-theme', 'material3');
+    await expect.element(heading()).toBeVisible();
+    const surface = part(bar, 'bar');
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const medium = appBarHeight(scroller);
+    if (mediumRem !== null) expect(Math.abs(medium - mediumRem * rem)).toBeLessThanOrEqual(0.5);
+    const expanded = surface.getBoundingClientRect().height;
+    if (expandedRem !== null)
+      expect(Math.abs(expanded - expandedRem * rem)).toBeLessThanOrEqual(0.5);
+    expect(expanded).toBeGreaterThan(medium);
+    expect((heading().element() as HTMLElement).getBoundingClientRect().top).toBeGreaterThan(
+      page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
+    );
+    scroller.scrollTop = 160;
+    await expect
+      .poll(() => Math.abs(surface.getBoundingClientRect().height - medium) <= 0.5)
+      .toBe(true);
+    expect((heading().element() as HTMLElement).getBoundingClientRect().top).toBeLessThan(
+      page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
+    );
+    expect(
+      Math.abs(surface.getBoundingClientRect().top - scroller.getBoundingClientRect().top),
+    ).toBeLessThanOrEqual(0.5);
+    scroller.scrollTop = 0;
+    await expect
+      .poll(() => Math.abs(surface.getBoundingClientRect().height - expanded) <= 0.5)
+      .toBe(true);
+  },
+);
 
 it.each(['lg', 'xl'])(
   'S29: a %s app bar keeps its heading clear of the controls row',
@@ -637,8 +660,8 @@ it('S18: changes to the compact height with no transition under reduced motion',
     const { scroller, bar } = mountScrollBar('size="lg" scroll-behavior="collapse"');
     await expect.element(heading()).toBeVisible();
     const surface = part(bar, 'bar');
+    const target = appBarHeight(scroller);
     scroller.scrollTop = 160;
-    const target = 4 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
     await expect
       .poll(() => Math.abs(surface.getBoundingClientRect().height - target) <= 0.5)
       .toBe(true);
