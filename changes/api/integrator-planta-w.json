@@ -1,0 +1,22 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9909709cc8da09ef5ccabd78ec8f23f7379633cbc3dc32ce7555f6ea465748dc",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "ab1f9e94c34067262f7bdc6c4fd5aa89d915b67653359b72d8482c64e2defcbf",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "d3813f1cc15306f9cd30c83607a35e6709be3f556aaaaff1e816438a20211946",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "906bd6b270327d8364040da807ac03e15062f18cdb58a8b54683859c6940cb0c",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-mobile-nav": "ebd95c2f592a3f8ad53c4eec186b9c61a9132787585465932b3213da60401fb0",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-mobile-nav-item": "94023613c4ccb70a8864637668eb6da49380eae454a6a33436470dd20584b073"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Integrate the second planta batch: lots W1-W13 change the shared Stencil component typings and the onmars ki-mobile-nav and ki-mobile-nav-item tag sheets",
+  "release": "major",
+  "schemaVersion": 2
+}
