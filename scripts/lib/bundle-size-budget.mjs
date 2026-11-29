@@ -177,6 +177,21 @@ const INTEGRATOR_PLANTA_SHARED_DELTAS = {
   fullSheetPages: { button: 98, tenComponents: 155 },
 };
 
+// Shared byte deltas for the planta-w integrator batch (lots W1–W13), measured
+// on the combined branch after merging main at b0403aab. As above, each lot's
+// component allowance covers its own growth and these cover what only the
+// combination adds; size raises for the batch were approved by the founder.
+// Gzip is measured with Node's bundled zlib, as on the CI runner, plus 2 %.
+const INTEGRATOR_PLANTA_W_SHARED_DELTAS = {
+  mcpApps: { raw: 1_585, gzip: 2_625, brotli: 2_107 },
+  mcpAppsData: { raw: 979, brotli: 37 },
+  mcpAppsForm: { raw: 1_299, gzip: 412, brotli: 425 },
+  genuiHost: { raw: 131 },
+  tokenStylesheets: { onmars: 145 },
+  pages: { tenComponents: 353 },
+  fullSheetPages: { button: 293, tenComponents: 538 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -189,7 +204,11 @@ export function deriveBundleSizeBudgets(components) {
     pages: { ...BASE_BUDGETS.pages },
     fullSheetPages: { ...BASE_BUDGETS.fullSheetPages },
   };
-  for (const shared of [INTEGRATOR_060_SHARED_DELTAS, INTEGRATOR_PLANTA_SHARED_DELTAS]) {
+  for (const shared of [
+    INTEGRATOR_060_SHARED_DELTAS,
+    INTEGRATOR_PLANTA_SHARED_DELTAS,
+    INTEGRATOR_PLANTA_W_SHARED_DELTAS,
+  ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
         limits[target][metric] += bytes;
