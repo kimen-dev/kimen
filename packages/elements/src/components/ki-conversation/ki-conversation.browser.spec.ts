@@ -291,6 +291,45 @@ it('S19 applies the jump offset and shadow configured by the theme', async () =>
   }
 });
 
+it('S19 keeps the configured jump shadow while the control is hovered and pressed', async () => {
+  try {
+    await browserCommands.emulateReducedMotion('reduce');
+    const { conversation, viewport } = await mount();
+    const shadow = 'rgb(15, 20, 25) 0px 1px 3px 0px';
+    conversation.style.setProperty('--ki-conversation-jump-shadow', shadow);
+    await pause(viewport);
+    const button = jump.element();
+    expect(getComputedStyle(button).boxShadow).toBe(shadow);
+
+    await userEvent.hover(button);
+    await expect.poll(() => button.matches(':hover')).toBe(true);
+    expect(getComputedStyle(button).boxShadow).toBe(shadow);
+
+    const down = new Promise<void>((resolve) => {
+      button.addEventListener(
+        'pointerdown',
+        () => {
+          resolve();
+        },
+        { once: true },
+      );
+    });
+    // Chaining starts the press without waiting for its release, so the
+    // pressed style can be read while the mouse button is still down.
+    const release = userEvent.click(button, { delay: 300 }).then(() => undefined);
+    await Promise.race([down, release]);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const pressed = {
+      active: button.matches(':active'),
+      shadow: getComputedStyle(button).boxShadow,
+    };
+    await release;
+    expect(pressed).toEqual({ active: true, shadow });
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
 it('S9 exposes a named polite log with named articles, separate from the composer', async () => {
   fixture.innerHTML = `
     <ki-conversation label="Project chat">

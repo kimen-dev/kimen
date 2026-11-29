@@ -40,7 +40,10 @@
 }
 
 [part="jump"] {
+  /* The floating control keeps its own elevation in every pointer state. */
   --ki-button-secondary-rest-shadow: var(--ki-conversation-jump-shadow);
+  --ki-button-secondary-hover-shadow: var(--ki-conversation-jump-shadow);
+  --ki-button-secondary-active-shadow: var(--ki-conversation-jump-shadow);
 
   position: absolute;
   inset-block-end: var(--ki-conversation-jump-offset, var(--ki-layout-spacing-md));
