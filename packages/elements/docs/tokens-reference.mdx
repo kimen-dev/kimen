@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2560
+The value tables list 564 semantic and 2554
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1487,6 +1487,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-carousel-control-size` | `2rem` | Resting carousel control size before applying the density target floor. |
 | `--ki-carousel-full-screen-block-size` | `20rem` | Block size of the vertical carousel viewport. |
 | `--ki-carousel-gap` | `0.75rem` | Gap between carousel slides and between the viewport and the controls. |
+| `--ki-carousel-intrinsic-inline-size` | `24rem` | Inline size contributed by the carousel viewport in shrink-to-fit layouts. |
 | `--ki-carousel-preview-min-inline-size` | `2rem` | Minimum inline size of a decorative carousel preview when space permits. |
 | `--ki-carousel-radius` | `16px` | Corner radius shared by the carousel viewport and slide surfaces. |
 
@@ -1708,18 +1709,24 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-confirmation-bg-image` | `none` | Optional image painted over the solid confirmation background. |
 | `--ki-confirmation-border` | `rgba(24, 22, 19, 0.16)` | Boundary of the confirmation surface. |
 | `--ki-confirmation-border-width` | `1px` | Stroke width of the confirmation boundary. |
+| `--ki-confirmation-details-column-gap` | `0.75rem` | Gap between detail labels and values. |
+| `--ki-confirmation-details-row-gap` | `0.25rem` | Gap between rows of request details. |
 | `--ki-confirmation-fg` | `#181613` | Text on the confirmation surface. |
 | `--ki-confirmation-gap` | `0.75rem` | Block separation between confirmation rows. |
 | `--ki-confirmation-heading-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface of the pending question. |
+| `--ki-confirmation-heading-gap` | `0.25rem` | Gap between the question and tool identifier. |
 | `--ki-confirmation-inline-gap` | `0.5rem` | Space between text and controls in a row. |
 | `--ki-confirmation-padding` | `1rem` | Space between the prompt's edge and its content. |
 | `--ki-confirmation-radius` | `16px` | Corner radius of the confirmation surface. |
+| `--ki-confirmation-supporting-fg` | `#5e5953` | Ink of the tool identifier and detail labels. |
 
 ### `ki-conversation`
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-conversation-gap` | `1rem` | Space between messages in the transcript. |
+| `--ki-conversation-jump-offset` | `0.5rem` | Jump button inset from the log's block-end edge. |
+| `--ki-conversation-jump-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Resting elevation of the jump button. |
 | `--ki-conversation-max-width` | `42rem` | Maximum inline size of the transcript. |
 | `--ki-message-assistant-fg` | `#181613` | Text ink of an assistant reply on the page surface. |
 | `--ki-message-avatar-backdrop-filter` | `none` | Complete filter behind the default assistant avatar. |
@@ -1806,6 +1813,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-details-bg-image` | `none` | Optional image painted over the disclosure surface. |
 | `--ki-details-body-bg` | `#ffffff` | Surface color of the disclosure body. |
 | `--ki-details-body-fg` | `#5e5953` | Supporting text color of the disclosure body. |
+| `--ki-details-body-padding-block-start` | `0.25rem` | Space between the summary and body content. |
 | `--ki-details-border` | `rgba(24, 22, 19, 0.1)` | Color of the disclosure frame and accordion separators. |
 | `--ki-details-border-width` | `1px` | Width of the disclosure or accordion frame. |
 | `--ki-details-disabled-fg` | `#5e5953` | Text and icon color of a disabled summary. |
@@ -2360,7 +2368,7 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-contrast-more-list-item-divider-color` | `rgba(0, 0, 0, 0.48)` | --ki-list-item-divider-color under more contrast: row dividers at 3:1 or more. |
 | `--ki-list-bg` | `#ffffff` | color used by the list component for background. |
-| `--ki-list-gap` | `0rem` | Gap between list rows. Increase it to separate the contiguous rows. |
+| `--ki-list-gap` | `0.125rem` | Gap between list rows. |
 | `--ki-list-item-checkbox-radius` | `2px` | Corner radius of a multiple-selection indicator. |
 | `--ki-list-item-checkbox-selected-bg` | `#1d1a16` | Fill of the selected multiple-choice indicator. |
 | `--ki-list-item-checkbox-selected-fg` | `#ffffff` | Check mark ink on the selected indicator. |
@@ -2418,7 +2426,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-list-item-xl-primary-line-height` | `1.5rem` | dimension used by the list component for xl primary line height (List 10063:2066 xl). |
 | `--ki-list-item-xl-secondary-font-size` | `0.8125rem` | Secondary font size at size xl. |
 | `--ki-list-item-xl-secondary-line-height` | `1.25rem` | dimension used by the list component for xl secondary line height (List 10063:2066 xl). |
-| `--ki-list-padding` | `0rem` | dimension used by the list component for padding. |
+| `--ki-list-padding` | `0.25rem` | List container padding. |
+| `--ki-list-radius` | `12px` | List container corner radius. |
 
 ### `ki-markdown`
 
@@ -2434,11 +2443,12 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-markdown-inline-code-bg` | `#f3f0eb` | Solid backing of an inline code span. |
 | `--ki-markdown-inline-code-bg-image` | `none` | Optional image over the inline code backing. |
 | `--ki-markdown-inline-code-fg` | `#181613` | Ink for source within an inline code span. |
+| `--ki-markdown-list-indent` | `1.625rem` | Minimum inline space reserved for list markers. |
 | `--ki-markdown-muted-backdrop-filter` | `none` | Complete backdrop filter for quotes and table headings. |
 | `--ki-markdown-muted-bg` | `rgba(0, 0, 0, 0)` | Backing of quotes and table headings. |
 | `--ki-markdown-muted-bg-image` | `none` | Optional image over the muted backing. |
 | `--ki-markdown-muted-fg` | `#5e5953` | Ink for quotes and table headings, strengthened under more contrast. |
-| `--ki-markdown-quote-border` | `rgba(24, 22, 19, 0.16)` | Logical start rule of a quotation and the ink of a thematic divider. |
+| `--ki-markdown-quote-border` | `rgba(24, 22, 19, 0.16)` | Logical start rule of a quotation. |
 
 ### `ki-menu`
 
@@ -2450,7 +2460,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-menu-border` | `rgba(24, 22, 19, 0.1)` | Popup edge and the filter divider. |
 | `--ki-menu-border-width` | `1px` | Thickness of menu border and dividers. |
 | `--ki-menu-fg` | `#181613` | Text over the popup surface. |
-| `--ki-menu-filter-icon-size` | `1.25rem` | Size of the search icon. |
+| `--ki-menu-filter-icon-size` | `1.25rem` | Size of the filter icons. |
 | `--ki-menu-focus-color` | `#bb4e2a` | Color of a visible keyboard focus outline. |
 | `--ki-menu-focus-width` | `0.125rem` | Width of a visible keyboard focus outline. |
 | `--ki-menu-font-family` | `'Instrument Sans', system-ui, sans-serif` | Family for action labels and the filter. |
@@ -2458,6 +2468,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-menu-gap` | `0.5rem` | Inline space between the parts of a row. |
 | `--ki-menu-group-bg` | `#f9f7f4` | Background behind group labels. |
 | `--ki-menu-group-fg` | `#5e5953` | Foreground for group labels. |
+| `--ki-menu-group-label-padding-block-end` | `0.25rem` | Padding below a group title. |
+| `--ki-menu-group-label-padding-block-start` | `0.5rem` | Space above a group title. |
 | `--ki-menu-group-label-weight` | `600` | Weight of group labels. |
 | `--ki-menu-inline-padding` | `0.5rem` | Start and end inset of an action, group label, or filter. |
 | `--ki-menu-item-bg` | `#f9f7f4` | Background behind resting actions. |
@@ -2500,28 +2512,37 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-floating-bg` | `#f9f7f4` | Floating bar surface. |
 | `--ki-mobile-nav-floating-inset` | `1rem` | Space beside and below the floating bar. |
 | `--ki-mobile-nav-floating-padding` | `0.5rem` | Inline padding inside the floating bar. |
-| `--ki-mobile-nav-floating-radius` | `1000px` | Floating bar pill shape. |
-| `--ki-mobile-nav-floating-shadow` | `0 4px 12px 0 rgba(24, 22, 19, 0.07), 0 20px 44px 0 rgba(24, 22, 19, 0.12), 0 18px 40px 0 transparent` | Elevation of the floating bar. |
+| `--ki-mobile-nav-floating-radius` | `14px` | Floating bar corner radius. |
+| `--ki-mobile-nav-floating-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of the floating bar. |
 | `--ki-mobile-nav-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface for the bar and its destination labels. |
-| `--ki-mobile-nav-height` | `4rem` | Minimum height before the safe area and border are added. |
-| `--ki-mobile-nav-indicator-bg` | `#ffebe5` | Fill behind the current destination icon. |
-| `--ki-mobile-nav-indicator-block-size` | `1.75rem` | Current icon pill height. |
-| `--ki-mobile-nav-indicator-fg` | `#ad411c` | Icon ink on the current destination fill. |
+| `--ki-mobile-nav-height` | `3.5rem` | Minimum height before the safe area and border are added. |
+| `--ki-mobile-nav-indicator-bg` | `rgba(0, 0, 0, 0)` | Fill behind the current destination icon. |
+| `--ki-mobile-nav-indicator-block-size` | `1.5rem` | Current icon pill height. |
+| `--ki-mobile-nav-indicator-fg` | `#9a3715` | Ink of the current destination icon. |
 | `--ki-mobile-nav-indicator-inline-size` | `3.5rem` | Current icon pill width. |
-| `--ki-mobile-nav-indicator-radius` | `1000px` | Current icon pill corner radius. |
+| `--ki-mobile-nav-indicator-outline-width` | `0rem` | Outline width of the current icon indicator. |
+| `--ki-mobile-nav-indicator-radius` | `0rem` | Corner radius of the current icon indicator. |
 
 ### `ki-mobile-nav-item`
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-mobile-nav-item-current-fg` | `#ad411c` | Label ink of the current destination on the fixed or floating bar. |
+| `--ki-mobile-nav-item-active-bg` | `#ebe7e1` | Pressed destination background. |
+| `--ki-mobile-nav-item-current-bg` | `#ffebe5` | Current destination background. |
+| `--ki-mobile-nav-item-current-fg` | `#9a3715` | Current destination ink. |
 | `--ki-mobile-nav-item-fg` | `#5e5953` | Foreground ink of an inactive destination on the fixed or floating bar. |
 | `--ki-mobile-nav-item-focus-radius` | `8px` | Corner radius of the keyboard focus indication. |
 | `--ki-mobile-nav-item-font-size` | `0.6875rem` | Destination label font size. |
 | `--ki-mobile-nav-item-font-weight` | `600` | Destination label font weight. |
 | `--ki-mobile-nav-item-gap` | `0.125rem` | Gap between the glyph and its label. |
+| `--ki-mobile-nav-item-hover-bg` | `#ebe7e1` | Hovered destination background. |
+| `--ki-mobile-nav-item-hover-fg` | `#181613` | Hovered or pressed destination ink. |
 | `--ki-mobile-nav-item-icon-size` | `1.25rem` | Destination glyph size. |
 | `--ki-mobile-nav-item-line-height` | `1rem` | Destination label line height. |
+| `--ki-mobile-nav-item-margin-block` | `0.25rem` | Inset above and below a destination. |
+| `--ki-mobile-nav-item-margin-inline` | `0.125rem` | Inset beside a destination. |
+| `--ki-mobile-nav-item-motion-duration` | `150ms` | Duration of destination colour transitions. |
+| `--ki-mobile-nav-item-radius` | `8px` | Destination corner radius. |
 | `--ki-mobile-nav-item-target-min` | `48px` | Minimum block and inline link target size. |
 
 ### `ki-note`
@@ -2682,6 +2703,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-prompt-input-feedback-bg` | `#f9f7f4` | Surface immediately behind attachment rejection text. |
 | `--ki-prompt-input-feedback-fg` | `#c21a45` | Attachment rejection text on the composer surface. |
 | `--ki-prompt-input-fg` | `#181613` | Draft text on the composer surface. |
+| `--ki-prompt-input-focus-ring-color` | `#bb4e2a` | Outline color of the focused composer. |
+| `--ki-prompt-input-focus-ring-offset` | `0.125rem` | Outline offset of the focused composer. |
+| `--ki-prompt-input-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | Glow behind the focused composer outline. |
+| `--ki-prompt-input-focus-ring-width` | `0.125rem` | Outline width of the focused composer. |
 | `--ki-prompt-input-max-height` | `12rem` | Maximum height of the draft before the textarea scrolls. |
 | `--ki-prompt-input-min-height` | `3rem` | Minimum height of the editable draft. |
 | `--ki-prompt-input-padding` | `0.5rem` | Inset and spacing between rows in the composer. |
@@ -2824,60 +2849,25 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-search-bar-backdrop-filter` | `none` | Complete backdrop filter for the bar. |
-| `--ki-search-bar-bg` | `#ffffff` | Fill of the collapsed and docked bar. |
+| `--ki-search-bar-bg` | `#f3f0eb` | Fill of the collapsed and docked bar. |
 | `--ki-search-bar-bg-image` | `none` | Optional image painted over the bar fill. |
-| `--ki-search-bar-border` | `#86827b` | Resting edge of the search bar. |
-| `--ki-search-bar-border-width` | `1px` | Edge width of the search bar. |
 | `--ki-search-bar-fg` | `#181613` | Query ink over the search bar. |
-| `--ki-search-bar-focus-bg` | `#ffffff` | Focused search bar fill. |
-| `--ki-search-bar-focus-ring-inset` | `0rem` | Distance the focus ring of the search bar moves inside its edge. |
-| `--ki-search-bar-focus-ring-offset` | `0.125rem` | Gap from the edge of the search bar to its focus ring. |
-| `--ki-search-bar-focus-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | Halo around the focused search bar. |
-| `--ki-search-bar-height` | `2.5rem` | Minimum height of the search bar. |
-| `--ki-search-bar-hover-bg` | `#ebe7e1` | Hovered search bar fill. |
-| `--ki-search-bar-hover-border` | `rgba(0, 0, 0, 0.56)` | Hovered edge of the search bar. |
-| `--ki-search-bar-padding-inline-end` | `0.625rem` | Search bar end inset. |
-| `--ki-search-bar-padding-inline-start` | `0.625rem` | Search bar start inset. |
+| `--ki-search-bar-height` | `3.5rem` | Minimum height of the search bar, 56px at the default root size. |
 | `--ki-search-bar-placeholder` | `#5e5953` | Placeholder ink exposed by the Search API. |
 | `--ki-search-bar-placeholder-fg` | `#5e5953` | Default contrast pair for placeholder text over the search bar. |
-| `--ki-search-bar-radius` | `10px` | Corner of the collapsed and docked bar. |
-| `--ki-search-control-radius` | `8px` | Corner of a search bar action. |
-| `--ki-search-control-size` | `2rem` | Base size of a search bar action. |
-| `--ki-search-density-scale` | `1` | Density offset multiplier for the bar and docked rows. |
+| `--ki-search-bar-radius` | `1000px` | Pill corner of the collapsed and docked bar. |
+| `--ki-search-control-size` | `2.75rem` | Base size of actions and minimum height of search rows. |
 | `--ki-search-group-heading-family` | `'Instrument Sans', system-ui, sans-serif` | Font family for the recent-query group heading. |
-| `--ki-search-input-line-height` | `1.5rem` | Line height of the search bar query. |
-| `--ki-search-input-padding-inline` | `0.25rem` | Inline inset of the search bar query. |
-| `--ki-search-input-size` | `0.8125rem` | Query font size in the search bar. |
 | `--ki-search-input-touch-size` | `1rem` | Minimum input font size on coarse pointers to avoid focus zoom. |
-| `--ki-search-input-weight` | `500` | Weight of the search bar query. |
-| `--ki-search-modal-bar-height` | `3.5rem` | Minimum height of the fullscreen bar. |
-| `--ki-search-modal-bg` | `#f9f7f4` | Fill of the fullscreen dialog. |
-| `--ki-search-modal-option-active-bg` | `#f3f0eb` | Fill of a hovered or active fullscreen option. |
-| `--ki-search-modal-row-height` | `2.75rem` | Minimum height of a fullscreen row. |
-| `--ki-search-option-active-bg` | `#ebe7e1` | Fill of a hovered or active docked option. |
+| `--ki-search-option-active-bg` | `#f3f0eb` | Fill of the focused or hovered suggestion. |
 | `--ki-search-option-active-fg` | `#181613` | Ink of the focused or hovered suggestion. |
 | `--ki-search-option-active-supporting-fg` | `#5e5953` | Description ink on the focused or hovered suggestion. |
-| `--ki-search-option-gap` | `0.5rem` | Gap between a docked row label and its icon. |
-| `--ki-search-option-height` | `2rem` | Minimum height of a docked row. |
-| `--ki-search-option-line-height` | `1.5rem` | Line height of docked row text. |
-| `--ki-search-option-padding-block` | `0.125rem` | Block inset of a docked row. |
-| `--ki-search-option-padding-inline` | `0.5rem` | Inline inset of a docked row. |
-| `--ki-search-option-radius` | `8px` | Corner of a docked option. |
-| `--ki-search-option-size` | `0.8125rem` | Title text size of a docked row. |
-| `--ki-search-option-touch-height` | `44px` | Docked row and removal target on coarse pointers. |
 | `--ki-search-view-backdrop-filter` | `none` | Complete backdrop filter for the search view. |
-| `--ki-search-view-bg` | `#f9f7f4` | Fill of the docked view. |
+| `--ki-search-view-bg` | `#f9f7f4` | Raised fill of the docked and full-screen view. |
 | `--ki-search-view-bg-image` | `none` | Optional image painted over the view fill. |
-| `--ki-search-view-border` | `rgba(24, 22, 19, 0.1)` | Edge of the docked view. |
-| `--ki-search-view-border-width` | `1px` | Edge width of the docked view. |
-| `--ki-search-view-control-icon-size` | `1.5rem` | Glyph size of a fullscreen view action. |
-| `--ki-search-view-control-radius` | `12px` | Corner of a fullscreen view action. |
-| `--ki-search-view-control-size` | `3rem` | Base size of a fullscreen view action. |
 | `--ki-search-view-divider` | `rgba(24, 22, 19, 0.1)` | Divider separating the active field and full-screen results. |
 | `--ki-search-view-fg` | `#181613` | Ink over the search view. |
-| `--ki-search-view-gap` | `0.25rem` | Gap from the bar to the docked view. |
-| `--ki-search-view-padding-inline` | `0.25rem` | Inline inset of the docked view. |
-| `--ki-search-view-radius` | `12px` | Corner of the docked view. |
+| `--ki-search-view-radius` | `20px` | Corner for the docked view. |
 | `--ki-search-view-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Resting elevation of the docked view. |
 | `--ki-search-view-supporting-fg` | `#5e5953` | Ink for descriptions and the recent-search group label. |
 
@@ -3036,6 +3026,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sidebar-group-font-family` | `'Instrument Sans', system-ui, sans-serif` | Group heading typeface. |
 | `--ki-sidebar-group-font-size` | `0.75rem` | Group heading font size. |
 | `--ki-sidebar-group-gap` | `0.375rem` | Space before a group of routes. |
+| `--ki-sidebar-group-label-padding-block-end` | `0.5rem` | Padding below a group heading. |
+| `--ki-sidebar-group-label-padding-block-start` | `0.75rem` | Padding above a heading that follows another destination. |
 | `--ki-sidebar-group-line-height` | `1rem` | Group heading line height. |
 | `--ki-sidebar-icon-size` | `1.25rem` | Leading and toggle icon edge. |
 | `--ki-sidebar-item-backdrop-filter` | `none` | Complete backdrop filter for the row or toggle. |
@@ -3333,7 +3325,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-switch-lg-control-width` | `3.5rem` | dimension used by the switch component for the control footprint width at size lg. |
 | `--ki-switch-lg-label-font-size` | `0.9375rem` | Label font size. |
 | `--ki-switch-lg-label-line-height` | `1.5rem` | Label line height. |
-| `--ki-switch-lg-min-target` | `2rem` | dimension used by the switch component for min target at size lg. |
+| `--ki-switch-lg-min-target` | `3.5rem` | Minimum inline size of the switch. |
 | `--ki-switch-lg-thumb-inset` | `0.125rem` | dimension used by the switch component for thumb inset at size lg. |
 | `--ki-switch-lg-thumb-radius` | `6px` | dimension used by the switch component for thumb radius at size lg. |
 | `--ki-switch-lg-thumb-size` | `1.25rem` | dimension used by the switch component for thumb block size at size lg. |
@@ -3342,13 +3334,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-switch-lg-track-radius` | `8px` | dimension used by the switch component for track radius at size lg. |
 | `--ki-switch-lg-track-width` | `3rem` | dimension used by the switch component for track width at size lg. |
 | `--ki-switch-lg-well-radius` | `10px` | dimension used by the switch component for the well radius at size lg. |
-| `--ki-switch-min-target` | `1.75rem` | dimension used by the switch component for min target at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes. |
+| `--ki-switch-min-target` | `3rem` | Minimum inline size of the switch. |
 | `--ki-switch-sm-control-height` | `1.75rem` | dimension used by the switch component for the control footprint height at size sm. |
 | `--ki-switch-sm-control-width` | `2.5rem` | dimension used by the switch component for the control footprint width at size sm. |
 | `--ki-switch-sm-gap` | `0.5rem` | dimension used by the switch component for the gap between the control and its label at size sm. |
 | `--ki-switch-sm-label-font-size` | `0.8125rem` | dimension used by the switch component for the label font size at size sm. |
 | `--ki-switch-sm-label-line-height` | `1.25rem` | dimension used by the switch component for the label line height at size sm. |
-| `--ki-switch-sm-min-target` | `1.75rem` | dimension used by the switch component for min target at size sm. |
+| `--ki-switch-sm-min-target` | `2.5rem` | Minimum inline size of the switch. |
 | `--ki-switch-sm-thumb-inset` | `0.125rem` | dimension used by the switch component for thumb inset at size sm. |
 | `--ki-switch-sm-thumb-radius` | `4px` | dimension used by the switch component for thumb radius at size sm. |
 | `--ki-switch-sm-thumb-size` | `0.875rem` | dimension used by the switch component for thumb block size at size sm. |
@@ -3384,7 +3376,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-switch-xl-control-width` | `4rem` | dimension used by the switch component for the control footprint width at size xl. |
 | `--ki-switch-xl-label-font-size` | `0.9375rem` | Label font size. |
 | `--ki-switch-xl-label-line-height` | `1.5rem` | Label line height. |
-| `--ki-switch-xl-min-target` | `2.5rem` | dimension used by the switch component for min target at size xl. |
+| `--ki-switch-xl-min-target` | `4rem` | Minimum inline size of the switch. |
 | `--ki-switch-xl-thumb-inset` | `0.25rem` | dimension used by the switch component for thumb inset at size xl. |
 | `--ki-switch-xl-thumb-radius` | `6px` | dimension used by the switch component for thumb radius at size xl. |
 | `--ki-switch-xl-thumb-size` | `1.5rem` | dimension used by the switch component for thumb block size at size xl. |
@@ -3791,7 +3783,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-app-bar-bg-image` | `none` | Optional image above the app-bar fill. |
 | `--ki-app-bar-fg` | `#181613` | Resting app-bar title and control ink. |
 | `--ki-app-bar-height` | `4rem` | Height of a normal or collapsed app bar. |
-| `--ki-app-bar-lg-height` | `7rem` | Expanded height of a large app bar. |
+| `--ki-app-bar-lg-height` | `7rem` | Minimum expanded height of a large app bar. |
 | `--ki-app-bar-lg-title-size` | `1.5625rem` | Expanded two-row app-bar title size. |
 | `--ki-app-bar-scrolled-bg` | `#f3f0eb` | App-bar fill when its container scrolls. |
 | `--ki-app-bar-scrolled-fg` | `#181613` | App-bar title and control ink when its container scrolls. |
@@ -3801,7 +3793,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-app-bar-subtitle-fg` | `#5e5953` | Resting app-bar subtitle ink. |
 | `--ki-app-bar-title-font-family` | `'Instrument Sans', system-ui, sans-serif` | Screen heading typeface. |
 | `--ki-app-bar-title-size` | `1.125rem` | One-row app-bar title size. |
-| `--ki-app-bar-xl-height` | `9.5rem` | Expanded height of an extra-large app bar. |
+| `--ki-app-bar-xl-height` | `9.5rem` | Minimum expanded height of an extra-large app bar. |
 | `--ki-top-nav-backdrop-filter` | `none` | Filter applied to the entire header backdrop. |
 | `--ki-top-nav-bg` | `#ffffff` | Application header fill. |
 | `--ki-top-nav-bg-image` | `none` | Optional image above the header fill. |
@@ -3841,12 +3833,14 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tree-indent` | `1.25rem` | Inline indentation per hierarchy level. |
 | `--ki-tree-item-box-radius` | `2px` | Rounding of the visual checkbox indicator. |
 | `--ki-tree-item-box-size` | `1rem` | Size of the visual checkbox indicator. |
+| `--ki-tree-item-checkbox-gap` | `0.75rem` | Space between the checkbox and the label. |
 | `--ki-tree-item-gap` | `0.25rem` | Space between an optional item icon and its label. |
 | `--ki-tree-item-padding` | `0.5rem` | Inline-end inset of an item row. |
 | `--ki-tree-item-radius` | `8px` | Rounding of a highlighted item row. |
 | `--ki-tree-item-target` | `24px` | Minimum inline target of a disclosure or checkbox. |
 | `--ki-tree-padding` | `0.25rem` | Interior padding of the hierarchy surface. |
 | `--ki-tree-radius` | `12px` | Rounding of the hierarchy surface. |
+| `--ki-tree-row-gap` | `0.125rem` | Space between adjacent visible tree rows. |
 | `--ki-tree-row-height` | `2rem` | Minimum block size before density adjustment. |
 | `--ki-tree-selected-bg` | `#ffebe5` | Fill of a selected or checked row. |
 | `--ki-tree-selected-fg` | `#9a3715` | Text and glyph ink on a selected row. |

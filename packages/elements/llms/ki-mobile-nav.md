@@ -79,6 +79,6 @@ None.
 - `--ki-mobile-nav-floating-radius`: Floating bar corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-round)`.
 - `--ki-mobile-nav-floating-shadow`: Elevation of the floating bar. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
-- `--ki-mobile-nav-height`: Minimum height before the safe area and border are added. Default: `var(--ki-navigation-bar-bar-height)`.
+- `--ki-mobile-nav-height`: Minimum height before the safe area and border are added. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-navigation-bar-bar-height)`.
 - `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: `var(--ki-navigation-bar-destination-target)`.

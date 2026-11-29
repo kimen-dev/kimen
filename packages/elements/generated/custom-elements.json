@@ -7193,6 +7193,11 @@
               "default": "var(--ki-space-xl)"
             },
             {
+              "name": "--ki-carousel-intrinsic-inline-size",
+              "description": "Inline size contributed by the carousel viewport in shrink-to-fit layouts.",
+              "default": "var(--ki-size-surface-sm)"
+            },
+            {
               "name": "--ki-carousel-preview-min-inline-size",
               "description": "Minimum inline size of a decorative carousel preview when space permits.",
               "default": "var(--ki-control-size-sm)"
@@ -11542,7 +11547,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list."
+              "description": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns."
             }
           ],
           "cssParts": [
@@ -11568,6 +11573,141 @@
             }
           ],
           "cssProperties": [
+            {
+              "name": "--ki-checkbox-border-width",
+              "description": "dimension used by the checkbox component for border width.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-checkbox-checked-disabled-bg",
+              "description": "Checked disabled background.",
+              "default": "var(--ki-surface-disabled-med-em)",
+              "material3Default": "var(--ki-surface-disabled-low-em)"
+            },
+            {
+              "name": "--ki-checkbox-checked-disabled-border",
+              "description": "color used by the checkbox component for checked disabled border.",
+              "default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-checkbox-checked-disabled-fg",
+              "description": "Checked disabled mark color.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-text-muted)"
+            },
+            {
+              "name": "--ki-checkbox-checked-hover-bg",
+              "description": "color used by the checkbox component for checked hover background.",
+              "default": "var(--ki-surface-primary-med-em-hover)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-bg",
+              "description": "color used by the checkbox component for checked rest background.",
+              "default": "var(--ki-surface-primary-med-em)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-border",
+              "description": "color used by the checkbox component for checked rest border.",
+              "default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-fg",
+              "description": "color used by the checkbox component for checked rest foreground.",
+              "default": "var(--ki-text-primary-on-primary)"
+            },
+            {
+              "name": "--ki-checkbox-control-size",
+              "description": "dimension used by the checkbox component for control size.",
+              "default": "var(--ki-space-5xl)"
+            },
+            {
+              "name": "--ki-checkbox-focus-ring-color",
+              "description": "color used by the checkbox component for focus ring color.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-checkbox-focus-ring-offset",
+              "description": "dimension used by the checkbox component for focus ring offset.",
+              "default": "var(--ki-focus-ring-offset)"
+            },
+            {
+              "name": "--ki-checkbox-focus-ring-shadow",
+              "description": "3px focus glow. Pair it with the opaque focus indicator.",
+              "default": "var(--ki-focus-primary)"
+            },
+            {
+              "name": "--ki-checkbox-focus-ring-width",
+              "description": "dimension used by the checkbox component for focus ring width.",
+              "default": "var(--ki-focus-ring-width)"
+            },
+            {
+              "name": "--ki-checkbox-gap",
+              "description": "12px gap between the medium checkbox and its label.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-checkbox-label-font-size",
+              "description": "15px label text for the medium checkbox.",
+              "default": "var(--ki-typography-size-body-2)"
+            },
+            {
+              "name": "--ki-checkbox-label-font-weight",
+              "description": "font weight used by the checkbox component for label font weight.",
+              "default": "var(--ki-typography-weight-body-normal)"
+            },
+            {
+              "name": "--ki-checkbox-label-line-height",
+              "description": "Label line height (24px).",
+              "default": "var(--ki-typography-line-height-body-2)"
+            },
+            {
+              "name": "--ki-checkbox-min-target",
+              "description": "dimension used by the checkbox component for min target.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-checkbox-radius",
+              "description": "6px corner radius of the checkbox.",
+              "default": "var(--ki-radius-sm)",
+              "material3Default": "var(--ki-radius-component-xxs)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-disabled-bg",
+              "description": "Unchecked disabled background.",
+              "default": "var(--ki-surface-disabled-med-em)",
+              "material3Default": "var(--ki-surface-disabled-low-em)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-disabled-border",
+              "description": "color used by the checkbox component for unchecked disabled border.",
+              "default": "var(--ki-outline-med-em)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-disabled-fg",
+              "description": "Unchecked disabled mark color.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-text-muted)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-hover-bg",
+              "description": "color used by the checkbox component for unchecked hover background.",
+              "default": "var(--ki-surface-s1)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-hover-border",
+              "description": "color used by the checkbox component for unchecked hover border.",
+              "default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-rest-bg",
+              "description": "color used by the checkbox component for unchecked rest background.",
+              "default": "var(--ki-surface-s0)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-rest-border",
+              "description": "color used by the checkbox component for unchecked rest border.",
+              "default": "var(--ki-outline-control)"
+            },
             {
               "name": "--ki-confirmation-backdrop-filter",
               "description": "Complete backdrop effect behind the confirmation.",
@@ -11609,6 +11749,11 @@
               "default": "var(--ki-typography-family-heading)"
             },
             {
+              "name": "--ki-confirmation-heading-gap",
+              "description": "Gap between the question and tool identifier.",
+              "default": "var(--ki-layout-spacing-xs)"
+            },
+            {
               "name": "--ki-confirmation-inline-gap",
               "description": "Space between text and controls in a row.",
               "default": "var(--ki-space-md)"
@@ -11624,6 +11769,16 @@
               "default": "var(--ki-radius-big-component-xs)"
             },
             {
+              "name": "--ki-confirmation-supporting-fg",
+              "description": "Ink of the tool identifier and detail labels.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
+              "name": "--ki-corner-inline",
+              "description": "Small radius for an outline around inline content.",
+              "default": "var(--ki-radius-xxs)"
+            },
+            {
               "name": "--ki-density-space-scale",
               "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
               "default": "var(--ki-scale-unit)"
@@ -11632,6 +11787,12 @@
               "name": "--ki-density-target-min",
               "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
               "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-effect-component-primary-default-shadow",
+              "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
+              "default": "0 0 rgba(0,0,0,0)",
+              "material3Default": "0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)"
             },
             {
               "name": "--ki-focus-ring-color",
@@ -11650,10 +11811,45 @@
               "default": "var(--ki-space-xxs)"
             },
             {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-markdown-inline-code-backdrop-filter",
+              "description": "Complete backdrop filter for inline code.",
+              "default": "var(--ki-effect-component-no-backdrop-filter)"
+            },
+            {
+              "name": "--ki-markdown-inline-code-bg",
+              "description": "Solid backing of an inline code span.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-markdown-inline-code-bg-image",
+              "description": "Optional image over the inline code backing.",
+              "default": "var(--ki-surface-image-none)"
+            },
+            {
+              "name": "--ki-spacing-action-hairline",
+              "description": "Width of the frame and divider in an action surface.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
               "name": "--ki-surface-primary-med-em",
               "description": "semantic color for surface primary med em.",
               "default": "light-dark(#1d1a16,#edebe7)",
               "material3Default": "light-dark(#6750a4,#d0bcff)"
+            },
+            {
+              "name": "--ki-surface-special-dark-s0-light-s2",
+              "description": "semantic color for surface special dark s0 light s2.",
+              "default": "light-dark(var(--ki-surface-s2),var(--ki-surface-s0))"
+            },
+            {
+              "name": "--ki-surface-special-light-s0-dark-s4",
+              "description": "semantic color for surface special light s0 dark s4.",
+              "default": "light-dark(var(--ki-surface-s0),var(--ki-surface-s4))"
             },
             {
               "name": "--ki-typography-family-body",
@@ -11664,6 +11860,11 @@
               "name": "--ki-typography-family-mono",
               "description": "semantic font family for typography family mono.",
               "default": "var(--ki-font-family-mono)"
+            },
+            {
+              "name": "--ki-typography-line-height-caption-2",
+              "description": "semantic dimension for typography line height caption 2.",
+              "default": "var(--ki-font-line-height-caption-2)"
             },
             {
               "name": "--ki-typography-line-height-para",
@@ -11679,6 +11880,11 @@
               "name": "--ki-typography-size-body-2",
               "description": "semantic dimension for typography size body 2.",
               "default": "var(--ki-font-size-body-2)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
             },
             {
               "name": "--ki-typography-visually-hidden-size",
@@ -11814,6 +12020,16 @@
               "default": "var(--ki-layout-spacing-3xl)"
             },
             {
+              "name": "--ki-conversation-jump-offset",
+              "description": "Jump button inset from the log's block-end edge.",
+              "default": "var(--ki-layout-spacing-md)"
+            },
+            {
+              "name": "--ki-conversation-jump-shadow",
+              "description": "Resting elevation of the jump button.",
+              "default": "var(--ki-elevation-e2)"
+            },
+            {
               "name": "--ki-conversation-max-width",
               "description": "Maximum inline size of the transcript.",
               "default": "var(--ki-layout-conversation-max-width)"
@@ -11833,6 +12049,11 @@
               "name": "--ki-layout-spacing-md",
               "description": "The md spacing step for a stack or grid gap.",
               "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-touch-target",
+              "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+              "default": "var(--ki-size-target-touch)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -14748,6 +14969,11 @@
               "default": "var(--ki-text-supporting)"
             },
             {
+              "name": "--ki-details-body-padding-block-start",
+              "description": "Space between the summary and body content.",
+              "default": "var(--ki-layout-spacing-xs)"
+            },
+            {
               "name": "--ki-details-border",
               "description": "Color of the disclosure frame and accordion separators.",
               "default": "var(--ki-outline-low-em)"
@@ -15566,6 +15792,15 @@
               "description": "Accessible name for the built-in Close button. Translate this for localized interfaces."
             },
             {
+              "name": "close-on-backdrop",
+              "fieldName": "closeOnBackdrop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable."
+            },
+            {
               "name": "heading",
               "fieldName": "heading",
               "type": {
@@ -15621,6 +15856,18 @@
               "default": "'Close'",
               "description": "Accessible name for the built-in Close button. Translate this for localized interfaces.",
               "attribute": "close-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "closeOnBackdrop",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.",
+              "attribute": "close-on-backdrop",
               "reflects": false
             },
             {
@@ -15715,7 +15962,7 @@
               "type": {
                 "text": "CustomEvent<KiDrawerCloseDetail>"
               },
-              "description": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason."
+              "description": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'."
             }
           ],
           "slots": [
@@ -24481,8 +24728,9 @@
             },
             {
               "name": "--ki-list-gap",
-              "description": "Gap between list rows. Increase it to separate the contiguous rows.",
-              "default": "var(--ki-space-zero)"
+              "description": "Gap between list rows.",
+              "default": "var(--ki-space-xxs)",
+              "material3Default": "var(--ki-space-zero)"
             },
             {
               "name": "--ki-list-item-divider-color",
@@ -24498,8 +24746,15 @@
             },
             {
               "name": "--ki-list-padding",
-              "description": "dimension used by the list component for padding.",
-              "default": "var(--ki-space-zero)"
+              "description": "List container padding.",
+              "default": "var(--ki-space-xs)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-list-radius",
+              "description": "List container corner radius.",
+              "default": "var(--ki-radius-component-lg)",
+              "material3Default": "var(--ki-radius-0)"
             },
             {
               "name": "--ki-motion-distance-xs",
@@ -25188,6 +25443,47 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-checkbox-border-width",
+              "description": "dimension used by the checkbox component for border width.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-bg",
+              "description": "color used by the checkbox component for checked rest background.",
+              "default": "var(--ki-surface-primary-med-em)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-border",
+              "description": "color used by the checkbox component for checked rest border.",
+              "default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-fg",
+              "description": "color used by the checkbox component for checked rest foreground.",
+              "default": "var(--ki-text-primary-on-primary)"
+            },
+            {
+              "name": "--ki-checkbox-control-size",
+              "description": "dimension used by the checkbox component for control size.",
+              "default": "var(--ki-space-5xl)"
+            },
+            {
+              "name": "--ki-checkbox-radius",
+              "description": "6px corner radius of the checkbox.",
+              "default": "var(--ki-radius-sm)",
+              "material3Default": "var(--ki-radius-component-xxs)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-rest-bg",
+              "description": "color used by the checkbox component for unchecked rest background.",
+              "default": "var(--ki-surface-s0)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-rest-border",
+              "description": "color used by the checkbox component for unchecked rest border.",
+              "default": "var(--ki-outline-control)"
+            },
+            {
               "name": "--ki-corner-inline",
               "description": "Small radius for an outline around inline content.",
               "default": "var(--ki-radius-xxs)"
@@ -25196,6 +25492,12 @@
               "name": "--ki-density-space-scale",
               "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
               "default": "var(--ki-scale-unit)"
+            },
+            {
+              "name": "--ki-effect-component-primary-default-shadow",
+              "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
+              "default": "0 0 rgba(0,0,0,0)",
+              "material3Default": "0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)"
             },
             {
               "name": "--ki-focus-ring-color",
@@ -25269,6 +25571,11 @@
               "default": "var(--ki-text-high-em)"
             },
             {
+              "name": "--ki-markdown-list-indent",
+              "description": "Minimum inline space reserved for list markers.",
+              "default": "var(--ki-layout-spacing-8xl)"
+            },
+            {
               "name": "--ki-markdown-muted-backdrop-filter",
               "description": "Complete backdrop filter for quotes and table headings.",
               "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -25290,7 +25597,7 @@
             },
             {
               "name": "--ki-markdown-quote-border",
-              "description": "Logical start rule of a quotation and the ink of a thematic divider.",
+              "description": "Logical start rule of a quotation.",
               "default": "var(--ki-outline-med-em)"
             },
             {
@@ -25303,6 +25610,16 @@
               "name": "--ki-spacing-action-hairline",
               "description": "Width of the frame and divider in an action surface.",
               "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-surface-special-dark-s0-light-s2",
+              "description": "semantic color for surface special dark s0 light s2.",
+              "default": "light-dark(var(--ki-surface-s2),var(--ki-surface-s0))"
+            },
+            {
+              "name": "--ki-surface-special-light-s0-dark-s4",
+              "description": "semantic color for surface special light s0 dark s4.",
+              "default": "light-dark(var(--ki-surface-s0),var(--ki-surface-s4))"
             },
             {
               "name": "--ki-typography-family-body",
@@ -25430,6 +25747,15 @@
               "format": "idref"
             },
             {
+              "name": "clear-label",
+              "fieldName": "clearLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear filter'",
+              "description": "Accessible name of the button that clears a nonempty filter."
+            },
+            {
               "name": "filter-label",
               "fieldName": "filterLabel",
               "type": {
@@ -25479,6 +25805,18 @@
               "attribute": "anchor",
               "reflects": false,
               "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "clearLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear filter'",
+              "description": "Accessible name of the button that clears a nonempty filter.",
+              "attribute": "clear-label",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -25554,6 +25892,10 @@
               "description": "The filter field."
             },
             {
+              "name": "filter-row",
+              "description": "The filter's search icon, field and clear control, outlined while one of them has focus."
+            },
+            {
               "name": "header",
               "description": "The informational header."
             },
@@ -25609,7 +25951,7 @@
             },
             {
               "name": "--ki-menu-filter-icon-size",
-              "description": "Size of the search icon.",
+              "description": "Size of the filter icons.",
               "default": "var(--ki-glyph-size-md)"
             },
             {
@@ -25776,6 +26118,16 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-density-control-offset",
+              "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+              "default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
               "name": "--ki-menu-font-family",
               "description": "Family for action labels and the filter.",
               "default": "var(--ki-typography-family-body)"
@@ -25791,6 +26143,16 @@
               "default": "var(--ki-text-supporting)"
             },
             {
+              "name": "--ki-menu-group-label-padding-block-end",
+              "description": "Padding below a group title.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-menu-group-label-padding-block-start",
+              "description": "Space above a group title.",
+              "default": "var(--ki-space-md)"
+            },
+            {
               "name": "--ki-menu-group-label-weight",
               "description": "Weight of group labels.",
               "default": "var(--ki-typography-weight-body-medium)"
@@ -25799,6 +26161,16 @@
               "name": "--ki-menu-inline-padding",
               "description": "Start and end inset of an action, group label, or filter.",
               "default": "var(--ki-menu-layout-inline-space)"
+            },
+            {
+              "name": "--ki-menu-item-height",
+              "description": "Default action row minimum height.",
+              "default": "var(--ki-menu-layout-row-min)"
+            },
+            {
+              "name": "--ki-menu-line-height",
+              "description": "Line height for action labels and the filter.",
+              "default": "var(--ki-typography-line-height-body-1)"
             },
             {
               "name": "--ki-menu-meta-font-size",
@@ -25814,6 +26186,11 @@
               "name": "--ki-menu-padding",
               "description": "Space inside the popup.",
               "default": "var(--ki-menu-layout-surface-padding)"
+            },
+            {
+              "name": "--ki-menu-touch-target",
+              "description": "Minimum action and filter height for coarse pointers.",
+              "default": "var(--ki-menu-layout-touch-row-min)"
             }
           ]
         }
@@ -26752,7 +27129,7 @@
                 "text": "\"fixed\" | \"floating\""
               },
               "default": "'fixed'",
-              "description": "Place the bar edge to edge or inset it as a raised pill."
+              "description": "Place the bar edge to edge or inset it as a raised surface."
             }
           ],
           "members": [
@@ -26776,7 +27153,7 @@
                 "text": "\"fixed\" | \"floating\""
               },
               "default": "'fixed'",
-              "description": "Place the bar edge to edge or inset it as a raised pill.",
+              "description": "Place the bar edge to edge or inset it as a raised surface.",
               "attribute": "variant",
               "reflects": true
             }
@@ -26837,13 +27214,15 @@
             },
             {
               "name": "--ki-mobile-nav-floating-radius",
-              "description": "Floating bar pill shape.",
-              "default": "var(--ki-radius-round)"
+              "description": "Floating bar corner radius.",
+              "default": "var(--ki-card-radius)",
+              "material3Default": "var(--ki-radius-round)"
             },
             {
               "name": "--ki-mobile-nav-floating-shadow",
               "description": "Elevation of the floating bar.",
-              "default": "var(--ki-elevation-e4)"
+              "default": "var(--ki-elevation-e3)",
+              "material3Default": "var(--ki-elevation-e4)"
             },
             {
               "name": "--ki-mobile-nav-font-family",
@@ -26853,7 +27232,14 @@
             {
               "name": "--ki-mobile-nav-height",
               "description": "Minimum height before the safe area and border are added.",
-              "default": "var(--ki-navigation-bar-bar-height)"
+              "default": "var(--ki-space-16xl)",
+              "material3Default": "var(--ki-navigation-bar-bar-height)"
+            },
+            {
+              "name": "--ki-mobile-nav-item-margin-inline",
+              "description": "Inset beside a destination.",
+              "default": "var(--ki-space-xxs)",
+              "material3Default": "var(--ki-space-zero)"
             },
             {
               "name": "--ki-mobile-nav-item-target-min",
@@ -27013,7 +27399,7 @@
           "cssParts": [
             {
               "name": "indicator",
-              "description": "The icon well painted on the current destination."
+              "description": "The icon holder and optional current destination pill."
             },
             {
               "name": "label",
@@ -27049,17 +27435,20 @@
             {
               "name": "--ki-mobile-nav-indicator-bg",
               "description": "Fill behind the current destination icon.",
-              "default": "var(--ki-surface-primary-low-em)"
+              "default": "var(--ki-surface-transparent)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
             },
             {
               "name": "--ki-mobile-nav-indicator-block-size",
               "description": "Current icon pill height.",
-              "default": "var(--ki-navigation-bar-indicator-block-size)"
+              "default": "var(--ki-space-7xl)",
+              "material3Default": "var(--ki-navigation-bar-indicator-block-size)"
             },
             {
               "name": "--ki-mobile-nav-indicator-fg",
-              "description": "Icon ink on the current destination fill.",
-              "default": "var(--ki-text-primary-high-em)"
+              "description": "Ink of the current destination icon.",
+              "default": "var(--ki-mobile-nav-item-current-fg)",
+              "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-mobile-nav-indicator-inline-size",
@@ -27067,14 +27456,34 @@
               "default": "var(--ki-navigation-bar-indicator-inline-size)"
             },
             {
+              "name": "--ki-mobile-nav-indicator-outline-width",
+              "description": "Outline width of the current icon indicator.",
+              "default": "var(--ki-space-zero)",
+              "material3Default": "var(--ki-mobile-nav-border-width)"
+            },
+            {
               "name": "--ki-mobile-nav-indicator-radius",
-              "description": "Current icon pill corner radius.",
-              "default": "var(--ki-radius-round)"
+              "description": "Corner radius of the current icon indicator.",
+              "default": "var(--ki-space-zero)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-mobile-nav-item-active-bg",
+              "description": "Pressed destination background.",
+              "default": "var(--ki-sidebar-item-hover-bg)",
+              "material3Default": "var(--ki-surface-transparent)"
+            },
+            {
+              "name": "--ki-mobile-nav-item-current-bg",
+              "description": "Current destination background.",
+              "default": "var(--ki-sidebar-item-current-bg)",
+              "material3Default": "var(--ki-surface-transparent)"
             },
             {
               "name": "--ki-mobile-nav-item-current-fg",
-              "description": "Label ink of the current destination on the fixed or floating bar.",
-              "default": "var(--ki-text-primary-high-em)"
+              "description": "Current destination ink.",
+              "default": "var(--ki-sidebar-item-current-fg)",
+              "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-mobile-nav-item-fg",
@@ -27084,7 +27493,8 @@
             {
               "name": "--ki-mobile-nav-item-focus-radius",
               "description": "Corner radius of the keyboard focus indication.",
-              "default": "var(--ki-corner-control)"
+              "default": "var(--ki-mobile-nav-item-radius)",
+              "material3Default": "var(--ki-corner-control)"
             },
             {
               "name": "--ki-mobile-nav-item-font-size",
@@ -27102,6 +27512,18 @@
               "default": "var(--ki-navigation-bar-destination-gap)"
             },
             {
+              "name": "--ki-mobile-nav-item-hover-bg",
+              "description": "Hovered destination background.",
+              "default": "var(--ki-sidebar-item-hover-bg)",
+              "material3Default": "var(--ki-surface-transparent)"
+            },
+            {
+              "name": "--ki-mobile-nav-item-hover-fg",
+              "description": "Hovered or pressed destination ink.",
+              "default": "var(--ki-sidebar-item-hover-fg)",
+              "material3Default": "var(--ki-mobile-nav-item-fg)"
+            },
+            {
               "name": "--ki-mobile-nav-item-icon-size",
               "description": "Destination glyph size.",
               "default": "var(--ki-glyph-size-md)"
@@ -27112,14 +27534,71 @@
               "default": "var(--ki-typography-line-height-caption-1)"
             },
             {
+              "name": "--ki-mobile-nav-item-margin-block",
+              "description": "Inset above and below a destination.",
+              "default": "var(--ki-space-xs)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-mobile-nav-item-margin-inline",
+              "description": "Inset beside a destination.",
+              "default": "var(--ki-space-xxs)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-mobile-nav-item-motion-duration",
+              "description": "Duration of destination colour transitions.",
+              "default": "var(--ki-motion-duration-fast)",
+              "material3Default": "var(--ki-motion-duration-instant)"
+            },
+            {
+              "name": "--ki-mobile-nav-item-radius",
+              "description": "Destination corner radius.",
+              "default": "var(--ki-sidebar-item-radius)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
               "name": "--ki-mobile-nav-item-target-min",
               "description": "Minimum block and inline link target size.",
               "default": "var(--ki-navigation-bar-destination-target)"
             },
             {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
               "name": "--ki-typography-visually-hidden-size",
               "description": "Nonzero edge for clipped text available to assistive technology.",
               "default": "var(--ki-size-border-hairline)"
+            }
+          ],
+          "tokenStates": [
+            {
+              "variant": null,
+              "tone": null,
+              "state": "active",
+              "tokens": [
+                "--ki-mobile-nav-item-active-bg"
+              ]
+            },
+            {
+              "variant": null,
+              "tone": null,
+              "state": "focus",
+              "tokens": [
+                "--ki-mobile-nav-item-focus-radius"
+              ]
+            },
+            {
+              "variant": null,
+              "tone": null,
+              "state": "hover",
+              "tokens": [
+                "--ki-mobile-nav-item-hover-bg",
+                "--ki-mobile-nav-item-hover-fg"
+              ]
             }
           ]
         }
@@ -30055,6 +30534,26 @@
               "default": "var(--ki-text-high-em)"
             },
             {
+              "name": "--ki-prompt-input-focus-ring-color",
+              "description": "Outline color of the focused composer.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-prompt-input-focus-ring-offset",
+              "description": "Outline offset of the focused composer.",
+              "default": "var(--ki-focus-ring-offset)"
+            },
+            {
+              "name": "--ki-prompt-input-focus-ring-shadow",
+              "description": "Glow behind the focused composer outline.",
+              "default": "var(--ki-focus-primary)"
+            },
+            {
+              "name": "--ki-prompt-input-focus-ring-width",
+              "description": "Outline width of the focused composer.",
+              "default": "var(--ki-focus-ring-width)"
+            },
+            {
               "name": "--ki-prompt-input-max-height",
               "description": "Maximum height of the draft before the textarea scrolls.",
               "default": "var(--ki-control-multiline-max-size)"
@@ -32773,8 +33272,7 @@
             {
               "name": "--ki-search-bar-bg",
               "description": "Fill of the collapsed and docked bar.",
-              "default": "var(--ki-surface-special-light-s0-dark-s1)",
-              "material3Default": "var(--ki-surface-s2)"
+              "default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-search-bar-bg-image",
@@ -32782,75 +33280,14 @@
               "default": "var(--ki-surface-image-none)"
             },
             {
-              "name": "--ki-search-bar-border",
-              "description": "Resting edge of the search bar.",
-              "default": "var(--ki-outline-control)",
-              "material3Default": "var(--ki-surface-transparent)"
-            },
-            {
-              "name": "--ki-search-bar-border-width",
-              "description": "Edge width of the search bar.",
-              "default": "var(--ki-control-border-width)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
               "name": "--ki-search-bar-fg",
               "description": "Query ink over the search bar.",
               "default": "var(--ki-text-high-em)"
             },
             {
-              "name": "--ki-search-bar-focus-bg",
-              "description": "Focused search bar fill.",
-              "default": "var(--ki-surface-s0)",
-              "material3Default": "initial"
-            },
-            {
-              "name": "--ki-search-bar-focus-ring-inset",
-              "description": "Distance the focus ring of the search bar moves inside its edge.",
-              "default": "var(--ki-space-zero)",
-              "material3Default": "var(--ki-focus-ring-width)"
-            },
-            {
-              "name": "--ki-search-bar-focus-ring-offset",
-              "description": "Gap from the edge of the search bar to its focus ring.",
-              "default": "var(--ki-focus-ring-offset)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-search-bar-focus-shadow",
-              "description": "Halo around the focused search bar.",
-              "default": "var(--ki-focus-primary)",
-              "material3Default": "var(--ki-elevation-none)"
-            },
-            {
               "name": "--ki-search-bar-height",
-              "description": "Minimum height of the search bar.",
-              "default": "var(--ki-space-12xl)",
-              "material3Default": "var(--ki-layout-spacing-16xl)"
-            },
-            {
-              "name": "--ki-search-bar-hover-bg",
-              "description": "Hovered search bar fill.",
-              "default": "var(--ki-surface-s3)",
-              "material3Default": "initial"
-            },
-            {
-              "name": "--ki-search-bar-hover-border",
-              "description": "Hovered edge of the search bar.",
-              "default": "var(--ki-outline-control-hover)",
-              "material3Default": "var(--ki-surface-transparent)"
-            },
-            {
-              "name": "--ki-search-bar-padding-inline-end",
-              "description": "Search bar end inset.",
-              "default": "var(--ki-space-lg)",
-              "material3Default": "var(--ki-layout-spacing-md)"
-            },
-            {
-              "name": "--ki-search-bar-padding-inline-start",
-              "description": "Search bar start inset.",
-              "default": "var(--ki-space-lg)",
-              "material3Default": "var(--ki-layout-spacing-xs)"
+              "description": "Minimum height of the search bar, 56px at the default root size.",
+              "default": "var(--ki-layout-spacing-16xl)"
             },
             {
               "name": "--ki-search-bar-placeholder",
@@ -32864,27 +33301,13 @@
             },
             {
               "name": "--ki-search-bar-radius",
-              "description": "Corner of the collapsed and docked bar.",
-              "default": "var(--ki-radius-component-md)",
-              "material3Default": "var(--ki-corner-search-bar)"
-            },
-            {
-              "name": "--ki-search-control-radius",
-              "description": "Corner of a search bar action.",
-              "default": "var(--ki-radius-component-sm)",
-              "material3Default": "initial"
+              "description": "Pill corner of the collapsed and docked bar.",
+              "default": "var(--ki-corner-search-bar)"
             },
             {
               "name": "--ki-search-control-size",
-              "description": "Base size of a search bar action.",
-              "default": "var(--ki-space-10xl)",
-              "material3Default": "var(--ki-layout-spacing-13xl)"
-            },
-            {
-              "name": "--ki-search-density-scale",
-              "description": "Density offset multiplier for the bar and docked rows.",
-              "default": "var(--ki-scale-unit)",
-              "material3Default": "var(--ki-scale-zero)"
+              "description": "Base size of actions and minimum height of search rows.",
+              "default": "var(--ki-layout-spacing-13xl)"
             },
             {
               "name": "--ki-search-group-heading-family",
@@ -32892,60 +33315,14 @@
               "default": "var(--ki-typography-family-heading)"
             },
             {
-              "name": "--ki-search-input-line-height",
-              "description": "Line height of the search bar query.",
-              "default": "var(--ki-typography-line-height-body-1)",
-              "material3Default": "initial"
-            },
-            {
-              "name": "--ki-search-input-padding-inline",
-              "description": "Inline inset of the search bar query.",
-              "default": "var(--ki-space-xs)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-search-input-size",
-              "description": "Query font size in the search bar.",
-              "default": "var(--ki-typography-size-body-1)",
-              "material3Default": "var(--ki-typography-size-body-2)"
-            },
-            {
               "name": "--ki-search-input-touch-size",
               "description": "Minimum input font size on coarse pointers to avoid focus zoom.",
-              "default": "var(--ki-space-3xl)",
-              "material3Default": "var(--ki-layout-spacing-3xl)"
-            },
-            {
-              "name": "--ki-search-input-weight",
-              "description": "Weight of the search bar query.",
-              "default": "var(--ki-typography-weight-body-normal)",
-              "material3Default": "initial"
-            },
-            {
-              "name": "--ki-search-modal-bar-height",
-              "description": "Minimum height of the fullscreen bar.",
-              "default": "var(--ki-layout-spacing-16xl)"
-            },
-            {
-              "name": "--ki-search-modal-bg",
-              "description": "Fill of the fullscreen dialog.",
-              "default": "var(--ki-surface-s1)"
-            },
-            {
-              "name": "--ki-search-modal-option-active-bg",
-              "description": "Fill of a hovered or active fullscreen option.",
-              "default": "var(--ki-surface-s2)"
-            },
-            {
-              "name": "--ki-search-modal-row-height",
-              "description": "Minimum height of a fullscreen row.",
-              "default": "var(--ki-layout-spacing-13xl)"
+              "default": "var(--ki-layout-spacing-3xl)"
             },
             {
               "name": "--ki-search-option-active-bg",
-              "description": "Fill of a hovered or active docked option.",
-              "default": "var(--ki-surface-s3)",
-              "material3Default": "var(--ki-surface-s2)"
+              "description": "Fill of the focused or hovered suggestion.",
+              "default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-search-option-active-fg",
@@ -32958,98 +33335,19 @@
               "default": "var(--ki-text-supporting)"
             },
             {
-              "name": "--ki-search-option-gap",
-              "description": "Gap between a docked row label and its icon.",
-              "default": "var(--ki-menu-layout-inline-space)",
-              "material3Default": "var(--ki-layout-spacing-xl)"
-            },
-            {
-              "name": "--ki-search-option-height",
-              "description": "Minimum height of a docked row.",
-              "default": "var(--ki-menu-layout-row-min)",
-              "material3Default": "initial"
-            },
-            {
-              "name": "--ki-search-option-line-height",
-              "description": "Line height of docked row text.",
-              "default": "var(--ki-typography-line-height-body-1)",
-              "material3Default": "initial"
-            },
-            {
-              "name": "--ki-search-option-padding-block",
-              "description": "Block inset of a docked row.",
-              "default": "var(--ki-menu-layout-row-block-padding)",
-              "material3Default": "var(--ki-layout-spacing-sm)"
-            },
-            {
-              "name": "--ki-search-option-padding-inline",
-              "description": "Inline inset of a docked row.",
-              "default": "var(--ki-menu-layout-inline-space)",
-              "material3Default": "var(--ki-layout-spacing-3xl)"
-            },
-            {
-              "name": "--ki-search-option-radius",
-              "description": "Corner of a docked option.",
-              "default": "var(--ki-menu-layout-row-radius)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-search-option-size",
-              "description": "Title text size of a docked row.",
-              "default": "var(--ki-typography-size-body-1)",
-              "material3Default": "initial"
-            },
-            {
-              "name": "--ki-search-option-touch-height",
-              "description": "Docked row and removal target on coarse pointers.",
-              "default": "var(--ki-menu-layout-touch-row-min)",
-              "material3Default": "initial"
-            },
-            {
               "name": "--ki-search-view-backdrop-filter",
               "description": "Complete backdrop filter for the search view.",
               "default": "var(--ki-effect-component-no-backdrop-filter)"
             },
             {
               "name": "--ki-search-view-bg",
-              "description": "Fill of the docked view.",
-              "default": "var(--ki-surface-raised)",
-              "material3Default": "var(--ki-surface-s1)"
+              "description": "Raised fill of the docked and full-screen view.",
+              "default": "var(--ki-surface-s1)"
             },
             {
               "name": "--ki-search-view-bg-image",
               "description": "Optional image painted over the view fill.",
               "default": "var(--ki-surface-image-none)"
-            },
-            {
-              "name": "--ki-search-view-border",
-              "description": "Edge of the docked view.",
-              "default": "var(--ki-outline-low-em)",
-              "material3Default": "var(--ki-surface-transparent)"
-            },
-            {
-              "name": "--ki-search-view-border-width",
-              "description": "Edge width of the docked view.",
-              "default": "var(--ki-menu-layout-edge-width)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-search-view-control-icon-size",
-              "description": "Glyph size of a fullscreen view action.",
-              "default": "var(--ki-space-7xl)",
-              "material3Default": "var(--ki-glyph-size-md)"
-            },
-            {
-              "name": "--ki-search-view-control-radius",
-              "description": "Corner of a fullscreen view action.",
-              "default": "var(--ki-radius-component-lg)",
-              "material3Default": "var(--ki-corner-search-bar)"
-            },
-            {
-              "name": "--ki-search-view-control-size",
-              "description": "Base size of a fullscreen view action.",
-              "default": "var(--ki-space-14xl)",
-              "material3Default": "var(--ki-layout-spacing-13xl)"
             },
             {
               "name": "--ki-search-view-divider",
@@ -33062,22 +33360,9 @@
               "default": "var(--ki-text-high-em)"
             },
             {
-              "name": "--ki-search-view-gap",
-              "description": "Gap from the bar to the docked view.",
-              "default": "var(--ki-layout-spacing-xs)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-search-view-padding-inline",
-              "description": "Inline inset of the docked view.",
-              "default": "var(--ki-menu-layout-surface-padding)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
               "name": "--ki-search-view-radius",
-              "description": "Corner of the docked view.",
-              "default": "var(--ki-menu-layout-surface-radius)",
-              "material3Default": "var(--ki-corner-search-view)"
+              "description": "Corner for the docked view.",
+              "default": "var(--ki-corner-search-view)"
             },
             {
               "name": "--ki-search-view-shadow",
@@ -35181,6 +35466,16 @@
               "default": "var(--ki-space-sm)"
             },
             {
+              "name": "--ki-sidebar-group-label-padding-block-end",
+              "description": "Padding below a group heading.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-sidebar-group-label-padding-block-start",
+              "description": "Padding above a heading that follows another destination.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
               "name": "--ki-sidebar-group-line-height",
               "description": "Group heading line height.",
               "default": "var(--ki-typography-line-height-caption-2)"
@@ -35199,6 +35494,11 @@
               "name": "--ki-sidebar-item-weight",
               "description": "Weight of the navigation label.",
               "default": "var(--ki-typography-weight-body-medium)"
+            },
+            {
+              "name": "--ki-sidebar-line-height",
+              "description": "Line height of navigation labels.",
+              "default": "var(--ki-typography-line-height-body-1)"
             }
           ]
         }
@@ -35347,7 +35647,7 @@
             },
             {
               "name": "start",
-              "description": "One decorative icon that overrides icon-name."
+              "description": "One decorative icon that overrides icon-name. SVGs use the sidebar icon size."
             }
           ],
           "cssParts": [
@@ -37072,9 +37372,9 @@
           "name": "KiStack",
           "customElement": true,
           "tagName": "ki-stack",
-          "description": "A passive flex layout for content on one axis.",
-          "whenToUse": "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing.",
-          "whenNotToUse": "for page shells, painted grouping (use ki-card), or tabular data.",
+          "description": "An invisible flex container for one row or column with Kimen spacing steps.",
+          "whenToUse": "keep the same spacing in hand-written and generated layouts.",
+          "whenNotToUse": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.",
           "attributes": [
             {
               "name": "align",
@@ -37083,7 +37383,7 @@
                 "text": "\"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\""
               },
               "default": "'stretch'",
-              "description": "Cross-axis alignment, stretch by default."
+              "description": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment."
             },
             {
               "name": "direction",
@@ -37110,7 +37410,7 @@
                 "text": "\"between\" | \"center\" | \"end\" | \"start\""
               },
               "default": "'start'",
-              "description": "Main-axis distribution, start by default. Use between to distribute spare space."
+              "description": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items."
             },
             {
               "name": "wrap",
@@ -37119,7 +37419,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow items to continue on a new line. Defaults to false."
+              "description": "Allows items to continue on a new flex line when space runs out. Defaults to false."
             }
           ],
           "members": [
@@ -37131,7 +37431,7 @@
                 "text": "\"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\""
               },
               "default": "'stretch'",
-              "description": "Cross-axis alignment, stretch by default.",
+              "description": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
               "attribute": "align",
               "reflects": true
             },
@@ -37167,7 +37467,7 @@
                 "text": "\"between\" | \"center\" | \"end\" | \"start\""
               },
               "default": "'start'",
-              "description": "Main-axis distribution, start by default. Use between to distribute spare space.",
+              "description": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
               "attribute": "justify",
               "reflects": true
             },
@@ -37179,7 +37479,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow items to continue on a new line. Defaults to false.",
+              "description": "Allows items to continue on a new flex line when space runs out. Defaults to false.",
               "attribute": "wrap",
               "reflects": true
             }
@@ -38809,7 +39109,7 @@
           "customElement": true,
           "tagName": "ki-switch",
           "description": "A token-styled switch for immediate on/off settings.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",
-          "whenToUse": "binary settings whose change takes effect immediately, always\nwith a slotted label.",
+          "whenToUse": "binary settings whose change takes effect immediately. Give the\nswitch a visible label or an accessible name from its context.",
           "whenNotToUse": "selections collected for later form submission; use\nki-checkbox for recorded choices, ki-radio-group for mutually exclusive\nchoices, and ki-button for actions.",
           "attributes": [
             {
@@ -38966,7 +39266,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Label content. This is the accessible name source."
+              "description": "Visible label and accessible name. The label collapses when empty."
             },
             {
               "name": "end",
@@ -39189,9 +39489,9 @@
             },
             {
               "name": "--ki-switch-lg-min-target",
-              "description": "dimension used by the switch component for min target at size lg.",
-              "default": "var(--ki-space-10xl)",
-              "material3Default": "var(--ki-space-9xl)"
+              "description": "Minimum inline size of the switch.",
+              "default": "var(--ki-space-16xl)",
+              "material3Default": "var(--ki-space-15xl)"
             },
             {
               "name": "--ki-switch-lg-thumb-inset",
@@ -39242,8 +39542,9 @@
             },
             {
               "name": "--ki-switch-min-target",
-              "description": "dimension used by the switch component for min target at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes.",
-              "default": "var(--ki-space-9xl)"
+              "description": "Minimum inline size of the switch.",
+              "default": "var(--ki-space-14xl)",
+              "material3Default": "var(--ki-space-15xl)"
             },
             {
               "name": "--ki-switch-sm-control-height",
@@ -39274,8 +39575,9 @@
             },
             {
               "name": "--ki-switch-sm-min-target",
-              "description": "dimension used by the switch component for min target at size sm.",
-              "default": "var(--ki-space-9xl)"
+              "description": "Minimum inline size of the switch.",
+              "default": "var(--ki-space-12xl)",
+              "material3Default": "var(--ki-space-15xl)"
             },
             {
               "name": "--ki-switch-sm-thumb-inset",
@@ -39478,9 +39780,9 @@
             },
             {
               "name": "--ki-switch-xl-min-target",
-              "description": "dimension used by the switch component for min target at size xl.",
-              "default": "var(--ki-space-12xl)",
-              "material3Default": "var(--ki-space-9xl)"
+              "description": "Minimum inline size of the switch.",
+              "default": "var(--ki-space-18xl)",
+              "material3Default": "var(--ki-space-15xl)"
             },
             {
               "name": "--ki-switch-xl-thumb-inset",
@@ -40801,6 +41103,11 @@
             }
           ],
           "cssProperties": [
+            {
+              "name": "--ki-motion-distance-xs",
+              "description": "Motion travel distance xs (2px): hover-lift offsets.",
+              "default": "var(--ki-space-xxs)"
+            },
             {
               "name": "--ki-tab-icon-stacked-gap",
               "description": "Gap from a stacked tab icon to its label.",
@@ -45315,7 +45622,7 @@
                 "text": "string"
               },
               "default": "'Open navigation'",
-              "description": "Accessible name for the compact navigation button and menu. Override for localization."
+              "description": "Accessible name for the compact header's disclosure button. Override for localization."
             },
             {
               "name": "overflow-label",
@@ -45369,7 +45676,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Supporting text displayed under the screen heading."
+              "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls."
             },
             {
               "name": "title-align",
@@ -45435,7 +45742,7 @@
                 "text": "string"
               },
               "default": "'Open navigation'",
-              "description": "Accessible name for the compact navigation button and menu. Override for localization.",
+              "description": "Accessible name for the compact header's disclosure button. Override for localization.",
               "attribute": "navigation-label",
               "reflects": false
             },
@@ -45507,7 +45814,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Supporting text displayed under the screen heading.",
+              "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
               "attribute": "subtitle",
               "reflects": false
             },
@@ -45540,7 +45847,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens."
+              "description": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". Below the collapse point, a disclosure button reveals\nthese links in the named navigation landmark. Opening leaves focus on the\nbutton. Tab follows the links in authored order, and Escape closes the panel\nand returns focus to the button. The component preserves the links' authored\nattributes in every state. They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens."
             },
             {
               "name": "actions",
@@ -45582,11 +45889,11 @@
             },
             {
               "name": "links",
-              "description": "Wrapper for the primary links, including when displayed as a menu."
+              "description": "Wrapper for the primary links, including inside the collapsed header's disclosure."
             },
             {
               "name": "menu",
-              "description": "Anchored navigation or overflow menu surface."
+              "description": "Anchored surface for the header disclosure or the app-bar overflow menu."
             },
             {
               "name": "menu-item",
@@ -45637,7 +45944,7 @@
             },
             {
               "name": "--ki-app-bar-lg-height",
-              "description": "Expanded height of a large app bar.",
+              "description": "Minimum expanded height of a large app bar.",
               "default": "var(--ki-layout-app-bar-lg-height)"
             },
             {
@@ -45687,7 +45994,7 @@
             },
             {
               "name": "--ki-app-bar-xl-height",
-              "description": "Expanded height of an extra-large app bar.",
+              "description": "Minimum expanded height of an extra-large app bar.",
               "default": "var(--ki-layout-app-bar-xl-height)"
             },
             {
@@ -46067,6 +46374,11 @@
               "material3Default": "var(--ki-corner-action-frame)"
             },
             {
+              "name": "--ki-tree-row-gap",
+              "description": "Space between adjacent visible tree rows.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
@@ -46382,6 +46694,11 @@
               "default": "var(--ki-glyph-size-sm)"
             },
             {
+              "name": "--ki-tree-item-checkbox-gap",
+              "description": "Space between the checkbox and the label.",
+              "default": "var(--ki-layout-spacing-xl)"
+            },
+            {
               "name": "--ki-tree-item-gap",
               "description": "Space between an optional item icon and its label.",
               "default": "var(--ki-spacing-action-inset)"
@@ -46400,6 +46717,11 @@
               "name": "--ki-tree-item-target",
               "description": "Minimum inline target of a disclosure or checkbox.",
               "default": "var(--ki-tree-layout-item-target)"
+            },
+            {
+              "name": "--ki-tree-row-gap",
+              "description": "Space between adjacent visible tree rows.",
+              "default": "var(--ki-space-xxs)"
             },
             {
               "name": "--ki-tree-row-height",

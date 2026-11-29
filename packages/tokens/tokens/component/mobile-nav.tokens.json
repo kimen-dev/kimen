@@ -2,7 +2,7 @@
   "ki": {
     "mobile-nav": {
       "height": {
-        "$value": "{ki.navigation-bar.bar-height}",
+        "$value": "{ki.space.16xl}",
         "$description": "Minimum height before the safe area and border are added."
       },
       "bg": {
@@ -62,7 +62,7 @@
         "$description": "Current icon pill width."
       },
       "indicator-block-size": {
-        "$value": "{ki.navigation-bar.indicator-block-size}",
+        "$value": "{ki.space.7xl}",
         "$description": "Current icon pill height."
       },
       "indicator-radius": {
