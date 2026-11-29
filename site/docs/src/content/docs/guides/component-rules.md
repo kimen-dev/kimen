@@ -3,15 +3,15 @@ title: Component rules
 description: The onmars design rules for building and reviewing Kimen components.
 ---
 
-Every new component, and every component without a reference design, follows these rules in onmars. They are the onmars style guide for components: read them before you design, build or review one, and record in the spec which master each part derives from.
+Every new component, and every component without a reference design, follows these rules in onmars. They are the onmars style guide for components: read them before you design, build or review one, and record in the spec which source component each part derives from.
 
 The rules are measured from the 25 families with a reference design: Button, IconButton, Input, Textarea, Select, Checkbox, RadioGroup, Switch, Alert, Toast, Badge, Status, Progress, Indicator, Dialog, Tooltip, Tabs, Card, List, Divider, Scroller, Avatar, Icon, Video and Qr. The other 54 families were drawn without one, and in 15 of them the Material 3 theme changes no geometry at all, so they shipped with Material's shapes in onmars. A component that this section can explain reads as onmars. A value this section does not name, such as a 20px corner or a 64px bar, is usually inherited from Material 3.
 
 These rules add to the sections above; where both speak, they agree. Material 3 keeps its own shapes: nothing here changes that theme.
 
-### 1. Start from the nearest master
+### 1. Start from the nearest source component
 
-Before you choose a single value, name the component with a master that each part behaves like, and take that part's tokens. A new component invents nothing a master already decides.
+Before you choose a single value, name the source component that each part behaves like, and take that part's tokens. A new component invents nothing a source component already decides.
 
 | The part is… | It looks like | Tokens to alias |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Before you choose a single value, name the component with a master that each par
 | A track, a fill or a position mark | `ki-progress`, `ki-indicator`, the `ki-switch` thumb | `--ki-progress-*`, `--ki-switch-thumb-*` |
 | A message about state | `ki-alert`, `ki-badge`, `ki-status` | the tone tokens |
 
-Write the mapping into the spec. Each visual decision says "Derived from `ki-<master>`" instead of "Agent's choice".
+Write the mapping into the spec. Each visual decision says "Derived from `ki-<source>`" instead of "Agent's choice".
 
 ### 2. Shape
 
@@ -40,7 +40,7 @@ Controls use one scale. Height and corner always travel together, and a control 
 
 - Take the values from `--ki-button-<size>-height`, `-radius`, `-font-size` and `-icon-size`. Never mix a height from one size with a corner from another: a 56px control has a 14px corner, never 16px or a pill.
 - Nothing outside the scale: no 64, 80, 96 or 112px controls or bars.
-- Containers: tooltips 8px, menus, popovers and alerts 12px, cards 14px, toasts 16px, dialogs 18px, all from `ki-radius-component-*` through the master's token.
+- Containers: tooltips 8px, menus, popovers and alerts 12px, cards 14px, toasts 16px, dialogs 18px, all from `ki-radius-component-*` through the source component's token.
 - Nested corners step down: the inner corner is the outer one minus the gap between them (a segmented track at 10px holds 8px segments; a 12px menu holds 8px rows).
 - Round (`ki-radius-round`) only for things that are round by nature: avatars, status dots, radios, indicator and position dots, progress and slider tracks, spinners. And for one state: a toggle or filter chip that is selected becomes a pill, as `ki-button` toggle does. Never a whole bar, field, card, menu row or unselected chip.
 - Thumbs and handles are rounded rectangles, like the switch thumb (`--ki-switch-thumb-radius`, 6px).
@@ -83,9 +83,9 @@ onmars has one ink and one rust accent. A screen reads as onmars when each appea
 
 ### 7. States
 
-Everything you can click has rest, hover, pressed, focus-visible and disabled, plus selected or on if it toggles. Use the tokens of the master you derived from.
+Everything you can click has rest, hover, pressed, focus-visible and disabled, plus selected or on if it toggles. Use the tokens of the source component you derived from.
 
-- Hover: a layer (`ki-surface-hover-overlay`) or the master's hover token, one step darker. Never only a shadow change.
+- Hover: a layer (`ki-surface-hover-overlay`) or the source component's hover token, one step darker. Never only a shadow change.
 - Pressed: the hover layer plus `transform: scale(0.98)` on `:active` and `[data-ki-pressed]`, as `ki-button` does.
 - Focus: a solid 2px `ki-focus-ring-color` ring at a 2px offset plus the `ki-focus-primary` glow. Restyle it, never remove it.
 - Disabled: `ki-surface-disabled-*` and `ki-text-base-em`.
@@ -97,7 +97,7 @@ A browser control left raw inside a shadow root breaks the look: the ▶ marker 
 
 ### 9. Tokens
 
-- Component tokens alias semantic tokens or the master's component tokens (`{ki.button.md.radius}`), never raw values.
+- Component tokens alias semantic tokens or the source component's tokens (`{ki.button.md.radius}`), never raw values.
 - onmars values follow this section. Material 3 values live in the component's Material 3 token file, and a change for onmars never moves Material 3.
 - Name new tokens by part, state and property: `--ki-<component>-<part>-<state>-<property>`.
 - A new variant or prop added to meet these rules is public API: document it, test it and ship it in a minor version.
@@ -106,7 +106,7 @@ A browser control left raw inside a shadow root breaks the look: the ▶ marker 
 
 Before a component, or a visual change to one, is ready for review:
 
-- [ ] Each part names its master, and the spec says "Derived from" for every visual decision.
+- [ ] Each part names its source component, and the spec says "Derived from" for every visual decision.
 - [ ] Heights and corners come from the control scale; containers from 8 to 18px; round only where section 2 allows.
 - [ ] On the page: the card surface, a hairline, no shadow. Floating: one elevation token.
 - [ ] Colours by role; tones only for state; controls of the same level share one colour.

@@ -96,14 +96,14 @@ Feature: [Feature name]
 ## Visual derivation *(for new components and visual changes)*
 
 Follow [DESIGN.md → Component rules](../../DESIGN.md#component-rules).
-Record each visual decision as “Derived from `ki-<master>`” and list the
+Record each visual decision as “Derived from `ki-<source>`” and list the
 tokens the part aliases. Record any exception with its reason and the
 founder's approval. Use the [design checklist](../../.specify/templates/design-checklist.md)
 before review.
 
-| Part | Derived from (master) | Tokens |
+| Part | Derived from (source component) | Tokens |
 |---|---|---|
-| [Part] | `ki-<master>` | [Token aliases] |
+| [Part] | `ki-<source>` | [Token aliases] |
 
 ## Constitutional Surface *(mandatory)*
 

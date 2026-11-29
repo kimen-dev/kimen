@@ -89,7 +89,7 @@ and a single founder merges.
 ## Adding a component
 
 1. Write and lint the Gherkin contract. Run `pnpm component:new ki-name --spec NNN-ki-name` to scaffold from it.
-2. Follow DESIGN.md → Component rules. Name the master each part derives from and record it in the spec.
+2. Follow DESIGN.md → Component rules. Name the source component each part derives from and record it in the spec.
 3. Work in `packages/elements/src/components/ki-name/` and the two component token files under `packages/tokens/tokens/component/`. Replace the TODOs and map the real-browser tests to the approved S-IDs. Add pure-logic unit coverage when the component has a helper.
 4. Complete the states in `gallery.ts`, the stories, `docs/site.mdx`, `docs/storybook.mdx` and `usage/examples.md`. The visual suite collects galleries from component folders. The CI visual-baselines workflow produces the Linux references.
 5. Set bare-page and pointer expectations in `component.json`. Direct imports, wrappers and docs discover the tag. Agent catalog inclusion requires a separate reviewed opt-in (Art. VIII).
