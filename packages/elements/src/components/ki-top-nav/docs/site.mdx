@@ -8,10 +8,12 @@ import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
 Use `ki-top-nav` to group a brand, up to five primary destinations and global
 actions. Use a sidebar for deeper navigation and `ki-tabs` for in-page views.
-The navigation collapses into a menu when the header becomes narrower than
-`collapse-at`, which defaults to `48rem` of available width.
+When the header becomes narrower than `collapse-at`, which defaults to
+`48rem` of available width, a disclosure button reveals the primary links in
+a panel inside the navigation landmark. Tab follows the links in authored
+order, and Escape closes the panel and returns focus to the button.
 
-## Header that collapses to a menu
+## Header that collapses to a disclosure
 
 The container below stays at or under `20rem`. Open the navigation button to
 see the primary links, even on a wide screen.
