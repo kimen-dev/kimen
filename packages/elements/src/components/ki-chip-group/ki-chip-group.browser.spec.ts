@@ -70,6 +70,23 @@ async function expectFocus(locator: Locator): Promise<void> {
   await expect.poll(() => activeElementDeep()).toBe(locator.element());
 }
 
+// Playwright's exact text match compares the host's whole composed text, which
+// includes the grip's hidden name and help, so the pill is grabbed through its
+// host at the centre of its label: away from the leading grip.
+function pillByLabel(chip: Element) {
+  const label = chip.shadowRoot?.querySelector('[part="label"]');
+  if (!label) throw new Error('Missing chip label');
+  const host = chip.getBoundingClientRect();
+  const text = label.getBoundingClientRect();
+  return {
+    pill: page.elementLocator(chip),
+    sourcePosition: {
+      x: text.left + text.width / 2 - host.left,
+      y: text.top + text.height / 2 - host.top,
+    },
+  };
+}
+
 async function chipHandle(value: string) {
   const findHandle = () =>
     fixture
@@ -81,8 +98,11 @@ async function chipHandle(value: string) {
   return page.elementLocator(handle);
 }
 
+// The group stays narrower than the 414 px test viewport. A wider one makes
+// Playwright scroll between the press and the drag, and Chromium then starts
+// the drag from whichever chip has scrolled under the pressed point.
 async function sortGroup() {
-  fixture.innerHTML = `<ki-chip-group label="Sort by" type="input" reorderable style="inline-size: 38rem">
+  fixture.innerHTML = `<ki-chip-group label="Sort by" type="input" reorderable style="inline-size: 24rem">
     <ki-chip value="priority">Priority</ki-chip><ki-chip value="due">Due date</ki-chip><ki-chip value="owner">Owner</ki-chip>
   </ki-chip-group>`;
   const group = fixture.querySelector('ki-chip-group');
@@ -223,20 +243,18 @@ it('S13 honors cancellation of a remove event', async () => {
 });
 
 it('S14 drags a pill into a gap between chips', async () => {
-  const { group, layout, gap } = await sortGroup();
-  await page.getByText('Owner', { exact: true }).dropTo(page.elementLocator(layout), {
-    targetPosition: gap,
-  });
+  const { group, layout, owner, gap } = await sortGroup();
+  const { pill, sourcePosition } = pillByLabel(owner);
+  await pill.dropTo(page.elementLocator(layout), { sourcePosition, targetPosition: gap });
   expect(order(group)).toEqual(['priority', 'owner', 'due']);
 });
 
 it('S15 drops a pill in the trailing space and reports its final index', async () => {
-  const { group, layout, end } = await sortGroup();
+  const { group, layout, priority, end } = await sortGroup();
   const moved = vi.fn();
   group.addEventListener('ki-reorder', moved);
-  await page.getByText('Priority', { exact: true }).dropTo(page.elementLocator(layout), {
-    targetPosition: end,
-  });
+  const { pill, sourcePosition } = pillByLabel(priority);
+  await pill.dropTo(page.elementLocator(layout), { sourcePosition, targetPosition: end });
   expect(order(group)).toEqual(['due', 'owner', 'priority']);
   expect(moved).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ detail: { value: 'priority', fromIndex: 0, toIndex: 2 } }),

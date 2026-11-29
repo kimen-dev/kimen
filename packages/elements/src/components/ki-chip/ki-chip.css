@@ -146,6 +146,13 @@ slot[name="start"]::slotted(ki-icon) {
   cursor: grab;
 }
 
+/* Chromium starts no drag from slotted content, even inside a draggable pill
+   and even when the host itself is draggable. Presses on the label and the
+   leading content fall through to the pill, so the whole pill starts the drag. */
+[part="chip"][draggable="true"] :is([part="label"], [part="start"]) {
+  pointer-events: none;
+}
+
 [part="chip"][data-kind="input"] + .grip {
   color: var(--ki-chip-input-fg);
 }
