@@ -80,6 +80,14 @@
     "reason": "Floating jump-to-latest button is a floating layer over the transcript: e2 like the FAB (founder decision 2026-11-29)"
   },
   {
+    "code": "onmars-shadow",
+    "token": "--ki-slider-thumb-shadow",
+    "value": "var(--ki-elevation-e1)",
+    "fix": "Use no shadow on a surface that sits on the page.",
+    "status": "permanent",
+    "reason": "The founder's slider brief (2026-11-29) gives the grip the ki-switch thumb's e1 shadow"
+  },
+  {
     "code": "onmars-status-tone",
     "token": "--ki-code-function",
     "value": "var(--ki-text-info-high-em)",
