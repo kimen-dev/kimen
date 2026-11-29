@@ -1687,8 +1687,6 @@
   --ki-confirmation-inline-gap:var(--ki-space-md);
   --ki-conversation-max-width:var(--ki-layout-conversation-max-width);
   --ki-conversation-gap:var(--ki-layout-spacing-3xl);
-  --ki-conversation-jump-offset:var(--ki-layout-spacing-md);
-  --ki-conversation-jump-shadow:var(--ki-elevation-e2);
   --ki-message-user-bg:var(--ki-surface-s2);
   --ki-message-user-fg:var(--ki-text-high-em);
   --ki-message-user-bg-image:var(--ki-surface-image-none);
@@ -2423,6 +2421,10 @@
   --ki-prompt-input-border:var(--ki-outline-control);
   --ki-prompt-input-border-width:var(--ki-control-multiline-border-width);
   --ki-prompt-input-radius:var(--ki-radius-big-component-xs);
+  --ki-prompt-input-focus-ring-color:var(--ki-focus-ring-color);
+  --ki-prompt-input-focus-ring-width:var(--ki-focus-ring-width);
+  --ki-prompt-input-focus-ring-offset:var(--ki-focus-ring-offset);
+  --ki-prompt-input-focus-ring-shadow:var(--ki-focus-primary);
   --ki-prompt-input-padding:var(--ki-space-md);
   --ki-prompt-input-editor-padding-block:var(--ki-space-xs);
   --ki-prompt-input-editor-padding-inline:var(--ki-space-md);

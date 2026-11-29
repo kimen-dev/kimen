@@ -5,7 +5,7 @@
 }
 
 [part="field"],
-.editor {
+.sizer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -22,11 +22,13 @@
   color: var(--ki-prompt-input-fg);
 }
 
-[part="field"]:focus-within {
-  border-color: var(--ki-focus-ring-color);
+[part="field"]:has(textarea:focus) {
+  box-shadow: var(--ki-prompt-input-focus-ring-shadow);
+  outline: var(--ki-prompt-input-focus-ring-width) solid var(--ki-prompt-input-focus-ring-color);
+  outline-offset: var(--ki-prompt-input-focus-ring-offset);
 }
 
-.sizer,
+.sizer::before,
 textarea {
   grid-area: 1 / 1;
   box-sizing: border-box;
@@ -34,14 +36,16 @@ textarea {
   max-block-size: var(--ki-prompt-input-max-height);
   padding-block: var(--ki-prompt-input-editor-padding-block);
   padding-inline: var(--ki-prompt-input-editor-padding-inline);
-  font-family: inherit;
+  font: inherit;
   font-size: var(--ki-typography-size-body-2);
   line-height: var(--ki-typography-line-height-body-2);
-  white-space: pre-wrap;
+  white-space: break-spaces;
   overflow-wrap: anywhere;
 }
 
-.sizer {
+.sizer::before {
+  content: attr(data-draft) "\200b";
+  contain: inline-size;
   visibility: hidden;
   overflow: hidden;
 }
@@ -50,6 +54,7 @@ textarea {
   inline-size: 100%;
   margin: 0;
   border: 0;
+  outline: 0;
   background: transparent;
   color: inherit;
   overflow: auto;
@@ -59,11 +64,6 @@ textarea {
 textarea::placeholder {
   color: var(--ki-prompt-input-placeholder-fg);
   opacity: 1;
-}
-
-:where(textarea, button):focus-visible {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
 }
 
 [part="attachments"],
@@ -113,6 +113,11 @@ button {
   color: var(--ki-button-secondary-neutral-rest-fg);
   font-family: inherit;
   cursor: pointer;
+}
+
+button:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
 }
 
 button ki-icon {
@@ -178,7 +183,8 @@ button:disabled {
     border-color: CanvasText;
   }
 
-  :where(textarea, button):focus-visible {
+  [part="field"]:has(textarea:focus),
+  button:focus-visible {
     outline-color: Highlight;
   }
 }

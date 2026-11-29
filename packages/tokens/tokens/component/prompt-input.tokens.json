@@ -41,6 +41,25 @@
         "$value": "{ki.radius.big-component.xs}",
         "$description": "Corner radius of the composer surface."
       },
+      "focus-ring": {
+        "color": {
+          "$value": "{ki.focus.ring-color}",
+          "$description": "Outline color of the focused composer."
+        },
+        "width": {
+          "$value": "{ki.focus.ring-width}",
+          "$description": "Outline width of the focused composer."
+        },
+        "offset": {
+          "$value": "{ki.focus.ring-offset}",
+          "$description": "Outline offset of the focused composer."
+        },
+        "shadow": {
+          "$value": "{ki.focus.primary}",
+          "$type": "shadow",
+          "$description": "Glow behind the focused composer outline."
+        }
+      },
       "padding": {
         "$value": "{ki.space.md}",
         "$description": "Inset and spacing between rows in the composer."

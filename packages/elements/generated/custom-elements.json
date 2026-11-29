@@ -11711,16 +11711,6 @@
               "default": "var(--ki-layout-spacing-3xl)"
             },
             {
-              "name": "--ki-conversation-jump-offset",
-              "description": "Jump button inset from the log's block-end edge.",
-              "default": "var(--ki-layout-spacing-md)"
-            },
-            {
-              "name": "--ki-conversation-jump-shadow",
-              "description": "Resting elevation of the jump button.",
-              "default": "var(--ki-elevation-e2)"
-            },
-            {
               "name": "--ki-conversation-max-width",
               "description": "Maximum inline size of the transcript.",
               "default": "var(--ki-layout-conversation-max-width)"
@@ -11740,11 +11730,6 @@
               "name": "--ki-layout-spacing-md",
               "description": "The md spacing step for a stack or grid gap.",
               "default": "var(--ki-space-md)"
-            },
-            {
-              "name": "--ki-layout-touch-target",
-              "description": "Minimum target dimension for navigation controls on a coarse pointer.",
-              "default": "var(--ki-size-target-touch)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -29374,6 +29359,26 @@
               "name": "--ki-prompt-input-fg",
               "description": "Draft text on the composer surface.",
               "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-prompt-input-focus-ring-color",
+              "description": "Outline color of the focused composer.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-prompt-input-focus-ring-offset",
+              "description": "Outline offset of the focused composer.",
+              "default": "var(--ki-focus-ring-offset)"
+            },
+            {
+              "name": "--ki-prompt-input-focus-ring-shadow",
+              "description": "Glow behind the focused composer outline.",
+              "default": "var(--ki-focus-primary)"
+            },
+            {
+              "name": "--ki-prompt-input-focus-ring-width",
+              "description": "Outline width of the focused composer.",
+              "default": "var(--ki-focus-ring-width)"
             },
             {
               "name": "--ki-prompt-input-max-height",

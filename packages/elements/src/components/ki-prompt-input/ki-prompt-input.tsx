@@ -153,7 +153,11 @@ export class KiPromptInput {
   protected syncValue(): void {
     const text = this.value ?? '';
     const textarea = this.textarea;
-    if (textarea && textarea.value !== text) textarea.value = text;
+    if (textarea?.parentElement) {
+      if (textarea.value !== text) textarea.value = text;
+      // Keep the sizing mirror in sync with the caret before Stencil renders.
+      textarea.parentElement.dataset.draft = textarea.value;
+    }
     this.internals.setFormValue(this.effectiveDisabled ? null : text);
   }
 
@@ -312,9 +316,7 @@ export class KiPromptInput {
             />
           </ul>
         )}
-        <div key="editor" class="editor">
-          {/* A hidden sizer shares the wrapping metrics across browser engines. */}
-          <span key="sizer" class="sizer">{`${text}\u200b`}</span>
+        <div key="editor" class="sizer" data-draft={this.textarea?.value ?? text}>
           <textarea
             key="textarea"
             part="textarea"
