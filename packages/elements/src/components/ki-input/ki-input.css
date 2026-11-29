@@ -3,11 +3,11 @@
 :host {
   --_ki-field-appearance-ring-color: var(--ki-input-focus-ring-color);
   --_ki-field-count-inset: var(--ki-input-label-padding-inline);
-  --_ki-input-bg: var(--ki-input-rest-bg);
-  --_ki-input-fg: var(--ki-input-rest-fg);
-  --_ki-input-border: var(--ki-input-rest-border);
+  --_ki-field-bg: var(--ki-input-rest-bg);
+  --_ki-field-fg: var(--ki-input-rest-fg);
+  --_ki-field-border: var(--ki-input-rest-border);
   --_ki-input-label-fg: var(--ki-input-rest-label-fg);
-  --_ki-input-placeholder-fg: var(--ki-input-rest-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-input-rest-placeholder-fg);
 
   /* The label hint (spec 047, utils/label-hint.css). */
   --_ki-label-hint-fg: var(--ki-input-label-hint-fg);
@@ -25,7 +25,7 @@
   --_ki-input-label-line-height: var(--ki-input-label-line-height);
 
   display: inline-block;
-  color: var(--_ki-input-fg);
+  color: var(--_ki-field-fg);
   font-family: var(--ki-typography-family-body);
 }
 
@@ -94,11 +94,11 @@
 
 @media (hover: hover) {
   :host(:hover:not(:disabled)) {
-    --_ki-input-bg: var(--ki-input-hover-bg);
-    --_ki-input-fg: var(--ki-input-hover-fg);
-    --_ki-input-border: var(--ki-input-hover-border);
+    --_ki-field-bg: var(--ki-input-hover-bg);
+    --_ki-field-fg: var(--ki-input-hover-fg);
+    --_ki-field-border: var(--ki-input-hover-border);
     --_ki-input-label-fg: var(--ki-input-hover-label-fg);
-    --_ki-input-placeholder-fg: var(--ki-input-hover-placeholder-fg);
+    --_ki-field-placeholder-fg: var(--ki-input-hover-placeholder-fg);
   }
 }
 
@@ -106,26 +106,26 @@
    glow carries the state — the border STAYS the rest hairline (measured: no
    opaque brand line). The border swap was a pre-master synthesis. */
 :host(:focus-within:not(:disabled)) {
-  --_ki-input-bg: var(--ki-input-focus-bg);
-  --_ki-input-fg: var(--ki-input-focus-fg);
+  --_ki-field-bg: var(--ki-input-focus-bg);
+  --_ki-field-fg: var(--ki-input-focus-fg);
   --_ki-input-label-fg: var(--ki-input-focus-label-fg);
-  --_ki-input-placeholder-fg: var(--ki-input-focus-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-input-focus-placeholder-fg);
 }
 
 :host([readonly]:not(:disabled)) {
-  --_ki-input-bg: var(--ki-input-readonly-bg);
-  --_ki-input-fg: var(--ki-input-readonly-fg);
-  --_ki-input-border: var(--ki-input-readonly-border);
+  --_ki-field-bg: var(--ki-input-readonly-bg);
+  --_ki-field-fg: var(--ki-input-readonly-fg);
+  --_ki-field-border: var(--ki-input-readonly-border);
   --_ki-input-label-fg: var(--ki-input-readonly-label-fg);
-  --_ki-input-placeholder-fg: var(--ki-input-readonly-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-input-readonly-placeholder-fg);
 }
 
 :host(:disabled) {
-  --_ki-input-bg: var(--ki-input-disabled-bg);
-  --_ki-input-fg: var(--ki-input-disabled-fg);
-  --_ki-input-border: var(--ki-input-disabled-border);
+  --_ki-field-bg: var(--ki-input-disabled-bg);
+  --_ki-field-fg: var(--ki-input-disabled-fg);
+  --_ki-field-border: var(--ki-input-disabled-border);
   --_ki-input-label-fg: var(--ki-input-disabled-label-fg);
-  --_ki-input-placeholder-fg: var(--ki-input-disabled-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-input-disabled-placeholder-fg);
 
   /* The help line dims with the label (spec 042 D9), and so does the label
      hint (spec 047 D5). */
@@ -134,11 +134,11 @@
 }
 
 :host(:state(user-invalid)) {
-  --_ki-input-bg: var(--ki-input-invalid-bg);
-  --_ki-input-fg: var(--ki-input-invalid-fg);
-  --_ki-input-border: var(--ki-input-invalid-border);
+  --_ki-field-bg: var(--ki-input-invalid-bg);
+  --_ki-field-fg: var(--ki-input-invalid-fg);
+  --_ki-field-border: var(--ki-input-invalid-border);
   --_ki-input-label-fg: var(--ki-input-invalid-label-fg);
-  --_ki-input-placeholder-fg: var(--ki-input-invalid-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-input-invalid-placeholder-fg);
 }
 
 .root {
@@ -174,7 +174,7 @@
     calc(var(--_ki-input-height) + var(--ki-density-control-offset))
   );
   padding-inline: var(--_ki-input-padding-inline);
-  background-color: var(--_ki-input-bg);
+  background-color: var(--_ki-field-appearance-bg, var(--_ki-field-bg));
   border-block-start-width: var(
     --_ki-field-border-block-start,
     var(--ki-input-border-block-start-width)
@@ -185,7 +185,7 @@
     var(--ki-input-border-inline-start-width)
   );
   border-inline-end-width: var(--_ki-field-border-inline, var(--ki-input-border-inline-end-width));
-  border-color: var(--_ki-input-border);
+  border-color: var(--_ki-field-appearance-border, var(--_ki-field-border));
   border-style: solid;
   border-radius: var(--_ki-input-radius);
 }
@@ -216,7 +216,7 @@
   flex: 1 1 auto;
   padding-block: 0;
   padding-inline: var(--_ki-input-text-padding-inline);
-  color: var(--_ki-field-appearance-fg, var(--_ki-input-fg));
+  color: var(--_ki-field-appearance-fg, var(--_ki-field-fg));
   background-color: transparent;
   border: 0;
   outline: 0;
@@ -240,7 +240,7 @@
 }
 
 [part="input"]::placeholder {
-  color: var(--_ki-field-appearance-placeholder-fg, var(--_ki-input-placeholder-fg));
+  color: var(--_ki-field-appearance-placeholder-fg, var(--_ki-field-placeholder-fg));
 }
 
 /* Spec 048: under a coarse primary pointer the text a person types is at
@@ -264,6 +264,16 @@ slot:is([name="start"], [name="end"])::slotted(*) {
   color: var(--_ki-input-label-fg);
   font-size: var(--_ki-input-font-size);
   line-height: var(--_ki-input-line-height);
+}
+
+/* Filled ink also reaches affixes on themes that use the default state palette. */
+:host([appearance="filled"]:not(:disabled, :state(user-invalid)))
+  slot:is([name="start"], [name="end"])::slotted(*) {
+  color: color-mix(
+    in srgb,
+    var(--_ki-field-appearance-placeholder-fg) calc(100% * var(--ki-input-appearance-state-mix)),
+    var(--_ki-input-label-fg)
+  );
 }
 
 /* Icon-shaped adornments get the 18px icon box (MarsUI Left_md/Right_md). */

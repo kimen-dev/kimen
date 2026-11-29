@@ -871,7 +871,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "ai-suggestion-text": "Localized provenance description read alongside help or an error when\nthe end slot contains an AI label. Use this to translate the description.",
-      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
+      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
       "autocomplete": "Native autocomplete detail token forwarded to the internal input.\nWhen NOT to use: omit when no autofill entry purpose is known.",
       "custom-error": "An error of the application's own, such as a server-side or cross-field\nverdict on the submitted answer (\"Already registered\"). While it holds\ntext the field is invalid, blocks its form, shows the text in place of\nthe help text at once and is announced as invalid. It stops counting at\nthe person's next change of the answer, or when the form is reset, so it\nnever blocks the corrected answer. It outranks `error-text` and an error\nset with `setCustomValidity`.\nWhen to use: report a verdict from a declarative spec, a live update or a\nframework binding. Remove it when a new attempt starts.\nWhen NOT to use: do not use it for `required` or other constraints the\nfield enforces itself; `error-text` words those. Setting the same text\nagain while the prop still holds it shows nothing: remove it first, then\nset it again.",
       "disabled": "Prevents editing, removes the field from keyboard reach and exposes the\nunavailable state through the internal native input.\nWhen NOT to use: do not use disabled for readonly reference values.",
@@ -1286,12 +1286,12 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "disabled": "Makes an editable rating unavailable and excludes it from form submission.",
-      "icon-name": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.",
+      "icon-name": "Lucide icon name. Import custom names before mounting. Unavailable names use star.",
       "label": "Visible question in input mode and accessible context in read-only mode. Always supply it.",
       "max": "Highest score and number of glyphs. Use a whole number from 1 to 10.",
       "name": "Form field name for a selected editable score.",
-      "option-label": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.",
-      "option-singular-label": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.",
+      "option-label": "Accessible name pattern for the other choices. Use {value} for the choice.",
+      "option-singular-label": "Accessible name pattern for the one-star choice. Use {value} for the choice.",
       "precision": "Choose 1 for whole steps or 0.5 for half steps. Other inputs use whole steps.",
       "rated-label": "Accessible name pattern for the read-only image. Use {value} and {max} for the scores.",
       "readonly": "Displays a score without editing or submitting it.",
@@ -1788,7 +1788,7 @@ export const catalogGuidance: CatalogGuidance = {
       "change": "Fired when the user commits an edited value (on blur, with native\ntextarea timing), composed across the shadow boundary; `value` is already\ncurrent when listeners run. When to use: react to a committed value. When\nNOT to use: do not use it for per-keystroke updates; the native `input`\nevent carries those."
     },
     "props": {
-      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
+      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
       "autocomplete": "Autofill detail token forwarded to the native textarea.\nWhen to use: expose entry purpose such as `street-address` when available.\nWhen NOT to use: omit when no valid autofill purpose applies.",
       "custom-error": "An error of the application's own, such as a server-side verdict on the\nsubmitted text (\"This title is taken\"). While it holds text the field is\ninvalid, blocks its form, shows the text in place of the help text at\nonce and is announced as invalid. It stops counting at the person's next\nchange of the text, or when the form is reset, so it never blocks the\ncorrected answer. It outranks `error-text` and an error set with\n`setCustomValidity`.\nWhen to use: report a verdict from a declarative spec, a live update or a\nframework binding. Remove it when a new attempt starts.\nWhen NOT to use: do not use it for `required` or a length limit the field\nenforces itself; `error-text` words those. Setting the same text again\nwhile the prop still holds it shows nothing: remove it first, then set it\nagain.",
       "disabled": "Disables editing, focus, validation and form-data contribution.\nWhen to use: make a field temporarily unavailable. When NOT to use: do not\nuse disabled for readonly review text that should submit.",

@@ -2339,7 +2339,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly appearance: {
           readonly type: "enum";
           readonly values: readonly ["default", "filled", "outlined"];
-          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.";
+          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.";
           readonly default: "default";
         };
         readonly autocomplete: {
@@ -3392,7 +3392,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "icon-name": {
           readonly type: "string";
-          readonly description: "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.";
+          readonly description: "Lucide icon name. Import custom names before mounting. Unavailable names use star.";
           readonly default: "star";
         };
         readonly label: {
@@ -3413,12 +3413,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "option-label": {
           readonly type: "string";
-          readonly description: "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.";
+          readonly description: "Accessible name pattern for the other choices. Use {value} for the choice.";
           readonly default: "{value} stars";
         };
         readonly "option-singular-label": {
           readonly type: "string";
-          readonly description: "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.";
+          readonly description: "Accessible name pattern for the one-star choice. Use {value} for the choice.";
           readonly default: "{value} star";
         };
         readonly precision: {
@@ -4565,7 +4565,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly appearance: {
           readonly type: "enum";
           readonly values: readonly ["default", "filled", "outlined"];
-          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.";
+          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.";
           readonly default: "default";
         };
         readonly autocomplete: {

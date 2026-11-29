@@ -1,9 +1,33 @@
 {
   "ki": {
     "input": {
+      "appearance-state-mix": {
+        "$value": "{ki.scale.unit}",
+        "$description": "Default state paint mixed into explicit appearances on hover and readonly."
+      },
+      "filled-border-block-start-width": {
+        "$value": "{ki.input.appearance-border-width}",
+        "$description": "Block-start border width of a filled field."
+      },
+      "filled-border-inline-width": {
+        "$value": "{ki.input.appearance-border-width}",
+        "$description": "Inline border width of a filled field."
+      },
+      "filled-border-block-end-width": {
+        "$value": "{ki.input.appearance-border-width}",
+        "$description": "Block-end border width of a filled field."
+      },
+      "filled-focus-indicator-strength": {
+        "$value": "{ki.scale.zero}",
+        "$description": "Focus indicator strength: zero hides it, one uses the focus width and color."
+      },
+      "filled-end-radius-scale": {
+        "$value": "{ki.scale.unit}",
+        "$description": "Multiplier for the filled field's block-end corner radius."
+      },
       "appearance-border-width": {
         "$value": "{ki.control.border-width}",
-        "$description": "Resting stroke width of both explicit text field appearances."
+        "$description": "Default border width of explicit text fields."
       },
       "outlined-bg": {
         "$value": "{ki.surface.transparent}",
@@ -22,11 +46,11 @@
         "$description": "Full outline of an enabled outlined text field."
       },
       "outlined-radius": {
-        "$value": "{ki.radius.component.sm}",
-        "$description": "Corner radius of an outlined text field."
+        "$value": "{ki.input.radius}",
+        "$description": "Corner radius of a medium outlined field."
       },
       "filled-bg": {
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.surface.s3}",
         "$description": "Surface of a filled text field."
       },
       "filled-fg": {
@@ -47,15 +71,15 @@
       },
       "filled-indicator": {
         "$value": "{ki.outline.control}",
-        "$description": "Continuous block-end edge of an enabled filled text field."
+        "$description": "Resting border color of a filled text field."
       },
       "filled-radius": {
-        "$value": "{ki.radius.component.sm}",
-        "$description": "Block-start corner radius of a filled text field."
+        "$value": "{ki.input.radius}",
+        "$description": "Block-start corner radius of a medium filled field."
       },
       "filled-focus-width": {
         "$value": "{ki.focus.ring-width}",
-        "$description": "Stroke width of the block-end indicator while focused."
+        "$description": "Block-end width when the filled focus indicator is on."
       },
       "count-bg": {
         "$value": "{ki.surface.transparent}",
@@ -334,6 +358,14 @@
         }
       },
       "xs": {
+        "outlined-radius": {
+          "$value": "{ki.input.xs.radius}",
+          "$description": "Corner radius of a xs outlined field."
+        },
+        "filled-radius": {
+          "$value": "{ki.input.xs.radius}",
+          "$description": "Block-start radius of a xs filled field."
+        },
         "height": {
           "$value": "{ki.space.7xl}",
           "$description": "dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050)."
@@ -372,6 +404,14 @@
         }
       },
       "sm": {
+        "outlined-radius": {
+          "$value": "{ki.input.sm.radius}",
+          "$description": "Corner radius of a sm outlined field."
+        },
+        "filled-radius": {
+          "$value": "{ki.input.sm.radius}",
+          "$description": "Block-start radius of a sm filled field."
+        },
         "height": {
           "$value": "{ki.space.10xl}",
           "$description": "dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050)."
@@ -410,6 +450,14 @@
         }
       },
       "lg": {
+        "outlined-radius": {
+          "$value": "{ki.input.lg.radius}",
+          "$description": "Corner radius of a lg outlined field."
+        },
+        "filled-radius": {
+          "$value": "{ki.input.lg.radius}",
+          "$description": "Block-start radius of a lg filled field."
+        },
         "height": {
           "$value": "{ki.space.14xl}",
           "$description": "dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050)."
@@ -448,6 +496,14 @@
         }
       },
       "xl": {
+        "outlined-radius": {
+          "$value": "{ki.input.xl.radius}",
+          "$description": "Corner radius of a xl outlined field."
+        },
+        "filled-radius": {
+          "$value": "{ki.input.xl.radius}",
+          "$description": "Block-start radius of a xl filled field."
+        },
         "height": {
           "$value": "{ki.space.16xl}",
           "$description": "dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050)."

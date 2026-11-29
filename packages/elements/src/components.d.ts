@@ -2234,7 +2234,7 @@ export namespace Components {
          */
         "aiSuggestionText": string;
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -3194,7 +3194,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Lucide glyph for every step. Use a glyph the page or host has registered; unknown names fall back to star. When you change it, also set option-label and option-singular-label.
+          * Lucide icon name. Import custom names before mounting. Unavailable names use star.
           * @default 'star'
          */
         "iconName": string;
@@ -3214,12 +3214,12 @@ export namespace Components {
          */
         "name"?: string;
         /**
-          * Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.
+          * Accessible name pattern for the other choices. Use {value} for the choice.
           * @default '{value} stars'
          */
         "optionLabel": string;
         /**
-          * Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.
+          * Accessible name pattern for the one-star choice. Use {value} for the choice.
           * @default '{value} star'
          */
         "optionSingularLabel": string;
@@ -4308,7 +4308,7 @@ export namespace Components {
      */
     interface KiTextarea {
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -9542,7 +9542,7 @@ declare namespace LocalJSX {
          */
         "aiSuggestionText"?: string;
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';
@@ -10576,7 +10576,7 @@ declare namespace LocalJSX {
          */
         "form"?: string;
         /**
-          * Lucide glyph for every step. Use a glyph the page or host has registered; unknown names fall back to star. When you change it, also set option-label and option-singular-label.
+          * Lucide icon name. Import custom names before mounting. Unavailable names use star.
           * @default 'star'
          */
         "iconName"?: string;
@@ -10600,12 +10600,12 @@ declare namespace LocalJSX {
          */
         "onKi-change"?: (event: KiRatingCustomEvent<{ value: number }>) => void;
         /**
-          * Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.
+          * Accessible name pattern for the other choices. Use {value} for the choice.
           * @default '{value} stars'
          */
         "optionLabel"?: string;
         /**
-          * Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.
+          * Accessible name pattern for the one-star choice. Use {value} for the choice.
           * @default '{value} star'
          */
         "optionSingularLabel"?: string;
@@ -11758,7 +11758,7 @@ declare namespace LocalJSX {
      */
     interface KiTextarea {
         /**
-          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+          * Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
           * @default 'default'
          */
         "appearance"?: 'default' | 'outlined' | 'filled';

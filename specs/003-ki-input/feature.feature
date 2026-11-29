@@ -187,3 +187,25 @@ Feature: Input
     Given an input with a larger minimum target token
     When the page renders
     Then the input field is at least as tall as the requested minimum
+
+  # S30
+  Scenario: Onmars explicit appearances follow the field size
+    Given default, outlined and filled input examples in every size under onmars
+    When the filled fields receive focus
+    Then all four corners of each appearance match the default field at its size
+    And each filled field shows a focus ring without changing its bottom border
+
+  # S31
+  Scenario: Material 3 retains its outlined and filled geometry
+    Given outlined and filled input examples in every size under Material 3
+    When the filled fields receive focus
+    Then the outlined fields keep their full borders and uniform radius across sizes
+    And the filled fields keep square bottom corners and only a bottom border
+    And the bottom indicator thickens and takes the focus ring color
+
+  # S32
+  Scenario: Onmars invalid fields show danger on all sides
+    Given an outlined and a filled input under onmars
+    When an application error marks each field invalid
+    Then each field displays the default field's danger border on all four sides
+    And each field displays the default field's danger ring
