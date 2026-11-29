@@ -129,10 +129,10 @@ Feature: Check Kimen theme CSS
     Then the checker warns about overrides that break the onmars component rules
 
   # S13
-  Scenario: A shipped action needs both pointer states
-    Given an onmars component acts as a button or link
-    When the author checks its tokens as onmars
-    Then the checker warns if its token contract lacks hover or pressed feedback
+  Scenario: A button without pointer feedback gets a warning
+    Given onmars components without a reference design include buttons, links and landmarks
+    When the author checks their tokens as onmars
+    Then the checker warns only for buttons with neither hover nor pressed feedback tokens
 
   # S14
   Scenario: Theme authors choose when to check onmars rules
@@ -151,13 +151,19 @@ Feature: Check Kimen theme CSS
     Given the shipped onmars stylesheet and the documented exceptions
     When the maintainer audits its component tokens
     Then each violation has a matching exception with a written reason
+
+  # S17
+  Scenario: Reference families are outside the onmars component rules
+    Given a stylesheet overrides tokens from families with and without a reference design
+    When the author checks it as onmars
+    Then only families without a reference design receive onmars component warnings
 ```
 
 ### Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17 | |
 | Keyboard path | | This tool has no component interaction. |
 | Assistive-tech outcome | | This tool has no rendered surface. |
 | Form participation | | This tool has no form control. |
@@ -174,10 +180,11 @@ The founder adopted the [onmars component rules](../../DESIGN.md#component-rules
 Theme authors opt in with `checkTheme(css, { theme: 'onmars' })`,
 `kimen-tokens check-theme --theme onmars`, or `theme: "onmars"` in the MCP
 tool arguments. The additional findings are warnings. General-purpose checks
-still apply to all themes. The onmars audit follows component token aliases,
-checks paired control heights and corners, and uses the shipped token inventory
-to check the hover and active contract of button and link components. The
-repository test compares the shipped theme to the
+still apply to all themes. The onmars audit checks token owners without a
+reference design. It follows component token aliases, checks paired control
+heights and corners, and warns when a component's host or main part is a button
+and the shipped token inventory provides neither hover nor active feedback.
+The repository test compares the shipped theme to the
 [exceptions file](../../packages/tokens/scripts/onmars-approved-exceptions.json).
 Each entry records the finding, token, shipped value and reason. The checker
 reports the advisory so authors can still see these deviations.

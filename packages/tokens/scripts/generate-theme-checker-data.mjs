@@ -3,6 +3,7 @@ import { brotliCompressSync } from 'node:zlib';
 
 import { componentSourceOf, declaredNames } from './component-sheets.mjs';
 import { onmarsInventory } from './onmars-inventory.mjs';
+import { referenceSources } from './onmars-reference-families.mjs';
 
 const CUSTOM_PROPERTY = /\bvar\(\s*(--ki-[a-z0-9-]+)/giu;
 const TYPE_FLAGS = { color: 1, dimension: 2, duration: 3, time: 3 };
@@ -49,11 +50,7 @@ export function packThemeCheckerData({
         const target = index.get(alias?.[1]);
         return target === undefined ? value : target + 1;
       }),
-      onmars.actions.map(([source, missing, names]) => [
-        source,
-        missing,
-        names.map((name) => index.get(name)),
-      ]),
+      onmars.actions.map(([source, names]) => [source, names.map((name) => index.get(name))]),
     ],
   ];
   return brotliCompressSync(JSON.stringify(packed)).toString('base64');
@@ -90,6 +87,9 @@ export async function writeThemeCheckerData({
     }
   }
 
+  const onmarsSources = new Map(
+    [...sourceOf].filter(([, source]) => !referenceSources.has(source)),
+  );
   const data = {
     modes: baseModes.map(({ mode }) => mode),
     floatingPanels: [...names]
@@ -101,20 +101,23 @@ export async function writeThemeCheckerData({
       )
       .sort(),
     privateDefaults,
-    onmars: onmarsInventory(onmars, sourceOf, usage),
+    onmars: onmarsInventory(onmars, onmarsSources, usage),
     tokens: [...names]
       .filter((name) => name.startsWith('--ki-'))
       .sort()
       .map((name) => {
         const token = byName.get(name);
         const warn = componentSourceOf(token?.filePath) !== null && !reads.has(name);
-        // Bits 0–1: checked type. Bit 2: unread. Bit 3: component. Bits 4+: modes.
+        // Bits 0–1: checked type. Bit 2: unread. Bit 3: onmars scope. Bits 4+: modes.
         const modes = baseModes.reduce((mask, { declarations }, index) => {
           return declarations.has(name) ? mask | (1 << (index + 4)) : mask;
         }, 0);
         return [
           name.slice('--ki-'.length),
-          (TYPE_FLAGS[typeOf(token)] ?? 0) | (warn ? 4 : 0) | (sourceOf.has(name) ? 8 : 0) | modes,
+          (TYPE_FLAGS[typeOf(token)] ?? 0) |
+            (warn ? 4 : 0) |
+            (onmarsSources.has(name) ? 8 : 0) |
+            modes,
         ];
       }),
   };

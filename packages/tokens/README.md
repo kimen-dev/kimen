@@ -455,7 +455,8 @@ The MCP tool `check_theme` accepts `{ css, file? }` and returns
 
 To check the [onmars component rules](https://kimen.dev/docs/guides/component-rules/), add `--theme onmars`
 to the command or pass `theme: "onmars"` to `checkTheme` or the MCP tool. These
-warnings cover component shapes, shadows, status colors and action tokens.
+warnings cover shapes, shadows, status colors and button feedback in component
+families without a reference design.
 The checker follows aliases in the current CSS rule and in the shipped token
 inventory. Use the design checklist for the remaining visual rules.
 

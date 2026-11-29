@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { checkTheme } from '../theme-checker/check-theme.mjs';
 import { packThemeCheckerData } from './generate-theme-checker-data.mjs';
+import { onmarsInventory } from './onmars-inventory.mjs';
 
 const filePath = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 const fixture = filePath('./fixtures/theme-mistakes.css');
@@ -327,20 +328,21 @@ const onmarsCodes = (css) =>
 test('S12: onmars warns for shapes, shadows and status tones outside their roles', () => {
   const css = `:root {
     --pill: var(--ki-radius-round);
-    --ki-input-radius: var(--pill);
-    --ki-button-md-height: var(--ki-space-19xl);
-    --ki-button-lg-radius: 10px;
+    --ki-search-bar-radius: var(--pill);
+    --ki-search-control-size: 28px;
+    --ki-pagination-item-size: 40px;
+    --ki-pagination-item-radius: 6px;
     --ki-slider-thumb-shadow: var(--ki-elevation-e2);
-    --ki-tooltip-shadow: 0 2px 5px #333;
+    --ki-drawer-shadow: 0 2px 5px #333;
     --tint: var(--ki-text-warning-high-em);
     --ki-rating-on-fg: var(--tint);
   }`;
   assert.deepEqual(onmarsCodes(css), [
-    ['onmars-round', '--ki-input-radius'],
-    ['onmars-control-height', '--ki-button-md-height'],
-    ['onmars-control-radius', '--ki-button-lg-radius'],
+    ['onmars-round', '--ki-search-bar-radius'],
+    ['onmars-control-height', '--ki-search-control-size'],
+    ['onmars-control-radius', '--ki-pagination-item-radius'],
     ['onmars-shadow', '--ki-slider-thumb-shadow'],
-    ['onmars-shadow', '--ki-tooltip-shadow'],
+    ['onmars-shadow', '--ki-drawer-shadow'],
     ['onmars-status-tone', '--ki-rating-on-fg'],
   ]);
   assert.ok(checkTheme(css, onmars).every(({ severity }) => severity === 'warning'));
@@ -348,33 +350,82 @@ test('S12: onmars warns for shapes, shadows and status tones outside their roles
 
 test('S12: onmars accepts proper pairings, round state and part roles, and elevation aliases', () => {
   const css = `:root {
-    --ki-button-md-height: 3rem;
-    --ki-icon-button-md-size: 3rem;
-    --ki-button-md-radius: var(--ki-button-lg-radius);
-    --ki-avatar-radius: var(--ki-radius-round);
-    --ki-button-toggle-selected-radius: var(--ki-radius-round);
+    --ki-pagination-item-size: 3rem;
+    --ki-pagination-item-radius: 12px;
+    --ki-stepper-dot-radius: var(--ki-radius-round);
     --ki-slider-thumb-shadow: 0 0 #0000;
     --depth: var(--ki-elevation-e3);
-    --ki-tooltip-shadow: light-dark(var(--depth), var(--ki-elevation-e4));
-    --ki-alert-warning-bg: var(--ki-surface-warning-tint);
+    --ki-drawer-shadow: light-dark(var(--depth), var(--ki-elevation-e4));
   }`;
   assert.deepEqual(onmarsCodes(css), []);
 });
 
-test('S12: an icon button follows its shared button corner', () => {
-  assert.deepEqual(onmarsCodes(':root { --ki-icon-button-md-size: 56px; }'), [
-    ['onmars-control-radius', '--ki-icon-button-md-size'],
-  ]);
+test('S13: only a component with its own button and neither feedback token warns', () => {
+  assert.deepEqual(
+    onmarsCodes(`:root {
+    --ki-ai-label-bg: red;
+    --ki-link-fg: red;
+    --ki-breadcrumb-bg: red;
+    --ki-top-nav-height: 48px;
+    --ki-card-bg: red;
+    --ki-drawer-bg: red;
+    --ki-fab-bg: red;
+    --ki-carousel-gap: 8px;
+    --ki-stepper-dot-size: 16px;
+  }`),
+    [['onmars-action-states', '--ki-ai-label-bg']],
+  );
 });
 
-test('S13: an action without pressed tokens gets a warning and a fully tokenized action passes', () => {
-  assert.deepEqual(onmarsCodes(':root { --ki-link-fg: red; --ki-button-md-radius: 10px; }'), [
-    ['onmars-action-states', '--ki-link-fg'],
+test('S13: either shipped feedback token is enough to avoid a warning', () => {
+  const hover = '--ki-example-hover-bg';
+  const active = '--ki-example-active-bg';
+  const sources = new Map([['--ki-example-bg', 'example']]);
+  const shipped = new Map([
+    [hover, 'red'],
+    [active, 'blue'],
   ]);
+  for (const token of [hover, active]) {
+    const usage = new Map([['ki-example', { primaryButton: true, tokens: new Set([token]) }]]);
+    assert.deepEqual(onmarsInventory(shipped, sources, usage).actions, []);
+  }
 });
 
 test('S14: default and Material 3 checks leave onmars-specific rules off', () => {
-  const css = ':root { --ki-button-md-radius: var(--ki-radius-round); }';
+  const css = ':root { --ki-search-bar-radius: var(--ki-radius-round); }';
   assert.deepEqual(checkTheme(css), []);
-  assert.deepEqual(onmarsCodes(css), [['onmars-round', '--ki-button-md-radius']]);
+  assert.deepEqual(onmarsCodes(css), [['onmars-round', '--ki-search-bar-radius']]);
+});
+
+test('S17: reference-family tokens are exempt from all component rules', () => {
+  const css = `:root {
+    --ki-input-radius: var(--ki-radius-round);
+    --ki-switch-control-height: 28px;
+    --ki-icon-button-md-size: 56px;
+    --ki-card-bg: var(--ki-surface-warning-tint);
+    --ki-radio-dot-shadow: var(--ki-elevation-e2);
+    --ki-button-md-padding-inline: 0;
+    --ki-search-bar-radius: var(--ki-radius-round);
+  }`;
+  assert.deepEqual(
+    checkTheme(css, onmars).map(({ code, token }) => [code, token]),
+    [
+      ['unitless-dimension', '--ki-button-md-padding-inline'],
+      ['onmars-round', '--ki-search-bar-radius'],
+    ],
+  );
+});
+
+test('S17: a shared reference-design radius is outside the control-pair check', () => {
+  const size = '--ki-example-control-sm-size';
+  const radius = '--ki-button-sm-radius';
+  const shipped = new Map([
+    [size, '32px'],
+    [radius, '8px'],
+  ]);
+  const sources = new Map([[size, 'example']]);
+  const usage = new Map([['ki-example', { primaryButton: true, tokens: new Set([radius]) }]]);
+  assert.deepEqual(onmarsInventory(shipped, sources, usage).controls, [
+    ['example-control-sm-size', null],
+  ]);
 });

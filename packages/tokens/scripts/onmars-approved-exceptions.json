@@ -16,14 +16,6 @@
     "reason": "The existing compact disclosure uses a 20px visual label."
   },
   {
-    "code": "onmars-round",
-    "token": "--ki-alert-dismiss-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "existing",
-    "reason": "The existing inline dismiss control has a round corner."
-  },
-  {
     "code": "onmars-control-height",
     "token": "--ki-app-bar-height",
     "value": "var(--ki-layout-spacing-18xl)",
@@ -48,100 +40,12 @@
     "reason": "The existing extra-large app bar uses a 152px height."
   },
   {
-    "code": "onmars-action-states",
-    "token": "--ki-breadcrumb-bg",
-    "value": "var(--ki-surface-transparent)",
-    "fix": "Provide active feedback tokens for ki-breadcrumb.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-card-bg",
-    "value": "var(--ki-surface-special-light-s0-dark-s1)",
-    "fix": "Provide active feedback tokens for ki-card.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-combobox-field-bg",
-    "value": "var(--ki-surface-raised)",
-    "fix": "Provide hover feedback tokens for ki-combobox.",
-    "status": "existing",
-    "reason": "The shipped action lacks hover tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-date-picker-bg",
-    "value": "var(--ki-surface-raised)",
-    "fix": "Provide active feedback tokens for ki-date-picker.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-drawer-bg",
-    "value": "var(--ki-surface-s1)",
-    "fix": "Provide active feedback tokens for ki-drawer.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-icon-button-toggle-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "existing",
-    "reason": "The existing toggle uses a round corner before selection."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-link-bg",
-    "value": "var(--ki-surface-transparent)",
-    "fix": "Provide active feedback tokens for ki-link.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-number-input-field-bg",
-    "value": "var(--ki-surface-special-light-s0-dark-s1)",
-    "fix": "Provide active feedback tokens for ki-number-input.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-prompt-input-bg",
-    "value": "var(--ki-surface-s1)",
-    "fix": "Provide active feedback tokens for ki-prompt-input.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
     "code": "onmars-control-radius",
     "token": "--ki-prompt-input-radius",
     "value": "var(--ki-radius-big-component-xs)",
     "fix": "Pair 48px height with a 12px corner in --ki-prompt-input-radius (found 16px).",
     "status": "existing",
     "reason": "The existing composer uses a 16px corner with a 48px minimum height."
-  },
-  {
-    "code": "onmars-shadow",
-    "token": "--ki-radio-dot-shadow",
-    "value": "var(--ki-effect-small-dark-shadow)",
-    "fix": "Use no shadow on a surface that sits on the page.",
-    "status": "existing",
-    "reason": "The existing checked radio draws a shadow on the inner dot."
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-scroller-thumb-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "existing",
-    "reason": "The existing scroll thumb uses a fully rounded end cap."
   },
   {
     "code": "onmars-control-height",
@@ -152,70 +56,6 @@
     "reason": "The existing sidebar row uses a 36px height."
   },
   {
-    "code": "onmars-action-states",
-    "token": "--ki-sidebar-width",
-    "value": "var(--ki-side-navigation-width)",
-    "fix": "Provide active feedback tokens for ki-sidebar.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-stepper-dot-size",
-    "value": "var(--ki-layout-spacing-7xl)",
-    "fix": "Provide hover and active feedback tokens for ki-stepper.",
-    "status": "existing",
-    "reason": "The shipped action lacks hover and active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-switch-control-height",
-    "value": "var(--ki-space-9xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 28px).",
-    "status": "existing",
-    "reason": "The existing default switch uses a 28px control well before density applies."
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-switch-sm-control-height",
-    "value": "var(--ki-space-9xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 28px).",
-    "status": "existing",
-    "reason": "The existing small switch uses a 28px control well before density applies."
-  },
-  {
-    "code": "onmars-shadow",
-    "token": "--ki-switch-thumb-shadow",
-    "value": "var(--ki-effect-small-dark-shadow)",
-    "fix": "Use no shadow on a surface that sits on the page.",
-    "status": "existing",
-    "reason": "The existing switch draws a shadow on the thumb."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-time-input-field-bg-image",
-    "value": "var(--ki-surface-image-none)",
-    "fix": "Provide active feedback tokens for ki-time-input.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-tool-call-bg",
-    "value": "var(--ki-surface-raised)",
-    "fix": "Provide hover and active feedback tokens for ki-tool-call.",
-    "status": "existing",
-    "reason": "The shipped action lacks hover and active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-top-nav-height",
-    "value": "var(--ki-layout-spacing-18xl)",
-    "fix": "Provide active feedback tokens for ki-top-nav.",
-    "status": "existing",
-    "reason": "The existing top bar uses a 64px height."
-  },
-  {
     "code": "onmars-control-height",
     "token": "--ki-top-nav-height",
     "value": "var(--ki-layout-spacing-18xl)",
@@ -224,52 +64,12 @@
     "reason": "The existing top bar uses a 64px height."
   },
   {
-    "code": "onmars-action-states",
-    "token": "--ki-video-frame-radius",
-    "value": "var(--ki-radius-big-component-xs)",
-    "fix": "Provide active feedback tokens for ki-video.",
-    "status": "existing",
-    "reason": "The shipped action lacks active tokens. Preserved for the component review."
-  },
-  {
-    "code": "onmars-shadow",
-    "token": "--ki-video-play-shadow",
-    "value": "0 var(--ki-shadow-distance-1) var(--ki-shadow-distance-1) var(--ki-shadow-spread-1) var(--ki-elevation-shadow),0 var(--ki-shadow-distance-2) var(--ki-shadow-distance-2) var(--ki-shadow-spread-2) var(--ki-elevation-shadow),0 var(--ki-shadow-distance-3) var(--ki-shadow-distance-3) var(--ki-shadow-spread-3) var(--ki-elevation-shadow),0 var(--ki-shadow-distance-4) var(--ki-shadow-distance-4) var(--ki-shadow-spread-4) var(--ki-elevation-shadow),0 var(--ki-shadow-distance-5) var(--ki-shadow-distance-5) var(--ki-shadow-spread-5) var(--ki-elevation-shadow),0 var(--ki-shadow-distance-6) var(--ki-shadow-distance-6) var(--ki-shadow-spread-6) var(--ki-elevation-shadow),var(--ki-shadow-inner-primary-default)",
-    "fix": "Use a ki-elevation-* shadow.",
-    "status": "existing",
-    "reason": "The existing play overlay uses a layered shadow outside the elevation scale."
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-audio-bg",
-    "value": "var(--ki-surface-raised)",
-    "fix": "Provide active feedback tokens for ki-audio.",
-    "status": "pending-lot",
-    "reason": "pending lot Audio (founder review 2026-11-29)"
-  },
-  {
     "code": "onmars-round",
     "token": "--ki-carousel-control-radius",
     "value": "var(--ki-radius-round)",
     "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
     "status": "pending-lot",
     "reason": "pending lot Carousel (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-carousel-gap",
-    "value": "var(--ki-space-xl)",
-    "fix": "Provide hover and active feedback tokens for ki-carousel.",
-    "status": "pending-lot",
-    "reason": "pending lot Carousel (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-chip-group-gap",
-    "value": "var(--ki-control-compact-pill-collection-gap)",
-    "fix": "Provide hover and active feedback tokens for ki-chip-group.",
-    "status": "pending-lot",
-    "reason": "pending lot Chip (founder review 2026-11-29)"
   },
   {
     "code": "onmars-round",
@@ -328,26 +128,10 @@
     "reason": "pending lot MobileNav (founder review 2026-11-29)"
   },
   {
-    "code": "onmars-action-states",
-    "token": "--ki-mobile-nav-item-fg",
-    "value": "var(--ki-text-supporting)",
-    "fix": "Provide hover and active feedback tokens for ki-mobile-nav-item.",
-    "status": "pending-lot",
-    "reason": "pending lot MobileNav (founder review 2026-11-29)"
-  },
-  {
     "code": "onmars-control-radius",
     "token": "--ki-pagination-item-radius",
     "value": "var(--ki-radius-component-sm)",
     "fix": "Pair 40px height with a 10px corner in --ki-pagination-item-radius (found 8px).",
-    "status": "pending-lot",
-    "reason": "pending lot Pagination (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-pagination-item-size",
-    "value": "var(--ki-layout-spacing-12xl)",
-    "fix": "Provide active feedback tokens for ki-pagination.",
     "status": "pending-lot",
     "reason": "pending lot Pagination (founder review 2026-11-29)"
   },
@@ -358,14 +142,6 @@
     "fix": "Use --ki-text-warning-high-em only for status feedback.",
     "status": "pending-lot",
     "reason": "pending lot Rating (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-action-states",
-    "token": "--ki-search-bar-height",
-    "value": "var(--ki-layout-spacing-16xl)",
-    "fix": "Provide hover feedback tokens for ki-search.",
-    "status": "pending-lot",
-    "reason": "pending lot Search (founder review 2026-11-29)"
   },
   {
     "code": "onmars-round",
@@ -400,14 +176,6 @@
     "reason": "pending lot Slider (founder review 2026-11-29)"
   },
   {
-    "code": "onmars-action-states",
-    "token": "--ki-sources-summary-bg",
-    "value": "var(--ki-surface-s0)",
-    "fix": "Provide active feedback tokens for ki-sources.",
-    "status": "pending-lot",
-    "reason": "pending lot Sources (founder review 2026-11-29)"
-  },
-  {
     "code": "onmars-round",
     "token": "--ki-suggestion-radius",
     "value": "var(--ki-control-compact-pill-radius)",
@@ -438,46 +206,6 @@
     "fix": "Use no shadow on a surface that sits on the page.",
     "status": "pending-lot",
     "reason": "pending lot Toolbar (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-alert-icon-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "proposed-permanent",
-    "reason": "The status glyph sits in a round marker. The alert container has its own corner."
-  },
-  {
-    "code": "onmars-shadow",
-    "token": "--ki-card-elevated-shadow",
-    "value": "var(--ki-elevation-e1)",
-    "fix": "Use no shadow on a surface that sits on the page.",
-    "status": "proposed-permanent",
-    "reason": "The public elevated card variant explicitly promises depth."
-  },
-  {
-    "code": "onmars-shadow",
-    "token": "--ki-card-hover-shadow",
-    "value": "var(--ki-elevation-e2)",
-    "fix": "Use no shadow on a surface that sits on the page.",
-    "status": "proposed-permanent",
-    "reason": "The public hoverable card affordance raises the surface on hover."
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-checkbox-control-size",
-    "value": "var(--ki-space-5xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 20px).",
-    "status": "proposed-permanent",
-    "reason": "The visible checkbox mark sits inside a separate hit area sized by the density target."
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-checkbox-sm-control-size",
-    "value": "var(--ki-space-4xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 18px).",
-    "status": "proposed-permanent",
-    "reason": "The compact checkbox mark sits inside a separate hit area sized by the density target."
   },
   {
     "code": "onmars-status-tone",
@@ -521,35 +249,11 @@
   },
   {
     "code": "onmars-round",
-    "token": "--ki-divider-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "proposed-permanent",
-    "reason": "The divider radius caps the ends of a separator stroke."
-  },
-  {
-    "code": "onmars-round",
     "token": "--ki-feature-icon-circle-radius",
     "value": "var(--ki-corner-feature-tile-circle)",
     "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
     "status": "proposed-permanent",
     "reason": "The public circle variant explicitly renders a circular icon tile."
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-radio-control-size",
-    "value": "var(--ki-space-5xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 20px).",
-    "status": "proposed-permanent",
-    "reason": "The visible radio glyph sits inside a separate hit area sized by the density target."
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-radio-sm-control-size",
-    "value": "var(--ki-space-4xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 18px).",
-    "status": "proposed-permanent",
-    "reason": "The compact radio glyph sits inside a separate hit area sized by the density target."
   },
   {
     "code": "onmars-round",

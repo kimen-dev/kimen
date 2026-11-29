@@ -73,9 +73,7 @@ function onmarsData() {
       }),
     ),
     actions: new Map(
-      actions.flatMap(([source, missing, indexes]) =>
-        indexes.map((index) => [names[index], [source, missing]]),
-      ),
+      actions.flatMap(([source, indexes]) => indexes.map((index) => [names[index], source])),
     ),
   };
   return inventory.onmars;

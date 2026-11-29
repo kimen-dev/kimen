@@ -58,9 +58,13 @@ it('S15: the MCP tool, CLI and export accept the onmars option', async () => {
   );
   expect(cli.status).toBe(0);
   const expected = checkTheme(css, { file: fixture, theme: 'onmars' });
-  expect(expected).toContainEqual(
-    expect.objectContaining({ code: 'onmars-round', severity: 'warning' }),
-  );
+  expect(expected).toEqual([
+    expect.objectContaining({
+      code: 'onmars-round',
+      token: '--ki-search-bar-radius',
+      severity: 'warning',
+    }),
+  ]);
   expect(JSON.parse(cli.stdout)).toEqual(expected);
   const connection = await connect({ nodeFlags: CONTAINED_FLAGS });
   try {

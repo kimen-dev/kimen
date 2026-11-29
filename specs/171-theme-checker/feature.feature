@@ -75,10 +75,10 @@ Feature: Check Kimen theme CSS
     Then the checker warns about overrides that break the onmars component rules
 
   # S13
-  Scenario: A shipped action needs both pointer states
-    Given an onmars component acts as a button or link
-    When the author checks its tokens as onmars
-    Then the checker warns if its token contract lacks hover or pressed feedback
+  Scenario: A button without pointer feedback gets a warning
+    Given onmars components without a reference design include buttons, links and landmarks
+    When the author checks their tokens as onmars
+    Then the checker warns only for buttons with neither hover nor pressed feedback tokens
 
   # S14
   Scenario: Theme authors choose when to check onmars rules
@@ -97,3 +97,9 @@ Feature: Check Kimen theme CSS
     Given the shipped onmars stylesheet and the documented exceptions
     When the maintainer audits its component tokens
     Then each violation has a matching exception with a written reason
+
+  # S17
+  Scenario: Reference families are outside the onmars component rules
+    Given a stylesheet overrides tokens from families with and without a reference design
+    When the author checks it as onmars
+    Then only families without a reference design receive onmars component warnings

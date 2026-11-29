@@ -94,14 +94,14 @@ export function checkOnmars(
     if (!(tokens.get(name) & 8)) continue;
     const part = name.slice(5);
     const add = (code, fix) => report(name, offset, code, fix, 'warning');
-    const [source, missing] = actions.get(name) ?? [];
+    const source = actions.get(name);
     if (
-      missing &&
+      source &&
       !reportedActions.has(source) &&
       !/^(?:contrast-more|transparency-reduce)-/u.test(part)
     ) {
       reportedActions.add(source);
-      add('onmars-action-states', `Provide ${missing} feedback tokens for ki-${source}.`);
+      add('onmars-action-states', `Provide hover and active feedback tokens for ki-${source}.`);
     }
 
     const resolved = resolve(text, valueFor);
