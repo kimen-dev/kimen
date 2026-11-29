@@ -86,6 +86,15 @@ it.each(['light', 'dark'])(
       expect(selected.transitionDuration).toBe('0s');
       fixture.style.setProperty('--ki-chip-selected-radius', '6px');
       expect(selected.borderStartStartRadius).toBe('6px');
+
+      // With motion allowed, the corner change animates over the toggle's duration.
+      await media.emulateReducedMotion(null);
+      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(false);
+      const animated = selected.transitionProperty.split(', ');
+      const durations = selected.transitionDuration.split(', ');
+      expect(animated).toContain('border-radius');
+      expect(durations[animated.indexOf('border-radius')]).toBe(reference.transitionDuration);
+      expect(reference.transitionDuration).not.toBe('0s');
     } finally {
       fixture.removeAttribute('style');
       fixture.removeAttribute('data-ki-color-scheme');
