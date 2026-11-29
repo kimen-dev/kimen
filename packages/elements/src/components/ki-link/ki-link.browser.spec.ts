@@ -236,7 +236,16 @@ it('S11 sizes and spaces the trailing glyph before the external indicator', asyn
       .poll(() => icon.shadowRoot?.querySelector('svg')?.getBoundingClientRect().width)
       .toBe(26);
     expect(getComputedStyle(icon).marginInlineStart).toBe('14px');
-    expect(icon.getBoundingClientRect().left - label.getBoundingClientRect().right).toBeCloseTo(14);
+    const labelGap = icon.getBoundingClientRect().left - label.getBoundingClientRect().right;
+    if (server.browser === 'webkit') {
+      // WebKit reports where a text run ends at a finer step than its 1/64px
+      // layout unit, and places the glyph box after it on that unit: the gap
+      // after the label reads up to one unit short (13.992 with the Linux
+      // fonts, and with "Catalogue" on macOS). Gaps between boxes stay exact.
+      expect(Math.abs(labelGap - 14)).toBeLessThanOrEqual(1 / 64);
+    } else {
+      expect(labelGap).toBeCloseTo(14);
+    }
     expect(external.getBoundingClientRect().left - icon.getBoundingClientRect().right).toBeCloseTo(
       14,
     );
