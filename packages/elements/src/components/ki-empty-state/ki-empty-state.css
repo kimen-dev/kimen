@@ -141,4 +141,10 @@ ki-feature-icon[data-tone="danger"] {
     background-image: none;
     backdrop-filter: none;
   }
+
+  /* A transparent surface keeps its zero alpha under a forced palette:
+   * paint the system canvas so the message keeps its own legible ground. */
+  [part="container"] {
+    background-color: Canvas;
+  }
 }
