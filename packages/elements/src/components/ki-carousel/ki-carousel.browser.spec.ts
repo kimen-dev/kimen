@@ -380,31 +380,47 @@ it('S12 hides small preview text until that item grows into the active slide', a
   expect(preview.getBoundingClientRect().width).toBeGreaterThan(initialWidth);
 });
 
-it.each(['single', 'hero', 'uncontained'])(
+it.each(['single', 'multi-browse', 'hero', 'uncontained'])(
   'S26 fills a flex row and keeps its size and controls steady in %s',
   async (layout) => {
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;inline-size:min(100%, 36rem)';
-    fixture.append(row);
-    const host = await mount({ layout }, 3, row);
-    const tallestSlide = slide(host, 2);
-    tallestSlide.firstElementChild?.setAttribute('style', 'min-block-size:15rem');
-    const viewport = part(host, 'viewport');
-    const previous = part(host, 'previous');
-    const next = part(host, 'next');
-    const before = [host, viewport, previous, next].map(geometry);
+    // Without motion every step settles at once, including the indicator's dots.
+    await browser.emulateReducedMotion('reduce');
+    try {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;inline-size:min(100%, 36rem)';
+      fixture.append(row);
+      const host = await mount({ layout }, 3, row);
+      const tallestSlide = slide(host, 2);
+      tallestSlide.firstElementChild?.setAttribute('style', 'min-block-size:15rem');
+      const viewport = part(host, 'viewport');
+      const previous = part(host, 'previous');
+      const next = part(host, 'next');
+      const steady = (): void => {
+        expect(host.getBoundingClientRect().width).toBeCloseTo(row.getBoundingClientRect().width);
+        expect(viewport.getBoundingClientRect().height).toBeCloseTo(
+          tallestSlide.getBoundingClientRect().height,
+        );
+        expect(viewport.getBoundingClientRect().height).toBeGreaterThan(
+          tallestSlide.firstElementChild?.getBoundingClientRect().height ?? 0,
+        );
+      };
+      steady();
+      const before = [host, viewport, previous, next].map(geometry);
 
-    await page.getByRole('button', { name: 'Next slide' }).click();
-    await expect.poll(() => aligned(host, 2)).toBe(true);
+      for (const index of [2, 3]) {
+        await page.getByRole('button', { name: 'Next slide' }).click();
+        await expect.poll(() => host.current).toBe(index);
+        // The final multi-browse slide rests against the end edge.
+        const edge = layout === 'multi-browse' && index === 3 ? 'right' : 'left';
+        await expect.poll(() => aligned(host, index, edge)).toBe(true);
+        await frames();
 
-    expect(host.getBoundingClientRect().width).toBeCloseTo(row.getBoundingClientRect().width);
-    expect(viewport.getBoundingClientRect().height).toBeCloseTo(
-      tallestSlide.getBoundingClientRect().height,
-    );
-    expect(viewport.getBoundingClientRect().height).toBeGreaterThan(
-      tallestSlide.firstElementChild?.getBoundingClientRect().height ?? 0,
-    );
-    expect([host, viewport, previous, next].map(geometry)).toEqual(before);
+        steady();
+        expect([host, viewport, previous, next].map(geometry)).toEqual(before);
+      }
+    } finally {
+      await browser.emulateReducedMotion(null);
+    }
   },
 );
 
@@ -435,6 +451,9 @@ it.each(['ltr', 'rtl'])(
       viewport.getBoundingClientRect()[end],
       0,
     );
+    // Small, then medium, then the large slide: left to right in LTR, right to left in RTL.
+    const lefts = [first, second, third].map((item) => item.getBoundingClientRect().left);
+    expect(lefts).toEqual([...lefts].sort((a, b) => (dir === 'rtl' ? b - a : a - b)));
     expect(second.inert).toBe(true);
 
     const previousEnd = slide(host, 2).getBoundingClientRect()[end];
