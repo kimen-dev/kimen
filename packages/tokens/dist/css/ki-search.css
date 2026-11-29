@@ -195,6 +195,8 @@
   --ki-menu-group-bg:var(--ki-surface-raised);
   --ki-menu-group-fg:var(--ki-text-supporting);
   --ki-menu-group-label-weight:var(--ki-typography-weight-body-medium);
+  --ki-menu-group-label-padding-block-start:var(--ki-space-md);
+  --ki-menu-group-label-padding-block-end:var(--ki-space-xs);
   --ki-menu-item-bg:var(--ki-surface-raised);
   --ki-menu-item-fg:var(--ki-text-high-em);
   --ki-menu-item-height:var(--ki-menu-layout-row-min);
