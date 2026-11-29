@@ -348,7 +348,16 @@
   --ki-alert-warning-bg:var(--ki-surface-s4);
   --ki-alert-warning-border:var(--ki-outline-high-em);
   --ki-alert-card-shadow:0 0 0 0 var(--ki-color-transparent-black);
+  --ki-audio-bg:var(--ki-surface-raised);
+  --ki-audio-border:var(--ki-outline-low-em);
+  --ki-audio-radius:var(--ki-corner-media-panel);
+  --ki-audio-track-bg:var(--ki-outline-control);
   --ki-audio-speed-radius:var(--ki-control-compact-pill-radius);
+  --ki-audio-speed-bg:var(--ki-button-quaternary-neutral-rest-bg);
+  --ki-audio-speed-border:var(--ki-button-ghost-neutral-rest-border);
+  --ki-audio-speed-hover-bg:var(--ki-button-quaternary-neutral-hover-bg);
+  --ki-audio-speed-hover-fg:var(--ki-button-quaternary-neutral-hover-fg);
+  --ki-audio-speed-hover-border:var(--ki-button-ghost-neutral-hover-border);
   --ki-avatar-group-counter-border-color:var(--ki-outline-none);
   --ki-avatar-group-counter-shadow:0 0 0 0 var(--ki-color-transparent-black);
   --ki-avatar-bg:var(--ki-surface-primary-med-em);

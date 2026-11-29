@@ -21,7 +21,6 @@ beforeAll(() => {
 
 afterEach(async () => {
   fixture.replaceChildren();
-  document.documentElement.style.removeProperty('--ki-surface-raised');
   await parkPointer();
 });
 
@@ -334,15 +333,20 @@ it('S6 exposes the named group and seek time with no axe findings', async () => 
   await expectAccessible(fixture);
 });
 
-it('S7 repaints the player when the page overrides its raised-surface token', async () => {
+it('S7 repaints the player when the page overrides the onmars card background', async () => {
   const host = await mount();
   const player = part(host, 'player');
   const background = () => getComputedStyle(player).backgroundColor;
   expect(background()).not.toBe('rgb(232, 238, 244)');
 
-  document.documentElement.style.setProperty('--ki-surface-raised', 'rgb(232, 238, 244)');
-
-  await expect.poll(background).toBe('rgb(232, 238, 244)');
+  await browser.emulateReducedMotion('reduce');
+  try {
+    document.documentElement.style.setProperty('--ki-card-bg', 'rgb(232, 238, 244)');
+    await expect.poll(background).toBe('rgb(232, 238, 244)');
+  } finally {
+    document.documentElement.style.removeProperty('--ki-card-bg');
+    await browser.emulateReducedMotion('no-preference');
+  }
 });
 
 it('S9 renders the transcript URL as a named link', async () => {
@@ -466,5 +470,18 @@ it('shows the updated seek time immediately under reduced motion', async () => {
     expect(part(host, 'player').getAnimations({ subtree: true })).toEqual([]);
   } finally {
     await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S12 paints the configured speed selector border', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const { host } = await mountRecording();
+    host.style.setProperty('--ki-audio-speed-border', 'rgb(24, 58, 82)');
+    const style = getComputedStyle(speedControl().element());
+    expect(style.borderBlockStartColor).toBe('rgb(24, 58, 82)');
+    expect(Number.parseFloat(style.borderBlockStartWidth)).toBeGreaterThan(0);
+  } finally {
+    await browser.emulateReducedMotion('no-preference');
   }
 });

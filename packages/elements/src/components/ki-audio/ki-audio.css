@@ -130,9 +130,6 @@
   margin-inline-start: auto;
 }
 
-/* The secondary controls are quaternary (neutral) buttons beside the primary
- * play button: the accent stays on selection, links and focus. They keep the
- * ghost button's borderless edge, which a theme may outline for quaternary. */
 [part="play"],
 [part="speed"],
 [part="mute"] {
@@ -150,6 +147,11 @@
   line-height: var(--ki-typography-line-height-body-1);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+}
+
+[part="speed"] {
+  border-color: var(--ki-audio-speed-border);
+  background-color: var(--ki-audio-speed-bg);
 }
 
 [part="play"],
@@ -195,7 +197,12 @@
     color: var(--ki-button-primary-neutral-hover-fg);
   }
 
-  [part="speed"]:hover:enabled,
+  [part="speed"]:hover:enabled {
+    border-color: var(--ki-audio-speed-hover-border);
+    background-color: var(--ki-audio-speed-hover-bg);
+    color: var(--ki-audio-speed-hover-fg);
+  }
+
   [part="mute"]:hover:enabled {
     border-color: var(--ki-button-ghost-neutral-hover-border);
     background-color: var(--ki-button-quaternary-neutral-hover-bg);

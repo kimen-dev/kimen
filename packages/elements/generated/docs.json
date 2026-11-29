@@ -2013,7 +2013,8 @@
         {
           "name": "--ki-audio-bg",
           "description": "Background behind the player and transcript link.",
-          "default": "var(--ki-surface-raised)"
+          "default": "var(--ki-card-bg)",
+          "material3Default": "var(--ki-surface-raised)"
         },
         {
           "name": "--ki-audio-bg-image",
@@ -2023,7 +2024,8 @@
         {
           "name": "--ki-audio-border",
           "description": "Boundary of the player panel.",
-          "default": "var(--ki-outline-low-em)"
+          "default": "var(--ki-card-border-color)",
+          "material3Default": "var(--ki-outline-low-em)"
         },
         {
           "name": "--ki-audio-fg",
@@ -2038,12 +2040,43 @@
         {
           "name": "--ki-audio-radius",
           "description": "Corner radius of the player panel.",
-          "default": "var(--ki-corner-media-panel)"
+          "default": "var(--ki-card-radius)",
+          "material3Default": "var(--ki-corner-media-panel)"
+        },
+        {
+          "name": "--ki-audio-speed-bg",
+          "description": "Background of the playback speed selector.",
+          "default": "var(--ki-select-rest-bg)",
+          "material3Default": "var(--ki-button-quaternary-neutral-rest-bg)"
+        },
+        {
+          "name": "--ki-audio-speed-border",
+          "description": "Edge colour of the playback speed selector.",
+          "default": "var(--ki-select-rest-border)",
+          "material3Default": "var(--ki-button-ghost-neutral-rest-border)"
+        },
+        {
+          "name": "--ki-audio-speed-hover-bg",
+          "description": "Background of the hovered speed selector.",
+          "default": "var(--ki-select-hover-bg)",
+          "material3Default": "var(--ki-button-quaternary-neutral-hover-bg)"
+        },
+        {
+          "name": "--ki-audio-speed-hover-border",
+          "description": "Edge colour of the hovered speed selector.",
+          "default": "var(--ki-select-hover-border)",
+          "material3Default": "var(--ki-button-ghost-neutral-hover-border)"
+        },
+        {
+          "name": "--ki-audio-speed-hover-fg",
+          "description": "Ink of the hovered speed selector.",
+          "default": "var(--ki-select-hover-fg)",
+          "material3Default": "var(--ki-button-quaternary-neutral-hover-fg)"
         },
         {
           "name": "--ki-audio-speed-radius",
           "description": "Corner radius of the playback speed button.",
-          "default": "var(--ki-control-radius-item)",
+          "default": "var(--ki-select-sm-radius)",
           "material3Default": "var(--ki-control-compact-pill-radius)"
         },
         {
@@ -2054,7 +2087,8 @@
         {
           "name": "--ki-audio-track-bg",
           "description": "Colour of the inactive timeline.",
-          "default": "var(--ki-outline-control)"
+          "default": "var(--ki-progress-track-color)",
+          "material3Default": "var(--ki-outline-control)"
         },
         {
           "name": "--ki-button-ghost-neutral-disabled-border",
