@@ -36330,6 +36330,26 @@
           "default": "var(--ki-text-high-em)"
         },
         {
+          "name": "--ki-prompt-input-focus-ring-color",
+          "description": "Outline color of the focused composer.",
+          "default": "var(--ki-focus-ring-color)"
+        },
+        {
+          "name": "--ki-prompt-input-focus-ring-offset",
+          "description": "Outline offset of the focused composer.",
+          "default": "var(--ki-focus-ring-offset)"
+        },
+        {
+          "name": "--ki-prompt-input-focus-ring-shadow",
+          "description": "Glow behind the focused composer outline.",
+          "default": "var(--ki-focus-primary)"
+        },
+        {
+          "name": "--ki-prompt-input-focus-ring-width",
+          "description": "Outline width of the focused composer.",
+          "default": "var(--ki-focus-ring-width)"
+        },
+        {
           "name": "--ki-prompt-input-max-height",
           "description": "Maximum height of the draft before the textarea scrolls.",
           "default": "var(--ki-control-multiline-max-size)"

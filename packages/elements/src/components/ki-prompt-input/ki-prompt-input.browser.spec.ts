@@ -391,7 +391,7 @@ it('S19 keeps the border and keyboard focus visible in forced colours', async ({
   const field = part(host, 'field');
   const control = textbox(host);
   await userEvent.tab();
-  const normal = getComputedStyle(control).outlineColor;
+  const normal = getComputedStyle(field).outlineColor;
   try {
     await media.emulateForcedColors('active');
     const forcedColors = matchMedia('(forced-colors: active)');
@@ -402,9 +402,9 @@ it('S19 keeps the border and keyboard focus visible in forced colours', async ({
     await expect.poll(() => forcedColors.matches).toBe(true);
     expect(host.shadowRoot?.activeElement).toBe(control);
     expect(getComputedStyle(field).borderBlockStartStyle).toBe('solid');
-    expect(getComputedStyle(control).outlineStyle).toBe('solid');
-    expect(parseFloat(getComputedStyle(control).outlineWidth)).toBeGreaterThan(0);
-    expect(getComputedStyle(control).outlineColor).not.toBe(normal);
+    expect(getComputedStyle(field).outlineStyle).toBe('solid');
+    expect(parseFloat(getComputedStyle(field).outlineWidth)).toBeGreaterThan(0);
+    expect(getComputedStyle(field).outlineColor).not.toBe(normal);
   } finally {
     await media.emulateForcedColors(null);
   }
@@ -423,4 +423,92 @@ it('S20 exposes writing in reduced motion without animating the state change', a
   } finally {
     await media.emulateReducedMotion(null);
   }
+});
+
+it.each(['click', 'Tab'])(
+  'S21 shows one composer ring when the draft gains focus by %s',
+  async (method) => {
+    const host = await mount();
+    const field = part(host, 'field');
+    const control = textbox(host);
+    expect(getComputedStyle(field).outlineStyle).toBe('none');
+    const restBorder = getComputedStyle(field).borderBlockStartColor;
+    if (method === 'click') {
+      await userEvent.click(page.getByRole('textbox'));
+    } else {
+      await userEvent.tab();
+    }
+    expect(host.shadowRoot?.activeElement).toBe(control);
+    const focusedField = getComputedStyle(field);
+    expect(focusedField.outlineStyle).toBe('solid');
+    expect(parseFloat(focusedField.outlineWidth)).toBeGreaterThan(0);
+    expect(focusedField.boxShadow).not.toBe('none');
+    expect(focusedField.borderBlockStartColor).toBe(restBorder);
+    expect(getComputedStyle(control).outlineStyle).toBe('none');
+  },
+);
+
+it('S22 holds the composer width steady in a shrink-to-fit flex row', async () => {
+  const host = await mount(
+    '',
+    '<main style="display:inline-flex;max-inline-size:32rem"><button>Options</button>CONTENT</main>',
+  );
+  const field = part(host, 'field');
+  const initialWidth = field.getBoundingClientRect().width;
+  await userEvent.fill(
+    page.getByRole('textbox'),
+    'A wider draft that wraps in the composer '.repeat(6),
+  );
+  await expect.element(sendButton()).toBeEnabled();
+  expect(field.getBoundingClientRect().width).toBe(initialWidth);
+});
+
+it('S23 fits each typed word and trailing space until scrolling at the height cap', async () => {
+  const host = await mount('value="Start "', '<main style="inline-size:11rem">CONTENT</main>');
+  const control = textbox(host);
+  control.focus();
+  const initialHeight = control.clientHeight;
+  const heightCap = Math.round(parseFloat(getComputedStyle(control).maxBlockSize));
+  let grewBeforeScrolling = false;
+
+  for (const word of 'Short wording wraps across the composer as the draft grows '
+    .repeat(6)
+    .trimEnd()
+    .split(' ')) {
+    const text = `${word} `;
+    const end = control.value.length;
+    control.setRangeText(text, end, end, 'end');
+    control.dispatchEvent(
+      new InputEvent('input', {
+        bubbles: true,
+        composed: true,
+        data: text,
+        inputType: 'insertText',
+      }),
+    );
+    if (control.scrollHeight > control.clientHeight) {
+      expect(control.clientHeight).toBe(heightCap);
+      expect(grewBeforeScrolling).toBe(true);
+      return;
+    }
+    grewBeforeScrolling ||= control.clientHeight > initialHeight;
+  }
+
+  expect.fail('Expected the draft to exceed the height cap and scroll');
+});
+
+it.each([
+  ['attach', 'accept=".csv"'],
+  ['send', 'value="Ready"'],
+  ['stop', 'status="streaming"'],
+])('S24 paints an individual focus ring when tabbing to %s', async (action, attributes) => {
+  const host = await mount(attributes);
+  await userEvent.tab();
+  expect(host.shadowRoot?.activeElement).toBe(textbox(host));
+  await userEvent.tab();
+  const button = part(host, action);
+  expect(host.shadowRoot?.activeElement).toBe(button);
+  expect(getComputedStyle(button).outlineStyle).toBe('solid');
+  expect(parseFloat(getComputedStyle(button).outlineWidth)).toBeGreaterThan(0);
+  expect(getComputedStyle(part(host, 'field')).outlineStyle).toBe('none');
 });

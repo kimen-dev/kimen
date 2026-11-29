@@ -146,3 +146,39 @@ Feature: ki-prompt-input composes an assistant message
     Given a composer under a reduced-motion preference
     When the assistant starts streaming
     Then the Stop control and writing status appear without animation
+
+  # S21
+  Scenario Outline: Editing focus is visible on the composer enclosure
+    Given an unfocused message composer
+    When the person focuses the draft with <method>
+    Then a single focus indicator follows the outline of the composer enclosure
+
+    Examples:
+      | method       |
+      | a click      |
+      | the Tab key  |
+
+  # S22
+  Scenario: Draft growth keeps the composer's width steady in a row
+    Given a narrow row sized to fit its controls beside an empty composer
+    When the person types a draft wider than the initial composer
+    Then the composer keeps its initial width
+
+  # S23
+  Scenario: A wrapping draft grows without scrolling until its height limit
+    Given a narrow composer showing one line of text
+    When the person types words followed by spaces until the draft passes the height limit
+    Then each wrapping step fits in the visible draft through the height limit
+    And the draft scrolls once there is more text than fits at the limit
+
+  # S24
+  Scenario Outline: Composer actions retain individual keyboard focus indicators
+    Given a composer with an enabled <action> control
+    When the person tabs to <action>
+    Then the <action> control shows its own focus indicator
+
+    Examples:
+      | action       |
+      | Attach files |
+      | Send         |
+      | Stop         |

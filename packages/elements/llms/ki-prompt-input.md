@@ -136,6 +136,10 @@ None.
 - `--ki-prompt-input-feedback-bg`: Surface immediately behind attachment rejection text. Default: `var(--ki-surface-s1)`.
 - `--ki-prompt-input-feedback-fg`: Attachment rejection text on the composer surface. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-prompt-input-fg`: Draft text on the composer surface. Default: `var(--ki-text-high-em)`.
+- `--ki-prompt-input-focus-ring-color`: Outline color of the focused composer. Default: `var(--ki-focus-ring-color)`.
+- `--ki-prompt-input-focus-ring-offset`: Outline offset of the focused composer. Default: `var(--ki-focus-ring-offset)`.
+- `--ki-prompt-input-focus-ring-shadow`: Glow behind the focused composer outline. Default: `var(--ki-focus-primary)`.
+- `--ki-prompt-input-focus-ring-width`: Outline width of the focused composer. Default: `var(--ki-focus-ring-width)`.
 - `--ki-prompt-input-max-height`: Maximum height of the draft before the textarea scrolls. Default: `var(--ki-control-multiline-max-size)`.
 - `--ki-prompt-input-min-height`: Minimum height of the editable draft. Default: `var(--ki-control-multiline-min-size)`.
 - `--ki-prompt-input-padding`: Inset and spacing between rows in the composer. Default: `var(--ki-space-md)`.
