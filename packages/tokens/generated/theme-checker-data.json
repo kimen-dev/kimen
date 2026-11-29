@@ -5196,7 +5196,7 @@
       ["search-view-control-size","var(--ki-space-14xl)"],
       ["search-view-control-radius","var(--ki-radius-component-lg)"],
       ["search-view-control-icon-size","var(--ki-space-7xl)"],
-      ["search-modal-row-height","var(--ki-layout-spacing-13xl)"],
+      ["search-modal-row-height","var(--ki-menu-layout-touch-row-min)"],
       ["search-modal-bar-height","var(--ki-layout-spacing-16xl)"],
       ["search-option-radius","var(--ki-menu-layout-row-radius)"],
       ["search-control-size","var(--ki-space-10xl)"],

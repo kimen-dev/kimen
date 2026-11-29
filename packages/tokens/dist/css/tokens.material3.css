@@ -725,6 +725,7 @@
   --ki-search-view-control-size:var(--ki-layout-spacing-13xl);
   --ki-search-view-control-radius:var(--ki-corner-search-bar);
   --ki-search-view-control-icon-size:var(--ki-glyph-size-md);
+  --ki-search-modal-row-height:var(--ki-layout-spacing-13xl);
   --ki-search-option-radius:var(--ki-space-zero);
   --ki-search-option-active-bg:var(--ki-surface-s2);
   --ki-search-control-size:var(--ki-layout-spacing-13xl);

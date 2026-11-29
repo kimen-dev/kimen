@@ -8554,7 +8554,7 @@ CSS custom properties:
 - `--ki-search-modal-bar-height`: Minimum height of the fullscreen bar. Default: `var(--ki-layout-spacing-16xl)`.
 - `--ki-search-modal-bg`: Fill of the fullscreen dialog. Default: `var(--ki-surface-s1)`.
 - `--ki-search-modal-option-active-bg`: Fill of a hovered or active fullscreen option. Default: `var(--ki-surface-s2)`.
-- `--ki-search-modal-row-height`: Minimum height of a fullscreen row. Default: `var(--ki-layout-spacing-13xl)`.
+- `--ki-search-modal-row-height`: Minimum height of a fullscreen row. Default: onmars `var(--ki-menu-layout-touch-row-min)`, material3 `var(--ki-layout-spacing-13xl)`.
 - `--ki-search-option-active-bg`: Fill of a hovered or active docked option. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)`.
 - `--ki-search-option-active-fg`: Ink of the focused or hovered suggestion. Default: `var(--ki-text-high-em)`.
 - `--ki-search-option-active-supporting-fg`: Description ink on the focused or hovered suggestion. Default: `var(--ki-text-supporting)`.

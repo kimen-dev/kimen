@@ -41471,7 +41471,8 @@
         {
           "name": "--ki-search-modal-row-height",
           "description": "Minimum height of a fullscreen row.",
-          "default": "var(--ki-layout-spacing-13xl)"
+          "default": "var(--ki-menu-layout-touch-row-min)",
+          "material3Default": "var(--ki-layout-spacing-13xl)"
         },
         {
           "name": "--ki-search-option-active-bg",
