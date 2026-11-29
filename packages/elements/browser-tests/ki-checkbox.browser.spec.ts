@@ -633,6 +633,7 @@ describe('ki-checkbox boolean attributes', () => {
 });
 
 it('S25 double-clicking a checkbox label toggles it twice without selecting text', async () => {
+  cleanup();
   const checkbox = await mount();
   const changes: boolean[] = [];
   checkbox.addEventListener('change', () => changes.push(checkbox.checked));
@@ -645,6 +646,7 @@ it('S25 double-clicking a checkbox label toggles it twice without selecting text
 });
 
 it('S26 dragging across a checkbox label still selects its text', async () => {
+  cleanup();
   const checkbox = await mount();
   checkbox.innerHTML = '<span>Email notifications</span>';
   const text = page.getByText('Email notifications', { exact: true }).element();
