@@ -2334,6 +2334,7 @@
     ["select-listbox-padding",2],
     ["select-listbox-radius",2],
     ["select-listbox-shadow",0],
+    ["select-min-inline-size",2],
     ["select-min-target",2],
     ["select-padding-inline",2],
     ["select-placeholder-fg",17],

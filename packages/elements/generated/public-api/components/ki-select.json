@@ -707,6 +707,14 @@
         "required": false,
         "type": null
       },
+      "--ki-select-min-inline-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum inline size of the select.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-select-min-target": {
         "default": null,
         "deprecatedSince": null,

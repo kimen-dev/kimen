@@ -1,0 +1,39 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-select/cssProperties/--ki-select-min-inline-size": "f5a37efafb5ae240c48c65b05e7d8cc9df52c22dcf6a6ea55368774c99c8f68f",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-select": "069c7c492d8ce335880bdc5884615f1f29e21a31d2bccc2aee6076de9f6f20e1",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-select-min-inline-size": "0f671ae4a3401a0c7cfe1f216e43a55ca29f25dd6fd2db761616613f2920c707",
+    "/packages/@kimen~1tokens/tokens/--ki-select-min-inline-size": "24cf5e291e4619f3db1c41c739b1d838b3ce26d52d1b20adb214a817117d68d3"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Keep field widths stable through validation and provide a themeable minimum width for ki-select.",
+  "release": "major",
+  "schemaVersion": 2
+}

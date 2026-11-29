@@ -2584,6 +2584,7 @@
   --ki-segment-font-weight:var(--ki-typography-weight-body-medium);
   --ki-select-height:var(--ki-space-12xl);
   --ki-select-min-target:var(--ki-space-7xl);
+  --ki-select-min-inline-size:var(--ki-layout-spacing-26xl);
   --ki-select-padding-inline:var(--ki-space-lg);
   --ki-select-gap:var(--ki-space-xs);
   --ki-select-radius:var(--ki-radius-component-md);

@@ -202,3 +202,9 @@ Feature: Select
     Given a select with a custom trigger hover background
     When the user hovers over the trigger
     Then the trigger shows the themed hover background
+
+  # S30
+  Scenario: The select minimum width can be themed
+    Given an empty select with a custom minimum width in a content-sized row
+    When the row renders
+    Then the select uses the themed minimum width

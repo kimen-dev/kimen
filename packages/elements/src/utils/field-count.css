@@ -1,21 +1,25 @@
 .field-feedback {
   display: contents;
+  overflow-wrap: anywhere;
+}
+
+.has-count > [part] {
+  min-inline-size: 0;
+}
+
+/* Contain the whole counted row so its flex items can still size to their text. */
+.field-feedback:not(.has-count) > [part] {
+  contain: inline-size;
 }
 
 .field-feedback.has-count {
+  contain: inline-size;
   display: flex;
   align-items: baseline;
   gap: var(--ki-input-label-gap);
 }
 
-.has-count [part="help"],
-.has-count [part="error"] {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
 [part="count"] {
-  min-inline-size: 0;
   margin-inline-start: auto;
   padding-inline: var(--_ki-field-count-inset);
   color: var(--ki-input-count-fg);
@@ -23,7 +27,6 @@
   font-size: var(--_ki-field-message-font-size, var(--ki-typography-size-caption-2));
   line-height: var(--_ki-field-message-line-height, var(--ki-typography-line-height-caption-2));
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 
 [part="count"][data-over] {

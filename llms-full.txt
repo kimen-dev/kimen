@@ -8604,6 +8604,7 @@ Other CSS custom properties:
 - `--ki-select-listbox-padding`: dimension used by the select component for listbox padding (Dropmenu master Body: Space/md 8px on every side). Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-xs)`.
 - `--ki-select-listbox-radius`: dimension used by the select component for listbox radius (Dropmenu master 12127:30113: Radius/big-component/xs 16px). Default: onmars `var(--ki-radius-big-component-xs)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-select-listbox-shadow`: shadow used by the select component for the listbox: MarsUI elevation ramp e3 (brief §5), the medium floating-surface level, replacing the former hand-composed offset/color shadow. Declared level: e3 (M3 analog: menu/dialog band; material3 overrides to e2 = md.sys.elevation.level2 for menus). Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e2)`.
+- `--ki-select-min-inline-size`: Minimum inline size of the select. Default: `var(--ki-layout-spacing-26xl)`.
 - `--ki-select-min-target`: dimension used by the select component for min target. Default: `var(--ki-space-7xl)`.
 - `--ki-select-padding-inline`: dimension used by the select component for padding inline. Default: `var(--ki-space-lg)`.
 - `--ki-select-placeholder-fg`: color used by the select component for placeholder foreground. Default: `var(--ki-text-supporting)`.

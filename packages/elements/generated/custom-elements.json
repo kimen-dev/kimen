@@ -33521,6 +33521,11 @@
               "material3Default": "var(--ki-elevation-e2)"
             },
             {
+              "name": "--ki-select-min-inline-size",
+              "description": "Minimum inline size of the select.",
+              "default": "var(--ki-layout-spacing-26xl)"
+            },
+            {
               "name": "--ki-select-min-target",
               "description": "dimension used by the select component for min target.",
               "default": "var(--ki-space-7xl)"
