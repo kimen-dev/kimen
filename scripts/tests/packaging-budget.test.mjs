@@ -147,6 +147,7 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
         tokenStylesheets: { onmars: 100, material3: 50 },
         pages: { tenComponents: 40 },
         fullSheetPages: { button: 30 },
+        marginal: { brotli: 9_000 },
       },
     },
   };
@@ -334,6 +335,21 @@ test('size budgets derive defaults and one entry per declared composite group', 
   assert.deepEqual(config[0].path, ['dist/components/ki-alpha.js', 'dist/components/ki-beta.js']);
   assert.equal(config[0].limit, '8700 B');
   assert.equal(config[1].limit, '12199 B');
+});
+
+test('a composite takes its largest reviewed marginal ceiling without changing other ceilings', () => {
+  const groups = [{ id: 'ki-alpha-beta', members: ['ki-alpha', 'ki-beta'] }];
+  const metadataByTag = new Map([
+    ['ki-alpha', { sizeBudget: { marginal: { brotli: 9_200 } } }],
+    ['ki-beta', { sizeBudget: { marginal: { brotli: 9_100 } } }],
+    ['ki-gamma', { sizeBudget: { marginal: { brotli: 8_600 } } }],
+  ]);
+  const config = createSizeLimitConfig({ components, groups, metadataByTag });
+
+  assert.deepEqual(
+    config.map(({ limit }) => limit),
+    ['9200 B', '12199 B', '8700 B', '12199 B'],
+  );
 });
 
 test('each exported generated token stylesheet has one size budget outside the package manifest', async () => {
