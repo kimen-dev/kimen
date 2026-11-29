@@ -4234,7 +4234,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly ring: {
           readonly type: "boolean";
-          readonly description: "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.";
+          readonly description: "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.";
           readonly default: false;
         };
         readonly tone: {
