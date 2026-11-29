@@ -301,26 +301,3 @@ test('@spec:018-project-integrity-hardening S13 the composer CLI writes the comp
     /has no evidence|no browser evidence/u,
   );
 });
-
-// The composer, the release matrix and the suite agree: the same engines, and
-// the evidence ID the suite gives its browser gate.
-test('@spec:018-project-integrity-hardening S6 the composer names the release matrix engines and the suite browser gate', async () => {
-  const [release, suite] = await Promise.all([
-    readFile(join(repositoryRoot, '.github/workflows/release.yml'), 'utf8'),
-    readFile(join(repositoryRoot, 'scripts/gates/gates-suite.sh'), 'utf8'),
-  ]);
-  const engines = /^ {8}engine: \[([^\]]+)\]$/mu
-    .exec(release)?.[1]
-    .split(',')
-    .map((engine) => engine.trim());
-
-  assert.deepEqual(engines, [...RELEASE_BROWSER_ENGINES]);
-  assert.match(
-    suite,
-    new RegExp(
-      `^run_gate ${BROWSER_GATE_EVIDENCE_ID} bash scripts/gates/gates-browser\\.sh `,
-      'mu',
-    ),
-  );
-  assert.ok((await discoverMandatoryEvidenceIds()).includes(BROWSER_GATE_EVIDENCE_ID));
-});

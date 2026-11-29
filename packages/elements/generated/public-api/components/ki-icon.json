@@ -20,7 +20,7 @@
       "size": {
         "default": "'inherit'",
         "deprecatedSince": null,
-        "description": "Glyph size. Inherit follows the surrounding text at 1em.",
+        "description": "Glyph size. Inherit follows the surrounding text at 1em. A width and height\nset on the element itself, by the page or a component's slot, size the glyph\ninstead: it fills the element's box.",
         "replacement": null,
         "required": false,
         "type": "\"inherit\" | \"lg\" | \"md\" | \"sm\""
@@ -92,7 +92,7 @@
       "size": {
         "default": "'inherit'",
         "deprecatedSince": null,
-        "description": "Glyph size. Inherit follows the surrounding text at 1em.",
+        "description": "Glyph size. Inherit follows the surrounding text at 1em. A width and height\nset on the element itself, by the page or a component's slot, size the glyph\ninstead: it fills the element's box.",
         "replacement": null,
         "required": false,
         "type": "\"inherit\" | \"lg\" | \"md\" | \"sm\""

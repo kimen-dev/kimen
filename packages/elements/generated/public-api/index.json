@@ -2513,27 +2513,12 @@
             "replacement": null,
             "target": "./dist/css/base.css"
           },
-          "./css/base.css": {
-            "deprecatedSince": null,
-            "replacement": null,
-            "target": "./dist/css/base.css"
-          },
           "./css/core": {
             "deprecatedSince": null,
             "replacement": null,
             "target": "./dist/css/core.css"
           },
-          "./css/core.css": {
-            "deprecatedSince": null,
-            "replacement": null,
-            "target": "./dist/css/core.css"
-          },
           "./css/ki-*": {
-            "deprecatedSince": null,
-            "replacement": null,
-            "target": "./dist/css/ki-*.css"
-          },
-          "./css/ki-*.css": {
             "deprecatedSince": null,
             "replacement": null,
             "target": "./dist/css/ki-*.css"
@@ -2548,20 +2533,10 @@
             "replacement": null,
             "target": "./css/material3-fonts.css"
           },
-          "./css/material3.css": {
-            "deprecatedSince": null,
-            "replacement": null,
-            "target": "./dist/css/tokens.material3.css"
-          },
           "./css/onmars-fonts.css": {
             "deprecatedSince": null,
             "replacement": null,
             "target": "./css/onmars-fonts.css"
-          },
-          "./css/tokens.css": {
-            "deprecatedSince": null,
-            "replacement": null,
-            "target": "./dist/css/tokens.css"
           }
         },
         "modules": {
@@ -2590,64 +2565,39 @@
             "target": "./theme-checker/check-theme.mjs"
           },
           "./css": {
-            "declaration": "./css/css.d.ts",
+            "declaration": null,
             "symbols": {},
             "target": "./dist/css/tokens.css"
           },
           "./css/base": {
-            "declaration": "./css/css.d.ts",
-            "symbols": {},
-            "target": "./dist/css/base.css"
-          },
-          "./css/base.css": {
-            "declaration": "./css/css.d.ts",
+            "declaration": null,
             "symbols": {},
             "target": "./dist/css/base.css"
           },
           "./css/core": {
-            "declaration": "./css/css.d.ts",
-            "symbols": {},
-            "target": "./dist/css/core.css"
-          },
-          "./css/core.css": {
-            "declaration": "./css/css.d.ts",
+            "declaration": null,
             "symbols": {},
             "target": "./dist/css/core.css"
           },
           "./css/ki-*": {
-            "declaration": "./css/css.d.ts",
-            "symbols": {},
-            "target": "./dist/css/ki-*.css"
-          },
-          "./css/ki-*.css": {
-            "declaration": "./css/css.d.ts",
+            "declaration": null,
             "symbols": {},
             "target": "./dist/css/ki-*.css"
           },
           "./css/material3": {
-            "declaration": "./css/css.d.ts",
+            "declaration": null,
             "symbols": {},
             "target": "./dist/css/tokens.material3.css"
           },
           "./css/material3-fonts.css": {
-            "declaration": "./css/css.d.ts",
+            "declaration": null,
             "symbols": {},
             "target": "./css/material3-fonts.css"
           },
-          "./css/material3.css": {
-            "declaration": "./css/css.d.ts",
-            "symbols": {},
-            "target": "./dist/css/tokens.material3.css"
-          },
           "./css/onmars-fonts.css": {
-            "declaration": "./css/css.d.ts",
+            "declaration": null,
             "symbols": {},
             "target": "./css/onmars-fonts.css"
-          },
-          "./css/tokens.css": {
-            "declaration": "./css/css.d.ts",
-            "symbols": {},
-            "target": "./dist/css/tokens.css"
           }
         },
         "rootSymbols": {},
@@ -102807,5 +102757,5 @@
       }
     }
   },
-  "surfaceSha256": "d8049f72c39c42de1cc8686ac6fba0fcab23788049f91a9ec197e990850fbdd1"
+  "surfaceSha256": "84ce9db59781e131565135d0d9aa77fdafc51cb10ac94cca265f10567997ed10"
 }

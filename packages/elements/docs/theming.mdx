@@ -21,17 +21,14 @@ values, enforced by lint. Tokens are layered:
 4. **Component** — the public styling contract of each element
    (`--ki-button-primary-neutral-rest-bg`, `--ki-button-md-height`…).
 
-Who reassigns which layer:
-
-- **A theme** (a complete restyle, like material3 or a brand's own) may
-  redefine the palette — the primitive and theme ramps, `--ki-color-*` —
-  and the semantic tokens that do not fit it. Translucent variants
-  (`--ki-color-brand-500-alpha-1`…) are mixes of their ramp step, so they
-  follow a redefined step on their own.
-- **An application** using a theme reassigns semantic tokens, and component
-  tokens for one component, never palette steps: every semantic pair is
-  contrast-checked against the theme's palette, and a step an application
-  changes is checked by nobody.
+A theme is a complete restyle. It may redefine palette ramps (`gray`,
+`dark`, `brand`, `danger`, `success`, `warning` and `info`) and semantic
+tokens. The theme author is responsible for contrast. An application using
+an existing theme reassigns semantic and component tokens and leaves the
+palette alone. Kimen's shipped themes share one set of primitives and Kimen
+checks their contrast in CI. Your theme can choose its own primitive values.
+Translucent variants defined as mixes follow their ramp step. See
+[Build your own theme](https://kimen.dev/docs/guides/theming/#build-your-own-theme).
 
 ## Themes
 

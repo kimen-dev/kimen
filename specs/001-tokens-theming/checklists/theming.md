@@ -24,7 +24,7 @@ breakdown and implementation
 
 - [x] CHK010 - Do automatic-scheme (FR-002) and forced-scheme (FR-003) requirements define precedence without conflict? [Consistency] — override wins; S3/S4 encode both directions.
 - [x] CHK011 - Are the Gherkin value anchors consistent with the committed sources and the M3 kit? [Consistency, Spec §Gherkin] — #845abe/# ffffff/#0a0a0a match onmars sources; #6750a4 verified against the kit (research.md).
-- [x] CHK012 - Is the material3 layer restriction (FR-005, no primitive fork) consistent with the fallback requirement (FR-007)? [Consistency] — shared primitives make the fallback safe by construction.
+- [x] CHK012 - Is the material3 layer restriction (FR-005) consistent with the fallback requirement (FR-007)? [Consistency] — the primitives shared by Kimen's two shipped themes make the fallback safe by construction. Consumer themes may redefine their palette ramps.
 
 ## Acceptance Criteria Quality
 

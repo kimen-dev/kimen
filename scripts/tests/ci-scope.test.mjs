@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
   changedFiles,
@@ -12,6 +15,7 @@ import {
   requiresFullSuite,
 } from '../gates/classify-ci-scope.mjs';
 import { requiresBrowserVerification } from '../gates/dependency-browser-impact.mjs';
+import { selectWorkflowTestFiles } from '../run-infra-tests.mjs';
 
 const both = (files) => ({
   pull_request: classifyChangedFiles(files),
@@ -122,6 +126,139 @@ test('an empty or unknown range runs the complete suite', () => {
 test('a workflow change is checked cheaply on its pull request and in full in the queue', () => {
   const files = ['.github/workflows/ci.yml', '.github/workflows/security.yml'];
   assert.deepEqual(both(files), { pull_request: 'workflows', merge_group: 'full' });
+});
+
+const testsDirectory = fileURLToPath(new URL('./', import.meta.url));
+const readTestSource = (file) => readFile(join(testsDirectory, file), 'utf8');
+const workflowTests = async () =>
+  selectWorkflowTestFiles(await readdir(testsDirectory), readTestSource);
+
+// The run block of the core step that only this scope enables.
+function stepRunFor(workflow, scope) {
+  const step = new RegExp(
+    String.raw`^ {8}if: steps\.scope\.outputs\.scope == '${scope}'\n {8}run: \|\n((?: {10}.+\n)+)`,
+    'mu',
+  ).exec(workflow);
+  return (step?.[1] ?? '')
+    .replaceAll(/^ {10}/gmu, '')
+    .trim()
+    .split('\n');
+}
+
+// #626 (2026-11-29): Renovate's github-actions bump was green as a pull request
+// and failed in the merge queue three times. The workflow scope ran the
+// workflow policy and one governance test, so release-automation-workflow,
+// which pinned the digest the bump changed, ran only in the queue.
+test('a workflow-only pull request runs every infrastructure test that reads a workflow', async () => {
+  assert.equal(classifyChangedFiles(['.github/workflows/release-pr.yml']), 'workflows');
+  const workflow = await readFile(
+    new URL('../../.github/workflows/ci.yml', import.meta.url),
+    'utf8',
+  );
+  assert.deepEqual(stepRunFor(workflow, 'workflows'), [
+    'node scripts/gates/check-workflows.mjs',
+    'node scripts/run-infra-tests.mjs --workflows',
+  ]);
+
+  const selected = await workflowTests();
+  // The readers on 2026-11-29: the rule must keep finding each of them.
+  for (const file of [
+    'governance-80-20.test.mjs',
+    'main-ruleset.test.mjs',
+    'release-automation-workflow.test.mjs',
+    'release-workflow.test.mjs',
+    'renovate-branch-names.test.mjs',
+    'visual-baselines-workflow.test.mjs',
+    'workflow-policy.test.mjs',
+  ]) {
+    assert.ok(selected.includes(file), `${file} reads a workflow`);
+  }
+  // It names the release workflow only as trusted-publisher data, and takes
+  // a minute and a half: the shortcut would no longer be one.
+  assert.equal(selected.includes('release-candidate.test.mjs'), false);
+});
+
+test('the workflow tests are the infrastructure tests that name the workflow directory', async () => {
+  const sources = new Map([
+    ['by-url.test.mjs', "readFile(new URL('../../.github/workflows/ci.yml', import.meta.url));\n"],
+    ['by-directory.test.mjs', "readdir(join(repositoryRoot, '.github/workflows'));\n"],
+    ['by-template.test.mjs', 'read(`.github/workflows/${file}`);\n'],
+    [
+      'fixture-data.test.mjs',
+      "// @workflows: data only\nconst publisher = { workflow: '.github/workflows/release.yml' };\n",
+    ],
+    ['unrelated.test.mjs', "readFile(new URL('../../package.json', import.meta.url));\n"],
+    ['helper.mjs', "readFile('.github/workflows/ci.yml');\n"],
+  ]);
+  assert.deepEqual(
+    await selectWorkflowTestFiles([...sources.keys()], async (file) => sources.get(file)),
+    ['by-directory.test.mjs', 'by-template.test.mjs', 'by-url.test.mjs'],
+  );
+});
+
+// A static import or re-export opens its line; a dynamic import can sit
+// anywhere. Quoted fixture code, which opens no line, is not read as one.
+const IMPORT =
+  /^(?:import|export)\s(?:[^'"`;]*?\sfrom\s)?['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/gmu;
+
+// The package specifiers a module loads, itself or through the repository
+// modules it imports.
+async function packageImports(path, readText = (file) => readFile(file, 'utf8'), seen = new Set()) {
+  if (seen.has(path)) return [];
+  seen.add(path);
+  const packages = [];
+  for (const [, staticSpecifier, dynamicSpecifier] of (await readText(path)).matchAll(IMPORT)) {
+    const specifier = staticSpecifier ?? dynamicSpecifier;
+    if (specifier.startsWith('node:')) continue;
+    if (!specifier.startsWith('.') || specifier.includes('/node_modules/')) {
+      packages.push(specifier);
+      continue;
+    }
+    const target = fileURLToPath(new URL(specifier, pathToFileURL(path)));
+    packages.push(...(await packageImports(target, readText, seen)));
+  }
+  return packages;
+}
+
+// The workflow scope installs nothing: what it runs must load from Node's
+// builtins and the checkout alone. A package import would pass every suite
+// that installs and break the next workflow-only pull request instead.
+test('the workflow tests load on a bare checkout, with no package installed', async () => {
+  const packages = [];
+  for (const file of await workflowTests()) {
+    for (const specifier of await packageImports(join(testsDirectory, file))) {
+      packages.push(`${file} imports ${specifier}`);
+    }
+  }
+  assert.deepEqual(packages, []);
+});
+
+test('the bare-checkout check sees static, re-exported and dynamic package imports', async () => {
+  const modules = new Map([
+    [
+      '/fixture/scripts/tests/entry.test.mjs',
+      [
+        "import assert from 'node:assert/strict';",
+        "import {\n  helper,\n} from '../lib/helper.mjs';",
+        // Spelled apart so the scan of this file does not count it.
+        `const { parse } = await ${'import'}('yaml');`,
+        '',
+      ].join('\n'),
+    ],
+    [
+      '/fixture/scripts/lib/helper.mjs',
+      [
+        "export { default as ts } from 'typescript';",
+        "import '../tests/entry.test.mjs';",
+        "export const helper = await import('node:fs');",
+        '',
+      ].join('\n'),
+    ],
+  ]);
+  const packages = await packageImports('/fixture/scripts/tests/entry.test.mjs', async (path) =>
+    modules.get(path),
+  );
+  assert.deepEqual(packages.toSorted(), ['typescript', 'yaml']);
 });
 
 test('dependency resolution changes use dependency quality on the PR and the full queue', () => {

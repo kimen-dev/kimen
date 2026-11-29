@@ -1,5 +1,9 @@
 // @spec:018-project-integrity-hardening#S7
 // @spec:151-release-automation
+// The release workflow appears here only as the trusted publisher npm binds,
+// a fixture value; no test reads it, so a workflow-only change skips this file
+// (scripts/run-infra-tests.mjs --workflows).
+// @workflows: data only
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';

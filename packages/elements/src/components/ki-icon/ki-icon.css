@@ -1,5 +1,11 @@
+/* The host carries the size and the glyph fills it, so a container that
+   sizes the element (width and height, or a slot rule) sizes the glyph. It
+   does not shrink in a crowded flex row: the glyph has no content size. */
 :host {
   display: inline-flex;
+  flex-shrink: 0;
+  inline-size: var(--_ki-icon-size);
+  block-size: var(--_ki-icon-size);
   font-family: var(--ki-typography-family-body);
   vertical-align: middle;
 
@@ -24,8 +30,8 @@
 
 svg {
   display: block;
-  inline-size: var(--_ki-icon-size);
-  block-size: var(--_ki-icon-size);
+  inline-size: 100%;
+  block-size: 100%;
   stroke-width: var(--ki-icon-stroke-width);
 
   /* Internal hook for components that use the same glyph as a fill indicator. */
