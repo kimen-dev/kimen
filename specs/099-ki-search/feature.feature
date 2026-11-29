@@ -162,7 +162,7 @@ Feature: Search
 
   # S25
   Scenario: The onmars search bar is readable and operable on touch
-    Given a coarse pointer and an onmars search bar with a query
+    Given touch density, a coarse pointer and an onmars search bar with a query
     When the bar is displayed
     Then the query text is at least 16 pixels
     And the clear action offers a target of at least 44 by 44 pixels

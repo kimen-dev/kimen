@@ -11,7 +11,9 @@ keeps its pre-amendment values.
 
 **2026-11-29 verification (Lot X2).** The focused onmars bar shows the medium
 input’s focus ring outside its edge, with the same offset and halo (S26);
-Material 3 keeps the ring inside the edge.
+Material 3 keeps the ring inside the edge. The 44px clear target of S25 comes
+from touch density: a coarse pointer alone keeps the density floor of the
+small icon button, as spec 094 S12 requires.
 
 **Issue** #378 · **Branch** `feat/378-ki-search`
 
@@ -218,7 +220,7 @@ Feature: Search
 
   # S25
   Scenario: The onmars search bar is readable and operable on touch
-    Given a coarse pointer and an onmars search bar with a query
+    Given touch density, a coarse pointer and an onmars search bar with a query
     When the bar is displayed
     Then the query text is at least 16 pixels
     And the clear action offers a target of at least 44 by 44 pixels

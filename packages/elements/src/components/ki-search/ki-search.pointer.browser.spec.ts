@@ -57,7 +57,13 @@ it('S25 keeps the query legible and the clear target touch-sized', async (contex
       context.skip('Coarse pointer emulation is unavailable in this engine');
     }
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
-    fixture.innerHTML = '<ki-search mode="docked" label="Search Kimen" value="dialog"></ki-search>';
+    // A coarse pointer alone keeps the 24px density floor (spec 094 S12); the
+    // 44px target is the touch density's floor.
+    fixture.innerHTML = `
+      <div data-ki-density="touch">
+        <ki-search mode="docked" label="Search Kimen" value="dialog"></ki-search>
+      </div>
+    `;
     const input = page.getByRole('searchbox', { name: 'Search Kimen' });
     const clear = page.getByRole('button', { name: 'Clear search' });
     await expect.element(clear).toBeVisible();
