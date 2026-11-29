@@ -73,8 +73,11 @@ function cornersOf(field: HTMLElement) {
   ];
 }
 
+// parseColor builds its result in a different key order for `rgb()` and for
+// the `color(srgb …)` a color-mix() computes to, so read the channels by name.
 function colorChannels(value: string) {
-  return Object.values(parseColor(value)).map((channel) => Math.round(channel * 100) / 100);
+  const { r, g, b, a } = parseColor(value);
+  return [r, g, b, a].map((channel) => Math.round(channel * 100) / 100);
 }
 
 function bottomEdge(style: CSSStyleDeclaration) {
