@@ -12,9 +12,9 @@
   "formBinding": "text",
   "sizeBudget": {
     "mcpApps": {
-      "raw": 18844,
-      "gzip": 5229,
-      "brotli": 3907
+      "raw": 18955,
+      "gzip": 5266,
+      "brotli": 3928
     },
     "mcpServer": {
       "raw": 29245,
@@ -22,7 +22,21 @@
       "brotli": 4856
     },
     "tokenStylesheets": {
-      "onmars": 115
+      "onmars": 146,
+      "material3": 26
+    },
+    "mcpAppsData": {
+      "raw": 106,
+      "gzip": 19
+    },
+    "mcpAppsForm": {
+      "raw": 106,
+      "gzip": 19,
+      "brotli": 20
+    },
+    "fullSheetPages": {
+      "button": 9,
+      "tenComponents": 9
     }
   }
 }

@@ -314,7 +314,12 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   );
   assert.equal(limitOf('tag sheet ki-markdown'), '2547 B');
   assert.equal(limitOf('tag sheet ki-chip-group'), '2210 B');
-  const raised = new Set(['tag sheet ki-markdown', 'tag sheet ki-chip-group']);
+  assert.equal(limitOf('tag sheet ki-audio'), '2466 B');
+  const raised = new Set([
+    'tag sheet ki-markdown',
+    'tag sheet ki-chip-group',
+    'tag sheet ki-audio',
+  ]);
   assert.ok(
     tagEntries.filter(({ name }) => !raised.has(name)).every(({ limit }) => limit === '2200 B'),
   );
