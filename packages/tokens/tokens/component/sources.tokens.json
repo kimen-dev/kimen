@@ -9,6 +9,58 @@
         "$value": "{ki.text.high-em}",
         "$description": "Text on the source-count control."
       },
+      "summary-height": {
+        "$value": "{ki.button.sm.height}",
+        "$description": "Minimum height of the source-count control."
+      },
+      "summary-radius": {
+        "$value": "{ki.button.sm.radius}",
+        "$description": "Corner radius of the source-count control."
+      },
+      "summary-border": {
+        "$value": "{ki.button.secondary.neutral.rest.border}",
+        "$description": "Edge color of the source-count control."
+      },
+      "summary-border-width": {
+        "$value": "{ki.button.border-width}",
+        "$description": "Edge width of the source-count control."
+      },
+      "summary-padding-inline": {
+        "$value": "{ki.button.sm.padding-inline}",
+        "$description": "Inline inset of the source-count control."
+      },
+      "summary-font-size": {
+        "$value": "{ki.button.sm.font-size}",
+        "$description": "Label size of the source-count control."
+      },
+      "summary-font-weight": {
+        "$value": "{ki.button.font-weight}",
+        "$description": "Label weight of the source-count control."
+      },
+      "summary-hover-bg": {
+        "$value": "{ki.button.secondary.neutral.hover.bg}",
+        "$description": "Hovered and pressed background of the source-count control."
+      },
+      "summary-pressed-scale": {
+        "$value": "{ki.scale.pressed}",
+        "$description": "Scale of the source-count control while pressed."
+      },
+      "summary-gap": {
+        "$value": "{ki.button.sm.gap}",
+        "$description": "Gap between the source count and chevron."
+      },
+      "summary-chevron-size": {
+        "$value": "{ki.button.sm.icon-size}",
+        "$description": "Size of the source-count chevron."
+      },
+      "summary-layout": {
+        "$value": "{ki.foundation.keyword.flex}",
+        "$description": "Source-count layout with a custom chevron."
+      },
+      "summary-marker": {
+        "$value": "{ki.foundation.keyword.none}",
+        "$description": "Native marker of the source-count control."
+      },
       "list-gap": {
         "$value": "{ki.source-reference.list-gap}",
         "$description": "Gap between source cards."

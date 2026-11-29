@@ -1,5 +1,40 @@
 {
   "ki": {
+    "sources": {
+      "summary-height": {
+        "$value": "{ki.space.zero}"
+      },
+      "summary-radius": {
+        "$value": "{ki.radius.0}"
+      },
+      "summary-border": {
+        "$value": "{ki.outline.none}"
+      },
+      "summary-border-width": {
+        "$value": "{ki.space.zero}"
+      },
+      "summary-padding-inline": {
+        "$value": "{ki.space.zero}"
+      },
+      "summary-font-size": {
+        "$value": "{ki.typography.size.body-1}"
+      },
+      "summary-font-weight": {
+        "$value": "{ki.foundation.keyword.initial}"
+      },
+      "summary-hover-bg": {
+        "$value": "{ki.foundation.keyword.initial}"
+      },
+      "summary-pressed-scale": {
+        "$value": "{ki.foundation.keyword.initial}"
+      },
+      "summary-layout": {
+        "$value": "{ki.foundation.keyword.initial}"
+      },
+      "summary-marker": {
+        "$value": "{ki.foundation.keyword.initial}"
+      }
+    },
     "citation": {
       "preview-shadow": {
         "$value": "{ki.elevation.e1}",

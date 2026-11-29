@@ -90,6 +90,8 @@ None.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-source-card-backdrop-filter`: Complete backdrop filter for a source card. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-source-card-bg`: Resting background of a source card. Default: `var(--ki-surface-s0)`.
 - `--ki-source-card-bg-image`: Optional decorative image over a source card. Default: `var(--ki-surface-image-none)`.
@@ -107,7 +109,20 @@ None.
 - `--ki-sources-list-gap`: Gap between source cards. Default: `var(--ki-source-reference-list-gap)`.
 - `--ki-sources-max-inline-size`: Maximum line length of the source disclosure. Default: `var(--ki-source-reference-list-width)`.
 - `--ki-sources-summary-bg`: Background of the source-count control. Default: `var(--ki-surface-s0)`.
+- `--ki-sources-summary-border`: Edge color of the source-count control. Default: onmars `var(--ki-button-secondary-neutral-rest-border)`, material3 `var(--ki-outline-none)`.
+- `--ki-sources-summary-border-width`: Edge width of the source-count control. Default: onmars `var(--ki-button-border-width)`, material3 `var(--ki-space-zero)`.
+- `--ki-sources-summary-chevron-size`: Size of the source-count chevron. Default: `var(--ki-button-sm-icon-size)`.
 - `--ki-sources-summary-fg`: Text on the source-count control. Default: `var(--ki-text-high-em)`.
+- `--ki-sources-summary-font-size`: Label size of the source-count control. Default: onmars `var(--ki-button-sm-font-size)`, material3 `var(--ki-typography-size-body-1)`.
+- `--ki-sources-summary-font-weight`: Label weight of the source-count control. Default: onmars `var(--ki-button-font-weight)`, material3 `initial`.
+- `--ki-sources-summary-gap`: Gap between the source count and chevron. Default: `var(--ki-button-sm-gap)`.
+- `--ki-sources-summary-height`: Minimum height of the source-count control. Default: onmars `var(--ki-button-sm-height)`, material3 `var(--ki-space-zero)`.
+- `--ki-sources-summary-hover-bg`: Hovered and pressed background of the source-count control. Default: onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `initial`.
+- `--ki-sources-summary-layout`: Source-count layout with a custom chevron. Default: onmars `flex`, material3 `initial`.
+- `--ki-sources-summary-marker`: Native marker of the source-count control. Default: onmars `none`, material3 `initial`.
+- `--ki-sources-summary-padding-inline`: Inline inset of the source-count control. Default: onmars `var(--ki-button-sm-padding-inline)`, material3 `var(--ki-space-zero)`.
+- `--ki-sources-summary-pressed-scale`: Scale of the source-count control while pressed. Default: onmars `var(--ki-scale-pressed)`, material3 `initial`.
+- `--ki-sources-summary-radius`: Corner radius of the source-count control. Default: onmars `var(--ki-button-sm-radius)`, material3 `var(--ki-radius-0)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.

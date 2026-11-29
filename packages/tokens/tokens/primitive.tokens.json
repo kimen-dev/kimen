@@ -523,6 +523,10 @@
         "$value": 0.75,
         "$description": "Compact density spacing multiplier (spec 045): 16px -> 12px."
       },
+      "pressed": {
+        "$value": 0.98,
+        "$description": "Scale of a control while pressed."
+      },
       "activity-pulse-min": {
         "$value": 0.7,
         "$description": "Smallest scale for a typing dot during a pulse."
@@ -2499,6 +2503,18 @@
         "inherit": {
           "$type": "other",
           "$value": "inherit"
+        },
+        "initial": {
+          "$type": "other",
+          "$value": "initial"
+        },
+        "flex": {
+          "$type": "other",
+          "$value": "flex"
+        },
+        "none": {
+          "$type": "other",
+          "$value": "none"
         }
       },
       "onmars-v2": {

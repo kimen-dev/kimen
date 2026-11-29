@@ -1,11 +1,15 @@
 // @spec:110-ki-sources
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { expect, it } from 'vitest';
-import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
-import { page } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { definitions, sourcesFixture } from '../../../browser-tests/sources-fixture';
+import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 
 const fixture = sourcesFixture();
+const { emulateReducedMotion } = commands as unknown as {
+  emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+};
 
 function titles(): string[] {
   const list = fixture.querySelector('ki-sources')?.shadowRoot;
@@ -106,4 +110,114 @@ it('S17 double-clicking the sources summary leaves it closed without selecting t
   if (!host) throw new Error('Missing sources');
   expect(host.shadowRoot?.querySelector('details')?.open).toBe(false);
   expectNoTextSelection(host);
+});
+
+it('S18 renders the onmars summary as a small outlined control with one visible marker', async () => {
+  fixture.innerHTML = `<ki-sources>${definitions}</ki-sources>`;
+  const summary = page.getByText('2 sources', { exact: true });
+  await expect.element(summary).toBeVisible();
+  const control = summary.element();
+  const style = getComputedStyle(control);
+  expect(style.blockSize).toBe('32px');
+  expect(style.borderStartStartRadius).toBe('8px');
+  expect(style.borderInlineStartWidth).toBe('1px');
+  expect(style.borderInlineStartColor).not.toBe('rgba(0, 0, 0, 0)');
+  expect(style.paddingInlineStart).toBe('8px');
+  expect(style.fontSize).toBe('13px');
+  expect(style.fontWeight).toBe('600');
+  expect(style.listStyleType).toBe('none');
+  const chevron = control.querySelector('ki-icon[name="chevron-down"]');
+  if (!chevron) throw new Error('Missing summary chevron');
+  expect(chevron.checkVisibility()).toBe(true);
+  await expect.poll(() => chevron.shadowRoot?.querySelector('svg')).toBeInstanceOf(SVGElement);
+  expect(getComputedStyle(chevron).rotate).toBe('none');
+});
+
+it('S19 shows a hover layer and dips while the onmars summary is pressed', async () => {
+  await emulateReducedMotion('no-preference');
+  try {
+    await parkPointer();
+    fixture.innerHTML = `<ki-sources>${definitions}</ki-sources>`;
+    const summary = page.getByText('2 sources', { exact: true });
+    await expect.element(summary).toBeVisible();
+    const control = summary.element();
+    const resting = getComputedStyle(control).backgroundColor;
+    await summary.hover();
+    expect(getComputedStyle(control).backgroundColor).not.toBe(resting);
+    try {
+      await userEvent.pointer({ target: control, keys: '[MouseLeft>]' });
+      expect(getComputedStyle(control).scale).toBe('0.98');
+    } finally {
+      await userEvent.pointer({ target: control, keys: '[/MouseLeft]' });
+    }
+    expect(getComputedStyle(control).scale).toBe('none');
+  } finally {
+    await emulateReducedMotion(null);
+  }
+});
+
+it('S20 toggles the native named summary from the keyboard and turns the chevron without motion', async () => {
+  await emulateReducedMotion('reduce');
+  try {
+    fixture.innerHTML = `<button>Before sources</button><ki-sources>${definitions}</ki-sources>`;
+    const summary = page.getByText('2 sources', { exact: true });
+    await expect.element(summary).toBeVisible();
+    const control = summary.element();
+    expect(control.localName).toBe('summary');
+    expect(control.hasAttribute('aria-expanded')).toBe(false);
+    await expect.element(summary).toHaveAccessibleName('2 sources');
+    const chevron = control.querySelector('ki-icon');
+    if (!chevron) throw new Error('Missing summary chevron');
+    expect(chevron.getAttribute('aria-hidden')).toBe('true');
+    fixture.querySelector('button')?.focus();
+    await userEvent.tab();
+    await expect.element(summary).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('link', { name: 'Methods', exact: true })).toBeVisible();
+    await expect.poll(() => getComputedStyle(chevron).rotate).toBe('180deg');
+    expect(chevron.getAnimations()).toHaveLength(0);
+    await expect.element(summary).toHaveAccessibleName('2 sources');
+    await expect.element(summary).toHaveFocus();
+  } finally {
+    await emulateReducedMotion(null);
+  }
+});
+
+it('S21 preserves the Material 3 native marker, appearance and pointer states', async () => {
+  await emulateReducedMotion('reduce');
+  const styles = document.createElement('style');
+  styles.textContent = material3Css;
+  document.head.append(styles);
+  try {
+    fixture.setAttribute('data-ki-theme', 'material3');
+    fixture.innerHTML = `
+      <ki-sources>${definitions}</ki-sources>
+      <details><summary>Native marker</summary></details>`;
+    await parkPointer();
+    const summary = page.getByText('2 sources', { exact: true });
+    await expect.element(summary).toBeVisible();
+    const control = summary.element();
+    const native = page.getByText('Native marker', { exact: true }).element();
+    const style = getComputedStyle(control);
+    expect(style.display).toBe(getComputedStyle(native).display);
+    expect(style.listStyle).toBe(getComputedStyle(native).listStyle);
+    expect(style.blockSize).toBe('24px');
+    expect(style.borderStartStartRadius).toBe('0px');
+    expect(style.borderInlineStartWidth).toBe('0px');
+    expect(style.paddingInlineStart).toBe('0px');
+    expect(style.fontSize).toBe('14px');
+    expect(style.fontWeight).toBe(getComputedStyle(native).fontWeight);
+    const chevron = control.querySelector('ki-icon');
+    if (!chevron) throw new Error('Missing summary chevron');
+    expect(chevron.checkVisibility()).toBe(false);
+    const resting = style.backgroundColor;
+    await summary.hover();
+    expect(style.backgroundColor).toBe(resting);
+    await summary.click();
+    await expect.element(page.getByRole('link', { name: 'Methods', exact: true })).toBeVisible();
+    expect(chevron.checkVisibility()).toBe(false);
+  } finally {
+    styles.remove();
+    await emulateReducedMotion(null);
+  }
 });

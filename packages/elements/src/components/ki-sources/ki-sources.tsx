@@ -1,3 +1,5 @@
+import '../../../icons/chevron-down.js';
+
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
 import { formatSourceLabel } from './sources-model';
 import { connectSources, type NumberedSource, sameSource } from './sources-scope';
@@ -107,6 +109,7 @@ export class KiSources {
       >
         <summary part="summary" tabIndex={0}>
           {summary}
+          <ki-icon key="chevron" class="chevron" name="chevron-down" aria-hidden="true" />
         </summary>
         <ol part="list">
           {this.sources.map((source) => (

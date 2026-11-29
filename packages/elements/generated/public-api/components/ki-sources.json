@@ -67,6 +67,22 @@
         "required": false,
         "type": null
       },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-source-card-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
@@ -203,10 +219,114 @@
         "required": false,
         "type": null
       },
+      "--ki-sources-summary-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge color of the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge width of the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-chevron-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Size of the source-count chevron.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-sources-summary-fg": {
         "default": null,
         "deprecatedSince": null,
         "description": "Text on the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label size of the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label weight of the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between the source count and chevron.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum height of the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered and pressed background of the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-layout": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Source-count layout with a custom chevron.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-marker": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Native marker of the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline inset of the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-pressed-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of the source-count control while pressed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the source-count control.",
         "replacement": null,
         "required": false,
         "type": null
