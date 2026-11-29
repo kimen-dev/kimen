@@ -157,7 +157,7 @@
       },
       "primary-med-em-hover": {
         "$value": "{ki.color.brand.600}",
-        "$description": "Hover of surface primary-med-em. Intensifies in the direction the scheme reads as 'more': darker on a light canvas (600), brighter on a dark one (400). Selection controls whose resting fill is the MarsUI default brand surface (brand-500) need a hover that is a real delta in BOTH schemes — primary-high-em collapses onto primary-med-em in dark."
+        "$description": "Hover fill for brand-colored controls. It darkens in light mode and brightens in dark mode to keep hover visible."
       },
       "primary-low-em": {
         "$value": "{ki.color.brand.100}",
@@ -177,7 +177,7 @@
       },
       "tint": {
         "$value": "{ki.color.brand.500}",
-        "$description": "Surface tint color mixed into elevated surfaces. M3 md.sys.color.surface-tint (= primary; tone 40 light, 80 dark via the brand ramp). onmars: the brand accent — MarsUI elevation is shadow-based, so the tint stays the primary accent."
+        "$description": "Tint for elevated surfaces. Material 3 uses primary at tone 40 in light mode and 80 in dark mode. Onmars uses the brand accent and expresses elevation with shadows."
       },
       "secondary-med-em": {
         "$value": "{ki.surface.primary-med-em}",
@@ -337,7 +337,7 @@
       },
       "pressed-overlay-inverse": {
         "$value": "{ki.color.black.5}",
-        "$description": "Pressed interaction overlay for a surface whose fill is LIGHT, so the wash darkens: the next rung above hover-overlay-inverse (Black/3 -> Black/5 light, White/3 -> White/5 dark). The mirror of ki.state-layer.pressed, which is the next rung above hover-overlay and washes the other way. Two conventions exist because ki-button paints primary on a dark fill and secondary on a light one; a single pressed overlay would lighten one of them on press and read as less pressed, not more."
+        "$description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme."
       },
       "base": {
         "$value": "{ki.surface.s0}",
@@ -572,7 +572,7 @@
       },
       "control": {
         "$value": "{ki.color.black.48}",
-        "$description": "The boundary of a control that can be EMPTY — field, checkbox, radio, switch. Such a control carries no label inside its own box, so the box IS what identifies it and must clear WCAG 1.4.11's 3:1 against every surface it can sit on (s0-s2). Pinned to an accessibility floor, NOT to a position in the emphasis ramp: rebalancing outline.base/low/med/high must never silently erase a control's edge. MarsUI draws Outline/Black-8 here, but as an edge over a filled cell on a fixed canvas — transcribed literally it measured 1.19:1 against a fill identical to the page (audit 2026-07-25). Declared deviation."
+        "$description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2)."
       },
       "control-hover": {
         "$value": "{ki.color.black.56}",
@@ -896,19 +896,19 @@
       "$type": "color",
       "hover": {
         "$value": "{ki.surface.hover-overlay}",
-        "$description": "Hover interaction state layer. M3 md.sys.state.hover.state-layer-opacity: 8% of the on-color. onmars: the hover overlay (White/5 light, Black/5 dark)."
+        "$description": "Hover overlay. Material 3 uses 8% of the on-color. Onmars uses 5% white in light mode and 5% black in dark mode."
       },
       "focus": {
         "$value": "{ki.color.white.8}",
-        "$description": "Focus interaction state layer. M3 md.sys.state.focus.state-layer-opacity: 12% of the on-color. onmars: one step above the hover overlay (White/8 light, Black/8 dark)."
+        "$description": "Focus overlay. Material 3 uses 12% of the on-color. Onmars uses 8% white in light mode and 8% black in dark mode."
       },
       "pressed": {
         "$value": "{ki.color.white.8}",
-        "$description": "Pressed interaction state layer. M3 md.sys.state.pressed.state-layer-opacity: 12% of the on-color (same as focus). onmars: one step above the hover overlay (White/8 light, Black/8 dark)."
+        "$description": "Pressed overlay. Material 3 uses 12% of the on-color. Onmars uses 8% white in light mode and 8% black in dark mode."
       },
       "dragged": {
         "$value": "{ki.color.white.12}",
-        "$description": "Dragged interaction state layer. M3 md.sys.state.dragged.state-layer-opacity: 16% of the on-color. onmars: two steps above the hover overlay (White/12 light, Black/12 dark)."
+        "$description": "Drag overlay. Material 3 uses 16% of the on-color. Onmars uses 12% white in light mode and 12% black in dark mode."
       }
     },
     "elevation": {
@@ -934,7 +934,7 @@
           "blur": "{ki.shadow.distance.1}",
           "spread": "{ki.shadow.spread.1}"
         },
-        "$description": "MarsUI Elevation/e1. Scheme-aware: every layer colors through ki.elevation.shadow."
+        "$description": "Elevation e1 shadow for a slight lift from the page."
       },
       "e2": {
         "$type": "shadow",
@@ -954,7 +954,7 @@
             "spread": "{ki.shadow.spread.2}"
           }
         ],
-        "$description": "MarsUI Elevation/e2 (cumulative: e1 layers plus 0/3/3/-1.5)."
+        "$description": "Elevation e2 shadow for raised controls and cards."
       },
       "e3": {
         "$type": "shadow",
@@ -981,7 +981,7 @@
             "spread": "{ki.shadow.spread.3}"
           }
         ],
-        "$description": "MarsUI Elevation/e3 (cumulative: e2 layers plus 0/20/20/-12)."
+        "$description": "Elevation e3 shadow for floating surfaces such as menus."
       },
       "e4": {
         "$type": "shadow",
@@ -1015,7 +1015,7 @@
             "spread": "{ki.shadow.spread.4}"
           }
         ],
-        "$description": "MarsUI Elevation/e4 (cumulative: e3 layers plus 0/32/32/-16)."
+        "$description": "Elevation e4 shadow for raised overlays such as dialogs."
       },
       "e5": {
         "$type": "shadow",
@@ -1056,7 +1056,7 @@
             "spread": "{ki.shadow.spread.5}"
           }
         ],
-        "$description": "MarsUI Elevation/e5 (cumulative: e4 layers plus 0/56/56/-28)."
+        "$description": "Elevation e5 shadow for strongly raised overlays."
       },
       "e6": {
         "$type": "shadow",
@@ -1104,7 +1104,7 @@
             "spread": "{ki.shadow.spread.6}"
           }
         ],
-        "$description": "MarsUI Elevation/e6 (cumulative: e5 layers plus 0/72/72/-36)."
+        "$description": "Elevation e6 shadow for the highest floating surfaces."
       },
       "none": {
         "$type": "shadow",
@@ -1122,7 +1122,7 @@
         "backdrop-blur": {
           "$type": "dimension",
           "$value": "{ki.blur.24}",
-          "$description": "MarsUI Blur/24 as the component backdrop; none in onmars v2. Legacy blur radius for the shared backdrop filter.",
+          "$description": "Blur radius for the shared component backdrop. Onmars v2 leaves the backdrop unblurred.",
           "$deprecated": "Use a complete filter value so a flat theme can turn compositing off.",
           "$extensions": {
             "dev.kimen.deprecation": {
@@ -1161,7 +1161,7 @@
                 },
                 "{ki.shadow.inner.primary-default}"
               ],
-              "$description": "MarsUI Component_effect/primary_default: drop 0/1/1/-0.5 plus inner White/12 0/3/3. Pair with --ki-effect-component-backdrop-filter — CSS cannot mix backdrop blur into box-shadow."
+              "$description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur."
             }
           },
           "hover": {
@@ -1191,7 +1191,7 @@
                 },
                 "{ki.shadow.inner.primary-hover}"
               ],
-              "$description": "MarsUI Component_effect/primary_hover: drops 0/20/20/-12 + 0/3/3/-1.5 + 0/1/1/-0.5 plus inner White/18 0/3/3. Pair with --ki-effect-component-backdrop-filter."
+              "$description": "Hover shadow and inner highlight for primary surfaces. Set the shared backdrop filter separately to add blur."
             }
           }
         },
@@ -1209,7 +1209,7 @@
                 },
                 "{ki.shadow.inner.secondary-default}"
               ],
-              "$description": "MarsUI Component_effect/secondary_default: drop 0/2/1.5/-0.5 plus inner White/3 0/2/3. Pair with --ki-effect-component-backdrop-filter."
+              "$description": "Resting secondary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur."
             }
           },
           "hover": {
@@ -1239,7 +1239,7 @@
                 },
                 "{ki.shadow.inner.secondary-hover}"
               ],
-              "$description": "MarsUI Component_effect/secondary_hover: drops as primary_hover plus inner White/8 0/2/3. Pair with --ki-effect-component-backdrop-filter."
+              "$description": "Hover shadow and inner highlight for secondary surfaces. Set the shared backdrop filter separately to add blur."
             }
           }
         },
@@ -1263,7 +1263,7 @@
           "blur": "{ki.shadow.distance.2}",
           "spread": "{ki.shadow.spread.2}"
         },
-        "$description": "MarsUI Small_dark_shadow: drop 0/2/3/-1.5 in Elevation/shadow_dark (Black/32 light, Black/48 dark). Lifts small light glyphs off saturated fills — the radio selected dot and the switch pointer carry it in the masters."
+        "$description": "Shadow that separates small light glyphs from saturated fills, such as the radio dot or switch thumb. Uses 32% black in light mode and 48% in dark mode."
       }
     },
     "focus": {
@@ -1276,7 +1276,7 @@
           "blur": 0,
           "spread": "{ki.shadow.ring}"
         },
-        "$description": "MarsUI Focus/primary: 3px spread focus ring of Outline/primary_base_em_alpha, read from the Figma master as #845abe33 = brand 500 at 20% (Kimen name: outline.primary-base-em-alpha / brand.500-alpha-2). The previous 40% (outline.primary-low-em-alpha / brand.500-alpha-4) came from specs/002-ki-button/design-extraction.md §2.5, which read the alpha off the Dark canvas mode and recorded it as the Light value; the ring shipped 2x too strong in light and 2.8x in dark across twelve components."
+        "$description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline."
       },
       "gray": {
         "$value": {
@@ -1286,7 +1286,7 @@
           "blur": 0,
           "spread": "{ki.shadow.ring}"
         },
-        "$description": "MarsUI Focus/gray: 3px spread focus ring of Outline/med_em (scheme-aware via the outline token)."
+        "$description": "3px neutral focus glow using the current scheme's outline color."
       },
       "danger": {
         "$value": {
@@ -1296,7 +1296,7 @@
           "blur": 0,
           "spread": "{ki.shadow.ring}"
         },
-        "$description": "MarsUI Focus/danger: persistent 3px spread ring of Outline/danger_base_em_alpha (danger-500 at 20% light / 40% dark) — the danger state signal on Input_field and Dropdown masters (measured rgb(252,220,219) over white). Pairs with a white fill and hairline border; Kimen keeps its opaque danger border on top as a declared a11y deviation."
+        "$description": "3px glow on invalid fields. The danger tint uses 20% opacity in light mode and 40% in dark mode. Pair with an opaque danger border."
       },
       "ring-width": {
         "$type": "dimension",
@@ -1564,7 +1564,7 @@
         },
         "spaced-out": {
           "$value": "{ki.font.letter-spacing.spaced-out}",
-          "$description": "semantic dimension for typography letter spacing spaced out (MarsUI tracking spaced_out +2%, bound to overline styles)."
+          "$description": "Expanded letter spacing for overlines (0.02em)."
         },
         "xs": {
           "$value": "{ki.font.letter-spacing.xs}",
@@ -1906,51 +1906,51 @@
         },
         "short-1": {
           "$value": "{ki.duration.fast}",
-          "$description": "Shortest step of the duration scale. M3 md.sys.motion.duration.short1 (50ms). onmars: the MarsUI single-speed language (120ms), short steps collapse onto ki.duration.fast."
+          "$description": "Short motion duration 1. Material 3 uses 50ms and Onmars uses 120ms."
         },
         "short-2": {
           "$value": "{ki.duration.fast}",
-          "$description": "M3 md.sys.motion.duration.short2 (100ms). onmars: MarsUI 120ms (ki.duration.fast)."
+          "$description": "Short motion duration 2. Material 3 uses 100ms and Onmars uses 120ms."
         },
         "short-3": {
           "$value": "{ki.duration.fast}",
-          "$description": "M3 md.sys.motion.duration.short3 (150ms). onmars: MarsUI 120ms (ki.duration.fast)."
+          "$description": "Short motion duration 3. Material 3 uses 150ms and Onmars uses 120ms."
         },
         "short-4": {
           "$value": "{ki.duration.fast}",
-          "$description": "M3 md.sys.motion.duration.short4 (200ms). onmars: MarsUI 120ms (ki.duration.fast)."
+          "$description": "Short motion duration 4. Material 3 uses 200ms and Onmars uses 120ms."
         },
         "medium-1": {
           "$value": "{ki.duration.moderate}",
-          "$description": "M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base)."
+          "$description": "Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms."
         },
         "medium-2": {
           "$value": "{ki.duration.moderate}",
-          "$description": "M3 md.sys.motion.duration.medium2 (300ms). onmars: MarsUI moderate step (240ms)."
+          "$description": "Medium motion duration 2. Material 3 uses 300ms and Onmars uses 240ms."
         },
         "medium-3": {
           "$value": "{ki.duration.moderate}",
-          "$description": "M3 md.sys.motion.duration.medium3 (350ms). onmars: MarsUI moderate step (240ms)."
+          "$description": "Medium motion duration 3. Material 3 uses 350ms and Onmars uses 240ms."
         },
         "medium-4": {
           "$value": "{ki.duration.moderate}",
-          "$description": "M3 md.sys.motion.duration.medium4 (400ms). onmars: MarsUI moderate step (240ms)."
+          "$description": "Medium motion duration 4. Material 3 uses 400ms and Onmars uses 240ms."
         },
         "long-1": {
           "$value": "{ki.duration.slow}",
-          "$description": "M3 md.sys.motion.duration.long1 (450ms). onmars: MarsUI slow step (360ms, 3x the 120ms base)."
+          "$description": "Long motion duration 1. Material 3 uses 450ms and Onmars uses 360ms."
         },
         "long-2": {
           "$value": "{ki.duration.slow}",
-          "$description": "M3 md.sys.motion.duration.long2 (500ms). onmars: MarsUI slow step (360ms)."
+          "$description": "Long motion duration 2. Material 3 uses 500ms and Onmars uses 360ms."
         },
         "long-3": {
           "$value": "{ki.duration.slow}",
-          "$description": "M3 md.sys.motion.duration.long3 (550ms). onmars: MarsUI slow step (360ms)."
+          "$description": "Long motion duration 3. Material 3 uses 550ms and Onmars uses 360ms."
         },
         "long-4": {
           "$value": "{ki.duration.slow}",
-          "$description": "M3 md.sys.motion.duration.long4 (600ms). onmars: MarsUI slow step (360ms)."
+          "$description": "Long motion duration 4. Material 3 uses 600ms and Onmars uses 360ms."
         },
         "instant": {
           "$value": "{ki.duration.instant}",
@@ -1985,23 +1985,23 @@
         },
         "emphasized": {
           "$value": "{ki.easing.standard}",
-          "$description": "Expressive hero-transition curve. M3 md.sys.motion.easing.emphasized. onmars: the MarsUI standard curve (single-curve language)."
+          "$description": "Expressive transition curve for prominent motion. Onmars uses its standard easing."
         },
         "emphasized-decelerate": {
           "$value": "{ki.easing.out}",
-          "$description": "Expressive entrance curve. M3 md.sys.motion.easing.emphasized-decelerate. onmars: the MarsUI decelerate curve (ki.easing.out)."
+          "$description": "Decelerating curve for expressive entrances. Onmars uses its shared deceleration curve."
         },
         "emphasized-accelerate": {
           "$value": "{ki.easing.in}",
-          "$description": "Expressive exit curve. M3 md.sys.motion.easing.emphasized-accelerate. onmars: the MarsUI accelerate curve (ki.easing.in)."
+          "$description": "Accelerating curve for expressive exits. Onmars uses its standard accelerating curve."
         },
         "standard-decelerate": {
           "$value": "{ki.easing.out}",
-          "$description": "Utility entrance curve. M3 md.sys.motion.easing.standard-decelerate. onmars: the MarsUI decelerate curve (ki.easing.out)."
+          "$description": "Decelerating curve for everyday entrances."
         },
         "standard-accelerate": {
           "$value": "{ki.easing.in}",
-          "$description": "Utility exit curve. M3 md.sys.motion.easing.standard-accelerate. onmars: the MarsUI accelerate curve (ki.easing.in)."
+          "$description": "Accelerating curve for everyday exits."
         },
         "spring": {
           "$value": "{ki.easing.spring}",

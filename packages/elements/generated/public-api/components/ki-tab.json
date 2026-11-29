@@ -110,7 +110,7 @@
       "--ki-tab-focus-ring-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the tab component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator).",
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
         "replacement": null,
         "required": false,
         "type": null
@@ -166,7 +166,7 @@
       "--ki-tab-indicator-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for indicator color (MarsUI active underline is Outline/inverse_white: black in light, white in dark — the inverse neutral, not primary).",
+        "description": "Selected underline color. The neutral shade adapts to the scheme.",
         "replacement": null,
         "required": false,
         "type": null
@@ -174,7 +174,7 @@
       "--ki-tab-indicator-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for indicator radius (the master underline is a square-ended 2px bottom border).",
+        "description": "Underline corner radius. The default gives the 2px indicator square ends.",
         "replacement": null,
         "required": false,
         "type": null
@@ -198,7 +198,7 @@
       "--ki-tab-min-block-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for min block size (MarsUI Tab_nav md bar height 40px: 24px body_1 label + 8px block-end clearance + underline; retargeted from ki.space.7xl per the fidelity audit — material3 pins its own value).",
+        "description": "Minimum tab height (40px). Material 3 supplies its own height.",
         "replacement": null,
         "required": false,
         "type": null
@@ -206,7 +206,7 @@
       "--ki-tab-padding-block-end": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for padding block end (MarsUI Tab_nav_item: 8px inset keeping the 2px underline clear of the 13/24 label; formalizes the fallback ki-tab.css already consumes).",
+        "description": "8px inset between the label and underline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -214,7 +214,7 @@
       "--ki-tab-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for padding inline (MarsUI items carry no inline padding: spacing comes from the bar gap and the underline spans the full item width).",
+        "description": "Inline padding of each tab. Use the tab bar gap to adjust spacing between items.",
         "replacement": null,
         "required": false,
         "type": null
@@ -230,7 +230,7 @@
       "--ki-tab-selected-active-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for selected active background (MarsUI Tab_nav is transparent_inverse in every state; background pills are Switcher language).",
+        "description": "Fill of a selected tab while pressed. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -238,7 +238,7 @@
       "--ki-tab-selected-active-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for selected active foreground (MarsUI active tab label is neutral Text/high_em — never the accent; master 10048:1240).",
+        "description": "Label color of the selected tab while pressed. Defaults to high-emphasis neutral text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -254,7 +254,7 @@
       "--ki-tab-selected-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for selected disabled foreground (MarsUI disabled ladder: Gray/500 light / White-32 dark, the value ki-status and ki-switch already use for disabled glyphs).",
+        "description": "Muted label color of a disabled, selected tab.",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-tab-selected-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for selected hover background (MarsUI Tab_nav is transparent_inverse in every state; background pills are Switcher language).",
+        "description": "Fill of a selected tab on hover. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -270,7 +270,7 @@
       "--ki-tab-selected-hover-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for selected hover foreground (MarsUI active tab label is neutral Text/high_em — never the accent; master 10048:1240).",
+        "description": "Label color of the selected tab on hover. Defaults to high-emphasis neutral text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -278,7 +278,7 @@
       "--ki-tab-selected-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for selected rest background (MarsUI Tab_nav is transparent_inverse in every state; background pills are Switcher language).",
+        "description": "Fill of a selected tab at rest. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -286,7 +286,7 @@
       "--ki-tab-selected-rest-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for selected rest foreground (MarsUI active tab label is neutral Text/high_em — never the accent; master 10048:1240).",
+        "description": "Label color of the selected tab at rest. Defaults to high-emphasis neutral text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -294,7 +294,7 @@
       "--ki-tab-unselected-active-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for unselected active background (MarsUI Tab_nav is transparent_inverse in every state).",
+        "description": "Fill of a unselected tab while pressed. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -302,7 +302,7 @@
       "--ki-tab-unselected-active-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for unselected active foreground (mirrors hover; MarsUI defines no pressed variant).",
+        "description": "Label color of an unselected tab while pressed. The default matches hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -318,7 +318,7 @@
       "--ki-tab-unselected-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for unselected disabled foreground (MarsUI disabled ladder: Gray/500 light / White-32 dark, the value ki-status and ki-switch already use for disabled glyphs).",
+        "description": "Muted label color of a disabled, unselected tab.",
         "replacement": null,
         "required": false,
         "type": null
@@ -326,7 +326,7 @@
       "--ki-tab-unselected-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for unselected hover background (MarsUI Tab_nav is transparent_inverse in every state).",
+        "description": "Fill of a unselected tab on hover. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -334,7 +334,7 @@
       "--ki-tab-unselected-hover-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for unselected hover foreground (with rest at med_em, hover darkens one em step, preserving the master rest-to-hover direction).",
+        "description": "Hovered label color of an unselected tab. Increase emphasis relative to rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -342,7 +342,7 @@
       "--ki-tab-unselected-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for unselected rest background (MarsUI Tab_nav is transparent_inverse in every state).",
+        "description": "Fill of a unselected tab at rest. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -350,7 +350,7 @@
       "--ki-tab-unselected-rest-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab component for unselected rest foreground (Figma inactive is Text/low_em, which fails the 4.5:1 text gate at 13px; med_em is the gate-compliant rest value — declared deviation).",
+        "description": "Resting label color of an unselected tab. Keep 4.5:1 contrast with the background.",
         "replacement": null,
         "required": false,
         "type": null

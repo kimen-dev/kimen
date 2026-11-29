@@ -1,21 +1,6 @@
-/* Tokens only (Art. VI): every visual value resolves from --ki-qr-*.
- * Logical properties only (Art. IV): the tile is a square with uniform
- * padding, and the SVG coordinate space is direction-agnostic — the matrix
- * never mirrors in RTL with zero direction code (FR-009).
- *
- * The MarsUI Type square|round axis lives entirely in the shape token
- * VALUES (FR-007, 002 precedent): inside the SVG, CSS px equal user units
- * and one module measures 8 units, so `--ki-qr-module-radius: 4px` is half
- * a module (a full round dot) and 0 is the square default. The finder ring
- * is a stroke construction: one rect stroked one module wide whose midline
- * radius is the finder-radius token — the inner-edge radius emerges from
- * the border geometry and the center block scales the same token by 3/7
- * (its 3-of-7-modules share), reproducing the measured Type=round vector
- * within 0.15 module (design-extraction §5).
- *
- * Unrecognized attributes or values match nothing here and nothing in the
- * component code, so the default appearance holds by construction — zero
- * validation code (FR-011, badge/divider precedent). */
+/* The square tile has uniform padding and the matrix stays oriented the same in RTL. A 4px module
+ * radius rounds each 8-unit module. The finder rings use a separate radius, with the center
+ * scaled to its 3-of-7-module share. */
 
 :host {
   display: inline-flex;
@@ -45,25 +30,14 @@
   fill: var(--ki-qr-color);
   stroke: var(--ki-qr-color);
 
-  /* Seam closure: both masters export the symbol as ONE merged vector with
-   * solid uninterrupted ink, but per-module rects at fractional CSS sizes
-   * leave antialiased hairline seams inside dark clusters. A same-color
-   * stroke of 0.5 SVG user units (1/16 module of overlap on each shared
-   * edge — geometry in the code's own 8-units-per-module space, not a
-   * themable length) closes the gap and stays shape-safe at the documented
-   * round radius. shape-rendering crispEdges was rejected: it kills the
-   * Type=round dots. */
+  /* Individual module rectangles can leave antialiased seams at fractional sizes. An SVG stroke
+   * of 0.5 user units closes the seams. The stroke stays in symbol coordinates so it scales with
+   * the modules. */
   stroke-width: 0.5px;
 
-  /* Scannability clamp (S9: shaped modules must keep decoding): at the
-   * documented half-module radius (4 of the 8-units-per-module space) the
-   * dots become tangent circles and adjacent dark modules touch at a single
-   * point, which severs the contiguous scanline runs decoders locate the
-   * symbol by — measured: jsQR reads the symbol at rx 3, never at rx 3.5+.
-   * The Figma round master avoids this by exporting one merged Union with
-   * "zero seams"; a per-rect render preserves connectivity by capping the
-   * radius one unit under tangency. Geometry in the code's own module
-   * space, like the seam stroke above — not a themable length. */
+  /* Clamp the data-module radius to 3 of the 8 user units. At a radius of 4, adjacent modules
+   * meet at a single point and scanlines can break. The clamp keeps the symbol decodable after
+   * rounding. */
   rx: min(var(--ki-qr-module-radius), 3px);
 }
 
@@ -78,14 +52,10 @@
   rx: calc(var(--ki-qr-finder-radius) * 3 / 7);
 }
 
-/* Micro-motion (MarsUI single-speed fast/medium motion language, ki-switch/ki-dialog
- * gating precedent): transform/opacity only, disabled entirely under
- * reduced motion so scanners, tests and the visual harness always see the
- * settled tile (Art. V). The component is non-interactive by contract —
- * no hover/pressed/focus motion exists on purpose. */
+/* The noninteractive tile animates only opacity and transform on entrance. Reduced motion shows
+ * the settled tile immediately. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Soft settle of the tile on first paint: the glassy entrance of
-   * elevated MarsUI surfaces, moderate step + decelerate curve. */
+  /* Settle the tile on first paint using the moderate duration and decelerating curve. */
   :host {
     animation: ki-qr-mount var(--ki-motion-duration-medium-1)
       var(--ki-motion-easing-standard-decelerate) both;

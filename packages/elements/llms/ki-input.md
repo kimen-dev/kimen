@@ -152,24 +152,24 @@ None.
 - `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-input-font-weight`: font weight used by the input component for font weight. Default: `var(--ki-typography-weight-body-normal)`.
 - `--ki-input-gap`: dimension used by the input component for gap. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-sm)`.
-- `--ki-input-height`: dimension used by the input component for height (MarsUI Input_field md cell: min-height 40px; consume as min-block-size so the field can grow). Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
+- `--ki-input-height`: Minimum height of the medium input (40px). The field can grow with the text. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
 - `--ki-input-icon-size`: dimension used by the input component for icon size. Default: onmars `var(--ki-space-4xl)`, material3 `var(--ki-space-5xl)`.
-- `--ki-input-label-font-size`: dimension used by the input component for label font size (MarsUI UI/Para/medium: body_1 13px). Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-caption-2)`.
+- `--ki-input-label-font-size`: Label font size (13px). Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-caption-2)`.
 - `--ki-input-label-font-weight`: font weight used by the input component for label font weight. Default: onmars `var(--ki-typography-weight-body-medium)`, material3 `var(--ki-typography-weight-body-normal)`.
 - `--ki-input-label-gap`: dimension used by the input component for label gap. Default: `var(--ki-space-xs)`.
-- `--ki-input-label-hint-fg`: color used by the input component for the label hint after the label text (spec 047: the supporting-text role, a declared a11y deviation from the MarsUI Input_label support text Text/low_em, which reads 2.8-3.13:1 on the onmars light surfaces; under more contrast it strengthens with every other supporting text). Default: `var(--ki-text-supporting)`.
-- `--ki-input-label-hint-gap`: dimension used by the input component for the gap between the label text and the label hint (MarsUI Input_label: Space/xs 4px). Default: `var(--ki-space-xs)`.
-- `--ki-input-label-line-height`: dimension used by the input component for label line height (MarsUI line_height/para 20px). Default: onmars `var(--ki-typography-line-height-para)`, material3 `var(--ki-typography-line-height-caption-2)`.
-- `--ki-input-label-padding-inline`: dimension used by the input component for label padding inline (MarsUI Input_label row 2px inset aligning the label ink with the cell radius). Default: `var(--ki-space-xxs)`.
+- `--ki-input-label-hint-fg`: Supporting text color for the label hint. It strengthens in high-contrast mode. Default: `var(--ki-text-supporting)`.
+- `--ki-input-label-hint-gap`: 4px gap between the label and its hint. Default: `var(--ki-space-xs)`.
+- `--ki-input-label-line-height`: Label line height (20px). Default: onmars `var(--ki-typography-line-height-para)`, material3 `var(--ki-typography-line-height-caption-2)`.
+- `--ki-input-label-padding-inline`: 2px inline label inset, aligning the text with the field edge. Default: `var(--ki-space-xxs)`.
 - `--ki-input-lg-font-size`: dimension used by the input component for lg font size: body-2 (Input-cell 8016:286 lg). Default: `var(--ki-typography-size-body-2)`.
 - `--ki-input-lg-height`: dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050). Default: `var(--ki-space-14xl)`.
 - `--ki-input-lg-icon-size`: dimension used by the input component for the lg icon box (Input-cell 8016:286 lg icon 20px). Default: `var(--ki-space-5xl)`.
 - `--ki-input-lg-label-font-size`: dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). Default: `var(--ki-typography-size-body-2)`.
 - `--ki-input-lg-label-line-height`: dimension used by the input component for the lg label line height (body-2, Input-label lg; spec 050 D4). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-input-lg-line-height`: dimension used by the input component for lg line height (body-2, Input-cell 8016:286 lg). Default: `var(--ki-typography-line-height-body-2)`.
-- `--ki-input-lg-padding-inline`: dimension used by the input component for lg padding inline (Input-cell 8016:286 lg binds Space/xl, 12px). Default: `var(--ki-space-xl)`.
-- `--ki-input-lg-radius`: dimension used by the input component for lg radius (Input-cell 8016:286 lg binds Radius/small-component/lg). Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-component-xs)`.
-- `--ki-input-lg-text-padding-inline`: dimension used by the input component for the lg inline padding of the native control (Input-cell 8016:286 lg Text_wrap binds Space/xs, 4px; medium uses the gap token). Default: `var(--ki-space-xs)`.
+- `--ki-input-lg-padding-inline`: Inline padding at size lg (12px). Default: `var(--ki-space-xl)`.
+- `--ki-input-lg-radius`: Radius at size lg. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-input-lg-text-padding-inline`: Inline padding of the native control at size lg (4px). The medium size uses the field gap token. Default: `var(--ki-space-xs)`.
 - `--ki-input-line-height`: dimension used by the input component for line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-input-min-target`: dimension used by the input component for min target. Default: `var(--ki-space-7xl)`.
 - `--ki-input-outlined-bg`: Surface of an outlined text field. Default: `var(--ki-surface-transparent)`.
@@ -178,16 +178,16 @@ None.
 - `--ki-input-outlined-placeholder-fg`: Placeholder on an outlined field. Default: `var(--ki-text-supporting)`.
 - `--ki-input-outlined-radius`: Corner radius of an outlined text field. Default: `var(--ki-radius-component-sm)`.
 - `--ki-input-padding-inline`: dimension used by the input component for padding inline. Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-3xl)`.
-- `--ki-input-radius`: dimension used by the input component for radius (MarsUI Radius/component/radius_md 10px, the md Input_cell binding; component ramp so personality modes reach it). Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-input-radius`: Medium field corner radius (10px), linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-input-sm-font-size`: dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm). Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-input-sm-height`: dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050). Default: `var(--ki-space-10xl)`.
 - `--ki-input-sm-icon-size`: dimension used by the input component for the sm icon box (Input-cell 8016:286 sm icon 16px). Default: `var(--ki-space-3xl)`.
 - `--ki-input-sm-label-font-size`: dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-input-sm-label-line-height`: dimension used by the input component for the sm label line height (caption-2, Input-label sm; spec 050 D4). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-input-sm-line-height`: dimension used by the input component for sm line height (caption-2, Input-cell 8016:286 sm). Default: `var(--ki-typography-line-height-caption-2)`.
-- `--ki-input-sm-padding-inline`: dimension used by the input component for sm padding inline (Input-cell 8016:286 sm binds Space/md, 8px). Default: `var(--ki-space-md)`.
-- `--ki-input-sm-radius`: dimension used by the input component for sm radius (Input-cell 8016:286 sm binds Radius/small-component/sm). Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-component-xs)`.
-- `--ki-input-sm-text-padding-inline`: dimension used by the input component for the sm inline padding of the native control (Input-cell 8016:286 sm Text_wrap binds Space/xs, 4px; medium uses the gap token). Default: `var(--ki-space-xs)`.
+- `--ki-input-sm-padding-inline`: Inline padding at size sm (8px). Default: `var(--ki-space-md)`.
+- `--ki-input-sm-radius`: Radius at size sm. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-input-sm-text-padding-inline`: Inline padding of the native control at size sm (4px). The medium size uses the field gap token. Default: `var(--ki-space-xs)`.
 - `--ki-input-xl-font-size`: dimension used by the input component for xl font size: title-2 (Input-cell 8016:286 xl). Default: `var(--ki-typography-size-title-2)`.
 - `--ki-input-xl-height`: dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050). Default: `var(--ki-space-16xl)`.
 - `--ki-input-xl-icon-size`: dimension used by the input component for the xl icon box (Input-cell 8016:286 xl icon 24px). Default: `var(--ki-space-7xl)`.
@@ -195,17 +195,17 @@ None.
 - `--ki-input-xl-label-line-height`: dimension used by the input component for the xl label line height (body-2, Input-label lg; spec 050 D4). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-input-xl-line-height`: dimension used by the input component for xl line height (title-2, Input-cell 8016:286 xl). Default: `var(--ki-typography-line-height-title-2)`.
 - `--ki-input-xl-padding-inline`: dimension used by the input component for xl padding inline (Input-cell 8016:286 xl binds Space/2xl, 14px). Default: `var(--ki-space-2xl)`.
-- `--ki-input-xl-radius`: dimension used by the input component for xl radius (Input-cell 8016:286 xl binds Radius/small-component/xl). Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-xs)`.
-- `--ki-input-xl-text-padding-inline`: dimension used by the input component for the xl inline padding of the native control (Input-cell 8016:286 xl Text_wrap binds Space/sm, 6px; medium uses the gap token). Default: `var(--ki-space-sm)`.
-- `--ki-input-xs-font-size`: dimension used by the input component for xs font size: caption-2 (Input-cell 8016:286 xs). Figma draws caption_1, 10px; caption_2, 12px, is the smallest text the library ships (spec 050 D7). Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-input-xl-radius`: Radius at size xl. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-input-xl-text-padding-inline`: Inline padding of the native control at size xl (6px). The medium size uses the field gap token. Default: `var(--ki-space-sm)`.
+- `--ki-input-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-input-xs-height`: dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050). Default: `var(--ki-space-7xl)`.
 - `--ki-input-xs-icon-size`: dimension used by the input component for the xs icon box (Input-cell 8016:286 xs icon 14px). Default: `var(--ki-space-2xl)`.
 - `--ki-input-xs-label-font-size`: dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-input-xs-label-line-height`: dimension used by the input component for the xs label line height (caption-2, Input-label sm; spec 050 D4). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-input-xs-line-height`: dimension used by the input component for xs line height (caption-2, Input-cell 8016:286 xs). Default: `var(--ki-typography-line-height-caption-2)`.
-- `--ki-input-xs-padding-inline`: dimension used by the input component for xs padding inline (Input-cell 8016:286 xs binds Space/sm, 6px). Default: `var(--ki-space-sm)`.
-- `--ki-input-xs-radius`: dimension used by the input component for xs radius (Input-cell 8016:286 xs binds Radius/small-component/xs). Default: `var(--ki-radius-component-xs)`.
-- `--ki-input-xs-text-padding-inline`: dimension used by the input component for the xs inline padding of the native control (Input-cell 8016:286 xs Text_wrap binds Space/xxs, 2px; medium uses the gap token). Default: `var(--ki-space-xxs)`.
+- `--ki-input-xs-padding-inline`: Inline padding at size xs (6px). Default: `var(--ki-space-sm)`.
+- `--ki-input-xs-radius`: Radius at size xs. Default: `var(--ki-radius-component-xs)`.
+- `--ki-input-xs-text-padding-inline`: 2px inset between the xs field text and its adornments. The medium size uses the field gap token. Default: `var(--ki-space-xxs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
@@ -224,37 +224,37 @@ None.
 
 | Variant | Tone | State | Token | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| — | — | rest | `--ki-input-rest-bg` | onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)` | color used by the input component for rest background (MarsUI Input_field rest fill Surface/s2: the fill identifies the field, not the outline). |
+| — | — | rest | `--ki-input-rest-bg` | onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)` | Resting field fill. It separates the input area from the page. |
 | — | — | rest | `--ki-input-rest-border` | `var(--ki-outline-control)` | color used by the input component for rest border. |
 | — | — | rest | `--ki-input-rest-fg` | `var(--ki-text-high-em)` | color used by the input component for rest foreground. |
-| — | — | rest | `--ki-input-rest-label-fg` | `var(--ki-text-supporting)` | color used by the input component for rest label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). |
-| — | — | rest | `--ki-input-rest-placeholder-fg` | `var(--ki-text-supporting)` | color used by the input component for rest placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1). |
+| — | — | rest | `--ki-input-rest-label-fg` | `var(--ki-text-supporting)` | Field label color at rest. |
+| — | — | rest | `--ki-input-rest-placeholder-fg` | `var(--ki-text-supporting)` | Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill. |
 | — | — | disabled | `--ki-input-disabled-bg` | `var(--ki-surface-disabled-base-em)` | color used by the input component for disabled background. |
 | — | — | disabled | `--ki-input-disabled-border` | `var(--ki-outline-low-em)` | color used by the input component for disabled border. |
-| — | — | disabled | `--ki-input-disabled-fg` | onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)` | color used by the input component for disabled foreground (MarsUI disabled text Text/base_em; disabled cells are exempt from the contrast sweep). |
+| — | — | disabled | `--ki-input-disabled-fg` | onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)` | Text color of the disabled field. |
 | — | — | disabled | `--ki-input-disabled-label-fg` | onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)` | color used by the input component for disabled label foreground. |
 | — | — | disabled | `--ki-input-disabled-placeholder-fg` | onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)` | color used by the input component for disabled placeholder foreground. |
-| — | — | focus | `--ki-input-focus-bg` | onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-s1)` | color used by the input component for focus background (MarsUI active state switches the fill to Surface/Special white / dark s2 — modeled with the scheme ladder s0). |
+| — | — | focus | `--ki-input-focus-bg` | onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-s1)` | Field fill while focused. It adapts to the color scheme. |
 | — | — | focus | `--ki-input-focus-fg` | `var(--ki-text-high-em)` | color used by the input component for focus foreground. |
-| — | — | focus | `--ki-input-focus-label-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-med-em)` | color used by the input component for focus label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). |
-| — | — | focus | `--ki-input-focus-placeholder-fg` | `var(--ki-text-supporting)` | color used by the input component for focus placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1). |
+| — | — | focus | `--ki-input-focus-label-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-med-em)` | Field label color when focused. |
+| — | — | focus | `--ki-input-focus-placeholder-fg` | `var(--ki-text-supporting)` | Placeholder color while the field is focused. Keep at least 4.5:1 contrast with the field fill. |
 | — | — | focus | `--ki-input-focus-ring-color` | `var(--ki-focus-ring-color)` | color used by the input component for focus ring color. |
 | — | — | focus | `--ki-input-focus-ring-offset` | `var(--ki-focus-ring-offset)` | dimension used by the input component for focus ring offset. |
-| — | — | focus | `--ki-input-focus-ring-shadow` | `var(--ki-focus-primary)` | shadow used by the input component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator). |
+| — | — | focus | `--ki-input-focus-ring-shadow` | `var(--ki-focus-primary)` | 3px focus glow. Pair it with the opaque focus indicator. |
 | — | — | focus | `--ki-input-focus-ring-width` | `var(--ki-focus-ring-width)` | dimension used by the input component for focus ring width. |
-| — | — | hover | `--ki-input-hover-bg` | onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)` | color used by the input component for hover background (MarsUI hover = s2 + Black/3 overlay; s3 is the nearest token). |
+| — | — | hover | `--ki-input-hover-bg` | onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)` | Field fill on hover. Keep it distinguishable from the resting fill. |
 | — | — | hover | `--ki-input-hover-border` | `var(--ki-outline-control-hover)` | color used by the input component for hover border. |
 | — | — | hover | `--ki-input-hover-fg` | `var(--ki-text-high-em)` | color used by the input component for hover foreground. |
-| — | — | hover | `--ki-input-hover-label-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-high-em)` | color used by the input component for hover label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). |
-| — | — | hover | `--ki-input-hover-placeholder-fg` | `var(--ki-text-supporting)` | color used by the input component for hover placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1). |
-| — | — | invalid | `--ki-input-invalid-bg` | onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-s1)` | color used by the input component for invalid background (MarsUI danger state keeps the white active fill; the ring and hint carry the signal). |
+| — | — | hover | `--ki-input-hover-label-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-high-em)` | Field label color on hover. |
+| — | — | hover | `--ki-input-hover-placeholder-fg` | `var(--ki-text-supporting)` | Placeholder color while the field is hovered. Keep at least 4.5:1 contrast with the field fill. |
+| — | — | invalid | `--ki-input-invalid-bg` | onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-s1)` | Fill of the invalid field. The ring and message carry the error cue. |
 | — | — | invalid | `--ki-input-invalid-border` | `var(--ki-outline-danger-high-em)` | color used by the input component for invalid border. |
 | — | — | invalid | `--ki-input-invalid-fg` | `var(--ki-text-high-em)` | color used by the input component for invalid foreground. |
-| — | — | invalid | `--ki-input-invalid-label-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-danger-med-em)` | color used by the input component for invalid label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). |
-| — | — | invalid | `--ki-input-invalid-placeholder-fg` | `var(--ki-text-supporting)` | color used by the input component for invalid placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1). |
-| — | — | invalid | `--ki-input-invalid-ring` | onmars `var(--ki-focus-danger)`, material3 `0 0 0 0 var(--ki-color-transparent-black)` | shadow used by the input component for the persistent invalid ring (MarsUI Focus/danger: 3px danger-500 alpha spread; applied as box-shadow while :state(user-invalid)). |
+| — | — | invalid | `--ki-input-invalid-label-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-danger-med-em)` | Field label color when invalid. |
+| — | — | invalid | `--ki-input-invalid-placeholder-fg` | `var(--ki-text-supporting)` | Placeholder color while the field is invalid. Keep at least 4.5:1 contrast with the field fill. |
+| — | — | invalid | `--ki-input-invalid-ring` | onmars `var(--ki-focus-danger)`, material3 `0 0 0 0 var(--ki-color-transparent-black)` | 3px glow around the field while it is marked invalid after user interaction. |
 | — | — | readonly | `--ki-input-readonly-bg` | onmars `var(--ki-surface-s1)`, material3 `var(--ki-surface-s0)` | color used by the input component for readonly background (retires the deprecated ki.surface.raised alias; same resolved value). |
 | — | — | readonly | `--ki-input-readonly-border` | `var(--ki-outline-control)` | color used by the input component for readonly border. |
 | — | — | readonly | `--ki-input-readonly-fg` | `var(--ki-text-high-em)` | color used by the input component for readonly foreground. |
-| — | — | readonly | `--ki-input-readonly-label-fg` | `var(--ki-text-supporting)` | color used by the input component for readonly label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). |
-| — | — | readonly | `--ki-input-readonly-placeholder-fg` | `var(--ki-text-supporting)` | color used by the input component for readonly placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1). |
+| — | — | readonly | `--ki-input-readonly-label-fg` | `var(--ki-text-supporting)` | Field label color when read-only. |
+| — | — | readonly | `--ki-input-readonly-placeholder-fg` | `var(--ki-text-supporting)` | Placeholder color while the field is read-only. Keep at least 4.5:1 contrast with the field fill. |

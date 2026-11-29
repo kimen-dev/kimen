@@ -104,16 +104,16 @@ None.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
-- `--ki-switch-border-width`: dimension used by the switch component for border width (MarsUI tracks are borderless; the 1px hairline in ki.outline.control is the declared WCAG 1.4.11 deviation at half the former weight, so the control stops reading as an outlined pill). Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-xxs)`.
+- `--ki-switch-border-width`: 1px track border. Keep the outline at 3:1 against adjacent colors. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-xxs)`.
 - `--ki-switch-control-height`: dimension used by the switch component for the control footprint height at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes. The well pads the track by half of (control-height - track-height) on every side. Default: onmars `var(--ki-space-9xl)`, material3 `var(--ki-space-10xl)`.
 - `--ki-switch-control-width`: dimension used by the switch component for the control footprint width at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes. The well is centred in it; set it to the track width, with control-height, to drop the well. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-gap`: dimension used by the switch component for the gap between the control and its label at sizes md, lg and xl; sm-gap sets sm. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-md)`.
 - `--ki-switch-glyph-checked`: Color of the enabled checked switch's thumb check. Use transparent to hide it. When visible, maintain 3:1 contrast with the thumb. Default: `var(--ki-text-primary-on-primary-light)`.
-- `--ki-switch-glyph-dash-height`: dimension used by the switch component for the disabled dash glyph block size (Figma pointer exports: 8x2 rounded dash). Default: `var(--ki-space-xxs)`.
+- `--ki-switch-glyph-dash-height`: 2px height of the disabled dash. Default: `var(--ki-space-xxs)`.
 - `--ki-switch-glyph-disabled`: Color of the thumb check or dash on a disabled switch. Use transparent to hide both disabled glyphs. Default: `var(--ki-text-base-em)`.
-- `--ki-switch-glyph-height`: dimension used by the switch component for the thumb state glyph block size (Figma pointer exports: 4px check ink height). Default: `var(--ki-space-sm)`.
+- `--ki-switch-glyph-height`: 4px height of the state glyph on the thumb. Default: `var(--ki-space-sm)`.
 - `--ki-switch-glyph-unchecked`: Color of the enabled unchecked switch's thumb dash. Transparent hides it by default. When visible, maintain 3:1 contrast with the thumb. Default: `var(--ki-text-none)`.
-- `--ki-switch-glyph-width`: dimension used by the switch component for the thumb state glyph inline size (Figma pointer exports: 8px check/dash ink box inside the thumb). Default: `var(--ki-space-md)`.
+- `--ki-switch-glyph-width`: 8px width of the check or dash on the thumb. Default: `var(--ki-space-md)`.
 - `--ki-switch-label-font-size`: Label font size. Default: `var(--ki-typography-size-body-2)`.
 - `--ki-switch-label-line-height`: Label line height. Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-switch-lg-control-height`: dimension used by the switch component for the control footprint height at size lg. Default: `var(--ki-space-10xl)`.
@@ -184,8 +184,8 @@ None.
 | — | — | checked-active | `--ki-switch-checked-active-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-text-primary-on-primary)` | color used by the switch component for checked active thumb. |
 | — | — | checked-active | `--ki-switch-checked-active-track` | `var(--ki-surface-primary-med-em-hover)` | color used by the switch component for checked active track. |
 | — | — | checked-disabled | `--ki-switch-checked-disabled-border` | `var(--ki-surface-disabled-med-em)` | color used by the switch component for checked disabled border. |
-| — | — | checked-disabled | `--ki-switch-checked-disabled-thumb` | `var(--ki-surface-special-light-s0-dark-s4)` | color used by the switch component for checked disabled thumb (MarsUI pointer keeps its light construction in every state including disabled). |
-| — | — | checked-disabled | `--ki-switch-checked-disabled-track` | `var(--ki-surface-disabled-med-em)` | color used by the switch component for checked disabled track (MarsUI disabled track keeps the OFF rest fill surface/disabled_med_em; the disabled signal lives in the glyph in the master). |
+| — | — | checked-disabled | `--ki-switch-checked-disabled-thumb` | `var(--ki-surface-special-light-s0-dark-s4)` | Thumb fill of the disabled, checked switch. |
+| — | — | checked-disabled | `--ki-switch-checked-disabled-track` | `var(--ki-surface-disabled-med-em)` | Track fill of the disabled, checked switch. The disabled glyph signals the state. |
 | — | — | checked-hover | `--ki-switch-checked-hover-border` | `var(--ki-outline-none)` | color used by the switch component for checked hover border. |
 | — | — | checked-hover | `--ki-switch-checked-hover-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-text-primary-on-primary)` | color used by the switch component for checked hover thumb. |
 | — | — | checked-hover | `--ki-switch-checked-hover-track` | `var(--ki-surface-primary-med-em-hover)` | color used by the switch component for checked hover track. |
@@ -194,17 +194,17 @@ None.
 | — | — | checked-rest | `--ki-switch-checked-rest-track` | `var(--ki-surface-primary-med-em)` | color used by the switch component for checked rest track. |
 | — | — | focus | `--ki-switch-focus-ring-color` | `var(--ki-focus-ring-color)` | color used by the switch component for focus ring color. |
 | — | — | focus | `--ki-switch-focus-ring-offset` | `var(--ki-focus-ring-offset)` | dimension used by the switch component for focus ring offset. |
-| — | — | focus | `--ki-switch-focus-ring-shadow` | `var(--ki-focus-primary)` | shadow used by the switch component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator). |
+| — | — | focus | `--ki-switch-focus-ring-shadow` | `var(--ki-focus-primary)` | 3px focus glow. Pair it with the opaque focus indicator. |
 | — | — | focus | `--ki-switch-focus-ring-width` | `var(--ki-focus-ring-width)` | dimension used by the switch component for focus ring width. |
 | — | — | unchecked-active | `--ki-switch-unchecked-active-border` | `var(--ki-outline-control-hover)` | color used by the switch component for unchecked active border. |
 | — | — | unchecked-active | `--ki-switch-unchecked-active-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked active thumb. |
-| — | — | unchecked-active | `--ki-switch-unchecked-active-track` | onmars `var(--ki-surface-disabled-high-em)`, material3 `var(--ki-surface-s5)` | color used by the switch component for unchecked active track (one step beyond hover; the master defines no pressed variant). |
+| — | — | unchecked-active | `--ki-switch-unchecked-active-track` | onmars `var(--ki-surface-disabled-high-em)`, material3 `var(--ki-surface-s5)` | Track fill of the unchecked switch while pressed. Keep it distinct from hover. |
 | — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-border` | `var(--ki-surface-disabled-med-em)` | color used by the switch component for unchecked disabled border. |
-| — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-thumb` | `var(--ki-surface-special-light-s0-dark-s4)` | color used by the switch component for unchecked disabled thumb (MarsUI pointer keeps its light construction in every state including disabled). |
-| — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-track` | `var(--ki-surface-disabled-med-em)` | color used by the switch component for unchecked disabled track (MarsUI disabled track keeps the OFF rest fill surface/disabled_med_em; the disabled signal lives in the glyph in the master). |
+| — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-thumb` | `var(--ki-surface-special-light-s0-dark-s4)` | Thumb fill of the disabled, unchecked switch. |
+| — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-track` | `var(--ki-surface-disabled-med-em)` | Track fill of the disabled, unchecked switch. The disabled glyph signals the state. |
 | — | — | unchecked-hover | `--ki-switch-unchecked-hover-border` | `var(--ki-outline-control-hover)` | color used by the switch component for unchecked hover border. |
 | — | — | unchecked-hover | `--ki-switch-unchecked-hover-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked hover thumb. |
-| — | — | unchecked-hover | `--ki-switch-unchecked-hover-track` | onmars `var(--ki-surface-s5)`, material3 `var(--ki-surface-s4)` | color used by the switch component for unchecked hover track (Kimen-invented one-step ramp over the corrected rest fill; the master defines no hover variant). |
+| — | — | unchecked-hover | `--ki-switch-unchecked-hover-track` | onmars `var(--ki-surface-s5)`, material3 `var(--ki-surface-s4)` | Track fill of the unchecked switch on hover. Keep it distinct from rest. |
 | — | — | unchecked-rest | `--ki-switch-unchecked-rest-border` | `var(--ki-outline-control)` | color used by the switch component for unchecked rest border. |
 | — | — | unchecked-rest | `--ki-switch-unchecked-rest-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked rest thumb. |
-| — | — | unchecked-rest | `--ki-switch-unchecked-rest-track` | onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-surface-s3)` | color used by the switch component for unchecked rest track (MarsUI OFF track = surface/disabled_med_em #dddfe4 light / White-18 dark — a solid soft fill, not an outlined pill). |
+| — | — | unchecked-rest | `--ki-switch-unchecked-rest-track` | onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-surface-s3)` | Track fill of the unchecked switch at rest. |

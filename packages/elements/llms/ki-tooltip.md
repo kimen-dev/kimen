@@ -87,31 +87,31 @@ None.
 ## CSS custom properties
 
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
-- `--ki-effect-component-secondary-default-shadow`: MarsUI Component_effect/secondary_default: drop 0/2/1.5/-0.5 plus inner White/3 0/2/3. Pair with --ki-effect-component-backdrop-filter. Default: onmars `0 0 rgba(0,0,0,0)`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)`.
+- `--ki-effect-component-secondary-default-shadow`: Resting secondary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur. Default: onmars `0 0 rgba(0,0,0,0)`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)`.
 - `--ki-motion-distance-sm`: Motion travel distance sm (4px): small slide/settle offsets. Default: `var(--ki-space-xs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-duration-instant`: Zero-duration step: transitions that must complete immediately (reduced-motion fallbacks, instant handoffs). Default: `var(--ki-duration-instant)`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
-- `--ki-motion-easing-standard-accelerate`: Utility exit curve. M3 md.sys.motion.easing.standard-accelerate. onmars: the MarsUI accelerate curve (ki.easing.in). Default: onmars `var(--ki-easing-in)`, material3 `cubic-bezier(0.3,0,1,1)`.
+- `--ki-motion-easing-standard-accelerate`: Accelerating curve for everyday exits. Default: onmars `var(--ki-easing-in)`, material3 `cubic-bezier(0.3,0,1,1)`.
 - `--ki-surface-image-tooltip-arrow-end`: End-edge arrow color for a themed tooltip surface. Default: onmars `initial`, material3 `var(--ki-surface-inverse-white)`.
 - `--ki-surface-image-tooltip-arrow-start`: Start-edge arrow color for a themed tooltip surface. Default: onmars `initial`, material3 `var(--ki-surface-inverse-white)`.
-- `--ki-tooltip-arrow-radius`: dimension used by the tooltip component for the rounding of the arrow tip (Tooltip master pointer: 1.5px, nearest radius step). Default: `var(--ki-radius-xxs)`.
-- `--ki-tooltip-arrow-size`: dimension used by the tooltip component for the depth of the arrow that points at the trigger; it is twice as wide (Tooltip master 12089:7621 pointer: 16x8). Zero removes it. Equal to offset, so the tip meets the trigger. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-zero)`.
+- `--ki-tooltip-arrow-radius`: Rounding at the arrow tip (1.5px). Default: `var(--ki-radius-xxs)`.
+- `--ki-tooltip-arrow-size`: Arrow depth (8px). The arrow is twice as wide as it is deep. Set to zero to hide it. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-zero)`.
 - `--ki-tooltip-backdrop-filter`: Complete backdrop filter behind the tooltip bubble. Default: `var(--ki-effect-component-backdrop-filter)`.
 - `--ki-tooltip-bg`: Base background color of the tooltip. Onmars v1 used a transparent backing beneath its translucent image. Default: onmars `var(--ki-surface-tooltip-inverse)`, material3 `var(--ki-surface-inverse-white)`.
 - `--ki-tooltip-bg-image`: Optional CSS background image layered over the tooltip fill. Use none for a solid fill. Default: `var(--ki-surface-image-tooltip)`.
-- `--ki-tooltip-border-color`: color used by the tooltip component for its edge (MarsUI hairline, Outline/secondary_button_top); one token so a mode or a theme can strengthen it. Default: onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-secondary-button-top)`.
-- `--ki-tooltip-border-width`: dimension used by the tooltip component for the outline width (MarsUI card 1px Outline/secondary_button_top stroke; replaces the 1px literal ki-tooltip.css shipped while the token was pending). Default: `var(--ki-size-border-hairline)`.
-- `--ki-tooltip-fg`: color used by the tooltip component for foreground (MarsUI title row Text/high_em; onmars v2 sets the inverse tooltip ink). Default: onmars `var(--ki-text-tooltip-inverse)`, material3 `var(--ki-text-inverse-black)`.
-- `--ki-tooltip-font-size`: dimension used by the tooltip component for font size (MarsUI Heading_top style UI/Para/medium: body_1 13px). Default: onmars `var(--ki-typography-size-caption-2)`, material3 `var(--ki-font-size-caption-2)`.
+- `--ki-tooltip-border-color`: Outline color of the tooltip. Strengthen it where the tooltip needs a clearer edge. Default: onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-secondary-button-top)`.
+- `--ki-tooltip-border-width`: 1px outline width of the tooltip. Default: `var(--ki-size-border-hairline)`.
+- `--ki-tooltip-fg`: Tooltip text color. Onmars v2 uses inverse text on the tooltip surface. Default: onmars `var(--ki-text-tooltip-inverse)`, material3 `var(--ki-text-inverse-black)`.
+- `--ki-tooltip-font-size`: Font size (13px). Default: onmars `var(--ki-typography-size-caption-2)`, material3 `var(--ki-font-size-caption-2)`.
 - `--ki-tooltip-font-weight`: font weight used by the tooltip component for font weight. Default: `var(--ki-font-weight-body-medium)`.
 - `--ki-tooltip-hide-delay`: duration used by the tooltip component for tooltip hide delay. Default: `100ms`.
-- `--ki-tooltip-line-height`: dimension used by the tooltip component for line height (MarsUI line_height/para 20px). Default: onmars `var(--ki-font-line-height-para)`, material3 `var(--ki-font-line-height-caption-2)`.
-- `--ki-tooltip-max-inline-size`: dimension used by the tooltip component for max inline size (288px; the master card is fixed 280px wide in its rich variants — the 8px divergence is a documented text-only reduction). Default: `var(--ki-size-surface-xxs)`.
-- `--ki-tooltip-offset`: dimension used by the tooltip component for offset (MarsUI caret depth 8px with zero extra gap = trigger-to-card distance). Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-xs)`.
-- `--ki-tooltip-padding-block`: dimension used by the tooltip component for padding block (MarsUI card padding Space/xl 12px on all sides). Default: onmars `var(--ki-space-sm)`, material3 `var(--ki-space-xs)`.
-- `--ki-tooltip-padding-inline`: dimension used by the tooltip component for padding inline (MarsUI card padding Space/xl 12px on all sides). Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-md)`.
-- `--ki-tooltip-radius`: dimension used by the tooltip component for radius (MarsUI Tooltip master 12089:7621 List_wrap: Radius/big_component/radius_xs 16px). Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-tooltip-line-height`: Line height (20px). Default: onmars `var(--ki-font-line-height-para)`, material3 `var(--ki-font-line-height-caption-2)`.
+- `--ki-tooltip-max-inline-size`: Maximum tooltip width (288px). Increase it to allow longer text before wrapping. Default: `var(--ki-size-surface-xxs)`.
+- `--ki-tooltip-offset`: 8px distance from trigger to tooltip. Match the arrow depth to keep its tip against the trigger. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-xs)`.
+- `--ki-tooltip-padding-block`: Block padding (12px). Default: onmars `var(--ki-space-sm)`, material3 `var(--ki-space-xs)`.
+- `--ki-tooltip-padding-inline`: Inline padding (12px). Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-md)`.
+- `--ki-tooltip-radius`: Radius (16px). Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-tooltip-rich-backdrop-filter`: Complete backdrop filter of the rich surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-tooltip-rich-bg`: Fill of the rich tooltip or rich popover. Default: `var(--ki-surface-raised)`.
 - `--ki-tooltip-rich-bg-image`: Optional image layer over the rich surface fill. Default: `var(--ki-surface-image-none)`.
@@ -131,6 +131,6 @@ None.
 - `--ki-tooltip-rich-padding-inline`: Inline-axis inset of the rich surface, before density scaling. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-tooltip-rich-radius`: Corner radius of the rich surface. Default: `var(--ki-anchored-surface-radius)`.
 - `--ki-tooltip-rich-shadow`: Raised elevation of the rich surface. Default: `var(--ki-elevation-e2)`.
-- `--ki-tooltip-shadow`: shadow used by the tooltip component for shadow (MarsUI Elevation/e4 on the master wrap). Default: onmars `var(--ki-elevation-e3)`, material3 `0 0 0 0 var(--ki-color-transparent-black)`.
+- `--ki-tooltip-shadow`: Shadow that lifts the tooltip above nearby content. Default: onmars `var(--ki-elevation-e3)`, material3 `0 0 0 0 var(--ki-color-transparent-black)`.
 - `--ki-tooltip-show-delay`: duration used by the tooltip component for tooltip show delay. Default: `500ms`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

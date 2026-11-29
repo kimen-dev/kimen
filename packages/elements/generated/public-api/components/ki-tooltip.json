@@ -46,7 +46,7 @@
       "--ki-effect-component-secondary-default-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "MarsUI Component_effect/secondary_default: drop 0/2/1.5/-0.5 plus inner White/3 0/2/3. Pair with --ki-effect-component-backdrop-filter.",
+        "description": "Resting secondary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
         "replacement": null,
         "required": false,
         "type": null
@@ -86,7 +86,7 @@
       "--ki-motion-easing-standard-accelerate": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Utility exit curve. M3 md.sys.motion.easing.standard-accelerate. onmars: the MarsUI accelerate curve (ki.easing.in).",
+        "description": "Accelerating curve for everyday exits.",
         "replacement": null,
         "required": false,
         "type": null
@@ -110,7 +110,7 @@
       "--ki-tooltip-arrow-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for the rounding of the arrow tip (Tooltip master pointer: 1.5px, nearest radius step).",
+        "description": "Rounding at the arrow tip (1.5px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -118,7 +118,7 @@
       "--ki-tooltip-arrow-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for the depth of the arrow that points at the trigger; it is twice as wide (Tooltip master 12089:7621 pointer: 16x8). Zero removes it. Equal to offset, so the tip meets the trigger.",
+        "description": "Arrow depth (8px). The arrow is twice as wide as it is deep. Set to zero to hide it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -150,7 +150,7 @@
       "--ki-tooltip-border-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tooltip component for its edge (MarsUI hairline, Outline/secondary_button_top); one token so a mode or a theme can strengthen it.",
+        "description": "Outline color of the tooltip. Strengthen it where the tooltip needs a clearer edge.",
         "replacement": null,
         "required": false,
         "type": null
@@ -158,7 +158,7 @@
       "--ki-tooltip-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for the outline width (MarsUI card 1px Outline/secondary_button_top stroke; replaces the 1px literal ki-tooltip.css shipped while the token was pending).",
+        "description": "1px outline width of the tooltip.",
         "replacement": null,
         "required": false,
         "type": null
@@ -166,7 +166,7 @@
       "--ki-tooltip-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tooltip component for foreground (MarsUI title row Text/high_em; onmars v2 sets the inverse tooltip ink).",
+        "description": "Tooltip text color. Onmars v2 uses inverse text on the tooltip surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -174,7 +174,7 @@
       "--ki-tooltip-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for font size (MarsUI Heading_top style UI/Para/medium: body_1 13px).",
+        "description": "Font size (13px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -198,7 +198,7 @@
       "--ki-tooltip-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for line height (MarsUI line_height/para 20px).",
+        "description": "Line height (20px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -206,7 +206,7 @@
       "--ki-tooltip-max-inline-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for max inline size (288px; the master card is fixed 280px wide in its rich variants — the 8px divergence is a documented text-only reduction).",
+        "description": "Maximum tooltip width (288px). Increase it to allow longer text before wrapping.",
         "replacement": null,
         "required": false,
         "type": null
@@ -214,7 +214,7 @@
       "--ki-tooltip-offset": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for offset (MarsUI caret depth 8px with zero extra gap = trigger-to-card distance).",
+        "description": "8px distance from trigger to tooltip. Match the arrow depth to keep its tip against the trigger.",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-tooltip-padding-block": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for padding block (MarsUI card padding Space/xl 12px on all sides).",
+        "description": "Block padding (12px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -230,7 +230,7 @@
       "--ki-tooltip-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for padding inline (MarsUI card padding Space/xl 12px on all sides).",
+        "description": "Inline padding (12px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -238,7 +238,7 @@
       "--ki-tooltip-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tooltip component for radius (MarsUI Tooltip master 12089:7621 List_wrap: Radius/big_component/radius_xs 16px).",
+        "description": "Radius (16px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -398,7 +398,7 @@
       "--ki-tooltip-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the tooltip component for shadow (MarsUI Elevation/e4 on the master wrap).",
+        "description": "Shadow that lifts the tooltip above nearby content.",
         "replacement": null,
         "required": false,
         "type": null

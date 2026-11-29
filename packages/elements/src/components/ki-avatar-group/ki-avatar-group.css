@@ -109,9 +109,8 @@
   align-items: center;
 }
 
-/* Overlap between consecutive members: the leading edge of every member but
- * the first tucks under its predecessor (reversed z-order set inline by the
- * group; the exact MarsUI -8/-12 steps live in the per-size overlap token). */
+/* The leading edge of each member after the first tucks under its predecessor. Each size has its
+ * own overlap token. */
 ::slotted(ki-avatar:not(:first-of-type)) {
   margin-inline-start: calc(-1 * var(--_group-overlap));
 }
@@ -121,9 +120,8 @@
   display: none;
 }
 
-/* The static "+N" counter: the MarsUI secondary-button-styled pill at the
- * bottom stacking layer (it stays static while members are positioned), the
- * member height at the group size, tucked under the last member. */
+/* The overflow counter sits under the last member and uses the same height as the avatars. It
+ * stays static while the members establish their stacking order. */
 [part="counter"] {
   display: inline-flex;
   align-items: center;
@@ -131,9 +129,8 @@
   box-sizing: border-box;
   block-size: var(--_group-counter-size);
 
-  /* The Figma counter is a member-size CIRCLE minimum (32/40/48/56 measured
-   * on 10087:2600): single-digit counts render the full circle with the
-   * text centered in it, and only longer counts stretch into a pill. */
+  /* A single-digit count fits in a circle the size of an avatar. Longer counts expand into a
+   * pill. */
   min-inline-size: var(--_group-counter-size);
   margin-inline-start: calc(-1 * var(--_group-overlap));
   padding-inline: var(--_group-counter-padding-inline);
@@ -163,9 +160,7 @@
   }
 }
 
-/* Micro-motion (MarsUI single-speed language, ki-switch/ki-dialog gating
- * precedent): transform/opacity/box-shadow only, disabled entirely under
- * reduced motion so the visual harness stays deterministic (Art. V). */
+/* Only transform, opacity and shadow animate. Reduced motion applies their end states instantly. */
 @media (prefers-reduced-motion: no-preference) {
   /* Members settle into the stack with a tiny inline slide + fade,
    * staggered by the stacking index the group already coordinates inline

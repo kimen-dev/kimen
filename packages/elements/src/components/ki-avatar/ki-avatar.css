@@ -100,13 +100,8 @@
   block-size: var(--_avatar-icon-size);
 }
 
-/* Micro-motion (MarsUI soft glass language, ki-dialog @starting-style
- * precedent): the incoming content of every fallback step — a portrait that
- * resolves after first paint, or the initials/figure a silent fallback
- * swaps in (FR-001) — fades in over the token surface instead of popping.
- * Opacity only, so the silent-fallback contract (no layout change, no
- * color flash beneath) is preserved; disabled entirely under reduced
- * motion (Art. V, harness-deterministic). */
+/* A late portrait or a fallback fades in over the token surface. Opacity preserves layout and
+ * avoids flashing the backing color. Reduced motion skips the fade. */
 @media (prefers-reduced-motion: no-preference) {
   [part="image"],
   [part="initials"],

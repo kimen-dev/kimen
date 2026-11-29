@@ -36,7 +36,7 @@
           "$value": "{ki.foundation.migrated.themes-onmars.color.brand.950}"
         },
         "$type": "color",
-        "$description": "onmars brand ramp. Source: MarsUI Figma, Color Type collection, Brand/MarsUI (Primary mode).",
+        "$description": "Onmars brand color ramp for primary accents.",
         "500-alpha-1": {
           "$value": "color-mix(in srgb, {ki.color.brand.500} 12%, transparent)"
         },
@@ -238,7 +238,7 @@
       },
       "letter-spacing": {
         "$type": "dimension",
-        "$description": "Figma stores these as percentages; compiled to em.",
+        "$description": "Onmars letter spacing in em, relative to the current type size.",
         "none": {
           "$value": "{ki.foundation.migrated.themes-onmars.font.letter-spacing.none}"
         },

@@ -439,21 +439,21 @@
         "backdrop-blur": {
           "$type": "dimension",
           "$value": "{ki.blur.none}",
-          "$description": "M3 surfaces are opaque, never glass: the component backdrop blur is disabled (blur 0). Replaces the MarsUI Blur/24 glass backdrop."
+          "$description": "Backdrop blur for components. Material 3 uses opaque surfaces and sets the blur to zero."
         },
         "primary": {
           "default": {
             "shadow": {
               "$type": "shadow",
               "$value": "{ki.foundation.material3.elevation.level-1}",
-              "$description": "M3 md.sys.elevation.level1 as the primary component resting effect: flat elevation replaces the MarsUI glass drop + inner White/12 highlight (M3 has no glass inner strokes)."
+              "$description": "Resting primary component shadow. Material 3 uses level 1 elevation without an inner highlight."
             }
           },
           "hover": {
             "shadow": {
               "$type": "shadow",
               "$value": "{ki.foundation.material3.elevation.level-2}",
-              "$description": "M3 md.sys.elevation.level2 as the primary component hover effect (+1 level on hover, M3 elevated interaction pattern). Replaces the MarsUI glass hover stack."
+              "$description": "Hover shadow for primary components. Material 3 raises the surface to level 2."
             }
           }
         },
@@ -462,14 +462,14 @@
             "shadow": {
               "$type": "shadow",
               "$value": "{ki.foundation.material3.elevation.level-1}",
-              "$description": "M3 md.sys.elevation.level1 as the secondary component resting effect: flat elevation replaces the MarsUI glass drop + inner White/3 highlight."
+              "$description": "Resting secondary component shadow. Material 3 uses level 1 elevation without an inner highlight."
             }
           },
           "hover": {
             "shadow": {
               "$type": "shadow",
               "$value": "{ki.foundation.material3.elevation.level-2}",
-              "$description": "M3 md.sys.elevation.level2 as the secondary component hover effect (+1 level on hover). Replaces the MarsUI glass hover stack."
+              "$description": "Hover shadow for secondary components. Material 3 raises the surface to level 2."
             }
           }
         }

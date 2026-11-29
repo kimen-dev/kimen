@@ -71,10 +71,7 @@
 }
 
 :host(:focus-visible) {
-  /* MarsUI Focus/primary: 3px 40%-alpha spread ring
-     (specs/002-ki-button/design-extraction.md §2.5). The opaque 2px outline
-     stays as the WCAG 1.4.11-proof indicator: the soft ring alone is below
-     3:1 against adjacent surfaces. */
+  /* The opaque 2px outline supplies 3:1 focus contrast. The 3px shadow adds a soft outer glow. */
   box-shadow: var(--ki-tab-focus-ring-shadow);
   outline: var(--ki-tab-focus-ring-width) solid var(--ki-tab-focus-ring-color);
   outline-offset: var(--ki-tab-focus-ring-offset);
@@ -90,8 +87,7 @@
     calc(var(--_ki-tab-min-block-size) + var(--ki-density-control-offset))
   );
 
-  /* MarsUI Tab_nav_item (10048:1266): padding-top 0, padding-bottom 8
-     (Space/md) at every size, so the 2px underline clears the label block. */
+  /* Use block-end padding to keep the 2px underline clear of the label. */
   padding-block: 0 var(--ki-tab-padding-block-end);
   padding-inline: var(--ki-tab-padding-inline);
   gap: var(--ki-tab-gap);

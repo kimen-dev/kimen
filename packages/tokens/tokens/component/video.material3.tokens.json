@@ -7,7 +7,7 @@
       },
       "scrim-color": {
         "$value": "{ki.transparent-inverse}",
-        "$description": "Material 3 color used by the video component for the overlay scrim: transparent — M3 surfaces are flat and the MarsUI glass halo is disabled; the play container carries the whole affordance (theme-author decision)."
+        "$description": "Material 3 leaves the scrim transparent so the play control alone marks the action."
       },
       "scrim-padding": {
         "$value": "{ki.space.zero}",
@@ -27,12 +27,12 @@
       },
       "play-border-color": {
         "$value": "{ki.outline.none}",
-        "$description": "Material 3 color used by the video component for the play container border: none — the MarsUI glass bevel is disabled (ki-icon-button material3 precedent)."
+        "$description": "Material 3 uses a borderless play control."
       },
       "play-shadow": {
         "$value": "none",
         "$type": "shadow",
-        "$description": "value used by the video component for the play container effects under Material 3: flat — the MarsUI glass pair (e1 drop + inner white highlight) is disabled (ki-icon-button material3 precedent)."
+        "$description": "Material 3 keeps the play control flat, without a shadow or inner highlight."
       }
     }
   }

@@ -56,8 +56,7 @@
   --_ki-dialog-motion-duration: var(--ki-dialog-motion-duration);
   --_ki-dialog-motion-easing: var(--ki-dialog-motion-easing);
 
-  /* MarsUI Focus/primary: resting elevation + the system 3px alpha ring
-   * (composed here because box-shadow consumes exactly one variable). */
+  /* Compose the resting shadow and the 3px focus glow in the same box-shadow value. */
   --_ki-dialog-focus-shadow: var(--_ki-dialog-shadow), var(--ki-focus-primary);
 
   display: block;
@@ -87,9 +86,7 @@
   max-inline-size: min(var(--_ki-dialog-max-width), calc(100% - var(--_ki-dialog-padding)));
   max-block-size: calc(100% - var(--_ki-dialog-padding));
 
-  /* No padding of its own: the heading, body and footer sections pad
-     themselves (Modal master compact 16414:19665: Modal-header, Body and
-     Modal-actions), so the dividers between them run edge to edge. */
+  /* Each section supplies its own padding so the dividers run edge to edge. */
   padding: 0;
   overflow: hidden;
   color: var(--_ki-dialog-fg);
@@ -114,18 +111,15 @@
   outline: none;
 }
 
-/* Double focus mechanism (same contract as ki-button): the opaque outline is
- * the WCAG 1.4.11 indicator — entry focus can land on this surface when the
- * dialog has no focusable descendant, and the 3px alpha glow alone sits below
- * 3:1 against the page — plus the MarsUI Focus/primary ring as the glow. */
+/* Entry focus can land on the dialog if it has no focusable descendants. The opaque outline
+ * supplies 3:1 contrast while the glow adds a soft edge. */
 [part="dialog"]:focus-visible {
   outline: var(--ki-dialog-focus-ring-width) solid var(--ki-dialog-focus-ring-color);
   outline-offset: var(--ki-dialog-focus-ring-offset);
   box-shadow: var(--_ki-dialog-focus-shadow);
 }
 
-/* Modal master composition is fully center-aligned: heading and body copy
- * both center (Modal_header / body placeholder, node 16414:19665). */
+/* Center both the heading and body copy. */
 [part="heading"] {
   margin: 0;
   padding-block: var(--_ki-dialog-heading-padding-block-start)

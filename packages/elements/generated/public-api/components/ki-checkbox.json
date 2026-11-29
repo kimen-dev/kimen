@@ -126,7 +126,7 @@
       "--ki-checkbox-checked-disabled-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for checked disabled background (MarsUI Surface/disabled_med_em Gray/300 light / White-18 dark).",
+        "description": "Checked disabled background.",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +142,7 @@
       "--ki-checkbox-checked-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for checked disabled mark (MarsUI Text/base_em Gray/400 light / White-32 dark; retires the deprecated ki.text.muted alias).",
+        "description": "Checked disabled mark color.",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-checkbox-focus-ring-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the checkbox component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator).",
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
         "replacement": null,
         "required": false,
         "type": null
@@ -238,7 +238,7 @@
       "--ki-checkbox-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for gap (MarsUI md label pairing: Space/xl 12px for the 20px box).",
+        "description": "12px gap between the medium checkbox and its label.",
         "replacement": null,
         "required": false,
         "type": null
@@ -246,7 +246,7 @@
       "--ki-checkbox-indeterminate-active-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate active background (MarsUI Surface/primary_low_em_alpha: brand-500 at 20% light / 56% dark; the master defines no indeterminate hover, so every state keeps the tint).",
+        "description": "Mixed-state fill (active), with 20% brand tint in light mode and 56% in dark mode.",
         "replacement": null,
         "required": false,
         "type": null
@@ -254,7 +254,7 @@
       "--ki-checkbox-indeterminate-active-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate active border (Figma draws no border on the 20% tint, but the tint alone measures ~1.3:1 against light pages; the opaque brand ring keeps the WCAG 1.4.11 3:1 control boundary — gate-driven declared deviation, same law that pinned ki.outline.control).",
+        "description": "Mixed-state border color (active). Keep at least 3:1 against adjacent surfaces.",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-checkbox-indeterminate-active-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate active dash (Figma binds Text/primary_med_em brand-500, which measures 2.7:1 against the 56% tint in dark; one em step up keeps the 3:1 non-text law in both schemes — gate-driven compliant alternative).",
+        "description": "Mixed-state dash color (active). Keep at least 3:1 against the tinted fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -270,7 +270,7 @@
       "--ki-checkbox-indeterminate-disabled-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate disabled background (MarsUI Surface/disabled_med_em Gray/300 light / White-18 dark).",
+        "description": "Indeterminate disabled background.",
         "replacement": null,
         "required": false,
         "type": null
@@ -286,7 +286,7 @@
       "--ki-checkbox-indeterminate-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate disabled mark (MarsUI Text/base_em Gray/400 light / White-32 dark; retires the deprecated ki.text.muted alias).",
+        "description": "Indeterminate disabled mark color.",
         "replacement": null,
         "required": false,
         "type": null
@@ -294,7 +294,7 @@
       "--ki-checkbox-indeterminate-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate hover background (MarsUI Surface/primary_low_em_alpha: brand-500 at 20% light / 56% dark; the master defines no indeterminate hover, so every state keeps the tint).",
+        "description": "Mixed-state fill (hover), with 20% brand tint in light mode and 56% in dark mode.",
         "replacement": null,
         "required": false,
         "type": null
@@ -302,7 +302,7 @@
       "--ki-checkbox-indeterminate-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate hover border (Figma draws no border on the 20% tint, but the tint alone measures ~1.3:1 against light pages; the opaque brand ring keeps the WCAG 1.4.11 3:1 control boundary — gate-driven declared deviation, same law that pinned ki.outline.control).",
+        "description": "Mixed-state border color (hover). Keep at least 3:1 against adjacent surfaces.",
         "replacement": null,
         "required": false,
         "type": null
@@ -310,7 +310,7 @@
       "--ki-checkbox-indeterminate-hover-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate hover dash (Figma binds Text/primary_med_em brand-500, which measures 2.7:1 against the 56% tint in dark; one em step up keeps the 3:1 non-text law in both schemes — gate-driven compliant alternative).",
+        "description": "Mixed-state dash color (hover). Keep at least 3:1 against the tinted fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -318,7 +318,7 @@
       "--ki-checkbox-indeterminate-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate rest background (MarsUI Surface/primary_low_em_alpha: brand-500 at 20% light / 56% dark; the master defines no indeterminate hover, so every state keeps the tint).",
+        "description": "Mixed-state fill (rest), with 20% brand tint in light mode and 56% in dark mode.",
         "replacement": null,
         "required": false,
         "type": null
@@ -326,7 +326,7 @@
       "--ki-checkbox-indeterminate-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate rest border (Figma draws no border on the 20% tint, but the tint alone measures ~1.3:1 against light pages; the opaque brand ring keeps the WCAG 1.4.11 3:1 control boundary — gate-driven declared deviation, same law that pinned ki.outline.control).",
+        "description": "Mixed-state border color (rest). Keep at least 3:1 against adjacent surfaces.",
         "replacement": null,
         "required": false,
         "type": null
@@ -334,7 +334,7 @@
       "--ki-checkbox-indeterminate-rest-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for indeterminate rest dash (Figma binds Text/primary_med_em brand-500, which measures 2.7:1 against the 56% tint in dark; one em step up keeps the 3:1 non-text law in both schemes — gate-driven compliant alternative).",
+        "description": "Mixed-state dash color (rest). Keep at least 3:1 against the tinted fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -366,7 +366,7 @@
       "--ki-checkbox-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for label font size (MarsUI md pairing: body_2 15px for the 20px box).",
+        "description": "15px label text for the medium checkbox.",
         "replacement": null,
         "required": false,
         "type": null
@@ -382,7 +382,7 @@
       "--ki-checkbox-label-hint-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for the label hint after the label text (spec 047: the supporting-text role, a declared a11y deviation from the MarsUI Input_label support text Text/low_em, which reads 2.8-3.13:1 on the onmars light surfaces; under more contrast it strengthens with every other supporting text).",
+        "description": "Supporting text color for the label hint. It strengthens in high-contrast mode.",
         "replacement": null,
         "required": false,
         "type": null
@@ -390,7 +390,7 @@
       "--ki-checkbox-label-hint-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for the gap between the label text and the label hint (MarsUI Input_label: Space/xs 4px).",
+        "description": "4px gap between the label and its hint.",
         "replacement": null,
         "required": false,
         "type": null
@@ -398,7 +398,7 @@
       "--ki-checkbox-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for label line height (MarsUI body_2 24px).",
+        "description": "Label line height (24px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -430,7 +430,7 @@
       "--ki-checkbox-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for radius (MarsUI Radius/radius_sm 6px bound on the box; Figma corner smoothing is an accepted rasterization gap).",
+        "description": "6px corner radius of the checkbox.",
         "replacement": null,
         "required": false,
         "type": null
@@ -446,7 +446,7 @@
       "--ki-checkbox-sm-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for the sm gap between control and label (Checkbox-label 10095:3846 sm binds Space/md, 8px; spec 050 D4).",
+        "description": "Gap between control and label at size sm (8px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -454,7 +454,7 @@
       "--ki-checkbox-sm-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for the sm label font size (Checkbox-label 10095:3846 sm: UI/para 13/20; spec 050 D4).",
+        "description": "13px label text for the small checkbox.",
         "replacement": null,
         "required": false,
         "type": null
@@ -462,7 +462,7 @@
       "--ki-checkbox-sm-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for the sm label line height (Checkbox-label 10095:3846 sm: UI/para 13/20).",
+        "description": "20px label line height for the small checkbox.",
         "replacement": null,
         "required": false,
         "type": null
@@ -470,7 +470,7 @@
       "--ki-checkbox-sm-min-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the checkbox component for the sm min target: 24px, the WCAG 2.5.8 minimum, above the master's 20px cell.",
+        "description": "Minimum target size of the small control. Keep at least 24px.",
         "replacement": null,
         "required": false,
         "type": null
@@ -502,7 +502,7 @@
       "--ki-checkbox-unchecked-disabled-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for unchecked disabled background (MarsUI Surface/disabled_med_em Gray/300 light / White-18 dark).",
+        "description": "Unchecked disabled background.",
         "replacement": null,
         "required": false,
         "type": null
@@ -518,7 +518,7 @@
       "--ki-checkbox-unchecked-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the checkbox component for unchecked disabled mark (MarsUI Text/base_em Gray/400 light / White-32 dark; retires the deprecated ki.text.muted alias).",
+        "description": "Unchecked disabled mark color.",
         "replacement": null,
         "required": false,
         "type": null
@@ -582,7 +582,7 @@
       "--ki-effect-component-primary-default-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "MarsUI Component_effect/primary_default: drop 0/1/1/-0.5 plus inner White/12 0/3/3. Pair with --ki-effect-component-backdrop-filter — CSS cannot mix backdrop blur into box-shadow.",
+        "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
         "replacement": null,
         "required": false,
         "type": null

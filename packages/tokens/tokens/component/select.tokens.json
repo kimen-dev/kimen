@@ -19,7 +19,7 @@
       },
       "radius": {
         "$value": "{ki.radius.component.md}",
-        "$description": "dimension used by the select component for radius (MarsUI Radius/component/radius_md 10px; component ramp so personality modes reach it)."
+        "$description": "10px trigger corner radius, linked to the component radius scale."
       },
       "font-size": {
         "$value": "{ki.typography.size.body-1}",
@@ -27,11 +27,11 @@
       },
       "font-weight": {
         "$value": "{ki.typography.weight.body.medium}",
-        "$description": "font weight used by the select component for the trigger value (MarsUI UI/Body 1/medium: weight 600)."
+        "$description": "Font weight of the selected value in the trigger (600)."
       },
       "line-height": {
         "$value": "{ki.typography.line-height.body-1}",
-        "$description": "dimension used by the select component for the trigger value line height (MarsUI body_1 24px)."
+        "$description": "Trigger value line height (24px)."
       },
       "indicator-size": {
         "$value": "{ki.space.4xl}",
@@ -39,11 +39,11 @@
       },
       "indicator-glyph-size": {
         "$value": "{ki.space.md}",
-        "$description": "dimension used by the select component for the chevron glyph box inside the 18px indicator slot (MarsUI Dropdown chevron 8px border-box square drawn by [part=indicator]::before)."
+        "$description": "8px chevron box inside the 18px indicator slot."
       },
       "border-width": {
         "$value": "{ki.size.border.hairline}",
-        "$description": "dimension used by the select component for border width (MarsUI Input_cell strokeWeight 1px; the color stays ki.outline.control per the declared a11y deviation — only the 2px width was undocumented)."
+        "$description": "Width of the trigger border (1px). Keep the border color visible against surrounding surfaces."
       },
       "border-block-start-width": {
         "$value": "{ki.select.border-width}",
@@ -67,11 +67,11 @@
       },
       "label-padding-inline": {
         "$value": "{ki.space.xxs}",
-        "$description": "dimension used by the select component for label padding inline (MarsUI Input_label row 2px inset aligning the label ink with the cell radius; matches ki-input/ki-textarea)."
+        "$description": "2px inline inset aligning the label with the trigger edge."
       },
       "label-font-size": {
         "$value": "{ki.typography.size.body-1}",
-        "$description": "dimension used by the select component for label font size (MarsUI UI/Para/medium: body_1 13px)."
+        "$description": "Label font size (13px)."
       },
       "label-font-weight": {
         "$value": "{ki.typography.weight.body.medium}",
@@ -79,20 +79,20 @@
       },
       "label-line-height": {
         "$value": "{ki.typography.line-height.para}",
-        "$description": "dimension used by the select component for label line height (MarsUI line_height/para 20px)."
+        "$description": "Label line height (20px)."
       },
       "label-hint-fg": {
         "$value": "{ki.text.supporting}",
-        "$description": "color used by the select component for the label hint after the label text (spec 047: the supporting-text role, a declared a11y deviation from the MarsUI Input_label support text Text/low_em, which reads 2.8-3.13:1 on the onmars light surfaces; under more contrast it strengthens with every other supporting text)."
+        "$description": "Supporting text color for the label hint. It strengthens in high-contrast mode."
       },
       "label-hint-gap": {
         "$value": "{ki.space.xs}",
-        "$description": "dimension used by the select component for the gap between the label text and the label hint (MarsUI Input_label: Space/xs 4px)."
+        "$description": "4px gap between the label and its hint."
       },
       "rest": {
         "bg": {
           "$value": "{ki.surface.special.light-s0-dark-s2}",
-          "$description": "color used by the select component for rest background (MarsUI Dropdown rest fill Surface/Special/light-s0_dark-s2: white light, Dark/800 dark)."
+          "$description": "Resting trigger background. The default adapts to the color scheme."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
@@ -118,7 +118,7 @@
         },
         "border": {
           "$value": "{ki.outline.control-hover}",
-          "$description": "color used by the select component for hover border. Brief §1: hover moves along the neutral outline em ramp (Black/12), matching ki-input/ki-textarea; the primary accent outline is the focus language (Focus/primary), not hover."
+          "$description": "Neutral border color on hover. Use the focus border and ring tokens for keyboard focus."
         },
         "label-fg": {
           "$value": "{ki.text.high-em}",
@@ -128,7 +128,7 @@
       "focus": {
         "bg": {
           "$value": "{ki.surface.special.light-s0-dark-s4}",
-          "$description": "color used by the select component for focus background (MarsUI Dropdown focus fill Surface/Special/light-s0_dark-s4)."
+          "$description": "Background of the focused trigger."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
@@ -136,7 +136,7 @@
         },
         "border": {
           "$value": "{ki.select.rest.border}",
-          "$description": "color used by the select component for focus border (MarsUI active is glow-only: the border stays the rest hairline while Focus/primary carries the emphasis — repointed from ki.outline.primary-high-em per the fidelity audit; material3 keeps the opaque primary border via its override)."
+          "$description": "Focused trigger border color. Onmars emphasizes the glow and Material 3 uses a solid accent outline."
         },
         "label-fg": {
           "$value": "{ki.text.high-em}",
@@ -150,11 +150,11 @@
         },
         "fg": {
           "$value": "{ki.text.base-em}",
-          "$description": "color used by the select component for disabled foreground (MarsUI disabled text Text/base_em Gray/400; disabled cells are exempt from the contrast sweep)."
+          "$description": "Text color of a disabled trigger."
         },
         "border": {
           "$value": "{ki.outline.base-em}",
-          "$description": "color used by the select component for disabled border (MarsUI Outline/base_em Black/3)."
+          "$description": "Border color of a disabled trigger."
         },
         "label-fg": {
           "$value": "{ki.text.base-em}",
@@ -168,7 +168,7 @@
       "listbox": {
         "bg": {
           "$value": "{ki.surface.special.blur-base-light}",
-          "$description": "color used by the select component for listbox background (MarsUI Dropmenu panel Surface/Special/blur_base_light, opaque in onmars v2; pair with --ki-select-listbox-backdrop-filter)."
+          "$description": "Listbox background. Onmars v2 is opaque. Adjust the backdrop filter separately for a blurred surface."
         },
         "bg-image": {
           "$value": "{ki.surface-image.listbox}",
@@ -177,7 +177,7 @@
         "backdrop-blur": {
           "$value": "{ki.blur.48}",
           "$type": "dimension",
-          "$description": "backdrop blur used by the select component listbox panel (MarsUI BACKGROUND_BLUR Blur/48 = CSS 24px; none in onmars v2 and material3).",
+          "$description": "Blur behind the listbox. Onmars v2 and Material 3 disable it.",
           "$deprecated": "Use a complete filter value so a flat theme can turn compositing off.",
           "$extensions": {
             "dev.kimen.deprecation": {
@@ -194,16 +194,16 @@
         },
         "radius": {
           "$value": "{ki.radius.big-component.xs}",
-          "$description": "dimension used by the select component for listbox radius (Dropmenu master 12127:30113: Radius/big-component/xs 16px)."
+          "$description": "Listbox radius (16px)."
         },
         "shadow": {
           "$value": "{ki.elevation.e3}",
           "$type": "shadow",
-          "$description": "shadow used by the select component for the listbox: MarsUI elevation ramp e3 (brief §5), the medium floating-surface level, replacing the former hand-composed offset/color shadow. Declared level: e3 (M3 analog: menu/dialog band; material3 overrides to e2 = md.sys.elevation.level2 for menus)."
+          "$description": "Listbox elevation shadow. Material 3 uses level 2 for menus."
         },
         "padding": {
           "$value": "{ki.space.md}",
-          "$description": "dimension used by the select component for listbox padding (Dropmenu master Body: Space/md 8px on every side)."
+          "$description": "Listbox padding (8px)."
         },
         "max-block-size": {
           "$value": "{ki.size.surface.xs}",
@@ -230,7 +230,7 @@
         "shadow": {
           "$value": "{ki.focus.primary}",
           "$type": "shadow",
-          "$description": "shadow used by the select component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator)."
+          "$description": "3px focus glow. Pair it with the opaque focus indicator."
         }
       },
       "xs": {
@@ -240,15 +240,15 @@
         },
         "padding-inline": {
           "$value": "{ki.space.sm}",
-          "$description": "dimension used by the select component for xs padding inline (Input-cell 8016:286 xs, composed by Dropdown 12041:1595: Space/sm, 6px)."
+          "$description": "Inline padding at size xs (6px)."
         },
         "radius": {
           "$value": "{ki.radius.component.xs}",
-          "$description": "dimension used by the select component for xs radius (Input-cell 8016:286 xs, composed by Dropdown 12041:1595: Radius/small-component/xs)."
+          "$description": "Radius at size xs."
         },
         "font-size": {
           "$value": "{ki.typography.size.caption-2}",
-          "$description": "dimension used by the select component for xs font size: caption-2 (Input-cell 8016:286 xs, composed by Dropdown 12041:1595). Figma draws caption_1, 10px; caption_2, 12px, is the smallest text the library ships (spec 050 D7)."
+          "$description": "12px text for the extra-small size."
         },
         "line-height": {
           "$value": "{ki.typography.line-height.caption-2}",
@@ -274,11 +274,11 @@
         },
         "padding-inline": {
           "$value": "{ki.space.md}",
-          "$description": "dimension used by the select component for sm padding inline (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: Space/md, 8px)."
+          "$description": "Inline padding at size sm (8px)."
         },
         "radius": {
           "$value": "{ki.radius.component.sm}",
-          "$description": "dimension used by the select component for sm radius (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: Radius/small-component/sm)."
+          "$description": "Radius at size sm."
         },
         "font-size": {
           "$value": "{ki.typography.size.caption-2}",
@@ -308,11 +308,11 @@
         },
         "padding-inline": {
           "$value": "{ki.space.xl}",
-          "$description": "dimension used by the select component for lg padding inline (Input-cell 8016:286 lg, composed by Dropdown 12041:1595: Space/xl, 12px)."
+          "$description": "Inline padding at size lg (12px)."
         },
         "radius": {
           "$value": "{ki.radius.component.lg}",
-          "$description": "dimension used by the select component for lg radius (Input-cell 8016:286 lg, composed by Dropdown 12041:1595: Radius/small-component/lg)."
+          "$description": "Radius at size lg."
         },
         "font-size": {
           "$value": "{ki.typography.size.body-2}",
@@ -346,7 +346,7 @@
         },
         "radius": {
           "$value": "{ki.radius.component.xl}",
-          "$description": "dimension used by the select component for xl radius (Input-cell 8016:286 xl, composed by Dropdown 12041:1595: Radius/small-component/xl)."
+          "$description": "Radius at size xl."
         },
         "font-size": {
           "$value": "{ki.typography.size.title-2}",

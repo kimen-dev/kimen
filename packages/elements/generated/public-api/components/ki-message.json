@@ -166,7 +166,7 @@
       "--ki-button-xs-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xs radius (Button master 8003:300 binds Radius/small-component/xs, the scale a radius mode reassigns).",
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -214,7 +214,7 @@
       "--ki-icon-button-xs-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the icon button component for xs icon size (MarsUI Icon/Placeholder_xs 16px — one step above the button xs icon).",
+        "description": "Icon size at size xs (16px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-icon-button-xs-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the icon button component for xs box (24px square, Figma Space/7xl).",
+        "description": "Box at size xs (24px).",
         "replacement": null,
         "required": false,
         "type": null

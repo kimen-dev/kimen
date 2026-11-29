@@ -125,15 +125,15 @@ None.
 - `--ki-radio-group-gap`: dimension used by the radio group component for gap. Default: onmars `var(--ki-space-sm)`, material3 `var(--ki-space-3xl)`.
 - `--ki-radio-group-label-font-size`: dimension used by the radio group component for label font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-radio-group-label-font-weight`: font weight used by the radio group component for label font weight. Default: `var(--ki-typography-weight-body-medium)`.
-- `--ki-radio-group-label-hint-fg`: color used by the radio group component for the label hint after the label text (spec 047: the supporting-text role, a declared a11y deviation from the MarsUI Input_label support text Text/low_em, which reads 2.8-3.13:1 on the onmars light surfaces; under more contrast it strengthens with every other supporting text). Default: `var(--ki-text-supporting)`.
-- `--ki-radio-group-label-hint-gap`: dimension used by the radio group component for the gap between the label text and the label hint (MarsUI Input_label: Space/xs 4px). Default: `var(--ki-space-xs)`.
-- `--ki-radio-group-label-line-height`: dimension used by the radio group component for label line height (closest measured analogue: Radio_label sm 13/20; no group-title master exists — low-confidence refinement). Default: `var(--ki-typography-line-height-para)`.
+- `--ki-radio-group-label-hint-fg`: Supporting text color for the label hint. It strengthens in high-contrast mode. Default: `var(--ki-text-supporting)`.
+- `--ki-radio-group-label-hint-gap`: 4px gap between the label and its hint. Default: `var(--ki-space-xs)`.
+- `--ki-radio-group-label-line-height`: 20px line height of the group label. Default: `var(--ki-typography-line-height-para)`.
 - `--ki-radio-sm-control-size`: dimension used by the radio component for the sm circle (Radio 10053:1943 sm: 18px in a 20px cell). Default: `var(--ki-space-4xl)`.
 - `--ki-radio-sm-dot-size`: dimension used by the radio component for the sm dot (Radio 10053:1943 sm: 8px, as at md). Default: `var(--ki-space-md)`.
-- `--ki-radio-sm-gap`: dimension used by the radio component for the sm gap between control and label (Radio-label 10100:3931 sm binds Space/md, 8px; spec 050 D4). Default: `var(--ki-space-md)`.
-- `--ki-radio-sm-label-font-size`: dimension used by the radio component for the sm label font size (Radio-label 10100:3931 sm: UI/para 13/20; spec 050 D4). Default: `var(--ki-typography-size-body-1)`.
-- `--ki-radio-sm-label-line-height`: dimension used by the radio component for the sm label line height (Radio-label 10100:3931 sm: UI/para 13/20). Default: `var(--ki-typography-line-height-para)`.
-- `--ki-radio-sm-min-target`: dimension used by the radio component for the sm min target: 24px, the WCAG 2.5.8 minimum, above the master's 20px cell. Default: `var(--ki-space-7xl)`.
+- `--ki-radio-sm-gap`: Gap between control and label at size sm (8px). Default: `var(--ki-space-md)`.
+- `--ki-radio-sm-label-font-size`: 13px label text for the small radio. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-radio-sm-label-line-height`: 20px label line height for the small radio. Default: `var(--ki-typography-line-height-para)`.
+- `--ki-radio-sm-min-target`: Minimum target size of the small control. Keep at least 24px. Default: `var(--ki-space-7xl)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
 - `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.

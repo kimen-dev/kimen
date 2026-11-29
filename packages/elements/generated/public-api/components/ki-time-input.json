@@ -222,7 +222,7 @@
       "--ki-input-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for disabled foreground (MarsUI disabled text Text/base_em; disabled cells are exempt from the contrast sweep).",
+        "description": "Text color of the disabled field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -238,7 +238,7 @@
       "--ki-input-focus-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for focus background (MarsUI active state switches the fill to Surface/Special white / dark s2 — modeled with the scheme ladder s0).",
+        "description": "Field fill while focused. It adapts to the color scheme.",
         "replacement": null,
         "required": false,
         "type": null
@@ -254,7 +254,7 @@
       "--ki-input-focus-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for focus label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color when focused.",
         "replacement": null,
         "required": false,
         "type": null
@@ -278,7 +278,7 @@
       "--ki-input-focus-ring-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the input component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator).",
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
         "replacement": null,
         "required": false,
         "type": null
@@ -326,7 +326,7 @@
       "--ki-input-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for height (MarsUI Input_field md cell: min-height 40px; consume as min-block-size so the field can grow).",
+        "description": "Minimum height of the medium input (40px). The field can grow with the text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -334,7 +334,7 @@
       "--ki-input-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for hover background (MarsUI hover = s2 + Black/3 overlay; s3 is the nearest token).",
+        "description": "Field fill on hover. Keep it distinguishable from the resting fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -358,7 +358,7 @@
       "--ki-input-hover-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for hover label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -374,7 +374,7 @@
       "--ki-input-invalid-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for invalid background (MarsUI danger state keeps the white active fill; the ring and hint carry the signal).",
+        "description": "Fill of the invalid field. The ring and message carry the error cue.",
         "replacement": null,
         "required": false,
         "type": null
@@ -398,7 +398,7 @@
       "--ki-input-invalid-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for invalid label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color when invalid.",
         "replacement": null,
         "required": false,
         "type": null
@@ -406,7 +406,7 @@
       "--ki-input-invalid-ring": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the input component for the persistent invalid ring (MarsUI Focus/danger: 3px danger-500 alpha spread; applied as box-shadow while :state(user-invalid)).",
+        "description": "3px glow around the field while it is marked invalid after user interaction.",
         "replacement": null,
         "required": false,
         "type": null
@@ -414,7 +414,7 @@
       "--ki-input-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for label font size (MarsUI UI/Para/medium: body_1 13px).",
+        "description": "Label font size (13px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -438,7 +438,7 @@
       "--ki-input-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for label line height (MarsUI line_height/para 20px).",
+        "description": "Label line height (20px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -446,7 +446,7 @@
       "--ki-input-label-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for label padding inline (MarsUI Input_label row 2px inset aligning the label ink with the cell radius).",
+        "description": "2px inline label inset, aligning the text with the field edge.",
         "replacement": null,
         "required": false,
         "type": null
@@ -470,7 +470,7 @@
       "--ki-input-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for radius (MarsUI Radius/component/radius_md 10px, the md Input_cell binding; component ramp so personality modes reach it).",
+        "description": "Medium field corner radius (10px), linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -478,7 +478,7 @@
       "--ki-input-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for rest background (MarsUI Input_field rest fill Surface/s2: the fill identifies the field, not the outline).",
+        "description": "Resting field fill. It separates the input area from the page.",
         "replacement": null,
         "required": false,
         "type": null
@@ -502,7 +502,7 @@
       "--ki-input-rest-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for rest label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color at rest.",
         "replacement": null,
         "required": false,
         "type": null

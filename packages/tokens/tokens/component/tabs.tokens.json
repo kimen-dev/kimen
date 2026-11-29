@@ -3,7 +3,7 @@
     "tabs": {
       "gap": {
         "$value": "{ki.space.8xl}",
-        "$description": "dimension used by the tabs component for gap (MarsUI md bar item gap Space/8xl 26px; the gap carries all spacing now that items have zero inline padding)."
+        "$description": "26px gap between medium tabs. It supplies the spacing when tabs have zero inline padding."
       },
       "divider": {
         "width": {

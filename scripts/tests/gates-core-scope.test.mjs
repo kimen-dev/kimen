@@ -55,6 +55,10 @@ async function fixture(t) {
     join(gates, 'check-generated-sync.mjs'),
     "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, `sync ${process.argv[2]}\\n`);\n",
   );
+  await writeFile(
+    join(gates, 'check-design-provenance.mjs'),
+    "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, 'design-provenance\\n');\n",
+  );
   const pnpm = join(bin, 'pnpm');
   await writeFile(
     pnpm,
@@ -112,6 +116,7 @@ const repositoryWide = [
   'sync surfaces',
   'sync catalog',
   'sync wrappers',
+  'design-provenance',
   'pnpm run check:api',
   'pnpm run check:tokens',
   'pnpm run check:component-inventory',

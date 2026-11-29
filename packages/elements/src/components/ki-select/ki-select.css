@@ -87,7 +87,7 @@
   font-weight: var(--ki-select-label-font-weight);
   line-height: var(--_ki-select-label-line-height);
 
-  /* MarsUI Input_label row: 2px (Space/xxs) inline inset. */
+  /* The label uses a 2px inline inset. */
   padding-inline: var(--ki-select-label-padding-inline);
 }
 
@@ -102,9 +102,7 @@
   border-inline-end-width: var(--ki-select-border-inline-end-width);
   border-radius: var(--_ki-select-radius);
 
-  /* MarsUI Component_effect/secondary_default at rest: drop 0/2/1.5/-0.5
-     Elevation/shadow + inner White/3 0/2/3. Backdrop blur intentionally
-     omitted — avatar-group counter precedent (glass restraint, 021 d.3). */
+  /* The resting trigger pairs a shadow and inner highlight without backdrop blur. */
   box-shadow: var(--ki-effect-component-secondary-default-shadow);
   color: var(--_ki-select-fg);
   cursor: pointer;
@@ -125,7 +123,7 @@
   font: inherit;
   font-size: var(--_ki-select-font-size);
 
-  /* MarsUI UI/Body 1/medium on the value: 13px / 24px / 600. */
+  /* The selected value uses 13px type, 24px line height and weight 600. */
   font-weight: var(--ki-select-font-weight);
   line-height: var(--_ki-select-line-height);
 
@@ -151,10 +149,7 @@
 }
 
 @media (hover: hover) {
-  /* MarsUI hover: SAME fill + hover_overlay_inverse wash (Black/3 light,
-     White/3 dark), instead of a surface-step swap that went darker than the
-     rest surface in the dark scheme. Border keeps the neutral-outline hover
-     step (brief §1, matching ki-input/ki-textarea). */
+  /* Hover adds a scheme-aware wash over the resting fill and keeps the neutral hover outline. */
   [part="trigger"]:hover:not(:disabled) {
     --_ki-select-bg: var(--ki-select-hover-bg);
     --_ki-select-fg: var(--ki-select-hover-fg);
@@ -193,12 +188,8 @@
   --_ki-label-hint-fg: var(--ki-select-disabled-label-fg);
 }
 
-/* Double focus mechanism (patrón V.1 §2.5, same as ki-button): MarsUI
-   Focus/primary glow (3px spread at 20%) under the opaque outline ring.
-   Figma active/open keeps the 1px border at the REST hairline — the ring
-   alone signals engagement (the former brand-500 border recolor overshot
-   the master). ki.select.focus-border resolves the
-   rest hairline, keeping the theme override surface available. */
+/* The focused trigger keeps its base hairline and layers the 3px glow under the opaque outline.
+ * Themes can override the border separately. */
 [part="trigger"]:focus-visible {
   --_ki-select-bg: var(--ki-select-focus-bg);
   --_ki-select-fg: var(--ki-select-focus-fg);
@@ -209,9 +200,7 @@
   outline: var(--ki-select-focus-ring-width) solid var(--ki-select-focus-ring-color);
 }
 
-/* MarsUI Dropdown danger: rest fill and hairline stay; a persistent 3px
-   Focus/danger ring (danger-500 at 20%/40%) signals invalidity. Placed after
-   :focus-visible so a focused invalid trigger shows the danger ring. */
+/* Place the invalid glow after the focus rule so the danger color still shows when both apply. */
 [part="trigger"][aria-invalid="true"] {
   --_ki-select-trigger-ring: var(--ki-focus-danger);
 }
@@ -235,11 +224,7 @@
   flex: none;
 }
 
-/* 18px icon slot with the glyph inset (Figma icon convention ~12.5%): an 8px
-   (Space/md) square whose bottom/right borders rotate into a ~11x6px chevron.
-   The slot itself no longer paints, so the glyph stops dwarfing the 13px
-   text. Figma measures ~1.5px stroke; no ki.select.indicator.stroke token
-   exists yet — the 1px hairline is the closest published width. */
+/* The 18px slot holds an 8px square. Rotate its two hairline borders to draw the chevron. */
 [part="indicator"]::before {
   content: "";
   block-size: var(--ki-select-indicator-glyph-size);
@@ -262,16 +247,14 @@
   background-color: var(--ki-select-listbox-bg);
   background-image: var(--ki-select-listbox-bg-image, none);
 
-  /* MarsUI Dropmenu glass: White/80 panel + BACKGROUND_BLUR Blur/48 (24px). */
+  /* Paint the listbox fill and backdrop blur independently so themes can use an opaque surface. */
   backdrop-filter: var(
     --_ki-select-listbox-backdrop-filter,
     var(--ki-select-listbox-backdrop-filter)
   );
   border-radius: var(--ki-select-listbox-radius);
 
-  /* MarsUI elevation ramp e3 (brief §5, medium floating surface) instead of
-     the former hand-composed offset/color shadow; material3 resolves the
-     token to md.sys.elevation.level2 (menu). */
+  /* The floating listbox has an elevation shadow. Material 3 uses level 2 for menus. */
   box-shadow: var(--ki-select-listbox-shadow);
   box-sizing: border-box;
   overflow-block: auto;
@@ -313,7 +296,7 @@
   cursor: pointer;
   font-size: var(--ki-option-font-size);
 
-  /* MarsUI Dropmenu row label UI/Para/medium: 13px / 20px / weight 600. */
+  /* Listbox labels use 13px type, 20px line height and weight 600. */
   font-weight: var(--ki-typography-weight-body-medium);
   line-height: var(--ki-typography-line-height-para);
   min-block-size: max(
@@ -340,7 +323,7 @@
   --_ki-option-bg: var(--ki-option-highlight-bg);
   --_ki-option-fg: var(--ki-option-highlight-fg);
 
-  /* MarsUI active row: the Black/3 wash rides Elevation/e1 (subtle pill). */
+  /* The active row combines a subtle wash and a shadow. */
   box-shadow: var(--ki-elevation-e1);
 
   /* The wash alone sits ~1.07:1 off the panel, so whoever walks the list with
@@ -388,9 +371,8 @@
   display: none;
 }
 
-/* Micro-animations (MarsUI single-speed motion language). Gated exactly like
-   ki-switch/ki-dialog so the reduced-motion visual harness stays
-   deterministic: transform/opacity/box-shadow/background-color only. */
+/* Animate only transform, opacity, shadow and background color. Reduced motion applies their end
+ * states instantly. */
 @media (prefers-reduced-motion: no-preference) {
   /* Soft elevation: hover wash, border step and the secondary_default shadow
      glide; the focus glow fades in while the opaque outline stays instant. */

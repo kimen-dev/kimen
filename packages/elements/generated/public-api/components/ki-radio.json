@@ -30,7 +30,7 @@
       "--ki-effect-component-primary-default-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "MarsUI Component_effect/primary_default: drop 0/1/1/-0.5 plus inner White/12 0/3/3. Pair with --ki-effect-component-backdrop-filter — CSS cannot mix backdrop blur into box-shadow.",
+        "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
         "replacement": null,
         "required": false,
         "type": null
@@ -86,7 +86,7 @@
       "--ki-radio-dot-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the radio component for the selected dot (MarsUI Small_dark_shadow: drop 0/2/3/-1.5 Elevation/shadow_dark, the lifted-dot look of the master).",
+        "description": "Shadow that lifts the selected dot from the radio fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -118,7 +118,7 @@
       "--ki-radio-focus-ring-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the radio component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator).",
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
         "replacement": null,
         "required": false,
         "type": null
@@ -134,7 +134,7 @@
       "--ki-radio-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the radio component for gap (MarsUI md label pairing: Space/xl 12px for the 20px circle / 24px target geometry).",
+        "description": "12px gap between the radio and its label at the medium size.",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +142,7 @@
       "--ki-radio-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the radio component for label font size (MarsUI md pairing: body_2 15px; line-height stays 24 and weight 500).",
+        "description": "Label font size (15px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -174,7 +174,7 @@
       "--ki-radio-selected-active-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for selected active background (MarsUI defines no pressed state; mirrors rest).",
+        "description": "Fill of a selected radio while pressed. The pressed overlay supplies the visible change.",
         "replacement": null,
         "required": false,
         "type": null
@@ -198,7 +198,7 @@
       "--ki-radio-selected-active-overlay": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for the selected pressed wash (ki-button active/overlay precedent). MarsUI defines no pressed fill and the brand ramp has no darker rung that survives the dark scheme, so the press composites the pressed state layer over the rest fill — a keyboard hold shows a real paint delta even under reduced motion, where the transform compress is gated off (bare-page state-delta contract).",
+        "description": "Overlay on a selected radio while pressed. Keep the change visible during keyboard use with reduced motion.",
         "replacement": null,
         "required": false,
         "type": null
@@ -206,7 +206,7 @@
       "--ki-radio-selected-disabled-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for selected disabled background (MarsUI Surface/disabled_med_em Gray/300).",
+        "description": "Selected disabled background.",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-radio-selected-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for selected disabled dot (MarsUI Surface/disabled_base_em Gray/100 — a light dot one quiet value step above the gray donut, not a dark dot).",
+        "description": "Dot color of a selected, disabled radio. Keep it distinguishable from the muted fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -230,7 +230,7 @@
       "--ki-radio-selected-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for selected hover background (the master has no selected-hover variant; mirrors ki-checkbox checked hover: a real delta in both schemes).",
+        "description": "Fill of a selected radio on hover. Keep the state distinct from rest in both schemes.",
         "replacement": null,
         "required": false,
         "type": null
@@ -254,7 +254,7 @@
       "--ki-radio-selected-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for selected rest background (MarsUI active radio is a solid Surface/primary_med_em #845abe circle — the filled donut with a white dot is the signature, mirroring ki-checkbox checked).",
+        "description": "Resting fill of a selected radio. Uses brand color behind the contrasting dot.",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-radio-selected-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for selected rest border (same as the fill: the selected circle is borderless in the master).",
+        "description": "Border of a selected radio at rest. It matches the fill for a flat edge.",
         "replacement": null,
         "required": false,
         "type": null
@@ -270,7 +270,7 @@
       "--ki-radio-selected-rest-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for selected rest dot (MarsUI Text/primary_on_primary white 8px dot).",
+        "description": "Color of the 8px selected dot.",
         "replacement": null,
         "required": false,
         "type": null
@@ -302,7 +302,7 @@
       "--ki-radio-unselected-disabled-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for unselected disabled background (MarsUI Surface/disabled_med_em Gray/300).",
+        "description": "Unselected disabled background.",
         "replacement": null,
         "required": false,
         "type": null
@@ -310,7 +310,7 @@
       "--ki-radio-unselected-disabled-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the radio component for unselected disabled border (same as the fill: borderless look in the master).",
+        "description": "Border of a disabled, unselected radio. It matches the fill for a flat edge.",
         "replacement": null,
         "required": false,
         "type": null

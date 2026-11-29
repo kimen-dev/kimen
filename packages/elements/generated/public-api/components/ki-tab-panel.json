@@ -30,7 +30,7 @@
       "--ki-motion-duration-medium-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base).",
+        "description": "Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms.",
         "replacement": null,
         "required": false,
         "type": null
@@ -46,7 +46,7 @@
       "--ki-tab-panel-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the tab panel component for background (Tab_nav masters have no panel chrome: content sits on the ambient surface; the panel never paints a surface it does not own).",
+        "description": "Tab panel background. The default shows the surrounding surface through the panel.",
         "replacement": null,
         "required": false,
         "type": null

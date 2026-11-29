@@ -110,7 +110,7 @@
       "--ki-radio-group-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the radio group component for label line height (closest measured analogue: Radio_label sm 13/20; no group-title master exists — low-confidence refinement).",
+        "description": "20px line height of the group label.",
         "replacement": null,
         "required": false,
         "type": null

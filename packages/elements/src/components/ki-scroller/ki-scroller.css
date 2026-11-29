@@ -49,9 +49,7 @@
   outline: none;
 }
 
-/* The keyboard-focusable scroll region (FR-005) shows the theme's focus
- * ring: the opaque outline pair (ki-dialog precedent) PLUS the MarsUI
- * Focus/primary 3px alpha halo that ki-button pairs with its outline. */
+/* The focused scroll viewport shows an opaque outline and a 3px glow. */
 [part="viewport"]:focus-visible {
   outline: var(--ki-scroller-focus-ring-width) solid var(--ki-scroller-focus-ring-color);
   outline-offset: var(--ki-scroller-focus-ring-offset);
@@ -92,9 +90,7 @@
   min-width: var(--ki-scroller-thumb-min-length);
 }
 
-/* Space/xs end insets from the extraction: the indicator's rail is inset
- * at both ends, exactly like the Figma padding along the scroll axis. The
- * content's scroll range is untouched. */
+/* Inset both ends of the indicator rail without changing the content's scroll range. */
 [part="viewport"]::-webkit-scrollbar-track {
   margin: var(--ki-scroller-track-inset);
 }

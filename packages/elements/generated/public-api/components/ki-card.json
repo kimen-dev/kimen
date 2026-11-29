@@ -38,7 +38,7 @@
       "--ki-card-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the card component for background (MarsUI Dashboard masters bind Surface/special/light-s0_dark-s1: white light / Dark/900 dark; #f9f9fa is the nested media panel, so the old s1 value inverted the surface hierarchy).",
+        "description": "Card background. Keep it distinct from the inset media surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -62,7 +62,7 @@
       "--ki-card-border-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the card component for border color (MarsUI Outline/base_em hairline — painted on large Chart cards; Dashboard_info leaves width 0, which stays the default via ki.card.border-width).",
+        "description": "Card border color. Set the border width to show an edge.",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +102,7 @@
       "--ki-card-elevation": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Card resting elevation: MarsUI elevation ramp level e1 (brief §5, drop 0/1/1/-0.5 in the scheme shadow color; replaces the migrated M2-era shadow).",
+        "description": "Resting card shadow. Raise it to lift the card off the page.",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +142,7 @@
       "--ki-card-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the card component for gap (MarsUI Dashboard_info/Chart rhythm between regions 12px; material3 keeps zero via its override).",
+        "description": "12px gap between card regions. Material 3 uses zero.",
         "replacement": null,
         "required": false,
         "type": null
@@ -174,7 +174,7 @@
       "--ki-card-media-padding": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the card component for media padding (MarsUI Dashboard masters inset media panels 8px inline; material3 keeps full-bleed zero via its override).",
+        "description": "8px inline inset for card media. Material 3 places media flush with the card edge.",
         "replacement": null,
         "required": false,
         "type": null
@@ -182,7 +182,7 @@
       "--ki-card-media-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the card component for slotted media corner radius (MarsUI nested media panel Radius/big_component/radius_sm 20px; formalizes the fallback ki-card.css already consumes).",
+        "description": "20px radius for the corners of slotted media.",
         "replacement": null,
         "required": false,
         "type": null
@@ -230,7 +230,7 @@
       "--ki-card-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the card component for radius (MarsUI card surfaces ride the big_component scale: Dashboard_info 400x128 binds radius_xs 16px; large Chart cards anchor radius_lg 28px).",
+        "description": "16px card corner radius. Increase it for larger cards.",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-elevation-e2": {
         "default": null,
         "deprecatedSince": null,
-        "description": "MarsUI Elevation/e2 (cumulative: e1 layers plus 0/3/3/-1.5).",
+        "description": "Elevation e2 shadow for raised controls and cards.",
         "replacement": null,
         "required": false,
         "type": null
@@ -318,7 +318,7 @@
       "--ki-motion-duration-medium-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base).",
+        "description": "Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms.",
         "replacement": null,
         "required": false,
         "type": null

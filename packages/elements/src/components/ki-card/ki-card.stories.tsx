@@ -34,8 +34,7 @@ const meta: Meta<JSX.KiCard> = {
     // BodyOnly) that intentionally collapse those regions. Every story
     // declares its complete slot set instead.
   },
-  // Width frame matching the ~400px-wide Figma masters: without it the card
-  // shrink-wraps or grows past the viewport.
+  // Give the example a fixed width so it cannot shrink-wrap or grow past the viewport.
   decorators: [(story) => <div style={{ inlineSize: '22rem' }}>{story()}</div>],
 };
 
