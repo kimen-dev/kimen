@@ -1771,11 +1771,6 @@ export namespace Components {
           * Stable selection identifier. When omitted, the menu reports the trimmed visible label.
          */
         "value"?: string;
-        /**
-          * Color variant of this action. The default uses the theme's menu action palette.
-          * @default 'secondary'
-         */
-        "variant": KiFabVariant1;
     }
     /**
      * A decorative glyph centered on a tinted tile.
@@ -3199,7 +3194,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Lucide icon name. Import custom names before mounting. Unavailable names use star.
+          * Lucide glyph for every step. Use a glyph the page or host has registered; unknown names fall back to star. When you change it, also set option-label and option-singular-label.
           * @default 'star'
          */
         "iconName": string;
@@ -3219,12 +3214,12 @@ export namespace Components {
          */
         "name"?: string;
         /**
-          * Accessible name pattern for the other choices. Use {value} for the choice.
+          * Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.
           * @default '{value} stars'
          */
         "optionLabel": string;
         /**
-          * Accessible name pattern for the one-star choice. Use {value} for the choice.
+          * Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.
           * @default '{value} star'
          */
         "optionSingularLabel": string;
@@ -9060,11 +9055,6 @@ declare namespace LocalJSX {
           * Stable selection identifier. When omitted, the menu reports the trimmed visible label.
          */
         "value"?: string;
-        /**
-          * Color variant of this action. The default uses the theme's menu action palette.
-          * @default 'secondary'
-         */
-        "variant"?: KiFabVariant1;
     }
     /**
      * A decorative glyph centered on a tinted tile.
@@ -10586,7 +10576,7 @@ declare namespace LocalJSX {
          */
         "form"?: string;
         /**
-          * Lucide icon name. Import custom names before mounting. Unavailable names use star.
+          * Lucide glyph for every step. Use a glyph the page or host has registered; unknown names fall back to star. When you change it, also set option-label and option-singular-label.
           * @default 'star'
          */
         "iconName"?: string;
@@ -10610,12 +10600,12 @@ declare namespace LocalJSX {
          */
         "onKi-change"?: (event: KiRatingCustomEvent<{ value: number }>) => void;
         /**
-          * Accessible name pattern for the other choices. Use {value} for the choice.
+          * Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.
           * @default '{value} stars'
          */
         "optionLabel"?: string;
         /**
-          * Accessible name pattern for the one-star choice. Use {value} for the choice.
+          * Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.
           * @default '{value} star'
          */
         "optionSingularLabel"?: string;
@@ -12754,7 +12744,6 @@ declare namespace LocalJSX {
         "iconName": string;
         "href": string;
         "value": string;
-        "variant": KiFabVariant;
     }
     interface KiFeatureIconAttributes {
         "tone": KiFeatureIconTone;

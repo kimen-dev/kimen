@@ -686,8 +686,7 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "href": "A nonempty destination renders a native link and preserves relative URL resolution.",
       "icon-name": "Registered Lucide glyph. Import the desired icon before rendering.",
-      "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label.",
-      "variant": "Color variant of this action. The default uses the theme's menu action palette."
+      "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label."
     },
     "slots": {
       "": "The visible action label."
@@ -1287,12 +1286,12 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "disabled": "Makes an editable rating unavailable and excludes it from form submission.",
-      "icon-name": "Lucide icon name. Import custom names before mounting. Unavailable names use star.",
+      "icon-name": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.",
       "label": "Visible question in input mode and accessible context in read-only mode. Always supply it.",
       "max": "Highest score and number of glyphs. Use a whole number from 1 to 10.",
       "name": "Form field name for a selected editable score.",
-      "option-label": "Accessible name pattern for the other choices. Use {value} for the choice.",
-      "option-singular-label": "Accessible name pattern for the one-star choice. Use {value} for the choice.",
+      "option-label": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.",
+      "option-singular-label": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.",
       "precision": "Choose 1 for whole steps or 0.5 for half steps. Other inputs use whole steps.",
       "rated-label": "Accessible name pattern for the read-only image. Use {value} and {max} for the scores.",
       "readonly": "Displays a score without editing or submitting it.",
