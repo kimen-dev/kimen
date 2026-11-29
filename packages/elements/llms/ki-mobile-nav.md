@@ -48,7 +48,7 @@ use one app breakpoint to hide this bar and show the wider navigation.
 ## Attributes
 
 - `label` (string, default 'Main'): Accessible name of the landmark. Supply a distinct name when the page has more than one navigation landmark.
-- `variant` ("fixed" | "floating", default 'fixed'): Place the bar edge to edge or inset it as a raised pill.
+- `variant` ("fixed" | "floating", default 'fixed'): Place the bar edge to edge or inset it as a raised surface.
 
 ## Slots
 
@@ -76,8 +76,9 @@ None.
 - `--ki-mobile-nav-floating-bg`: Floating bar surface. Default: `var(--ki-surface-raised)`.
 - `--ki-mobile-nav-floating-inset`: Space beside and below the floating bar. Default: `var(--ki-navigation-bar-bar-inset)`.
 - `--ki-mobile-nav-floating-padding`: Inline padding inside the floating bar. Default: `var(--ki-navigation-bar-bar-padding)`.
-- `--ki-mobile-nav-floating-radius`: Floating bar pill shape. Default: `var(--ki-radius-round)`.
-- `--ki-mobile-nav-floating-shadow`: Elevation of the floating bar. Default: `var(--ki-elevation-e4)`.
+- `--ki-mobile-nav-floating-radius`: Floating bar corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-round)`.
+- `--ki-mobile-nav-floating-shadow`: Elevation of the floating bar. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-mobile-nav-height`: Minimum height before the safe area and border are added. Default: `var(--ki-navigation-bar-bar-height)`.
+- `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: `var(--ki-navigation-bar-destination-target)`.

@@ -43,7 +43,7 @@ export class KiMobileNav {
   @Prop() label = 'Main';
 
   /**
-   * Place the bar edge to edge or inset it as a raised pill.
+   * Place the bar edge to edge or inset it as a raised surface.
    * @default 'fixed'
    */
   @Prop({ reflect: true }) variant: KiMobileNavVariant = 'fixed';

@@ -2614,7 +2614,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Place the bar edge to edge or inset it as a raised pill.
+          * Place the bar edge to edge or inset it as a raised surface.
           * @default 'fixed'
          */
         "variant": KiMobileNavVariant;
@@ -3979,7 +3979,7 @@ export namespace Components {
          */
         "label"?: string;
         /**
-          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
+          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
           * @default false
          */
         "ring": boolean;
@@ -4123,8 +4123,8 @@ export namespace Components {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately. Give the
-     * switch a visible label or an accessible name from its context.
+     * @whenToUse binary settings whose change takes effect immediately, always
+     * with a slotted label.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -6816,8 +6816,8 @@ declare global {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately. Give the
-     * switch a visible label or an accessible name from its context.
+     * @whenToUse binary settings whose change takes effect immediately, always
+     * with a slotted label.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -9954,7 +9954,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Place the bar edge to edge or inset it as a raised pill.
+          * Place the bar edge to edge or inset it as a raised surface.
           * @default 'fixed'
          */
         "variant"?: KiMobileNavVariant;
@@ -11409,7 +11409,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
+          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
           * @default false
          */
         "ring"?: boolean;
@@ -11557,8 +11557,8 @@ declare namespace LocalJSX {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately. Give the
-     * switch a visible label or an accessible name from its context.
+     * @whenToUse binary settings whose change takes effect immediately, always
+     * with a slotted label.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -14344,8 +14344,8 @@ declare module "@stencil/core" {
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
              * `willValidate` synchronously on a defined custom element.
-             * @whenToUse binary settings whose change takes effect immediately. Give the
-             * switch a visible label or an accessible name from its context.
+             * @whenToUse binary settings whose change takes effect immediately, always
+             * with a slotted label.
              * @whenNotToUse selections collected for later form submission; use
              * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
              * choices, and ki-button for actions.

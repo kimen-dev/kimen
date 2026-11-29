@@ -40,7 +40,7 @@ Feature: Mobile navigation keeps the main destinations visible
   Scenario: The current destination remains recognizable when the display is adapted
     Given a themed bar with Home as the current destination
     When the reader uses a theme override, forced colours or reduced motion
-    Then the current icon remains visibly distinguished from the other icons
+    Then Home remains visibly distinguished from the other destinations
     And the bar uses no animation
 
   # S7
@@ -49,3 +49,26 @@ Feature: Mobile navigation keeps the main destinations visible
     When a reader uses a coarse pointer
     Then the first destination is at the inline start
     And every link remains at least 48 by 48 pixels
+
+  # S8
+  Scenario: The onmars bar shares the sidebar's current destination treatment
+    Given the onmars theme and Home current in both mobile navigation and the sidebar
+    When the fixed or floating bar is displayed
+    Then the whole Home link has the same background, ink and corner radius as the current sidebar row
+    And the icon has no separate fill or outline
+    And the floating bar uses the card corner radius and level-three elevation
+
+  # S9
+  Scenario: An onmars destination gives pointer feedback
+    Given the onmars theme and an available destination other than the current page
+    When the reader hovers over or presses that destination
+    Then the whole destination uses the sidebar's hover background and ink
+    And the change uses a fast transition unless reduced motion is preferred
+
+  # S10
+  Scenario: Material 3 retains the current icon pill and floating bar shape
+    Given the Material 3 theme with Home as the current destination
+    When the floating bar is displayed
+    Then Home has an outlined pill behind its icon
+    And the floating bar has rounded ends
+    And hovering another destination leaves its appearance unchanged

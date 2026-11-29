@@ -2841,8 +2841,6 @@ Examples:
 
 # Confirm an assistant action
 
-Load `@kimen/tokens/css/base` to align the description list in the default slot.
-
 ```html
 <ki-confirmation
   id="send-email-prompt"
@@ -2937,7 +2935,7 @@ Attributes:
 - `tone` ("danger" | "neutral", default 'neutral'): Use danger when approval is destructive. Unknown values use neutral.
 
 Slots:
-- (default): Details the person needs to make the decision. The Kimen page stylesheet aligns a direct description list in two columns.
+- (default): Details the person needs to make the decision. Use readable text or semantic markup such as a description list.
 
 Parts:
 - `decisions`: The row of decision controls.
@@ -2954,32 +2952,6 @@ Methods:
 - `focusPrompt()` (Promise<boolean>): Moves focus to the pending group and reports success. Call only when the host knows the person was waiting for this request. A focused editor keeps its focus, including editors inside open shadow roots.
 
 CSS custom properties:
-- `--ki-checkbox-border-width`: dimension used by the checkbox component for border width. Default: `var(--ki-space-xxs)`.
-- `--ki-checkbox-checked-disabled-bg`: Checked disabled background. Default: onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-surface-disabled-low-em)`.
-- `--ki-checkbox-checked-disabled-border`: color used by the checkbox component for checked disabled border. Default: `var(--ki-outline-none)`.
-- `--ki-checkbox-checked-disabled-fg`: Checked disabled mark color. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-text-muted)`.
-- `--ki-checkbox-checked-hover-bg`: color used by the checkbox component for checked hover background. Default: `var(--ki-surface-primary-med-em-hover)`.
-- `--ki-checkbox-checked-rest-bg`: color used by the checkbox component for checked rest background. Default: `var(--ki-surface-primary-med-em)`.
-- `--ki-checkbox-checked-rest-border`: color used by the checkbox component for checked rest border. Default: `var(--ki-outline-none)`.
-- `--ki-checkbox-checked-rest-fg`: color used by the checkbox component for checked rest foreground. Default: `var(--ki-text-primary-on-primary)`.
-- `--ki-checkbox-control-size`: dimension used by the checkbox component for control size. Default: `var(--ki-space-5xl)`.
-- `--ki-checkbox-focus-ring-color`: color used by the checkbox component for focus ring color. Default: `var(--ki-focus-ring-color)`.
-- `--ki-checkbox-focus-ring-offset`: dimension used by the checkbox component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.
-- `--ki-checkbox-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: `var(--ki-focus-primary)`.
-- `--ki-checkbox-focus-ring-width`: dimension used by the checkbox component for focus ring width. Default: `var(--ki-focus-ring-width)`.
-- `--ki-checkbox-gap`: 12px gap between the medium checkbox and its label. Default: `var(--ki-space-xl)`.
-- `--ki-checkbox-label-font-size`: 15px label text for the medium checkbox. Default: `var(--ki-typography-size-body-2)`.
-- `--ki-checkbox-label-font-weight`: font weight used by the checkbox component for label font weight. Default: `var(--ki-typography-weight-body-normal)`.
-- `--ki-checkbox-label-line-height`: Label line height (24px). Default: `var(--ki-typography-line-height-body-2)`.
-- `--ki-checkbox-min-target`: dimension used by the checkbox component for min target. Default: `var(--ki-space-7xl)`.
-- `--ki-checkbox-radius`: 6px corner radius of the checkbox. Default: onmars `var(--ki-radius-sm)`, material3 `var(--ki-radius-component-xxs)`.
-- `--ki-checkbox-unchecked-disabled-bg`: Unchecked disabled background. Default: onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-surface-disabled-low-em)`.
-- `--ki-checkbox-unchecked-disabled-border`: color used by the checkbox component for unchecked disabled border. Default: `var(--ki-outline-med-em)`.
-- `--ki-checkbox-unchecked-disabled-fg`: Unchecked disabled mark color. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-text-muted)`.
-- `--ki-checkbox-unchecked-hover-bg`: color used by the checkbox component for unchecked hover background. Default: `var(--ki-surface-s1)`.
-- `--ki-checkbox-unchecked-hover-border`: color used by the checkbox component for unchecked hover border. Default: `var(--ki-outline-primary-high-em)`.
-- `--ki-checkbox-unchecked-rest-bg`: color used by the checkbox component for unchecked rest background. Default: `var(--ki-surface-s0)`.
-- `--ki-checkbox-unchecked-rest-border`: color used by the checkbox component for unchecked rest border. Default: `var(--ki-outline-control)`.
 - `--ki-confirmation-backdrop-filter`: Complete backdrop effect behind the confirmation. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-confirmation-bg`: Solid raised background of the confirmation prompt and summary. Default: `var(--ki-surface-s1)`.
 - `--ki-confirmation-bg-image`: Optional image painted over the solid confirmation background. Default: `var(--ki-surface-image-none)`.
@@ -2988,33 +2960,20 @@ CSS custom properties:
 - `--ki-confirmation-fg`: Text on the confirmation surface. Default: `var(--ki-text-high-em)`.
 - `--ki-confirmation-gap`: Block separation between confirmation rows. Default: `var(--ki-space-xl)`.
 - `--ki-confirmation-heading-font-family`: Typeface of the pending question. Default: `var(--ki-typography-family-heading)`.
-- `--ki-confirmation-heading-gap`: Gap between the question and tool identifier. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-confirmation-inline-gap`: Space between text and controls in a row. Default: `var(--ki-space-md)`.
 - `--ki-confirmation-padding`: Space between the prompt's edge and its content. Default: `var(--ki-space-3xl)`.
 - `--ki-confirmation-radius`: Corner radius of the confirmation surface. Default: `var(--ki-radius-big-component-xs)`.
-- `--ki-confirmation-supporting-fg`: Ink of the tool identifier and detail labels. Default: `var(--ki-text-supporting)`.
-- `--ki-corner-inline`: Small radius for an outline around inline content. Default: `var(--ki-radius-xxs)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-effect-component-primary-default-shadow`: Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur. Default: onmars `0 0 rgba(0,0,0,0)`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
-- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
-- `--ki-markdown-inline-code-backdrop-filter`: Complete backdrop filter for inline code. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-markdown-inline-code-bg`: Solid backing of an inline code span. Default: `var(--ki-surface-s2)`.
-- `--ki-markdown-inline-code-bg-image`: Optional image over the inline code backing. Default: `var(--ki-surface-image-none)`.
-- `--ki-spacing-action-hairline`: Width of the frame and divider in an action surface. Default: `var(--ki-size-border-hairline)`.
 - `--ki-surface-primary-med-em`: semantic color for surface primary med em. Default: onmars `light-dark(#1d1a16,#edebe7)`, material3 `light-dark(#6750a4,#d0bcff)`.
-- `--ki-surface-special-dark-s0-light-s2`: semantic color for surface special dark s0 light s2. Default: `light-dark(var(--ki-surface-s2),var(--ki-surface-s0))`.
-- `--ki-surface-special-light-s0-dark-s4`: semantic color for surface special light s0 dark s4. Default: `light-dark(var(--ki-surface-s0),var(--ki-surface-s4))`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-family-mono`: semantic font family for typography family mono. Default: `var(--ki-font-family-mono)`.
-- `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
 - `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
-- `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 
 ### ki-conversation
@@ -6650,7 +6609,7 @@ use one app breakpoint to hide this bar and show the wider navigation.
 
 Attributes:
 - `label` (string, default 'Main'): Accessible name of the landmark. Supply a distinct name when the page has more than one navigation landmark.
-- `variant` ("fixed" | "floating", default 'fixed'): Place the bar edge to edge or inset it as a raised pill.
+- `variant` ("fixed" | "floating", default 'fixed'): Place the bar edge to edge or inset it as a raised surface.
 
 Slots:
 - (default): Three to five direct ki-mobile-nav-item destinations.
@@ -6671,10 +6630,11 @@ CSS custom properties:
 - `--ki-mobile-nav-floating-bg`: Floating bar surface. Default: `var(--ki-surface-raised)`.
 - `--ki-mobile-nav-floating-inset`: Space beside and below the floating bar. Default: `var(--ki-navigation-bar-bar-inset)`.
 - `--ki-mobile-nav-floating-padding`: Inline padding inside the floating bar. Default: `var(--ki-navigation-bar-bar-padding)`.
-- `--ki-mobile-nav-floating-radius`: Floating bar pill shape. Default: `var(--ki-radius-round)`.
-- `--ki-mobile-nav-floating-shadow`: Elevation of the floating bar. Default: `var(--ki-elevation-e4)`.
+- `--ki-mobile-nav-floating-radius`: Floating bar corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-round)`.
+- `--ki-mobile-nav-floating-shadow`: Elevation of the floating bar. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-mobile-nav-height`: Minimum height before the safe area and border are added. Default: `var(--ki-navigation-bar-bar-height)`.
+- `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: `var(--ki-navigation-bar-destination-target)`.
 
 ### ki-mobile-nav-item
@@ -6712,7 +6672,7 @@ Slots:
 - (default): Visible destination text. Use plain text or noninteractive phrasing content.
 
 Parts:
-- `indicator`: The icon well painted on the current destination.
+- `indicator`: The icon holder and optional current destination pill.
 - `label`: The always-visible destination label.
 - `link`: The native anchor and focus target.
 
@@ -6720,26 +6680,40 @@ Events: none
 
 Methods: none
 
-CSS custom properties:
+Other CSS custom properties:
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-mobile-nav-border-width`: Bar border width. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
-- `--ki-mobile-nav-indicator-bg`: Fill behind the current destination icon. Default: `var(--ki-surface-primary-low-em)`.
+- `--ki-mobile-nav-indicator-bg`: Fill behind the current destination icon. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-primary-low-em)`.
 - `--ki-mobile-nav-indicator-block-size`: Current icon pill height. Default: `var(--ki-navigation-bar-indicator-block-size)`.
-- `--ki-mobile-nav-indicator-fg`: Icon ink on the current destination fill. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-mobile-nav-indicator-fg`: Ink of the current destination icon. Default: onmars `var(--ki-mobile-nav-item-current-fg)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-mobile-nav-indicator-inline-size`: Current icon pill width. Default: `var(--ki-navigation-bar-indicator-inline-size)`.
-- `--ki-mobile-nav-indicator-radius`: Current icon pill corner radius. Default: `var(--ki-radius-round)`.
-- `--ki-mobile-nav-item-current-fg`: Label ink of the current destination on the fixed or floating bar. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-mobile-nav-indicator-outline-width`: Outline width of the current icon indicator. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-mobile-nav-border-width)`.
+- `--ki-mobile-nav-indicator-radius`: Corner radius of the current icon indicator. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-radius-round)`.
+- `--ki-mobile-nav-item-current-bg`: Current destination background. Default: onmars `var(--ki-sidebar-item-current-bg)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-mobile-nav-item-current-fg`: Current destination ink. Default: onmars `var(--ki-sidebar-item-current-fg)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-mobile-nav-item-fg`: Foreground ink of an inactive destination on the fixed or floating bar. Default: `var(--ki-text-supporting)`.
-- `--ki-mobile-nav-item-focus-radius`: Corner radius of the keyboard focus indication. Default: `var(--ki-corner-control)`.
 - `--ki-mobile-nav-item-font-size`: Destination label font size. Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-mobile-nav-item-font-weight`: Destination label font weight. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-mobile-nav-item-gap`: Gap between the glyph and its label. Default: `var(--ki-navigation-bar-destination-gap)`.
 - `--ki-mobile-nav-item-icon-size`: Destination glyph size. Default: `var(--ki-glyph-size-md)`.
 - `--ki-mobile-nav-item-line-height`: Destination label line height. Default: `var(--ki-typography-line-height-caption-1)`.
+- `--ki-mobile-nav-item-margin-block`: Inset above and below a destination. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-zero)`.
+- `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
+- `--ki-mobile-nav-item-motion-duration`: Duration of destination colour transitions. Default: onmars `var(--ki-motion-duration-fast)`, material3 `var(--ki-motion-duration-instant)`.
+- `--ki-mobile-nav-item-radius`: Destination corner radius. Default: onmars `var(--ki-sidebar-item-radius)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: `var(--ki-navigation-bar-destination-target)`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
+#### CSS custom properties by variant and state
+
+| Variant | Tone | State | Token | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| — | — | active | `--ki-mobile-nav-item-active-bg` | onmars `var(--ki-sidebar-item-hover-bg)`, material3 `var(--ki-surface-transparent)` | Pressed destination background. |
+| — | — | focus | `--ki-mobile-nav-item-focus-radius` | onmars `var(--ki-mobile-nav-item-radius)`, material3 `var(--ki-corner-control)` | Corner radius of the keyboard focus indication. |
+| — | — | hover | `--ki-mobile-nav-item-hover-bg` | onmars `var(--ki-sidebar-item-hover-bg)`, material3 `var(--ki-surface-transparent)` | Hovered destination background. |
+| — | — | hover | `--ki-mobile-nav-item-hover-fg` | onmars `var(--ki-sidebar-item-hover-fg)`, material3 `var(--ki-mobile-nav-item-fg)` | Hovered or pressed destination ink. |
 
 ### ki-note
 
