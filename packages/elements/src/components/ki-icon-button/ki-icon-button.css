@@ -77,15 +77,9 @@ button {
      never reaches the control (bare-page contract). */
   font-family: inherit;
 
-  /* Figma Icon_button strokes are INNER and padding is zero, so the exact
-     24/32/40/48/56 square comes from border-box sizing on fixed block/inline
-     sizes — the 1px border stays inside the box (the calc(padding - border)
-     mechanic of ki-button does not apply to a padding-less square;
-     specs/022-ki-icon-button/design-extraction.md decision 3).
-     Density (spec 045): a negative step shrinks the square down to the
-     target minimum; no step grows it past its own size (A1-D3/D4), so under
-     touch the square keeps its size and the shared surface extends its
-     target to the minimum instead. */
+  /* Border-box sizing keeps the border inside the square. Reduced density can shrink the square
+   * to the target minimum. Touch density preserves the square and extends the hit area through
+   * the shared surface. */
   block-size: min(
     var(--_ki-icon-button-size),
     max(

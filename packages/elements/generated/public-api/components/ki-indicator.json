@@ -38,7 +38,7 @@
       "--ki-indicator-dot-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the indicator component for the resting dot fill: Inverse_white/alpha_48 (Black/48 light, White/48 dark) — a declared a11y deviation from the MarsUI binding Inverse_white/alpha_18, which reads 1.53:1 light and 1.64:1 dark against the page; alpha_48 is the first step of the same ramp that clears the 3:1 FR-012 and WCAG 1.4.11 ask. The scheme flip rides the semantic layer.",
+        "description": "Resting dot fill. Keep at least 3:1 contrast with the page in both schemes.",
         "replacement": null,
         "required": false,
         "type": null
@@ -54,7 +54,7 @@
       "--ki-indicator-dot-current-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the indicator component for the current dot treatment: Inverse_white/alpha_48, the same step as the resting dots — the MarsUI State=active ring vector binds the variable of the resting fill, and its alpha_18 reads 1.53-1.64:1 against the page (declared a11y deviation, FR-012). Painted as the pill ring in onmars, where elongation carries the state; as the solid dot in themes that zero the hole.",
+        "description": "Current indicator color. Onmars paints a ring. Set the hole size to zero for a solid fill and keep at least 3:1 contrast.",
         "replacement": null,
         "required": false,
         "type": null
@@ -70,7 +70,7 @@
       "--ki-indicator-dot-current-inline-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the indicator component for the current dot inline size: Space/10xl, the exact variable bound as the 32px width of the State=active pill — the MarsUI elongation lives here, never in an attribute (FR-007).",
+        "description": "32px inline size of the current indicator. Its extra width marks the current position.",
         "replacement": null,
         "required": false,
         "type": null
@@ -78,7 +78,7 @@
       "--ki-indicator-dot-current-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the indicator component for the current dot shape: Radius/radius_round bound in Figma — the pill is a radius token, never an attribute (002 shape precedent).",
+        "description": "Corner radius of the current indicator. The default makes it pill-shaped.",
         "replacement": null,
         "required": false,
         "type": null
@@ -86,7 +86,7 @@
       "--ki-indicator-dot-inline-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the indicator component for the resting dot inline size: Space/md, the exact variable bound as the 8px width of the State=inactive symbol; the painted circle is 8x8 centered in the 16px row line.",
+        "description": "8px inline size of a resting indicator. Its dot is centered in a 16px row.",
         "replacement": null,
         "required": false,
         "type": null
@@ -94,7 +94,7 @@
       "--ki-indicator-dot-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the indicator component for the resting dot shape: Radius/radius_round bound in Figma — the round dot is a radius token, never an attribute (002 shape precedent).",
+        "description": "Corner radius of the resting indicator. The default makes it circular.",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +102,7 @@
       "--ki-indicator-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the indicator component for the space between dots: Space/sm, the exact variable bound as the 6px gap of the composed Nav_indicator row (node 14195:5866, specs/024-ki-indicator/design-extraction.md).",
+        "description": "6px gap between indicators.",
         "replacement": null,
         "required": false,
         "type": null
@@ -110,7 +110,7 @@
       "--ki-indicator-motion-duration": {
         "default": null,
         "deprecatedSince": null,
-        "description": "duration used by the indicator component for the highlight transfer between dots: the Figma set documents no motion, so onmars resolves the single transition to the fast semantic duration (FR-008; disabled under reduced motion by construction).",
+        "description": "Duration of the highlight transfer between dots. Reduced motion disables the transition.",
         "replacement": null,
         "required": false,
         "type": null
@@ -118,7 +118,7 @@
       "--ki-indicator-motion-easing": {
         "default": null,
         "deprecatedSince": null,
-        "description": "easing used by the indicator component for the highlight-transfer transition (MarsUI standard curve; previously the UA default ease applied).",
+        "description": "Easing curve of the highlight transfer between dots.",
         "replacement": null,
         "required": false,
         "type": null
@@ -134,7 +134,7 @@
       "--ki-motion-easing-standard-decelerate": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Utility entrance curve. M3 md.sys.motion.easing.standard-decelerate. onmars: the MarsUI decelerate curve (ki.easing.out).",
+        "description": "Decelerating curve for everyday entrances.",
         "replacement": null,
         "required": false,
         "type": null

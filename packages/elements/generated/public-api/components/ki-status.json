@@ -12,7 +12,7 @@
       "ring": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.",
+        "description": "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -38,7 +38,7 @@
       "--ki-motion-easing-emphasized-decelerate": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Expressive entrance curve. M3 md.sys.motion.easing.emphasized-decelerate. onmars: the MarsUI decelerate curve (ki.easing.out).",
+        "description": "Decelerating curve for expressive entrances. Onmars uses its shared deceleration curve.",
         "replacement": null,
         "required": false,
         "type": null
@@ -54,7 +54,7 @@
       "--ki-status-danger-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the status component for the danger tone fill: Surface/danger_med_em, the exact variable bound to the Type=danger Status variant (Danger/500).",
+        "description": "Fill of the danger dot.",
         "replacement": null,
         "required": false,
         "type": null
@@ -62,7 +62,7 @@
       "--ki-status-info-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the status component for the info tone fill: Surface/info_high_em (Info/600 light, Info/400 dark) — one step above the med-em 500 pattern the success and danger tones follow, because Info/500 reads 2.29:1 on the light page and WCAG 1.4.11 asks 3:1 of the dot (FR-008). No Figma Status variant ships an info Type, so the fill remains an extrapolation onto the Info ramp (001 contract, 010/015 precedent) declared for founder ratification.",
+        "description": "Fill of the info dot. Use a shade that reaches 3:1 against the page in both schemes.",
         "replacement": null,
         "required": false,
         "type": null
@@ -70,7 +70,7 @@
       "--ki-status-neutral-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the status component for the neutral tone fill: ki.outline.control, the semantic 3:1 non-text floor (Black/48 light, White/48 dark; md.sys.color.outline in material3) — a declared a11y deviation from the MarsUI binding Surface/disabled_high_em (Gray/500 light, White/32 dark), which reads 2.10:1 and 2.78:1 against the page where WCAG 1.4.11 asks 3:1 of the dot (FR-008). MarsUI's disabled gray still maps to the charter neutral tone (spec Assumptions).",
+        "description": "Neutral dot fill. Keep at least 3:1 against the page surface in either scheme.",
         "replacement": null,
         "required": false,
         "type": null
@@ -78,7 +78,7 @@
       "--ki-status-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the status component for the dot shape: Radius/radius_round bound in Figma — the round dot is a radius token, never an attribute (002 shape precedent).",
+        "description": "Corner radius of the dot. The default makes it circular.",
         "replacement": null,
         "required": false,
         "type": null
@@ -86,7 +86,7 @@
       "--ki-status-ring-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the status component for the separating ring: Outline/inverse_black, the exact variable bound to Outline=True variants — white over light surfaces, black over dark ones, so the ring reads as a cutout from the underlying media (FR-002).",
+        "description": "Color of the optional ring. The scheme-aware ring separates the dot from media behind it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +102,7 @@
       "--ki-status-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the status component for the dot effects: the exact MarsUI pair on every Status variant — e1 drop (0/1/1/-0.5 in the scheme shadow color) plus inner White/12 highlight (0/3/3), i.e. Component_effect/primary_default's box-shadow layers, flat in onmars v2. Its backdrop blur is not applied: a 4px dot has nothing to blur (brief §5 perf note).",
+        "description": "Shadow and inner highlight of the status dot. Onmars v2 keeps the dot flat.",
         "replacement": null,
         "required": false,
         "type": null
@@ -110,7 +110,7 @@
       "--ki-status-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006).",
+        "description": "4px diameter of the status dot.",
         "replacement": null,
         "required": false,
         "type": null
@@ -118,7 +118,7 @@
       "--ki-status-success-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the status component for the success tone fill: Surface/success_med_em, the exact variable bound to the Type=success Status variant (Success/500).",
+        "description": "Fill of the success dot.",
         "replacement": null,
         "required": false,
         "type": null
@@ -126,7 +126,7 @@
       "--ki-status-warning-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the status component for the warning tone fill: Text/warning_high_em (Warning/800 light, Warning/300 dark) — a declared a11y deviation from the MarsUI binding Surface/warning_med_em (Warning/500), which reads 1.92:1 on the light page. No warning surface step clears the 3:1 WCAG 1.4.11 asks of the dot (Warning/600 reads 2.33:1), so the fill takes the warning ink that is legible on the page (FR-008).",
+        "description": "Fill of the warning dot. Uses a stronger warning color to reach 3:1 against the page.",
         "replacement": null,
         "required": false,
         "type": null
@@ -165,7 +165,7 @@
       "ring": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.",
+        "description": "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.",
         "replacement": null,
         "required": false,
         "type": "boolean"

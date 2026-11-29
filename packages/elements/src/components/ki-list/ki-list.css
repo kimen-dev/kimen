@@ -28,10 +28,8 @@
   border-block-end: var(--_ki-list-item-divider-width) solid var(--_ki-list-item-divider-color);
 }
 
-/* Mount entrance (MarsUI glassy soft-elevation language): rows fade/settle
- * in with a stagger of one third of the fast duration token, opacity+transform only.
- * Entirely inside the gate: reduced motion renders instantly and the visual
- * harness (which emulates reduced motion) stays deterministic. */
+/* Stagger row entrances by one third of the fast duration. Only opacity and transform animate,
+ * and reduced motion skips both. */
 @media (prefers-reduced-motion: no-preference) {
   ::slotted(ki-list-item) {
     animation: ki-list-enter var(--ki-motion-duration-medium-1) var(--ki-motion-easing-out)

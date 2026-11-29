@@ -3,27 +3,27 @@
     "alert": {
       "padding-inline": {
         "$value": "{ki.space.xl}",
-        "$description": "dimension used by the alert component for the card padding inline (MarsUI Alert master List_wrap card: 12px on all four sides)."
+        "$description": "Inline padding inside the alert card (12px)."
       },
       "padding-block": {
         "$value": "{ki.space.xl}",
-        "$description": "dimension used by the alert component for the card padding block (MarsUI Alert master List_wrap card: 12px on all four sides)."
+        "$description": "Block padding inside the alert card (12px)."
       },
       "gap": {
         "$value": "{ki.space.xl}",
-        "$description": "dimension used by the alert component for the card stack gap between icon, text and actions (MarsUI Alert master List_wrap gap Space/xl 12px)."
+        "$description": "12px gap between the alert icon, text and actions."
       },
       "text-gap": {
         "$value": "{ki.space.xs}",
-        "$description": "dimension used by the alert component for the heading-to-message stack gap (MarsUI Text_wrap 4px, decoupled from the outer 12px card gap)."
+        "$description": "4px gap between the heading and message, independent of the outer card gap."
       },
       "radius": {
         "$value": "{ki.radius.big-component.xs}",
-        "$description": "dimension used by the alert component for the card radius (MarsUI Alert master List_wrap big_component/radius_xs 16px; the shell around it has its own radius)."
+        "$description": "16px corner radius of the card inside the separately styled shell."
       },
       "border-width": {
         "$value": "{ki.space.zero}",
-        "$description": "dimension used by the alert component for the card border width (the MarsUI Alert master card stroke is fully transparent). onmars v2 draws a hairline (spec 011 A2); material3 keeps its 2px border via its override."
+        "$description": "Card border width. Onmars v2 uses a hairline and Material 3 uses 2px."
       },
       "font-size": {
         "$value": "{ki.typography.size.body-1}",
@@ -35,7 +35,7 @@
       },
       "message-line-height": {
         "$value": "{ki.typography.line-height.para}",
-        "$description": "dimension used by the alert component for message line height (MarsUI description is 13/20 line_height/para; the heading keeps 15/24)."
+        "$description": "Message line height (20px at the default 13px text size). The heading uses its own line height."
       },
       "heading-font-family": {
         "$value": "{ki.typography.family.heading}",
@@ -47,7 +47,7 @@
       },
       "heading-font-weight": {
         "$value": "{ki.typography.weight.body.medium}",
-        "$description": "font weight used by the alert component for heading font weight (MarsUI UI/Body 2/medium: weight 600 on the master heading)."
+        "$description": "Heading font weight (600)."
       },
       "dismiss-size": {
         "$value": "{ki.space.7xl}",
@@ -55,16 +55,16 @@
       },
       "dismiss-icon-size": {
         "$value": "{ki.space.3xl}",
-        "$description": "dimension used by the alert component for dismiss icon size (Figma close glyph box 16px inside the 24px raised circle; repointed from 18px per the fidelity audit)."
+        "$description": "Dismiss glyph size (16px inside a 24px target)."
       },
       "neutral": {
         "bg": {
           "$value": "{ki.surface.special.light-s0-dark-s2}",
-          "$description": "color used by the alert component for the neutral card background (MarsUI Alert master: the List_wrap card is Surface/special/light-s0-dark-s2 in every tone). onmars v2 keeps that card for the neutral tone and edges it with a hairline (spec 011 A2)."
+          "$description": "Neutral card fill. Pair with the neutral border for a subtle edge in Onmars."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
-          "$description": "color used by the alert component for the neutral card foreground: heading and message ink (MarsUI Alert master Text/high-em in every tone; the message keeps this 4.5:1 ink instead of the master Text/low-em, spec 011 A1-D8)."
+          "$description": "Heading and message color on the neutral card. Keep at least 4.5:1 against its fill."
         },
         "border": {
           "$value": "{ki.outline.none}",
@@ -72,99 +72,99 @@
         },
         "icon-bg": {
           "$value": "{ki.surface.primary-base-em-alpha}",
-          "$description": "color used by the alert component for the neutral icon frame (MarsUI Alert master Feature-icon Surface/primary-base-em-alpha at 12%: the master variable itself, not the heavier primary-tint content fill, so the primary glyph clears 4.5:1 in dark). onmars v2 keeps the accent off it: the frame takes the neutral card surface."
+          "$description": "Background behind the neutral icon. Onmars matches it to the card fill."
         },
         "icon-fg": {
           "$value": "{ki.text.primary-high-em}",
-          "$description": "color used by the alert component for the neutral icon glyph (MarsUI Alert master Feature-icon glyph Text/primary-high-em). onmars v2 draws it in the neutral text.high-em ink."
+          "$description": "Neutral icon color. Onmars uses high-emphasis neutral text color."
         }
       },
       "success": {
         "bg": {
           "$value": "{ki.surface.special.light-s0-dark-s2}",
-          "$description": "color used by the alert component for the success card background (MarsUI Alert master: the List_wrap card is Surface/special/light-s0-dark-s2 in every tone). onmars v2 tints the card with surface.success-tint so the tone reads on the whole card (spec 011 A2); other themes may tint it per tone here too."
+          "$description": "Fill of the success card. Onmars v2 uses a tint to carry the tone across the card."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
-          "$description": "color used by the alert component for the success card foreground: heading and message ink (MarsUI Alert master Text/high-em in every tone; the message keeps this 4.5:1 ink instead of the master Text/low-em, spec 011 A1-D8)."
+          "$description": "Heading and message color on the success card. Keep at least 4.5:1 against its fill."
         },
         "border": {
           "$value": "{ki.outline.none}",
-          "$description": "color used by the alert component for the success card edge (MarsUI draws no tone border on any alert/note/toast surface). onmars v2 draws the outline.success-low-em hairline around the tinted card (spec 011 A2)."
+          "$description": "Border color of the success card. Onmars v2 draws a subtle tinted edge."
         },
         "icon-bg": {
           "$value": "{ki.surface.success-tint}",
-          "$description": "color used by the alert component for the success icon frame (MarsUI Alert master Feature-icon Surface/success-base-em-alpha at 12%)."
+          "$description": "Background behind the success icon, tinted to match the card tone."
         },
         "icon-fg": {
           "$value": "{ki.text.success-high-em}",
-          "$description": "color used by the alert component for the success icon glyph (MarsUI Alert master Feature-icon glyph Text/success-high-em)."
+          "$description": "Color of the success icon. Keep it distinguishable against the icon frame."
         }
       },
       "danger": {
         "bg": {
           "$value": "{ki.surface.special.light-s0-dark-s2}",
-          "$description": "color used by the alert component for the danger card background (MarsUI Alert master: the List_wrap card is Surface/special/light-s0-dark-s2 in every tone). onmars v2 tints the card with surface.danger-tint so the tone reads on the whole card (spec 011 A2); other themes may tint it per tone here too."
+          "$description": "Fill of the danger card. Onmars v2 uses a tint to carry the tone across the card."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
-          "$description": "color used by the alert component for the danger card foreground: heading and message ink (MarsUI Alert master Text/high-em in every tone; the message keeps this 4.5:1 ink instead of the master Text/low-em, spec 011 A1-D8)."
+          "$description": "Heading and message color on the danger card. Keep at least 4.5:1 against its fill."
         },
         "border": {
           "$value": "{ki.outline.none}",
-          "$description": "color used by the alert component for the danger card edge (MarsUI draws no tone border on any alert/note/toast surface). onmars v2 draws the outline.danger-low-em hairline around the tinted card (spec 011 A2)."
+          "$description": "Border color of the danger card. Onmars v2 draws a subtle tinted edge."
         },
         "icon-bg": {
           "$value": "{ki.surface.danger-tint}",
-          "$description": "color used by the alert component for the danger icon frame (MarsUI Alert master Feature-icon Surface/danger-base-em-alpha at 12%)."
+          "$description": "Background behind the danger icon, tinted to match the card tone."
         },
         "icon-fg": {
           "$value": "{ki.text.danger-high-em}",
-          "$description": "color used by the alert component for the danger icon glyph (MarsUI Alert master Feature-icon glyph Text/danger-high-em)."
+          "$description": "Color of the danger icon. Keep it distinguishable against the icon frame."
         }
       },
       "info": {
         "bg": {
           "$value": "{ki.surface.special.light-s0-dark-s2}",
-          "$description": "color used by the alert component for the info card background (MarsUI Alert master: the List_wrap card is Surface/special/light-s0-dark-s2 in every tone). onmars v2 tints the card with surface.info-tint so the tone reads on the whole card (spec 011 A2); other themes may tint it per tone here too."
+          "$description": "Fill of the info card. Onmars v2 uses a tint to carry the tone across the card."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
-          "$description": "color used by the alert component for the info card foreground: heading and message ink (MarsUI Alert master Text/high-em in every tone; the message keeps this 4.5:1 ink instead of the master Text/low-em, spec 011 A1-D8)."
+          "$description": "Heading and message color on the info card. Keep at least 4.5:1 against its fill."
         },
         "border": {
           "$value": "{ki.outline.none}",
-          "$description": "color used by the alert component for the info card edge (MarsUI draws no tone border on any alert/note/toast surface). onmars v2 draws the outline.info-low-em hairline around the tinted card (spec 011 A2)."
+          "$description": "Border color of the info card. Onmars v2 draws a subtle tinted edge."
         },
         "icon-bg": {
           "$value": "{ki.surface.info-tint}",
-          "$description": "color used by the alert component for the info icon frame (MarsUI Alert master Feature-icon Surface/info-base-em-alpha at 12%)."
+          "$description": "Background behind the info icon, tinted to match the card tone."
         },
         "icon-fg": {
           "$value": "{ki.text.info-high-em}",
-          "$description": "color used by the alert component for the info icon glyph (MarsUI Alert master Feature-icon glyph Text/info-high-em)."
+          "$description": "Color of the info icon. Keep it distinguishable against the icon frame."
         }
       },
       "warning": {
         "bg": {
           "$value": "{ki.surface.special.light-s0-dark-s2}",
-          "$description": "color used by the alert component for the warning card background (MarsUI Alert master: the List_wrap card is Surface/special/light-s0-dark-s2 in every tone). onmars v2 tints the card with surface.warning-tint so the tone reads on the whole card (spec 011 A2); other themes may tint it per tone here too."
+          "$description": "Fill of the warning card. Onmars v2 uses a tint to carry the tone across the card."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
-          "$description": "color used by the alert component for the warning card foreground: heading and message ink (MarsUI Alert master Text/high-em in every tone; the message keeps this 4.5:1 ink instead of the master Text/low-em, spec 011 A1-D8)."
+          "$description": "Heading and message color on the warning card. Keep at least 4.5:1 against its fill."
         },
         "border": {
           "$value": "{ki.outline.none}",
-          "$description": "color used by the alert component for the warning card edge (MarsUI draws no tone border on any alert/note/toast surface). onmars v2 draws the outline.warning-low-em hairline around the tinted card (spec 011 A2)."
+          "$description": "Border color of the warning card. Onmars v2 draws a subtle tinted edge."
         },
         "icon-bg": {
           "$value": "{ki.surface.warning-tint}",
-          "$description": "color used by the alert component for the warning icon frame (MarsUI Alert master Feature-icon Surface/warning-base-em-alpha at 12%)."
+          "$description": "Background behind the warning icon, tinted to match the card tone."
         },
         "icon-fg": {
           "$value": "{ki.text.warning-high-em}",
-          "$description": "color used by the alert component for the warning icon glyph (MarsUI Alert master Feature-icon glyph Text/warning-high-em)."
+          "$description": "Color of the warning icon. Keep it distinguishable against the icon frame."
         }
       },
       "dismiss": {
@@ -175,11 +175,11 @@
         },
         "border-width": {
           "$value": "{ki.size.border.hairline}",
-          "$description": "dimension used by the alert component for the dismiss chip outline (MarsUI 24px circle: 1px Outline/secondary_button_top hairline)."
+          "$description": "1px outline around the circular dismiss control."
         },
         "radius": {
           "$value": "{ki.radius.round}",
-          "$description": "dimension used by the alert component for the dismiss chip shape (MarsUI Radius/radius_round full circle)."
+          "$description": "Corner radius of the dismiss control. The default makes it circular."
         },
         "rest": {
           "fg": {
@@ -194,7 +194,7 @@
           },
           "bg": {
             "$value": "{ki.surface.hover-overlay-inverse}",
-            "$description": "color used by the alert component for dismiss hover background (MarsUI hover mechanism: hover-overlay-inverse Black/3 wash)."
+            "$description": "Hover overlay on the dismiss control's resting surface."
           }
         },
         "active": {
@@ -220,26 +220,26 @@
         "shadow": {
           "$value": "{ki.focus.primary}",
           "$type": "shadow",
-          "$description": "shadow used by the alert dismiss control for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator)."
+          "$description": "3px focus glow. Pair it with the opaque focus indicator."
         }
       },
       "shell": {
         "padding": {
           "$value": "{ki.space.xl}",
-          "$description": "dimension used by the alert component for the shell padding around the card (MarsUI Alert master: 12px on all four sides). onmars v2 and material3 set it to zero, so the alert paints as one flat card (spec 011 A2, S31)."
+          "$description": "Padding around the inner card. Onmars v2 and Material 3 set it to zero for a single flat card."
         },
         "radius": {
           "$value": "{ki.radius.big-component.lg}",
-          "$description": "dimension used by the alert component for the shell radius (MarsUI Alert master big_component/radius_lg 28px). A flat theme gives the shell the card radius."
+          "$description": "Outer shell radius. For a flat alert, match the card radius."
         },
         "bg": {
           "$value": "{ki.inverse-white.alpha-3}",
-          "$description": "color used by the alert component for the shell wash (MarsUI Alert master Inverse-white/alpha-2: the nearest step of the Kimen inverse-white ramp, Black/3 light and White/3 dark). onmars v2 and material3 paint no shell: it is transparent."
+          "$description": "Tint on the outer shell. Onmars v2 and Material 3 use a transparent shell."
         },
         "backdrop-blur": {
           "$value": "{ki.effect.component.backdrop-blur}",
           "$type": "dimension",
-          "$description": "backdrop blur used by the alert component behind the shell (MarsUI Alert master BACKGROUND_BLUR Blur/24 = CSS 12px; reduced transparency and material3 resolve to blur none through the semantic token).",
+          "$description": "Blur behind the alert shell. Reduced transparency and Material 3 disable it.",
           "$deprecated": "Use a complete filter value so a flat theme can turn compositing off.",
           "$extensions": {
             "dev.kimen.deprecation": {
@@ -259,27 +259,27 @@
         "shadow": {
           "$value": "{ki.elevation.e5}",
           "$type": "shadow",
-          "$description": "shadow used by the alert component for the card elevation (MarsUI Alert master List_wrap: elevation ramp level e5). An inline alert does not float, so onmars v2 and material3 lay the card flat."
+          "$description": "Elevation shadow of the card. Onmars v2 and Material 3 keep inline alerts flat."
         }
       },
       "icon": {
         "size": {
           "$value": "{ki.space.10xl}",
-          "$description": "dimension used by the alert component for the icon frame (MarsUI Alert master Feature-icon size xs: 32px)."
+          "$description": "32px frame around the alert icon."
         },
         "radius": {
           "$value": "{ki.radius.round}",
-          "$description": "dimension used by the alert component for the icon frame radius (MarsUI Alert master Feature-icon: a circle)."
+          "$description": "Corner radius of the alert icon frame. The default makes it circular."
         },
         "glyph-size": {
           "$value": "{ki.space.5xl}",
-          "$description": "dimension used by the alert component for the icon glyph inside the frame (MarsUI Alert master Feature-icon glyph 20px)."
+          "$description": "20px glyph inside the alert icon frame."
         }
       },
       "actions": {
         "gap": {
           "$value": "{ki.space.xl}",
-          "$description": "dimension used by the alert component for the gap between slotted actions (MarsUI Alert master CTAs gap Space/xl 12px)."
+          "$description": "12px gap between slotted actions."
         }
       }
     },

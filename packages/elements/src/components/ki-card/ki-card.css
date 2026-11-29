@@ -1,10 +1,5 @@
-/* Tokens only (Art. VI): every visual value resolves from a --ki-* token.
- * Logical properties only (Art. IV): direction-agnostic by construction.
- *
- * MarsUI region spacing (Dashboard_info 16189:4286 / Chart 16187:3670): the
- * SURFACE carries one block padding (space/3xl 16px) and the regions carry
- * only their inline padding; rows are separated by the card flex gap, never
- * by stacked region paddings. */
+/* The card supplies block padding and the gap between regions. Regions supply their own inline
+ * padding. This keeps spacing consistent when regions are omitted. */
 :host {
   --_ki-card-bg: var(--ki-card-bg);
   --_ki-card-fg: var(--ki-card-fg);
@@ -122,15 +117,12 @@
   display: none;
 }
 
-/* MarsUI media inset (Chart master): the media region insets inline only
- * (space/md); block rhythm comes from the card gap and surface padding. */
+/* Inset the media inline. The card's gap and surface padding provide block spacing. */
 [part="media"] {
   padding-inline: var(--_ki-card-media-padding);
 }
 
-/* Slotted media conforms to the card's inline size instead of driving the
- * layout with its intrinsic size (ki-video ::slotted precedent), and takes
- * the MarsUI nested-media radius (Radius/big_component/radius_sm). */
+/* Slotted media fits the card's inline size and uses the separate media radius. */
 slot[name="media"]::slotted(img),
 slot[name="media"]::slotted(video) {
   display: block;
@@ -151,9 +143,7 @@ slot[name="media"]::slotted(video) {
   padding-inline: var(--_ki-card-footer-padding);
 }
 
-/* Micro-motion (MarsUI soft-elevation language). Only the transitions and
- * the entrance animation are gated: under reduced motion every end state
- * still applies instantly (ki-switch/ki-dialog gating pattern). */
+/* Reduced motion skips transitions and entrance animation while applying every end state. */
 @media (prefers-reduced-motion: no-preference) {
   :host {
     animation: ki-card-enter var(--ki-motion-duration-medium-1) var(--ki-motion-easing-out) both;
@@ -178,9 +168,8 @@ slot[name="media"]::slotted(video) {
   }
 }
 
-/* Resting e1 rises to e2 on hover — the two MarsUI resting levels. The end
- * state lives outside the motion gate so reduced-motion users still get it,
- * but inside the hover-capability gate (pointer-capability contract). */
+/* Hover lifts the card from elevation e1 to e2. The lift still applies instantly under reduced
+ * motion on hover-capable pointers. */
 @media (hover: hover) {
   :host(:hover)
     [part="card"]:not(

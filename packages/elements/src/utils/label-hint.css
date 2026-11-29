@@ -17,10 +17,8 @@
   column-gap: var(--_ki-label-hint-gap);
 }
 
-/* The secondary run of MarsUI Input_label: the label's size and line height,
-   inherited, and the normal body weight. Its ink is the supporting-text role,
-   not the master's Text/low_em, which reads 2.8-3.13:1 on the onmars light
-   surfaces (spec 047 D5). */
+/* The hint inherits the label size and line height and uses supporting text color at normal body
+ * weight. */
 [part="label-hint"] {
   color: var(--_ki-label-hint-fg);
   font-weight: var(--ki-typography-weight-body-normal);

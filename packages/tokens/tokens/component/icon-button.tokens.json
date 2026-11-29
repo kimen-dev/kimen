@@ -4,11 +4,11 @@
       "xs": {
         "size": {
           "$value": "{ki.space.7xl}",
-          "$description": "dimension used by the icon button component for xs box (24px square, Figma Space/7xl)."
+          "$description": "Box at size xs (24px)."
         },
         "icon-size": {
           "$value": "{ki.space.3xl}",
-          "$description": "dimension used by the icon button component for xs icon size (MarsUI Icon/Placeholder_xs 16px — one step above the button xs icon)."
+          "$description": "Icon size at size xs (16px)."
         },
         "spinner-size": {
           "$value": "{ki.space.3xl}",
@@ -22,7 +22,7 @@
         },
         "icon-size": {
           "$value": "{ki.space.4xl}",
-          "$description": "dimension used by the icon button component for sm icon size (MarsUI Placeholder_sm 18px)."
+          "$description": "Icon size at size sm (18px)."
         },
         "spinner-size": {
           "$value": "{ki.space.4xl}",
@@ -32,11 +32,11 @@
       "md": {
         "size": {
           "$value": "{ki.space.12xl}",
-          "$description": "dimension used by the icon button component for md box (40px square, Figma node 10078:3129)."
+          "$description": "Box at size md (40px)."
         },
         "icon-size": {
           "$value": "{ki.space.5xl}",
-          "$description": "dimension used by the icon button component for md icon size (MarsUI Placeholder_md 20px — the button md icon is 18px, 002 §3)."
+          "$description": "20px icon inside the medium icon button."
         },
         "spinner-size": {
           "$value": "{ki.space.5xl}",
@@ -50,7 +50,7 @@
         },
         "icon-size": {
           "$value": "{ki.space.7xl}",
-          "$description": "dimension used by the icon button component for lg icon size (MarsUI Placeholder_lg 24px)."
+          "$description": "Icon size at size lg (24px)."
         },
         "spinner-size": {
           "$value": "{ki.space.7xl}",
@@ -64,7 +64,7 @@
         },
         "icon-size": {
           "$value": "{ki.space.9xl}",
-          "$description": "dimension used by the icon button component for xl icon size (MarsUI Placeholder_xl 28px)."
+          "$description": "Icon size at size xl (28px)."
         },
         "spinner-size": {
           "$value": "{ki.space.9xl}",

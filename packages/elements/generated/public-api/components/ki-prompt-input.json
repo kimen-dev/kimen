@@ -190,7 +190,7 @@
       "--ki-button-primary-neutral-disabled-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral disabled background. Deliberate deviation: Figma disabled is Surface/disabled_base_em gray.100 with gray.400 text (≈1.4:1); Kimen keeps gray.200 for contrast (precedent 010 D2, pending founder ratification).",
+        "description": "Disabled neutral primary fill. Pair with the disabled foreground for readable text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -206,7 +206,7 @@
       "--ki-button-primary-neutral-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral disabled foreground. Deliberate deviation: Figma disabled text is text/base_em gray.400 (≈1.4:1 on gray.100); Kimen keeps text.muted gray.700 for readable disabled text (precedent 010 D2, pending founder ratification).",
+        "description": "Disabled neutral primary text color. Pair with the disabled background for readable text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -214,7 +214,7 @@
       "--ki-button-primary-neutral-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral rest background (MarsUI Surface/primary_med_em, brand 500).",
+        "description": "Resting fill of the neutral primary button. Uses the brand color by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-button-primary-neutral-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral rest border (MarsUI top/inline edge; none in onmars v2).",
+        "description": "Top and inline border color of the neutral primary button at rest. Transparent in Onmars v2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -238,7 +238,7 @@
       "--ki-button-secondary-neutral-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral rest background (MarsUI Surface/special/secondary_alpha_base: neutral, not a brand tint; white in onmars v2).",
+        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
         "replacement": null,
         "required": false,
         "type": null
@@ -246,7 +246,7 @@
       "--ki-button-secondary-neutral-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral rest border (MarsUI top/inline edge).",
+        "description": "Top and inline border color of the neutral secondary button at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -254,7 +254,7 @@
       "--ki-button-secondary-neutral-rest-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral rest foreground (MarsUI text/high_em).",
+        "description": "Neutral secondary button text color at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-button-sm-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for sm radius (Button master 8003:300 binds Radius/small-component/sm, the scale a radius mode reassigns).",
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -326,7 +326,7 @@
       "--ki-icon-button-sm-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the icon button component for sm icon size (MarsUI Placeholder_sm 18px).",
+        "description": "Icon size at size sm (18px).",
         "replacement": null,
         "required": false,
         "type": null

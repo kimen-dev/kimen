@@ -60,9 +60,8 @@ export const RingOverAvatar: Story = {
         background: 'var(--ki-surface-primary-med-em)',
       }}
     >
-      {/* Dot centered on the circle's 315-degree point (100% - 50%/sqrt(2) of
-          the box per axis) so the ring reads as a cutout from the avatar
-          pixels beneath, exactly the MarsUI overlay composition. */}
+      {/* Center the dot on the avatar's 315-degree point so the ring cuts through the photo
+       * underneath. */}
       <ki-status
         {...args}
         tone="success"

@@ -33,7 +33,7 @@ export const Payloads: Story = {
   ),
 };
 
-/** The MarsUI shape axis: square modules beside the round-module variant. */
+/** Square modules beside the round-module variant. */
 export const Shapes: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--ki-space-3xl)', alignItems: 'center' }}>

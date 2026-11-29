@@ -79,9 +79,9 @@ None.
 
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-motion-distance-sm`: Motion travel distance sm (4px): small slide/settle offsets. Default: `var(--ki-space-xs)`.
-- `--ki-motion-duration-medium-1`: M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base). Default: onmars `var(--ki-duration-moderate)`, material3 `250ms`.
+- `--ki-motion-duration-medium-1`: Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms. Default: onmars `var(--ki-duration-moderate)`, material3 `250ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
-- `--ki-tab-panel-bg`: color used by the tab panel component for background (Tab_nav masters have no panel chrome: content sits on the ambient surface; the panel never paints a surface it does not own). Default: `var(--ki-transparent-inverse)`.
+- `--ki-tab-panel-bg`: Tab panel background. The default shows the surrounding surface through the panel. Default: `var(--ki-transparent-inverse)`.
 - `--ki-tab-panel-fg`: color used by the tab panel component for foreground (pairs a scheme-correct text color with whatever ground the transparent panel sits on — fixes black-on-black slotted text in dark). Default: `var(--ki-text-high-em)`.
 - `--ki-tab-panel-focus-ring-color`: color used by the tab panel component for focus ring color. Default: `var(--ki-focus-ring-color)`.
 - `--ki-tab-panel-focus-ring-offset`: dimension used by the tab panel component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.

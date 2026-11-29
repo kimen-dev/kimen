@@ -16,6 +16,7 @@ const REPOSITORY_WIDE = [
   /pnpm run deadcode$/u,
   /pnpm run check:api$/u,
   /check-generated-sync\.mjs \w+$/u,
+  /check-design-provenance\.mjs$/u,
 ];
 const WORKSPACE_BUILD = /pnpm exec nx run-many -t build$/u;
 

@@ -30,7 +30,7 @@
       "--ki-badge-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for border width (MarsUI tone tags carry width 0 in default state; only the neutral type draws its 1px edge via ki.badge.neutral.border-width. material3 keeps its border via its override).",
+        "description": "Border width of colored badges. Onmars leaves them borderless and gives neutral badges a separate border. Material 3 sets its own width.",
         "replacement": null,
         "required": false,
         "type": null
@@ -38,7 +38,7 @@
       "--ki-badge-danger-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the badge component for danger background (MarsUI Surface/danger_base_em_alpha: tone-500 at 12% light — the tint composites over any surface and the dark alias adapts automatically).",
+        "description": "Danger badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -78,7 +78,7 @@
       "--ki-badge-info-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the badge component for info background (MarsUI Surface/info_base_em_alpha: tone-500 at 12% light — the tint composites over any surface and the dark alias adapts automatically).",
+        "description": "Info badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +102,7 @@
       "--ki-badge-md-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for md font size (MarsUI UI/Caption 2: 12px at both sm and md; only xs drops to Caption 1).",
+        "description": "12px label size for medium badges.",
         "replacement": null,
         "required": false,
         "type": null
@@ -110,7 +110,7 @@
       "--ki-badge-md-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for md height (MarsUI Tag md outer height 28px).",
+        "description": "Height at size md (28px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -118,7 +118,7 @@
       "--ki-badge-md-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for md line height (MarsUI caption_2 16px).",
+        "description": "Line height at size md (16px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -126,7 +126,7 @@
       "--ki-badge-md-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for md padding inline (MarsUI total text inset 10px; paired with the border-width 0 + border-box change so the badge does not shrink).",
+        "description": "Inline padding at size md (10px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -134,7 +134,7 @@
       "--ki-badge-md-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for md radius (MarsUI Tag: Radius/component/radius_sm 8px at both sm and md).",
+        "description": "Radius at size md (8px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +142,7 @@
       "--ki-badge-neutral-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the badge component for neutral background (MarsUI secondary Tag: Surface/special/secondary_alpha_base, the same fill as ki-button secondary; opaque white in onmars v2, translucent only where a theme turns that back on. material3 keeps the opaque s2 chip via its override).",
+        "description": "Neutral badge fill. Onmars v2 uses opaque white and Material 3 uses the raised s2 surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -150,7 +150,7 @@
       "--ki-badge-neutral-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the badge component for neutral border (MarsUI secondary Tag edge: Outline/secondary_button_top; drawn at ki.badge.neutral.border-width).",
+        "description": "Neutral badge border color. Adjust the neutral border width separately.",
         "replacement": null,
         "required": false,
         "type": null
@@ -158,7 +158,7 @@
       "--ki-badge-neutral-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for the neutral border width: MarsUI draws the 1px edge only on this type.",
+        "description": "Neutral badge border width (1px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -198,7 +198,7 @@
       "--ki-badge-sm-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for sm padding inline (MarsUI total text inset 8px; paired with the border-width 0 + border-box change).",
+        "description": "Inline padding at size sm (8px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -206,7 +206,7 @@
       "--ki-badge-sm-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for sm radius (MarsUI Tag silhouette is an 8px rounded rect — Radius/component/radius_sm — never a pill).",
+        "description": "Radius at size sm (8px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -214,7 +214,7 @@
       "--ki-badge-success-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the badge component for success background (MarsUI Surface/success_base_em_alpha: tone-500 at 12% light — the tint composites over any surface and the dark alias adapts automatically).",
+        "description": "Success badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -238,7 +238,7 @@
       "--ki-badge-warning-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the badge component for warning background (MarsUI Surface/warning_base_em_alpha: tone-500 at 12% light — the tint composites over any surface and the dark alias adapts automatically).",
+        "description": "Warning badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-badge-xs-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for xs font size (Tag 10106:4651 xs). Figma draws caption_1, 10px; caption_2, 12px, is the smallest text the library ships (spec 050 D7).",
+        "description": "12px text for the extra-small size.",
         "replacement": null,
         "required": false,
         "type": null
@@ -286,7 +286,7 @@
       "--ki-badge-xs-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for xs padding inline (Tag 10106:4651 xs: Space/xs plus the Text_wrap Space/xxs, 6px).",
+        "description": "Inline padding at size xs (6px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -294,7 +294,7 @@
       "--ki-badge-xs-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the badge component for xs radius (Tag 10106:4651 xs binds Radius/small-component/xs).",
+        "description": "Radius at size xs.",
         "replacement": null,
         "required": false,
         "type": null
@@ -302,7 +302,7 @@
       "--ki-effect-component-secondary-default-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "MarsUI Component_effect/secondary_default: drop 0/2/1.5/-0.5 plus inner White/3 0/2/3. Pair with --ki-effect-component-backdrop-filter.",
+        "description": "Resting secondary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
         "replacement": null,
         "required": false,
         "type": null

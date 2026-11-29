@@ -201,7 +201,7 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ### Added
 
-- `@kimen/tokens`: the MarsUI design DNA as new public `--ki-*` tokens — a
+- `@kimen/tokens`: new public `--ki-*` tokens for visual effects and surface sizes — a
   six-step elevation shadow ramp, glass effect recipes with backdrop blur,
   3px scheme-aware focus rings, and a dedicated surface-size scale that gives
   dialogs, tooltips and listboxes real min/max dimensions instead of reusing
@@ -219,7 +219,7 @@ are generated through [the release pull request](./docs/releasing.md).
 - Storybook 10 component workshop + GitHub Pages docs deploy ([#5](https://github.com/kimen-dev/kimen/pull/5))
 - harden project integrity ([#36](https://github.com/kimen-dev/kimen/pull/36))
 - consolidate the visual-fidelity train onto main (fases T, M3, V, Q, D) ([#50](https://github.com/kimen-dev/kimen/pull/50))
-- MarsUI fidelity pixel pass — Storybook truthful, components pixel-matched, subtle motion ([#101](https://github.com/kimen-dev/kimen/pull/101))
+- Refine component styling and motion and update the Storybook examples ([#101](https://github.com/kimen-dev/kimen/pull/101))
 - GenUI review batch — catalog hardening + @kimen/emitter + framework wrappers ([#150](https://github.com/kimen-dev/kimen/pull/150))
 - **adapter-a2ui:** A2UI protocol adapter — render through the guardrail (spec 029) ([#59](https://github.com/kimen-dev/kimen/pull/59))
 - **adapter-a2ui:** accept A2UI 1.0 alongside 0.9.1 (spec 039) ([#279](https://github.com/kimen-dev/kimen/pull/279))
@@ -311,7 +311,7 @@ are generated through [the release pull request](./docs/releasing.md).
 - **site:** ship redesigned landing, docs shell, and playground ([#127](https://github.com/kimen-dev/kimen/pull/127))
 - **site:** publish the site at kimen.dev from Cloudflare Pages ([#134](https://github.com/kimen-dev/kimen/pull/134))
 - **site:** redesign kimen.dev to onmars v2 ([#499](https://github.com/kimen-dev/kimen/pull/499), [#504](https://github.com/kimen-dev/kimen/pull/504))
-- **tokens:** onmars theme sources from MarsUI with light+dark build ([0aaad79e](https://github.com/kimen-dev/kimen/commit/0aaad79e))
+- **tokens:** build the onmars theme for light and dark schemes ([0aaad79e](https://github.com/kimen-dev/kimen/commit/0aaad79e))
 - **tokens:** declare each token once and theme by subtree ([#259](https://github.com/kimen-dev/kimen/pull/259))
 - **tokens:** deprecate the 85 component tokens nothing paints (spec 041) ([#289](https://github.com/kimen-dev/kimen/pull/289))
 - **tokens:** more contrast and reduced transparency modes (specs 043, 044) ([#292](https://github.com/kimen-dev/kimen/pull/292))
@@ -322,13 +322,12 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ### Changed
 
-- `ki-button` restyled to MarsUI visual fidelity, variant by variant:
-  primary hover now lightens over a glass shadow stack, secondary becomes
+- `ki-button` updates the styling of its variants. The
+  primary variant hover now lightens over a glass shadow stack, secondary becomes
   neutral glass with backdrop blur, bevel borders and exact per-size heights
   (24/32/40/48/56px) render as designed; danger/success primary and disabled
-  colors deliberately diverge from the design source to preserve WCAG
-  contrast.
-- All components adopt the MarsUI language: the double focus ring (3px glow
+  colors preserve WCAG contrast.
+- Components share focus and elevation tokens. The double focus ring (3px glow
   under the opaque WCAG indicator) lands on every form control and tab,
   card/dialog/select-listbox/tooltip move onto the shared elevation ramp,
   and dialog widths now come from the new surface-size tokens.
@@ -423,7 +422,7 @@ are generated through [the release pull request](./docs/releasing.md).
 ### Fixed
 
 - match canonical founder login ([#34](https://github.com/kimen-dev/kimen/pull/34))
-- the bare-page contract, the MarsUI focus ring, and 13 false-negative specs ([#63](https://github.com/kimen-dev/kimen/pull/63))
+- the bare-page contract, the shared focus ring, and 13 false-negative specs ([#63](https://github.com/kimen-dev/kimen/pull/63))
 - the five semgrep findings that have kept the security gate red since 17 July ([#70](https://github.com/kimen-dev/kimen/pull/70))
 - ⚠️  **adapter-a2ui:** speak A2UI v0.9.1 instead of a v0.8 dialect ([#190](https://github.com/kimen-dev/kimen/pull/190))
 - ⚠️  **adapter-mcp-apps:** speak the MCP Apps 2026-01-26 lifecycle ([#187](https://github.com/kimen-dev/kimen/pull/187))
@@ -489,7 +488,7 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements:** pressed paints from rest in every input modality ([#71](https://github.com/kimen-dev/kimen/pull/71), [#242](https://github.com/kimen-dev/kimen/pull/242))
 - **elements:** close the accessibility gaps axe cannot see ([#258](https://github.com/kimen-dev/kimen/pull/258))
 - **elements:** resolve children read by property and survive a move in the document ([#311](https://github.com/kimen-dev/kimen/pull/311))
-- **elements:** align six components with their Figma masters and show disabled under forced colors ([#325](https://github.com/kimen-dev/kimen/pull/325))
+- **elements:** refine the styling of six components and show disabled states in forced colors ([#325](https://github.com/kimen-dev/kimen/pull/325))
 - **elements:** make components and the browser suite work in Firefox and WebKit ([#326](https://github.com/kimen-dev/kimen/pull/326))
 - **elements:** dim the ki-select label when disabled, and follow hover and focus ([#350](https://github.com/kimen-dev/kimen/pull/350))
 - **elements:** let ki-input shrink with narrow columns ([#348](https://github.com/kimen-dev/kimen/pull/348), [#417](https://github.com/kimen-dev/kimen/pull/417))

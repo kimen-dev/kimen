@@ -139,14 +139,10 @@
   inset-inline-start: calc(anchor(self-end) + var(--_ki-tooltip-offset));
 }
 
-/* The arrow of the Tooltip master (12089:7621): 16px across and 8px deep in
- * every direction, pointing at the trigger. A square of side depth * sqrt(2)
- * turned 45 degrees and centred on the bubble edge that faces the trigger,
- * clipped to the half outside the bubble so it never doubles the bubble's
- * translucent fill. Along the edge it sits at the trigger's centre: when the
- * bubble is shifted to stay on screen, the arrow moves back by that shift.
- * A zero size removes it. The rotation and the clip are physical, so the
- * inline placements swap their halves under right-to-left. */
+/* The arrow is a square rotated 45 degrees and clipped to the half outside the bubble so
+ * translucent fills do not overlap. Offset it along the edge to keep it pointed at the trigger
+ * when the bubble shifts. Zero depth hides it. Inline placements swap the physical clipping sides
+ * in RTL. */
 .arrow {
   --_ki-tooltip-arrow-side: calc(var(--ki-tooltip-arrow-size) * 1.4142);
   --_ki-tooltip-arrow-out: calc(

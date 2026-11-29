@@ -110,8 +110,7 @@ export class KiAvatar {
           )}
           {showInitials && <span part="initials">{this.initials}</span>}
           {portraitSrc === null && !showInitials && (
-            // The exact MarsUI Icon/User glyph (design-extraction decision 1):
-            // built-in so the last fallback step never depends on a network.
+            // The final fallback is built in and needs no network request.
             <svg part="icon" viewBox="0 0 20 20" aria-hidden="true">
               <g transform="translate(2.0833 1.6667)" fill="currentColor">
                 <path d="M8.22103 8.75C9.3726 8.75 10.5141 8.96704 11.5853 9.38965L12.1785 9.62402L12.4292 9.729C13.0087 9.98746 13.5457 10.3333 14.021 10.7552L14.117 10.8407L14.3335 11.0441C14.5439 11.254 14.7354 11.4825 14.9064 11.7261L15.0163 11.8888C15.5488 12.7132 15.8333 13.6749 15.8333 14.659C15.8333 15.7678 14.9345 16.6667 13.8257 16.6667H2.00765C0.898877 16.6667 0 15.7678 0 14.659C0 13.6093 0.323853 12.5853 0.926921 11.7261L1.10433 11.4876C1.28893 11.2547 1.49377 11.0382 1.71631 10.8407L1.81234 10.7552L2.01986 10.5794C2.51229 10.1795 3.06366 9.85723 3.65479 9.62402L4.24805 9.38965L4.65332 9.24072C5.60505 8.91614 6.60479 8.75 7.6123 8.75H8.22103Z" />

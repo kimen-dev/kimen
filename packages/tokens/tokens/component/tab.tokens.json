@@ -3,15 +3,15 @@
     "tab": {
       "min-block-size": {
         "$value": "{ki.space.12xl}",
-        "$description": "dimension used by the tab component for min block size (MarsUI Tab_nav md bar height 40px: 24px body_1 label + 8px block-end clearance + underline; retargeted from ki.space.7xl per the fidelity audit — material3 pins its own value)."
+        "$description": "Minimum tab height (40px). Material 3 supplies its own height."
       },
       "padding-block-end": {
         "$value": "{ki.space.md}",
-        "$description": "dimension used by the tab component for padding block end (MarsUI Tab_nav_item: 8px inset keeping the 2px underline clear of the 13/24 label; formalizes the fallback ki-tab.css already consumes)."
+        "$description": "8px inset between the label and underline."
       },
       "padding-inline": {
         "$value": "{ki.space.zero}",
-        "$description": "dimension used by the tab component for padding inline (MarsUI items carry no inline padding: spacing comes from the bar gap and the underline spans the full item width)."
+        "$description": "Inline padding of each tab. Use the tab bar gap to adjust spacing between items."
       },
       "gap": {
         "$value": "{ki.space.xs}",
@@ -37,37 +37,37 @@
         "rest": {
           "fg": {
             "$value": "{ki.text.high-em}",
-            "$description": "color used by the tab component for selected rest foreground (MarsUI active tab label is neutral Text/high_em — never the accent; master 10048:1240)."
+            "$description": "Label color of the selected tab at rest. Defaults to high-emphasis neutral text."
           },
           "bg": {
             "$value": "{ki.transparent-inverse}",
-            "$description": "color used by the tab component for selected rest background (MarsUI Tab_nav is transparent_inverse in every state; background pills are Switcher language)."
+            "$description": "Fill of a selected tab at rest. Transparent by default."
           }
         },
         "hover": {
           "fg": {
             "$value": "{ki.text.high-em}",
-            "$description": "color used by the tab component for selected hover foreground (MarsUI active tab label is neutral Text/high_em — never the accent; master 10048:1240)."
+            "$description": "Label color of the selected tab on hover. Defaults to high-emphasis neutral text."
           },
           "bg": {
             "$value": "{ki.transparent-inverse}",
-            "$description": "color used by the tab component for selected hover background (MarsUI Tab_nav is transparent_inverse in every state; background pills are Switcher language)."
+            "$description": "Fill of a selected tab on hover. Transparent by default."
           }
         },
         "active": {
           "fg": {
             "$value": "{ki.text.high-em}",
-            "$description": "color used by the tab component for selected active foreground (MarsUI active tab label is neutral Text/high_em — never the accent; master 10048:1240)."
+            "$description": "Label color of the selected tab while pressed. Defaults to high-emphasis neutral text."
           },
           "bg": {
             "$value": "{ki.transparent-inverse}",
-            "$description": "color used by the tab component for selected active background (MarsUI Tab_nav is transparent_inverse in every state; background pills are Switcher language)."
+            "$description": "Fill of a selected tab while pressed. Transparent by default."
           }
         },
         "disabled": {
           "fg": {
             "$value": "{ki.surface.disabled-high-em}",
-            "$description": "color used by the tab component for selected disabled foreground (MarsUI disabled ladder: Gray/500 light / White-32 dark, the value ki-status and ki-switch already use for disabled glyphs)."
+            "$description": "Muted label color of a disabled, selected tab."
           },
           "bg": {
             "$value": "{ki.transparent-inverse}",
@@ -79,37 +79,37 @@
         "rest": {
           "fg": {
             "$value": "{ki.text.supporting}",
-            "$description": "color used by the tab component for unselected rest foreground (Figma inactive is Text/low_em, which fails the 4.5:1 text gate at 13px; med_em is the gate-compliant rest value — declared deviation)."
+            "$description": "Resting label color of an unselected tab. Keep 4.5:1 contrast with the background."
           },
           "bg": {
             "$value": "{ki.transparent-inverse}",
-            "$description": "color used by the tab component for unselected rest background (MarsUI Tab_nav is transparent_inverse in every state)."
+            "$description": "Fill of a unselected tab at rest. Transparent by default."
           }
         },
         "hover": {
           "fg": {
             "$value": "{ki.text.high-em}",
-            "$description": "color used by the tab component for unselected hover foreground (with rest at med_em, hover darkens one em step, preserving the master rest-to-hover direction)."
+            "$description": "Hovered label color of an unselected tab. Increase emphasis relative to rest."
           },
           "bg": {
             "$value": "{ki.transparent-inverse}",
-            "$description": "color used by the tab component for unselected hover background (MarsUI Tab_nav is transparent_inverse in every state)."
+            "$description": "Fill of a unselected tab on hover. Transparent by default."
           }
         },
         "active": {
           "fg": {
             "$value": "{ki.text.high-em}",
-            "$description": "color used by the tab component for unselected active foreground (mirrors hover; MarsUI defines no pressed variant)."
+            "$description": "Label color of an unselected tab while pressed. The default matches hover."
           },
           "bg": {
             "$value": "{ki.transparent-inverse}",
-            "$description": "color used by the tab component for unselected active background (MarsUI Tab_nav is transparent_inverse in every state)."
+            "$description": "Fill of a unselected tab while pressed. Transparent by default."
           }
         },
         "disabled": {
           "fg": {
             "$value": "{ki.surface.disabled-high-em}",
-            "$description": "color used by the tab component for unselected disabled foreground (MarsUI disabled ladder: Gray/500 light / White-32 dark, the value ki-status and ki-switch already use for disabled glyphs)."
+            "$description": "Muted label color of a disabled, unselected tab."
           },
           "bg": {
             "$value": "{ki.transparent-inverse}",
@@ -124,11 +124,11 @@
         },
         "color": {
           "$value": "{ki.outline.inverse-white}",
-          "$description": "color used by the tab component for indicator color (MarsUI active underline is Outline/inverse_white: black in light, white in dark — the inverse neutral, not primary)."
+          "$description": "Selected underline color. The neutral shade adapts to the scheme."
         },
         "radius": {
           "$value": "{ki.radius.0}",
-          "$description": "dimension used by the tab component for indicator radius (the master underline is a square-ended 2px bottom border)."
+          "$description": "Underline corner radius. The default gives the 2px indicator square ends."
         }
       },
       "focus-ring": {
@@ -147,7 +147,7 @@
         "shadow": {
           "$value": "{ki.focus.primary}",
           "$type": "shadow",
-          "$description": "shadow used by the tab component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator)."
+          "$description": "3px focus glow. Pair it with the opaque focus indicator."
         }
       },
       "xs": {
@@ -157,11 +157,11 @@
         },
         "font-size": {
           "$value": "{ki.typography.size.caption-2}",
-          "$description": "dimension used by the tab component for xs font size (Tab-nav-item 10048:1068 xs: UI/caption-2). Figma draws caption_1, 10px; caption_2, 12px, is the smallest text the library ships (spec 050 D7)."
+          "$description": "12px text for the extra-small size."
         },
         "line-height": {
           "$value": "{ki.typography.line-height.caption-2}",
-          "$description": "dimension used by the tab component for xs line height (Tab-nav-item 10048:1068 xs: UI/caption-2)."
+          "$description": "Line height at size xs."
         }
       },
       "sm": {
@@ -171,11 +171,11 @@
         },
         "font-size": {
           "$value": "{ki.typography.size.body-1}",
-          "$description": "dimension used by the tab component for sm font size (Tab-nav-item 10048:1068 sm: UI/para)."
+          "$description": "Font size at size sm."
         },
         "line-height": {
           "$value": "{ki.typography.line-height.para}",
-          "$description": "dimension used by the tab component for sm line height (Tab-nav-item 10048:1068 sm: UI/para)."
+          "$description": "Line height at size sm."
         }
       },
       "lg": {
@@ -185,11 +185,11 @@
         },
         "font-size": {
           "$value": "{ki.typography.size.body-2}",
-          "$description": "dimension used by the tab component for lg font size (Tab-nav-item 10048:1068 lg: UI/body-2)."
+          "$description": "Font size at size lg."
         },
         "line-height": {
           "$value": "{ki.typography.line-height.body-2}",
-          "$description": "dimension used by the tab component for lg line height (Tab-nav-item 10048:1068 lg: UI/body-2)."
+          "$description": "Line height at size lg."
         }
       },
       "xl": {
@@ -199,11 +199,11 @@
         },
         "font-size": {
           "$value": "{ki.typography.size.title-2}",
-          "$description": "dimension used by the tab component for xl font size (Tab-nav-item 10048:1068 xl: UI/title-2)."
+          "$description": "Font size at size xl."
         },
         "line-height": {
           "$value": "{ki.typography.line-height.title-2}",
-          "$description": "dimension used by the tab component for xl line height (Tab-nav-item 10048:1068 xl: UI/title-2)."
+          "$description": "Line height at size xl."
         }
       },
       "primary": {

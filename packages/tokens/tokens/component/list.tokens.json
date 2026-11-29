@@ -11,16 +11,16 @@
       },
       "gap": {
         "$value": "{ki.space.zero}",
-        "$description": "dimension used by the list component for gap (MarsUI compositions stack rows contiguously; --ki-list-gap stays as the theme hook)."
+        "$description": "Gap between list rows. Increase it to separate the contiguous rows."
       },
       "item": {
         "min-height": {
           "$value": "{ki.space.12xl}",
-          "$description": "dimension used by the list component for item min height (MarsUI md text-only row is ~40px content-sized: 20px line + 2x10 padding)."
+          "$description": "Minimum height of a single-line row (40px)."
         },
         "min-height-multiline": {
           "$value": "{ki.space.16xl}",
-          "$description": "dimension used by the list component for multiline item min height (MarsUI md two-line row measures 56px)."
+          "$description": "Minimum height of a multiline row (56px)."
         },
         "padding-inline": {
           "$value": "{ki.space.md}",
@@ -28,11 +28,11 @@
         },
         "padding-block": {
           "$value": "{ki.space.lg}",
-          "$description": "dimension used by the list component for item padding block (MarsUI md rows: Space/lg 10px)."
+          "$description": "Item block padding (10px)."
         },
         "gap": {
           "$value": "{ki.space.xl}",
-          "$description": "dimension used by the list component for item gap (MarsUI md/lg rows: Space/xl 12px between start/content/end regions)."
+          "$description": "12px gap between a row's leading media, content and trailing content."
         },
         "radius": {
           "$value": "{ki.radius.0}",
@@ -40,7 +40,7 @@
         },
         "divider-width": {
           "$value": "{ki.space.zero}",
-          "$description": "dimension used by the list component for item divider width (no divider renders in any master variant; the color hook ki.list.item.divider-color stays so consumers can opt hairlines back in)."
+          "$description": "Divider width between list items. Increase it from zero to show a separator."
         },
         "divider-color": {
           "$value": "{ki.outline.base-em}",
@@ -52,7 +52,7 @@
         },
         "primary-line-height": {
           "$value": "{ki.typography.line-height.para}",
-          "$description": "dimension used by the list component for primary line height (MarsUI primary is UI/Para/medium 13/20, not UI/Body 1 13/24)."
+          "$description": "20px line height for the primary row label."
         },
         "primary-font-weight": {
           "$value": "{ki.typography.weight.body.medium}",
@@ -64,11 +64,11 @@
         },
         "secondary-font-size": {
           "$value": "{ki.typography.size.caption-2}",
-          "$description": "dimension used by the list component for secondary font size (MarsUI description line is UI/Caption 2: 12px)."
+          "$description": "Secondary font size (12px)."
         },
         "secondary-line-height": {
           "$value": "{ki.typography.line-height.caption-2}",
-          "$description": "dimension used by the list component for secondary line height (MarsUI caption_2 16px; same value as before with the correct provenance)."
+          "$description": "Secondary line height (16px)."
         },
         "secondary-font-weight": {
           "$value": "{ki.typography.weight.body.normal}",
@@ -89,19 +89,19 @@
           },
           "padding-inline": {
             "$value": "{ki.space.md}",
-            "$description": "dimension used by the list component for sm item padding inline (List 10063:2066 sm binds Space/md, 8px)."
+            "$description": "Item inline padding at size sm (8px)."
           },
           "padding-block": {
             "$value": "{ki.space.sm}",
-            "$description": "dimension used by the list component for sm item padding block (List 10063:2066 sm binds Space/sm, 6px)."
+            "$description": "Item block padding at size sm (6px)."
           },
           "gap": {
             "$value": "{ki.space.lg}",
-            "$description": "dimension used by the list component for sm item gap (List 10063:2066 sm binds Space/lg, 10px)."
+            "$description": "Item gap at size sm (10px)."
           },
           "primary-font-size": {
             "$value": "{ki.typography.size.body-1}",
-            "$description": "dimension used by the list component for sm primary font size (List 10063:2066 sm primary: UI/para)."
+            "$description": "Primary font size at size sm."
           },
           "primary-line-height": {
             "$value": "{ki.typography.line-height.para}",
@@ -109,7 +109,7 @@
           },
           "secondary-font-size": {
             "$value": "{ki.typography.size.caption-2}",
-            "$description": "dimension used by the list component for sm secondary font size (List 10063:2066 sm description: UI/caption-2)."
+            "$description": "Secondary font size at size sm."
           },
           "secondary-line-height": {
             "$value": "{ki.typography.line-height.caption-2}",
@@ -127,19 +127,19 @@
           },
           "padding-inline": {
             "$value": "{ki.space.md}",
-            "$description": "dimension used by the list component for lg item padding inline (List 10063:2066 lg binds Space/md, 8px)."
+            "$description": "Item inline padding at size lg (8px)."
           },
           "padding-block": {
             "$value": "{ki.space.xl}",
-            "$description": "dimension used by the list component for lg item padding block (List 10063:2066 lg binds Space/xl, 12px)."
+            "$description": "Item block padding at size lg (12px)."
           },
           "gap": {
             "$value": "{ki.space.xl}",
-            "$description": "dimension used by the list component for lg item gap (List 10063:2066 lg binds Space/xl, 12px)."
+            "$description": "Item gap at size lg (12px)."
           },
           "primary-font-size": {
             "$value": "{ki.typography.size.body-2}",
-            "$description": "dimension used by the list component for lg primary font size (List 10063:2066 lg primary: UI/body-2)."
+            "$description": "Primary font size at size lg."
           },
           "primary-line-height": {
             "$value": "{ki.typography.line-height.body-2}",
@@ -147,7 +147,7 @@
           },
           "secondary-font-size": {
             "$value": "{ki.typography.size.caption-2}",
-            "$description": "dimension used by the list component for lg secondary font size (List 10063:2066 lg description: UI/caption-2)."
+            "$description": "Secondary font size at size lg."
           },
           "secondary-line-height": {
             "$value": "{ki.typography.line-height.caption-2}",
@@ -165,7 +165,7 @@
           },
           "padding-inline": {
             "$value": "{ki.space.xl}",
-            "$description": "dimension used by the list component for xl item padding inline (List 10063:2066 xl binds Space/xl, 12px)."
+            "$description": "Item inline padding at size xl (12px)."
           },
           "padding-block": {
             "$value": "{ki.space.2xl}",
@@ -177,7 +177,7 @@
           },
           "primary-font-size": {
             "$value": "{ki.typography.size.title-2}",
-            "$description": "dimension used by the list component for xl primary font size (List 10063:2066 xl primary: UI/title-2)."
+            "$description": "Primary font size at size xl."
           },
           "primary-line-height": {
             "$value": "{ki.typography.line-height.title-2}",
@@ -185,7 +185,7 @@
           },
           "secondary-font-size": {
             "$value": "{ki.typography.size.body-1}",
-            "$description": "dimension used by the list component for xl secondary font size (List 10063:2066 xl description: UI/para)."
+            "$description": "Secondary font size at size xl."
           },
           "secondary-line-height": {
             "$value": "{ki.typography.line-height.para}",

@@ -41,19 +41,19 @@
           "rest": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           },
           "hover": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           },
           "active": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           }
         },
@@ -61,19 +61,19 @@
           "rest": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           },
           "hover": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           },
           "active": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           }
         },
@@ -81,19 +81,19 @@
           "rest": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           },
           "hover": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           },
           "active": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 primary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of primary buttons transparent."
             }
           }
         },
@@ -101,14 +101,14 @@
           "border-bottom": {
             "$value": "{ki.outline.none}",
             "$type": "color",
-            "$description": "Material 3 primary buttons carry no border: the MarsUI bevel bottom edge is disabled."
+            "$description": "Material 3 leaves the bottom edge of primary buttons transparent."
           }
         },
         "hover": {
           "overlay": {
             "$value": "{ki.state-layer.hover}",
             "$type": "color",
-            "$description": "M3 md.sys.state hover state layer (8% of on-surface) replacing the inherited MarsUI onmars hover_overlay scrim."
+            "$description": "Material 3 hover overlay at 8% of the on-surface color."
           }
         }
       },
@@ -117,19 +117,19 @@
           "rest": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           },
           "hover": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           },
           "active": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           }
         },
@@ -137,19 +137,19 @@
           "rest": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           },
           "hover": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           },
           "active": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           }
         },
@@ -157,19 +157,19 @@
           "rest": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           },
           "hover": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           },
           "active": {
             "border": {
               "$value": "{ki.outline.none}",
-              "$description": "Material 3 secondary buttons carry no border: the MarsUI glass bevel is disabled."
+              "$description": "Material 3 leaves the top and inline borders of secondary buttons transparent."
             }
           }
         },
@@ -177,14 +177,14 @@
           "border-bottom": {
             "$value": "{ki.outline.none}",
             "$type": "color",
-            "$description": "Material 3 secondary buttons carry no border: the MarsUI bevel bottom edge is disabled."
+            "$description": "Material 3 leaves the bottom edge of secondary buttons transparent."
           }
         },
         "hover": {
           "overlay": {
             "$value": "{ki.state-layer.hover}",
             "$type": "color",
-            "$description": "M3 md.sys.state hover state layer (8% of on-surface) replacing the inherited MarsUI onmars hover_overlay scrim."
+            "$description": "Material 3 hover overlay at 8% of the on-surface color."
           }
         },
         "active": {

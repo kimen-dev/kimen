@@ -3,7 +3,7 @@
     "avatar-group": {
       "counter-border-color": {
         "$value": "{ki.outline.none}",
-        "$description": "Material 3 color used by the avatar group component for the counter border: M3 surfaces carry no MarsUI bevel hairline, so the counter border is disabled (same decision as the avatar surface border)."
+        "$description": "Material 3 leaves the overflow counter borderless to match the flat avatar surface."
       },
       "counter-shadow": {
         "$value": {

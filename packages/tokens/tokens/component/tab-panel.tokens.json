@@ -13,7 +13,7 @@
       },
       "bg": {
         "$value": "{ki.transparent-inverse}",
-        "$description": "color used by the tab panel component for background (Tab_nav masters have no panel chrome: content sits on the ambient surface; the panel never paints a surface it does not own)."
+        "$description": "Tab panel background. The default shows the surrounding surface through the panel."
       },
       "fg": {
         "$value": "{ki.text.high-em}",

@@ -124,42 +124,42 @@ None.
 - `--ki-input-border-inline-start-width`: dimension used by the input component for border inline start width. Default: onmars `var(--ki-input-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-input-disabled-bg`: color used by the input component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
 - `--ki-input-disabled-border`: color used by the input component for disabled border. Default: `var(--ki-outline-low-em)`.
-- `--ki-input-disabled-fg`: color used by the input component for disabled foreground (MarsUI disabled text Text/base_em; disabled cells are exempt from the contrast sweep). Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-input-disabled-fg`: Text color of the disabled field. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
 - `--ki-input-disabled-label-fg`: color used by the input component for disabled label foreground. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
-- `--ki-input-focus-bg`: color used by the input component for focus background (MarsUI active state switches the fill to Surface/Special white / dark s2 — modeled with the scheme ladder s0). Default: onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-s1)`.
+- `--ki-input-focus-bg`: Field fill while focused. It adapts to the color scheme. Default: onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-s1)`.
 - `--ki-input-focus-fg`: color used by the input component for focus foreground. Default: `var(--ki-text-high-em)`.
-- `--ki-input-focus-label-fg`: color used by the input component for focus label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-med-em)`.
+- `--ki-input-focus-label-fg`: Field label color when focused. Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-med-em)`.
 - `--ki-input-focus-ring-color`: color used by the input component for focus ring color. Default: `var(--ki-focus-ring-color)`.
 - `--ki-input-focus-ring-offset`: dimension used by the input component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.
-- `--ki-input-focus-ring-shadow`: shadow used by the input component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator). Default: `var(--ki-focus-primary)`.
+- `--ki-input-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: `var(--ki-focus-primary)`.
 - `--ki-input-focus-ring-width`: dimension used by the input component for focus ring width. Default: `var(--ki-focus-ring-width)`.
 - `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-input-font-weight`: font weight used by the input component for font weight. Default: `var(--ki-typography-weight-body-normal)`.
 - `--ki-input-gap`: dimension used by the input component for gap. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-sm)`.
-- `--ki-input-height`: dimension used by the input component for height (MarsUI Input_field md cell: min-height 40px; consume as min-block-size so the field can grow). Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
-- `--ki-input-hover-bg`: color used by the input component for hover background (MarsUI hover = s2 + Black/3 overlay; s3 is the nearest token). Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)`.
+- `--ki-input-height`: Minimum height of the medium input (40px). The field can grow with the text. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
+- `--ki-input-hover-bg`: Field fill on hover. Keep it distinguishable from the resting fill. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)`.
 - `--ki-input-hover-border`: color used by the input component for hover border. Default: `var(--ki-outline-control-hover)`.
 - `--ki-input-hover-fg`: color used by the input component for hover foreground. Default: `var(--ki-text-high-em)`.
-- `--ki-input-hover-label-fg`: color used by the input component for hover label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-high-em)`.
+- `--ki-input-hover-label-fg`: Field label color on hover. Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-high-em)`.
 - `--ki-input-icon-size`: dimension used by the input component for icon size. Default: onmars `var(--ki-space-4xl)`, material3 `var(--ki-space-5xl)`.
-- `--ki-input-invalid-bg`: color used by the input component for invalid background (MarsUI danger state keeps the white active fill; the ring and hint carry the signal). Default: onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-s1)`.
+- `--ki-input-invalid-bg`: Fill of the invalid field. The ring and message carry the error cue. Default: onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-s1)`.
 - `--ki-input-invalid-border`: color used by the input component for invalid border. Default: `var(--ki-outline-danger-high-em)`.
 - `--ki-input-invalid-fg`: color used by the input component for invalid foreground. Default: `var(--ki-text-high-em)`.
-- `--ki-input-invalid-label-fg`: color used by the input component for invalid label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-danger-med-em)`.
-- `--ki-input-invalid-ring`: shadow used by the input component for the persistent invalid ring (MarsUI Focus/danger: 3px danger-500 alpha spread; applied as box-shadow while :state(user-invalid)). Default: onmars `var(--ki-focus-danger)`, material3 `0 0 0 0 var(--ki-color-transparent-black)`.
-- `--ki-input-label-font-size`: dimension used by the input component for label font size (MarsUI UI/Para/medium: body_1 13px). Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-caption-2)`.
+- `--ki-input-invalid-label-fg`: Field label color when invalid. Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-danger-med-em)`.
+- `--ki-input-invalid-ring`: 3px glow around the field while it is marked invalid after user interaction. Default: onmars `var(--ki-focus-danger)`, material3 `0 0 0 0 var(--ki-color-transparent-black)`.
+- `--ki-input-label-font-size`: Label font size (13px). Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-caption-2)`.
 - `--ki-input-label-font-weight`: font weight used by the input component for label font weight. Default: onmars `var(--ki-typography-weight-body-medium)`, material3 `var(--ki-typography-weight-body-normal)`.
 - `--ki-input-label-gap`: dimension used by the input component for label gap. Default: `var(--ki-space-xs)`.
-- `--ki-input-label-line-height`: dimension used by the input component for label line height (MarsUI line_height/para 20px). Default: onmars `var(--ki-typography-line-height-para)`, material3 `var(--ki-typography-line-height-caption-2)`.
-- `--ki-input-label-padding-inline`: dimension used by the input component for label padding inline (MarsUI Input_label row 2px inset aligning the label ink with the cell radius). Default: `var(--ki-space-xxs)`.
+- `--ki-input-label-line-height`: Label line height (20px). Default: onmars `var(--ki-typography-line-height-para)`, material3 `var(--ki-typography-line-height-caption-2)`.
+- `--ki-input-label-padding-inline`: 2px inline label inset, aligning the text with the field edge. Default: `var(--ki-space-xxs)`.
 - `--ki-input-line-height`: dimension used by the input component for line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-input-padding-inline`: dimension used by the input component for padding inline. Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-3xl)`.
-- `--ki-input-radius`: dimension used by the input component for radius (MarsUI Radius/component/radius_md 10px, the md Input_cell binding; component ramp so personality modes reach it). Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
-- `--ki-input-rest-bg`: color used by the input component for rest background (MarsUI Input_field rest fill Surface/s2: the fill identifies the field, not the outline). Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
+- `--ki-input-radius`: Medium field corner radius (10px), linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-input-rest-bg`: Resting field fill. It separates the input area from the page. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
 - `--ki-input-rest-border`: color used by the input component for rest border. Default: `var(--ki-outline-control)`.
 - `--ki-input-rest-fg`: color used by the input component for rest foreground. Default: `var(--ki-text-high-em)`.
-- `--ki-input-rest-label-fg`: color used by the input component for rest label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint). Default: `var(--ki-text-supporting)`.
+- `--ki-input-rest-label-fg`: Field label color at rest. Default: `var(--ki-text-supporting)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.

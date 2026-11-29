@@ -3,31 +3,31 @@
     "tooltip": {
       "radius": {
         "$value": "{ki.radius.big-component.xs}",
-        "$description": "dimension used by the tooltip component for radius (MarsUI Tooltip master 12089:7621 List_wrap: Radius/big_component/radius_xs 16px)."
+        "$description": "Radius (16px)."
       },
       "padding-inline": {
         "$value": "{ki.space.xl}",
-        "$description": "dimension used by the tooltip component for padding inline (MarsUI card padding Space/xl 12px on all sides)."
+        "$description": "Inline padding (12px)."
       },
       "padding-block": {
         "$value": "{ki.space.xl}",
-        "$description": "dimension used by the tooltip component for padding block (MarsUI card padding Space/xl 12px on all sides)."
+        "$description": "Block padding (12px)."
       },
       "max-inline-size": {
         "$value": "{ki.size.surface.xxs}",
-        "$description": "dimension used by the tooltip component for max inline size (288px; the master card is fixed 280px wide in its rich variants — the 8px divergence is a documented text-only reduction)."
+        "$description": "Maximum tooltip width (288px). Increase it to allow longer text before wrapping."
       },
       "offset": {
         "$value": "{ki.space.md}",
-        "$description": "dimension used by the tooltip component for offset (MarsUI caret depth 8px with zero extra gap = trigger-to-card distance)."
+        "$description": "8px distance from trigger to tooltip. Match the arrow depth to keep its tip against the trigger."
       },
       "arrow-size": {
         "$value": "{ki.space.md}",
-        "$description": "dimension used by the tooltip component for the depth of the arrow that points at the trigger; it is twice as wide (Tooltip master 12089:7621 pointer: 16x8). Zero removes it. Equal to offset, so the tip meets the trigger."
+        "$description": "Arrow depth (8px). The arrow is twice as wide as it is deep. Set to zero to hide it."
       },
       "arrow-radius": {
         "$value": "{ki.radius.xxs}",
-        "$description": "dimension used by the tooltip component for the rounding of the arrow tip (Tooltip master pointer: 1.5px, nearest radius step)."
+        "$description": "Rounding at the arrow tip (1.5px)."
       },
       "bg": {
         "$value": "{ki.surface.transparent}",
@@ -35,11 +35,11 @@
       },
       "border-width": {
         "$value": "{ki.size.border.hairline}",
-        "$description": "dimension used by the tooltip component for the outline width (MarsUI card 1px Outline/secondary_button_top stroke; replaces the 1px literal ki-tooltip.css shipped while the token was pending)."
+        "$description": "1px outline width of the tooltip."
       },
       "border-color": {
         "$value": "{ki.outline.secondary-button-top}",
-        "$description": "color used by the tooltip component for its edge (MarsUI hairline, Outline/secondary_button_top); one token so a mode or a theme can strengthen it.",
+        "$description": "Outline color of the tooltip. Strengthen it where the tooltip needs a clearer edge.",
         "$type": "color"
       },
       "bg-image": {
@@ -73,7 +73,7 @@
       "backdrop-blur": {
         "$value": "{ki.effect.component.backdrop-blur}",
         "$type": "dimension",
-        "$description": "backdrop blur used by the tooltip component card (MarsUI BACKGROUND_BLUR 24 = CSS 12px; none in onmars v2 and material3).",
+        "$description": "Blur behind the tooltip. Onmars v2 and Material 3 disable it.",
         "$deprecated": "Use a complete filter value so a flat theme can turn compositing off.",
         "$extensions": {
           "dev.kimen.deprecation": {
@@ -90,11 +90,11 @@
       },
       "fg": {
         "$value": "{ki.text.high-em}",
-        "$description": "color used by the tooltip component for foreground (MarsUI title row Text/high_em; onmars v2 sets the inverse tooltip ink)."
+        "$description": "Tooltip text color. Onmars v2 uses inverse text on the tooltip surface."
       },
       "font-size": {
         "$value": "{ki.font.size.body-1}",
-        "$description": "dimension used by the tooltip component for font size (MarsUI Heading_top style UI/Para/medium: body_1 13px)."
+        "$description": "Font size (13px)."
       },
       "font-weight": {
         "$value": "{ki.font.weight.body.medium}",
@@ -102,11 +102,11 @@
       },
       "line-height": {
         "$value": "{ki.font.line-height.para}",
-        "$description": "dimension used by the tooltip component for line height (MarsUI line_height/para 20px)."
+        "$description": "Line height (20px)."
       },
       "shadow": {
         "$value": "{ki.elevation.e4}",
-        "$description": "shadow used by the tooltip component for shadow (MarsUI Elevation/e4 on the master wrap).",
+        "$description": "Shadow that lifts the tooltip above nearby content.",
         "$type": "shadow"
       },
       "show-delay": {

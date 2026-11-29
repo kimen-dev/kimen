@@ -2,12 +2,8 @@ import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 import type { JSX } from '../../components';
 
-// Triggers stay NATIVE buttons on purpose: ki-tooltip reflects `label` to the
-// trigger's `aria-description`, and that reflection cannot cross into a
-// focus-delegating custom element's shadow root (documented limitation in
-// ki-tooltip.tsx), so ki-button would silently drop the announcement. The
-// story styles the native button with tokens so the catalog still reads as
-// MarsUI around the component under test.
+// Use a native button because tooltip aria-description must reach the focus target. It cannot
+// cross a focus-delegating component's shadow root.
 const triggerStyle = {
   font: 'inherit',
   paddingBlock: 'var(--ki-space-sm)',
