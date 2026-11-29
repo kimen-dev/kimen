@@ -331,9 +331,13 @@ it('S19 leaves token- and density-controlled space below the hovered summary', a
 });
 
 it('S20 sizes an unstyled slotted heading like plain summary text', async () => {
-  const heading = await mount('<ki-details><h2 slot="summary">Workspace</h2></ki-details>');
-  const title = heading.host.querySelector('h2');
-  if (!title) throw new Error('Missing slotted heading');
+  const heading = await mount(
+    '<ki-details open><h2 slot="summary">Workspace</h2><h2>Permissions</h2></ki-details>',
+  );
+  const title = heading.host.querySelector<HTMLHeadingElement>('h2[slot="summary"]');
+  const bodyTitle = heading.host.querySelector('h2:not([slot])');
+  if (!title || !bodyTitle) throw new Error('Missing slotted heading');
+  expect(Number.parseFloat(getComputedStyle(bodyTitle).marginBlockStart)).toBeGreaterThan(0);
   const height = () => heading.summary.getBoundingClientRect().height;
   const defaultHeight = height();
   title.style.fontSize = '40px';
