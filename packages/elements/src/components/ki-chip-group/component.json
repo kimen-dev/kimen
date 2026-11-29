@@ -1,10 +1,5 @@
 {
   "barePage": { "keyboardPressed": false },
   "pointer": { "hoverWitness": false },
-  "catalog": true,
-  "sizeBudget": {
-    "tokenTagSheet": {
-      "brotli": 10
-    }
-  }
+  "catalog": true
 }

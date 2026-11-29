@@ -123,15 +123,15 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {
   assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), {
-    mcpApps: { raw: 481_263, gzip: 84_824, brotli: 68_855 },
-    mcpAppsData: { raw: 343_462, gzip: 71_481, brotli: 60_833 },
-    mcpAppsForm: { raw: 434_190, gzip: 87_820, brotli: 72_664 },
-    mcpServer: { raw: 1_735_740, gzip: 341_201, brotli: 320_764 },
+    mcpApps: { raw: 481_263, gzip: 85_096, brotli: 68_855 },
+    mcpAppsData: { raw: 343_462, gzip: 71_442, brotli: 61_033 },
+    mcpAppsForm: { raw: 434_172, gzip: 87_781, brotli: 72_664 },
+    mcpServer: { raw: 1_735_740, gzip: 342_854, brotli: 322_326 },
     genuiHost: { raw: 126_056, gzip: 29_784, brotli: 26_228 },
-    tokenStylesheets: { onmars: 12_016, material3: 5_251, base: 250 },
+    tokenStylesheets: { onmars: 12_100, material3: 5_270, base: 250 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_166, tenComponents: 48_065 },
-    fullSheetPages: { button: 30_696, tenComponents: 56_323 },
+    pages: { button: 19_213, tenComponents: 48_067 },
+    fullSheetPages: { button: 30_750, tenComponents: 56_377 },
   });
 });
 
@@ -159,15 +159,15 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
   };
 
   assert.deepEqual(deriveBundleSizeBudgets([first, second]), {
-    mcpApps: { raw: 483_463, gzip: 85_004, brotli: 69_020 },
-    mcpAppsData: { raw: 343_812, gzip: 71_481, brotli: 60_833 },
-    mcpAppsForm: { raw: 434_890, gzip: 87_820, brotli: 72_664 },
-    mcpServer: { raw: 1_737_040, gzip: 341_391, brotli: 320_939 },
+    mcpApps: { raw: 483_463, gzip: 85_276, brotli: 69_020 },
+    mcpAppsData: { raw: 343_812, gzip: 71_442, brotli: 61_033 },
+    mcpAppsForm: { raw: 434_872, gzip: 87_781, brotli: 72_664 },
+    mcpServer: { raw: 1_737_040, gzip: 343_044, brotli: 322_501 },
     genuiHost: { raw: 126_137, gzip: 29_784, brotli: 26_228 },
-    tokenStylesheets: { onmars: 12_186, material3: 5_301, base: 250 },
+    tokenStylesheets: { onmars: 12_270, material3: 5_320, base: 250 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_166, tenComponents: 48_105 },
-    fullSheetPages: { button: 30_726, tenComponents: 56_323 },
+    pages: { button: 19_213, tenComponents: 48_107 },
+    fullSheetPages: { button: 30_780, tenComponents: 56_377 },
   });
 });
 
