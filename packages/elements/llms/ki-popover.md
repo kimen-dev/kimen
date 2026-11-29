@@ -70,7 +70,7 @@ Use `open` to drive visibility and listen for `ki-open` and `ki-close` to observ
 
 ## Parts
 
-- `arrow`: The decorative arrow.
+- `arrow`: The decorative arrow. Use it to place or hide the arrow; its fill and stroke follow `--ki-popover-bg`, `--ki-popover-border` and `--ki-popover-border-width`.
 - `surface`: The popover panel.
 
 ## Events

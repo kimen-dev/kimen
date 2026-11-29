@@ -1,0 +1,15 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-popover/parts/arrow": "6f8ef2bbb6a5584c114ecc4df7d18b66510c70d7fc58036e5c268b5c724ada40"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "The ki-popover arrow is drawn from two triangles inside its part, so the arrow part no longer takes background-color or border-color; its fill and stroke follow the popover tokens",
+  "release": "major",
+  "schemaVersion": 2
+}
