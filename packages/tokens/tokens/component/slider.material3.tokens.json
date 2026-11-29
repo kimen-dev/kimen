@@ -38,7 +38,10 @@
           "$value": "{ki.glyph.size.md}",
           "$description": "Diameter of the visible grip within the pointer target."
         },
-        "bg": { "$value": "{ki.surface.s0}", "$description": "Grip surface behind the outline." },
+        "bg": {
+          "$value": "{ki.surface.s0}",
+          "$description": "Grip surface behind the outline."
+        },
         "bg-image": {
           "$value": "{ki.surface-image.none}",
           "$description": "Optional image painted on the grip."
@@ -55,7 +58,14 @@
           "$value": "{ki.scale-control.thumb-border-width}",
           "$description": "Outline thickness of the visible grip."
         },
-        "shadow": { "$value": "{ki.elevation.e2}", "$description": "Optional grip elevation." }
+        "shadow": {
+          "$value": "{ki.elevation.e2}",
+          "$description": "Optional grip elevation."
+        },
+        "radius": {
+          "$value": "{ki.radius.round}",
+          "$description": "Corner radius of the visible grip."
+        }
       },
       "mark-width": {
         "$value": "{ki.scale-control.mark-width}",
@@ -71,7 +81,7 @@
       },
       "radius": {
         "$value": "{ki.corner.activity-mark}",
-        "$description": "Round rail, grip and midpoint tick corners."
+        "$description": "Corner radius of the rail and midpoint tick."
       },
       "gap": {
         "$value": "{ki.spacing.activity-label-gap}",
@@ -82,7 +92,10 @@
           "$value": "{ki.surface.transparent}",
           "$description": "Background beneath the field label."
         },
-        "fg": { "$value": "{ki.text.high-em}", "$description": "Ink of the field label." }
+        "fg": {
+          "$value": "{ki.text.high-em}",
+          "$description": "Ink of the field label."
+        }
       },
       "text": {
         "bg": {
@@ -93,6 +106,10 @@
           "$value": "{ki.text.high-em}",
           "$description": "Ink of the value readout and help."
         }
+      },
+      "mark-bg": {
+        "$value": "{ki.slider.track.bg}",
+        "$description": "Colour of the interval and midpoint ticks."
       }
     }
   }

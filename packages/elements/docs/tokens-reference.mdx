@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 567 semantic and 2472
+The value tables list 564 semantic and 2527
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -438,9 +438,6 @@ every component at once.
 | `--ki-motion-easing-standard-accelerate` | `cubic-bezier(0.42, 0, 1, 1)` | Accelerating curve for everyday exits. |
 | `--ki-motion-easing-standard-decelerate` | `cubic-bezier(0, 0, 0.58, 1)` | Decelerating curve for everyday entrances. |
 | `--ki-motion-scale-activity-pulse-min` | `0.7` | Smallest visual scale of an activity pulse. |
-| `--ki-motion-transform-control-icon-press` | `scale(0.92)` | Transform of the glyph inside a small control that dips on press. |
-| `--ki-motion-transform-control-press` | `scale(0.96)` | Transform of a small control that dips on press. |
-| `--ki-motion-transform-none` | `none` | State change without a transform. |
 
 ### `ki.navigation-bar`
 
@@ -928,10 +925,11 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-alert-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | 3px focus glow. Pair it with the opaque focus indicator. |
 | `--ki-alert-focus-ring-width` | `0.125rem` | dimension used by the alert component for focus ring width. |
 | `--ki-alert-font-size` | `0.8125rem` | dimension used by the alert component for font size. |
-| `--ki-alert-gap` | `0.75rem` | 12px gap between the alert icon, text and actions. |
+| `--ki-alert-gap` | `0.75rem` | Gap between the alert's rows: the text and the actions. |
 | `--ki-alert-heading-font-family` | `'Instrument Sans', system-ui, sans-serif` | Font family for the alert heading. Override it to give alerts their own heading typeface. |
 | `--ki-alert-heading-font-size` | `0.9375rem` | dimension used by the alert component for heading font size. |
 | `--ki-alert-heading-font-weight` | `600` | Heading font weight (600). |
+| `--ki-alert-icon-gap` | `0.75rem` | Gap between the inline icon and the text. |
 | `--ki-alert-icon-glyph-size` | `1.25rem` | 20px glyph inside the alert icon frame. |
 | `--ki-alert-icon-radius` | `1000px` | Corner radius of the alert icon frame. The default makes it circular. |
 | `--ki-alert-icon-size` | `2rem` | 32px frame around the alert icon. |
@@ -940,6 +938,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-alert-info-fg` | `#181613` | Heading and message color on the info card. Keep at least 4.5:1 against its fill. |
 | `--ki-alert-info-icon-bg` | `#e6f1fb` | Background behind the info icon, tinted to match the card tone. |
 | `--ki-alert-info-icon-fg` | `#085268` | Color of the info icon. Keep it distinguishable against the icon frame. |
+| `--ki-alert-inline-icon-glyph-size` | `1rem` | dimension used by the alert component for the inline icon glyph. |
+| `--ki-alert-inline-icon-size` | `1.5rem` | dimension used by the alert component for the inline icon frame. |
 | `--ki-alert-line-height` | `1.5rem` | dimension used by the alert component for line height. |
 | `--ki-alert-message-line-height` | `1.25rem` | Message line height (20px at the default 13px text size). The heading uses its own line height. |
 | `--ki-alert-neutral-bg` | `#ffffff` | Neutral card fill. Pair with the neutral border for a subtle edge in Onmars. |
@@ -1475,28 +1475,20 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-carousel-control-active-border` | `#86827b` | Boundary of a navigation arrow pressed under the pointer. |
 | `--ki-carousel-control-backdrop-filter` | `none` | Complete optional backdrop filter for the carousel controls. |
-| `--ki-carousel-control-bg` | `rgba(0, 0, 0, 0)` | Surface of the carousel navigation and rotation controls. |
+| `--ki-carousel-control-bg` | `#f9f7f4` | Surface of the carousel navigation and rotation controls. |
 | `--ki-carousel-control-bg-image` | `none` | Optional image layered over the carousel control background color. |
 | `--ki-carousel-control-border` | `#86827b` | Visible control boundary against the surrounding surface. |
 | `--ki-carousel-control-fg` | `#181613` | Text and glyph ink against the carousel control surface. |
 | `--ki-carousel-control-gap` | `0.25rem` | Spacing between carousel controls. |
-| `--ki-carousel-control-hover-bg` | `#f9f7f4` | Surface of a hovered navigation arrow. |
-| `--ki-carousel-control-hover-border` | `rgba(0, 0, 0, 0.56)` | Boundary of a hovered navigation arrow. |
-| `--ki-carousel-control-hover-fg` | `#181613` | Glyph ink of a hovered navigation arrow. |
-| `--ki-carousel-control-icon-press-transform` | `scale(0.92)` | Transform of the glyph in a pressed navigation arrow when motion is allowed. |
-| `--ki-carousel-control-icon-size` | `1.125rem` | Glyph size in the carousel navigation controls. |
-| `--ki-carousel-control-press-transform` | `scale(0.96)` | Transform of a pressed navigation arrow when motion is allowed. |
-| `--ki-carousel-control-radius` | `8px` | Corner radius of the carousel controls. |
-| `--ki-carousel-control-shadow` | `0 0 #0000` | Resting elevation of the carousel controls. |
+| `--ki-carousel-control-icon-size` | `1.25rem` | Glyph size in the carousel navigation controls. |
+| `--ki-carousel-control-radius` | `1000px` | Corner radius of the carousel controls. |
+| `--ki-carousel-control-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Resting elevation of the carousel controls. |
 | `--ki-carousel-control-size` | `2rem` | Resting carousel control size before applying the density target floor. |
 | `--ki-carousel-full-screen-block-size` | `20rem` | Block size of the vertical carousel viewport. |
-| `--ki-carousel-full-screen-radius` | `14px` | Corner radius of the vertical viewport and its slides. |
 | `--ki-carousel-gap` | `0.75rem` | Gap between carousel slides and between the viewport and the controls. |
-| `--ki-carousel-intrinsic-inline-size` | `24rem` | Inline size contributed by the carousel viewport in shrink-to-fit layouts. |
 | `--ki-carousel-preview-min-inline-size` | `2rem` | Minimum inline size of a decorative carousel preview when space permits. |
-| `--ki-carousel-radius` | `14px` | Corner radius shared by the carousel viewport and slide surfaces. |
+| `--ki-carousel-radius` | `16px` | Corner radius shared by the carousel viewport and slide surfaces. |
 
 ### `ki-carousel-item`
 
@@ -1598,6 +1590,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-chip-font-size-sm` | `0.75rem` | Small chip label size. |
 | `--ki-chip-font-weight` | `600` | Weight for a chip label. |
 | `--ki-chip-gap` | `0.375rem` | Gap between content in a compact pill. |
+| `--ki-chip-grip-inset` | `0.25rem` | Leading inset for the reorder grip. |
 | `--ki-chip-height` | `2rem` | Default height of a compact pill. |
 | `--ki-chip-height-sm` | `1.5rem` | Small height of a compact pill. |
 | `--ki-chip-hover-bg` | `#f3f0eb` | Surface under the hovering pointer. |
@@ -1627,6 +1620,8 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-chip-group-font-family` | `'Instrument Sans', system-ui, sans-serif` | Font family inherited by chip group content. |
 | `--ki-chip-group-gap` | `0.5rem` | Gap between adjacent chips and rows. |
+| `--ki-chip-group-insertion-color` | `#bb4e2a` | Color of the drag insertion marker. |
+| `--ki-chip-group-insertion-thickness` | `0.125rem` | Thickness of the drag insertion marker. |
 
 ### `ki-code-block`
 
@@ -1766,8 +1761,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-counter-primary-bg` | `#1d1a16` | Primary notification indicator fill. |
 | `--ki-counter-primary-fg` | `#ffffff` | Primary notification count text. |
 | `--ki-counter-radius` | `1000px` | Radius of the painted pill or dot. |
-| `--ki-counter-ring` | `#ffffff` | Surface-colored ring that separates the indicator from the trigger. |
-| `--ki-counter-ring-width` | `0.125rem` | Thickness of the separating ring. |
+| `--ki-counter-ring` | `#f9f7f4` | Cutout color. Match the surface behind the trigger. |
+| `--ki-counter-ring-width` | `1px` | Thickness of the separating ring. |
 | `--ki-counter-size` | `1.125rem` | Minimum width and height of a count pill. |
 | `--ki-counter-success-bg` | `#2c6a2b` | Success notification indicator fill. |
 | `--ki-counter-success-fg` | `#ffffff` | Success notification count text. |
@@ -1788,6 +1783,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-date-picker-field-bg` | `#f3f0eb` | Fill of the text field. |
 | `--ki-date-picker-field-fg` | `#181613` | Text, icon and caret of the field. |
 | `--ki-date-picker-heading-family` | `'Instrument Sans', system-ui, sans-serif` | Family of the calendar month heading. |
+| `--ki-date-picker-nav-disabled-fg` | `#5e5953` | Ink of unavailable month arrows. |
 | `--ki-date-picker-outside-bg` | `#f9f7f4` | Fill behind dates in neighboring months. |
 | `--ki-date-picker-outside-fg` | `#5e5953` | Ink of dates in neighboring months. |
 | `--ki-date-picker-radius` | `16px` | Calendar popup corner radius. |
@@ -1845,8 +1841,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-dialog-focus-ring-color` | `#bb4e2a` | color used by the dialog component for focus ring color. |
 | `--ki-dialog-focus-ring-offset` | `0.125rem` | dimension used by the dialog component for focus ring offset. |
 | `--ki-dialog-focus-ring-width` | `0.125rem` | dimension used by the dialog component for focus ring width. |
-| `--ki-dialog-footer-padding-block-end` | `1.5rem` | Footer section block padding end (24px). |
-| `--ki-dialog-footer-padding-block-start` | `1.5rem` | Footer section block padding start (24px). |
+| `--ki-dialog-footer-padding-block-end` | `1rem` | Block-end padding of the dialog footer. |
+| `--ki-dialog-footer-padding-block-start` | `1rem` | Block-start padding of the dialog footer. |
 | `--ki-dialog-footer-padding-inline` | `1.25rem` | Footer section inline padding (20px). |
 | `--ki-dialog-fullscreen-backdrop-filter` | `none` | Complete backdrop filter for the fullscreen surface. |
 | `--ki-dialog-fullscreen-bg` | `#f9f7f4` | Solid raised surface for the fullscreen dialog. |
@@ -1942,34 +1938,53 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-fab-active-bg` | `#ffebe5` | Fill when pressed. |
+| `--ki-fab-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
 | `--ki-fab-backdrop-filter` | `none` | Complete optional filter behind the FAB. |
 | `--ki-fab-bg` | `#ffebe5` | Tinted secondary FAB fill. |
 | `--ki-fab-bg-image` | `none` | Optional layer painted over the FAB fill. |
+| `--ki-fab-coarse-min-size` | `3.5rem` | Minimum FAB and action target with a coarse pointer. |
 | `--ki-fab-collapse-duration` | `150ms` | Duration of the extended FAB footprint change. |
 | `--ki-fab-collapse-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the extended FAB footprint change. |
 | `--ki-fab-fg` | `#9a3715` | Ink on the tinted secondary FAB. |
 | `--ki-fab-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface for FAB labels. |
 | `--ki-fab-font-size` | `0.9375rem` | Text size for extended FAB labels. |
-| `--ki-fab-font-weight` | `700` | Text weight for extended FAB labels. |
+| `--ki-fab-font-weight` | `600` | Text weight for extended FAB labels. |
 | `--ki-fab-forced-colors-border-width` | `1px` | Boundary width for the FAB in forced colors. |
-| `--ki-fab-gap` | `0.5rem` | Space between icon and label in an extended FAB. |
+| `--ki-fab-gap` | `0.375rem` | Space between icon and label in an extended FAB. |
+| `--ki-fab-hover-bg` | `#ffebe5` | Fill when hovered. |
+| `--ki-fab-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
 | `--ki-fab-hover-shadow` | `0 4px 12px 0 rgba(24, 22, 19, 0.07), 0 20px 44px 0 rgba(24, 22, 19, 0.12), 0 18px 40px 0 transparent` | FAB elevation for a pointer that can hover. |
-| `--ki-fab-icon-size` | `1.5rem` | Glyph size of the default FAB. |
+| `--ki-fab-icon-size` | `1.25rem` | Glyph size of the default FAB. |
+| `--ki-fab-lg-font-weight` | `700` | Text weight for extended lg and xl FAB labels. |
+| `--ki-fab-lg-gap` | `0.5rem` | Space between icon and label in an extended lg and xl FAB. |
 | `--ki-fab-lg-icon-size` | `1.75rem` | Glyph size of the medium FAB. |
+| `--ki-fab-lg-padding-block` | `0.5rem` | Block padding of an extended lg or xl FAB. |
+| `--ki-fab-lg-padding-inline-end` | `1.125rem` | Inline end padding of an extended lg and xl FAB. |
+| `--ki-fab-lg-padding-inline-start` | `1rem` | Inline start padding of an extended lg and xl FAB. |
 | `--ki-fab-lg-radius` | `20px` | Corner radius of the medium FAB. |
 | `--ki-fab-lg-size` | `5rem` | Minimum footprint of the medium FAB. |
 | `--ki-fab-line-height` | `1.5rem` | Line height for extended FAB labels. |
 | `--ki-fab-mobile-nav-block-size` | `0rem` | Height to reserve for mobile navigation, excluding the safe-area inset. |
 | `--ki-fab-offset` | `1rem` | Fixed FAB gap to the viewport edge or mobile navigation. |
-| `--ki-fab-padding-inline-end` | `1.125rem` | Inline end padding of an extended FAB. |
-| `--ki-fab-padding-inline-start` | `1rem` | Inline start padding of an extended FAB. |
+| `--ki-fab-padding-block` | `0.25rem` | Block padding of an extended FAB. |
+| `--ki-fab-padding-inline-end` | `0.75rem` | Inline end padding of an extended FAB. |
+| `--ki-fab-padding-inline-start` | `0.75rem` | Inline start padding of an extended FAB. |
+| `--ki-fab-primary-active-bg` | `#1d1a16` | Fill when pressed. |
+| `--ki-fab-primary-active-overlay` | `rgba(255, 255, 255, 0.08)` | Layer when pressed. |
 | `--ki-fab-primary-bg` | `#1d1a16` | Strong primary FAB fill. |
 | `--ki-fab-primary-fg` | `#ffffff` | Ink on the strong primary FAB. |
-| `--ki-fab-radius` | `16px` | Corner radius of the default FAB size. |
+| `--ki-fab-primary-hover-bg` | `#1d1a16` | Fill when hovered. |
+| `--ki-fab-primary-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
+| `--ki-fab-radius` | `12px` | Corner radius of the default FAB size. |
 | `--ki-fab-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Resting FAB elevation. |
-| `--ki-fab-size` | `3.5rem` | Minimum FAB footprint in the default size. |
+| `--ki-fab-size` | `3rem` | Minimum FAB footprint in the default size. |
+| `--ki-fab-surface-active-bg` | `#f9f7f4` | Fill when pressed. |
+| `--ki-fab-surface-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
 | `--ki-fab-surface-bg` | `#f9f7f4` | Raised surface FAB fill. |
 | `--ki-fab-surface-fg` | `#ad411c` | Ink on the raised surface FAB. |
+| `--ki-fab-surface-hover-bg` | `#f9f7f4` | Fill when hovered. |
+| `--ki-fab-surface-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
 | `--ki-fab-xl-icon-size` | `2.25rem` | Glyph size of the large FAB. |
 | `--ki-fab-xl-radius` | `28px` | Corner radius of the large FAB. |
 | `--ki-fab-xl-size` | `6rem` | Minimum footprint of the large FAB. |
@@ -1982,14 +1997,20 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-menu-scrim-backdrop-filter` | `none` | Complete optional filter behind the scrim. |
 | `--ki-fab-menu-scrim-bg` | `rgba(24, 22, 19, 0.38)` | Dimming fill behind the open menu and its trigger. |
 | `--ki-fab-menu-scrim-bg-image` | `none` | Optional image painted above the scrim fill. |
+| `--ki-fab-menu-trigger-active-bg` | `#1d1a16` | Fill when pressed. |
+| `--ki-fab-menu-trigger-active-overlay` | `rgba(255, 255, 255, 0.08)` | Layer when pressed. |
 | `--ki-fab-menu-trigger-bg` | `#1d1a16` | Fill of the closed trigger in the default secondary variant: the secondary FAB's tonal fill, or in onmars v2 the primary FAB ink, so the accent stays on selection, links and focus. |
 | `--ki-fab-menu-trigger-fg` | `#ffffff` | Glyph ink on the closed secondary trigger. |
 | `--ki-fab-menu-trigger-gap` | `0.5rem` | Gap between the last action and the FAB. |
+| `--ki-fab-menu-trigger-hover-bg` | `#1d1a16` | Fill when hovered. |
+| `--ki-fab-menu-trigger-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
 
 ### `ki-fab-menu-item`
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-fab-menu-item-active-bg` | `#ffffff` | Fill when pressed. |
+| `--ki-fab-menu-item-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
 | `--ki-fab-menu-item-backdrop-filter` | `none` | Complete optional filter behind the action. |
 | `--ki-fab-menu-item-bg` | `#ffffff` | Surface of a floating action: a tonal fill, or in onmars v2 the raised surface with a hairline, so the accent stays on selection. |
 | `--ki-fab-menu-item-bg-image` | `none` | Optional image painted above the action fill. |
@@ -2000,15 +2021,29 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-menu-item-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface for action labels. |
 | `--ki-fab-menu-item-font-size` | `0.9375rem` | Text size for action labels. |
 | `--ki-fab-menu-item-font-weight` | `600` | Text weight of an action label. |
-| `--ki-fab-menu-item-height` | `3.5rem` | Minimum block size and inline target of an action. |
+| `--ki-fab-menu-item-height` | `3rem` | Minimum block size and inline target of an action. |
+| `--ki-fab-menu-item-hover-bg` | `#ffffff` | Fill when hovered. |
+| `--ki-fab-menu-item-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
 | `--ki-fab-menu-item-hover-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of a hovered action. |
 | `--ki-fab-menu-item-icon-size` | `1.25rem` | Size of the glyph preceding an action label. |
 | `--ki-fab-menu-item-line-height` | `1.5rem` | Line height of an action label. |
 | `--ki-fab-menu-item-padding-block` | `0.5rem` | Block padding for a wrapping action label. |
 | `--ki-fab-menu-item-padding-end` | `1rem` | Inline-end padding of an action. |
 | `--ki-fab-menu-item-padding-start` | `0.75rem` | Inline-start padding of an action. |
+| `--ki-fab-menu-item-primary-active-bg` | `#1d1a16` | Fill when pressed. |
+| `--ki-fab-menu-item-primary-active-overlay` | `rgba(255, 255, 255, 0.08)` | Layer when pressed. |
+| `--ki-fab-menu-item-primary-bg` | `#1d1a16` | Fill of a primary action. |
+| `--ki-fab-menu-item-primary-fg` | `#ffffff` | Ink of a primary action. |
+| `--ki-fab-menu-item-primary-hover-bg` | `#1d1a16` | Fill when hovered. |
+| `--ki-fab-menu-item-primary-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
 | `--ki-fab-menu-item-radius` | `1000px` | Pill radius of an action. |
 | `--ki-fab-menu-item-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Elevation of a resting action. |
+| `--ki-fab-menu-item-surface-active-bg` | `#f9f7f4` | Fill when pressed. |
+| `--ki-fab-menu-item-surface-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
+| `--ki-fab-menu-item-surface-bg` | `#f9f7f4` | Fill of a surface action. |
+| `--ki-fab-menu-item-surface-fg` | `#ad411c` | Ink of a surface action. |
+| `--ki-fab-menu-item-surface-hover-bg` | `#f9f7f4` | Fill when hovered. |
+| `--ki-fab-menu-item-surface-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
 
 ### `ki-feature-icon`
 
@@ -2166,7 +2201,8 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-input-action-gap` | `0.25rem` | Gap between the input action and the preceding control or adornment. |
 | `--ki-input-action-padding-end` | `0.25rem` | Inline-end inset between the input action and the inside edge of the field border. |
-| `--ki-input-appearance-border-width` | `1px` | Resting stroke width of both explicit text field appearances. |
+| `--ki-input-appearance-border-width` | `1px` | Default border width of explicit text fields. |
+| `--ki-input-appearance-state-mix` | `1` | Default state paint mixed into explicit appearances on hover and readonly. |
 | `--ki-input-border-block-end-width` | `1px` | dimension used by the input component for border block end width. |
 | `--ki-input-border-block-start-width` | `1px` | dimension used by the input component for border block start width. |
 | `--ki-input-border-inline-end-width` | `1px` | dimension used by the input component for border inline end width. |
@@ -2182,13 +2218,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-disabled-label-fg` | `#cbc7bf` | color used by the input component for disabled label foreground. |
 | `--ki-input-disabled-placeholder-fg` | `#cbc7bf` | color used by the input component for disabled placeholder foreground. |
 | `--ki-input-filled-backdrop-filter` | `none` | Optional backdrop filter of a filled field. |
-| `--ki-input-filled-bg` | `#f3f0eb` | Surface of a filled text field. |
+| `--ki-input-filled-bg` | `#ebe7e1` | Surface of a filled text field. |
 | `--ki-input-filled-bg-image` | `none` | Optional background image of a filled field. |
+| `--ki-input-filled-border-block-end-width` | `1px` | Block-end border width of a filled field. |
+| `--ki-input-filled-border-block-start-width` | `1px` | Block-start border width of a filled field. |
+| `--ki-input-filled-border-inline-width` | `1px` | Inline border width of a filled field. |
+| `--ki-input-filled-end-radius-scale` | `1` | Multiplier for the filled field's block-end corner radius. |
 | `--ki-input-filled-fg` | `#181613` | Entered text on a filled field. |
-| `--ki-input-filled-focus-width` | `0.125rem` | Stroke width of the block-end indicator while focused. |
-| `--ki-input-filled-indicator` | `#86827b` | Continuous block-end edge of an enabled filled text field. |
+| `--ki-input-filled-focus-indicator-strength` | `0` | Focus indicator strength: zero hides it, one uses the focus width and color. |
+| `--ki-input-filled-focus-width` | `0.125rem` | Block-end width when the filled focus indicator is on. |
+| `--ki-input-filled-indicator` | `#86827b` | Resting border color of a filled text field. |
 | `--ki-input-filled-placeholder-fg` | `#5e5953` | Placeholder on a filled field. |
-| `--ki-input-filled-radius` | `8px` | Block-start corner radius of a filled text field. |
+| `--ki-input-filled-radius` | `10px` | Block-start corner radius of a medium filled field. |
 | `--ki-input-focus-bg` | `#ffffff` | Field fill while focused. It adapts to the color scheme. |
 | `--ki-input-focus-fg` | `#181613` | color used by the input component for focus foreground. |
 | `--ki-input-focus-label-fg` | `#5e5953` | Field label color when focused. |
@@ -2221,12 +2262,14 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-label-hint-gap` | `0.25rem` | 4px gap between the label and its hint. |
 | `--ki-input-label-line-height` | `1.25rem` | Label line height (20px). |
 | `--ki-input-label-padding-inline` | `0.125rem` | 2px inline label inset, aligning the text with the field edge. |
+| `--ki-input-lg-filled-radius` | `12px` | Block-start radius of a lg filled field. |
 | `--ki-input-lg-font-size` | `0.9375rem` | dimension used by the input component for lg font size: body-2 (Input-cell 8016:286 lg). |
 | `--ki-input-lg-height` | `3rem` | dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050). |
 | `--ki-input-lg-icon-size` | `1.25rem` | dimension used by the input component for the lg icon box (Input-cell 8016:286 lg icon 20px). |
 | `--ki-input-lg-label-font-size` | `0.9375rem` | dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
 | `--ki-input-lg-label-line-height` | `1.5rem` | dimension used by the input component for the lg label line height (body-2, Input-label lg; spec 050 D4). |
 | `--ki-input-lg-line-height` | `1.5rem` | dimension used by the input component for lg line height (body-2, Input-cell 8016:286 lg). |
+| `--ki-input-lg-outlined-radius` | `12px` | Corner radius of a lg outlined field. |
 | `--ki-input-lg-padding-inline` | `0.75rem` | Inline padding at size lg (12px). |
 | `--ki-input-lg-radius` | `12px` | Radius at size lg. |
 | `--ki-input-lg-text-padding-inline` | `0.25rem` | Inline padding of the native control at size lg (4px). The medium size uses the field gap token. |
@@ -2236,7 +2279,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-outlined-border` | `#86827b` | Full outline of an enabled outlined text field. |
 | `--ki-input-outlined-fg` | `#181613` | Entered text on an outlined field. |
 | `--ki-input-outlined-placeholder-fg` | `#5e5953` | Placeholder on an outlined field. |
-| `--ki-input-outlined-radius` | `8px` | Corner radius of an outlined text field. |
+| `--ki-input-outlined-radius` | `10px` | Corner radius of a medium outlined field. |
 | `--ki-input-padding-inline` | `0.625rem` | dimension used by the input component for padding inline. |
 | `--ki-input-radius` | `10px` | Medium field corner radius (10px), linked to the component radius scale. |
 | `--ki-input-readonly-bg` | `#f9f7f4` | color used by the input component for readonly background (retires the deprecated ki.surface.raised alias; same resolved value). |
@@ -2249,30 +2292,36 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-rest-fg` | `#181613` | color used by the input component for rest foreground. |
 | `--ki-input-rest-label-fg` | `#5e5953` | Field label color at rest. |
 | `--ki-input-rest-placeholder-fg` | `#5e5953` | Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill. |
+| `--ki-input-sm-filled-radius` | `8px` | Block-start radius of a sm filled field. |
 | `--ki-input-sm-font-size` | `0.75rem` | dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm). |
 | `--ki-input-sm-height` | `2rem` | dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050). |
 | `--ki-input-sm-icon-size` | `1rem` | dimension used by the input component for the sm icon box (Input-cell 8016:286 sm icon 16px). |
 | `--ki-input-sm-label-font-size` | `0.75rem` | dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
 | `--ki-input-sm-label-line-height` | `1rem` | dimension used by the input component for the sm label line height (caption-2, Input-label sm; spec 050 D4). |
 | `--ki-input-sm-line-height` | `1rem` | dimension used by the input component for sm line height (caption-2, Input-cell 8016:286 sm). |
+| `--ki-input-sm-outlined-radius` | `8px` | Corner radius of a sm outlined field. |
 | `--ki-input-sm-padding-inline` | `0.5rem` | Inline padding at size sm (8px). |
 | `--ki-input-sm-radius` | `8px` | Radius at size sm. |
 | `--ki-input-sm-text-padding-inline` | `0.25rem` | Inline padding of the native control at size sm (4px). The medium size uses the field gap token. |
+| `--ki-input-xl-filled-radius` | `14px` | Block-start radius of a xl filled field. |
 | `--ki-input-xl-font-size` | `1.125rem` | dimension used by the input component for xl font size: title-2 (Input-cell 8016:286 xl). |
 | `--ki-input-xl-height` | `3.5rem` | dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050). |
 | `--ki-input-xl-icon-size` | `1.5rem` | dimension used by the input component for the xl icon box (Input-cell 8016:286 xl icon 24px). |
 | `--ki-input-xl-label-font-size` | `0.9375rem` | dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
 | `--ki-input-xl-label-line-height` | `1.5rem` | dimension used by the input component for the xl label line height (body-2, Input-label lg; spec 050 D4). |
 | `--ki-input-xl-line-height` | `1.5rem` | dimension used by the input component for xl line height (title-2, Input-cell 8016:286 xl). |
+| `--ki-input-xl-outlined-radius` | `14px` | Corner radius of a xl outlined field. |
 | `--ki-input-xl-padding-inline` | `0.875rem` | dimension used by the input component for xl padding inline (Input-cell 8016:286 xl binds Space/2xl, 14px). |
 | `--ki-input-xl-radius` | `14px` | Radius at size xl. |
 | `--ki-input-xl-text-padding-inline` | `0.375rem` | Inline padding of the native control at size xl (6px). The medium size uses the field gap token. |
+| `--ki-input-xs-filled-radius` | `6px` | Block-start radius of a xs filled field. |
 | `--ki-input-xs-font-size` | `0.75rem` | 12px text for the extra-small size. |
 | `--ki-input-xs-height` | `1.5rem` | dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050). |
 | `--ki-input-xs-icon-size` | `0.875rem` | dimension used by the input component for the xs icon box (Input-cell 8016:286 xs icon 14px). |
 | `--ki-input-xs-label-font-size` | `0.75rem` | dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
 | `--ki-input-xs-label-line-height` | `1rem` | dimension used by the input component for the xs label line height (caption-2, Input-label sm; spec 050 D4). |
 | `--ki-input-xs-line-height` | `1rem` | dimension used by the input component for xs line height (caption-2, Input-cell 8016:286 xs). |
+| `--ki-input-xs-outlined-radius` | `6px` | Corner radius of a xs outlined field. |
 | `--ki-input-xs-padding-inline` | `0.375rem` | Inline padding at size xs (6px). |
 | `--ki-input-xs-radius` | `6px` | Radius at size xs. |
 | `--ki-input-xs-text-padding-inline` | `0.125rem` | 2px inset between the xs field text and its adornments. The medium size uses the field gap token. |
@@ -2889,13 +2938,14 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-select-line-height` | `1.5rem` | Trigger value line height (24px). |
 | `--ki-select-listbox-backdrop-blur` | `24px` | Deprecated since 0.1.0, removed in 1.0.0. Use --ki-select-listbox-backdrop-filter. Blur behind the listbox. Onmars v2 and Material 3 disable it. |
 | `--ki-select-listbox-backdrop-filter` | `none` | Complete backdrop filter behind the select listbox. |
-| `--ki-select-listbox-bg` | `rgba(255, 255, 255, 0.8)` | Listbox background. Onmars v2 is opaque. Adjust the backdrop filter separately for a blurred surface. |
+| `--ki-select-listbox-bg` | `#f9f7f4` | Listbox background, opaque in onmars. Adjust the backdrop filter separately for a blurred surface. |
 | `--ki-select-listbox-bg-image` | `none` | Optional CSS background image layered over the listbox fill. Use none for a solid fill. |
 | `--ki-select-listbox-max-block-size` | `20rem` | dimension used by the select component for listbox max block size (surface size scale; the former ki.space.25xl reference misused the spacing scale). |
 | `--ki-select-listbox-offset` | `0.25rem` | dimension used by the select component for listbox offset. |
 | `--ki-select-listbox-padding` | `0.5rem` | Listbox padding (8px). |
 | `--ki-select-listbox-radius` | `16px` | Listbox radius (16px). |
 | `--ki-select-listbox-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Listbox elevation shadow. Material 3 uses level 2 for menus. |
+| `--ki-select-min-inline-size` | `10rem` | Minimum inline size of the select. |
 | `--ki-select-min-target` | `1.5rem` | dimension used by the select component for min target. |
 | `--ki-select-padding-inline` | `0.625rem` | dimension used by the select component for padding inline. |
 | `--ki-select-placeholder-fg` | `#5e5953` | color used by the select component for placeholder foreground. |
@@ -3008,8 +3058,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-slider-gap` | `0.5rem` | Gap between the slider control and its labels. |
 | `--ki-slider-label-bg` | `rgba(0, 0, 0, 0)` | Background beneath the field label. |
 | `--ki-slider-label-fg` | `#181613` | Ink of the field label. |
+| `--ki-slider-mark-bg` | `#86827b` | Colour of the interval and midpoint ticks. |
 | `--ki-slider-mark-width` | `1px` | Thickness of each interval tick. |
-| `--ki-slider-radius` | `1000px` | Round rail, grip and midpoint tick corners. |
+| `--ki-slider-radius` | `1000px` | Corner radius of the rail and midpoint tick. |
 | `--ki-slider-text-bg` | `rgba(0, 0, 0, 0)` | Background beneath the value readout and help. |
 | `--ki-slider-text-fg` | `#181613` | Ink of the value readout and help. |
 | `--ki-slider-thumb-backdrop-filter` | `none` | Optional effect behind the grip. |
@@ -3017,10 +3068,11 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-slider-thumb-bg-image` | `none` | Optional image painted on the grip. |
 | `--ki-slider-thumb-border` | `#1d1a16` | Outline colour of the visible grip. |
 | `--ki-slider-thumb-border-width` | `0.125rem` | Outline thickness of the visible grip. |
-| `--ki-slider-thumb-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Optional grip elevation. |
+| `--ki-slider-thumb-radius` | `6px` | Corner radius of the visible grip. |
+| `--ki-slider-thumb-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05)` | Optional grip elevation. |
 | `--ki-slider-thumb-size` | `1.25rem` | Diameter of the visible grip within the pointer target. |
 | `--ki-slider-track-backdrop-filter` | `none` | Optional effect behind the inactive rail. |
-| `--ki-slider-track-bg` | `#86827b` | Inactive rail colour against the surrounding surface. |
+| `--ki-slider-track-bg` | `#ebe7e1` | Inactive rail colour against the surrounding surface. |
 | `--ki-slider-track-bg-image` | `none` | Optional image painted on the inactive rail. |
 | `--ki-slider-track-height` | `0.25rem` | Inactive rail thickness. |
 | `--ki-slider-vertical-length` | `8rem` | Length of the vertical rail. |

@@ -105,3 +105,9 @@ Feature: ki-slider selects one value or an interval
       | set to exactly "false"   | after the first render | false        |
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
+
+  # S14
+  Scenario: A theme shapes the grip independently of the rail
+    Given a Volume slider with a rounded rail
+    When the theme sets a smaller grip radius
+    Then the grip has tighter corners and the rail keeps its shape

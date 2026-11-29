@@ -4,10 +4,12 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { paintContrast } from '../../../browser-tests/contracts';
 import { defineCustomElement } from '../../../dist/components/ki-slider.js';
 
 type Slider = HTMLElement & { value?: number | string };
 const media = commands as unknown as {
+  emulateColorScheme: (scheme: 'light' | 'dark') => Promise<void>;
   emulateForcedColors: (value: 'active' | 'none' | null) => Promise<void>;
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
 };
@@ -296,3 +298,51 @@ describe('ki-slider', () => {
     }
   });
 });
+
+it('S14 shapes the visible thumb independently of the track', async () => {
+  await media.emulateReducedMotion('reduce');
+  try {
+    const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
+    const grip = part(host, 'thumb');
+    const track = part(host, 'track');
+    const trackRadius = getComputedStyle(track).borderStartStartRadius;
+    host.style.setProperty('--ki-slider-thumb-radius', '3px');
+
+    expect(getComputedStyle(grip, '::before').borderStartStartRadius).toBe('3px');
+    expect(getComputedStyle(track).borderStartStartRadius).toBe(trackRadius);
+  } finally {
+    await media.emulateReducedMotion('no-preference');
+  }
+});
+
+it.each(['light', 'dark'] as const)(
+  'distinguishes the onmars fill, marks and keyboard focus in %s',
+  async (scheme) => {
+    await media.emulateColorScheme(scheme);
+    await media.emulateReducedMotion('reduce');
+    try {
+      fixture.dataset.kiTheme = 'onmars';
+      fixture.style.backgroundColor = 'var(--ki-surface-base)';
+      const host = await mount('<ki-slider label="Volume" value="60" marks="5"></ki-slider>');
+      const grip = part(host, 'thumb');
+      const track = getComputedStyle(part(host, 'track')).backgroundColor;
+      const fill = getComputedStyle(part(host, 'fill')).backgroundColor;
+      const mark = getComputedStyle(part(host, 'mark')).backgroundColor;
+      const background = getComputedStyle(fixture).backgroundColor;
+      expect(paintContrast(fill, track)).toBeGreaterThanOrEqual(3);
+      expect(paintContrast(fill, background)).toBeGreaterThanOrEqual(3);
+      expect(paintContrast(mark, background)).toBeGreaterThanOrEqual(3);
+
+      await userEvent.tab();
+      expect(host.shadowRoot?.activeElement).toBe(grip);
+      const focus = getComputedStyle(grip, '::before');
+      expect(focus.outlineWidth).toBe('2px');
+      expect(focus.outlineStyle).toBe('solid');
+      expect(paintContrast(focus.outlineColor, background)).toBeGreaterThanOrEqual(3);
+    } finally {
+      fixture.style.removeProperty('background-color');
+      await media.emulateReducedMotion('no-preference');
+      await media.emulateColorScheme('light');
+    }
+  },
+);

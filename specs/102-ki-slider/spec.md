@@ -65,7 +65,7 @@ list of choices.
 | Keyboard path | S2, S3, S9 | |
 | Assistive-tech outcome | S4, S9 | |
 | Form participation | S5, S6, S12 | |
-| Theming | S7, S8, S10 | |
+| Theming | S7, S8, S10, S14 | |
 
 ## Gherkin Scenarios
 
@@ -177,4 +177,14 @@ Feature: ki-slider selects one value or an interval
       | set to exactly "false"   | after the first render | false        |
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
+
+  # S14
+  Scenario: A theme shapes the grip independently of the rail
+    Given a Volume slider with a rounded rail
+    When the theme sets a smaller grip radius
+    Then the grip has tighter corners and the rail keeps its shape
 ```
+
+## Amendment · 2026-11-29
+
+The grip has its own corner token. The rail and ticks retain their existing corner token.
