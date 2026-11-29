@@ -11,6 +11,9 @@
     "material3Dark": true
   },
   "sizeBudget": {
+    "mcpApps": {
+      "raw": 534
+    },
     "mcpServer": {
       "raw": 30320,
       "gzip": 6272
