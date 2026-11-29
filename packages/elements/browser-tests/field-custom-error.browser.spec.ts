@@ -12,6 +12,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { defineAllComponents } from './all-components';
+import { releaseFocus } from './release-focus';
 
 interface AxNode {
   readonly role: string;
@@ -178,18 +179,6 @@ const nextFrame = (): Promise<void> =>
       resolve();
     });
   });
-
-// A blocked submission leaves Firefox's validation bubble over the page until
-// the invalid control loses focus: blur before the next fixture.
-function releaseFocus(): void {
-  let active = document.activeElement;
-  while (active?.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement;
-  }
-  if (active instanceof HTMLElement) {
-    active.blur();
-  }
-}
 
 async function mount(html: string, theme = ''): Promise<HTMLElement> {
   releaseFocus();

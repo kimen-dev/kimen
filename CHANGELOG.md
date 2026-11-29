@@ -7,6 +7,21 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [Unreleased]
+
+0.7.0 was tagged but never reached npm (its release run stopped at the package size gate), so 0.7.1 is the first published release with every change listed under 0.7.0 below.
+
+### Changed
+
+**Migrating from 0.6.0**
+
+- **`ki-popover` arrow:** it is drawn from two triangles inside the `arrow` part, so `::part(arrow)` with `background-color` or `border-color` no longer recolours it. Recolour the arrow with `--ki-popover-bg`, `--ki-popover-border` and `--ki-popover-border-width`, which also style the panel; keep using the part to place or hide it.
+
+### Fixed
+
+- **elements:** The `ki-popover` arrow joins its outline without a seam or a missing stroke side in Firefox and WebKit at fractional and high-density scales.
+- **elements:** In WebKit, a form control written as `disabled="false"` in markup is enabled and submits its value; the engine delivered the upgrade's disabled callback after the attribute was removed, which left `ki-checkbox-group` options and the `ki-select` trigger disabled.
+
 ## [0.7.0] - 2026-11-29
 
 ### Added

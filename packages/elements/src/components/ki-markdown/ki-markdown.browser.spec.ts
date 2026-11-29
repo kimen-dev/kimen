@@ -562,6 +562,13 @@ it('S16 keeps a hyphen line directly under prose as a heading underline', async 
   expect(host.shadowRoot?.textContent).not.toContain('---');
 });
 
+// Decimal digits for text that must start exactly at the indent. Firefox
+// stores a rect's x and width in single precision, so in rtl the right edge of
+// a text run (x + width) reads up to 2^-16 px off where it is laid out. Three
+// digits stay far finer than any engine's layout unit (1/60 px in Gecko,
+// 1/64 px in Blink and WebKit): a real one-unit offset still fails.
+const edgeDigits = 3;
+
 it.each(['ltr', 'rtl'])(
   'S17 aligns the list text and markers at the same indent in %s',
   async (dir) => {
@@ -614,14 +621,17 @@ it.each(['ltr', 'rtl'])(
       fixture.append(probe);
       const indent = probe.getBoundingClientRect().width;
       expect(indent).toBeGreaterThan(0);
-      expect(defaults.map((item) => item.text)).toEqual(defaults.map(() => indent));
       for (const item of defaults) {
+        expect(item.text).toBeCloseTo(indent, edgeDigits);
         expect(item.marker).toBeCloseTo(defaults[0]?.marker ?? Number.NaN, 1);
       }
 
       host.style.setProperty('--ki-markdown-list-indent', '40px');
       const starts = measure().map((items) => items.map((item) => item.text));
-      expect(starts).toEqual([[40, 40], [40, 40], [40]]);
+      expect(starts.map((items) => items.length)).toEqual([2, 2, 1]);
+      for (const start of starts.flat()) {
+        expect(start).toBeCloseTo(40, edgeDigits);
+      }
       const centers = measure().flat();
       for (const item of centers) {
         expect(item.marker).toBeCloseTo(centers[0]?.marker ?? Number.NaN, 1);

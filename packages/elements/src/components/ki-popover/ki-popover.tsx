@@ -36,7 +36,8 @@ function restoreTrigger(state: TriggerState): void {
  * @whenNotToUse Use ki-dialog for required decisions and ki-tooltip for hover or focus hints.
  * @slot - Dialog content or toggletip text. A rich toggletip also accepts actions.
  * @part surface - The popover panel.
- * @part arrow - The decorative arrow.
+ * @part arrow - The decorative arrow. Use it to place or hide the arrow; its fill and
+ *   stroke follow `--ki-popover-bg`, `--ki-popover-border` and `--ki-popover-border-width`.
  */
 @Component({
   tag: 'ki-popover',
@@ -385,7 +386,11 @@ export class KiPopover {
         <div class="content" inert={toggletip}>
           <slot />
         </div>
-        {this.arrow ? <span part="arrow" class="arrow" aria-hidden="true" /> : null}
+        {this.arrow ? (
+          <span part="arrow" class="arrow" aria-hidden="true">
+            <span class="stroke" />
+          </span>
+        ) : null}
       </div>,
       toggletip ? (
         <span class="status" role="status">

@@ -9,7 +9,8 @@
 .popup {
   --_ki-popover-padding: calc(var(--ki-popover-padding) * var(--ki-density-space-scale));
   --_ki-popover-border-width: var(--ki-popover-border-width);
-  --_ki-popover-border: var(--_ki-popover-border-width) solid var(--ki-popover-border);
+  --_ki-popover-border-color: var(--ki-popover-border);
+  --_ki-popover-border: var(--_ki-popover-border-width) solid var(--_ki-popover-border-color);
   --_ki-popover-bg: var(--ki-popover-bg);
   --_ki-popover-radius: var(--ki-popover-radius);
 
@@ -40,8 +41,8 @@
 .popup:where(.rich) {
   --_ki-popover-bg: var(--ki-tooltip-rich-bg);
   --_ki-popover-border-width: var(--ki-tooltip-rich-border-width);
+  --_ki-popover-border-color: var(--ki-tooltip-rich-border-color);
   --_ki-popover-radius: var(--ki-tooltip-rich-radius);
-  --_ki-popover-border: var(--_ki-popover-border-width) solid var(--ki-tooltip-rich-border-color);
 
   max-inline-size: min(var(--ki-tooltip-rich-max-width), 100dvi);
   background-image: var(--ki-tooltip-rich-bg-image);
@@ -88,12 +89,27 @@
   margin-block-end: var(--ki-tooltip-rich-heading-gap);
 }
 
+/* The arrow is the part of a diamond that shows outside the bubble: a
+ * right-angled point in the bubble's fill with a stroke as wide as the border
+ * that runs into the outline. Two unrotated triangles draw it: the stroke in
+ * the border colour and, over it, the fill moved in by the stroke width.
+ * Rotating a bordered square left the join to each engine: Firefox put rotated
+ * and clip-path content on whole CSS pixels while the bubble sat on device
+ * pixels, WebKit thinned or dropped a border side of the rotated box at 125
+ * and 150 %, and Chromium does not snap clip paths with the bubble. Up to a
+ * device pixel apart, the stroke stopped short of the outline or ran into the
+ * fill. A plain box, snapped like the bubble's own border, now cuts the stroke
+ * halfway through the outline, and the fill reaches 5px into the bubble to
+ * hide the outline under the arrow wherever it lands. The arrow box runs from
+ * the tip to 5px inside the bubble. */
 .arrow {
-  --_ki-popover-half-arrow: calc(var(--ki-popover-arrow-size) / 2);
-  --_ki-popover-arrow-out: calc(
-    -1 *
-    (var(--_ki-popover-half-arrow) + var(--_ki-popover-border-width))
+  --_ki-popover-reach: calc(
+    var(--ki-popover-arrow-size) *
+    0.7071 +
+    var(--_ki-popover-border-width)
   );
+  --_ki-popover-stroke: calc(var(--_ki-popover-border-width) * 1.4142);
+  --_ki-popover-cut: calc(var(--_ki-popover-border-width) / 2 + 5px);
   --_ki-popover-arrow-min: min(var(--_ki-popover-radius), 50%);
   --_ki-popover-arrow-along: calc(
     clamp(
@@ -102,53 +118,143 @@
       100% -
       var(--_ki-popover-arrow-min)
     ) -
-    var(--_ki-popover-half-arrow)
+    var(--_ki-popover-reach)
   );
 
   position: absolute;
-  box-sizing: border-box;
-  inline-size: var(--ki-popover-arrow-size);
-  block-size: var(--ki-popover-arrow-size);
-  background-color: var(--_ki-popover-bg);
-  rotate: 45deg;
   pointer-events: none;
 }
 
-/* The diamond rotates physically. In RTL the painted diagonal reverses. */
-.arrow:dir(rtl) {
-  rotate: -45deg;
+/* The stroke's clip: 5px past the tip and the sides, halfway into the outline. */
+.stroke {
+  position: absolute;
+  inset: -5px;
+  overflow: clip;
+}
+
+/* Both triangles fill the same box, from the tip to 5px inside the bubble and
+ * twice as wide as it is long, so engines that round a clip path's box move
+ * them together. The fill's point and sides sit one stroke width in. */
+.stroke::before,
+.arrow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.stroke::before {
+  background-color: var(--_ki-popover-border-color);
+  clip-path: var(--_ki-popover-outline);
+}
+
+.arrow::after {
+  inset: -5px;
+  background-color: var(--_ki-popover-bg);
+  clip-path: var(--_ki-popover-fill);
 }
 
 .popup:is([data-side="top"], [data-side="bottom"]) .arrow {
   inset-inline-start: var(--_ki-popover-arrow-along);
+  inline-size: calc(2 * var(--_ki-popover-reach));
+  block-size: calc(var(--_ki-popover-reach) + 5px);
+}
+
+.popup:is([data-side="top"], [data-side="bottom"]) .arrow::after {
+  inset-block: 0;
 }
 
 .popup:is([data-side="start"], [data-side="end"]) .arrow {
   inset-block-start: var(--_ki-popover-arrow-along);
+  inline-size: calc(var(--_ki-popover-reach) + 5px);
+  block-size: calc(2 * var(--_ki-popover-reach));
 }
 
+.popup:is([data-side="start"], [data-side="end"]) .arrow::after {
+  inset-inline: 0;
+}
+
+/* Above the trigger the point hangs from the bubble's bottom edge. */
 .popup[data-side="top"] .arrow {
-  inset-block-end: var(--_ki-popover-arrow-out);
-  border-block-end: var(--_ki-popover-border);
-  border-inline-end: var(--_ki-popover-border);
+  --_ki-popover-outline: polygon(50% 100%, 0 0, 100% 0);
+  --_ki-popover-fill: polygon(
+    50% calc(100% - var(--_ki-popover-stroke)),
+    var(--_ki-popover-stroke) 0,
+    calc(100% - var(--_ki-popover-stroke)) 0
+  );
+
+  inset-block-end: calc(-1 * var(--_ki-popover-reach));
+}
+
+.popup[data-side="top"] .stroke {
+  inset-block-start: var(--_ki-popover-cut);
+}
+
+.popup[data-side="top"] .stroke::before {
+  inset-block: calc(-1 * var(--_ki-popover-cut)) 5px;
 }
 
 .popup[data-side="bottom"] .arrow {
-  inset-block-start: var(--_ki-popover-arrow-out);
-  border-block-start: var(--_ki-popover-border);
-  border-inline-start: var(--_ki-popover-border);
+  --_ki-popover-outline: polygon(50% 0, 100% 100%, 0 100%);
+  --_ki-popover-fill: polygon(
+    50% var(--_ki-popover-stroke),
+    calc(100% - var(--_ki-popover-stroke)) 100%,
+    var(--_ki-popover-stroke) 100%
+  );
+
+  inset-block-start: calc(-1 * var(--_ki-popover-reach));
+}
+
+.popup[data-side="bottom"] .stroke {
+  inset-block-end: var(--_ki-popover-cut);
+}
+
+.popup[data-side="bottom"] .stroke::before {
+  inset-block: 5px calc(-1 * var(--_ki-popover-cut));
 }
 
 .popup[data-side="start"] .arrow {
-  inset-inline-end: var(--_ki-popover-arrow-out);
-  border-block-start: var(--_ki-popover-border);
-  border-inline-end: var(--_ki-popover-border);
+  inset-inline-end: calc(-1 * var(--_ki-popover-reach));
+}
+
+.popup[data-side="start"] .stroke {
+  inset-inline-start: var(--_ki-popover-cut);
+}
+
+.popup[data-side="start"] .stroke::before {
+  inset-inline: calc(-1 * var(--_ki-popover-cut)) 5px;
 }
 
 .popup[data-side="end"] .arrow {
-  inset-inline-start: var(--_ki-popover-arrow-out);
-  border-block-end: var(--_ki-popover-border);
-  border-inline-start: var(--_ki-popover-border);
+  inset-inline-start: calc(-1 * var(--_ki-popover-reach));
+}
+
+.popup[data-side="end"] .stroke {
+  inset-inline-end: var(--_ki-popover-cut);
+}
+
+.popup[data-side="end"] .stroke::before {
+  inset-inline: 5px calc(-1 * var(--_ki-popover-cut));
+}
+
+/* The shapes are physical: an inline point turns with the direction. */
+.popup[data-side="start"] .arrow:dir(ltr),
+.popup[data-side="end"] .arrow:dir(rtl) {
+  --_ki-popover-outline: polygon(100% 50%, 0 0, 0 100%);
+  --_ki-popover-fill: polygon(
+    calc(100% - var(--_ki-popover-stroke)) 50%,
+    0 var(--_ki-popover-stroke),
+    0 calc(100% - var(--_ki-popover-stroke))
+  );
+}
+
+.popup[data-side="end"] .arrow:dir(ltr),
+.popup[data-side="start"] .arrow:dir(rtl) {
+  --_ki-popover-outline: polygon(0 50%, 100% 0, 100% 100%);
+  --_ki-popover-fill: polygon(
+    var(--_ki-popover-stroke) 50%,
+    100% var(--_ki-popover-stroke),
+    100% calc(100% - var(--_ki-popover-stroke))
+  );
 }
 
 .status {
@@ -162,7 +268,7 @@
 
 @media (forced-colors: active) {
   .popup {
-    --_ki-popover-border: var(--_ki-popover-border-width) solid CanvasText;
+    --_ki-popover-border-color: CanvasText;
 
     background-color: Canvas;
     background-image: none;
@@ -174,7 +280,7 @@
     color: CanvasText;
   }
 
-  .arrow {
+  .arrow::after {
     background-color: Canvas;
   }
 }

@@ -123,15 +123,15 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {
   assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), {
-    mcpApps: { raw: 481_263, gzip: 85_395, brotli: 68_855 },
-    mcpAppsData: { raw: 343_462, gzip: 71_419, brotli: 61_072 },
-    mcpAppsForm: { raw: 434_172, gzip: 87_762, brotli: 72_851 },
+    mcpApps: { raw: 481_263, gzip: 85_463, brotli: 68_855 },
+    mcpAppsData: { raw: 343_462, gzip: 71_499, brotli: 61_072 },
+    mcpAppsForm: { raw: 434_172, gzip: 87_838, brotli: 72_851 },
     mcpServer: { raw: 1_735_740, gzip: 344_387, brotli: 323_677 },
     genuiHost: { raw: 126_056, gzip: 29_784, brotli: 26_228 },
     tokenStylesheets: { onmars: 11_960, material3: 5_243, base: 250 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_201, tenComponents: 48_052 },
-    fullSheetPages: { button: 30_689, tenComponents: 56_316 },
+    pages: { button: 19_201, tenComponents: 48_111 },
+    fullSheetPages: { button: 30_689, tenComponents: 56_375 },
   });
 });
 
@@ -159,15 +159,15 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
   };
 
   assert.deepEqual(deriveBundleSizeBudgets([first, second]), {
-    mcpApps: { raw: 483_463, gzip: 85_575, brotli: 69_020 },
-    mcpAppsData: { raw: 343_812, gzip: 71_419, brotli: 61_072 },
-    mcpAppsForm: { raw: 434_872, gzip: 87_762, brotli: 72_851 },
+    mcpApps: { raw: 483_463, gzip: 85_643, brotli: 69_020 },
+    mcpAppsData: { raw: 343_812, gzip: 71_499, brotli: 61_072 },
+    mcpAppsForm: { raw: 434_872, gzip: 87_838, brotli: 72_851 },
     mcpServer: { raw: 1_737_040, gzip: 344_577, brotli: 323_852 },
     genuiHost: { raw: 126_137, gzip: 29_784, brotli: 26_228 },
     tokenStylesheets: { onmars: 12_130, material3: 5_293, base: 250 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_201, tenComponents: 48_092 },
-    fullSheetPages: { button: 30_719, tenComponents: 56_316 },
+    pages: { button: 19_201, tenComponents: 48_151 },
+    fullSheetPages: { button: 30_719, tenComponents: 56_375 },
   });
 });
 

@@ -5,6 +5,7 @@ import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { releaseFocus } from '../../../browser-tests/release-focus';
 import { defineCustomElement as defineGroup } from '../../../dist/components/ki-checkbox-group.js';
 import { defineCustomElement as defineCheckbox } from '../../../dist/components/ki-checkbox.js';
 
@@ -28,6 +29,9 @@ beforeAll(() => {
 });
 
 afterEach(async () => {
+  // S8 blocks a submission, which leaves Firefox's validation bubble over the
+  // options for the next test.
+  releaseFocus();
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-ki-theme');
   await parkPointer();

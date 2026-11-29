@@ -29756,7 +29756,7 @@
           "cssParts": [
             {
               "name": "arrow",
-              "description": "The decorative arrow."
+              "description": "The decorative arrow. Use it to place or hide the arrow; its fill and\nstroke follow `--ki-popover-bg`, `--ki-popover-border` and `--ki-popover-border-width`."
             },
             {
               "name": "surface",

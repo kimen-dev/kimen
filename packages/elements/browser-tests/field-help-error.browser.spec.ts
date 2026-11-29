@@ -14,6 +14,7 @@ import { commands, userEvent } from 'vitest/browser';
 
 import { defineAllComponents } from './all-components';
 import { expectAccessible, userAgentControls } from './axe';
+import { releaseFocus } from './release-focus';
 
 interface AxNode {
   readonly role: string;
@@ -93,19 +94,6 @@ const nextFrame = (): Promise<void> =>
       resolve();
     });
   });
-
-// A blocked submission leaves Firefox's validation bubble over the page until
-// the invalid control loses focus, and removing the focused control does not
-// blur it: the bubble then swallows the next test's click. Blur first.
-function releaseFocus(): void {
-  let active = document.activeElement;
-  while (active?.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement;
-  }
-  if (active instanceof HTMLElement) {
-    active.blur();
-  }
-}
 
 async function mount(html: string, theme = ''): Promise<HTMLElement> {
   releaseFocus();

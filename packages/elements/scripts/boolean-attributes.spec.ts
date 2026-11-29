@@ -27,6 +27,16 @@ describe('boolean attributes in the Stencil runtime', () => {
     expect(rewritten.split('\n')).toHaveLength(source.split('\n').length);
   });
 
+  it('hands formDisabledCallback the disabled state the element is in, line for line', async () => {
+    const source = await runtimeSource();
+    const rewritten = kimenBooleanAttributes(source);
+
+    expect(rewritten).toMatch(
+      /Object\.defineProperty\(prototype, cbName, \{\n\s+value\(\.\.\.args\) \{ if \(cbName === "formDisabledCallback"\) args = \[this\.matches\(":disabled"\)\];\n/u,
+    );
+    expect(rewritten.split('\n')).toHaveLength(source.split('\n').length);
+  });
+
   it('refuses a runtime whose branches changed shape, and transforms only the runtime', async () => {
     const source = await runtimeSource();
     expect(() => kimenBooleanAttributes('const a = 1;')).toThrow(
@@ -35,6 +45,9 @@ describe('boolean attributes in the Stencil runtime', () => {
     expect(() =>
       kimenBooleanAttributes(source.replace('newValue === "false" && !isFormAssociated', 'x')),
     ).toThrow(/expected one form-associated boolean attribute .*found 0/u);
+    expect(() =>
+      kimenBooleanAttributes(source.replace('Object.defineProperty(prototype, cbName, {', 'x')),
+    ).toThrow(/expected one form-associated callback proxy .*found 0/u);
     const runtime = '/r/node_modules/@stencil/core/internal/client/index.js';
     expect(booleanAttributes.transform(source, `${runtime}?app-data=conditional`)).toEqual({
       code: kimenBooleanAttributes(source),

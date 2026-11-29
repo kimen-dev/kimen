@@ -22,6 +22,7 @@ import {
   uninstallKimen,
   unmountAll,
 } from './modes';
+import { releaseFocus } from './release-focus';
 
 interface AxNode {
   readonly role: string;
@@ -90,19 +91,6 @@ const nextFrame = (): Promise<void> =>
       resolve();
     });
   });
-
-// A blocked submission leaves Firefox's validation bubble over the page until
-// the invalid control loses focus, and removing the focused control does not
-// blur it: the bubble then swallows the next test's click. Blur first.
-function releaseFocus(): void {
-  let active = document.activeElement;
-  while (active?.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement;
-  }
-  if (active instanceof HTMLElement) {
-    active.blur();
-  }
-}
 
 async function mountControl(control: Control, label: string, attrs = ''): Promise<HTMLElement> {
   const fixture = await mount(markup(control, label, attrs));

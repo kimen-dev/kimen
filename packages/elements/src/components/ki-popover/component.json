@@ -8,14 +8,14 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 12835,
-      "gzip": 2993,
-      "brotli": 2410
+      "raw": 14743,
+      "gzip": 3430,
+      "brotli": 2653
     },
     "mcpServer": {
-      "raw": 17112,
-      "gzip": 3505,
-      "brotli": 2840
+      "raw": 19020,
+      "gzip": 4118,
+      "brotli": 3147
     },
     "tokenStylesheets": {
       "onmars": 106
