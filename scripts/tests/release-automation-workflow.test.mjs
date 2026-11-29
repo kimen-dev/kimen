@@ -34,7 +34,14 @@ test('S3 tagging binds to the pushed SHA and the existing workflow remains the t
   assert.match(publisher, /tags:\s*\n\s*- 'v\*\.\*\.\*'/u);
 });
 
+// The App token action holds the release key: both workflows pin it to the
+// same full commit SHA. Which SHA is Renovate's to move (its github actions
+// group), so the test checks the pin's shape, not one digest: a fixed digest
+// here failed every action bump in the merge queue (#626).
+const appTokenPin = /actions\/create-github-app-token@([0-9a-f]{40}) # v\d+\.\d+\.\d+$/mu;
+
 test('S4 both workflows fail closed and use only scoped App credentials for writes', () => {
+  const pins = new Set();
   for (const [file, source] of workflows) {
     validateWorkflowSource(source, file);
     assert.match(source, /branches: \[main\]/u);
@@ -43,13 +50,13 @@ test('S4 both workflows fail closed and use only scoped App credentials for writ
     assert.match(source, /RELEASE_APP_ID: \$\{\{ secrets\.RELEASE_APP_ID \}\}/u);
     assert.match(source, /RELEASE_APP_PRIVATE_KEY: \$\{\{ secrets\.RELEASE_APP_PRIVATE_KEY \}\}/u);
     assert.match(source, /-z "\$RELEASE_APP_ID" \|\| -z "\$RELEASE_APP_PRIVATE_KEY"/u);
-    assert.match(
-      source,
-      /actions\/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510/u,
-    );
+    const pin = appTokenPin.exec(source)?.[1];
+    assert.ok(pin, `${file} pins actions/create-github-app-token to a full commit SHA`);
+    pins.add(pin);
     assert.match(source, /RELEASE_APP_TOKEN: \$\{\{ steps\.app\.outputs\.token \}\}/u);
     assert.doesNotMatch(source, /GITHUB_TOKEN|id-token: write|token: \$\{\{ github\.token/u);
   }
+  assert.equal(pins.size, 1, 'both release workflows pin the same create-github-app-token');
 });
 
 test('S6 Nx fixed releases target the publication packages without updating dependents or the lockfile', async () => {
