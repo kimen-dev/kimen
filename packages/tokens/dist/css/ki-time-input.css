@@ -16,12 +16,12 @@
   --ki-input-outlined-placeholder-fg:var(--ki-text-supporting);
   --ki-input-outlined-border:var(--ki-outline-control);
   --ki-input-outlined-radius:var(--ki-input-radius);
-  --ki-input-filled-bg:var(--ki-surface-primary-med-em);
-  --ki-input-filled-fg:var(--ki-text-primary-on-primary);
-  --ki-input-filled-placeholder-fg:var(--ki-text-secondary-on-primary);
+  --ki-input-filled-bg:var(--ki-surface-s3);
+  --ki-input-filled-fg:var(--ki-text-high-em);
+  --ki-input-filled-placeholder-fg:var(--ki-text-supporting);
   --ki-input-filled-bg-image:var(--ki-surface-image-none);
   --ki-input-filled-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-input-filled-indicator:var(--ki-surface-transparent);
+  --ki-input-filled-indicator:var(--ki-outline-control);
   --ki-input-filled-radius:var(--ki-input-radius);
   --ki-input-filled-focus-width:var(--ki-focus-ring-width);
   --ki-input-count-bg:var(--ki-surface-transparent);

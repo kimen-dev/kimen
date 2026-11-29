@@ -50,15 +50,15 @@
         "$description": "Corner radius of a medium outlined field."
       },
       "filled-bg": {
-        "$value": "{ki.surface.primary-med-em}",
+        "$value": "{ki.surface.s3}",
         "$description": "Surface of a filled text field."
       },
       "filled-fg": {
-        "$value": "{ki.text.primary-on-primary}",
+        "$value": "{ki.text.high-em}",
         "$description": "Entered text on a filled field."
       },
       "filled-placeholder-fg": {
-        "$value": "{ki.text.secondary-on-primary}",
+        "$value": "{ki.text.supporting}",
         "$description": "Placeholder on a filled field."
       },
       "filled-bg-image": {
@@ -70,7 +70,7 @@
         "$description": "Optional backdrop filter of a filled field."
       },
       "filled-indicator": {
-        "$value": "{ki.surface.transparent}",
+        "$value": "{ki.outline.control}",
         "$description": "Resting border color of a filled text field."
       },
       "filled-radius": {

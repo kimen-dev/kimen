@@ -49,8 +49,8 @@ Read-only and disabled are distinct states — read-only stays focusable and is 
 ## Appearance and character limits
 
 Set `appearance` to `outlined` for a full border or `filled` for a
-tinted surface; its shape follows the theme (Material 3 draws a bottom
-indicator). Both keep the label above the field.
+tinted surface. Onmars draws a hairline on all four sides of filled fields.
+Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
 Set `minlength` and `maxlength` to use the native input limits. With
@@ -144,17 +144,17 @@ None.
 - `--ki-input-count-over-bg`: Over-limit character count surface over the surrounding page. Default: `var(--ki-surface-transparent)`.
 - `--ki-input-count-over-fg`: Character count when the value exceeds the maximum. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-input-filled-backdrop-filter`: Optional backdrop filter of a filled field. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-input-filled-bg`: Surface of a filled text field. Default: onmars `var(--ki-surface-primary-med-em)`, material3 `var(--ki-surface-s2)`.
+- `--ki-input-filled-bg`: Surface of a filled text field. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)`.
 - `--ki-input-filled-bg-image`: Optional background image of a filled field. Default: `var(--ki-surface-image-none)`.
 - `--ki-input-filled-border-block-end-width`: Block-end border width of a filled field. Default: `var(--ki-input-appearance-border-width)`.
 - `--ki-input-filled-border-block-start-width`: Block-start border width of a filled field. Default: onmars `var(--ki-input-appearance-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-input-filled-border-inline-width`: Inline border width of a filled field. Default: onmars `var(--ki-input-appearance-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-input-filled-end-radius-scale`: Multiplier for the filled field's block-end corner radius. Default: onmars `var(--ki-scale-unit)`, material3 `var(--ki-scale-zero)`.
-- `--ki-input-filled-fg`: Entered text on a filled field. Default: onmars `var(--ki-text-primary-on-primary)`, material3 `var(--ki-text-high-em)`.
+- `--ki-input-filled-fg`: Entered text on a filled field. Default: `var(--ki-text-high-em)`.
 - `--ki-input-filled-focus-indicator-strength`: Focus indicator strength: zero hides it, one uses the focus width and color. Default: onmars `var(--ki-scale-zero)`, material3 `var(--ki-scale-unit)`.
 - `--ki-input-filled-focus-width`: Block-end width when the filled focus indicator is on. Default: `var(--ki-focus-ring-width)`.
-- `--ki-input-filled-indicator`: Resting border color of a filled text field. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-outline-control)`.
-- `--ki-input-filled-placeholder-fg`: Placeholder on a filled field. Default: onmars `var(--ki-text-secondary-on-primary)`, material3 `var(--ki-text-supporting)`.
+- `--ki-input-filled-indicator`: Resting border color of a filled text field. Default: `var(--ki-outline-control)`.
+- `--ki-input-filled-placeholder-fg`: Placeholder on a filled field. Default: `var(--ki-text-supporting)`.
 - `--ki-input-filled-radius`: Block-start corner radius of a medium filled field. Default: onmars `var(--ki-input-radius)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.

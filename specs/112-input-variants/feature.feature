@@ -46,3 +46,4 @@ Feature: Input and textarea appearances and character limits
     When a user focuses a field
     Then both appearances retain the same visible focus ring
     And each resting field boundary has at least 3:1 contrast in light and dark
+    And onmars filled fields have a neutral tint and the default field's visible hairline on all four sides

@@ -85,6 +85,27 @@ function bottomEdge(style: CSSStyleDeclaration) {
   ];
 }
 
+function edgesOf(style: CSSStyleDeclaration) {
+  return [
+    [
+      style.borderBlockStartWidth,
+      style.borderBlockStartStyle,
+      colorChannels(style.borderBlockStartColor),
+    ],
+    [
+      style.borderInlineStartWidth,
+      style.borderInlineStartStyle,
+      colorChannels(style.borderInlineStartColor),
+    ],
+    [
+      style.borderInlineEndWidth,
+      style.borderInlineEndStyle,
+      colorChannels(style.borderInlineEndColor),
+    ],
+    bottomEdge(style),
+  ];
+}
+
 function fieldOf(fixture: HTMLElement, label: string) {
   const host = fixture.querySelector(`[label="${label}"]`);
   if (!host) throw new Error(`Missing ${label} field`);
@@ -205,24 +226,7 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
       const { host, field } = fieldOf(fixture, appearance);
       part(host, control).focus();
       const style = getComputedStyle(field);
-      expect([
-        [
-          style.borderBlockStartWidth,
-          style.borderBlockStartStyle,
-          colorChannels(style.borderBlockStartColor),
-        ],
-        [
-          style.borderInlineStartWidth,
-          style.borderInlineStartStyle,
-          colorChannels(style.borderInlineStartColor),
-        ],
-        [
-          style.borderInlineEndWidth,
-          style.borderInlineEndStyle,
-          colorChannels(style.borderInlineEndColor),
-        ],
-        bottomEdge(style),
-      ]).toEqual(Array(4).fill(bottomEdge(reference)));
+      expect(edgesOf(style)).toEqual(Array(4).fill(bottomEdge(reference)));
       expect(style.boxShadow).toBe(reference.boxShadow);
     }
   });
@@ -452,7 +456,7 @@ it.for(themesAndSchemes)(
     const fixture = await mount(
       tags
         .flatMap((tag) =>
-          appearances.map(
+          (['default', ...appearances] as const).map(
             (appearance) =>
               `<${tag} label="${tag} ${appearance}" appearance="${appearance}"></${tag}>`,
           ),
@@ -461,6 +465,7 @@ it.for(themesAndSchemes)(
     );
 
     for (const tag of tags) {
+      const reference = fieldOf(fixture, `${tag} default`).field;
       const rings = [];
       for (const appearance of appearances) {
         const host = fixture.querySelector(`${tag}[appearance="${appearance}"]`);
@@ -472,19 +477,13 @@ it.for(themesAndSchemes)(
         const edge = parseColor(style.borderBlockEndColor);
         const restEdge = bottomEdge(style);
         expect(parseFloat(style.borderBlockEndWidth)).toBeGreaterThan(0);
+        const boundaryContrast = contrast(over(edge, canvas), canvas);
+        expect(boundaryContrast).toBeGreaterThanOrEqual(3);
+        expect(contrast(over(edge, fill), fill)).toBeGreaterThanOrEqual(3);
         if (appearance === 'filled' && theme === 'onmars') {
-          expect(
-            [
-              style.borderBlockStartColor,
-              style.borderInlineStartColor,
-              style.borderInlineEndColor,
-              style.borderBlockEndColor,
-            ].map((paint) => parseColor(paint).a),
-          ).toEqual([0, 0, 0, 0]);
-          expect(contrast(fill, canvas)).toBeGreaterThanOrEqual(3);
-        } else {
-          expect(contrast(over(edge, canvas), canvas)).toBeGreaterThanOrEqual(3);
-          expect(contrast(over(edge, fill), fill)).toBeGreaterThanOrEqual(3);
+          expect(edgesOf(style)).toEqual(Array(4).fill(bottomEdge(getComputedStyle(reference))));
+          expect(contrast(fill, canvas)).toBeGreaterThan(1);
+          expect(contrast(fill, canvas)).toBeLessThan(boundaryContrast);
         }
 
         part(host, tag === 'ki-input' ? 'input' : 'textarea').focus();

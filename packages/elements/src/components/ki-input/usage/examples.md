@@ -32,8 +32,8 @@ Read-only and disabled are distinct states — read-only stays focusable and is 
 ## Appearance and character limits
 
 Set `appearance` to `outlined` for a full border or `filled` for a
-tinted surface; its shape follows the theme (Material 3 draws a bottom
-indicator). Both keep the label above the field.
+tinted surface. Onmars draws a hairline on all four sides of filled fields.
+Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
 Set `minlength` and `maxlength` to use the native input limits. With

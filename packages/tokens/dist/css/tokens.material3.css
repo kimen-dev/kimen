@@ -516,9 +516,6 @@
   --ki-input-filled-end-radius-scale:var(--ki-scale-zero);
   --ki-input-outlined-radius:var(--ki-radius-component-sm);
   --ki-input-filled-bg:var(--ki-surface-s2);
-  --ki-input-filled-fg:var(--ki-text-high-em);
-  --ki-input-filled-placeholder-fg:var(--ki-text-supporting);
-  --ki-input-filled-indicator:var(--ki-outline-control);
   --ki-input-filled-radius:var(--ki-radius-component-xs);
   --ki-input-height:var(--ki-space-14xl);
   --ki-input-padding-inline:var(--ki-space-3xl);

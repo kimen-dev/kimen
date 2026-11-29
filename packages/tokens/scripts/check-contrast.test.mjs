@@ -625,6 +625,23 @@ test('chroma separates neutral inks and surfaces from brand and tone colours', (
 // a named failure of that mode, and only of that mode.
 const built = (name) => readFileSync(new URL(`../dist/css/${name}`, import.meta.url), 'utf8');
 
+test('onmars filled fields use a neutral surface and the default field ink and boundary', () => {
+  const css = built('tokens.css');
+  for (const { activation } of CONTEXTS) {
+    for (const declarations of Object.values(collectSchemeDeclarations(css, activation))) {
+      const colour = (role) => resolveColour(`--ki-${role}`, declarations);
+      assert.deepEqual(colour('input-filled-bg'), colour('surface-s3'), 'neutral filled tint');
+      assert.deepEqual(colour('input-filled-fg'), colour('input-rest-fg'), 'entered text');
+      assert.deepEqual(
+        colour('input-filled-placeholder-fg'),
+        colour('input-rest-placeholder-fg'),
+        'placeholder ink',
+      );
+      assert.deepEqual(colour('input-filled-indicator'), colour('input-rest-border'), 'hairline');
+    }
+  }
+});
+
 // @spec:060-onmars-v2
 test('S5 the built stylesheets pass every sweep in every context', () => {
   assert.deepEqual(evaluateCss('onmars', built('tokens.css')), []);

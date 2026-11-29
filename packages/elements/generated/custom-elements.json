@@ -22655,7 +22655,7 @@
             {
               "name": "--ki-input-filled-bg",
               "description": "Surface of a filled text field.",
-              "default": "var(--ki-surface-primary-med-em)",
+              "default": "var(--ki-surface-s3)",
               "material3Default": "var(--ki-surface-s2)"
             },
             {
@@ -22689,8 +22689,7 @@
             {
               "name": "--ki-input-filled-fg",
               "description": "Entered text on a filled field.",
-              "default": "var(--ki-text-primary-on-primary)",
-              "material3Default": "var(--ki-text-high-em)"
+              "default": "var(--ki-text-high-em)"
             },
             {
               "name": "--ki-input-filled-focus-indicator-strength",
@@ -22706,14 +22705,12 @@
             {
               "name": "--ki-input-filled-indicator",
               "description": "Resting border color of a filled text field.",
-              "default": "var(--ki-surface-transparent)",
-              "material3Default": "var(--ki-outline-control)"
+              "default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-input-filled-placeholder-fg",
               "description": "Placeholder on a filled field.",
-              "default": "var(--ki-text-secondary-on-primary)",
-              "material3Default": "var(--ki-text-supporting)"
+              "default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-input-filled-radius",
@@ -40677,7 +40674,7 @@
             {
               "name": "--ki-input-filled-bg",
               "description": "Surface of a filled text field.",
-              "default": "var(--ki-surface-primary-med-em)",
+              "default": "var(--ki-surface-s3)",
               "material3Default": "var(--ki-surface-s2)"
             },
             {
@@ -40711,8 +40708,7 @@
             {
               "name": "--ki-input-filled-fg",
               "description": "Entered text on a filled field.",
-              "default": "var(--ki-text-primary-on-primary)",
-              "material3Default": "var(--ki-text-high-em)"
+              "default": "var(--ki-text-high-em)"
             },
             {
               "name": "--ki-input-filled-focus-indicator-strength",
@@ -40728,14 +40724,12 @@
             {
               "name": "--ki-input-filled-indicator",
               "description": "Resting border color of a filled text field.",
-              "default": "var(--ki-surface-transparent)",
-              "material3Default": "var(--ki-outline-control)"
+              "default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-input-filled-placeholder-fg",
               "description": "Placeholder on a filled field.",
-              "default": "var(--ki-text-secondary-on-primary)",
-              "material3Default": "var(--ki-text-supporting)"
+              "default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-input-filled-radius",

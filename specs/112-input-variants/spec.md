@@ -12,7 +12,7 @@ Issue #348 is in the branch base at `3f8c864`.
 | Keyboard path | Covered | S3 | Tab focus, visible indicator and native text entry. |
 | Assistive-tech outcome | Covered | S4 | Description, polite threshold updates and invalid state. |
 | Form participation | Covered | S5, S6 | Too-long textarea edits and minimum-length validation. |
-| Theming | Covered | S7 | Boundary and focus contrast across themes, schemes and modes. |
+| Theming | Covered | S7 | Onmars filled tint and hairline, plus boundary and focus contrast across themes. |
 
 ## Interpretations
 
@@ -90,4 +90,5 @@ Feature: Input and textarea appearances and character limits
     When a user focuses a field
     Then both appearances retain the same visible focus ring
     And each resting field boundary has at least 3:1 contrast in light and dark
+    And onmars filled fields have a neutral tint and the default field's visible hairline on all four sides
 ```
