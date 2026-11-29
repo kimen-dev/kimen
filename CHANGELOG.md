@@ -7,7 +7,7 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [Unreleased]
+## [0.7.0] - 2026-11-29
 
 ### Added
 
@@ -36,6 +36,11 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements:** `ki-rating` takes a reflected `tone`, `neutral` (the default) or `primary`; use `primary` when the rating is the focus of the view. `--ki-rating-primary-on-fg` themes it.
 - **elements:** New `ki-search` tokens theme the bar states, action corners, query type, row geometry, and the fullscreen action glyph and row height; `--ki-search-bar-focus-ring-offset` and `--ki-search-bar-focus-ring-inset` place the bar's focus ring.
 - **elements:** `ki-empty-state surface="card"` gives a standalone empty view the card fill, edge, corner and inset in every theme.
+- ⚠️  integrator feedback on 0.6.0 — tokens for every state, top-nav reflow, "false" parsing, theme checker, contract defaults (combined batch) ([#668](https://github.com/kimen-dev/kimen/pull/668))
+- ⚠️  second integrator batch on 0.6.0 — field, FAB, alert, counter and overlay fixes (lots D–P) ([#680](https://github.com/kimen-dev/kimen/pull/680))
+- ⚠️  third integrator batch on 0.6.0 — drawer, navigation, list, markdown and conversation fixes (lots W1–W13) ([#681](https://github.com/kimen-dev/kimen/pull/681))
+- ⚠️  align components outside the onmars essence with the design rules (lots X0–X9) ([#682](https://github.com/kimen-dev/kimen/pull/682))
+- ⚠️  **elements:** ki-icon sizes its host and the glyph fills it ([#674](https://github.com/kimen-dev/kimen/pull/674))
 
 ### Changed
 
@@ -80,6 +85,22 @@ are generated through [the release pull request](./docs/releasing.md).
 - **Onmars top navigation and app bars** use a 56 px control row. Tall app bars fit their heading and optional subtitle below it (`--ki-app-bar-title-fit`: 1 fits the visible title rows, 0 keeps fixed theme heights) and collapse back to 56 px. Small top navigation and small app bars use the 48 px step, and their menu trigger takes a medium icon button's 10 px corner (`--ki-top-nav-trigger-radius`). The extra-large app bar sets its heading in the display typeface one heading step up (`--ki-app-bar-xl-title-font-family`, `--ki-app-bar-xl-title-size`, `--ki-app-bar-xl-title-line-height`). Material 3 keeps its heights.
 - **Onmars `ki-sidebar`** rows and their toggle use the 40 px step with 10 px corners, and mobile navigation destinations keep the sidebar row corner, now 10 px. **Onmars `ki-prompt-input`** uses a 12 px corner for its 48 px composer.
 
+**Breaking changes**
+
+- align components outside the onmars essence with the design rules (lots X0–X9)  ([#682](https://github.com/kimen-dev/kimen/pull/682))
+  onmars toolbar defaults now use the lg control scale
+  and a card surface.
+- third integrator batch on 0.6.0 — drawer, navigation, list, markdown and conversation fixes (lots W1–W13)  ([#681](https://github.com/kimen-dev/kimen/pull/681))
+  Modal drawers now dismiss on a backdrop click by default.
+  Set close-on-backdrop="false" to retain the previous behavior.
+- second integrator batch on 0.6.0 — field, FAB, alert, counter and overlay fixes (lots D–P)  ([#680](https://github.com/kimen-dev/kimen/pull/680))
+  Onmars explicit fields change radius, border, and focus geometry.
+- **elements:** ki-icon sizes its host and the glyph fills it  ([#674](https://github.com/kimen-dev/kimen/pull/674))
+  a width or height set on a ki-icon now scales its glyph
+  to that box instead of leaving it at the surrounding font size; the icon
+  also keeps its size in a flex row that runs out of room.
+- integrator feedback on 0.6.0 — tokens for every state, top-nav reflow, "false" parsing, theme checker, contract defaults (combined batch)  ([#668](https://github.com/kimen-dev/kimen/pull/668))
+
 ### Fixed
 
 - **elements:** `ki-dialog` stays open when it is reopened before the browser reports the previous close.
@@ -98,6 +119,8 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements:** `ki-prompt-input` shows one focus ring around the composer, keeps its width in shrink-to-fit layouts and grows through soft wraps.
 - **elements:** In list rows, the visible track of a bare `ki-switch` lines up with trailing text and badges.
 - **elements:** `ki-fab` and `ki-fab-menu` buttons show pressed feedback while Space is held, in every browser, and do not scale under reduced motion.
+- **deps:** update sandbox toolchain ([#652](https://github.com/kimen-dev/kimen/pull/652))
+- **tokens:** type the stylesheet exports for TypeScript 6 ([#675](https://github.com/kimen-dev/kimen/pull/675))
 
 ## [0.6.0] - 2026-11-27
 
