@@ -14,6 +14,7 @@
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import ts from 'typescript';
 
 import { readComponentMetadata } from '../../packages/elements/scripts/component-metadata.mjs';
 import { readComponentCss } from './token-inventory.mjs';
@@ -57,6 +58,58 @@ function renderedTags(script) {
     for (const [, piece] of script.matchAll(calls)) tags.push(`ki-${piece}`);
   }
   return tags;
+}
+// Read actual JSX and native tag choices, skipping comments and string
+// examples. An explicit ARIA role supersedes a native button/link role.
+function rendersAction(script) {
+  const file = ts.createSourceFile(
+    'component.tsx',
+    script,
+    ts.ScriptTarget.Latest,
+    false,
+    ts.ScriptKind.TSX,
+  );
+  const nativeTags = new Set(['button', 'a']);
+  const polymorphic = new Set();
+  const isAction = (node) => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      node.initializer &&
+      ts.isConditionalExpression(node.initializer)
+    ) {
+      const { whenTrue, whenFalse } = node.initializer;
+      if (
+        [whenTrue, whenFalse].some(
+          (branch) => ts.isStringLiteral(branch) && nativeTags.has(branch.text),
+        )
+      ) {
+        polymorphic.add(node.name.getText(file));
+      }
+    }
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(file);
+      const role = node.attributes.properties.find(
+        (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(file) === 'role',
+      );
+      if (role)
+        return (
+          role.initializer &&
+          ts.isStringLiteral(role.initializer) &&
+          /^(?:button|link)$/u.test(role.initializer.text)
+        );
+      if (tag === 'button' || polymorphic.has(tag)) return true;
+      if (
+        tag === 'a' &&
+        node.attributes.properties.some(
+          (attribute) =>
+            ts.isJsxSpreadAttribute(attribute) || attribute.name.getText(file) === 'href',
+        )
+      )
+        return true;
+    }
+    return ts.forEachChild(node, (child) => isAction(child) || undefined);
+  };
+  return Boolean(isAction(file));
 }
 const SCRIPT = /\.tsx?$/u;
 // Tests, stories, galleries and declarations are not the component.
@@ -102,6 +155,7 @@ export async function readComponentTokenUsage({ componentsRoot }) {
     usage.set(tag, {
       tokens: new Set([...text.matchAll(READ_TOKEN)].map((match) => match[1])),
       renders,
+      nativeAction: scripts.some(rendersAction),
     });
   }
   return usage;

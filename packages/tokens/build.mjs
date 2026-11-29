@@ -367,4 +367,6 @@ await writeThemeCheckerData({
   baseModes,
   privateDefaults: backdropDefaults,
   sheets: [fullCss, material3Css, pageContractCss],
+  onmars,
+  sourceOf,
 });

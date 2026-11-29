@@ -7,6 +7,7 @@ behavior contract only when Article II requires one.
 
 - [ ] The consolidated `quality` check is green for the current revision.
 - [ ] Public API and generated surfaces were reviewed when applicable.
+- [ ] Visual changes follow DESIGN.md → Component rules.
 
 ## Risk notes
 

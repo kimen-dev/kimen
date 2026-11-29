@@ -1,0 +1,16 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/modules/.~1check-theme/symbols/OnmarsThemeFinding": "3ae458297f41395d0282a42565912c75253c4b74efae224099c43be016839b6d",
+    "/packages/@kimen~1tokens/modules/.~1check-theme/symbols/checkTheme": "fd7f87bb802acefa308cab0f278d1b6d64b05126ac72793f2fdd324dcd521806"
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Add opt-in onmars component design diagnostics to the theme checker.",
+  "release": "minor",
+  "schemaVersion": 2
+}

@@ -38,3 +38,38 @@ it('S6: the MCP tool, CLI and export return the same findings', async () => {
     await connection.close();
   }
 });
+
+it('S15: the MCP tool, CLI and export accept the onmars option', async () => {
+  const fixture = fileURLToPath(
+    new URL('../../tokens/scripts/fixtures/onmars-mistakes.css', import.meta.url),
+  );
+  const css = readFileSync(fixture, 'utf8');
+  const cli = spawnSync(
+    process.execPath,
+    [
+      fileURLToPath(new URL('../../tokens/theme-checker/cli.mjs', import.meta.url)),
+      'check-theme',
+      '--theme',
+      'onmars',
+      fixture,
+      '--json',
+    ],
+    { encoding: 'utf8' },
+  );
+  expect(cli.status).toBe(0);
+  const expected = checkTheme(css, { file: fixture, theme: 'onmars' });
+  expect(expected).toContainEqual(
+    expect.objectContaining({ code: 'onmars-round', severity: 'warning' }),
+  );
+  expect(JSON.parse(cli.stdout)).toEqual(expected);
+  const connection = await connect({ nodeFlags: CONTAINED_FLAGS });
+  try {
+    const result = await connection.client.callTool({
+      name: 'check_theme',
+      arguments: { css, file: fixture, theme: 'onmars' },
+    });
+    expect(result.structuredContent).toEqual({ findings: expected });
+  } finally {
+    await connection.close();
+  }
+});

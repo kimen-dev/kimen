@@ -93,6 +93,18 @@ Feature: [Feature name]
 
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 
+## Visual derivation *(for new components and visual changes)*
+
+Follow [DESIGN.md → Component rules](../../DESIGN.md#component-rules).
+Record each visual decision as “Derived from `ki-<master>`” and list the
+tokens the part aliases. Record any exception with its reason and the
+founder's approval. Use the [design checklist](../../.specify/templates/design-checklist.md)
+before review.
+
+| Part | Derived from (master) | Tokens |
+|---|---|---|
+| [Part] | `ki-<master>` | [Token aliases] |
+
 ## Constitutional Surface *(mandatory)*
 
 <!-- Declare the constitutional obligations this feature touches, so plan and

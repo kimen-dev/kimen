@@ -317,3 +317,64 @@ test('token detection respects CSS strings, selectors, nesting, escapes and comm
     [['unitless-dimension', '--ki-button-padding-block', 6]],
   );
 });
+
+const onmars = { theme: 'onmars' };
+const onmarsCodes = (css) =>
+  checkTheme(css, onmars)
+    .filter(({ code }) => code.startsWith('onmars-'))
+    .map(({ code, token }) => [code, token]);
+
+test('S12: onmars warns for shapes, shadows and status tones outside their roles', () => {
+  const css = `:root {
+    --pill: var(--ki-radius-round);
+    --ki-input-radius: var(--pill);
+    --ki-button-md-height: var(--ki-space-19xl);
+    --ki-button-lg-radius: 10px;
+    --ki-slider-thumb-shadow: var(--ki-elevation-e2);
+    --ki-tooltip-shadow: 0 2px 5px #333;
+    --tint: var(--ki-text-warning-high-em);
+    --ki-rating-on-fg: var(--tint);
+  }`;
+  assert.deepEqual(onmarsCodes(css), [
+    ['onmars-round', '--ki-input-radius'],
+    ['onmars-control-height', '--ki-button-md-height'],
+    ['onmars-control-radius', '--ki-button-lg-radius'],
+    ['onmars-shadow', '--ki-slider-thumb-shadow'],
+    ['onmars-shadow', '--ki-tooltip-shadow'],
+    ['onmars-status-tone', '--ki-rating-on-fg'],
+  ]);
+  assert.ok(checkTheme(css, onmars).every(({ severity }) => severity === 'warning'));
+});
+
+test('S12: onmars accepts proper pairings, round state and part roles, and elevation aliases', () => {
+  const css = `:root {
+    --ki-button-md-height: 3rem;
+    --ki-icon-button-md-size: 3rem;
+    --ki-button-md-radius: var(--ki-button-lg-radius);
+    --ki-avatar-radius: var(--ki-radius-round);
+    --ki-button-toggle-selected-radius: var(--ki-radius-round);
+    --ki-slider-thumb-shadow: 0 0 #0000;
+    --depth: var(--ki-elevation-e3);
+    --ki-tooltip-shadow: light-dark(var(--depth), var(--ki-elevation-e4));
+    --ki-alert-warning-bg: var(--ki-surface-warning-tint);
+  }`;
+  assert.deepEqual(onmarsCodes(css), []);
+});
+
+test('S12: an icon button follows its shared button corner', () => {
+  assert.deepEqual(onmarsCodes(':root { --ki-icon-button-md-size: 56px; }'), [
+    ['onmars-control-radius', '--ki-icon-button-md-size'],
+  ]);
+});
+
+test('S13: an action without pressed tokens gets a warning and a fully tokenized action passes', () => {
+  assert.deepEqual(onmarsCodes(':root { --ki-link-fg: red; --ki-button-md-radius: 10px; }'), [
+    ['onmars-action-states', '--ki-link-fg'],
+  ]);
+});
+
+test('S14: default and Material 3 checks leave onmars-specific rules off', () => {
+  const css = ':root { --ki-button-md-radius: var(--ki-radius-round); }';
+  assert.deepEqual(checkTheme(css), []);
+  assert.deepEqual(onmarsCodes(css), [['onmars-round', '--ki-button-md-radius']]);
+});

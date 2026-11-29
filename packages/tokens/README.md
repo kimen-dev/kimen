@@ -453,6 +453,12 @@ the CSS text and an optional `{ file }` label to get the findings array.
 The MCP tool `check_theme` accepts `{ css, file? }` and returns
 `{ findings }`. Both use the token data shipped with their Kimen version.
 
+To check the [onmars component rules](https://kimen.dev/docs/guides/component-rules/), add `--theme onmars`
+to the command or pass `theme: "onmars"` to `checkTheme` or the MCP tool. These
+warnings cover component shapes, shadows, status colors and action tokens.
+The checker follows aliases in the current CSS rule and in the shipped token
+inventory. Use the design checklist for the remaining visual rules.
+
 ### Turning off shadows
 
 In token source files, any `$type: "shadow"` token can have a `$value` of

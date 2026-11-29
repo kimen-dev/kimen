@@ -107,7 +107,13 @@ export default defineConfig({
         },
         {
           label: 'Guides',
-          items: ['guides/theming', 'guides/tokens', 'guides/accessibility', 'guides/frameworks'],
+          items: [
+            'guides/theming',
+            'guides/component-rules',
+            'guides/tokens',
+            'guides/accessibility',
+            'guides/frameworks',
+          ],
         },
         {
           label: 'Generative UI',

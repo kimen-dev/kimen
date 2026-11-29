@@ -27,6 +27,8 @@ the same bar as agent-written code.
 ## Practical notes
 
 - Components are scaffolded with Nx generators, never by hand.
+- Follow the [Component rules](https://kimen.dev/docs/guides/component-rules/)
+  for new components and visual changes.
 - Every public API member carries complete JSDoc (description, default,
   when-to-use/when-NOT-to-use); an undocumented member fails the build.
 - Generated artifacts (manifests, catalog, llms.txt, wrappers) are regenerated,

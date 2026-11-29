@@ -121,13 +121,43 @@ Feature: Check Kimen theme CSS
     When the author checks the stylesheet
     Then the checker warns about the floating panel fill
     And intentionally translucent scrims are exempt
+
+  # S12
+  Scenario: Onmars reports component rules violations
+    Given an onmars stylesheet overrides component shapes, shadows and color roles
+    When the author checks it as onmars
+    Then the checker warns about overrides that break the onmars component rules
+
+  # S13
+  Scenario: A shipped action needs both pointer states
+    Given an onmars component acts as a button or link
+    When the author checks its tokens as onmars
+    Then the checker warns if its token contract lacks hover or pressed feedback
+
+  # S14
+  Scenario: Theme authors choose when to check onmars rules
+    Given a stylesheet uses a shape that onmars disallows
+    When the author checks it with and without the onmars option
+    Then only the onmars check warns about that shape
+
+  # S15
+  Scenario: Every checker interface accepts the onmars option
+    Given an onmars stylesheet with a component rule violation and the same filename on all interfaces
+    When the author checks it as onmars via MCP, the CLI and the function export
+    Then all three interfaces return the same onmars warnings
+
+  # S16
+  Scenario: Approved onmars exceptions cover existing deviations
+    Given the shipped onmars stylesheet and the documented exceptions
+    When the maintainer audits its component tokens
+    Then each violation has a matching exception with a written reason
 ```
 
 ### Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16 | |
 | Keyboard path | | This tool has no component interaction. |
 | Assistive-tech outcome | | This tool has no rendered surface. |
 | Form participation | | This tool has no form control. |
@@ -137,3 +167,17 @@ Feature: Check Kimen theme CSS
 
 This is an additive tooling API. The token build owns the generated data and
 the CLI, and the MCP binary bundles the same checker for use over stdio.
+
+## Amendment, 2026-11-29
+
+The founder adopted the [onmars component rules](../../DESIGN.md#component-rules).
+Theme authors opt in with `checkTheme(css, { theme: 'onmars' })`,
+`kimen-tokens check-theme --theme onmars`, or `theme: "onmars"` in the MCP
+tool arguments. The additional findings are warnings. General-purpose checks
+still apply to all themes. The onmars audit follows component token aliases,
+checks paired control heights and corners, and uses the shipped token inventory
+to check the hover and active contract of button and link components. The
+repository test compares the shipped theme to the
+[exceptions file](../../packages/tokens/scripts/onmars-approved-exceptions.json).
+Each entry records the finding, token, shipped value and reason. The checker
+reports the advisory so authors can still see these deviations.

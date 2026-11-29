@@ -4,6 +4,7 @@ import { TokenType as T } from '@csstools/css-tokenizer';
 
 import packedData from '../dist/theme-checker-data.mjs';
 import { tokenValue, visitDeclarations } from './css-declarations.mjs';
+import { checkOnmars } from './onmars.mjs';
 
 const LENGTH_UNIT =
   /^(?:cap|ch|cm|em|ex|ic|in|lh|mm|pc|pt|px|q|r(?:cap|ch|em|ex|ic|lh)|(?:[sld]?v|cq)(?:b|h|i|max|min|w))$/iu;
@@ -26,7 +27,7 @@ function tokenEntries(branches, flags, prefix) {
 
 function getInventory() {
   if (inventory !== undefined) return inventory;
-  const [modeData, groups, panelNames, defaults] = JSON.parse(
+  const [modeData, groups, panelNames, defaults, onmars] = JSON.parse(
     brotliDecompressSync(Buffer.from(packedData, 'base64')).toString(),
   );
   // Suggestions with the same edit distance keep their alphabetical order.
@@ -51,8 +52,33 @@ function getInventory() {
     modeNames: modeData.map(({ name }) => name),
     floatingPanels: new Set(panelNames),
     privateDefaults: new Map(defaults),
+    onmars,
   };
   return inventory;
+}
+
+function onmarsData() {
+  const inventory = getInventory();
+  if (!Array.isArray(inventory.onmars)) return inventory.onmars;
+  const [controls, defaults, actions] = inventory.onmars;
+  const names = [...inventory.tokens.keys()];
+  inventory.onmars = {
+    tokens: inventory.tokens,
+    controls: new Map(controls.map(([height, radius]) => [names[height], names[radius]])),
+    defaults: new Map(
+      defaults.flatMap((value, index) => {
+        if (value === 0) return [];
+        const expression = typeof value === 'number' ? `var(${names[value - 1]})` : value;
+        return [[names[index], expression]];
+      }),
+    ),
+    actions: new Map(
+      actions.flatMap(([source, missing, indexes]) =>
+        indexes.map((index) => [names[index], [source, missing]]),
+      ),
+    ),
+  };
+  return inventory.onmars;
 }
 
 function distance(left, right, limit, row) {
@@ -245,8 +271,9 @@ function tokenText(value) {
 }
 
 /** Check Kimen custom property declarations in CSS from this package version. */
-export function checkTheme(css, { file = '<css>' } = {}) {
+export function checkTheme(css, { file = '<css>', theme } = {}) {
   const { tokens, modes, modeNames, floatingPanels, privateDefaults } = getInventory();
+  const design = theme === 'onmars' ? onmarsData() : null;
   const suggestions = new Map();
   const findings = [];
   const position = sourceLocations(css);
@@ -261,7 +288,9 @@ export function checkTheme(css, { file = '<css>' } = {}) {
     (token, value, offset, activeModes, context, important) => {
       if (!rules.has(context)) rules.set(context, new Map());
       const rule = rules.get(context);
-      if (important || !rule.get(token)?.important) rule.set(token, { value, offset, important });
+      if (important || !rule.get(token)?.important) {
+        rule.set(token, { value, offset, important, text: design ? tokenText(value) : undefined });
+      }
       const add = (code, fix, severity) => report(token, offset, code, fix, severity);
       if (token.startsWith('--_ki-')) {
         if (important || privateDefaults.get(token) !== tokenText(value)) {
@@ -277,7 +306,7 @@ export function checkTheme(css, { file = '<css>' } = {}) {
         return;
       }
       checkValue(TOKEN_TYPES[traits & 3], value, add);
-      const overridden = activeModes & (traits >>> 3);
+      const overridden = activeModes & (traits >>> 4);
       if (overridden !== 0) {
         const mode = modeNames.findLast((_, index) => overridden & (1 << index));
         const modeToken = `--ki-${mode}-${token.slice(5)}`;
@@ -297,7 +326,9 @@ export function checkTheme(css, { file = '<css>' } = {}) {
       firstError = Math.min(firstError ?? offset, offset);
     },
   );
+  const reportedActions = new Set();
   for (const rule of rules.values()) {
+    if (design) checkOnmars(rule, design, reportedActions, report);
     for (const [token, { value, offset }] of rule) {
       if (!floatingPanels.has(token)) continue;
       const backdrop = rule.get(`${token.slice(0, -3)}-backdrop-filter`)?.value;

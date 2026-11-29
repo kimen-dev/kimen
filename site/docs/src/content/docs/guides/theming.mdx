@@ -337,6 +337,12 @@ palette and primitive tokens are available for application CSS without unread
 warnings. Add `--json` for machine-readable findings, or pass the stylesheet
 text to the MCP tool `check_theme`.
 
+To check the [onmars component rules](../component-rules/), add `--theme onmars`
+to the command or pass `theme: "onmars"` to `checkTheme` or the MCP tool. These
+warnings cover component shapes, shadows, status colors and action tokens.
+The checker follows aliases in the current CSS rule and in the shipped token
+inventory. Use the design checklist for the remaining visual rules.
+
 ## Density
 
 Any element can make its region compact — a data table, a toolbar, a dense

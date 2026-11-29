@@ -67,3 +67,33 @@ Feature: Check Kimen theme CSS
     When the author checks the stylesheet
     Then the checker warns about the floating panel fill
     And intentionally translucent scrims are exempt
+
+  # S12
+  Scenario: Onmars reports component rules violations
+    Given an onmars stylesheet overrides component shapes, shadows and color roles
+    When the author checks it as onmars
+    Then the checker warns about overrides that break the onmars component rules
+
+  # S13
+  Scenario: A shipped action needs both pointer states
+    Given an onmars component acts as a button or link
+    When the author checks its tokens as onmars
+    Then the checker warns if its token contract lacks hover or pressed feedback
+
+  # S14
+  Scenario: Theme authors choose when to check onmars rules
+    Given a stylesheet uses a shape that onmars disallows
+    When the author checks it with and without the onmars option
+    Then only the onmars check warns about that shape
+
+  # S15
+  Scenario: Every checker interface accepts the onmars option
+    Given an onmars stylesheet with a component rule violation and the same filename on all interfaces
+    When the author checks it as onmars via MCP, the CLI and the function export
+    Then all three interfaces return the same onmars warnings
+
+  # S16
+  Scenario: Approved onmars exceptions cover existing deviations
+    Given the shipped onmars stylesheet and the documented exceptions
+    When the maintainer audits its component tokens
+    Then each violation has a matching exception with a written reason
