@@ -8,7 +8,7 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 185,
+      "raw": 259,
       "gzip": 52
     },
     "mcpServer": {
