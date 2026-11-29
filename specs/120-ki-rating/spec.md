@@ -197,3 +197,5 @@ Feature: Rating displays a score or collects a choice on a small scale
 ## Amendment (2026-11-29)
 
 The founder chose `neutral` as the default and `primary` when the rating is the focus of the view. The reflected `tone` property uses the same names as `ki-link`. In Onmars, neutral uses the primary button's neutral ink and primary uses the link ink. The tone colours the solid area of full and half-filled glyphs, while outlines use the empty glyph token. Material 3 keeps its previous glyph palette in both tones.
+
+- **Agent's choice, pending founder confirmation.** The two Onmars fill tokens alias the semantic inks that `ki-button` and `ki-link` read, `surface.primary-med-em` and `text.primary-high-em`, instead of the button and link tokens. They resolve to the same colour in every context. Aliasing a component token makes the rating tag sheet carry that component's whole token source (spec 166, FR-003): the button and link sources added about 1.6 KB gzip to read two colours. The cost is that an override of `--ki-button-primary-neutral-rest-bg` or `--ki-link-fg` no longer reaches the rating; override `--ki-rating-on-fg` or `--ki-rating-primary-on-fg` instead.

@@ -117,8 +117,8 @@ None.
 - `--ki-rating-off-bg`: Backdrop of an outlined glyph. Default: `var(--ki-surface-transparent)`.
 - `--ki-rating-off-fg`: Ink of an outlined glyph. Default: `var(--ki-outline-control)`.
 - `--ki-rating-on-bg`: Backdrop of a filled glyph. Default: `var(--ki-surface-transparent)`.
-- `--ki-rating-on-fg`: Ink of a filled glyph. Default: onmars `var(--ki-button-primary-neutral-rest-bg)`, material3 `var(--ki-text-warning-high-em)`.
-- `--ki-rating-primary-on-fg`: Ink of a primary filled glyph. Default: onmars `var(--ki-link-fg)`, material3 `var(--ki-text-warning-high-em)`.
+- `--ki-rating-on-fg`: Ink of a filled glyph. Default: onmars `var(--ki-surface-primary-med-em)`, material3 `var(--ki-text-warning-high-em)`.
+- `--ki-rating-primary-on-fg`: Ink of a primary filled glyph. Default: onmars `var(--ki-text-primary-high-em)`, material3 `var(--ki-text-warning-high-em)`.
 - `--ki-rating-score-bg`: Backdrop of the visible score. Default: `var(--ki-surface-transparent)`.
 - `--ki-rating-score-fg`: Ink of the visible score. Default: `var(--ki-text-supporting)`.
 - `--ki-rating-score-gap`: Space between the glyphs and visible score. Default: `var(--ki-layout-spacing-md)`.

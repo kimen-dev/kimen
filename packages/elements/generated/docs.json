@@ -38900,13 +38900,13 @@
         {
           "name": "--ki-rating-on-fg",
           "description": "Ink of a filled glyph.",
-          "default": "var(--ki-button-primary-neutral-rest-bg)",
+          "default": "var(--ki-surface-primary-med-em)",
           "material3Default": "var(--ki-text-warning-high-em)"
         },
         {
           "name": "--ki-rating-primary-on-fg",
           "description": "Ink of a primary filled glyph.",
-          "default": "var(--ki-link-fg)",
+          "default": "var(--ki-text-primary-high-em)",
           "material3Default": "var(--ki-text-warning-high-em)"
         },
         {

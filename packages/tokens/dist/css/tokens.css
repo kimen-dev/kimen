@@ -2546,8 +2546,8 @@
   --ki-radio-sm-gap:var(--ki-space-md);
   --ki-radio-sm-label-font-size:var(--ki-typography-size-body-1);
   --ki-radio-sm-label-line-height:var(--ki-typography-line-height-para);
-  --ki-rating-on-fg:var(--ki-button-primary-neutral-rest-bg);
-  --ki-rating-primary-on-fg:var(--ki-link-fg);
+  --ki-rating-on-fg:var(--ki-surface-primary-med-em);
+  --ki-rating-primary-on-fg:var(--ki-text-primary-high-em);
   --ki-rating-on-bg:var(--ki-surface-transparent);
   --ki-rating-off-fg:var(--ki-outline-control);
   --ki-rating-off-bg:var(--ki-surface-transparent);
