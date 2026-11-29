@@ -3768,8 +3768,8 @@ CSS custom properties:
 - `--ki-dialog-focus-ring-color`: color used by the dialog component for focus ring color. Default: `var(--ki-focus-ring-color)`.
 - `--ki-dialog-focus-ring-offset`: dimension used by the dialog component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.
 - `--ki-dialog-focus-ring-width`: dimension used by the dialog component for focus ring width. Default: `var(--ki-focus-ring-width)`.
-- `--ki-dialog-footer-padding-block-end`: dimension used by the dialog component for footer section padding block end (Modal-actions/CTAs: Space/7xl 24px.) Default: `var(--ki-space-7xl)`.
-- `--ki-dialog-footer-padding-block-start`: dimension used by the dialog component for footer section padding block start (Modal-actions/CTAs 14158:28302: Space/7xl 24px, below the divider.) Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-space-zero)`.
+- `--ki-dialog-footer-padding-block-end`: Block-end padding of the dialog footer. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-7xl)`.
+- `--ki-dialog-footer-padding-block-start`: Block-start padding of the dialog footer. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-zero)`.
 - `--ki-dialog-footer-padding-inline`: dimension used by the dialog component for footer section padding inline (Modal-actions/CTAs: Space/5xl 20px.) Default: onmars `var(--ki-space-5xl)`, material3 `var(--ki-space-7xl)`.
 - `--ki-dialog-fullscreen-backdrop-filter`: Complete backdrop filter for the fullscreen surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-dialog-fullscreen-bg`: Solid raised surface for the fullscreen dialog. Default: `var(--ki-surface-s1)`.
@@ -8604,7 +8604,6 @@ Other CSS custom properties:
 - `--ki-select-listbox-padding`: dimension used by the select component for listbox padding (Dropmenu master Body: Space/md 8px on every side). Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-xs)`.
 - `--ki-select-listbox-radius`: dimension used by the select component for listbox radius (Dropmenu master 12127:30113: Radius/big-component/xs 16px). Default: onmars `var(--ki-radius-big-component-xs)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-select-listbox-shadow`: shadow used by the select component for the listbox: MarsUI elevation ramp e3 (brief §5), the medium floating-surface level, replacing the former hand-composed offset/color shadow. Declared level: e3 (M3 analog: menu/dialog band; material3 overrides to e2 = md.sys.elevation.level2 for menus). Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e2)`.
-- `--ki-select-min-inline-size`: Minimum inline size of the select. Default: `var(--ki-layout-spacing-26xl)`.
 - `--ki-select-min-target`: dimension used by the select component for min target. Default: `var(--ki-space-7xl)`.
 - `--ki-select-padding-inline`: dimension used by the select component for padding inline. Default: `var(--ki-space-lg)`.
 - `--ki-select-placeholder-fg`: color used by the select component for placeholder foreground. Default: `var(--ki-text-supporting)`.
@@ -8934,24 +8933,24 @@ defineCustomElement();
 ## Match the expected layout
 
 ```html
-<section aria-label="Assistant is writing" aria-busy="true">
+<section aria-label="Assistant is writing" aria-busy="true" style="inline-size:100%;max-inline-size:16rem">
   <ki-skeleton lines="3"></ki-skeleton>
 </section>
 
-<section aria-label="Loading project" aria-busy="true">
+<section aria-label="Loading project" aria-busy="true" style="inline-size:100%;max-inline-size:18rem">
   <ki-skeleton shape="circle" size="2.5rem"></ki-skeleton>
   <ki-skeleton shape="rect" block-size="6rem"></ki-skeleton>
 </section>
 ```
 
-The last of multiple text lines is shorter. Use `inline-size` and `block-size` to match the dimensions of the incoming content. Set `animated="false"` to use a static fill.
+The `text` and `rect` shapes fill their container by default. Give the container a width in a flex or inline layout. The last of multiple text lines is shorter. Use `inline-size` and `block-size` on the skeleton to match the dimensions of the incoming content. Set `animated="false"` to use a static fill.
 
 ## Skip the flash on fast loads
 
 Reserve the expected block size immediately. Use `hidden` until the request has been pending for about 300 ms.
 
 ```html
-<section id="project" aria-label="Loading project" aria-busy="true" style="min-block-size:6rem">
+<section id="project" aria-label="Loading project" aria-busy="true" style="inline-size:100%;min-block-size:6rem">
   <ki-skeleton hidden shape="rect" block-size="6rem"></ki-skeleton>
 </section>
 ```

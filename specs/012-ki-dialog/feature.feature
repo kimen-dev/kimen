@@ -111,3 +111,10 @@ Feature: Dialog
     Given a person whose system requests reduced motion and a theme defining open and close transitions
     When the dialog opens
     Then the dialog appears without motion
+
+  # S18
+  Scenario: The compact onmars footer leaves room for the keyboard focus indicator
+    Given an open onmars dialog with footer actions and the default spacing
+    When the user tabs to a footer action
+    Then the footer has 16 px of padding above and below the actions
+    And the focused action's outline is fully visible
