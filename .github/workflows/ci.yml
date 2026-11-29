@@ -15,7 +15,9 @@
 #     runs, while lint, budgets, unit tests and each browser suite cover only
 #     the projects Nx reports affected between the change's base and head;
 #   - dependency and workflow maintenance keep their focused paths on pull
-#     requests only, so the queue runs them in full; sandbox dependency
+#     requests only, so the queue runs them in full. A workflow change runs
+#     the workflow policy and every infrastructure test that reads a workflow
+#     (scripts/run-infra-tests.mjs --workflows); sandbox dependency
 #     maintenance belongs to containment.yml.
 # A push to main runs nothing here: the merge queue already tested the exact
 # tree that lands. The nightly run, and any manual dispatch, runs the
@@ -180,11 +182,13 @@ jobs:
           "${{ steps.scope.outputs.base }}"
           "${{ steps.scope.outputs.head }}"
 
+      # The workflow policy and every infrastructure test that reads a
+      # workflow: what a workflow-only change can break. They need no install.
       - name: Workflow maintenance quality
         if: steps.scope.outputs.scope == 'workflows'
         run: |
           node scripts/gates/check-workflows.mjs
-          node --test scripts/tests/governance-80-20.test.mjs
+          node scripts/run-infra-tests.mjs --workflows
 
       - name: Sandbox dependency handoff quality
         if: steps.scope.outputs.scope == 'sandbox'
