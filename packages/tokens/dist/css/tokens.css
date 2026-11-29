@@ -2228,6 +2228,7 @@
   --ki-markdown-inline-code-fg:var(--ki-text-high-em);
   --ki-markdown-quote-border:var(--ki-outline-med-em);
   --ki-markdown-block-gap:var(--ki-layout-spacing-xl);
+  --ki-markdown-list-indent:var(--ki-layout-spacing-8xl);
   --ki-markdown-heading-family:var(--ki-typography-family-heading);
   --ki-menu-bg:var(--ki-surface-raised);
   --ki-menu-fg:var(--ki-text-high-em);
@@ -2421,10 +2422,6 @@
   --ki-prompt-input-border:var(--ki-outline-control);
   --ki-prompt-input-border-width:var(--ki-control-multiline-border-width);
   --ki-prompt-input-radius:var(--ki-radius-big-component-xs);
-  --ki-prompt-input-focus-ring-color:var(--ki-focus-ring-color);
-  --ki-prompt-input-focus-ring-width:var(--ki-focus-ring-width);
-  --ki-prompt-input-focus-ring-offset:var(--ki-focus-ring-offset);
-  --ki-prompt-input-focus-ring-shadow:var(--ki-focus-primary);
   --ki-prompt-input-padding:var(--ki-space-md);
   --ki-prompt-input-editor-padding-block:var(--ki-space-xs);
   --ki-prompt-input-editor-padding-inline:var(--ki-space-md);

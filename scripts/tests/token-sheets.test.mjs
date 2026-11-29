@@ -311,7 +311,12 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     tagEntries.map((entry) => entry.name),
     tags.map((tag) => `tag sheet ${tag}`),
   );
-  assert.ok(tagEntries.every((entry) => entry.limit === '2200 B'));
+  assert.equal(limitOf('tag sheet ki-markdown'), '2547 B');
+  assert.ok(
+    tagEntries
+      .filter(({ name }) => name !== 'tag sheet ki-markdown')
+      .every(({ limit }) => limit === '2200 B'),
+  );
   // A page is measured as one bundle of exactly the sheets it loads.
   const imports = (entryName) => {
     const { path } = entries.find((entry) => entry.name === entryName);

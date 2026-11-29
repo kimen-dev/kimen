@@ -182,8 +182,8 @@ export function deriveBundleSizeBudgets(components) {
   }
   for (const { tag, metadata } of components) {
     for (const [target, allowances] of Object.entries(metadata.sizeBudget ?? {})) {
-      // The component ceilings belong to run-size-limit.mjs.
-      if (target === 'marginal' || target === 'worstCase') continue;
+      // run-size-limit.mjs and the token size gate apply these limits per component.
+      if (target === 'marginal' || target === 'worstCase' || target === 'tokenTagSheet') continue;
       for (const [metric, bytes] of Object.entries(allowances)) {
         const limit = limits[target][metric] + bytes;
         if (!Number.isSafeInteger(limit)) {

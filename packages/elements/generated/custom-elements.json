@@ -24494,6 +24494,47 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-checkbox-border-width",
+              "description": "dimension used by the checkbox component for border width.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-bg",
+              "description": "color used by the checkbox component for checked rest background.",
+              "default": "var(--ki-surface-primary-med-em)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-border",
+              "description": "color used by the checkbox component for checked rest border.",
+              "default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-fg",
+              "description": "color used by the checkbox component for checked rest foreground.",
+              "default": "var(--ki-text-primary-on-primary)"
+            },
+            {
+              "name": "--ki-checkbox-control-size",
+              "description": "dimension used by the checkbox component for control size.",
+              "default": "var(--ki-space-5xl)"
+            },
+            {
+              "name": "--ki-checkbox-radius",
+              "description": "6px corner radius of the checkbox.",
+              "default": "var(--ki-radius-sm)",
+              "material3Default": "var(--ki-radius-component-xxs)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-rest-bg",
+              "description": "color used by the checkbox component for unchecked rest background.",
+              "default": "var(--ki-surface-s0)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-rest-border",
+              "description": "color used by the checkbox component for unchecked rest border.",
+              "default": "var(--ki-outline-control)"
+            },
+            {
               "name": "--ki-corner-inline",
               "description": "Small radius for an outline around inline content.",
               "default": "var(--ki-radius-xxs)"
@@ -24502,6 +24543,12 @@
               "name": "--ki-density-space-scale",
               "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
               "default": "var(--ki-scale-unit)"
+            },
+            {
+              "name": "--ki-effect-component-primary-default-shadow",
+              "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
+              "default": "0 0 rgba(0,0,0,0)",
+              "material3Default": "0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)"
             },
             {
               "name": "--ki-focus-ring-color",
@@ -24575,6 +24622,11 @@
               "default": "var(--ki-text-high-em)"
             },
             {
+              "name": "--ki-markdown-list-indent",
+              "description": "Minimum inline space reserved for list markers.",
+              "default": "var(--ki-layout-spacing-8xl)"
+            },
+            {
               "name": "--ki-markdown-muted-backdrop-filter",
               "description": "Complete backdrop filter for quotes and table headings.",
               "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -24596,7 +24648,7 @@
             },
             {
               "name": "--ki-markdown-quote-border",
-              "description": "Logical start rule of a quotation and the ink of a thematic divider.",
+              "description": "Logical start rule of a quotation.",
               "default": "var(--ki-outline-med-em)"
             },
             {
@@ -24609,6 +24661,16 @@
               "name": "--ki-spacing-action-hairline",
               "description": "Width of the frame and divider in an action surface.",
               "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-surface-special-dark-s0-light-s2",
+              "description": "semantic color for surface special dark s0 light s2.",
+              "default": "light-dark(var(--ki-surface-s2),var(--ki-surface-s0))"
+            },
+            {
+              "name": "--ki-surface-special-light-s0-dark-s4",
+              "description": "semantic color for surface special light s0 dark s4.",
+              "default": "light-dark(var(--ki-surface-s0),var(--ki-surface-s4))"
             },
             {
               "name": "--ki-typography-family-body",
@@ -29359,26 +29421,6 @@
               "name": "--ki-prompt-input-fg",
               "description": "Draft text on the composer surface.",
               "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-prompt-input-focus-ring-color",
-              "description": "Outline color of the focused composer.",
-              "default": "var(--ki-focus-ring-color)"
-            },
-            {
-              "name": "--ki-prompt-input-focus-ring-offset",
-              "description": "Outline offset of the focused composer.",
-              "default": "var(--ki-focus-ring-offset)"
-            },
-            {
-              "name": "--ki-prompt-input-focus-ring-shadow",
-              "description": "Glow behind the focused composer outline.",
-              "default": "var(--ki-focus-primary)"
-            },
-            {
-              "name": "--ki-prompt-input-focus-ring-width",
-              "description": "Outline width of the focused composer.",
-              "default": "var(--ki-focus-ring-width)"
             },
             {
               "name": "--ki-prompt-input-max-height",

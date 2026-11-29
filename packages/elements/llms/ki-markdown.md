@@ -16,26 +16,31 @@ Present an editable document or apply trusted authored HTML. Use native markup f
 
 The supported Markdown subset includes headings, paragraphs, emphasis,
 strikethrough, inline and fenced code, links, opt-in images, ordered and
-unordered lists, task items, blockquotes, tables and hard breaks.
-Use `> [!NOTE]` to display a Kimen Note.
+unordered lists, read-only task items, blockquotes, alerts, tables, hard breaks
+and thematic breaks. Use `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
+`> [!WARNING]` or `> [!CAUTION]` to display a Kimen Note. Put `---`, `***`
+or `___` on its own line to display a Kimen Divider, with a blank line before
+`---` so it does not underline the text above as a heading.
 
-The loader defines Markdown and its Link, CodeBlock and Note children as they appear. Register the
-child elements your content uses when using direct imports or framework
-wrappers.
+The loader defines Markdown and its Link, CodeBlock, Note and Divider children
+as they appear. Register the child elements your content uses when using direct
+imports or framework wrappers.
 
 ```js
 import { defineCustomElement as defineCodeBlock } from '@kimen/elements/ki-code-block';
+import { defineCustomElement as defineDivider } from '@kimen/elements/ki-divider';
 import { defineCustomElement as defineLink } from '@kimen/elements/ki-link';
 import { defineCustomElement as defineNote } from '@kimen/elements/ki-note';
 import { defineCustomElement as defineMarkdown } from '@kimen/elements/ki-markdown';
 
 defineCodeBlock();
+defineDivider();
 defineLink();
 defineNote();
 defineMarkdown();
 ```
 
-With a framework wrapper, use the first three registrations. The wrapper
+With a framework wrapper, use the child registrations above. The wrapper
 registers Markdown.
 
 Render a short note as static text.
@@ -115,8 +120,17 @@ None.
 
 ## CSS custom properties
 
+- `--ki-checkbox-border-width`: dimension used by the checkbox component for border width. Default: `var(--ki-space-xxs)`.
+- `--ki-checkbox-checked-rest-bg`: color used by the checkbox component for checked rest background. Default: `var(--ki-surface-primary-med-em)`.
+- `--ki-checkbox-checked-rest-border`: color used by the checkbox component for checked rest border. Default: `var(--ki-outline-none)`.
+- `--ki-checkbox-checked-rest-fg`: color used by the checkbox component for checked rest foreground. Default: `var(--ki-text-primary-on-primary)`.
+- `--ki-checkbox-control-size`: dimension used by the checkbox component for control size. Default: `var(--ki-space-5xl)`.
+- `--ki-checkbox-radius`: 6px corner radius of the checkbox. Default: onmars `var(--ki-radius-sm)`, material3 `var(--ki-radius-component-xxs)`.
+- `--ki-checkbox-unchecked-rest-bg`: color used by the checkbox component for unchecked rest background. Default: `var(--ki-surface-s0)`.
+- `--ki-checkbox-unchecked-rest-border`: color used by the checkbox component for unchecked rest border. Default: `var(--ki-outline-control)`.
 - `--ki-corner-inline`: Small radius for an outline around inline content. Default: `var(--ki-radius-xxs)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
+- `--ki-effect-component-primary-default-shadow`: Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur. Default: onmars `0 0 rgba(0,0,0,0)`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-5xl`: The 5xl spacing step for a stack or grid gap. Default: `var(--ki-space-5xl)`.
@@ -131,13 +145,16 @@ None.
 - `--ki-markdown-inline-code-bg`: Solid backing of an inline code span. Default: `var(--ki-surface-s2)`.
 - `--ki-markdown-inline-code-bg-image`: Optional image over the inline code backing. Default: `var(--ki-surface-image-none)`.
 - `--ki-markdown-inline-code-fg`: Ink for source within an inline code span. Default: `var(--ki-text-high-em)`.
+- `--ki-markdown-list-indent`: Minimum inline space reserved for list markers. Default: `var(--ki-layout-spacing-8xl)`.
 - `--ki-markdown-muted-backdrop-filter`: Complete backdrop filter for quotes and table headings. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-markdown-muted-bg`: Backing of quotes and table headings. Default: `var(--ki-surface-transparent)`.
 - `--ki-markdown-muted-bg-image`: Optional image over the muted backing. Default: `var(--ki-surface-image-none)`.
 - `--ki-markdown-muted-fg`: Ink for quotes and table headings, strengthened under more contrast. Default: `var(--ki-text-supporting)`.
-- `--ki-markdown-quote-border`: Logical start rule of a quotation and the ink of a thematic divider. Default: `var(--ki-outline-med-em)`.
+- `--ki-markdown-quote-border`: Logical start rule of a quotation. Default: `var(--ki-outline-med-em)`.
 - `--ki-outline-low-em`: semantic color for outline low em. Default: onmars `light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))`, material3 `light-dark(#e7e0ec,#36343b)`.
 - `--ki-spacing-action-hairline`: Width of the frame and divider in an action surface. Default: `var(--ki-size-border-hairline)`.
+- `--ki-surface-special-dark-s0-light-s2`: semantic color for surface special dark s0 light s2. Default: `light-dark(var(--ki-surface-s2),var(--ki-surface-s0))`.
+- `--ki-surface-special-light-s0-dark-s4`: semantic color for surface special light s0 dark s4. Default: `light-dark(var(--ki-surface-s0),var(--ki-surface-s4))`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-family-mono`: semantic font family for typography family mono. Default: `var(--ki-font-family-mono)`.
 - `--ki-typography-line-height-body-2`: semantic dimension for typography line height body 2. Default: `var(--ki-font-line-height-body-2)`.

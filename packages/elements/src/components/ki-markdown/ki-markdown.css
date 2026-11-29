@@ -29,7 +29,7 @@ blockquote {
 }
 
 :where([part="content"], blockquote, ki-note) > *,
-li > p {
+.list-body > * {
   margin: 0;
 }
 
@@ -62,23 +62,78 @@ h6 {
 
 ol,
 ul {
-  padding-inline-start: var(--ki-layout-spacing-5xl);
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns:
+    minmax(var(--ki-markdown-list-indent, var(--ki-layout-spacing-5xl)), max-content)
+    minmax(0, 1fr);
+  align-items: start;
 }
 
 li + li,
-li > :is(ol, ul, p) + :is(ol, ul, p) {
+.list-body > :is(ol, ul, p) + :is(ol, ul, p) {
   margin-block-start: var(--_ki-markdown-list-gap);
 }
 
-ul > .task-item::marker {
-  content: "";
+.list-marker {
+  display: grid;
+  min-block-size: 1lh;
+  padding-inline-end: var(--_ki-markdown-list-gap);
+  place-items: center;
+  white-space: nowrap;
 }
 
-.task-item input {
+.list-marker input,
+.task-check {
+  grid-area: 1 / 1;
+}
+
+.list-marker input {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: var(--ki-checkbox-control-size);
+  block-size: var(--ki-checkbox-control-size);
   margin: 0;
-  margin-inline-end: var(--_ki-markdown-list-gap);
+  padding: 0;
+  opacity: 1;
   font: inherit;
-  vertical-align: middle;
+  border: var(--ki-checkbox-border-width) solid var(--ki-checkbox-unchecked-rest-border);
+  border-radius: var(--ki-checkbox-radius);
+  background-color: var(--ki-checkbox-unchecked-rest-bg);
+
+  /* The same unchecked gradient and elevation as ki-checkbox's control. */
+  background-image: linear-gradient(
+    var(--ki-surface-special-dark-s0-light-s2),
+    var(--ki-surface-special-light-s0-dark-s4)
+  );
+  box-shadow: var(--ki-effect-component-primary-default-shadow);
+}
+
+.list-marker input:checked {
+  border-color: var(--ki-checkbox-checked-rest-border);
+  background-color: var(--ki-checkbox-checked-rest-bg);
+  background-image: none;
+}
+
+.task-check {
+  --_ki-markdown-check-size: calc(
+    var(--ki-checkbox-control-size) -
+    2 *
+    var(--ki-checkbox-border-width)
+  );
+
+  inline-size: var(--_ki-markdown-check-size);
+  block-size: var(--_ki-markdown-check-size);
+  color: var(--ki-checkbox-checked-rest-fg);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--ki-checkbox-border-width);
+  pointer-events: none;
 }
 
 code {
@@ -154,6 +209,24 @@ blockquote {
 }
 
 @media (forced-colors: active) {
+  .list-marker input {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+    background-image: none;
+    box-shadow: none;
+  }
+
+  .list-marker input:checked {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  .task-check {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
   blockquote {
     border-inline-start-color: CanvasText;
   }
