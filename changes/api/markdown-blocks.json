@@ -13,8 +13,11 @@
     "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-radius": "543278e9ed4985fd1f19bc6c5180befcc4711a4552c08354dac05cfcd17321d8",
     "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-unchecked-rest-bg": "72d799b83658ee857a8a0e227b4eb2731b68ce09c16b89ecb1656c0fef4671d6",
     "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-unchecked-rest-border": "977c00633b7a87b4383857c7dd3be2290c19f9340c7dbe81af4f3e06794ee903",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-effect-component-primary-default-shadow": "6283309b0cd27a7dd32f3fae4fa706710b65db37acc4c93b91464053b51b15dc",
     "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-markdown-list-indent": "1426e0d58dbe7f546164d68df2177b9e5229045a853091e220331ec3fb44b19f",
     "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-markdown-quote-border": "3620500eafdc57059467d5f6db5e6cd74822eb2ede70b21c22adbb6a39fa8bc6",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-surface-special-dark-s0-light-s2": "7fb2ab3153b404d41ce6c22e554b1bef047d45f9b2bd928bb023ffc5a9e849ee",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-surface-special-light-s0-dark-s4": "cec2fa1d175d81d6847aafa7042a34432973f4c55a92ea42ff2a1a68d89c532b",
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
@@ -43,7 +46,7 @@
     "@kimen/elements",
     "@kimen/tokens"
   ],
-  "reason": "Markdown changes task list presentation and the rendering of alert markers and standalone divider lines, including three-hyphen Setext underlines. It adds a configurable list indent.",
+  "reason": "Markdown changes task list presentation, renders GitHub alert markers through Note and standalone divider lines through Divider, and paints task boxes with the Checkbox control's gradient and shadow. It adds a configurable list indent.",
   "release": "major",
   "schemaVersion": 2
 }

@@ -115,6 +115,14 @@
         "required": false,
         "type": null
       },
+      "--ki-effect-component-primary-default-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-color": {
         "default": null,
         "deprecatedSince": null,
@@ -287,6 +295,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Width of the frame and divider in an action surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-special-dark-s0-light-s2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface special dark s0 light s2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-special-light-s0-dark-s4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface special light s0 dark s4.",
         "replacement": null,
         "required": false,
         "type": null

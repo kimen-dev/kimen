@@ -27,9 +27,9 @@
 
 ## Amendment (2026-11-29, Lot W10)
 
-- Use the Checkbox rest-state tokens for read-only task markers. Task and ordinary lists share a logical marker column and list indent.
+- Use the Checkbox rest-state tokens for read-only task markers, with the Checkbox control's unchecked gradient and resting shadow, so a task box matches a Kimen Checkbox in the same state. Task and ordinary lists share a logical marker column and list indent.
 - Map NOTE, TIP, IMPORTANT, WARNING and CAUTION to info, success, neutral, warning and danger. Neutral adds emphasis without implying a status. An unknown leading alert marker is stripped and its text stays in an ordinary quotation.
-- Render the standalone three-character divider lines as semantic separators using Divider. A line of exactly three hyphens is a divider even immediately after prose. Other Setext underlines and table delimiters retain their existing interpretation. Direct imports and individual wrappers also register Divider when their content uses thematic breaks.
+- Render `---`, `***` and `___` lines as semantic separators using Divider. `***` and `___` are dividers even directly after prose. A `---` line is a divider at the start of the source or after a blank line or another block. Directly under paragraph text it stays a Setext heading underline, as in CommonMark and the earlier renderer. A Setext underline now also turns a paragraph of several lines into one heading, as CommonMark specifies. Table delimiters retain their interpretation. Direct imports and individual wrappers also register Divider when their content uses thematic breaks.
 
 ## Component size
 
@@ -148,9 +148,10 @@ Feature: ki-markdown renders readable Markdown inside the Kimen trust boundary
 
   # S16
   Scenario: Find thematic breaks
-    Given an answer places "---", "***" and "___" on their own lines between passages
+    Given an answer separates passages with "---", "***" and "___" lines and underlines a title with "---"
     When the reader views the answer
-    Then each line is presented as a Kimen Divider with separator semantics
+    Then each separating line is presented as a Kimen Divider with separator semantics
+    And the underlined title is a heading
 
   # S17
   Scenario: Read aligned lists

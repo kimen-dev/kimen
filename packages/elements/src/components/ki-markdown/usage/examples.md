@@ -5,7 +5,8 @@ strikethrough, inline and fenced code, links, opt-in images, ordered and
 unordered lists, read-only task items, blockquotes, alerts, tables, hard breaks
 and thematic breaks. Use `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
 `> [!WARNING]` or `> [!CAUTION]` to display a Kimen Note. Put `---`, `***`
-or `___` on its own line to display a Kimen Divider.
+or `___` on its own line to display a Kimen Divider, with a blank line before
+`---` so it does not underline the text above as a heading.
 
 The loader defines Markdown and its Link, CodeBlock, Note and Divider children
 as they appear. Register the child elements your content uses when using direct

@@ -112,11 +112,41 @@ describe('Markdown source', () => {
     ]);
   });
 
-  it.each(['---', '***', '___'])('S16 splits adjacent prose at the %s divider', (divider) => {
+  it.each(['***', '___'])('S16 splits adjacent prose at the %s divider', (divider) => {
     expect(parseMarkdown(`First\n${divider}\nSecond`, false)).toMatchObject([
       { type: 'paragraph', tokens: [{ text: 'First' }] },
       { type: 'divider' },
       { type: 'paragraph', tokens: [{ text: 'Second' }] },
+    ]);
+  });
+
+  it('S16 makes a --- line after a blank line a divider and keeps it as a heading underline', () => {
+    expect(parseMarkdown('First\n\n---\n\nSecond', false)).toEqual([
+      { type: 'paragraph', tokens: [{ type: 'text', text: 'First' }] },
+      { type: 'divider' },
+      { type: 'paragraph', tokens: [{ type: 'text', text: 'Second' }] },
+    ]);
+    expect(parseMarkdown('---\nSecond', false)).toMatchObject([
+      { type: 'divider' },
+      { type: 'paragraph', tokens: [{ text: 'Second' }] },
+    ]);
+    // CommonMark: a hyphen line directly under paragraph text is a Setext
+    // underline, never a thematic break.
+    expect(parseMarkdown('Title\n---\nSecond', false)).toEqual([
+      { type: 'heading', depth: 2, tokens: [{ type: 'text', text: 'Title' }] },
+      { type: 'paragraph', tokens: [{ type: 'text', text: 'Second' }] },
+    ]);
+    expect(parseMarkdown('Title\n----', false)).toEqual([
+      { type: 'heading', depth: 2, tokens: [{ type: 'text', text: 'Title' }] },
+    ]);
+    expect(parseMarkdown('First line\nsecond line\n---', false)).toMatchObject([
+      { type: 'heading', depth: 2, tokens: [{ type: 'text', text: 'First line\nsecond line' }] },
+    ]);
+    expect(parseMarkdown('First line\nsecond line\n===', false)).toMatchObject([
+      { type: 'heading', depth: 1 },
+    ]);
+    expect(parseMarkdown('> Title\n> ---', false)).toMatchObject([
+      { type: 'blockquote', tokens: [{ type: 'heading', depth: 2 }] },
     ]);
   });
 

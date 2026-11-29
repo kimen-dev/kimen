@@ -102,9 +102,10 @@ Feature: ki-markdown renders readable Markdown inside the Kimen trust boundary
 
   # S16
   Scenario: Find thematic breaks
-    Given an answer places "---", "***" and "___" on their own lines between passages
+    Given an answer separates passages with "---", "***" and "___" lines and underlines a title with "---"
     When the reader views the answer
-    Then each line is presented as a Kimen Divider with separator semantics
+    Then each separating line is presented as a Kimen Divider with separator semantics
+    And the underlined title is a heading
 
   # S17
   Scenario: Read aligned lists

@@ -38,6 +38,7 @@ const ALERT_TONES = new Map<string, KiNoteTone>([
   ['CAUTION', 'danger'],
 ]);
 const DIVIDER = /^ {0,3}(?:---|\*\*\*|___)[\t ]*$/u;
+const SETEXT = /^ {0,3}(=+|-+)[\t ]*$/u;
 const LIST = /^ {0,3}([-+*]|\d{1,9}[.)])(?:[\t ]+|$)/u;
 const HTML = /^ {0,3}<(?:\/?[a-zA-Z][\w-]*(?=[\s/>])|[!?])/u;
 
@@ -323,9 +324,7 @@ class Blocks {
   }
 
   private paragraph(first: string): MarkdownBlock {
-    const next = this.line();
-    if (DIVIDER.test(next)) return { type: 'paragraph', tokens: this.inline(first.trim()) };
-    const divider = next.trim();
+    const divider = this.line().trim();
     if (first.includes('|') && divider && /^[\t |:-]+$/u.test(divider)) {
       // Confirm a table only once its delimiter line has finished arriving.
       if (this.streaming && this.at === this.lines.length - 1) {
@@ -342,20 +341,18 @@ class Blocks {
         return this.table(head, columns);
       }
     }
-    if (/^ {0,3}(?:=+|-+)[\t ]*$/u.test(next)) {
-      this.at += 1;
-      return {
-        type: 'heading',
-        depth: divider.startsWith('=') ? 1 : 2,
-        tokens: this.inline(first.trim()),
-      };
-    }
     const lines = [first.trimStart()];
-    while (!this.startsBlock(this.line())) {
+    while (!SETEXT.test(this.line()) && !this.startsBlock(this.line())) {
       lines.push(this.line().trimStart());
       this.at += 1;
     }
-    return { type: 'paragraph', tokens: this.inline(lines.join('\n').trimEnd()) };
+    const tokens = this.inline(lines.join('\n').trimEnd());
+    // CommonMark: a `=` or `-` line directly under paragraph text underlines
+    // it as a heading, so `---` there is never a thematic break.
+    const underline = SETEXT.exec(this.line())?.[1];
+    if (!underline) return { type: 'paragraph', tokens };
+    this.at += 1;
+    return { type: 'heading', depth: underline.startsWith('=') ? 1 : 2, tokens };
   }
 }
 

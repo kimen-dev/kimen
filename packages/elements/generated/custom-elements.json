@@ -24545,6 +24545,12 @@
               "default": "var(--ki-scale-unit)"
             },
             {
+              "name": "--ki-effect-component-primary-default-shadow",
+              "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
+              "default": "0 0 rgba(0,0,0,0)",
+              "material3Default": "0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)"
+            },
+            {
               "name": "--ki-focus-ring-color",
               "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
               "default": "light-dark(#bb4e2a,#c5735a)",
@@ -24655,6 +24661,16 @@
               "name": "--ki-spacing-action-hairline",
               "description": "Width of the frame and divider in an action surface.",
               "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-surface-special-dark-s0-light-s2",
+              "description": "semantic color for surface special dark s0 light s2.",
+              "default": "light-dark(var(--ki-surface-s2),var(--ki-surface-s0))"
+            },
+            {
+              "name": "--ki-surface-special-light-s0-dark-s4",
+              "description": "semantic color for surface special light s0 dark s4.",
+              "default": "light-dark(var(--ki-surface-s0),var(--ki-surface-s4))"
             },
             {
               "name": "--ki-typography-family-body",

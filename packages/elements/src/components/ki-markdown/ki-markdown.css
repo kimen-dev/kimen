@@ -100,14 +100,23 @@ li + li,
   margin: 0;
   padding: 0;
   opacity: 1;
+  font: inherit;
   border: var(--ki-checkbox-border-width) solid var(--ki-checkbox-unchecked-rest-border);
   border-radius: var(--ki-checkbox-radius);
   background-color: var(--ki-checkbox-unchecked-rest-bg);
+
+  /* The same unchecked gradient and elevation as ki-checkbox's control. */
+  background-image: linear-gradient(
+    var(--ki-surface-special-dark-s0-light-s2),
+    var(--ki-surface-special-light-s0-dark-s4)
+  );
+  box-shadow: var(--ki-effect-component-primary-default-shadow);
 }
 
 .list-marker input:checked {
   border-color: var(--ki-checkbox-checked-rest-border);
   background-color: var(--ki-checkbox-checked-rest-bg);
+  background-image: none;
 }
 
 .task-check {
@@ -204,6 +213,8 @@ blockquote {
     forced-color-adjust: none;
     border-color: CanvasText;
     background-color: Canvas;
+    background-image: none;
+    box-shadow: none;
   }
 
   .list-marker input:checked {
