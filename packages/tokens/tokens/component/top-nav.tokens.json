@@ -2,7 +2,7 @@
   "ki": {
     "top-nav": {
       "height": {
-        "$value": "{ki.layout.spacing.18xl}",
+        "$value": "{ki.space.16xl}",
         "$description": "Height of a normal application header."
       },
       "height-compact": {
@@ -82,20 +82,30 @@
       "menu-radius": {
         "$value": "{ki.layout.menu-radius}",
         "$description": "Menu and trigger corner radius."
+      },
+      "sticky-padding-block-start": {
+        "$type": "dimension",
+        "$value": "{ki.layout.border-width}",
+        "$description": "Start inset that balances the sticky bar border."
       }
     },
     "app-bar": {
+      "title-fit": {
+        "$type": "number",
+        "$value": "{ki.layout.app-bar.title-fit}",
+        "$description": "Use 1 to fit visible title rows. Use 0 for legacy sizing."
+      },
       "height": {
-        "$value": "{ki.layout.spacing.18xl}",
+        "$value": "{ki.space.16xl}",
         "$description": "Height of a normal or collapsed app bar."
       },
       "lg-height": {
-        "$value": "{ki.layout.app-bar.lg-height}",
-        "$description": "Minimum expanded height of a large app bar."
+        "$value": "{ki.app-bar.height}",
+        "$description": "Minimum expanded height of a large app bar before title rows are fitted."
       },
       "xl-height": {
-        "$value": "{ki.layout.app-bar.xl-height}",
-        "$description": "Minimum expanded height of an extra-large app bar."
+        "$value": "{ki.app-bar.height}",
+        "$description": "Minimum expanded height of an extra-large app bar before title rows are fitted."
       },
       "bg": {
         "$type": "color",

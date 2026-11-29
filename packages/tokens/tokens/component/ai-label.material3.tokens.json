@@ -10,6 +10,31 @@
         "$type": "color",
         "$value": "{ki.text.primary-on-primary-light}",
         "$description": "Text and icon ink of the AI provenance mark."
+      },
+      "sm": {
+        "height": {
+          "$value": "{ki.layout.spacing.5xl}",
+          "$description": "Minimum painted block size of the small AI mark."
+        }
+      },
+      "hover": {
+        "overlay": {
+          "$type": "color",
+          "$value": "{ki.surface.transparent}",
+          "$description": "Colour wash on the hovered AI disclosure."
+        }
+      },
+      "active": {
+        "overlay": {
+          "$type": "color",
+          "$value": "{ki.surface.transparent}",
+          "$description": "Colour wash on the pressed AI disclosure."
+        },
+        "transform": {
+          "$type": "other",
+          "$value": "{ki.foundation.keyword.none}",
+          "$description": "Transform of the pressed AI disclosure."
+        }
       }
     }
   }

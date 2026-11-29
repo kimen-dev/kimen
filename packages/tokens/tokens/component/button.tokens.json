@@ -689,7 +689,10 @@
           "overlay": {
             "$value": "{ki.surface.hover-overlay-inverse}",
             "$type": "color",
-            "$description": "Darkening overlay on hovered secondary buttons."
+            "$description": "Darkening overlay on hovered secondary buttons.",
+            "$extensions": {
+              "dev.kimen.sheet-group": "button-secondary-state-layers"
+            }
           }
         },
         "active": {
@@ -701,7 +704,10 @@
           "overlay": {
             "$value": "{ki.surface.pressed-overlay-inverse}",
             "$type": "color",
-            "$description": "Pressed overlay on secondary buttons. Onmars uses a stronger darkening wash than hover in light mode (5% versus 3%)."
+            "$description": "Pressed overlay on secondary buttons. Onmars uses a stronger darkening wash than hover in light mode (5% versus 3%).",
+            "$extensions": {
+              "dev.kimen.sheet-group": "button-secondary-state-layers"
+            }
           }
         },
         "disabled": {

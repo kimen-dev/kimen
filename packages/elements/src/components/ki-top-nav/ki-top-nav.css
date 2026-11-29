@@ -1,7 +1,10 @@
 :host {
+  --_ki-top-nav-title-fit: 1;
+  --_ki-top-nav-heading-height: var(--ki-typography-line-height-heading-2);
+  --_ki-top-nav-subtitle-height: 0px;
   --_ki-top-nav-expanded-height: max(
     var(--_ki-top-nav-size-height, 0px),
-    var(--_ki-top-nav-subtitle-height, 0px)
+    var(--_ki-top-nav-title-rows-height, 0px)
   );
 
   position: relative;
@@ -32,14 +35,34 @@
 }
 
 /* Keep the height a length so scroll collapse can animate in both directions. */
+:host(.has-title),
 :host(.has-subtitle) {
-  --_ki-top-nav-subtitle-height: calc(
-    var(--ki-app-bar-height) +
-    var(--ki-typography-line-height-heading-2) +
-    var(--ki-typography-line-height-body-1) +
-    2 *
-    var(--ki-layout-spacing-xl) +
-    var(--_ki-top-nav-bar-border, 0px)
+  --_ki-top-nav-title-rows-height: calc(
+    var(--_ki-top-nav-title-fit) *
+    (
+      var(--ki-app-bar-height) +
+      var(--_ki-top-nav-heading-height) +
+      var(--_ki-top-nav-subtitle-height) +
+      2 *
+      var(--ki-layout-spacing-xl) +
+      var(--_ki-top-nav-bar-border, 0px)
+    )
+  );
+}
+
+:host(.has-title:not(.has-subtitle)) {
+  --_ki-top-nav-title-fit: var(--ki-app-bar-title-fit);
+}
+
+:host(.has-subtitle) {
+  --_ki-top-nav-subtitle-height: var(--ki-typography-line-height-body-1);
+}
+
+/* The reference theme reserves a heading line when a subtitle is shown alone. */
+:host(.has-subtitle:not(.has-title)) {
+  --_ki-top-nav-heading-height: calc(
+    (1 - var(--ki-app-bar-title-fit)) *
+    var(--ki-typography-line-height-heading-2)
   );
 }
 
@@ -77,6 +100,10 @@
 
 :host([sticky]) .bar {
   border-block-end: var(--ki-layout-border-width) solid var(--ki-top-nav-border);
+}
+
+:host([sticky]) .bar:not(.expanded) {
+  padding-block-start: var(--ki-top-nav-sticky-padding-block-start);
 }
 
 .header {

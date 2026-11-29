@@ -33,7 +33,7 @@
       },
       "sm": {
         "height": {
-          "$value": "{ki.layout.spacing.5xl}",
+          "$value": "{ki.space.7xl}",
           "$description": "Minimum painted block size of the small AI mark."
         },
         "padding-inline": {
@@ -103,6 +103,25 @@
         "gap": {
           "$value": "{ki.layout.spacing.md}",
           "$description": "Gap between the panel sections and between the panel and trigger."
+        }
+      },
+      "hover": {
+        "overlay": {
+          "$type": "color",
+          "$value": "{ki.button.secondary.hover.overlay}",
+          "$description": "Colour wash on the hovered AI disclosure."
+        }
+      },
+      "active": {
+        "overlay": {
+          "$type": "color",
+          "$value": "{ki.button.secondary.active.overlay}",
+          "$description": "Colour wash on the pressed AI disclosure."
+        },
+        "transform": {
+          "$type": "other",
+          "$value": "{ki.foundation.keyword.press-transform}",
+          "$description": "Transform of the pressed AI disclosure."
         }
       }
     }

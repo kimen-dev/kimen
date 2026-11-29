@@ -34,7 +34,7 @@ Lot W9 adds a single enclosure ring when the draft has focus, with individual ke
 | Keyboard path | S8, S9, S10, S11, S21, S24 | |
 | Assistive-tech outcome | S12 | |
 | Form participation | S13, S14, S15 | |
-| Theming | S16, S17, S18, S19, S20 | |
+| Theming | S16, S17, S18, S19, S20, S25 | |
 
 ## Behavior Contract
 
@@ -223,4 +223,16 @@ Feature: ki-prompt-input composes an assistant message
       | Attach files |
       | Send         |
       | Stop         |
+
+  # S25
+  Scenario: The onmars composer focus ring follows the large button corner
+    Given an empty onmars composer and a large button
+    When the person focuses the draft
+    Then the empty draft and button have the same height
+    And the field and button have the same corner radius
+    And the field shows one focus indicator around its outline
 ```
+
+## Founder amendment (2026-11-29, X9)
+
+The onmars composer field pairs its large control height with the large button corner. The single enclosure focus indicator follows that corner. Material 3 retains its original field corner.

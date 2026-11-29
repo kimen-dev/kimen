@@ -964,9 +964,7 @@ export function overlayRamps(declarations) {
       // The overlay is tone-independent; the fill it washes is not. Every rest
       // fill under the same stem is a surface this pair has to work over.
       fills: [...declarations.keys()].filter(
-        (name) =>
-          (name === `${entry.stem}-bg` && FAB_STATE_BG.test(`${entry.stem}-hover-bg`)) ||
-          isRestFillOf(entry.stem, name),
+        (name) => name === `${entry.stem}-bg` || isRestFillOf(entry.stem, name),
       ),
     }));
 }
@@ -990,6 +988,17 @@ function sweepOverlayRamps(theme, scheme, declarations) {
       failures.push(`${theme}/${scheme} ${ramp.stem}: an overlay pair with no rest fill to wash`);
       continue;
     }
+
+    // The reference theme can explicitly turn off both washes to preserve its original paint.
+    if (
+      theme.startsWith('material3') &&
+      [ramp.hover, ramp.active].every(
+        (name) => declarations.get(name) === 'var(--ki-surface-transparent)',
+      ) &&
+      hover.a === 0 &&
+      active.a === 0
+    )
+      continue;
 
     for (const fillName of ramp.fills) {
       const rawFill = parseColor(resolveCustomProperty(fillName, declarations));

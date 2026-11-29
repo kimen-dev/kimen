@@ -91,6 +91,22 @@
       }
     },
     "cssProperties": {
+      "--ki-ai-label-active-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour wash on the pressed AI disclosure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-ai-label-active-transform": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transform of the pressed AI disclosure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-ai-label-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
@@ -135,6 +151,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Gap between the mark and its icon or between provenance metadata items.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-ai-label-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour wash on the hovered AI disclosure.",
         "replacement": null,
         "required": false,
         "type": null
@@ -303,6 +327,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-out": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Decelerating interaction transition easing curve.",
         "replacement": null,
         "required": false,
         "type": null

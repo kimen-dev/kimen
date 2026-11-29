@@ -56,7 +56,7 @@
   --ki-mobile-nav-item-active-bg:var(--ki-sidebar-item-hover-bg);
   --ki-mobile-nav-item-current-bg:var(--ki-sidebar-item-current-bg);
   --ki-mobile-nav-item-current-fg:var(--ki-sidebar-item-current-fg);
-  --ki-mobile-nav-item-radius:var(--ki-sidebar-item-radius);
+  --ki-mobile-nav-item-radius:var(--ki-corner-navigation-row);
   --ki-mobile-nav-item-margin-block:var(--ki-space-xs);
   --ki-mobile-nav-item-margin-inline:var(--ki-space-xxs);
   --ki-mobile-nav-item-motion-duration:var(--ki-motion-duration-fast);
@@ -67,7 +67,7 @@
   --ki-mobile-nav-item-font-size:var(--ki-typography-size-caption-1);
   --ki-mobile-nav-item-font-weight:var(--ki-typography-weight-body-medium);
   --ki-mobile-nav-item-line-height:var(--ki-typography-line-height-caption-1);
-  --ki-mobile-nav-height:var(--ki-space-16xl);
+  --ki-mobile-nav-height:var(--ki-navigation-bar-bar-height);
   --ki-mobile-nav-bg:var(--ki-surface-s0);
   --ki-mobile-nav-bg-image:var(--ki-surface-image-none);
   --ki-mobile-nav-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
@@ -82,7 +82,7 @@
   --ki-mobile-nav-indicator-bg:var(--ki-surface-transparent);
   --ki-mobile-nav-indicator-fg:var(--ki-mobile-nav-item-current-fg);
   --ki-mobile-nav-indicator-inline-size:var(--ki-navigation-bar-indicator-inline-size);
-  --ki-mobile-nav-indicator-block-size:var(--ki-space-7xl);
+  --ki-mobile-nav-indicator-block-size:var(--ki-navigation-bar-indicator-block-size);
   --ki-mobile-nav-indicator-radius:var(--ki-space-zero);
   --ki-mobile-nav-indicator-outline-width:var(--ki-space-zero);
   --ki-sidebar-width:var(--ki-side-navigation-width);
@@ -101,8 +101,8 @@
   --ki-sidebar-line-height:var(--ki-typography-line-height-body-1);
   --ki-sidebar-brand-weight:var(--ki-typography-weight-display-semibold);
   --ki-sidebar-icon-size:var(--ki-glyph-size-md);
-  --ki-sidebar-item-height:var(--ki-side-navigation-row-height);
-  --ki-sidebar-item-radius:var(--ki-corner-navigation-row);
+  --ki-sidebar-item-height:var(--ki-space-12xl);
+  --ki-sidebar-item-radius:var(--ki-radius-component-md);
   --ki-sidebar-item-padding:var(--ki-space-md);
   --ki-sidebar-item-gap:var(--ki-space-xxs);
   --ki-sidebar-item-weight:var(--ki-typography-weight-body-medium);

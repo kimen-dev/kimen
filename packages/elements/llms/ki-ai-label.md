@@ -103,7 +103,7 @@ None.
 
 None.
 
-## CSS custom properties
+## Other CSS custom properties
 
 - `--ki-ai-label-backdrop-filter`: Complete filter behind the AI provenance mark. Defaults to none. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-ai-label-bg`: Fill of the AI provenance mark. Default: `var(--ki-surface-primary-low-em)`.
@@ -125,13 +125,15 @@ None.
 - `--ki-ai-label-popover-shadow`: Elevation of the explanation panel. Default: `var(--ki-elevation-e3)`.
 - `--ki-ai-label-popover-width`: Preferred inline size of the explanation panel. Default: `var(--ki-surface-size-compact)`.
 - `--ki-ai-label-radius`: Corner radius of the AI provenance mark. Default: `var(--ki-corner-compact-mark)`.
-- `--ki-ai-label-sm-height`: Minimum painted block size of the small AI mark. Default: `var(--ki-layout-spacing-5xl)`.
+- `--ki-ai-label-sm-height`: Minimum painted block size of the small AI mark. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-layout-spacing-5xl)`.
 - `--ki-ai-label-sm-icon-size`: Sparkles icon size in the small AI mark. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-ai-label-sm-padding-inline`: Inline inset of the small AI mark. Default: `var(--ki-layout-spacing-sm)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
 - `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
@@ -139,3 +141,11 @@ None.
 - `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+
+## CSS custom properties by variant and state
+
+| Variant | Tone | State | Token | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| — | — | active | `--ki-ai-label-active-overlay` | onmars `var(--ki-button-secondary-active-overlay)`, material3 `var(--ki-surface-transparent)` | Colour wash on the pressed AI disclosure. |
+| — | — | active | `--ki-ai-label-active-transform` | onmars `scale(0.98)`, material3 `none` | Transform of the pressed AI disclosure. |
+| — | — | hover | `--ki-ai-label-hover-overlay` | onmars `var(--ki-button-secondary-hover-overlay)`, material3 `var(--ki-surface-transparent)` | Colour wash on the hovered AI disclosure. |

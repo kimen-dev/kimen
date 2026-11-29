@@ -4,6 +4,34 @@
       "menu-radius": {
         "$value": "{ki.layout.menu-radius-sm}",
         "$description": "Material 3 corner radius for the menu and trigger."
+      },
+      "height": {
+        "$value": "{ki.layout.spacing.18xl}",
+        "$description": "Height of a normal application header."
+      },
+      "sticky-padding-block-start": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.zero}",
+        "$description": "Start inset that balances the sticky bar border."
+      }
+    },
+    "app-bar": {
+      "title-fit": {
+        "$type": "number",
+        "$value": "{ki.layout.app-bar.fixed-title-fit}",
+        "$description": "Use 1 to fit visible title rows. Use 0 for legacy sizing."
+      },
+      "height": {
+        "$value": "{ki.layout.spacing.18xl}",
+        "$description": "Height of a normal or collapsed app bar."
+      },
+      "lg-height": {
+        "$value": "{ki.layout.app-bar.lg-height}",
+        "$description": "Minimum expanded height of a large app bar."
+      },
+      "xl-height": {
+        "$value": "{ki.layout.app-bar.xl-height}",
+        "$description": "Minimum expanded height of an extra-large app bar."
       }
     }
   }

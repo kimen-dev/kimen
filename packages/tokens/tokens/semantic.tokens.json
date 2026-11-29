@@ -2308,6 +2308,16 @@
         }
       },
       "app-bar": {
+        "title-fit": {
+          "$type": "number",
+          "$value": "{ki.scale.unit}",
+          "$description": "Fit the app bar to its visible title rows."
+        },
+        "fixed-title-fit": {
+          "$type": "number",
+          "$value": "{ki.scale.zero}",
+          "$description": "Keep the theme's configured title sizing."
+        },
         "lg-height": {
           "$value": "{ki.size.app-bar.lg}",
           "$description": "Height of a large two-row screen bar."

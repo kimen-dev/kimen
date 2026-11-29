@@ -142,7 +142,7 @@
       "--ki-app-bar-lg-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Minimum expanded height of a large app bar.",
+        "description": "Minimum expanded height of a large app bar before title rows are fitted.",
         "replacement": null,
         "required": false,
         "type": null
@@ -203,6 +203,14 @@
         "required": false,
         "type": null
       },
+      "--ki-app-bar-title-fit": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Use 1 to fit visible title rows. Use 0 for legacy sizing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-app-bar-title-font-family": {
         "default": null,
         "deprecatedSince": null,
@@ -222,7 +230,7 @@
       "--ki-app-bar-xl-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Minimum expanded height of an extra-large app bar.",
+        "description": "Minimum expanded height of an extra-large app bar before title rows are fitted.",
         "replacement": null,
         "required": false,
         "type": null
@@ -495,6 +503,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Padding at the inline edges of both bars.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-top-nav-sticky-padding-block-start": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Start inset that balances the sticky bar border.",
         "replacement": null,
         "required": false,
         "type": null

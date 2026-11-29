@@ -290,6 +290,16 @@ test('FAB overlays resolve the resting fill of their own variant', () => {
   assert.deepEqual(overlayRamps(declarations)[0].fills, ['--ki-fab-menu-item-primary-bg']);
 });
 
+test('a component overlay pair resolves its unqualified resting fill', () => {
+  const declarations = new Map([
+    ['--ki-ai-label-bg', '#ffffff'],
+    ['--ki-ai-label-popover-bg', '#eeeeee'],
+    ['--ki-ai-label-hover-overlay', 'rgba(0, 0, 0, 0.03)'],
+    ['--ki-ai-label-active-overlay', 'rgba(0, 0, 0, 0.05)'],
+  ]);
+  assert.deepEqual(overlayRamps(declarations)[0].fills, ['--ki-ai-label-bg']);
+});
+
 test('a rest fill whose name only overlaps the stem tail is not collected', () => {
   const declarations = new Map([
     ['--ki-a-rest-b-hover-overlay', 'rgba(0, 0, 0, 0.03)'],

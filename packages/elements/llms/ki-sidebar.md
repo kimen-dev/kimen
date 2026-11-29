@@ -126,10 +126,10 @@ None.
 - `--ki-sidebar-item-bg-image`: Optional image over navigation row and toggle backgrounds. Default: `var(--ki-surface-image-none)`.
 - `--ki-sidebar-item-fg`: Resting row ink, with contrast-more support. Default: `var(--ki-text-supporting)`.
 - `--ki-sidebar-item-gap`: Gap between rows. Default: `var(--ki-space-xxs)`.
-- `--ki-sidebar-item-height`: Base row and toggle height before density adjustment. Default: `var(--ki-side-navigation-row-height)`.
+- `--ki-sidebar-item-height`: Base row and toggle height before density adjustment. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-side-navigation-row-height)`.
 - `--ki-sidebar-item-hover-bg`: Hovered navigation row background. Default: `var(--ki-surface-s3)`.
 - `--ki-sidebar-item-hover-fg`: Hovered navigation row ink. Default: `var(--ki-text-high-em)`.
-- `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: `var(--ki-corner-navigation-row)`.
+- `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-corner-navigation-row)`.
 - `--ki-sidebar-line-height`: Line height of navigation labels. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-sidebar-padding`: Inset between the panel border and its content. Default: `var(--ki-space-md)`.
 - `--ki-sidebar-radius`: Navigation panel corner. Default: `var(--ki-corner-navigation-panel)`.

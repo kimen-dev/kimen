@@ -640,6 +640,7 @@ export class KiTopNav {
         class={{
           'app-bar-lg': large,
           'app-bar-xl': extraLarge,
+          'has-title': appBar && Boolean(this.screenTitle),
           'has-subtitle': appBar && Boolean(this.subtitle),
           collapsible: (large || extraLarge) && this.scrollBehavior === 'collapse',
         }}

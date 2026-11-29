@@ -115,6 +115,17 @@ Feature: Sidebar navigation for grouped application sections
     Then the title is closer to its first destination than to the preceding destination
     And the title is separated from the current row's background
     And the title uses the configured group insets
+
+  # S16
+  Scenario Outline: Onmars sidebar rows follow the medium button scale
+    Given an onmars sidebar and a medium button
+    When the sidebar is shown in <mode> mode
+    Then the destination row and the button have the same height and corner radius
+
+    Examples:
+      | mode     |
+      | expanded |
+      | rail     |
 ```
 
 ## Scenario family coverage
@@ -125,7 +136,7 @@ Feature: Sidebar navigation for grouped application sections
 | Keyboard path | S4, S5 | |
 | Assistive-tech outcome | S3, S5, S6 | |
 | Form participation | — | Sidebar navigation supplies no form value, and the collapse control is a non-submit button. |
-| Theming | S7, S8, S9, S11, S12, S14, S15 | |
+| Theming | S7, S8, S9, S11, S12, S14, S15, S16 | |
 
 ## Requirements
 
@@ -175,3 +186,7 @@ Feature: Sidebar navigation for grouped application sections
   from the heading text and its current-state fill has a visible inset. A
   heading after another destination has extra space above it, keeping the
   title closer to the group it names.
+
+## Founder amendment (2026-11-29, X9)
+
+The onmars sidebar uses the medium button height and corner for destination rows in both expanded and rail modes. The Material 3 row dimensions stay as originally specified.
