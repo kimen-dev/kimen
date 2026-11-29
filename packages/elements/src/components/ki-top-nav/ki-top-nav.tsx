@@ -99,7 +99,7 @@ export class KiTopNav {
   /** Screen heading, set with the HTML title attribute or the screenTitle property. */
   @Prop({ attribute: 'title' }) screenTitle = '';
 
-  /** Supporting text displayed under the screen heading. */
+  /** Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls. */
   @Prop() subtitle = '';
 
   /** Native heading level for the screen title. Use 1 through 6 to fit the page outline. */
@@ -626,7 +626,6 @@ export class KiTopNav {
           'app-bar': true,
           'small-bar': size === 'sm',
           expanded,
-          'extra-large': size === 'xl',
           'has-search': this.hasSearch,
           centered,
           scrolled: this.scrolled && this.scrollBehavior !== 'none',
@@ -670,12 +669,16 @@ export class KiTopNav {
     const breakpoint = CSS.supports('inline-size', `max(0px, ${length})`)
       ? length
       : DEFAULT_COLLAPSE_AT;
-    const collapsible = this.appBar && this.scrollBehavior === 'collapse';
+    const appBar = this.appBar;
+    const large = appBar && this.size === 'lg';
+    const extraLarge = appBar && this.size === 'xl';
     return (
       <Host
         class={{
-          'collapse-lg': collapsible && this.size === 'lg',
-          'collapse-xl': collapsible && this.size === 'xl',
+          'app-bar-lg': large,
+          'app-bar-xl': extraLarge,
+          'has-subtitle': appBar && Boolean(this.subtitle),
+          collapsible: (large || extraLarge) && this.scrollBehavior === 'collapse',
         }}
       >
         <span class="measure" aria-hidden="true">

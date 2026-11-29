@@ -258,6 +258,43 @@ it('S4: collapses XL to the medium bar while sticking to a nested scroller', asy
     .toBe(true);
 });
 
+it.each(['lg', 'xl'])(
+  'S29: a %s app bar keeps its heading clear of the controls row',
+  async (size) => {
+    const fillRow = 'style="box-sizing: border-box; block-size: var(--ki-app-bar-height)"';
+    fixture.innerHTML = `<ki-top-nav variant="app-bar" size="${size}" title="Release notes" subtitle="Version 2.4" sticky>
+    <button slot="leading" ${fillRow}>Back</button>
+    <button slot="actions" ${fillRow}>Share</button>
+  </ki-top-nav>
+  <div aria-hidden="true" style="block-size: var(--ki-layout-spacing-xl)"></div>`;
+    const host = required(fixture.querySelector<HTMLElement>('ki-top-nav'));
+    const spacing = required(host.nextElementSibling).getBoundingClientRect().height;
+    const titleSpacing = () => {
+      const controlsEnd = Math.max(
+        page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
+        page.getByRole('button', { name: 'Share' }).element().getBoundingClientRect().bottom,
+      );
+      const titleStart = heading().element().getBoundingClientRect().top;
+      const subtitleEnd = part(host, 'subtitle').getBoundingClientRect().bottom;
+      const barEnd = part(host, 'bar').getBoundingClientRect().bottom;
+      return Math.min(titleStart - controlsEnd, barEnd - subtitleEnd);
+    };
+
+    await media.emulateReducedMotion('reduce');
+    try {
+      await expect.element(heading()).toBeVisible();
+      await expect.element(page.getByText('Version 2.4')).toBeVisible();
+      expect(spacing).toBeGreaterThan(0);
+      await expect.poll(titleSpacing).toBeGreaterThanOrEqual(spacing - 0.5);
+
+      host.style.setProperty('--ki-typography-line-height-body-1', '3rem');
+      await expect.poll(titleSpacing).toBeGreaterThanOrEqual(spacing - 0.5);
+    } finally {
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
+
 it('S5: tints on nested scrolling at the same height, with a none opt-out', async () => {
   const { scroller, bar } = mountScrollBar('');
   await expect.element(heading()).toBeVisible();

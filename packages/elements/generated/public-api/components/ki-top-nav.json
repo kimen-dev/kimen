@@ -68,7 +68,7 @@
       "subtitle": {
         "default": "''",
         "deprecatedSince": null,
-        "description": "Supporting text displayed under the screen heading.",
+        "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -142,7 +142,7 @@
       "--ki-app-bar-lg-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Expanded height of a large app bar.",
+        "description": "Minimum expanded height of a large app bar.",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-app-bar-xl-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Expanded height of an extra-large app bar.",
+        "description": "Minimum expanded height of an extra-large app bar.",
         "replacement": null,
         "required": false,
         "type": null
@@ -757,7 +757,7 @@
       "subtitle": {
         "default": "''",
         "deprecatedSince": null,
-        "description": "Supporting text displayed under the screen heading.",
+        "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
         "replacement": null,
         "required": false,
         "type": "string"

@@ -42,7 +42,7 @@ export const Header: Story = {
 export const CompactHeader: Story = {
   render: () => (
     <div style={{ maxInlineSize: '22rem' }}>
-      <ki-top-nav size="sm">
+      <ki-top-nav size="sm" collapseAt="24rem">
         <a slot="brand" href="#home">
           Kimen
         </a>
@@ -95,6 +95,20 @@ export const AlignedHeader: Story = {
       <a href="#components">Components</a>
       <ki-icon-button slot="actions" label="Search" variant="ghost">
         <ki-icon name="search" />
+      </ki-icon-button>
+    </ki-top-nav>
+  ),
+};
+
+export const AppBar: Story = {
+  args: { variant: 'app-bar', screenTitle: 'Release notes' },
+  render: (args) => (
+    <ki-top-nav {...args}>
+      <ki-icon-button slot="leading" variant="ghost" label="Back">
+        <ki-icon name="arrow-left" />
+      </ki-icon-button>
+      <ki-icon-button slot="actions" variant="ghost" label="Share">
+        <ki-icon name="share-2" />
       </ki-icon-button>
     </ki-top-nav>
   ),

@@ -1981,7 +1981,7 @@ export const catalogGuidance: CatalogGuidance = {
       "scroll-behavior": "Tint on scroll with elevate, also shrink tall bars with collapse, or opt out with none.",
       "size": "Bar size. Only app-bar mode has large and extra-large two-row sizes.",
       "sticky": "Keep the bar at the block start of the scroll container and draw a bottom border.",
-      "subtitle": "Supporting text displayed under the screen heading.",
+      "subtitle": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
       "title": "Screen heading, set with the HTML title attribute or the screenTitle property.",
       "title-align": "Center a compact single-row title when the app bar has at most one action.",
       "variant": "Header for primary navigation, or app-bar for the current screen. Defaults to header."

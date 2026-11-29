@@ -4827,7 +4827,7 @@ export namespace Components {
          */
         "sticky": boolean;
         /**
-          * Supporting text displayed under the screen heading.
+          * Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
           * @default ''
          */
         "subtitle": string;
@@ -12297,7 +12297,7 @@ declare namespace LocalJSX {
          */
         "sticky"?: boolean;
         /**
-          * Supporting text displayed under the screen heading.
+          * Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
           * @default ''
          */
         "subtitle"?: string;

@@ -5093,7 +5093,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly subtitle: {
           readonly type: "string";
-          readonly description: "Supporting text displayed under the screen heading.";
+          readonly description: "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.";
           readonly default: "";
         };
         readonly title: {

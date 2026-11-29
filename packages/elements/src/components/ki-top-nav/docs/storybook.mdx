@@ -5,9 +5,19 @@ import * as TopNavStories from '../ki-top-nav.stories';
 
 # TopNav playground
 
+## Primary navigation
+
 <Canvas of={TopNavStories.Header} />
 <Controls of={TopNavStories.Header} />
+
+## Header that collapses to a menu
+
+This example is narrower than its `24rem` breakpoint. Open the navigation
+button to see the links.
+
 <Canvas of={TopNavStories.CompactHeader} />
+
+## Header with wrapping links
 
 With `collapse-at="none"`, the links use the full width of the bar below
 the brand and actions when they need more room. Tab still reaches the
@@ -15,10 +25,27 @@ actions after the links.
 
 <Canvas of={TopNavStories.WrappingHeader} />
 
+## Trailing links
+
 The links gap and alignment tokens set the spacing and place the links
 next to the action.
 
 <Canvas of={TopNavStories.AlignedHeader} />
+
+## Default app bar
+
+<Canvas of={TopNavStories.AppBar} />
+
+## Large app bar with subtitle
+
+Scroll the panel to bring the heading into the controls row.
+
 <Canvas of={TopNavStories.CollapsingAppBar} />
+
+## Compact app bar with centered title
+
 <Canvas of={TopNavStories.CenteredTitle} />
+
+## App bar with search
+
 <Canvas of={TopNavStories.SearchAppBar} />

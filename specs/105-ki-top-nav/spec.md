@@ -57,11 +57,18 @@ Link and action destinations belong to the consuming app.
   | MCP Apps self-contained document | 23162 | 5790 | 4711 |
   | MCP server binary | 36465 | 8167 | 5630 |
 
+## Amendment (2026-11-29, integrator feedback W4)
+
+Expanded large and extra-large app bars with a subtitle leave at least
+`ki.layout.spacing.xl` between the controls row and the heading. The bar
+grows when the heading and subtitle need more room. Scroll collapse still
+animates to the one-row bar and reserves the expanded height in the layout.
+
 ## Scenario Family Coverage
 
 | Family                 | Scenario IDs                            | N/A justification                                                        |
 | ---------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
-| Core behavior          | S1, S2, S3, S4, S5, S6, S7, S20, S23–S25 |                                                                         |
+| Core behavior          | S1, S2, S3, S4, S5, S6, S7, S20, S23–S25, S29 |                                                                         |
 | Keyboard path          | S8, S9, S10, S11, S21                   |                                                                          |
 | Assistive-tech outcome | S12, S13, S14, S22                      |                                                                          |
 | Form participation     | N/A                                     | TopNav owns no value. Slotted controls participate on their own terms.    |
@@ -263,4 +270,16 @@ Feature: TopNav
     Given an app bar with custom rest and scrolled subtitle backgrounds
     When the user scrolls its content
     Then the subtitle switches to its scrolled background
+
+  # Family: core behavior
+  # S29
+  Scenario Outline: A tall app bar keeps a heading with a subtitle below the controls
+    Given a screen app bar of size <size> with a heading, a subtitle and named controls
+    When the app bar appears expanded
+    Then the heading starts at least one layout spacing XL below the controls row
+
+    Examples:
+      | size |
+      | lg   |
+      | xl   |
 ```

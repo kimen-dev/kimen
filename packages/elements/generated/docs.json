@@ -55168,7 +55168,7 @@
           "mutable": false,
           "attr": "subtitle",
           "reflectToAttr": false,
-          "docs": "Supporting text displayed under the screen heading.",
+          "docs": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
           "docsTags": [
             {
               "name": "default",
@@ -55381,7 +55381,7 @@
         },
         {
           "name": "--ki-app-bar-lg-height",
-          "description": "Expanded height of a large app bar.",
+          "description": "Minimum expanded height of a large app bar.",
           "default": "var(--ki-layout-app-bar-lg-height)"
         },
         {
@@ -55431,7 +55431,7 @@
         },
         {
           "name": "--ki-app-bar-xl-height",
-          "description": "Expanded height of an extra-large app bar.",
+          "description": "Minimum expanded height of an extra-large app bar.",
           "default": "var(--ki-layout-app-bar-xl-height)"
         },
         {

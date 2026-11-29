@@ -44371,7 +44371,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Supporting text displayed under the screen heading."
+              "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls."
             },
             {
               "name": "title-align",
@@ -44509,7 +44509,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Supporting text displayed under the screen heading.",
+              "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
               "attribute": "subtitle",
               "reflects": false
             },
@@ -44639,7 +44639,7 @@
             },
             {
               "name": "--ki-app-bar-lg-height",
-              "description": "Expanded height of a large app bar.",
+              "description": "Minimum expanded height of a large app bar.",
               "default": "var(--ki-layout-app-bar-lg-height)"
             },
             {
@@ -44689,7 +44689,7 @@
             },
             {
               "name": "--ki-app-bar-xl-height",
-              "description": "Expanded height of an extra-large app bar.",
+              "description": "Minimum expanded height of an extra-large app bar.",
               "default": "var(--ki-layout-app-bar-xl-height)"
             },
             {
