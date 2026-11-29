@@ -7318,6 +7318,9 @@ CSS custom properties:
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-pagination-arrow-fg`: Resting ink of the numbered-layout arrow buttons. Default: onmars `var(--ki-pagination-item-fg)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-pagination-arrow-hover-bg`: Background of hovered numbered-layout arrow buttons. Default: onmars `var(--ki-pagination-item-hover-bg)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-pagination-arrow-hover-fg`: Ink of hovered numbered-layout arrow buttons. Default: onmars `var(--ki-pagination-item-hover-fg)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-pagination-compact-gap`: Gap between the compact count and direction controls. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-pagination-current-bg`: Background of the current page control. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-pagination-current-fg`: Ink for the current page control. Default: `var(--ki-text-primary-on-primary)`.
@@ -7328,8 +7331,9 @@ CSS custom properties:
 - `--ki-pagination-item-fg`: Resting ink for page labels and status text. Default: `var(--ki-text-supporting)`.
 - `--ki-pagination-item-hover-bg`: Background of a hovered page control. Default: `var(--ki-surface-s2)`.
 - `--ki-pagination-item-hover-fg`: Ink for a hovered page control. Default: `var(--ki-text-high-em)`.
-- `--ki-pagination-item-radius`: Corner radius of numbered page controls and direction links. Default: `var(--ki-radius-component-sm)`.
+- `--ki-pagination-item-radius`: Corner radius of numbered page controls and direction links. Default: onmars `var(--ki-button-md-radius)`, material3 `var(--ki-radius-component-sm)`.
 - `--ki-pagination-item-size`: Minimum size of a numbered page control at standard density. Default: `var(--ki-layout-spacing-12xl)`.
+- `--ki-pagination-link-arrow-icon-size`: Size of the chevron in a page direction link. Default: onmars `var(--ki-icon-button-md-icon-size)`, material3 `var(--ki-typography-size-body-1)`.
 - `--ki-pagination-more-gap`: Gap between the load-more button and the count. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.

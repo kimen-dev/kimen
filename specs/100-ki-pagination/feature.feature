@@ -95,3 +95,16 @@ Feature: ki-pagination navigates paged results
     When the reading direction changes to right to left
     Then Previous page points right and Next page points left
     And Previous page still requests page 4
+
+  # S14
+  Scenario: Numbered pagination uses neutral arrow ink
+    Given onmars pagination at page 5 of 12
+    When the full numbered layout appears
+    Then the direction arrows use the same resting ink as the numbered controls
+    And the arrows use the same hover ink and background as the numbered controls
+
+  # S15
+  Scenario: Page direction glyphs align across pagination layouts
+    Given onmars pagination with an available next page
+    When the application displays the numbered or compact layout
+    Then the chevron is the medium icon-button size and is centered in its control

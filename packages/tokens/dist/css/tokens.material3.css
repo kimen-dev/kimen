@@ -610,6 +610,11 @@
   --ki-option-hover-bg:var(--ki-surface-s3);
   --ki-option-highlight-bg:var(--ki-surface-primary-base-em);
   --ki-option-disabled-fg:var(--ki-outline-strong);
+  --ki-pagination-item-radius:var(--ki-radius-component-sm);
+  --ki-pagination-arrow-fg:var(--ki-text-primary-high-em);
+  --ki-pagination-arrow-hover-bg:var(--ki-surface-primary-base-em-alpha);
+  --ki-pagination-arrow-hover-fg:var(--ki-text-primary-high-em);
+  --ki-pagination-link-arrow-icon-size:var(--ki-typography-size-body-1);
   --ki-progress-circular-size:var(--ki-space-14xl);
   --ki-qr-quiet-zone:var(--ki-space-3xl);
   --ki-qr-radius:var(--ki-radius-component-lg);

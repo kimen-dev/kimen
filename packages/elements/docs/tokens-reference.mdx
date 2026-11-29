@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2533
+The value tables list 564 semantic and 2537
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -2630,6 +2630,9 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-pagination-arrow-fg` | `#5e5953` | Resting ink of the numbered-layout arrow buttons. |
+| `--ki-pagination-arrow-hover-bg` | `#f3f0eb` | Background of hovered numbered-layout arrow buttons. |
+| `--ki-pagination-arrow-hover-fg` | `#181613` | Ink of hovered numbered-layout arrow buttons. |
 | `--ki-pagination-compact-gap` | `0.75rem` | Gap between the compact count and direction controls. |
 | `--ki-pagination-current-bg` | `#1d1a16` | Background of the current page control. |
 | `--ki-pagination-current-fg` | `#ffffff` | Ink for the current page control. |
@@ -2640,8 +2643,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-pagination-item-fg` | `#5e5953` | Resting ink for page labels and status text. |
 | `--ki-pagination-item-hover-bg` | `#f3f0eb` | Background of a hovered page control. |
 | `--ki-pagination-item-hover-fg` | `#181613` | Ink for a hovered page control. |
-| `--ki-pagination-item-radius` | `8px` | Corner radius of numbered page controls and direction links. |
+| `--ki-pagination-item-radius` | `10px` | Corner radius of numbered page controls and direction links. |
 | `--ki-pagination-item-size` | `2.5rem` | Minimum size of a numbered page control at standard density. |
+| `--ki-pagination-link-arrow-icon-size` | `1.25rem` | Size of the chevron in a page direction link. |
 | `--ki-pagination-more-gap` | `0.5rem` | Gap between the load-more button and the count. |
 
 ### `ki-popover`

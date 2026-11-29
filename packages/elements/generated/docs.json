@@ -35366,6 +35366,24 @@
           "default": "var(--ki-space-xxs)"
         },
         {
+          "name": "--ki-pagination-arrow-fg",
+          "description": "Resting ink of the numbered-layout arrow buttons.",
+          "default": "var(--ki-pagination-item-fg)",
+          "material3Default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-pagination-arrow-hover-bg",
+          "description": "Background of hovered numbered-layout arrow buttons.",
+          "default": "var(--ki-pagination-item-hover-bg)",
+          "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-pagination-arrow-hover-fg",
+          "description": "Ink of hovered numbered-layout arrow buttons.",
+          "default": "var(--ki-pagination-item-hover-fg)",
+          "material3Default": "var(--ki-text-primary-high-em)"
+        },
+        {
           "name": "--ki-pagination-compact-gap",
           "description": "Gap between the compact count and direction controls.",
           "default": "var(--ki-layout-spacing-xl)"
@@ -35418,12 +35436,19 @@
         {
           "name": "--ki-pagination-item-radius",
           "description": "Corner radius of numbered page controls and direction links.",
-          "default": "var(--ki-radius-component-sm)"
+          "default": "var(--ki-button-md-radius)",
+          "material3Default": "var(--ki-radius-component-sm)"
         },
         {
           "name": "--ki-pagination-item-size",
           "description": "Minimum size of a numbered page control at standard density.",
           "default": "var(--ki-layout-spacing-12xl)"
+        },
+        {
+          "name": "--ki-pagination-link-arrow-icon-size",
+          "description": "Size of the chevron in a page direction link.",
+          "default": "var(--ki-icon-button-md-icon-size)",
+          "material3Default": "var(--ki-typography-size-body-1)"
         },
         {
           "name": "--ki-pagination-more-gap",

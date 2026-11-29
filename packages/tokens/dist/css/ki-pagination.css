@@ -299,8 +299,8 @@
   --ki-counter-fg:var(--ki-text-primary-on-danger);
   --ki-counter-bg-image:var(--ki-surface-image-none);
   --ki-counter-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-counter-ring:var(--ki-surface-s0);
-  --ki-counter-ring-width:var(--ki-notification-marker-ring-width);
+  --ki-counter-ring:var(--ki-surface-base);
+  --ki-counter-ring-width:var(--ki-size-border-hairline);
   --ki-counter-radius:var(--ki-notification-marker-radius);
   --ki-counter-padding-inline:var(--ki-notification-marker-padding-inline);
   --ki-counter-font-family:var(--ki-typography-family-body);
@@ -352,7 +352,7 @@
   --ki-icon-size-lg:var(--ki-glyph-size-lg);
   --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
   --ki-pagination-item-size:var(--ki-layout-spacing-12xl);
-  --ki-pagination-item-radius:var(--ki-radius-component-sm);
+  --ki-pagination-item-radius:var(--ki-button-md-radius);
   --ki-pagination-item-bg:var(--ki-surface-transparent);
   --ki-pagination-item-fg:var(--ki-text-supporting);
   --ki-pagination-item-hover-bg:var(--ki-surface-s2);
@@ -364,6 +364,10 @@
   --ki-pagination-gap:var(--ki-layout-spacing-xs);
   --ki-pagination-compact-gap:var(--ki-layout-spacing-xl);
   --ki-pagination-more-gap:var(--ki-layout-spacing-md);
+  --ki-pagination-arrow-fg:var(--ki-pagination-item-fg);
+  --ki-pagination-arrow-hover-bg:var(--ki-pagination-item-hover-bg);
+  --ki-pagination-arrow-hover-fg:var(--ki-pagination-item-hover-fg);
+  --ki-pagination-link-arrow-icon-size:var(--ki-icon-button-md-icon-size);
   --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 

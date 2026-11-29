@@ -108,6 +108,19 @@ Feature: ki-pagination navigates paged results
     When the reading direction changes to right to left
     Then Previous page points right and Next page points left
     And Previous page still requests page 4
+
+  # S14
+  Scenario: Numbered pagination uses neutral arrow ink
+    Given onmars pagination at page 5 of 12
+    When the full numbered layout appears
+    Then the direction arrows use the same resting ink as the numbered controls
+    And the arrows use the same hover ink and background as the numbered controls
+
+  # S15
+  Scenario: Page direction glyphs align across pagination layouts
+    Given onmars pagination with an available next page
+    When the application displays the numbered or compact layout
+    Then the chevron is the medium icon-button size and is centered in its control
 ```
 
 ## Scenario family coverage
@@ -118,7 +131,7 @@ Feature: ki-pagination navigates paged results
 | Keyboard path | S6, S8 | |
 | Assistive-tech outcome | S4, S7, S8, S13 | |
 | Form participation | N/A | Pagination navigates results and carries no form value. Its controls do not submit a form. |
-| Theming | S9, S10 | |
+| Theming | S9, S10, S14, S15 | |
 
 ## Requirements
 
@@ -136,3 +149,7 @@ Feature: ki-pagination navigates paged results
 - **Agent's choice, pending founder confirmation.** Enabled navigation controls use native links in URL mode, including previous and next. Invalid templates fall back to buttons. A plain activation of a different link emits a page request that the host can cancel to handle navigation itself.
 - **Confirmed by the founder on 2026-11-21 (`154-action-per-event`).** The catalog selects `ki-page-change` as the event a binding by name fires.
 - **Agent's choice, pending founder confirmation.** Numbered and compact pagination report the requested page in button mode. Applications can listen directly for the Load more event. URL mode uses the existing guarded URL policy. Slots are empty.
+
+## Amendment · 2026-11-29
+
+Onmars numbered pagination takes its arrow ink and hover palette from the numbered controls. The compact stepper keeps its secondary controls.

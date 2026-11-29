@@ -77,6 +77,16 @@ ol {
   color: var(--ki-pagination-item-hover-fg);
 }
 
+.wide ki-icon-button:is([part="previous"], [part="next"]) {
+  --ki-button-ghost-neutral-rest-fg: var(--ki-pagination-arrow-fg);
+  --ki-button-ghost-neutral-hover-bg: var(--ki-pagination-arrow-hover-bg);
+  --ki-button-ghost-neutral-hover-fg: var(--ki-pagination-arrow-hover-fg);
+}
+
+a:is([part="previous"], [part="next"]) ki-icon {
+  font-size: var(--ki-pagination-link-arrow-icon-size);
+}
+
 nav:dir(ltr) [part="previous"] ki-icon,
 nav:dir(rtl) [part="next"] ki-icon {
   transform: scaleX(-1);
