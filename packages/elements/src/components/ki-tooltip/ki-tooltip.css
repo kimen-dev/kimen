@@ -140,12 +140,15 @@
 }
 
 /* A rotated square clipped to a triangle. Move its base inside the bubble by
- * 1 CSS pixel to cover fractional raster edges, and grow the triangle by the
- * same depth to keep its exposed outline and tip. A zero size removes it.
+ * 2 CSS pixels so the base and the bubble's edge never share a device pixel,
+ * and grow the triangle by the same depth to keep its exposed outline and
+ * tip. Chromium can paint the rotated box half a device pixel off its layout
+ * position, so 1 pixel left a faint seam at 125 % in software raster.
+ * A zero size removes it.
  * The base still follows the trigger when the bubble shifts to stay on screen.
  * Inline placements turn the triangle toward the trigger in either direction. */
 .arrow {
-  --_ki-tooltip-arrow-overlap: min(1px, var(--ki-tooltip-arrow-size));
+  --_ki-tooltip-arrow-overlap: min(2px, var(--ki-tooltip-arrow-size));
   --_ki-tooltip-arrow-side: calc(
     (var(--ki-tooltip-arrow-size) + var(--_ki-tooltip-arrow-overlap)) *
     1.4142
