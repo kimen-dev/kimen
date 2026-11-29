@@ -266,6 +266,17 @@ it('S20 Tab reaches the localized clear control and Enter clears the filter', as
   await expect.element(page.getByRole('textbox', { name: 'After' })).toHaveFocus();
 });
 
+it('S20 a Tab typed in the same burst as the query reaches the clear control', async () => {
+  mount('filter-label="Filter actions"');
+  await openMenu();
+  await expect.poll(() => filter().query()?.matches(':focus')).toBe(true);
+  // One keyboard command lands the query and the Tab before the next frame.
+  await userEvent.keyboard('PIN{Tab}');
+  const clear = page.getByRole('button', { name: 'Clear filter' });
+  await expect.poll(() => clear.query()?.matches(':focus')).toBe(true);
+  await expect.element(popup()).toBeVisible();
+});
+
 it('S21 the inset matches an action and the divider is centered below the focused header', async () => {
   const { menu } = mount('filter-label="Filter actions"');
   await openMenu();

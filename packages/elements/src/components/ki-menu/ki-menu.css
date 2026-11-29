@@ -114,6 +114,11 @@
   outline-offset: calc(-1 * var(--ki-menu-focus-width));
 }
 
+/* The placeholder shows exactly while the field is empty. */
+[part="filter"]:placeholder-shown + .clear {
+  display: none;
+}
+
 .status {
   position: absolute;
   inline-size: var(--ki-menu-border-width);

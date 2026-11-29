@@ -422,8 +422,8 @@ export class KiMenu {
   private clearFilter = (): void => {
     if (!this.filter) return;
     this.filter.value = '';
-    this.setQuery('');
     this.filter.focus();
+    this.setQuery('');
   };
 
   private focusItem(intent: 'next' | 'previous' | 'first' | 'last', current = -1): void {
@@ -541,17 +541,18 @@ export class KiMenu {
                   }}
                   onInput={this.onFilterInput}
                 />
-                {this.query && (
-                  <button
-                    key="clear"
-                    type="button"
-                    class="clear"
-                    aria-label={this.clearLabel}
-                    onClick={this.clearFilter}
-                  >
-                    <ki-icon name="x" aria-hidden="true" />
-                  </button>
-                )}
+                {/* Always rendered: CSS shows it from the field's own value, in the
+                    same task as the input, so a Tab typed before the next render
+                    reaches it. */}
+                <button
+                  key="clear"
+                  type="button"
+                  class="clear"
+                  aria-label={this.clearLabel}
+                  onClick={this.clearFilter}
+                >
+                  <ki-icon name="x" aria-hidden="true" />
+                </button>
                 <span
                   key="status"
                   class="status"
