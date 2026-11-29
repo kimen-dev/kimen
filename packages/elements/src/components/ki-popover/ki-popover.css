@@ -89,19 +89,10 @@
 }
 
 .arrow {
-  /* Keep the tip and both painted slopes in place as the diamond extends
-   * farther into the bubble. Its fill covers the outline between the slopes. */
-  --_ki-popover-arrow-overlap: min(1px, var(--ki-popover-arrow-size));
-  --_ki-popover-arrow-side: calc(
-    var(--ki-popover-arrow-size) +
-    var(--_ki-popover-arrow-overlap) *
-    1.4142
-  );
-  --_ki-popover-half-arrow: calc(var(--_ki-popover-arrow-side) / 2);
+  --_ki-popover-half-arrow: calc(var(--ki-popover-arrow-size) / 2);
   --_ki-popover-arrow-out: calc(
-    var(--_ki-popover-arrow-overlap) -
-    var(--_ki-popover-half-arrow) -
-    var(--_ki-popover-border-width)
+    -1 *
+    (var(--_ki-popover-half-arrow) + var(--_ki-popover-border-width))
   );
   --_ki-popover-arrow-min: min(var(--_ki-popover-radius), 50%);
   --_ki-popover-arrow-along: calc(
@@ -116,8 +107,8 @@
 
   position: absolute;
   box-sizing: border-box;
-  inline-size: var(--_ki-popover-arrow-side);
-  block-size: var(--_ki-popover-arrow-side);
+  inline-size: var(--ki-popover-arrow-size);
+  block-size: var(--ki-popover-arrow-size);
   background-color: var(--_ki-popover-bg);
   rotate: 45deg;
   pointer-events: none;

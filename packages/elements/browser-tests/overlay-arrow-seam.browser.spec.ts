@@ -43,7 +43,7 @@ async function mount(fixture: HTMLElement, tag: OverlayTag, placement: Placement
         </ki-tooltip>`
       : `<button id="arrow-trigger" type="button">Trigger</button>
         <ki-popover for="arrow-trigger" label="Arrow sample" placement="${placement}">
-          Arrow sample
+          Arrow sample<br />Arrow sample
         </ki-popover>`;
 
   const host = fixture.querySelector<HTMLElement>(tag);
@@ -160,6 +160,36 @@ for (const scheme of ['light', 'dark'] as const) {
                     return green - Math.max(red, blue);
                   }).some((green) => green > 16);
                   expect(hasStroke, `${location}, shoulder ${String(direction)}`).toBe(true);
+                }
+              }
+            }
+
+            // The arrow's stroke ends in the bubble's outline and never runs on
+            // into the fill. Up to 2 CSS px inside the outline, across the
+            // arrow and 2 CSS px past each shoulder, no pixel carries more
+            // stroke ink than the outline paints in that row away from the
+            // arrow (the outline may land a device pixel off its layout box).
+            if (tag === 'ki-popover') {
+              const ink = (row: number, cross: number) => {
+                const [red = 0, green = 0, blue = 0] = sample(row, cross);
+                return green - Math.max(red, blue);
+              };
+              const outline = Number.parseFloat(getComputedStyle(bubble).borderTopWidth);
+              const inner = join - outward * outline;
+              const first = Math.ceil((outward > 0 ? inner - 2 : inner) * scale);
+              const last = Math.floor((outward > 0 ? inner : inner + 2) * scale) - 1;
+              const half = (vertical ? pointer.width : pointer.height) / 2;
+              const from = Math.floor((center - half - 2) * scale);
+              const to = Math.ceil((center + half + 2) * scale);
+              const references = [-1, 1].map((side) =>
+                Math.floor((center + side * (half + 6)) * scale),
+              );
+              expect(last).toBeGreaterThanOrEqual(first);
+              for (let row = first; row <= last; row++) {
+                const own = Math.max(0, ...references.map((cross) => ink(row, cross)));
+                for (let cross = from; cross <= to; cross++) {
+                  const location = `${tag}, ${placement}, ${scheme}, DPR ${String(scale)}, offset ${String(offset)}, inside row ${String(row)}, cross ${String(cross)}`;
+                  expect(ink(row, cross), location).toBeLessThanOrEqual(own + 16);
                 }
               }
             }
