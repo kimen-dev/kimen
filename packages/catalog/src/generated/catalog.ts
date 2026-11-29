@@ -2605,6 +2605,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "";
           readonly format: "idref";
         };
+        readonly "clear-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the button that clears a nonempty filter.";
+          readonly default: "Clear filter";
+        };
         readonly "filter-label": {
           readonly type: "string";
           readonly description: "Accessible name and placeholder of the filter. Omit to hide the field.";

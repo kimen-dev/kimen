@@ -24736,6 +24736,15 @@
               "format": "idref"
             },
             {
+              "name": "clear-label",
+              "fieldName": "clearLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear filter'",
+              "description": "Accessible name of the button that clears a nonempty filter."
+            },
+            {
               "name": "filter-label",
               "fieldName": "filterLabel",
               "type": {
@@ -24785,6 +24794,18 @@
               "attribute": "anchor",
               "reflects": false,
               "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "clearLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear filter'",
+              "description": "Accessible name of the button that clears a nonempty filter.",
+              "attribute": "clear-label",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -24861,7 +24882,7 @@
             },
             {
               "name": "header",
-              "description": "The informational header."
+              "description": "The informational header and filter controls."
             },
             {
               "name": "menu",
@@ -24915,7 +24936,7 @@
             },
             {
               "name": "--ki-menu-filter-icon-size",
-              "description": "Size of the search icon.",
+              "description": "Size of the filter icons.",
               "default": "var(--ki-glyph-size-md)"
             },
             {
@@ -25082,6 +25103,16 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-density-control-offset",
+              "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+              "default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
               "name": "--ki-menu-font-family",
               "description": "Family for action labels and the filter.",
               "default": "var(--ki-typography-family-body)"
@@ -25097,6 +25128,16 @@
               "default": "var(--ki-text-supporting)"
             },
             {
+              "name": "--ki-menu-group-label-padding-block-end",
+              "description": "Padding below a group title.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-menu-group-label-padding-block-start",
+              "description": "Space above a group title.",
+              "default": "var(--ki-space-md)"
+            },
+            {
               "name": "--ki-menu-group-label-weight",
               "description": "Weight of group labels.",
               "default": "var(--ki-typography-weight-body-medium)"
@@ -25105,6 +25146,16 @@
               "name": "--ki-menu-inline-padding",
               "description": "Start and end inset of an action, group label, or filter.",
               "default": "var(--ki-menu-layout-inline-space)"
+            },
+            {
+              "name": "--ki-menu-item-height",
+              "description": "Default action row minimum height.",
+              "default": "var(--ki-menu-layout-row-min)"
+            },
+            {
+              "name": "--ki-menu-line-height",
+              "description": "Line height for action labels and the filter.",
+              "default": "var(--ki-typography-line-height-body-1)"
             },
             {
               "name": "--ki-menu-meta-font-size",
@@ -25120,6 +25171,11 @@
               "name": "--ki-menu-padding",
               "description": "Space inside the popup.",
               "default": "var(--ki-menu-layout-surface-padding)"
+            },
+            {
+              "name": "--ki-menu-touch-target",
+              "description": "Minimum action and filter height for coarse pointers.",
+              "default": "var(--ki-menu-layout-touch-row-min)"
             }
           ]
         }

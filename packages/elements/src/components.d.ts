@@ -2475,6 +2475,11 @@ export namespace Components {
          */
         "anchor": string;
         /**
+          * Accessible name of the button that clears a nonempty filter.
+          * @default 'Clear filter'
+         */
+        "clearLabel": string;
+        /**
           * Accessible name and placeholder of the filter. Omit to hide the field.
           * @default ''
          */
@@ -9799,6 +9804,11 @@ declare namespace LocalJSX {
          */
         "anchor"?: string;
         /**
+          * Accessible name of the button that clears a nonempty filter.
+          * @default 'Clear filter'
+         */
+        "clearLabel"?: string;
+        /**
           * Accessible name and placeholder of the filter. Omit to hide the field.
           * @default ''
          */
@@ -12887,6 +12897,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "placement": KiMenuPlacement;
         "filterLabel": string;
+        "clearLabel": string;
         "filterResultsLabel": string;
     }
     interface KiMenuGroupAttributes {

@@ -1755,6 +1755,8 @@
     ["menu-gap",2],
     ["menu-group-bg",1],
     ["menu-group-fg",1],
+    ["menu-group-label-padding-block-end",2],
+    ["menu-group-label-padding-block-start",2],
     ["menu-group-label-weight",0],
     ["menu-inline-padding",2],
     ["menu-item-bg",1],

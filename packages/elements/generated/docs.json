@@ -23358,6 +23358,7 @@
         "ki-fab-menu-item",
         "ki-file-upload",
         "ki-list-item",
+        "ki-menu",
         "ki-message",
         "ki-mobile-nav-item",
         "ki-number-input",
@@ -23428,6 +23429,9 @@
           "ki-icon"
         ],
         "ki-list-item": [
+          "ki-icon"
+        ],
+        "ki-menu": [
           "ki-icon"
         ],
         "ki-message": [
@@ -30297,7 +30301,7 @@
         },
         {
           "name": "part",
-          "text": "header - The informational header."
+          "text": "header - The informational header and filter controls."
         },
         {
           "name": "part",
@@ -30305,7 +30309,7 @@
         }
       ],
       "usage": {
-        "examples": "# Menu examples\n\n## Row actions\n\nRegister `ki-button`, `ki-menu`, `ki-menu-item`, `ki-menu-group`, and\n`ki-divider` when using the elements individually.\n\n```html\n<ki-button id=\"row-actions\" type=\"button\">Actions</ki-button>\n<ki-menu id=\"row-menu\" anchor=\"row-actions\" filter-label=\"Filter actions\">\n  <ki-menu-group label=\"Edit\">\n    <ki-menu-item value=\"rename\" shortcut=\"F2\">Rename</ki-menu-item>\n    <ki-menu-item value=\"duplicate\">Duplicate</ki-menu-item>\n    <ki-menu-item value=\"move\" disabled>Move to…</ki-menu-item>\n    <ki-menu-item value=\"pin\" type=\"checkbox\" checked>Pin to sidebar</ki-menu-item>\n  </ki-menu-group>\n  <ki-divider></ki-divider>\n  <ki-menu-item value=\"delete\" tone=\"danger\">Delete</ki-menu-item>\n</ki-menu>\n```\n\n```js\nconst menu = document.getElementById('row-menu');\nmenu.addEventListener('ki-select', ({ detail: { value, checked } }) => {\n  dispatchRowAction(value, checked);\n});\n```\n\nA plain action emits its value and closes the popup. A checkbox also emits its\nnew checked state and keeps the popup open. A radio selection emits\n`checked: true`, clears its peer radios and closes the popup. Place independent\nradio sets in distinct groups.\n\n## Account menu\n\n```html\n<button id=\"account\" type=\"button\" aria-label=\"Account for Ana García\">AG</button>\n<ki-menu anchor=\"account\" placement=\"bottom-end\">\n  <p slot=\"header\">Ana García<br />ana@example.com</p>\n  <ki-divider></ki-divider>\n  <ki-menu-item value=\"profile\">Profile</ki-menu-item>\n  <ki-menu-item value=\"sign-out\">Sign out</ki-menu-item>\n</ki-menu>\n```\n\nGive a glyph-only trigger an accessible name. Keep header content informational\nand put actions in `ki-menu-item`. A `start` slot can hold a decorative SVG or\navatar. The application owns the shortcuts displayed by `shortcut`.\n\nWith a filter, supply `filter-label` and optionally localize\n`filter-results-label`, retaining `{count}` where the number should appear.\n",
+        "examples": "# Menu examples\n\n## Row actions\n\nRegister `ki-button`, `ki-menu`, `ki-menu-item`, `ki-menu-group`, and\n`ki-divider` when using the elements individually.\n\n```html\n<ki-button id=\"row-actions\" type=\"button\">Actions</ki-button>\n<ki-menu id=\"row-menu\" anchor=\"row-actions\" filter-label=\"Filter actions\">\n  <ki-menu-group label=\"Edit\">\n    <ki-menu-item value=\"rename\" shortcut=\"F2\">Rename</ki-menu-item>\n    <ki-menu-item value=\"duplicate\">Duplicate</ki-menu-item>\n    <ki-menu-item value=\"move\" disabled>Move to…</ki-menu-item>\n    <ki-menu-item value=\"pin\" type=\"checkbox\" checked>Pin to sidebar</ki-menu-item>\n  </ki-menu-group>\n  <ki-divider></ki-divider>\n  <ki-menu-item value=\"delete\" tone=\"danger\">Delete</ki-menu-item>\n</ki-menu>\n```\n\n```js\nconst menu = document.getElementById('row-menu');\nmenu.addEventListener('ki-select', ({ detail: { value, checked } }) => {\n  dispatchRowAction(value, checked);\n});\n```\n\nA plain action emits its value and closes the popup. A checkbox also emits its\nnew checked state and keeps the popup open. A radio selection emits\n`checked: true`, clears its peer radios and closes the popup. Place independent\nradio sets in distinct groups.\n\n## Account menu\n\n```html\n<button id=\"account\" type=\"button\" aria-label=\"Account for Ana García\">AG</button>\n<ki-menu anchor=\"account\" placement=\"bottom-end\">\n  <p slot=\"header\">Ana García<br />ana@example.com</p>\n  <ki-divider></ki-divider>\n  <ki-menu-item value=\"profile\">Profile</ki-menu-item>\n  <ki-menu-item value=\"sign-out\">Sign out</ki-menu-item>\n</ki-menu>\n```\n\nGive a glyph-only trigger an accessible name. Keep header content informational\nand put actions in `ki-menu-item`. A `start` slot can hold a decorative SVG or\navatar. The application owns the shortcuts displayed by `shortcut`.\n\nWith a filter, supply `filter-label` and optionally localize `clear-label` and\n`filter-results-label`, retaining `{count}` where the number should appear.\n",
         "when-to-use": "# When to use Menu\n\nUse Menu for commands on the same object, account actions, split buttons and\noverflow actions. Keep destructive actions at the end after a divider. Pick\na select for a form value, links for navigation, or a dialog or page for\nlong action lists.\n\nSupply a host-authored trigger with an ID in the same DOM tree. Bind the\ncatalog action on the menu's declared `ki-select` event. Application DOM\nlisteners can read the selected item's `value` and optional `checked` from\nthe event detail.\n"
       },
       "props": [
@@ -30332,6 +30336,35 @@
             }
           ],
           "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "clear-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the button that clears a nonempty filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Clear filter'"
+            }
+          ],
+          "default": "'Clear filter'",
           "values": [
             {
               "type": "string"
@@ -30531,7 +30564,7 @@
         },
         {
           "name": "header",
-          "docs": "The informational header."
+          "docs": "The informational header and filter controls."
         },
         {
           "name": "menu",
@@ -30544,8 +30577,14 @@
       ],
       "states": [],
       "dependents": [],
-      "dependencies": [],
-      "dependencyGraph": {},
+      "dependencies": [
+        "ki-icon"
+      ],
+      "dependencyGraph": {
+        "ki-menu": [
+          "ki-icon"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -30589,7 +30628,7 @@
         },
         {
           "name": "--ki-menu-filter-icon-size",
-          "description": "Size of the search icon.",
+          "description": "Size of the filter icons.",
           "default": "var(--ki-glyph-size-md)"
         },
         {
@@ -30763,6 +30802,16 @@
       "dependencyGraph": {},
       "cssProperties": [
         {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
           "name": "--ki-menu-font-family",
           "description": "Family for action labels and the filter.",
           "default": "var(--ki-typography-family-body)"
@@ -30778,6 +30827,16 @@
           "default": "var(--ki-text-supporting)"
         },
         {
+          "name": "--ki-menu-group-label-padding-block-end",
+          "description": "Padding below a group title.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-menu-group-label-padding-block-start",
+          "description": "Space above a group title.",
+          "default": "var(--ki-space-md)"
+        },
+        {
           "name": "--ki-menu-group-label-weight",
           "description": "Weight of group labels.",
           "default": "var(--ki-typography-weight-body-medium)"
@@ -30786,6 +30845,16 @@
           "name": "--ki-menu-inline-padding",
           "description": "Start and end inset of an action, group label, or filter.",
           "default": "var(--ki-menu-layout-inline-space)"
+        },
+        {
+          "name": "--ki-menu-item-height",
+          "description": "Default action row minimum height.",
+          "default": "var(--ki-menu-layout-row-min)"
+        },
+        {
+          "name": "--ki-menu-line-height",
+          "description": "Line height for action labels and the filter.",
+          "default": "var(--ki-typography-line-height-body-1)"
         },
         {
           "name": "--ki-menu-meta-font-size",
@@ -30801,6 +30870,11 @@
           "name": "--ki-menu-padding",
           "description": "Space inside the popup.",
           "default": "var(--ki-menu-layout-surface-padding)"
+        },
+        {
+          "name": "--ki-menu-touch-target",
+          "description": "Minimum action and filter height for coarse pointers.",
+          "default": "var(--ki-menu-layout-touch-row-min)"
         }
       ]
     },

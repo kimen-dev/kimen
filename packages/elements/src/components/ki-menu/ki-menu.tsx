@@ -1,3 +1,5 @@
+import '../../../icons/search.js';
+import '../../../icons/x.js';
 import {
   Component,
   Element,
@@ -46,7 +48,7 @@ let nextId = 0;
  * @slot header - Informational content above the actions, such as account details.
  * @part popup - The anchored surface.
  * @part menu - The named menu containing the actions.
- * @part header - The informational header.
+ * @part header - The informational header and filter controls.
  * @part filter - The filter field.
  */
 @Component({ tag: 'ki-menu', styleUrl: 'ki-menu.css', shadow: true })
@@ -68,6 +70,9 @@ export class KiMenu {
   /** Accessible name and placeholder of the filter. Omit to hide the field. */
   @Prop() filterLabel = '';
 
+  /** Accessible name of the button that clears a nonempty filter. */
+  @Prop() clearLabel = 'Clear filter';
+
   /** Polite results message. The menu substitutes the number of matches for `{count}`. */
   @Prop() filterResultsLabel = 'Matching actions: {count}';
 
@@ -76,6 +81,7 @@ export class KiMenu {
   selectAction!: EventEmitter<KiMenuSelectDetail>;
 
   @State() matchCount = 0;
+  @State() private query = '';
 
   private panel: HTMLElement | undefined;
   private list: HTMLElement | undefined;
@@ -92,7 +98,6 @@ export class KiMenu {
   private available: MenuItem[] = [];
   private filtered = new Set<HTMLElement>();
   private separators = new Set<HTMLElement>();
-  private query = '';
   private typed = '';
   private lastTypedAt = 0;
   private shown = false;
@@ -404,10 +409,21 @@ export class KiMenu {
 
   private onFilterInput = (event: InputEvent): void => {
     if (event.currentTarget instanceof HTMLInputElement) {
-      this.query = event.currentTarget.value;
-      this.typed = '';
-      this.refreshItems();
+      this.setQuery(event.currentTarget.value);
     }
+  };
+
+  private setQuery(query: string): void {
+    this.query = query;
+    this.typed = '';
+    this.refreshItems();
+  }
+
+  private clearFilter = (): void => {
+    if (!this.filter) return;
+    this.filter.value = '';
+    this.setQuery('');
+    this.filter.focus();
   };
 
   private focusItem(intent: 'next' | 'previous' | 'first' | 'last', current = -1): void {
@@ -435,13 +451,17 @@ export class KiMenu {
       this.close(true);
       return;
     }
+    const fromFilter = this.filter !== undefined && path.includes(this.filter);
+    const fromFilterControls =
+      !!this.filter?.parentElement && path.includes(this.filter.parentElement);
     if (event.key === 'Tab') {
+      if (this.query && fromFilterControls && fromFilter !== event.shiftKey) return;
       // Native Tab should continue from the trigger, wherever the menu was mounted.
       this.close(true);
       return;
     }
 
-    if (this.filter && path.includes(this.filter)) {
+    if (fromFilterControls) {
       if (intent === 'next' && this.available.length) {
         event.preventDefault();
         this.focusItem('first');
@@ -502,40 +522,49 @@ export class KiMenu {
           this.panel = panel;
         }}
       >
-        <div key="header" part="header">
-          <slot key="header-slot" name="header" />
-        </div>
-        {this.filterLabel && (
-          <div key="filter" class="filter-row">
-            <svg
-              key="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path key="handle" d="m21 21-4.34-4.34" />
-              <circle key="lens" cx="11" cy="11" r="8" />
-            </svg>
-            <input
-              key="search"
-              part="filter"
-              type="search"
-              aria-label={this.filterLabel}
-              placeholder={this.filterLabel}
-              autocomplete="off"
-              ref={(filter) => {
-                this.filter = filter ?? undefined;
-              }}
-              onInput={this.onFilterInput}
-            />
-            <span key="status" class="status" role="status" aria-live="polite" aria-atomic="true">
-              {this.filterResultsLabel.replace('{count}', String(this.matchCount))}
-            </span>
+        <div key="header-row" class={{ 'filter-row': Boolean(this.filterLabel) }}>
+          <div part="header">
+            <slot key="header-slot" name="header" />
+            {this.filterLabel && (
+              <div key="filter" class="filter-controls">
+                <ki-icon key="icon" name="search" aria-hidden="true" />
+                <input
+                  key="search"
+                  part="filter"
+                  type="search"
+                  aria-label={this.filterLabel}
+                  placeholder={this.filterLabel}
+                  autocomplete="off"
+                  value={this.query}
+                  ref={(filter) => {
+                    this.filter = filter ?? undefined;
+                  }}
+                  onInput={this.onFilterInput}
+                />
+                {this.query && (
+                  <button
+                    key="clear"
+                    type="button"
+                    class="clear"
+                    aria-label={this.clearLabel}
+                    onClick={this.clearFilter}
+                  >
+                    <ki-icon name="x" aria-hidden="true" />
+                  </button>
+                )}
+                <span
+                  key="status"
+                  class="status"
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  {this.filterResultsLabel.replace('{count}', String(this.matchCount))}
+                </span>
+              </div>
+            )}
           </div>
-        )}
+        </div>
         <div
           key="menu"
           part="menu"

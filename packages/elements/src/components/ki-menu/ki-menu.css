@@ -39,30 +39,41 @@
   max-inline-size: 100%;
 }
 
+[part="header"] {
+  border-radius: var(--ki-menu-item-radius);
+}
+
 .filter-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  padding-block-end: var(--ki-menu-padding);
+  border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
+  margin-block-end: var(--ki-menu-padding);
+}
+
+.filter-controls {
+  display: flex;
   align-items: center;
   gap: var(--ki-menu-gap);
   padding-inline: var(--ki-menu-inline-padding);
-  border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
-  margin-block-end: var(--ki-menu-padding);
   color: var(--ki-menu-meta-fg);
 }
 
-.filter-row svg {
+.filter-controls ki-icon {
+  flex: none;
   inline-size: var(--ki-menu-filter-icon-size);
   block-size: var(--ki-menu-filter-icon-size);
 }
 
 [part="filter"] {
+  appearance: none;
+  flex: 1;
   min-inline-size: 0;
   min-block-size: max(
     var(--ki-density-target-min),
     calc(var(--ki-menu-item-height) + var(--ki-density-control-offset))
   );
   box-sizing: border-box;
-  padding: 0;
+  padding-block: 0;
+  padding-inline: var(--ki-menu-inline-padding);
   border: 0;
   border-radius: var(--ki-menu-item-radius);
   background-color: var(--ki-menu-meta-bg);
@@ -70,12 +81,34 @@
   font: inherit;
 }
 
+[part="filter"]::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 [part="filter"]::placeholder {
   color: var(--ki-menu-meta-fg);
   opacity: 1;
 }
 
-[part="filter"]:focus-visible,
+[part="filter"]:focus {
+  outline: none;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-inline-size: var(--ki-density-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ki-menu-item-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+[part="header"]:focus-within,
+.clear:focus-visible,
 [part="menu"]:focus-visible {
   outline: var(--ki-menu-focus-width) solid var(--ki-menu-focus-color);
   outline-offset: calc(-1 * var(--ki-menu-focus-width));
@@ -103,6 +136,10 @@
   [part="filter"] {
     min-block-size: max(var(--ki-menu-touch-target), var(--ki-density-target-min));
   }
+
+  .clear {
+    min-inline-size: max(var(--ki-menu-touch-target), var(--ki-density-target-min));
+  }
 }
 
 @media (forced-colors: active) {
@@ -113,7 +150,8 @@
     border-color: CanvasText;
   }
 
-  [part="filter"]:focus-visible,
+  [part="header"]:focus-within,
+  .clear:focus-visible,
   [part="menu"]:focus-visible {
     outline-color: Highlight;
   }

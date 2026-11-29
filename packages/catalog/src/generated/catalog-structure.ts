@@ -1117,6 +1117,7 @@ export const catalogStructure: Catalog = {
       },
       "props": {
         "anchor": {"type":"string","description":"","default":"","format":"idref"},
+        "clear-label": {"type":"string","description":"","default":"Clear filter"},
         "filter-label": {"type":"string","description":"","default":""},
         "filter-results-label": {"type":"string","description":"","default":"Matching actions: {count}"},
         "open": {"type":"boolean","description":"","default":false},

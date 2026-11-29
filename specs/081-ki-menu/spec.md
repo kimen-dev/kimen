@@ -12,11 +12,11 @@ or page for a long action list.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S16 | |
-| Keyboard path | S5, S6, S7, S8, S9, S10, S12 | |
-| Assistive-tech outcome | S11, S13, S14 | |
+| Core behavior | S1, S2, S3, S4, S16, S19 | |
+| Keyboard path | S5, S6, S7, S8, S9, S10, S12, S20 | |
+| Assistive-tech outcome | S11, S13, S14, S19, S20 | |
 | Form participation | N/A | Menu actions report events and do not represent form values. |
-| Theming | S15, S17, S18 | |
+| Theming | S15, S17, S18, S21, S22 | |
 
 ## Interpretations
 
@@ -26,6 +26,18 @@ or page for a long action list.
 - **Agent's choice, pending founder confirmation.** Outside-pointer dismissal preserves the destination of the click. Tab and Shift+Tab continue from the trigger in its own tab order.
 - **Agent's choice, pending founder confirmation.** Setting `open` directly displays the popup without requesting focus. Opening from the trigger moves focus into it.
 - **Agent's choice, pending founder confirmation.** The reference's 14rem minimum width is bounded by the viewport. Fine-pointer rows start at 2rem and grow with coarse-pointer or explicit touch density. The menu uses a native manual popover and measured anchor geometry with flip and viewport clamping. It has no opening animation. Supporting text follows the contrast mode’s supporting-ink role.
+
+## Founder amendment (2026-11-29)
+
+- The filter uses a themed clear control named `Clear filter` by default. Tab
+  from the nonempty field reaches the control, and Shift+Tab returns to the
+  field. At the ends of this pair, Tab and Shift+Tab exit relative to the
+  trigger. Clearing restores the list, the field focus and the results count.
+- The filter shares the action inline inset. Its focus outline surrounds the
+  header controls, and its divider has equal spacing on both sides.
+- Menu group titles use dedicated block insets. The first action is at least
+  as far from the title text as two adjacent action labels are from each other.
+  This also applies after a divider.
 
 ## MCP Apps bundle measurement
 
@@ -183,4 +195,32 @@ Feature: Menu runs actions from an anchored popup
     Given a menu with custom action, shortcut, filter and group label background tokens
     When the user navigates to a destructive action
     Then the menu paints each surface with the background for its part and state
+
+  # S19
+  Scenario: Clearing the filter restores the actions and focus
+    Given the Actions menu is filtered to Pin to sidebar
+    When the user activates Clear filter
+    Then all actions return and the empty filter receives focus
+    And a polite status reports the restored action count
+
+  # S20
+  Scenario: The clear control has a localizable name and keyboard access
+    Given focus is in a nonempty filter with the clear control named "Reset actions"
+    When the user presses Tab
+    Then focus moves to the "Reset actions" button
+
+  # S21
+  Scenario: The filter uses the actions' inset and a shared focus outline
+    Given a filterable Actions menu with a group after the filter
+    When the user opens the menu
+    Then the filter text uses the same inline inset as an action
+    And the focus outline surrounds the search icon and filter controls
+    And the divider has equal space above and below
+
+  # S22
+  Scenario: The menu group title leaves space for the first action
+    Given a menu with a titled group immediately after a divider
+    When the user opens the menu
+    Then the title and first action have at least the text spacing of adjacent actions
+    And the title uses the configured group insets
 ```

@@ -6258,7 +6258,7 @@ Give a glyph-only trigger an accessible name. Keep header content informational
 and put actions in `ki-menu-item`. A `start` slot can hold a decorative SVG or
 avatar. The application owns the shortcuts displayed by `shortcut`.
 
-With a filter, supply `filter-label` and optionally localize
+With a filter, supply `filter-label` and optionally localize `clear-label` and
 `filter-results-label`, retaining `{count}` where the number should appear.
 
 # When to use Menu
@@ -6275,6 +6275,7 @@ the event detail.
 
 Attributes:
 - `anchor` (string, default '', ID of another element of the same spec): Literal ID of the menu button in the same document or containing shadow root.
+- `clear-label` (string, default 'Clear filter'): Accessible name of the button that clears a nonempty filter.
 - `filter-label` (string, default ''): Accessible name and placeholder of the filter. Omit to hide the field.
 - `filter-results-label` (string, default 'Matching actions: {count}'): Polite results message. The menu substitutes the number of matches for `{count}`.
 - `open` (boolean, default false): Whether the popup is open. Reflected when the user opens or dismisses it.
@@ -6286,7 +6287,7 @@ Slots:
 
 Parts:
 - `filter`: The filter field.
-- `header`: The informational header.
+- `header`: The informational header and filter controls.
 - `menu`: The named menu containing the actions.
 - `popup`: The anchored surface.
 
@@ -6304,7 +6305,7 @@ CSS custom properties:
 - `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
 - `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
 - `--ki-menu-fg`: Text over the popup surface. Default: `var(--ki-text-high-em)`.
-- `--ki-menu-filter-icon-size`: Size of the search icon. Default: `var(--ki-glyph-size-md)`.
+- `--ki-menu-filter-icon-size`: Size of the filter icons. Default: `var(--ki-glyph-size-md)`.
 - `--ki-menu-focus-color`: Color of a visible keyboard focus outline. Default: `var(--ki-focus-ring-color)`.
 - `--ki-menu-focus-width`: Width of a visible keyboard focus outline. Default: `var(--ki-focus-ring-width)`.
 - `--ki-menu-font-family`: Family for action labels and the filter. Default: `var(--ki-typography-family-body)`.
@@ -6357,14 +6358,21 @@ Events: none
 Methods: none
 
 CSS custom properties:
+- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-menu-font-family`: Family for action labels and the filter. Default: `var(--ki-typography-family-body)`.
 - `--ki-menu-group-bg`: Background behind group labels. Default: `var(--ki-surface-raised)`.
 - `--ki-menu-group-fg`: Foreground for group labels. Default: `var(--ki-text-supporting)`.
+- `--ki-menu-group-label-padding-block-end`: Padding below a group title. Default: `var(--ki-space-xs)`.
+- `--ki-menu-group-label-padding-block-start`: Space above a group title. Default: `var(--ki-space-md)`.
 - `--ki-menu-group-label-weight`: Weight of group labels. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-menu-inline-padding`: Start and end inset of an action, group label, or filter. Default: `var(--ki-menu-layout-inline-space)`.
+- `--ki-menu-item-height`: Default action row minimum height. Default: `var(--ki-menu-layout-row-min)`.
+- `--ki-menu-line-height`: Line height for action labels and the filter. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-menu-meta-font-size`: Size of metadata and group labels. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-menu-meta-line-height`: Line height of metadata and group labels. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-menu-padding`: Space inside the popup. Default: `var(--ki-menu-layout-surface-padding)`.
+- `--ki-menu-touch-target`: Minimum action and filter height for coarse pointers. Default: `var(--ki-menu-layout-touch-row-min)`.
 
 ### ki-menu-item
 

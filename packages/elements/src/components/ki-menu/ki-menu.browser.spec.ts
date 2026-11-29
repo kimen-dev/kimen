@@ -19,6 +19,7 @@ const checkbox = () => page.getByRole('menuitemcheckbox', { name: 'Pin to sideba
 const filter = () => page.getByRole('searchbox', { name: 'Filter actions' });
 const browserCommands = commands as unknown as {
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+  emulateForcedColors: (value: 'active' | null) => Promise<void>;
   ariaSnapshot: (selector: string) => Promise<string>;
 };
 
@@ -226,6 +227,139 @@ it('S12 Down moves from the filter into the results', async () => {
   await filter().fill('PIN');
   await userEvent.keyboard('{ArrowDown}');
   await expect.poll(() => checkbox().query()?.matches(':focus')).toBe(true);
+});
+
+it('S19 clicking Clear filter restores the actions, count and field focus', async () => {
+  mount('filter-label="Filter actions"');
+  await openMenu();
+  const clear = page.getByRole('button', { name: 'Clear filter' });
+  await expect.element(clear).not.toBeInTheDocument();
+  await filter().fill('PIN');
+  await expect.element(action('Rename')).not.toBeInTheDocument();
+  await clear.click();
+  await expect.element(filter()).toHaveValue('');
+  await expect.poll(() => filter().query()?.matches(':focus')).toBe(true);
+  await expect.element(clear).not.toBeInTheDocument();
+  await expect.element(action('Rename')).toBeVisible();
+  await expect
+    .element(page.getByRole('status').filter({ hasText: 'Matching actions:' }))
+    .toHaveTextContent('Matching actions: 6');
+});
+
+it('S20 Tab reaches the localized clear control and Enter clears the filter', async () => {
+  const { menu } = mount('filter-label="Filter actions" clear-label="Reset actions"');
+  await openMenu();
+  await filter().fill('PIN');
+  const clear = page.getByRole('button', { name: 'Reset actions' });
+  await userEvent.tab();
+  await expect.poll(() => clear.query()?.matches(':focus')).toBe(true);
+  await userEvent.tab({ shift: true });
+  await expect.poll(() => filter().query()?.matches(':focus')).toBe(true);
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(filter()).toHaveValue('');
+  await expect.poll(() => filter().query()?.matches(':focus')).toBe(true);
+  await filter().fill('PIN');
+  await userEvent.tab();
+  await userEvent.tab();
+  await expectClosed(menu);
+  await expect.element(page.getByRole('textbox', { name: 'After' })).toHaveFocus();
+});
+
+it('S21 the inset matches an action and the divider is centered below the focused header', async () => {
+  const { menu } = mount('filter-label="Filter actions"');
+  await openMenu();
+  const field = filter().element();
+  const header = menu.shadowRoot?.querySelector('[part="header"]');
+  if (!header?.parentElement) throw new Error('Missing filter header');
+  const padding = getComputedStyle(action('Rename').element()).paddingInlineStart;
+  expect(Number.parseFloat(padding)).toBeGreaterThan(0);
+  expect(getComputedStyle(field).paddingInlineStart).toBe(padding);
+  expect(getComputedStyle(field).outlineStyle).toBe('none');
+  expect(getComputedStyle(header).outlineStyle).toBe('solid');
+  expect(header.contains(field)).toBe(true);
+  await expect
+    .poll(() => Boolean(header.querySelector('ki-icon')?.shadowRoot?.querySelector('svg')))
+    .toBe(true);
+
+  const dividerRow = header.parentElement;
+  const dividerEnd = dividerRow.getBoundingClientRect().bottom;
+  const dividerStart =
+    dividerEnd - Number.parseFloat(getComputedStyle(dividerRow).borderBlockEndWidth);
+  const gapAbove = dividerStart - field.getBoundingClientRect().bottom;
+  const gapBelow = popup().element().getBoundingClientRect().top - dividerEnd;
+  expect(gapAbove).toBeGreaterThan(0);
+  expect(gapBelow).toBeCloseTo(gapAbove, 1);
+
+  await filter().fill('PIN');
+  const clear = page.getByRole('button', { name: 'Clear filter' });
+  await expect.element(clear).toBeVisible();
+  expect(header.contains(clear.element())).toBe(true);
+  await expect
+    .poll(() => Boolean(clear.element().querySelector('ki-icon')?.shadowRoot?.querySelector('svg')))
+    .toBe(true);
+  if (CSS.supports('selector(::-webkit-search-cancel-button)')) {
+    expect(getComputedStyle(field, '::-webkit-search-cancel-button').appearance).toBe('none');
+  }
+});
+
+it('keeps the header and clear button focus visible in forced colors', async ({ skip }) => {
+  const { menu } = mount('filter-label="Filter actions"');
+  try {
+    await browserCommands.emulateForcedColors('active');
+    if (!matchMedia('(forced-colors: active)').matches) {
+      skip('This engine does not expose forced colors in Playwright.');
+    }
+    await openMenu();
+    const header = menu.shadowRoot?.querySelector('[part="header"]');
+    if (!header) throw new Error('Missing filter header');
+    const reference = document.createElement('span');
+    reference.style.outlineColor = 'Highlight';
+    fixture.append(reference);
+    const highlight = getComputedStyle(reference).outlineColor;
+    expect(getComputedStyle(header).outlineColor).toBe(highlight);
+    await filter().fill('PIN');
+    await userEvent.tab();
+    const clear = page.getByRole('button', { name: 'Clear filter' });
+    await expect.poll(() => clear.query()?.matches(':focus')).toBe(true);
+    expect(getComputedStyle(clear.element()).outlineColor).toBe(highlight);
+    expect(getComputedStyle(header).outlineColor).toBe(highlight);
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+  }
+});
+
+it('S22 a group title after a divider is spaced at least as far apart as adjacent actions', async () => {
+  const { menu } = mount('filter-label="Filter actions"');
+  const divider = menu.querySelector('ki-divider');
+  const groups = [...menu.querySelectorAll('ki-menu-group')];
+  if (!divider || !groups[1]) throw new Error('Missing divider or groups');
+  groups[1].before(divider);
+  await openMenu();
+  const textBounds = (element: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect();
+  };
+  for (const group of groups) {
+    const label = group.shadowRoot?.querySelector('[part="label"]');
+    const [first, second] = group.querySelectorAll('ki-menu-item');
+    if (!label || !first || !second) throw new Error('Missing title or actions');
+    const firstText = textBounds(first);
+    expect(firstText.top - textBounds(label).bottom).toBeGreaterThanOrEqual(
+      textBounds(second).top - firstText.bottom,
+    );
+  }
+  try {
+    await browserCommands.emulateReducedMotion('reduce');
+    menu.style.setProperty('--ki-menu-group-label-padding-block-start', '18px');
+    menu.style.setProperty('--ki-menu-group-label-padding-block-end', '10px');
+    const label = page.getByText('View', { exact: true }).element();
+    expect(getComputedStyle(label).paddingBlockStart).toBe('18px');
+    expect(getComputedStyle(label).paddingBlockEnd).toBe('10px');
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
 });
 
 it('S13 disabled actions remain focusable and inert under keyboard and click', async () => {

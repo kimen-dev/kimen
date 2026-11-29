@@ -976,6 +976,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "anchor": "Literal ID of the menu button in the same document or containing shadow root.",
+      "clear-label": "Accessible name of the button that clears a nonempty filter.",
       "filter-label": "Accessible name and placeholder of the filter. Omit to hide the field.",
       "filter-results-label": "Polite results message. The menu substitutes the number of matches for `{count}`.",
       "open": "Whether the popup is open. Reflected when the user opens or dismisses it.",
