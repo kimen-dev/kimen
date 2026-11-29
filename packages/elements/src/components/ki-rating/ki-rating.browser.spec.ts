@@ -240,6 +240,63 @@ it('restores default labels when localization attributes are removed', async () 
   await expect.element(page.getByText('3 of 5', { exact: true })).toBeVisible();
 });
 
+// The suite runs the production build unless VITE_KIMEN_DEV_BUILD is 1,
+// and only a development build keeps the glyph diagnostics.
+const development =
+  (import.meta as ImportMeta & { env: { VITE_KIMEN_DEV_BUILD?: string } }).env
+    .VITE_KIMEN_DEV_BUILD === '1';
+
+function ratingWarnings(warn: { mock: { calls: unknown[][] } }): unknown[][] {
+  return warn.mock.calls.filter(
+    ([message]) => typeof message === 'string' && message.startsWith('[Kimen] ki-rating'),
+  );
+}
+
+it('S18 draws stars for an unimported glyph and names its import once in development', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    const { rating, shadow } = await mount(
+      `<ki-rating label="Energy" value="2" icon-name="zap"
+        option-singular-label="{value} bolt" option-label="{value} bolts"></ki-rating>`,
+      'Energy',
+    );
+    await expect.element(radio('2 bolts')).toBeChecked();
+    expect([...shadow.querySelectorAll('ki-icon')].map((icon) => icon.name)).toEqual(
+      Array(5).fill('star'),
+    );
+
+    rating.value = 3;
+    await expect.element(radio('3 bolts')).toBeChecked();
+
+    expect(ratingWarnings(warn)).toEqual(
+      development
+        ? [['[Kimen] ki-rating uses star until you import "@kimen/elements/icons/zap".']]
+        : [],
+    );
+  } finally {
+    warn.mockRestore();
+  }
+});
+
+it('S19 warns in development when heart choices are still named for stars', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    await mount(
+      '<ki-rating label="Usefulness" value="3" icon-name="heart"></ki-rating>',
+      'Usefulness',
+    );
+    await expect.element(radio('3 stars')).toBeChecked();
+
+    expect(ratingWarnings(warn)).toEqual(
+      development
+        ? [['[Kimen] ki-rating needs option-singular-label and option-label to name "heart".']]
+        : [],
+    );
+  } finally {
+    warn.mockRestore();
+  }
+});
+
 it('S20 presents filled and outlined hearts with matching choice names', async () => {
   const { shadow } = await mount(
     `<ki-rating label="How much did you like it?" value="2" icon-name="heart"
