@@ -231,11 +231,17 @@ it.each(['light', 'dark'])(
       marginInline: 'var(--ki-space-xxs)',
     });
 
+    // Reduce motion once the destinations render, before the scheme changes
+    // their colours. WebKit re-evaluates a component's shadow media queries
+    // only in the shadow roots styled when the preference changes: a
+    // destination still rendering at the switch would ease from its light
+    // colours.
+    await expect.element(home).toBeVisible();
+    await expect.element(sidebarHome).toBeVisible();
     await preferences.emulateReducedMotion('reduce');
     try {
+      await expect.poll(() => getComputedStyle(home.element()).transitionDuration).toBe('0s');
       root.setAttribute('data-ki-color-scheme', scheme);
-      await expect.element(home).toBeVisible();
-      await expect.element(sidebarHome).toBeVisible();
       expect(getComputedStyle(root).colorScheme).toBe(scheme);
       const sidebarStyle = getComputedStyle(sidebarHome.element());
       const paintedLink = getComputedStyle(home.element());

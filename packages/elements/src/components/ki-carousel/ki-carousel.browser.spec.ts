@@ -660,17 +660,34 @@ it.each(['single', 'multi-browse', 'hero', 'uncontained', 'full-screen'])(
   },
 );
 
+/**
+ * Emulate a motion preference once the carousel and the reference button are
+ * rendered. WebKit re-evaluates a component's shadow media queries only in the
+ * shadow roots in the document when the preference changes: a control mounted
+ * after the switch keeps the motion of the previous preference, so the
+ * reference would ease its hover fill, or dip under reduced motion.
+ */
+async function emulateMotionOn(
+  motion: 'reduce' | 'no-preference',
+  reference: HTMLElement,
+): Promise<void> {
+  const reduce = motion === 'reduce';
+  await browser.emulateReducedMotion(motion);
+  await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(reduce);
+  await expect.poll(() => getComputedStyle(reference).transitionDuration === '0s').toBe(reduce);
+}
+
 it.for(['light', 'dark'] as const)(
   'S30 hovers an onmars arrow like a small outline icon button in the %s scheme',
   async (scheme, { skip }) => {
     if (!matchMedia('(hover: hover)').matches) skip('hover unavailable');
-    // The icon button eases its fill: read both once they rest.
-    await browser.emulateReducedMotion('reduce');
     await browser.emulateColorScheme(scheme);
     try {
       const host = await mount();
       const arrow = part(host, 'next');
       const reference = await referenceOutline();
+      // The icon button eases its fill: read both once they rest.
+      await emulateMotionOn('reduce', reference.control);
       const resting = statePaint(reference.control);
 
       await userEvent.hover(reference.host);
@@ -697,7 +714,6 @@ it.each([
 ] as const)(
   'S31 presses an onmars arrow like a small outline icon button in the %s scheme with %s motion',
   async (scheme, motion) => {
-    await browser.emulateReducedMotion(motion);
     await browser.emulateColorScheme(scheme);
     try {
       const host = await mount();
@@ -705,6 +721,7 @@ it.each([
       const glyph = arrow.querySelector<HTMLElement>('ki-icon');
       if (!glyph) throw new Error('Missing arrow glyph');
       const reference = await referenceOutline();
+      await emulateMotionOn(motion, reference.control);
       const resting = statePaint(reference.control);
 
       const expected = await whilePressed(reference.host, () => ({

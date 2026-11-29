@@ -493,6 +493,19 @@ async function compareInput(scheme: 'light' | 'dark', density?: string) {
   return { search, bar: part(search, 'bar'), reference, field: part(input, 'field') };
 }
 
+/**
+ * Reduce motion once the compared parts are rendered, so every paint read is a
+ * final frame. WebKit re-evaluates a component's shadow media queries only in
+ * the shadow roots in the document when the preference changes: a field
+ * mounted after the switch would still ease its fill.
+ */
+async function reduceMotionOn(...parts: Element[]): Promise<void> {
+  await browser.emulateReducedMotion('reduce');
+  await expect
+    .poll(() => parts.map((part) => getComputedStyle(part).transitionDuration))
+    .toEqual(parts.map(() => '0s'));
+}
+
 function paintOf(element: Element, ...properties: string[]): string[] {
   const style = getComputedStyle(element);
   return properties.map((property) => style.getPropertyValue(property));
@@ -535,9 +548,9 @@ it.each(schemes)('S27 matches the small icon-button corner in %s', async (scheme
 });
 
 it.each(schemes)('S28 matches the medium input hover fill and edge in %s', async (scheme) => {
-  await browser.emulateReducedMotion('reduce');
   try {
     const { bar, reference, field } = await compareInput(scheme);
+    await reduceMotionOn(field, bar);
     const paint = ['background-color', 'border-block-end-color'];
     const restingFill = getComputedStyle(field).backgroundColor;
     await reference.hover();
@@ -551,9 +564,9 @@ it.each(schemes)('S28 matches the medium input hover fill and edge in %s', async
 });
 
 it.each(schemes)('S29 matches the medium input focused fill in %s', async (scheme) => {
-  await browser.emulateReducedMotion('reduce');
   try {
     const { search, bar, reference, field } = await compareInput(scheme);
+    await reduceMotionOn(field, bar);
     reference.element().focus();
     const expected = getComputedStyle(field).backgroundColor;
     query(search).focus();

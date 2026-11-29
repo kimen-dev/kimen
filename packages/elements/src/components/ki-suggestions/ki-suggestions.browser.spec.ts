@@ -74,11 +74,22 @@ function listenForSelection() {
   return select;
 }
 
+/**
+ * Reduce motion once the reference button is rendered, so its hover fill is
+ * read as a final frame. WebKit re-evaluates a component's shadow media
+ * queries only in the shadow roots in the document when the preference
+ * changes: a button mounted after the switch would still ease its fill.
+ */
+async function reduceMotionWith(reference: Element): Promise<void> {
+  await media.emulateReducedMotion('reduce');
+  await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+  await expect.poll(() => getComputedStyle(reference).transitionDuration).toBe('0s');
+}
+
 it.each(['light', 'dark'])('S14 styles the chip and card in %s onmars', async (scheme) => {
   defineButton();
   fixture.setAttribute('data-ki-color-scheme', scheme);
   try {
-    await media.emulateReducedMotion('reduce');
     fixture.innerHTML = `<ki-button size="sm">Reference</ki-button>${group()}${group('variant="cards"', 'Starter cards')}`;
     // The group role sits in each host's shadow tree and the slotted options
     // are not its DOM descendants, so scope by host instead.
@@ -97,6 +108,7 @@ it.each(['light', 'dark'])('S14 styles the chip and card in %s onmars', async (s
     await expect.element(chip).toBeVisible();
     await expect.element(card).toBeVisible();
     await expect.element(reference).toBeVisible();
+    await reduceMotionWith(reference.element());
     await parkPointer();
 
     const chipStyle = getComputedStyle(chip.element());
@@ -137,10 +149,6 @@ it.each([
   async (variant, theme, motion, scale) => {
     const themeStyles = document.createElement('style');
     try {
-      await media.emulateReducedMotion(motion);
-      await expect
-        .poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-        .toBe(motion === 'reduce');
       if (theme === 'material3') {
         themeStyles.textContent = material3Css;
         document.head.append(themeStyles);
@@ -149,6 +157,14 @@ it.each([
       fixture.innerHTML = group(`variant="${variant}"`);
       const option = button(secondText);
       await expect.element(option).toBeVisible();
+      // Switch with the suggestion rendered: WebKit re-evaluates a
+      // component's shadow media queries only in the shadow roots in the
+      // document when the preference changes, so a suggestion mounted after
+      // the switch would keep the pressed scale of the previous preference.
+      await media.emulateReducedMotion(motion);
+      await expect
+        .poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+        .toBe(motion === 'reduce');
       const control = option.element() as HTMLButtonElement;
       const paint = getComputedStyle(paintedSurface(control, variant));
       expect(paint.scale).toBe('none');
@@ -174,14 +190,13 @@ it.each(['light', 'dark'])(
     defineButton();
     fixture.setAttribute('data-ki-color-scheme', scheme);
     try {
-      await media.emulateReducedMotion('reduce');
-      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
       expect(matchMedia('(hover: hover)').matches).toBe(true);
       fixture.innerHTML = `<ki-button size="sm" variant="secondary">Reference</ki-button>${group()}`;
       const chip = button(firstText);
       const reference = button('Reference');
       await expect.element(chip).toBeVisible();
       await expect.element(reference).toBeVisible();
+      await reduceMotionWith(reference.element());
       const chipStyle = getComputedStyle(chip.element());
       const buttonStyle = getComputedStyle(reference.element());
 

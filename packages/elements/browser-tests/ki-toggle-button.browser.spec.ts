@@ -416,11 +416,28 @@ it('S11 preserves toggle activation and logical slot positions under RTL', async
   ).toBeLessThanOrEqual(0.5);
 });
 
+/**
+ * Run `check` with motion reduced, so every hover read is a final frame. WebKit
+ * re-evaluates a component's shadow media queries only in the shadow roots in
+ * the document when the preference changes: a button mounted afterwards keeps
+ * the motion of the last change a mounted one saw, and eases its outline hover
+ * fill. Switch with one button of each tag rendered, so the buttons `check`
+ * mounts afterwards pick up the reduced motion too.
+ */
 async function withReducedMotion(check: () => Promise<void>) {
+  const witnesses = document.createElement('div');
+  document.body.append(witnesses);
   try {
+    const controls: HTMLButtonElement[] = [];
+    for (const tag of tags) controls.push((await mount(tag, '', witnesses, 'Witness')).control);
     await browserCommands.emulateReducedMotion('reduce');
+    await expect
+      .poll(() => controls.map((control) => getComputedStyle(control).transitionDuration))
+      .toEqual(tags.map(() => '0s'));
+    witnesses.remove();
     await check();
   } finally {
+    witnesses.remove();
     await parkPointer();
     await browserCommands.emulateReducedMotion(null);
   }

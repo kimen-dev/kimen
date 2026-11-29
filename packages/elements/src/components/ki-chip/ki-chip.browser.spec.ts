@@ -59,8 +59,6 @@ it.each(['light', 'dark'])(
   async (scheme) => {
     fixture.setAttribute('data-ki-color-scheme', scheme);
     try {
-      await media.emulateReducedMotion('reduce');
-      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
       fixture.innerHTML =
         '<ki-chip>Design</ki-chip><ki-button size="sm">Action</ki-button><ki-button toggle selected>Toggle</ki-button>';
       const filter = page.getByRole('button', { name: 'Design' });
@@ -70,6 +68,17 @@ it.each(['light', 'dark'])(
       await expect.element(action).toBeVisible();
       await expect.element(toggle).toHaveAttribute('aria-pressed', 'true');
       const chip = filter.element();
+      // Reduce motion with the controls rendered: WebKit re-evaluates a
+      // component's shadow media queries only in the shadow roots in the
+      // document when the preference changes, so a chip mounted afterwards
+      // would still ease its corner.
+      await media.emulateReducedMotion('reduce');
+      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+      await expect
+        .poll(() =>
+          [chip, toggle.element()].map((control) => getComputedStyle(control).transitionDuration),
+        )
+        .toEqual(['0s', '0s']);
       expect(getComputedStyle(chip).borderStartStartRadius).toBe(
         getComputedStyle(action.element()).borderStartStartRadius,
       );
