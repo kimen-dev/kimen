@@ -72,6 +72,49 @@ test('token stylesheet exports resolve in TypeScript 6 and at runtime', async (t
     );
   }
 
+  // `./css/ki-*` also matches `ki-button?raw`, so the export's declaration,
+  // not the bundler's `*?raw` one, types a query import: it must stay text.
+  await t.test('keeps bundler text queries typed as strings', async () => {
+    // The bundler's ambient declarations, as vite/client ships them.
+    await writeFile(
+      join(consumer, 'bundler-env.d.ts'),
+      [
+        "declare module '*?raw' { const text: string; export default text; }",
+        "declare module '*?inline' { const text: string; export default text; }",
+        '',
+      ].join('\n'),
+    );
+    await writeFile(
+      join(consumer, 'queries.mts'),
+      [
+        "import button from '@kimen/tokens/css/ki-button?raw';",
+        "import core from '@kimen/tokens/css/core.css?inline';",
+        "import all from '@kimen/tokens/css?raw';",
+        'export const texts: string[] = [button, core, all];',
+        '',
+      ].join('\n'),
+    );
+    await writeFile(
+      join(consumer, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          moduleResolution: 'bundler',
+          module: 'esnext',
+          noEmit: true,
+          strict: true,
+          types: [],
+        },
+        files: ['bundler-env.d.ts', 'queries.mts'],
+      }),
+    );
+    const result = spawnSync(process.execPath, [tsc, '--pretty', 'false'], {
+      cwd: consumer,
+      encoding: 'utf8',
+    });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 0, result.stdout || result.stderr);
+  });
+
   await t.test('resolves both spellings to the intended CSS files', () => {
     const resolve = createRequire(fixture).resolve;
     for (const [subpath, sheet] of Object.entries(sheets)) {
