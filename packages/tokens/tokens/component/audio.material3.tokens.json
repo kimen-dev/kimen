@@ -25,6 +25,10 @@
         "$value": "{ki.button.quaternary.neutral.rest.bg}",
         "$description": "Background of the playback speed selector."
       },
+      "speed-fg": {
+        "$value": "{ki.button.quaternary.neutral.rest.fg}",
+        "$description": "Ink of the playback speed selector at rest."
+      },
       "speed-border": {
         "$value": "{ki.button.ghost.neutral.rest.border}",
         "$description": "Edge colour of the playback speed selector."

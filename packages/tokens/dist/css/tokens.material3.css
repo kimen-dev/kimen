@@ -354,6 +354,7 @@
   --ki-audio-track-bg:var(--ki-outline-control);
   --ki-audio-speed-radius:var(--ki-control-compact-pill-radius);
   --ki-audio-speed-bg:var(--ki-button-quaternary-neutral-rest-bg);
+  --ki-audio-speed-fg:var(--ki-button-quaternary-neutral-rest-fg);
   --ki-audio-speed-border:var(--ki-button-ghost-neutral-rest-border);
   --ki-audio-speed-hover-bg:var(--ki-button-quaternary-neutral-hover-bg);
   --ki-audio-speed-hover-fg:var(--ki-button-quaternary-neutral-hover-fg);

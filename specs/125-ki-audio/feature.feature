@@ -80,3 +80,10 @@ Feature: Play a voice note or recording
     Given Interview can play at multiple speeds
     When the theme customizes the speed selector border
     Then the selector paints that border
+
+  # S13
+  Scenario: The speed selector rests in the select ink beside a neutral mute control
+    Given Interview can play at multiple speeds in the onmars theme
+    When the player is at rest
+    Then the speed selector uses the resting ink of a select
+    And the mute control keeps the neutral ink of a quaternary button

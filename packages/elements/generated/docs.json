@@ -2056,6 +2056,12 @@
           "material3Default": "var(--ki-button-ghost-neutral-rest-border)"
         },
         {
+          "name": "--ki-audio-speed-fg",
+          "description": "Ink of the playback speed selector at rest.",
+          "default": "var(--ki-text-high-em)",
+          "material3Default": "var(--ki-button-quaternary-neutral-rest-fg)"
+        },
+        {
           "name": "--ki-audio-speed-hover-bg",
           "description": "Background of the hovered speed selector.",
           "default": "var(--ki-select-hover-bg)",

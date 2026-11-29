@@ -121,6 +121,7 @@ None.
 - `--ki-audio-radius`: Corner radius of the player panel. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-corner-media-panel)`.
 - `--ki-audio-speed-bg`: Background of the playback speed selector. Default: onmars `var(--ki-select-rest-bg)`, material3 `var(--ki-button-quaternary-neutral-rest-bg)`.
 - `--ki-audio-speed-border`: Edge colour of the playback speed selector. Default: onmars `var(--ki-select-rest-border)`, material3 `var(--ki-button-ghost-neutral-rest-border)`.
+- `--ki-audio-speed-fg`: Ink of the playback speed selector at rest. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-button-quaternary-neutral-rest-fg)`.
 - `--ki-audio-speed-hover-bg`: Background of the hovered speed selector. Default: onmars `var(--ki-select-hover-bg)`, material3 `var(--ki-button-quaternary-neutral-hover-bg)`.
 - `--ki-audio-speed-hover-border`: Edge colour of the hovered speed selector. Default: onmars `var(--ki-select-hover-border)`, material3 `var(--ki-button-ghost-neutral-hover-border)`.
 - `--ki-audio-speed-hover-fg`: Ink of the hovered speed selector. Default: onmars `var(--ki-select-hover-fg)`, material3 `var(--ki-button-quaternary-neutral-hover-fg)`.

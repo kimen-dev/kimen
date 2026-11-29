@@ -152,6 +152,7 @@
 [part="speed"] {
   border-color: var(--ki-audio-speed-border);
   background-color: var(--ki-audio-speed-bg);
+  color: var(--ki-audio-speed-fg);
 }
 
 [part="play"],

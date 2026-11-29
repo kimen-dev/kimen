@@ -179,6 +179,14 @@
         "required": false,
         "type": null
       },
+      "--ki-audio-speed-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the playback speed selector at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-audio-speed-hover-bg": {
         "default": null,
         "deprecatedSince": null,

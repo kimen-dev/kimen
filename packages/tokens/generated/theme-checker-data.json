@@ -128,6 +128,7 @@
     ["audio-radius",2],
     ["audio-speed-bg",1],
     ["audio-speed-border",1],
+    ["audio-speed-fg",1],
     ["audio-speed-hover-bg",1],
     ["audio-speed-hover-border",1],
     ["audio-speed-hover-fg",1],

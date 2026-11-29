@@ -45,6 +45,10 @@
         "$value": "{ki.select.rest.bg}",
         "$description": "Background of the playback speed selector."
       },
+      "speed-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Ink of the playback speed selector at rest."
+      },
       "speed-border": {
         "$value": "{ki.select.rest.border}",
         "$description": "Edge colour of the playback speed selector."

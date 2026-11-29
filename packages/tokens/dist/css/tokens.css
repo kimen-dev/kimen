@@ -1056,6 +1056,7 @@
   --ki-audio-title-family:var(--ki-typography-family-heading);
   --ki-audio-speed-radius:var(--ki-select-sm-radius);
   --ki-audio-speed-bg:var(--ki-select-rest-bg);
+  --ki-audio-speed-fg:var(--ki-text-high-em);
   --ki-audio-speed-border:var(--ki-select-rest-border);
   --ki-audio-speed-hover-bg:var(--ki-select-hover-bg);
   --ki-audio-speed-hover-fg:var(--ki-select-hover-fg);
