@@ -15,7 +15,22 @@
       "gzip": 4422
     },
     "tokenStylesheets": {
-      "onmars": 132
+      "onmars": 177,
+      "material3": 44
+    },
+    "mcpApps": {
+      "raw": 586,
+      "brotli": 147
+    },
+    "mcpAppsData": {
+      "raw": 284
+    },
+    "mcpAppsForm": {
+      "raw": 284
+    },
+    "fullSheetPages": {
+      "button": 51,
+      "tenComponents": 51
     }
   }
 }
