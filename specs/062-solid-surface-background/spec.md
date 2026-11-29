@@ -10,7 +10,7 @@
 - Agent's choice, pending founder confirmation. Keep a transparent backing for the onmars v1 dialog and tooltip so their translucent images composite as before. Material 3 uses the same opaque colors that its equal-stop gradients painted.
 - Agent's choice, pending founder confirmation. Deprecate the four existing stops in 0.1.0 with removal scheduled for 1.0.0, following spec 041. The onmars v1 default images use stop overrides on the scope that declares the theme.
 - Agent's choice, pending founder confirmation. Preserve the onmars v1 tooltip arrow's placement-specific fills through semantic color tokens whose theme defaults still follow the legacy stops. A theme can use the bubble fill for the arrow by leaving those overrides absent.
-- Calma supplies opaque fills for dialog and tooltip and drops the v1 glass images and arrow color overrides. The select listbox keeps its reference tint as a single background color.
+- Calma supplies opaque fills for dialog, tooltip and the select listbox. It drops the v1 glass images and arrow color overrides.
 
 ## Scenario family coverage
 

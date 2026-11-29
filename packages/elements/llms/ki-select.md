@@ -154,7 +154,7 @@ None.
 - `--ki-select-lg-radius`: dimension used by the select component for lg radius (Input-cell 8016:286 lg, composed by Dropdown 12041:1595: Radius/small-component/lg). Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-select-line-height`: dimension used by the select component for the trigger value line height (MarsUI body_1 24px). Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-select-listbox-backdrop-filter`: Complete backdrop filter behind the select listbox. Default: `var(--ki-effect-component-listbox-backdrop-filter)`.
-- `--ki-select-listbox-bg`: color used by the select component for listbox background (MarsUI Dropmenu panel Surface/Special/blur_base_light, opaque in onmars v2; pair with --ki-select-listbox-backdrop-filter). Default: onmars `var(--ki-surface-special-blur-base-light)`, material3 `var(--ki-surface-s2)`.
+- `--ki-select-listbox-bg`: Fill for the floating listbox. Default: onmars `var(--ki-surface-raised)`, material3 `var(--ki-surface-s2)`.
 - `--ki-select-listbox-bg-image`: Optional CSS background image layered over the listbox fill. Use none for a solid fill. Default: `var(--ki-surface-image-listbox)`.
 - `--ki-select-listbox-max-block-size`: dimension used by the select component for listbox max block size (surface size scale; the former ki.space.25xl reference misused the spacing scale). Default: `var(--ki-size-surface-xs)`.
 - `--ki-select-listbox-offset`: dimension used by the select component for listbox offset. Default: `var(--ki-space-xs)`.

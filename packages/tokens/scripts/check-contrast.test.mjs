@@ -1,3 +1,4 @@
+// @spec:005-ki-select
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -634,6 +635,15 @@ test('chroma separates neutral inks and surfaces from brand and tone colours', (
 // Against the built stylesheets: a regression in a mode file must surface as
 // a named failure of that mode, and only of that mode.
 const built = (name) => readFileSync(new URL(`../dist/css/${name}`, import.meta.url), 'utf8');
+
+test('S30: the built onmars select listbox matches the opaque combobox surface in both schemes', () => {
+  const schemes = collectSchemeDeclarations(built('tokens.css'));
+  for (const [scheme, declarations] of Object.entries(schemes)) {
+    const select = resolveColour('--ki-select-listbox-bg', declarations);
+    assert.equal(select.a, 1, scheme);
+    assert.deepEqual(select, resolveColour('--ki-combobox-listbox-bg', declarations), scheme);
+  }
+});
 
 // @spec:060-onmars-v2
 test('S5 the built stylesheets pass every sweep in every context', () => {

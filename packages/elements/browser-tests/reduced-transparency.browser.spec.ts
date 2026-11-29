@@ -38,6 +38,10 @@ import {
 const SELECT =
   '<ki-select label="Country" placeholder="Choose a country">' +
   '<ki-option value="es">Spain</ki-option><ki-option value="pt">Portugal</ki-option></ki-select>';
+const GLASS_SELECT = SELECT.replace(
+  '<ki-select ',
+  '<ki-select style="--ki-select-listbox-bg: var(--ki-surface-special-blur-base-light)" ',
+);
 const TOOLTIP = '<ki-tooltip label="Copy link"><button type="button">Copy</button></ki-tooltip>';
 const SECONDARY = '<ki-button variant="secondary">Cancel</ki-button>';
 
@@ -101,7 +105,7 @@ afterAll(async () => {
 
 describe('044 reduced transparency under the system preference', () => {
   it('S1: glass surfaces become opaque under the system preference', async (context) => {
-    const fixture = await mount(SELECT + TOOLTIP + SECONDARY);
+    const fixture = await mount(GLASS_SELECT + TOOLTIP + SECONDARY);
     await underTransparency('reduce', context);
     const listbox = await openSelect(fixture);
     const bubble = await showTooltip(fixture);
@@ -241,21 +245,21 @@ describe('044 reduced transparency under the system preference', () => {
 describe('044 reduced transparency from other activations', () => {
   it('S6: a page can declare reduced transparency without the system preference', async (context) => {
     document.documentElement.setAttribute('data-ki-transparency', 'reduce');
-    const fixture = await mount(SELECT);
+    const fixture = await mount(GLASS_SELECT);
     await underTransparency('no-preference', context);
 
     expectSolid(await openSelect(fixture), 'listbox');
   });
 
   it('S7: more contrast also removes transparency', async (context) => {
-    const fixture = await mount(SELECT);
+    const fixture = await mount(GLASS_SELECT);
     await underContrast('more', context);
 
     expectSolid(await openSelect(fixture), 'listbox');
   });
 
   it('S8: without a preference or a declaration glass is unchanged', async (context) => {
-    const fixture = await mount(SELECT);
+    const fixture = await mount(GLASS_SELECT);
     await underTransparency('no-preference', context);
     await underContrast('no-preference', context);
     // Calma ships with the filter off. Use a filter distinct from the legacy
@@ -285,7 +289,7 @@ describe('044 reduced transparency from other activations', () => {
       ':root { --ki-reduced-transparency-surface-special-blur-base-light: #fafafa; }',
     );
     try {
-      const fixture = await mount(SELECT);
+      const fixture = await mount(GLASS_SELECT);
       await underTransparency('reduce', context);
       const listbox = await openSelect(fixture);
 
@@ -315,7 +319,7 @@ describe("044 reduced transparency over a theme of the page's own", () => {
     try {
       themeAcme();
       await underTransparency('no-preference', context);
-      const fixture = await mount(SELECT);
+      const fixture = await mount(GLASS_SELECT);
       const listbox = await openSelect(fixture);
       expect(isOpaque(listbox), 'the theme paints translucent glass').toBe(false);
 
@@ -332,7 +336,7 @@ describe("044 reduced transparency over a theme of the page's own", () => {
       themeAcme();
       document.documentElement.setAttribute('data-ki-transparency', 'reduce');
       await underTransparency('no-preference', context);
-      const fixture = await mount(SELECT);
+      const fixture = await mount(GLASS_SELECT);
 
       expectSolid(await openSelect(fixture), 'listbox');
     } finally {
@@ -347,7 +351,7 @@ describe("044 reduced transparency over a theme of the page's own", () => {
     );
     try {
       document.documentElement.setAttribute('data-ki-color-scheme', 'light');
-      const fixture = await mount(`<section data-ki-theme="acme">${SELECT}</section>`);
+      const fixture = await mount(`<section data-ki-theme="acme">${GLASS_SELECT}</section>`);
       await underTransparency('reduce', context);
       const listbox = await openSelect(fixture);
 

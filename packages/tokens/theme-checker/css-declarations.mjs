@@ -230,18 +230,23 @@ export function visitDeclarations(css, modes, visit, onSyntaxError) {
     } else if (end !== undefined) {
       blocks.push(end);
     } else if (type === T.Semicolon || type === T.CloseCurly || type === T.EOF) {
-      if (custom && (property.startsWith('--ki-') || property.startsWith('--_ki-'))) {
+      if (custom) {
         const value = tokens.slice(start + 2, index);
-        if (
+        const important =
           value.at(-2)?.[0] === T.Delim &&
           value.at(-2)[1] === '!' &&
           value.at(-1)?.[0] === T.Ident &&
-          tokenValue(value.at(-1)).toLowerCase() === 'important'
-        ) {
-          value.length -= 2;
-        }
+          tokenValue(value.at(-1)).toLowerCase() === 'important';
+        if (important) value.length -= 2;
         const { media, selector } = context;
-        visit(property, value, first[2], media | (selector?.own ?? 0) | (selector?.ancestor ?? 0));
+        visit(
+          property,
+          value,
+          first[2],
+          media | (selector?.own ?? 0) | (selector?.ancestor ?? 0),
+          context,
+          important,
+        );
       }
       if (type === T.CloseCurly) {
         if (contexts.length > 1) contexts.pop();
