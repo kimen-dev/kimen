@@ -12154,7 +12154,7 @@ CSS custom properties:
 - `--ki-top-nav-border`: Edge color for sticky bars and menus. Default: `var(--ki-outline-low-em)`.
 - `--ki-top-nav-fg`: Application header brand and control ink. Default: `var(--ki-text-high-em)`.
 - `--ki-top-nav-height`: Height of a normal application header. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
-- `--ki-top-nav-height-compact`: Height of a small application header. Default: `var(--ki-layout-spacing-16xl)`.
+- `--ki-top-nav-height-compact`: Height of a small application header. Default: onmars `var(--ki-layout-spacing-14xl)`, material3 `var(--ki-layout-spacing-16xl)`.
 - `--ki-top-nav-indicator`: Bar marking the current primary destination. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-top-nav-item-bg`: Primary navigation item resting surface. Default: `var(--ki-surface-s0)`.
 - `--ki-top-nav-item-current-bg`: Current navigation destination surface. Default: `var(--ki-surface-s0)`.
@@ -12164,9 +12164,10 @@ CSS custom properties:
 - `--ki-top-nav-item-hover-fg`: Hovered control or highlighted menu item ink. Default: `var(--ki-text-high-em)`.
 - `--ki-top-nav-links-gap`: Column gap between inline primary links. Default: `var(--ki-layout-spacing-zero)`.
 - `--ki-top-nav-links-justify`: Inline link alignment. Use flex-end for trailing links. Default: `flex-start`.
-- `--ki-top-nav-menu-radius`: Menu and trigger corner radius. Default: onmars `var(--ki-layout-menu-radius)`, material3 `var(--ki-layout-menu-radius-sm)`.
+- `--ki-top-nav-menu-radius`: Corner radius of the navigation and overflow menus. Default: onmars `var(--ki-layout-menu-radius)`, material3 `var(--ki-layout-menu-radius-sm)`.
 - `--ki-top-nav-padding-inline`: Padding at the inline edges of both bars. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-top-nav-sticky-padding-block-start`: Start inset that balances the sticky bar border. Default: onmars `var(--ki-layout-border-width)`, material3 `var(--ki-layout-spacing-zero)`.
+- `--ki-top-nav-trigger-radius`: Corner radius of the navigation and overflow menu trigger. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-layout-menu-radius-sm)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-line-height-heading-2`: semantic dimension for typography line height heading 2. Default: `var(--ki-font-line-height-heading-2)`.

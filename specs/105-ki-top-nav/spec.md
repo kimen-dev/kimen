@@ -120,7 +120,7 @@ the menu-specific S9 and S13, and S31 covers authored attributes.
 | Keyboard path          | S8, S10, S11, S21, S32                  |                                                                          |
 | Assistive-tech outcome | S12, S14, S22, S30                      |                                                                          |
 | Form participation     | N/A                                     | TopNav owns no value. Slotted controls participate on their own terms.    |
-| Theming                | S15, S16, S17, S18, S19, S26, S27, S28, S33, S34, S35, S36 |                                                                          |
+| Theming                | S15, S16, S17, S18, S19, S26, S27, S28, S33, S34, S35, S36, S37 |                                                                          |
 
 ## Gherkin contract
 
@@ -385,8 +385,25 @@ Feature: TopNav
       | variant |
       | header  |
       | app bar |
+
+  # Family: theming
+  # S37
+  Scenario Outline: A small onmars bar uses the large button height and a medium trigger
+    Given a small <variant> with a menu trigger, a large button and a medium icon button in the onmars theme
+    When the bar appears on one row
+    Then the bar and the large button have the same height
+    And the menu trigger and the medium icon button have the same size and corner radius
+
+    Examples:
+      | variant |
+      | header  |
+      | app bar |
 ```
 
 ## Founder amendment (2026-11-29, X9)
 
 The onmars default header and app bar use the extra-large button height. Tall app bars fit their heading and optional subtitle below that control row, including the title spacing established in W4. Scroll collapse animates back to the control row height. Material 3 keeps its original bar dimensions.
+
+## Founder decision (2026-11-29, X9 follow-up)
+
+The onmars small header and small app bar use the large button height (48 px). Their menu trigger matches the medium icon button in size and corner. On a coarse pointer the trigger keeps its 44 px target, which leaves 2 px to each bar edge inside 48 px. Material 3 keeps its small bar height and trigger corner.

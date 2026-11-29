@@ -821,7 +821,9 @@
   --ki-tooltip-line-height:var(--ki-font-line-height-caption-2);
   --ki-tooltip-shadow:0 0 0 0 var(--ki-color-transparent-black);
   --ki-top-nav-height:var(--ki-layout-spacing-18xl);
+  --ki-top-nav-height-compact:var(--ki-layout-spacing-16xl);
   --ki-top-nav-menu-radius:var(--ki-layout-menu-radius-sm);
+  --ki-top-nav-trigger-radius:var(--ki-layout-menu-radius-sm);
   --ki-top-nav-sticky-padding-block-start:var(--ki-layout-spacing-zero);
   --ki-app-bar-title-fit:var(--ki-layout-app-bar-fixed-title-fit);
   --ki-app-bar-height:var(--ki-layout-spacing-18xl);

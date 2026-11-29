@@ -6,7 +6,7 @@
         "$description": "Height of a normal application header."
       },
       "height-compact": {
-        "$value": "{ki.layout.spacing.16xl}",
+        "$value": "{ki.layout.spacing.14xl}",
         "$description": "Height of a small application header."
       },
       "bg": {
@@ -81,7 +81,11 @@
       },
       "menu-radius": {
         "$value": "{ki.layout.menu-radius}",
-        "$description": "Menu and trigger corner radius."
+        "$description": "Corner radius of the navigation and overflow menus."
+      },
+      "trigger-radius": {
+        "$value": "{ki.corner.action-frame}",
+        "$description": "Corner radius of the navigation and overflow menu trigger."
       },
       "sticky-padding-block-start": {
         "$type": "dimension",

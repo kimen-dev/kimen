@@ -1042,3 +1042,47 @@ it('S35 animates the onmars app bar to the extra-large button height on scroll',
   await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(expanded);
   await expect.poll(() => resize.mock.calls.length).toBe(2);
 });
+
+async function referenceControl(markup: string, name: string): Promise<HTMLElement> {
+  fixture.insertAdjacentHTML('beforeend', markup);
+  const control = page.getByRole('button', { name, exact: true });
+  await expect.element(control).toBeVisible();
+  return control.element() as HTMLElement;
+}
+
+it.each([
+  { variant: 'header', trigger: 'Open navigation' },
+  { variant: 'app-bar', trigger: 'More actions' },
+])(
+  'S37 sizes the small onmars $variant to the large button with a medium trigger',
+  async ({ variant, trigger }) => {
+    const bar =
+      variant === 'header'
+        ? mountHeader('size="sm" style="inline-size: 21rem"')
+        : mountHeader(
+            'variant="app-bar" size="sm" title="Release notes"',
+            `<button type="button" slot="leading" tabindex="0">Back</button>${actions}`,
+          );
+    const large = await referenceControl(
+      '<ki-button size="lg">Large reference</ki-button>',
+      'Large reference',
+    );
+    const medium = await referenceControl(
+      '<ki-icon-button size="md" label="Medium reference"></ki-icon-button>',
+      'Medium reference',
+    );
+    const control = page.getByRole('button', { name: trigger, exact: true });
+    await expect.element(control).toBeVisible();
+
+    await expect
+      .poll(() => part(bar, 'bar').getBoundingClientRect().height)
+      .toBeCloseTo(large.getBoundingClientRect().height);
+    const box = control.element().getBoundingClientRect();
+    const reference = medium.getBoundingClientRect();
+    expect(box.width).toBeCloseTo(reference.width);
+    expect(box.height).toBeCloseTo(reference.height);
+    expect(getComputedStyle(control.element()).borderStartStartRadius).toBe(
+      getComputedStyle(medium).borderStartStartRadius,
+    );
+  },
+);

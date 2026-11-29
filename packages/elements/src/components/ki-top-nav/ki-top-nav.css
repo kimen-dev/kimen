@@ -413,7 +413,7 @@ nav {
   inline-size: max(var(--ki-layout-spacing-12xl), var(--ki-density-target-min));
   block-size: max(var(--ki-layout-spacing-12xl), var(--ki-density-target-min));
   padding: 0;
-  border-radius: var(--ki-top-nav-menu-radius);
+  border-radius: var(--ki-top-nav-trigger-radius);
   background-color: transparent;
 }
 

@@ -46179,7 +46179,8 @@
             {
               "name": "--ki-top-nav-height-compact",
               "description": "Height of a small application header.",
-              "default": "var(--ki-layout-spacing-16xl)"
+              "default": "var(--ki-layout-spacing-14xl)",
+              "material3Default": "var(--ki-layout-spacing-16xl)"
             },
             {
               "name": "--ki-top-nav-indicator",
@@ -46228,7 +46229,7 @@
             },
             {
               "name": "--ki-top-nav-menu-radius",
-              "description": "Menu and trigger corner radius.",
+              "description": "Corner radius of the navigation and overflow menus.",
               "default": "var(--ki-layout-menu-radius)",
               "material3Default": "var(--ki-layout-menu-radius-sm)"
             },
@@ -46242,6 +46243,12 @@
               "description": "Start inset that balances the sticky bar border.",
               "default": "var(--ki-layout-border-width)",
               "material3Default": "var(--ki-layout-spacing-zero)"
+            },
+            {
+              "name": "--ki-top-nav-trigger-radius",
+              "description": "Corner radius of the navigation and overflow menu trigger.",
+              "default": "var(--ki-corner-action-frame)",
+              "material3Default": "var(--ki-layout-menu-radius-sm)"
             },
             {
               "name": "--ki-typography-family-body",

@@ -258,3 +258,16 @@ Feature: TopNav
       | variant |
       | header  |
       | app bar |
+
+  # Family: theming
+  # S37
+  Scenario Outline: A small onmars bar uses the large button height and a medium trigger
+    Given a small <variant> with a menu trigger, a large button and a medium icon button in the onmars theme
+    When the bar appears on one row
+    Then the bar and the large button have the same height
+    And the menu trigger and the medium icon button have the same size and corner radius
+
+    Examples:
+      | variant |
+      | header  |
+      | app bar |

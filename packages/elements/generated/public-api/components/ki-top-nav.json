@@ -494,7 +494,7 @@
       "--ki-top-nav-menu-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Menu and trigger corner radius.",
+        "description": "Corner radius of the navigation and overflow menus.",
         "replacement": null,
         "required": false,
         "type": null
@@ -511,6 +511,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Start inset that balances the sticky bar border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-top-nav-trigger-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the navigation and overflow menu trigger.",
         "replacement": null,
         "required": false,
         "type": null

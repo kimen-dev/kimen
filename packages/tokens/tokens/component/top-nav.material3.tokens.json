@@ -3,11 +3,19 @@
     "top-nav": {
       "menu-radius": {
         "$value": "{ki.layout.menu-radius-sm}",
-        "$description": "Material 3 corner radius for the menu and trigger."
+        "$description": "Material 3 corner radius for the navigation and overflow menus."
+      },
+      "trigger-radius": {
+        "$value": "{ki.layout.menu-radius-sm}",
+        "$description": "Material 3 corner radius for the menu trigger."
       },
       "height": {
         "$value": "{ki.layout.spacing.18xl}",
         "$description": "Height of a normal application header."
+      },
+      "height-compact": {
+        "$value": "{ki.layout.spacing.16xl}",
+        "$description": "Height of a small application header."
       },
       "sticky-padding-block-start": {
         "$type": "dimension",

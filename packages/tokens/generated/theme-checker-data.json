@@ -3376,6 +3376,7 @@
     ["top-nav-menu-radius",2],
     ["top-nav-padding-inline",2],
     ["top-nav-sticky-padding-block-start",2],
+    ["top-nav-trigger-radius",2],
     ["transparent-inverse",1],
     ["tree-backdrop-filter",0],
     ["tree-bg",1],
