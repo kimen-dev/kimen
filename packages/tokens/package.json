@@ -117,6 +117,7 @@
           "!{projectRoot}/generated/**",
           "{workspaceRoot}/packages/elements/src/components/**/*",
           "{workspaceRoot}/packages/elements/src/utils/**/*.css",
+          "{workspaceRoot}/packages/elements/scripts/component-metadata.mjs",
           "{workspaceRoot}/scripts/lib/component-token-usage.mjs",
           "{workspaceRoot}/scripts/lib/token-inventory.mjs"
         ]

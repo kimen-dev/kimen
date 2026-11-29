@@ -243,6 +243,25 @@ retired.
 - The glyphs ship with the component, through the per-icon registry modules
   of spec 069; a consumer imports nothing to see them.
 
+## Amendment A3: the icon leads the text by default *(decided 2026-11-29)*
+
+The founder chose to move the icon from above the text in Figma master
+`Alert 12074:6202` (A1) to the inline start of the text in both onmars and
+Material 3. The card uses two columns when an icon is present. The icon
+frame is centred on the first line of the heading, or of the message when
+the heading is absent: the shorter of the frame and that line box moves down
+by half the difference, so the frame, the first line and the dismiss control
+share one row. Actions sit below the message in the text column. The
+dismiss control stays in the top inline-end corner, with room left for it
+by the text. Without an icon, the text takes the card's available width.
+
+The default inline frame is 24px, matching the onmars heading line box,
+with a 16px glyph. Its column gap uses `ki.alert.icon-gap`, which aliases
+`ki.space.xl` (12px at regular density). The reflected `layout` attribute
+defaults to `inline`. `layout="stacked"` keeps the A1 vertical arrangement
+and 32px icon frame. S21, S22 and S32 describe the amended default. S38 and
+S39 cover the stacked option and the inline layout without a heading.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Understand a persistent status message (Priority: P1)
@@ -355,12 +374,10 @@ neutral rendering.
 
 ---
 
-### User Story 5 - Recognize the message and respond to it in place (Priority: P2, Amendment A1)
+### User Story 5 - Recognize the message and respond to it in place (Priority: P2, Amendments A1–A3)
 
-A person sees the alert in the MarsUI anatomy: an elevated card inside a
-glass shell, an icon at its top that marks the kind of message at a glance,
-and the responses the message offers ("Stay signed in", "Retry") right below
-the message.
+A person sees the tone icon beside the alert text and the responses the
+message offers ("Stay signed in", "Retry") directly below the message.
 They respond with pointer or keyboard without leaving the alert; assistive
 technology announces the message alone, and the icon and the actions never
 pad an alert that has neither.
@@ -369,7 +386,7 @@ pad an alert that has neither.
 adds the alert's one missing ability, responding in place; it builds on the
 message and dismissal behavior above.
 
-**Independent Test**: S20–S35.
+**Independent Test**: S20–S39.
 
 ### Edge Cases
 
@@ -551,17 +568,23 @@ Feature: Alert
     And the card has 12px of padding, 12px corners, a hairline edge and no elevation
 
   # S21
-  Scenario: A slotted icon heads the card in a round 32px frame
-    Given an onmars page with an alert holding an icon, the heading "Backup completed" and a message
+  Scenario Outline: A slotted icon leads the heading in a round 24px frame
+    Given a <theme> page with an alert holding an icon, the heading "Backup completed" and a message
     When the page renders
-    Then the icon sits at the top of the card in a round 32px frame, above the heading
-    And the heading starts 12px below the icon
+    Then the round 24px icon frame sits at the inline start, centred on the heading's first line
+    And the text starts 12px after the icon in the writing direction
+
+    Examples:
+      | theme     |
+      | onmars    |
+      | material3 |
 
   # S22
   Scenario: An alert without an icon reserves no space for one
     Given an onmars page with an alert holding the heading "Backup completed" and no icon
     When the page renders
     Then the heading starts at the top of the card, 12px from its edge
+    And the text takes the full width inside the card's padding
 
   # S23
   Scenario: Slotted actions sit in a row after the message
@@ -645,8 +668,8 @@ Feature: Alert
   Scenario: Icon, dismiss control and actions follow a right-to-left document
     Given a right-to-left document with a dismissible alert holding an icon and the actions "Sign out" and "Stay signed in"
     When the page renders
-    Then the icon sits at the top right of the card and the dismiss control in its top left corner
-    And "Sign out" is the rightmost action
+    Then the icon leads on the right, 12px from the text, and the dismiss control sits in the top left corner
+    And the rightmost action "Sign out" starts at the text's right edge
 
   # S33
   Scenario: Under forced colors the alert keeps its edge and a visible icon
@@ -683,13 +706,30 @@ Feature: Alert
     Given a danger alert holding its own icon and the heading "Payment failed"
     When the page renders
     Then the icon frame shows the slotted icon and no other glyph
+
+  # Amendment A3 (decided 2026-11-29): the icon leads the text by default
+  # Family: core behavior
+  # S38
+  Scenario: An alert can stack its icon above its text
+    Given an alert set to the stacked layout with an icon, a heading and a message
+    When the page renders
+    Then the round 32px icon frame sits above the heading
+    And the text starts 12px below the icon at the same inline edge
+
+  # S39
+  Scenario: The icon leads the message when an alert has no heading
+    Given a dismissible alert with an icon, a message and the action "Retry", without a heading
+    When the page renders
+    Then the icon is centred on the message's first line
+    And "Retry" appears below the message in the text column
+    And the message leaves room for the dismiss control at the top inline end
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S19, S20, S21, S22, S23, S24, S25, S26, S35, S36, S37 | |
+| Core behavior | S1, S2, S3, S4, S5, S19, S20, S21, S22, S23, S24, S25, S26, S35, S36, S37, S38, S39 | |
 | Keyboard path | S6, S7, S8, S16, S27, S28 | |
 | Assistive-tech outcome | S9, S10, S11, S12, S17, S18, S29, S30, S36 | |
 | Form participation | | N/A — ki-alert is a feedback message, not a form control: it holds no user-entered value, submits nothing and is not form-associated (the charter's form-associated set for this batch is input, textarea, select, checkbox, radio-group, switch). |
@@ -825,6 +865,18 @@ Amendment A2 (decided 2026-11-20):
   `circle-check`, `triangle-alert`, `octagon-alert`), presentational like a
   slotted icon. A slotted icon MUST replace it. The neutral tone and
   unrecognized tones MUST draw no glyph. The glyphs ship with the component.
+
+Amendment A3 (decided 2026-11-29):
+
+- **FR-026** *(amends FR-014, FR-016, FR-017, FR-020, FR-023)*: In the default
+  inline layout, the card MUST put the icon at inline start alongside the
+  first text line and place actions below the message in the text column.
+  Without an icon, that column MUST fill the available width. Text MUST
+  reserve space for the dismiss control at the top inline end. The icon
+  column gap, frame and glyph sizes MUST resolve through component tokens.
+- **FR-027**: The alert MUST expose a reflected `layout` attribute with the
+  default `inline` and the `stacked` option. The stacked layout MUST retain
+  the A1 icon, text and actions arrangement and its frame size.
 
 ## Constitutional Surface *(mandatory)*
 

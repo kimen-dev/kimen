@@ -18,9 +18,11 @@ submits later. Always provide a visible label in the default slot.
 Use `checked="false"` or omit `checked` to start unchecked.
 
 <Demo
-  code={`<ki-checkbox>Unchecked</ki-checkbox>
-<ki-checkbox checked>Checked</ki-checkbox>
-<ki-checkbox disabled>Disabled</ki-checkbox>`}
+  code={`<ki-checkbox-group label="Checkbox states">
+  <ki-checkbox value="unchecked">Unchecked</ki-checkbox>
+  <ki-checkbox value="checked" checked>Checked</ki-checkbox>
+  <ki-checkbox value="disabled" disabled>Disabled</ki-checkbox>
+</ki-checkbox-group>`}
 />
 
 ### Indeterminate
@@ -39,8 +41,8 @@ through native constraint validation:
 <Demo
   layout="block"
   code={`<form onsubmit="event.preventDefault()">
-  <ki-checkbox name="newsletter" value="weekly">Weekly digest</ki-checkbox>
-  <ki-checkbox name="tos" required>I accept the terms</ki-checkbox>
+  <div><ki-checkbox name="newsletter" value="weekly">Weekly digest</ki-checkbox></div>
+  <div><ki-checkbox name="tos" required>I accept the terms</ki-checkbox></div>
   <ki-button variant="primary">Sign up</ki-button>
 </form>`}
 />

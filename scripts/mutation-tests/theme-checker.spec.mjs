@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 
 import { checkTheme } from '../../packages/tokens/theme-checker/check-theme.mjs';
 
-it('reports errors in source order with a useful location and fix', () => {
+it('reports findings in source order with a useful location and fix', () => {
   const file = 'theme-mistakes.css';
   const css = readFileSync(
     new URL(`../../packages/tokens/scripts/fixtures/${file}`, import.meta.url),
@@ -18,7 +18,9 @@ it('reports errors in source order with a useful location and fix', () => {
     ['type-mismatch', 7],
     ['type-mismatch', 8],
     ['type-mismatch', 9],
-    ['mode-token', 14],
+    ['type-mismatch', 10],
+    ['unblurred-translucent-panel', 11],
+    ['mode-token', 21],
   ]);
   expect(findings[0]).toMatchObject({
     file,

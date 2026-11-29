@@ -18,7 +18,11 @@ type Story = StoryObj<JSX.KiSkeleton>;
 
 export const Playground: Story = {
   render: (args) => (
-    <section aria-label="Loading preview" aria-busy="true" style={{ maxInlineSize: '18rem' }}>
+    <section
+      aria-label="Loading preview"
+      aria-busy="true"
+      style={{ inlineSize: '100%', maxInlineSize: '18rem' }}
+    >
       <ki-skeleton {...args} />
     </section>
   ),
@@ -32,6 +36,8 @@ export const ProjectCard: Story = {
       style={{
         display: 'grid',
         gap: 'var(--ki-space-md)',
+        boxSizing: 'border-box',
+        inlineSize: '100%',
         maxInlineSize: '18rem',
         padding: 'var(--ki-space-xl)',
         border: 'var(--ki-border-hairline-base-em)',
@@ -57,7 +63,11 @@ export const ProjectCard: Story = {
 
 export const AssistantReply: Story = {
   render: () => (
-    <section aria-label="Assistant is writing" aria-busy="true" style={{ maxInlineSize: '16rem' }}>
+    <section
+      aria-label="Assistant is writing"
+      aria-busy="true"
+      style={{ inlineSize: '100%', maxInlineSize: '16rem' }}
+    >
       <ki-skeleton lines={3} />
     </section>
   ),

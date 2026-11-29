@@ -164,7 +164,16 @@ test('S6 browser setups isolate shared input and page-level capability emulation
   const instances = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: 'chromium' });
   assert.deepEqual(
     instances.map(({ name }) => name),
-    ['chromium-light', 'chromium-dark', 'chromium-reduced-motion', 'chromium-pointer-capability'],
+    [
+      'chromium-light',
+      'chromium-dark',
+      'chromium-reduced-motion',
+      'chromium-pointer-capability',
+      'chromium-overlay-arrow-1',
+      'chromium-overlay-arrow-1.25',
+      'chromium-overlay-arrow-1.5',
+      'chromium-overlay-arrow-2',
+    ],
   );
   for (const instance of instances) {
     assert.equal(
@@ -178,6 +187,13 @@ test('S6 browser setups isolate shared input and page-level capability emulation
   const pointerCapability = instances.find(({ name }) => name === 'chromium-pointer-capability');
   assert.ok(light, 'missing ordinary light-browser setup');
   assert.ok(pointerCapability, 'missing isolated pointer-capability setup');
+  const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
+  assert.ok(light.exclude?.includes(overlayArrowSpec));
+  for (const instance of instances.filter(({ name }) =>
+    name.startsWith('chromium-overlay-arrow-'),
+  )) {
+    assert.deepEqual(instance.include, [overlayArrowSpec]);
+  }
   const inputDeviceSpecs = [
     'browser-tests/pointer-capability.browser.spec.ts',
     'src/components/ki-icon/ki-icon.browser.spec.ts',

@@ -60,3 +60,10 @@ Feature: Check Kimen theme CSS
     Given a theme checks preference settings on roots, ancestors, and related elements
     When the author checks the stylesheet
     Then the checker suggests mode tokens only for preferences applied to the target by a document or theme root
+
+  # S11
+  Scenario: A translucent floating panel without a backdrop filter gets a warning
+    Given a theme sets a translucent floating panel fill and disables its backdrop filter
+    When the author checks the stylesheet
+    Then the checker warns about the floating panel fill
+    And intentionally translucent scrims are exempt

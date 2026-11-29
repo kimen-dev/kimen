@@ -139,16 +139,25 @@
   inset-inline-start: calc(anchor(self-end) + var(--_ki-tooltip-offset));
 }
 
-/* The arrow is a square rotated 45 degrees and clipped to the half outside the bubble so
- * translucent fills do not overlap. Offset it along the edge to keep it pointed at the trigger
- * when the bubble shifts. Zero depth hides it. Inline placements swap the physical clipping sides
- * in RTL. */
+/* A rotated square clipped to a triangle. Move its base inside the bubble by
+ * 2 CSS pixels so the base and the bubble's edge never share a device pixel,
+ * and grow the triangle by the same depth to keep its exposed outline and
+ * tip. Chromium can paint the rotated box half a device pixel off its layout
+ * position, so 1 pixel left a faint seam at 125 % in software raster.
+ * A zero size removes it.
+ * The base still follows the trigger when the bubble shifts to stay on screen.
+ * Inline placements turn the triangle toward the trigger in either direction. */
 .arrow {
-  --_ki-tooltip-arrow-side: calc(var(--ki-tooltip-arrow-size) * 1.4142);
+  --_ki-tooltip-arrow-overlap: min(2px, var(--ki-tooltip-arrow-size));
+  --_ki-tooltip-arrow-side: calc(
+    (var(--ki-tooltip-arrow-size) + var(--_ki-tooltip-arrow-overlap)) *
+    1.4142
+  );
   --_ki-tooltip-arrow-out: calc(
     var(--_ki-tooltip-arrow-side) /
     -2 -
-    var(--ki-tooltip-border-width)
+    var(--ki-tooltip-border-width) +
+    var(--_ki-tooltip-arrow-overlap)
   );
   --_ki-tooltip-arrow-along: calc(50% - var(--_ki-tooltip-arrow-side) / 2);
 
@@ -159,6 +168,7 @@
   border-radius: var(--ki-tooltip-arrow-radius);
   pointer-events: none;
   rotate: 45deg;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
 .placement-top > .arrow,
@@ -184,32 +194,31 @@
 .placement-top > .arrow {
   inset-block-end: var(--_ki-tooltip-arrow-out);
   background: var(--_ki-tooltip-arrow-bg-end);
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
 .placement-bottom > .arrow {
   inset-block-start: var(--_ki-tooltip-arrow-out);
   background: var(--_ki-tooltip-arrow-bg-start);
-  clip-path: polygon(0 100%, 0 0, 100% 0);
+  rotate: -135deg;
 }
 
 /* Before the trigger: the arrow leaves the end edge; after it, the start edge. */
 .placement-start > .arrow {
   inset-inline-end: var(--_ki-tooltip-arrow-out);
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  rotate: -45deg;
 }
 
 .placement-end > .arrow {
   inset-inline-start: var(--_ki-tooltip-arrow-out);
-  clip-path: polygon(100% 100%, 0 100%, 0 0);
+  rotate: 135deg;
 }
 
 :host(:dir(rtl)) .placement-start > .arrow {
-  clip-path: polygon(100% 100%, 0 100%, 0 0);
+  rotate: 135deg;
 }
 
 :host(:dir(rtl)) .placement-end > .arrow {
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  rotate: -45deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {

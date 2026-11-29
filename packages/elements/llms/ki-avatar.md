@@ -15,7 +15,6 @@ stack with overflow.
 as a clickable control (compose the avatar inside an
 interactive host such as ki-button), for logos or arbitrary illustrations
 (plain `img`), or unlabeled when no adjacent text names the identity.
-Use the counter slot for a decorative count or presence dot.
 
 ## Examples
 
@@ -41,6 +40,18 @@ Beside a visible name the avatar is decorative — omit `label` so assistive tec
 <ki-avatar label="Ana García" initials="AG" size="xl"></ki-avatar>
 ```
 
+Use `ki-counter dot` in the `counter` slot for decorative presence when the avatar label already carries the state. Use `ki-status` in the `status` slot when presence needs its own accessible name. Both dots sit on the lower trailing edge of round avatars and in the lower trailing corner of square avatars.
+
+```html
+<ki-avatar label="Ana García, online" initials="AG">
+  <ki-counter slot="counter" tone="success" dot></ki-counter>
+</ki-avatar>
+
+<ki-avatar label="Sam Bel" initials="SB">
+  <ki-status slot="status" tone="success" label="Online" ring></ki-status>
+</ki-avatar>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-avatar`: the default, only the tokens ki-avatar needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -57,7 +68,8 @@ Beside a visible name the avatar is decorative — omit `label` so assistive tec
 
 ## Slots
 
-- `counter`: Decorative ki-counter. Counts sit at block-start inline-end and dots at block-end inline-end. Include its meaning in the avatar label.
+- `counter`: Decorative ki-counter. Counts sit at the top end, dots at the lower trailing edge. Include its meaning in the avatar label.
+- `status`: Labeled ki-status for presence with its own accessible name. The dot sits at the lower trailing edge.
 
 ## Parts
 
@@ -101,6 +113,7 @@ None.
 - `--ki-avatar-xxs-font-size`: Font size of initials at size xxs (10px). Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-avatar-xxs-icon-size`: Fallback icon size at size xxs (14px). Default: `var(--ki-space-2xl)`.
 - `--ki-avatar-xxs-size`: Box at size xxs (20px). Default: `var(--ki-space-5xl)`.
-- `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
+- `--ki-counter-dot-size`: Width and height of the presence dot. Default: `var(--ki-notification-marker-dot-size)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
+- `--ki-status-size`: 4px diameter of the status dot. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-sm)`.

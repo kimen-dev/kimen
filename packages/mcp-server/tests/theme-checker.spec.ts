@@ -22,6 +22,9 @@ it('S6: the MCP tool, CLI and export return the same findings', async () => {
   );
   expect(cli.status).toBe(1);
   const findings = checkTheme(css, { file });
+  expect(findings).toContainEqual(
+    expect.objectContaining({ code: 'unblurred-translucent-panel', severity: 'warning' }),
+  );
   expect(JSON.parse(cli.stdout)).toEqual(findings);
   const connection = await connect({ nodeFlags: CONTAINED_FLAGS });
   try {

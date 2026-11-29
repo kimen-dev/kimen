@@ -37,6 +37,10 @@
         "$value": "{ki.control.radius.item}",
         "$description": "Radius of a day and the ends of a range."
       },
+      "nav-disabled-fg": {
+        "$value": "{ki.text.muted}",
+        "$description": "Ink of unavailable month arrows."
+      },
       "selected-bg": {
         "$value": "{ki.surface.primary-med-em}",
         "$description": "Fill of a chosen day or range endpoint."

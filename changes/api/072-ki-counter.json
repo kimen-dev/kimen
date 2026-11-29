@@ -5,7 +5,6 @@
     "@kimen/tokens": "0.0.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-avatar/cssProperties/--ki-counter-ring-width": "f36171820ec2050cba7e0a945f39138d1339349ca76bb0abf6ff748ddee6d12c",
     "/packages/@kimen~1elements/components/ki-avatar/slots/counter": "6662874043a6b0aa5fe0d9e26f021f0c1dda7431717d6c8462905298c8ce350a",
     "/packages/@kimen~1elements/components/ki-counter": "f4fa58c1e91872fefae98be4b0d57320cb43adb878e4eb6e02074529d76455cf",
     "/packages/@kimen~1elements/components/ki-counter/attributes/dot": "22c7549c764bce6a376d49e303cf55ea41d4f5d931d6b5fdf42c06b9f0eb739c",
@@ -39,7 +38,6 @@
     "/packages/@kimen~1elements/components/ki-counter/properties/max": "fd8e85f7270fe5b322aee4666a94e1472cb25632c1816bea8a17c70670923be0",
     "/packages/@kimen~1elements/components/ki-counter/properties/tone": "38ddc057e81bd782f2c3b5131fff6c1e65d061595b109a6a44677e9a2314ec51",
     "/packages/@kimen~1elements/components/ki-counter/properties/value": "a4eac1e4c6bd7d1465b3dc8b1dcbae070191845886f459ede9744598bf01fc27",
-    "/packages/@kimen~1elements/components/ki-icon-button/cssProperties/--ki-counter-ring-width": "f36171820ec2050cba7e0a945f39138d1339349ca76bb0abf6ff748ddee6d12c",
     "/packages/@kimen~1elements/components/ki-icon-button/slots/counter": "afe3b7f20a88dff03fa349de6365d10b39e730ec787f473ceaadfcbdd992f8d1",
     "/packages/@kimen~1elements/exports/.~1ki-counter": "b227189364d1854dd2224f15d7f378caada43c92148d9420bb350b469f36c4e4",
     "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "d4b27435475e76a495098f79fb5f677b6d35972584143bcfbb25612b603195ca",

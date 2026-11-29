@@ -163,14 +163,14 @@ export declare interface KiAiLabel extends Components.KiAiLabel {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiAlert,
-  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'tone']
+  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'layout', 'tone']
 })
 @Component({
   selector: 'ki-alert',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'tone'],
+  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'layout', 'tone'],
 })
 export class KiAlert {
   protected el: HTMLKiAlertElement;
@@ -497,14 +497,14 @@ export declare interface KiCheckboxGroup extends Components.KiCheckboxGroup {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiChip,
-  inputs: ['disabled', 'removable', 'removeLabel', 'selected', 'size', 'type', 'value']
+  inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value']
 })
 @Component({
   selector: 'ki-chip',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'removable', 'removeLabel', 'selected', 'size', 'type', 'value'],
+  inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value'],
 })
 export class KiChip {
   protected el: HTMLKiChipElement;
@@ -938,14 +938,14 @@ export declare interface KiFabMenu extends Components.KiFabMenu {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiFabMenuItem,
-  inputs: ['href', 'iconName', 'value']
+  inputs: ['href', 'iconName', 'value', 'variant']
 })
 @Component({
   selector: 'ki-fab-menu-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['href', 'iconName', 'value'],
+  inputs: ['href', 'iconName', 'value', 'variant'],
 })
 export class KiFabMenuItem {
   protected el: HTMLKiFabMenuItemElement;

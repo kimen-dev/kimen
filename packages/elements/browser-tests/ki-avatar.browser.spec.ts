@@ -6,8 +6,10 @@ import onmarsFontsCss from '@kimen/tokens/css/onmars-fonts.css?inline';
 // Stencil never compiles them; the build gate runs before type-aware gates.
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { commands } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-avatar.js';
+import { defineCustomElement as defineCounter } from '../dist/components/ki-counter.js';
+import { defineCustomElement as defineStatus } from '../dist/components/ki-status.js';
 import { expectAccessible } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { alphaOf, applyTextSpacing, paintContrast } from './contracts';
@@ -31,6 +33,8 @@ const BROKEN_PORTRAIT = 'data:image/png;base64,broken';
 
 beforeAll(() => {
   defineCustomElement();
+  defineCounter();
+  defineStatus();
 });
 
 /** A guaranteed-valid portrait produced locally: no network, no fixtures. */
@@ -171,6 +175,17 @@ function boxOf(el: KiAvatarElement): HTMLElement {
     throw new Error('ki-avatar did not render its box');
   }
   return box;
+}
+
+async function addPresence(avatar: KiAvatarElement, slot: 'counter' | 'status', label = 'Online') {
+  const marker = document.createElement(`ki-${slot}`);
+  marker.slot = slot;
+  if (slot === 'counter') marker.setAttribute('dot', '');
+  else marker.setAttribute('label', label);
+  avatar.append(marker);
+  const part = slot === 'counter' ? 'indicator' : 'dot';
+  await expect.poll(() => marker.shadowRoot?.querySelector(`[part="${part}"]`)).toBeTruthy();
+  return marker;
 }
 
 describe('ki-avatar', () => {
@@ -344,9 +359,7 @@ describe('ki-avatar', () => {
   it('S8 exposes a labeled avatar as one named image with no interactive role', async () => {
     cleanup();
     const el = await mount(landmark(), { label: 'Ana García', initials: 'AG' });
-    expect(el.getAttribute('role')).toBe('img');
-    expect(el.getAttribute('aria-label')).toBe('Ana García');
-    expect(el.getAttribute('aria-hidden')).toBeNull();
+    await expect.element(page.getByRole('img', { name: 'Ana García' })).toBeVisible();
     expect(el.getAttribute('tabindex')).toBeNull();
 
     await expectAccessible(document.body);
@@ -361,11 +374,61 @@ describe('ki-avatar', () => {
     text.textContent = 'Ana García';
     row.appendChild(text);
 
-    expect(el.getAttribute('aria-hidden')).toBe('true');
-    expect(el.getAttribute('role')).toBeNull();
-    expect(el.getAttribute('aria-label')).toBeNull();
+    expect(boxOf(el).getAttribute('aria-hidden')).toBe('true');
+    await expect.element(page.getByRole('img')).not.toBeInTheDocument();
     expect(row.textContent).toContain('Ana García');
 
+    await expectAccessible(document.body);
+  });
+
+  it.each(['ltr', 'rtl'] as const)(
+    'S16 places both presence dots on the avatar edge in %s',
+    async (dir) => {
+      cleanup();
+      await browserCommands.emulateReducedMotion('reduce');
+      try {
+        const row = document.createElement('div');
+        row.dir = dir;
+        landmark().append(row);
+        const direction = dir === 'ltr' ? 1 : -1;
+
+        for (const slot of ['counter', 'status'] as const) {
+          for (const size of AVATAR_SIZES) {
+            const avatar = await mount(row, { initials: 'AG', size });
+            const marker = await addPresence(avatar, slot);
+            const box = boxOf(avatar).getBoundingClientRect();
+            const dot = marker.getBoundingClientRect();
+            const x = direction * (dot.left + dot.width / 2 - (box.left + box.width / 2));
+            const y = dot.top + dot.height / 2 - (box.top + box.height / 2);
+            const distanceFromEdge = Math.hypot(x, y) - box.width / 2;
+            expect(Math.abs(distanceFromEdge), `${slot} ${size} circle`).toBeLessThanOrEqual(0.5);
+            expect(Math.abs(x - y), `${slot} ${size} diagonal`).toBeLessThanOrEqual(0.5);
+            expect(y).toBeGreaterThan(0);
+
+            avatar.style.setProperty('--ki-avatar-radius', '0px');
+            const squareDot = marker.getBoundingClientRect();
+            expect(squareDot.bottom).toBeCloseTo(box.bottom);
+            if (dir === 'ltr') expect(squareDot.right).toBeCloseTo(box.right);
+            else expect(squareDot.left).toBeCloseTo(box.left);
+          }
+        }
+      } finally {
+        await browserCommands.emulateReducedMotion(null);
+        cleanup();
+      }
+    },
+  );
+
+  it('S17 exposes labeled statuses independently of the avatar name', async () => {
+    cleanup();
+    const named = await mount(landmark(), { label: 'Ana García', initials: 'AG' });
+    const decorative = await mount(landmark(), { initials: 'SB' });
+    await addPresence(named, 'status');
+    await addPresence(decorative, 'status', 'Busy');
+
+    for (const name of ['Ana García', 'Online', 'Busy']) {
+      await expect.element(page.getByRole('img', { name })).toBeVisible();
+    }
     await expectAccessible(document.body);
   });
 

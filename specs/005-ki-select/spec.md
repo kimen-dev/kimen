@@ -415,6 +415,19 @@ Feature: Select
     Given a select with a custom trigger hover background
     When the user hovers over the trigger
     Then the trigger shows the themed hover background
+
+  # S30
+  Scenario: The onmars listbox uses the opaque raised surface
+    Given a select and a combobox under the same onmars color scheme
+    When the user opens each listbox
+    Then the select listbox is opaque and matches the combobox listbox
+    And the select listbox paints without a background image or backdrop filter
+
+  # S31
+  Scenario: The select minimum width can be themed
+    Given an empty select with a custom minimum width in a content-sized row
+    When the row renders
+    Then the select uses the themed minimum width
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -425,7 +438,7 @@ Feature: Select
 | Keyboard path | S6, S7, S8, S9, S10, S21, S22, S23, S27 | |
 | Assistive-tech outcome | S11, S12 | |
 | Form participation | S13, S14, S15, S16, S24 | |
-| Theming | S17, S18, S19, S29 | |
+| Theming | S17, S18, S19, S29, S30, S31 | |
 
 ## Requirements *(mandatory)*
 

@@ -34,14 +34,14 @@ import { defaultGlyphForTone, type KiAlertTone, liveExposureForTone } from './ki
  * `circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.
  *
  * @slot - Message body. It lives inside the live-region boundary.
- * @slot icon - Optional decorative glyph shown in a round frame at the top of
- * the card, in the tone's colors. Hidden from assistive technology: it never
+ * @slot icon - Decorative glyph in a round, tone-colored frame beside the text
+ * by default or above it with `layout="stacked"`. Hidden from assistive technology: it never
  * carries meaning the heading and message lack. Without one, a non-neutral
  * alert draws its tone's default glyph. When to use: replace the default
  * glyph, or give a neutral alert one. When NOT to use: never as the only cue
  * for the message.
- * @slot actions - Optional responses to this message, in a row at the bottom
- * of the card, outside the live region. Slot `size="sm"` buttons. The alert
+ * @slot actions - Optional responses in a row below the message, aligned with
+ * the text, outside the live region. Slot `size="sm"` buttons. The alert
  * never activates them and an action does not dismiss the alert; the
  * application does, by setting `dismissed`. When NOT to use: a response the
  * person cannot skip belongs in `ki-dialog`.
@@ -76,6 +76,11 @@ export class KiAlert {
    * @default 'neutral'
    */
   @Prop({ reflect: true }) tone: KiAlertTone | (string & {}) = 'neutral';
+
+  /** Layout of the icon relative to the text. Use `stacked` to place it above the text.
+   * @default 'inline'
+   */
+  @Prop({ reflect: true }) layout: 'inline' | 'stacked' = 'inline';
 
   /**
    * Optional emphasized text rendered before the message inside the live
@@ -204,33 +209,35 @@ export class KiAlert {
               {glyph === undefined ? null : <ki-icon name={glyph} />}
             </slot>
           </span>
-          <div class="live" role={liveExposureForTone(this.tone)}>
-            {heading ? <strong part="heading">{heading}</strong> : null}
-            <div part="message">
-              <slot />
+          <div class="content">
+            <div class="live" role={liveExposureForTone(this.tone)}>
+              {heading ? <strong part="heading">{heading}</strong> : null}
+              <div part="message">
+                <slot />
+              </div>
             </div>
-          </div>
-          {this.dismissible ? (
-            <button
-              type="button"
-              tabIndex={0}
-              part="dismiss"
-              aria-label={this.dismissLabel}
-              onClick={this.handleDismiss}
-              onKeyDown={startKeyboardPress}
-              onKeyUp={releaseKeyboardPress}
-              onBlur={endKeyboardPress}
-            >
-              <svg aria-hidden="true" viewBox="0 0 16 16">
-                <path
-                  fill="currentColor"
-                  d="M3.3 2.3 8 7l4.7-4.7 1 1L9 8l4.7 4.7-1 1L8 9l-4.7 4.7-1-1L7 8 2.3 3.3z"
-                />
-              </svg>
-            </button>
-          ) : null}
-          <div part="actions">
-            <slot name="actions" onSlotchange={this.syncSlotState} />
+            {this.dismissible ? (
+              <button
+                type="button"
+                tabIndex={0}
+                part="dismiss"
+                aria-label={this.dismissLabel}
+                onClick={this.handleDismiss}
+                onKeyDown={startKeyboardPress}
+                onKeyUp={releaseKeyboardPress}
+                onBlur={endKeyboardPress}
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16">
+                  <path
+                    fill="currentColor"
+                    d="M3.3 2.3 8 7l4.7-4.7 1 1L9 8l4.7 4.7-1 1L8 9l-4.7 4.7-1-1L7 8 2.3 3.3z"
+                  />
+                </svg>
+              </button>
+            ) : null}
+            <div part="actions">
+              <slot name="actions" onSlotchange={this.syncSlotState} />
+            </div>
           </div>
         </div>
       </div>

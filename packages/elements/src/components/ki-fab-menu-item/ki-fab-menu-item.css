@@ -8,12 +8,23 @@
 }
 
 [part="control"] {
+  --_ki-fab-item-rest-bg: var(--ki-fab-menu-item-bg);
+  --_ki-fab-item-ink: var(--ki-fab-menu-item-fg);
+  --_ki-fab-item-hover-bg: var(--ki-fab-menu-item-hover-bg);
+  --_ki-fab-item-hover-overlay: var(--ki-fab-menu-item-hover-overlay);
+  --_ki-fab-item-active-bg: var(--ki-fab-menu-item-active-bg);
+  --_ki-fab-item-active-overlay: var(--ki-fab-menu-item-active-overlay);
+  --_ki-fab-item-target-min: var(--ki-density-target-min);
+  --_ki-fab-item-state-image:
+    linear-gradient(var(--_ki-fab-item-overlay), var(--_ki-fab-item-overlay)),
+    var(--ki-fab-menu-item-bg-image);
+
   display: flex;
   align-items: center;
   gap: var(--ki-fab-menu-item-content-gap);
   box-sizing: border-box;
-  min-inline-size: max(var(--ki-fab-menu-item-height), var(--ki-density-target-min));
-  min-block-size: max(var(--ki-fab-menu-item-height), var(--ki-density-target-min));
+  min-inline-size: max(var(--ki-fab-menu-item-height), var(--_ki-fab-item-target-min));
+  min-block-size: max(var(--ki-fab-menu-item-height), var(--_ki-fab-item-target-min));
   max-inline-size: 100%;
   margin: 0;
   padding-block: var(--ki-fab-menu-item-padding-block);
@@ -21,11 +32,11 @@
   appearance: none;
   border: var(--ki-fab-menu-item-border-width) solid var(--ki-fab-menu-item-border-color);
   border-radius: var(--ki-fab-menu-item-radius);
-  background-color: var(--ki-fab-menu-item-bg);
-  background-image: var(--ki-fab-menu-item-bg-image);
+  background-color: var(--_ki-fab-item-state-bg, var(--_ki-fab-item-rest-bg));
+  background-image: var(--_ki-fab-item-state-image, var(--ki-fab-menu-item-bg-image));
   backdrop-filter: var(--ki-fab-menu-item-backdrop-filter);
-  color: var(--ki-fab-menu-item-fg);
-  box-shadow: var(--ki-fab-menu-item-shadow);
+  color: var(--_ki-fab-item-ink);
+  box-shadow: var(--_ki-fab-item-shadow, var(--ki-fab-menu-item-shadow));
   cursor: pointer;
   font-family: inherit;
   font-size: var(--ki-fab-menu-item-font-size);
@@ -50,9 +61,53 @@
   outline-offset: var(--ki-focus-ring-offset);
 }
 
+@media (pointer: coarse) {
+  [part="control"] {
+    --_ki-fab-item-target-min: max(var(--ki-density-target-min), var(--ki-fab-coarse-min-size));
+  }
+}
+
 @media (hover: hover) {
   [part="control"]:hover {
-    box-shadow: var(--ki-fab-menu-item-hover-shadow);
+    --_ki-fab-item-state-bg: var(--_ki-fab-item-hover-bg);
+    --_ki-fab-item-overlay: var(--_ki-fab-item-hover-overlay);
+    --_ki-fab-item-shadow: var(--ki-fab-menu-item-hover-shadow);
+  }
+}
+
+[part="control"]:active {
+  --_ki-fab-item-state-bg: var(--_ki-fab-item-active-bg);
+  --_ki-fab-item-overlay: var(--_ki-fab-item-active-overlay);
+  --_ki-fab-item-shadow: var(--ki-fab-menu-item-shadow);
+}
+
+:host([variant="primary"]) [part="control"] {
+  --_ki-fab-item-rest-bg: var(--ki-fab-menu-item-primary-bg);
+  --_ki-fab-item-ink: var(--ki-fab-menu-item-primary-fg);
+  --_ki-fab-item-hover-bg: var(--ki-fab-menu-item-primary-hover-bg);
+  --_ki-fab-item-hover-overlay: var(--ki-fab-menu-item-primary-hover-overlay);
+  --_ki-fab-item-active-bg: var(--ki-fab-menu-item-primary-active-bg);
+  --_ki-fab-item-active-overlay: var(--ki-fab-menu-item-primary-active-overlay);
+}
+
+:host([variant="surface"]) [part="control"] {
+  --_ki-fab-item-rest-bg: var(--ki-fab-menu-item-surface-bg);
+  --_ki-fab-item-ink: var(--ki-fab-menu-item-surface-fg);
+  --_ki-fab-item-hover-bg: var(--ki-fab-menu-item-surface-hover-bg);
+  --_ki-fab-item-hover-overlay: var(--ki-fab-menu-item-surface-hover-overlay);
+  --_ki-fab-item-active-bg: var(--ki-fab-menu-item-surface-active-bg);
+  --_ki-fab-item-active-overlay: var(--ki-fab-menu-item-surface-active-overlay);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="control"] {
+    transition-property: background-color, box-shadow, transform;
+    transition-duration: var(--ki-motion-duration-fast);
+    transition-timing-function: var(--ki-motion-easing-out);
+  }
+
+  [part="control"]:active {
+    transform: scale(0.98);
   }
 }
 
@@ -60,6 +115,7 @@
   [part="control"] {
     border: var(--ki-fab-forced-colors-border-width) solid ButtonBorder;
     background-color: ButtonFace;
+    background-image: none;
     color: ButtonText;
   }
 
@@ -67,7 +123,9 @@
     color: LinkText;
   }
 
-  [part="control"]:focus-visible {
-    outline-color: Highlight;
+  [part="control"]:focus-visible,
+  [part="control"]:active {
+    outline: var(--ki-focus-ring-width) solid Highlight;
+    outline-offset: var(--ki-focus-ring-offset);
   }
 }

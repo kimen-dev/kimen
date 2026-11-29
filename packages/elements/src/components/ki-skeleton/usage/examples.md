@@ -10,24 +10,24 @@ defineCustomElement();
 ## Match the expected layout
 
 ```html
-<section aria-label="Assistant is writing" aria-busy="true">
+<section aria-label="Assistant is writing" aria-busy="true" style="inline-size:100%;max-inline-size:16rem">
   <ki-skeleton lines="3"></ki-skeleton>
 </section>
 
-<section aria-label="Loading project" aria-busy="true">
+<section aria-label="Loading project" aria-busy="true" style="inline-size:100%;max-inline-size:18rem">
   <ki-skeleton shape="circle" size="2.5rem"></ki-skeleton>
   <ki-skeleton shape="rect" block-size="6rem"></ki-skeleton>
 </section>
 ```
 
-The last of multiple text lines is shorter. Use `inline-size` and `block-size` to match the dimensions of the incoming content. Set `animated="false"` to use a static fill.
+The `text` and `rect` shapes fill their container by default. Give the container a width in a flex or inline layout. The last of multiple text lines is shorter. Use `inline-size` and `block-size` on the skeleton to match the dimensions of the incoming content. Set `animated="false"` to use a static fill.
 
 ## Skip the flash on fast loads
 
 Reserve the expected block size immediately. Use `hidden` until the request has been pending for about 300 ms.
 
 ```html
-<section id="project" aria-label="Loading project" aria-busy="true" style="min-block-size:6rem">
+<section id="project" aria-label="Loading project" aria-busy="true" style="inline-size:100%;min-block-size:6rem">
   <ki-skeleton hidden shape="rect" block-size="6rem"></ki-skeleton>
 </section>
 ```

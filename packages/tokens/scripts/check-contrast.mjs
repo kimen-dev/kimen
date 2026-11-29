@@ -379,6 +379,8 @@ const SEMANTIC_LAYERS = new Set([
 // ki-card's single surface pair) is swept too — a required middle segment
 // silently dropped every component that names its base pair without a state
 // (Codex review of 009).
+const FAB_STATE_BG =
+  /^(--ki-fab(?:-menu-trigger|-menu-item)?(?:-primary|-surface)?)-(?:hover|active)-bg$/u;
 const COMPONENT_BG_PATTERN = /^--ki-([a-z][a-z0-9]*)(?:-[\w-]+)?-bg$/u;
 // The canary: button is the foundational component and is always present, so a
 // zero-button sweep means the naming convention drifted (the old zero-length
@@ -416,7 +418,11 @@ export function componentPairs(declarations) {
     if (!match || SEMANTIC_LAYERS.has(match[1]) || /-disabled-/u.test(name)) {
       continue;
     }
-    const foregrounds = [name.replace(/-bg$/u, '-fg'), ...(SHARED_SURFACE_FOREGROUNDS[name] ?? [])];
+    const fab = name.match(FAB_STATE_BG);
+    const foregrounds = [
+      fab ? `${fab[1]}-fg` : name.replace(/-bg$/u, '-fg'),
+      ...(SHARED_SURFACE_FOREGROUNDS[name] ?? []),
+    ];
     for (const text of foregrounds) {
       if (declarations.has(text)) {
         pairs.push({
@@ -952,7 +958,11 @@ export function overlayRamps(declarations) {
       ...entry,
       // The overlay is tone-independent; the fill it washes is not. Every rest
       // fill under the same stem is a surface this pair has to work over.
-      fills: [...declarations.keys()].filter((name) => isRestFillOf(entry.stem, name)),
+      fills: [...declarations.keys()].filter(
+        (name) =>
+          (name === `${entry.stem}-bg` && FAB_STATE_BG.test(`${entry.stem}-hover-bg`)) ||
+          isRestFillOf(entry.stem, name),
+      ),
     }));
 }
 
@@ -1153,7 +1163,10 @@ const STATE_WASH = /-(?:hover|active|pressed|highlight|focus)-/u;
 const WASH_MAX_ALPHA = 0.5;
 const BUTTON_ACTIVE_BG = /^--ki-button-[a-z]+-[a-z]+-active-bg$/u;
 
-function pressWash(surface) {
+function stateWash(surface) {
+  if (FAB_STATE_BG.test(surface)) {
+    return surface.replace(/-bg$/u, '-overlay');
+  }
   if (/^--ki-button-primary-[a-z]+-active-bg$/u.test(surface)) {
     return '--ki-button-primary-active-overlay';
   }
@@ -1186,7 +1199,8 @@ function sweepOpaqueSurfaces(theme, scheme, declarations) {
     if (
       STATE_WASH.test(pair.surface) &&
       alpha <= WASH_MAX_ALPHA &&
-      !BUTTON_ACTIVE_BG.test(pair.surface)
+      !BUTTON_ACTIVE_BG.test(pair.surface) &&
+      !FAB_STATE_BG.test(pair.surface)
     ) {
       continue;
     }
@@ -1218,7 +1232,7 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
   ];
   for (const pair of textPairs) {
     const fill = painted(pair.surface);
-    const wash = pressWash(pair.surface);
+    const wash = stateWash(pair.surface);
     const surface = wash === null ? fill : painted(wash, fill);
     const text = painted(pair.text, surface);
     if (!isNeutral(surface) || !isNeutral(text)) continue;
@@ -1358,7 +1372,7 @@ function evaluateContext(theme, scheme, declarations) {
         rawSurface.a < 1
           ? compositeOver(rawSurface, parseColor(resolveCustomProperty(backdrop, declarations)))
           : rawSurface;
-      const wash = pressWash(pair.surface);
+      const wash = stateWash(pair.surface);
       const surface = wash === null ? fill : compositeOver(resolveColour(wash, declarations), fill);
       const ratio = contrastRatio(text, surface);
       if (ratio < min) {

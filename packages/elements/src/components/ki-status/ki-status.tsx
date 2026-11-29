@@ -7,12 +7,10 @@ export type KiStatusTone = 'neutral' | 'success' | 'danger' | 'info' | 'warning'
  *
  * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
  * on) the item it describes: presence on an avatar, health of a service
- * list entry, connection state in a toolbar. Label it (`label`) or pair it
- * with adjacent visible text — color is never the only carrier of the
- * meaning (WCAG 1.4.1).
+ * list entry, connection state in a toolbar. Use the avatar's `status` slot
+ * for edge placement. Label it (`label`) or pair it with visible state text.
  * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
- * never renders text), notification counters or the overlay attachment
- * mechanism (a future, separate nav-badge concern), messages that need
+ * never renders text), notification counts (ki-counter), messages that need
  * attention or announcement (ki-alert — the dot has no live region),
  * progress or loading (ki-progress). An unlabeled dot without adjacent
  * visible text is an authoring mistake (WCAG 1.4.1).

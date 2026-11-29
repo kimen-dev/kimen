@@ -57,5 +57,13 @@ export default {
       `<ki-icon-button variant="secondary" label="Add">${iconButtonGlyph}</ki-icon-button>` +
       '</div>',
     row(togglePairs),
+    row(`
+      <ki-icon-button label="Notifications, 3 unread">
+        ${iconButtonGlyph}<ki-counter slot="counter" value="3"></ki-counter>
+      </ki-icon-button>
+      <ki-icon-button label="Updates, new" dir="rtl">
+        ${iconButtonGlyph}<ki-counter slot="counter" dot></ki-counter>
+      </ki-icon-button>
+    `),
   ].join(''),
 } satisfies VisualGallery;

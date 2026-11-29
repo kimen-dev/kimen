@@ -1,4 +1,5 @@
 import { Component, Element, Event, type EventEmitter, h, Prop } from '@stencil/core';
+import type { KiFabVariant } from '../ki-fab/ki-fab';
 import type { KiFabMenuSelectDetail } from '../ki-fab-menu/ki-fab-menu';
 import { fabMenuActionValue } from '../ki-fab-menu/ki-fab-menu.actions';
 
@@ -26,6 +27,9 @@ export class KiFabMenuItem {
 
   /** Stable selection identifier. When omitted, the menu reports the trimmed visible label. */
   @Prop() value?: string;
+
+  /** Color variant of this action. The default uses the theme's menu action palette. */
+  @Prop({ reflect: true }) variant: KiFabVariant = 'secondary';
 
   /** Local command selection for a direct action binding. Links use native navigation. */
   @Event({ eventName: 'ki-select', bubbles: false, composed: false, cancelable: false })

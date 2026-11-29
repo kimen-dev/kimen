@@ -17,6 +17,7 @@ const meta = {
   },
   args: {
     tone: 'neutral',
+    layout: 'inline',
     heading: 'Status update',
     dismissible: false,
     dismissLabel: 'Dismiss',
@@ -28,6 +29,10 @@ export default meta;
 type Story = StoryObj<JSX.KiAlert>;
 
 export const Playground: Story = {};
+
+export const Stacked: Story = {
+  args: { layout: 'stacked', tone: 'info', heading: 'Scheduled maintenance' },
+};
 
 export const Tones: Story = {
   render: (args) => (

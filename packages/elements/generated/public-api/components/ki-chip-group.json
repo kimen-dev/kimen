@@ -28,7 +28,7 @@
       "reorderable": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+        "description": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -55,6 +55,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Gap between adjacent chips and rows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chip-group-insertion-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Color of the drag insertion marker.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chip-group-insertion-thickness": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the drag insertion marker.",
         "replacement": null,
         "required": false,
         "type": null
@@ -126,7 +142,7 @@
       "reorderable": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+        "description": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
         "replacement": null,
         "required": false,
         "type": "boolean"

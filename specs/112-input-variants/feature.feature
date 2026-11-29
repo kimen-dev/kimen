@@ -5,7 +5,7 @@ Feature: Input and textarea appearances and character limits
     Given an outlined and a filled example of each text field
     When the fields are displayed
     Then all labels are above their fields
-    And the outlined fields have a full border and the filled fields have a bottom indicator
+    And the outlined fields have a full border and the filled fields follow the theme’s shape
 
   # S2
   Scenario: The optional count tracks the current value alongside help
@@ -45,4 +45,5 @@ Feature: Input and textarea appearances and character limits
     Given outlined and filled text fields under either supported theme
     When a user focuses a field
     Then both appearances retain the same visible focus ring
-    And each enabled outline or bottom indicator has at least 3:1 contrast in light and dark
+    And each resting field boundary has at least 3:1 contrast in light and dark
+    And onmars filled fields have a neutral tint and the default field's visible hairline on all four sides

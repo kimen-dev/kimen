@@ -107,10 +107,9 @@ export class KiInput {
 
   /**
    * Field appearance. `default` uses the current theme, `outlined` draws a
-   * full border, and `filled` uses a tinted surface and bottom indicator.
-   * The visible label stays above the field.
-   * When to use: set an explicit appearance when fields must share a shape
-   * across themes.
+   * full border, and `filled` uses a tinted surface with a theme-defined
+   * shape. Material 3 draws a bottom indicator. The label stays above.
+   * When to use: choose an outlined or tinted field within a theme.
    *
    * @default 'default'
    */

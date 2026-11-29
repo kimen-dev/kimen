@@ -50,12 +50,13 @@ export const catalogGuidance: CatalogGuidance = {
       "dismissed": "Reflected dismissed state. User dismissal sets it; applications may also\nset or clear it. While true, the host remains in the document but renders no\nalert subtree and leaves the accessibility tree. Clearing it re-shows the\nalert and creates a dynamic live-region appearance.\n\nWhen to use: persist or restore acknowledgement state from application\ndata.\nWhen NOT to use: do not listen for programmatic changes as dismissal\nevents; `ki-dismiss` is only for user activation.",
       "dismissible": "Renders one native dismiss button when true. The button sits outside the\nlive-region boundary, so its accessible name is not announced as part of\nthe alert message. When false, the alert adds no tab stop.\n\nWhen to use: allow a person to acknowledge and clear a persistent message.\nWhen NOT to use: do not use dismissible for auto-expiring messages; those\nbelong to `ki-toast`.",
       "heading": "Optional emphasized text rendered before the message inside the live\nregion. Empty strings render no heading. The heading is a `strong`\nelement, not a document heading, so it never changes page outline.\n\nWhen to use: add a short label when it helps identify the status message.\nWhen NOT to use: do not use heading for page structure; use a real heading\noutside the alert when the document needs one.",
+      "layout": "Layout of the icon relative to the text. Use `stacked` to place it above the text.",
       "tone": "Semantic intent for visual styling and live-region urgency. `danger` and\n`warning` expose `role=\"alert\"`; `neutral`, `success`, `info`, absent, and\nunrecognized values expose `role=\"status\"`. Unknown values keep rendering\nand fall back to the neutral token matrix by CSS construction.\n\nWhen to use: choose the tone that describes the page or section state.\nWhen NOT to use: do not use tone for layout, density, or filled-vs-outlined\nstyling; those are token/theme decisions."
     },
     "slots": {
       "": "Message body. It lives inside the live-region boundary.",
-      "actions": "Optional responses to this message, in a row at the bottom\nof the card, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`.",
-      "icon": "Optional decorative glyph shown in a round frame at the top of\nthe card, in the tone's colors. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message."
+      "actions": "Optional responses in a row below the message, aligned with\nthe text, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`.",
+      "icon": "Decorative glyph in a round, tone-colored frame beside the text\nby default or above it with `layout=\"stacked\"`. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message."
     },
     "whenNotToUse": "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.",
     "whenToUse": "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling."
@@ -94,9 +95,10 @@ export const catalogGuidance: CatalogGuidance = {
       "src": "Portrait URL, the first step of the fallback chain. When it fails to\nload — initially or at runtime — the avatar silently falls back to the\ninitials (or the generic figure) with no error, no layout change and no\nevent (FR-001). Loading policy follows the platform image defaults."
     },
     "slots": {
-      "counter": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
+      "counter": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label.",
+      "status": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
     },
-    "whenNotToUse": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot.",
+    "whenNotToUse": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.",
     "whenToUse": "a compact identity visual for a person or entity — a comment\nauthor, a contact list item, a project member. Set `label` whenever the\navatar is the only carrier of the identity (no adjacent visible name);\ncompose several into `ki-avatar-group` for a compact \"who is involved\"\nstack with overflow."
   },
   "ki-avatar-group": {
@@ -317,6 +319,8 @@ export const catalogGuidance: CatalogGuidance = {
       "disabled": "Prevents activation, removal and moving the chip.",
       "removable": "Gives an input chip a trailing remove button and keyboard deletion.",
       "remove-label": "Localized action prefix in the remove button's accessible name, followed by the chip label.",
+      "reorder-help": "Localized tooltip and accessible description for the reorder grip.",
+      "reorder-label": "Localized action prefix in the grip's accessible name, followed by the chip label.",
       "selected": "The pressed state of a filter chip. The user can toggle it in place.",
       "size": "Visual size of the pill, 24 CSS px for sm and 32 CSS px for md at standard text spacing.",
       "type": "Chip kind. Inherits the immediate chip group's type when omitted. Standalone chips default to filter.",
@@ -327,7 +331,7 @@ export const catalogGuidance: CatalogGuidance = {
       "start": "One decorative glyph or extra-extra-small avatar. A filter check\nreplaces it when selected. Do not slot controls."
     },
     "whenNotToUse": "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).",
-    "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content."
+    "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help."
   },
   "ki-chip-group": {
     "description": "A named collection of filter, input or assist chips, with optional ordering.",
@@ -338,7 +342,7 @@ export const catalogGuidance: CatalogGuidance = {
       "focus-target": "ID of the entry field in the same document or shadow root for focus after the last chip.",
       "label": "Accessible name for the group or list.",
       "reorder-announcement": "Localized polite message using {label}, {position} and {total}. Position is one-based.",
-      "reorderable": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+      "reorderable": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
       "type": "Shared chip kind and collection semantics. Input chips are presented as a list."
     },
     "slots": {
@@ -514,7 +518,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {},
     "whenNotToUse": "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.",
-    "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates."
+    "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`."
   },
   "ki-date-picker": {
     "description": "A locale-aware date field with an anchored keyboard-operable calendar.",
@@ -686,7 +690,8 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "href": "A nonempty destination renders a native link and preserves relative URL resolution.",
       "icon-name": "Registered Lucide glyph. Import the desired icon before rendering.",
-      "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label."
+      "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label.",
+      "variant": "Color variant of this action. The default uses the theme's menu action palette."
     },
     "slots": {
       "": "The visible action label."
@@ -871,7 +876,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "ai-suggestion-text": "Localized provenance description read alongside help or an error when\nthe end slot contains an AI label. Use this to translate the description.",
-      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
+      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
       "autocomplete": "Native autocomplete detail token forwarded to the internal input.\nWhen NOT to use: omit when no autofill entry purpose is known.",
       "custom-error": "An error of the application's own, such as a server-side or cross-field\nverdict on the submitted answer (\"Already registered\"). While it holds\ntext the field is invalid, blocks its form, shows the text in place of\nthe help text at once and is announced as invalid. It stops counting at\nthe person's next change of the answer, or when the form is reset, so it\nnever blocks the corrected answer. It outranks `error-text` and an error\nset with `setCustomValidity`.\nWhen to use: report a verdict from a declarative spec, a live update or a\nframework binding. Remove it when a new attempt starts.\nWhen NOT to use: do not use it for `required` or other constraints the\nfield enforces itself; `error-text` words those. Setting the same text\nagain while the prop still holds it shows nothing: remove it first, then\nset it again.",
       "disabled": "Prevents editing, removes the field from keyboard reach and exposes the\nunavailable state through the internal native input.\nWhen NOT to use: do not use disabled for readonly reference values.",
@@ -1286,12 +1291,12 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "disabled": "Makes an editable rating unavailable and excludes it from form submission.",
-      "icon-name": "Lucide icon name. Import custom names before mounting. Unavailable names use star.",
+      "icon-name": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.",
       "label": "Visible question in input mode and accessible context in read-only mode. Always supply it.",
       "max": "Highest score and number of glyphs. Use a whole number from 1 to 10.",
       "name": "Form field name for a selected editable score.",
-      "option-label": "Accessible name pattern for the other choices. Use {value} for the choice.",
-      "option-singular-label": "Accessible name pattern for the one-star choice. Use {value} for the choice.",
+      "option-label": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.",
+      "option-singular-label": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.",
       "precision": "Choose 1 for whole steps or 0.5 for half steps. Other inputs use whole steps.",
       "rated-label": "Accessible name pattern for the read-only image. Use {value} and {max} for the scores.",
       "readonly": "Displays a score without editing or submitting it.",
@@ -1630,8 +1635,8 @@ export const catalogGuidance: CatalogGuidance = {
       "tone": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007)."
     },
     "slots": {},
-    "whenNotToUse": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).",
-    "whenToUse": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1)."
+    "whenNotToUse": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).",
+    "whenToUse": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text."
   },
   "ki-step": {
     "description": "One authored step in a Stepper.",
@@ -1788,7 +1793,7 @@ export const catalogGuidance: CatalogGuidance = {
       "change": "Fired when the user commits an edited value (on blur, with native\ntextarea timing), composed across the shadow boundary; `value` is already\ncurrent when listeners run. When to use: react to a committed value. When\nNOT to use: do not use it for per-keystroke updates; the native `input`\nevent carries those."
     },
     "props": {
-      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
+      "appearance": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
       "autocomplete": "Autofill detail token forwarded to the native textarea.\nWhen to use: expose entry purpose such as `street-address` when available.\nWhen NOT to use: omit when no valid autofill purpose applies.",
       "custom-error": "An error of the application's own, such as a server-side verdict on the\nsubmitted text (\"This title is taken\"). While it holds text the field is\ninvalid, blocks its form, shows the text in place of the help text at\nonce and is announced as invalid. It stops counting at the person's next\nchange of the text, or when the form is reset, so it never blocks the\ncorrected answer. It outranks `error-text` and an error set with\n`setCustomValidity`.\nWhen to use: report a verdict from a declarative spec, a live update or a\nframework binding. Remove it when a new attempt starts.\nWhen NOT to use: do not use it for `required` or a length limit the field\nenforces itself; `error-text` words those. Setting the same text again\nwhile the prop still holds it shows nothing: remove it first, then set it\nagain.",
       "disabled": "Disables editing, focus, validation and form-data contribution.\nWhen to use: make a field temporarily unavailable. When NOT to use: do not\nuse disabled for readonly review text that should submit.",

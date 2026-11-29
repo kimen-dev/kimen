@@ -2,9 +2,9 @@ import '../../../icons/star.js';
 
 import { AttachInternals, Component, Element, Event, h, Prop, State, Watch } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
-import { getIcon } from '../../utils/icon-registry.mjs';
 import { getKeyboardIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
+import { resolveRatingIcon } from './ki-rating.glyph';
 import { ratingMax, ratingStep, ratingValue } from './ki-rating.scale';
 
 /**
@@ -57,7 +57,11 @@ export class KiRating {
   /** Choose 1 for whole steps or 0.5 for half steps. Other inputs use whole steps. */
   @Prop() precision = 1;
 
-  /** Lucide icon name. Import custom names before mounting. Unavailable names use star. */
+  /**
+   * Lucide glyph for every step. Use a glyph the page or host has registered;
+   * unknown names fall back to star. When you change it, also set option-label
+   * and option-singular-label.
+   */
   @Prop() iconName = 'star';
 
   /** Form field name for a selected editable score. */
@@ -72,10 +76,10 @@ export class KiRating {
   /** Accessible name pattern for the read-only image. Use {value} and {max} for the scores. */
   @Prop() ratedLabel = 'Rated {value} out of {max}';
 
-  /** Accessible name pattern for the one-star choice. Use {value} for the choice. */
+  /** Accessible name for the choice of one. Use {value} and name the same glyph as icon-name. */
   @Prop() optionSingularLabel = '{value} star';
 
-  /** Accessible name pattern for the other choices. Use {value} for the choice. */
+  /** Accessible name for choices other than one. Use {value} and name the same glyph as icon-name. */
   @Prop() optionLabel = '{value} stars';
 
   /** Visible score pattern in input mode. Use {value} and {max} for the scores. */
@@ -235,7 +239,7 @@ export class KiRating {
   }
 
   render() {
-    const icon = getIcon(this.iconName) === undefined ? 'star' : this.iconName;
+    const icon = resolveRatingIcon(this.iconName, this.optionSingularLabel, this.optionLabel);
     const max = ratingMax(this.max);
     const positions = Array.from({ length: max }, (_, index) => index + 1);
     if (this.readonly) {

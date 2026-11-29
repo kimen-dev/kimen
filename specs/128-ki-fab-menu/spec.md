@@ -138,17 +138,51 @@ Feature: Floating action menu
     Given a floating action menu with scrim set to "false"
     When the application removes the attribute
     Then the corresponding property reads true
+
+  # Family: core behavior
+  # S18
+  Scenario: The menu trigger has hover and pressed feedback
+    Given an enabled menu trigger
+    When the user interacts with it using a pointer
+    Then hover raises the trigger and shows a state layer
+    And pressing shows a stronger layer and scales the trigger only when motion is allowed
+
+  # S19
+  Scenario: The menu action has hover and pressed feedback
+    Given a visible command or link action in the open menu
+    When the user interacts with it using a pointer
+    Then hover raises the action and shows a state layer
+    And pressing shows a stronger layer and scales the action only when motion is allowed
+
+  # Family: theming
+  # S20
+  Scenario: Each theme uses its own menu geometry
+    Given a floating action menu in onmars or Material 3
+    When the menu opens
+    Then the trigger and actions are 48 pixels tall in onmars and 56 pixels tall in Material 3
+
+  # S21
+  Scenario: Trigger variant tokens customize the hover and pressed paint
+    Given a menu with custom trigger state fills and layers
+    When the user interacts with the trigger
+    Then the visible state uses the fill and layer for the trigger's current variant
+
+  # S22
+  Scenario: Action variant tokens customize the hover and pressed paint
+    Given a menu action with custom state fills and layers
+    When the user interacts with the action
+    Then the visible state uses the fill and layer for the action's variant
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1–S5, S17 | |
+| Core behavior | S1–S5, S17–S19 | |
 | Keyboard path | S6–S10 | |
 | Assistive-tech outcome | S11 | |
 | Form participation | N/A | The actions are commands and native links. Buttons use `type="button"` and the component contributes no form value. |
-| Theming | S12–S16 | |
+| Theming | S12–S16, S20–S22 | |
 
 ## Requirements
 
@@ -156,7 +190,7 @@ Feature: Floating action menu
 - Provide the named menu and its relationship to the native button. Keep menu items out of the page's tab sequence and support keyboard activation, wrapping arrows, Home, End, Escape and Tab. Preserve normal link navigation.
 - Enable the page scrim by default. Dismiss through the trigger, scrim, selection, Escape or focus leaving the menu. Respect reduced motion, forced colors, viewport direction and pointer density.
 - Emit `ki-open` and `ki-close` on state changes and `ki-select` with `{ value }` on activation. Publish both elements through the catalog and wrappers.
-- Expose menu item and scrim surface tokens, including optional background images and backdrop filters. Use semantic aliases and the shipped FAB tokens for the trigger.
+- Expose menu item and scrim surface tokens, including optional background images and backdrop filters. Give each menu item an independent variant. Use the shipped FAB tokens for the trigger and expose hover and pressed fills and layers for both controls.
 
 ## Interpretations
 

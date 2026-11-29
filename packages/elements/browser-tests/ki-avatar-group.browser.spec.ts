@@ -4,7 +4,7 @@
 // Stencil never compiles them; the build gate runs before type-aware gates.
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { commands, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiAvatar } from '../dist/components/ki-avatar.js';
 import { defineCustomElement as defineKiAvatarGroup } from '../dist/components/ki-avatar-group.js';
 import { expectAccessible } from './axe';
@@ -263,14 +263,8 @@ describe('ki-avatar-group', () => {
     cleanup();
     const el = await mountGroup(landmark(), 8, { max: '3' });
 
-    const visible = visibleMembersOf(el);
-    expect(visible.map((member) => member.getAttribute('aria-label'))).toEqual([
-      'Member 1',
-      'Member 2',
-      'Member 3',
-    ]);
-    for (const member of visible) {
-      expect(member.getAttribute('role')).toBe('img');
+    for (const name of ['Member 1', 'Member 2', 'Member 3']) {
+      await expect.element(page.getByRole('img', { name, exact: true })).toBeVisible();
     }
     // Members beyond the cap leave no accessible trace but the counter text.
     for (const member of membersOf(el).slice(3)) {

@@ -9,6 +9,10 @@
         "$value": "{ki.space.7xl}",
         "$description": "dimension used by the select component for min target."
       },
+      "min-inline-size": {
+        "$value": "{ki.layout.spacing.26xl}",
+        "$description": "Minimum inline size of the select."
+      },
       "padding-inline": {
         "$value": "{ki.space.lg}",
         "$description": "dimension used by the select component for padding inline."
@@ -167,8 +171,8 @@
       },
       "listbox": {
         "bg": {
-          "$value": "{ki.surface.special.blur-base-light}",
-          "$description": "Listbox background. Onmars v2 is opaque. Adjust the backdrop filter separately for a blurred surface."
+          "$value": "{ki.surface.raised}",
+          "$description": "Listbox background, opaque in onmars. Adjust the backdrop filter separately for a blurred surface."
         },
         "bg-image": {
           "$value": "{ki.surface-image.listbox}",

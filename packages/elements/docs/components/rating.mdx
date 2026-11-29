@@ -1,4 +1,5 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { Hearts } from '../../src/components/ki-rating/ki-rating.stories';
 
 <Meta title="Docs/Components/ki-rating" />
 
@@ -15,6 +16,24 @@ A read-only rating presents one accessible image and shows the exact score along
 
 Each editable choice is a whole star by default. Use `precision="0.5"` for half steps and set `max` to a whole number from 1 to 10. A named editable rating submits its selected value as a decimal string. An unanswered optional field is omitted. Set `required` to block submission until a choice is made. A disabled rating is skipped and form reset restores the starting value.
 
-Listen for `ki-change` with numeric `detail.value`. Import any alternative Lucide icon before mounting and pass its name to `icon-name`. Use `option-singular-label` and `option-label` to name choices for that glyph. Set `rated-label`, `score-label` and `required-message` to localize the remaining strings. The label patterns use `{value}` and `{max}` as placeholders.
+Listen for `ki-change` with numeric `detail.value`. Set `rated-label`, `score-label` and `required-message` to localize the remaining strings. The label patterns use `{value}` and `{max}` as placeholders.
 
-The `--ki-rating-on-fg`, `--ki-rating-off-fg`, `--ki-rating-size` and `--ki-rating-gap` tokens control the artwork. Interactive targets respect the surrounding Kimen density.
+## Use another glyph
+
+Import the Lucide glyph before rendering the rating. Set `icon-name` and give both choice labels the matching singular and plural names. Use `{value}` for the number in each label.
+
+```js
+import '@kimen/elements/icons/heart';
+```
+
+<Canvas of={Hearts} source={{ code: `<ki-rating
+  label="How much did you like it?"
+  value="2"
+  icon-name="heart"
+  option-singular-label="{value} heart"
+  option-label="{value} hearts"
+></ki-rating>` }} />
+
+The selected state fills the icon, so closed shapes such as heart, star, thumbs-up and zap work best. Use `--ki-rating-on-fg` for the filled glyph colour and `--ki-rating-off-fg` for the outline.
+
+The `--ki-rating-size` and `--ki-rating-gap` tokens control the artwork's size and spacing. Interactive targets respect the surrounding Kimen density.

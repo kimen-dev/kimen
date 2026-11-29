@@ -1,11 +1,11 @@
 :host {
   --_ki-field-appearance-ring-color: var(--ki-textarea-focus-ring-color);
   --_ki-field-count-inset: var(--ki-textarea-label-padding-inline);
-  --_ki-textarea-bg: var(--ki-textarea-rest-bg);
-  --_ki-textarea-fg: var(--ki-textarea-rest-fg);
-  --_ki-textarea-border: var(--ki-textarea-rest-border);
+  --_ki-field-bg: var(--ki-textarea-rest-bg);
+  --_ki-field-fg: var(--ki-textarea-rest-fg);
+  --_ki-field-border: var(--ki-textarea-rest-border);
   --_ki-textarea-label-fg: var(--ki-textarea-rest-label-fg);
-  --_ki-textarea-placeholder-fg: var(--ki-textarea-rest-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-textarea-rest-placeholder-fg);
 
   /* The label hint (spec 047, utils/label-hint.css). */
   --_ki-label-hint-fg: var(--ki-textarea-label-hint-fg);
@@ -82,48 +82,48 @@
 
 @media (hover: hover) {
   :host(:hover) {
-    --_ki-textarea-bg: var(--ki-textarea-hover-bg);
-    --_ki-textarea-fg: var(--ki-textarea-hover-fg);
-    --_ki-textarea-border: var(--ki-textarea-hover-border);
+    --_ki-field-bg: var(--ki-textarea-hover-bg);
+    --_ki-field-fg: var(--ki-textarea-hover-fg);
+    --_ki-field-border: var(--ki-textarea-hover-border);
     --_ki-textarea-label-fg: var(--ki-textarea-hover-label-fg);
-    --_ki-textarea-placeholder-fg: var(--ki-textarea-hover-placeholder-fg);
+    --_ki-field-placeholder-fg: var(--ki-textarea-hover-placeholder-fg);
   }
 }
 
 /* Focus switches to the s0 fill and adds the glow while retaining the resting hairline, as on the
  * input. */
 :host(:focus-within) {
-  --_ki-textarea-bg: var(--ki-textarea-focus-bg);
-  --_ki-textarea-fg: var(--ki-textarea-focus-fg);
+  --_ki-field-bg: var(--ki-textarea-focus-bg);
+  --_ki-field-fg: var(--ki-textarea-focus-fg);
   --_ki-textarea-label-fg: var(--ki-textarea-focus-label-fg);
-  --_ki-textarea-placeholder-fg: var(--ki-textarea-focus-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-textarea-focus-placeholder-fg);
 }
 
 :host([readonly]) {
-  --_ki-textarea-bg: var(--ki-textarea-readonly-bg);
-  --_ki-textarea-fg: var(--ki-textarea-readonly-fg);
-  --_ki-textarea-border: var(--ki-textarea-readonly-border);
+  --_ki-field-bg: var(--ki-textarea-readonly-bg);
+  --_ki-field-fg: var(--ki-textarea-readonly-fg);
+  --_ki-field-border: var(--ki-textarea-readonly-border);
   --_ki-textarea-label-fg: var(--ki-textarea-readonly-label-fg);
-  --_ki-textarea-placeholder-fg: var(--ki-textarea-readonly-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-textarea-readonly-placeholder-fg);
 }
 
 :host(:state(user-invalid)) {
-  --_ki-textarea-bg: var(--ki-textarea-invalid-bg);
-  --_ki-textarea-fg: var(--ki-textarea-invalid-fg);
-  --_ki-textarea-border: var(--ki-textarea-invalid-border);
+  --_ki-field-bg: var(--ki-textarea-invalid-bg);
+  --_ki-field-fg: var(--ki-textarea-invalid-fg);
+  --_ki-field-border: var(--ki-textarea-invalid-border);
   --_ki-textarea-label-fg: var(--ki-textarea-invalid-label-fg);
-  --_ki-textarea-placeholder-fg: var(--ki-textarea-invalid-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-textarea-invalid-placeholder-fg);
 }
 
 /* :disabled (not [disabled]) so a fieldset-disabled control — which sets no
    host attribute, only ElementInternals disabled state — also gets the disabled
    token matrix instead of rest/hover styling (codex review). */
 :host(:disabled) {
-  --_ki-textarea-bg: var(--ki-textarea-disabled-bg);
-  --_ki-textarea-fg: var(--ki-textarea-disabled-fg);
-  --_ki-textarea-border: var(--ki-textarea-disabled-border);
+  --_ki-field-bg: var(--ki-textarea-disabled-bg);
+  --_ki-field-fg: var(--ki-textarea-disabled-fg);
+  --_ki-field-border: var(--ki-textarea-disabled-border);
   --_ki-textarea-label-fg: var(--ki-textarea-disabled-label-fg);
-  --_ki-textarea-placeholder-fg: var(--ki-textarea-disabled-placeholder-fg);
+  --_ki-field-placeholder-fg: var(--ki-textarea-disabled-placeholder-fg);
 
   /* The help line dims with the label (spec 042 D9), and so does the label
      hint (spec 047 D5). */
@@ -149,18 +149,18 @@
 
 [part="field"] {
   min-inline-size: 0;
-  background-color: var(--_ki-textarea-bg);
+  background-color: var(--_ki-field-appearance-bg, var(--_ki-field-bg));
   border-block-start: var(
       --_ki-field-border-block-start,
       var(--ki-textarea-border-block-start-width)
     )
-    solid var(--_ki-textarea-border);
+    solid var(--_ki-field-appearance-border, var(--_ki-field-border));
   border-block-end: var(--_ki-field-border-block-end, var(--ki-textarea-border-block-end-width))
-    solid var(--_ki-textarea-border);
+    solid var(--_ki-field-appearance-border, var(--_ki-field-border));
   border-inline-start: var(--_ki-field-border-inline, var(--ki-textarea-border-inline-start-width))
-    solid var(--_ki-textarea-border);
+    solid var(--_ki-field-appearance-border, var(--_ki-field-border));
   border-inline-end: var(--_ki-field-border-inline, var(--ki-textarea-border-inline-end-width))
-    solid var(--_ki-textarea-border);
+    solid var(--_ki-field-appearance-border, var(--_ki-field-border));
   border-radius: var(--_ki-textarea-radius);
   min-block-size: max(
     var(--ki-density-target-min),
@@ -192,7 +192,7 @@
   border: 0;
   outline: none;
   background: transparent;
-  color: var(--_ki-field-appearance-fg, var(--_ki-textarea-fg));
+  color: var(--_ki-field-appearance-fg, var(--_ki-field-fg));
   font: inherit;
   font-family: var(--ki-typography-family-body);
   font-size: var(--_ki-textarea-font-size);
@@ -202,7 +202,7 @@
 }
 
 [part="textarea"]::placeholder {
-  color: var(--_ki-field-appearance-placeholder-fg, var(--_ki-textarea-placeholder-fg));
+  color: var(--_ki-field-appearance-placeholder-fg, var(--_ki-field-placeholder-fg));
 }
 
 /* Spec 048: under a coarse primary pointer the text a person types is at

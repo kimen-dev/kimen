@@ -511,6 +511,10 @@
         "$value": 1,
         "$description": "Identity multiplier: spacing at its authored size."
       },
+      "zero": {
+        "$value": 0,
+        "$description": "Zero multiplier."
+      },
       "icon-stroke": {
         "$value": 2,
         "$description": "Lucide stroke width in units of its 24 by 24 viewBox."

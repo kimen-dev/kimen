@@ -33,6 +33,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "layout": {
+        "default": "'inline'",
+        "deprecatedSince": null,
+        "description": "Layout of the icon relative to the text. Use `stacked` to place it above the text.",
+        "replacement": null,
+        "required": false,
+        "type": "\"inline\" | \"stacked\""
+      },
       "tone": {
         "default": "'neutral'",
         "deprecatedSince": null,
@@ -222,7 +230,7 @@
       "--ki-alert-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "12px gap between the alert icon, text and actions.",
+        "description": "Gap between the alert's rows: the text and the actions.",
         "replacement": null,
         "required": false,
         "type": null
@@ -247,6 +255,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Heading font weight (600).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-alert-icon-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between the inline icon and the text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -311,6 +327,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Color of the info icon. Keep it distinguishable against the icon frame.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-alert-inline-icon-glyph-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the alert component for the inline icon glyph.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-alert-inline-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the alert component for the inline icon frame.",
         "replacement": null,
         "required": false,
         "type": null
@@ -707,6 +739,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "layout": {
+        "default": "'inline'",
+        "deprecatedSince": null,
+        "description": "Layout of the icon relative to the text. Use `stacked` to place it above the text.",
+        "replacement": null,
+        "required": false,
+        "type": "\"inline\" | \"stacked\""
+      },
       "tone": {
         "default": "'neutral'",
         "deprecatedSince": null,
@@ -728,7 +768,7 @@
       "actions": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional responses to this message, in a row at the bottom\nof the card, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`.",
+        "description": "Optional responses in a row below the message, aligned with\nthe text, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`.",
         "replacement": null,
         "required": false,
         "type": null
@@ -736,7 +776,7 @@
       "icon": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional decorative glyph shown in a round frame at the top of\nthe card, in the tone's colors. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message.",
+        "description": "Decorative glyph in a round, tone-colored frame beside the text\nby default or above it with `layout=\"stacked\"`. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message.",
         "replacement": null,
         "required": false,
         "type": null

@@ -6,6 +6,7 @@
     "hoverWitness": false
   },
   "catalog": true,
+  "tokenDependencies": ["ki-counter"],
   "sizeBudget": {
     "mcpApps": {
       "raw": 783,

@@ -1,6 +1,69 @@
-import { describe, expect, it } from 'vitest';
+// @spec:120-ki-rating
+import '../../../icons/circle.js';
+import '../../../icons/heart.js';
+import '../../../icons/octagon.js';
+import '../../../icons/star.js';
+import '../../../icons/thumbs-up.js';
 
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { resolveRatingIcon } from './ki-rating.glyph';
 import { ratingMax, ratingStep, ratingValue } from './ki-rating.scale';
+
+describe('rating glyph diagnostics', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('S18 falls back to star and names each missing import once in development', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(resolveRatingIcon('zap', '{value} bolt', '{value} bolts')).toBe('star');
+    expect(resolveRatingIcon('zap', '{value} bolt', '{value} bolts')).toBe('star');
+    expect(resolveRatingIcon('diamond', '{value} diamond', '{value} diamonds')).toBe('star');
+
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('@kimen/elements/icons/zap'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('@kimen/elements/icons/diamond'));
+  });
+
+  it.each([
+    ['heart', '{value} STAR', '{value} hearts'],
+    ['thumbs-up', '{value} thumb', '{value} stars'],
+    ['octagon', null, '{value} octagons'],
+  ])('S19 warns when a label for %s still names stars in development', (name, singular, plural) => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(resolveRatingIcon(name, singular, plural)).toBe(name);
+    expect(resolveRatingIcon(name, singular, plural)).toBe(name);
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining(`option-singular-label and option-label to name "${name}"`),
+    );
+  });
+
+  it('accepts matching labels, including the default star labels', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(resolveRatingIcon('star', '{value} star', '{value} stars')).toBe('star');
+    expect(resolveRatingIcon('circle', '{value} circle', '{value} circles')).toBe('circle');
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('keeps the star fallback and emits neither warning in production', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(resolveRatingIcon('square', '{value} star', '{value} stars')).toBe('star');
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
 
 describe('rating scale', () => {
   it.each([

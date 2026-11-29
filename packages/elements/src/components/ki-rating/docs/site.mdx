@@ -16,6 +16,24 @@ Give an editable rating a question in `label`. Tab enters the group, arrows move
 
 Use `name` to include a selected score in form data and `required` to require an answer. Listen for `ki-change` and read the numeric score from `event.detail.value`.
 
+## Use another glyph
+
+Import the Lucide glyph before rendering the rating. Set `icon-name` and give both choice labels the matching singular and plural names. Use `{value}` for the number in each label.
+
+```js
+import '@kimen/elements/icons/heart';
+```
+
+<Demo code={`<ki-rating
+  label="How much did you like it?"
+  value="2"
+  icon-name="heart"
+  option-singular-label="{value} heart"
+  option-label="{value} hearts"
+></ki-rating>`} />
+
+The selected state fills the icon, so closed shapes such as heart, star, thumbs-up and zap work best. Use `--ki-rating-on-fg` for the filled glyph colour and `--ki-rating-off-fg` for the outline.
+
 ## API reference
 
 <CemApi tag="ki-rating" />

@@ -7,6 +7,8 @@
 mark unread or pending items on a trigger, or presence on an
 avatar. Supply the full meaning in the host's accessible name and use a
 page-owned polite live region for important updates.
+The ring cuts the counter out of the trigger. Match the surface behind it
+on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
 
 ## When not to use
 
@@ -45,6 +47,15 @@ document or shadow root. Set the trigger's accessible name directly.
 
 For an important count update, update the trigger name and the counter, then
 write one localized announcement to the pre-existing status region.
+
+The separator cuts the counter out of the trigger. It matches the page surface
+by default. On a card with an `s2` background, set the ring color on the card.
+
+```css
+.card {
+  --ki-counter-ring: var(--ki-surface-s2);
+}
+```
 
 ## Token stylesheets
 
@@ -93,8 +104,8 @@ None.
 - `--ki-counter-primary-bg`: Primary notification indicator fill. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-counter-primary-fg`: Primary notification count text. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-counter-radius`: Radius of the painted pill or dot. Default: `var(--ki-notification-marker-radius)`.
-- `--ki-counter-ring`: Surface-colored ring that separates the indicator from the trigger. Default: `var(--ki-surface-s0)`.
-- `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
+- `--ki-counter-ring`: Cutout color. Match the surface behind the trigger. Default: onmars `var(--ki-surface-base)`, material3 `var(--ki-surface-s0)`.
+- `--ki-counter-ring-width`: Thickness of the separating ring. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-notification-marker-ring-width)`.
 - `--ki-counter-size`: Minimum width and height of a count pill. Default: `var(--ki-notification-marker-count-size)`.
 - `--ki-counter-success-bg`: Success notification indicator fill. Default: `var(--ki-text-success-high-em)`.
 - `--ki-counter-success-fg`: Success notification count text. Default: `var(--ki-surface-s0)`.

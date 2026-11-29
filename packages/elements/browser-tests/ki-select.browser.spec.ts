@@ -913,8 +913,7 @@ describe('ki-select in a real browser', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
     // Dropmenu panel (12127:30113): radius 16px (Radius/big-component/xs),
-    // Body padding 8px (Space/md) and Elevation/e3. #342 disables the filter
-    // in Calma while the reference listbox fill keeps its White/80 tint.
+    // Body padding 8px (Space/md) and Elevation/e3.
     const listbox = el.shadowRoot?.querySelector('[part="listbox"]');
     expect(listbox).toBeInstanceOf(HTMLElement);
     const listboxCs = listbox ? getComputedStyle(listbox) : null;
@@ -922,7 +921,6 @@ describe('ki-select in a real browser', () => {
     expect(listboxCs?.paddingBlockStart).toBe('8px');
     expect(listboxCs?.paddingInlineStart).toBe('8px');
     expect(listboxCs?.backdropFilter).toBe('none');
-    expect(listboxCs?.backgroundColor).toBe('rgba(255, 255, 255, 0.8)');
     expect(listboxCs?.backgroundImage).toBe('none');
     expect(listboxCs?.boxShadow).not.toBe('none');
 

@@ -23,7 +23,7 @@ also override a theme's assignments to their base tokens.
   same findings as data. The MCP tool `check_theme` accepts CSS text as `css`
   and an optional `file` label, and returns the same array under `findings`.
   The MCP tool accepts up to 65,536 UTF-16 code units of CSS per call.
-- Unknown and private declarations, unitless dimensions, definite type
+- Unknown tokens and overrides of private values, unitless dimensions, definite type
   mismatches and preference overrides of mode-controlled base tokens are
   errors. Give nearby public names where possible, and prefer the unprefixed
   name when a guessed `md-` infix is the only difference.
@@ -38,7 +38,12 @@ also override a theme's assignments to their base tokens.
   follows the same rule.
 - Suggest the mode value token that wins in the active preference. Generate
   the token types, reads and mode mappings from the same build that emits the
-  installed stylesheets. Checking runs offline.
+  installed stylesheets. The generated bindings to those mode values and the
+  published private defaults pass validation. Checking runs offline.
+- Warn when a floating panel's fill resolves to a translucent color and its
+  backdrop filter resolves to `none` in either scheme. The component token
+  inventory supplies the pairs by panel role and matching token names.
+  The checker resolves declarations and aliases within a single CSS rule.
 - A preference attribute activates a mode when it selects the required setting
   on the document root or a theme root. The checker carries the mode into
   descendants of that root. Relational and negating conditions alone do not
@@ -109,13 +114,20 @@ Feature: Check Kimen theme CSS
     Given a theme checks preference settings on roots, ancestors, and related elements
     When the author checks the stylesheet
     Then the checker suggests mode tokens only for preferences applied to the target by a document or theme root
+
+  # S11
+  Scenario: A translucent floating panel without a backdrop filter gets a warning
+    Given a theme sets a translucent floating panel fill and disables its backdrop filter
+    When the author checks the stylesheet
+    Then the checker warns about the floating panel fill
+    And intentionally translucent scrims are exempt
 ```
 
 ### Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11 | |
 | Keyboard path | | This tool has no component interaction. |
 | Assistive-tech outcome | | This tool has no rendered surface. |
 | Form participation | | This tool has no form control. |

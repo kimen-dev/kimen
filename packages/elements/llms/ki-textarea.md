@@ -56,7 +56,8 @@ Read-only and disabled are distinct states — `readonly` stays focusable, selec
 ## Appearance and character limits
 
 Set `appearance` to `outlined` for a full border or `filled` for a
-tinted surface with a bottom indicator. Both keep the label above the field.
+tinted surface. Onmars draws a hairline on all four sides of filled fields.
+Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
 `minlength` uses native minimum-length validation. The textarea keeps edits
@@ -91,7 +92,7 @@ again while it is still set shows nothing.
 
 ## Attributes
 
-- `appearance` ("default" | "filled" | "outlined" | undefined, default 'default'): Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface and bottom indicator. The visible label stays above the field. When to use: set an explicit appearance when fields must share a shape across themes.
+- `appearance` ("default" | "filled" | "outlined" | undefined, default 'default'): Field appearance. `default` uses the current theme, `outlined` draws a full border, and `filled` uses a tinted surface with a theme-defined shape. Material 3 draws a bottom indicator. The label stays above. When to use: choose an outlined or tinted field within a theme.
 - `autocomplete` (string | undefined): Autofill detail token forwarded to the native textarea. When to use: expose entry purpose such as `street-address` when available. When NOT to use: omit when no valid autofill purpose applies.
 - `custom-error` (string | undefined): An error of the application's own, such as a server-side verdict on the submitted text ("This title is taken"). While it holds text the field is invalid, blocks its form, shows the text in place of the help text at once and is announced as invalid. It stops counting at the person's next change of the text, or when the form is reset, so it never blocks the corrected answer. It outranks `error-text` and an error set with `setCustomValidity`. When to use: report a verdict from a declarative spec, a live update or a framework binding. Remove it when a new attempt starts. When NOT to use: do not use it for `required` or a length limit the field enforces itself; `error-text` words those. Setting the same text again while the prop still holds it shows nothing: remove it first, then set it again.
 - `disabled` (boolean, default false): Disables editing, focus, validation and form-data contribution. When to use: make a field temporarily unavailable. When NOT to use: do not use disabled for readonly review text that should submit.
@@ -137,25 +138,39 @@ None.
 
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-input-appearance-border-width`: Resting stroke width of both explicit text field appearances. Default: `var(--ki-control-border-width)`.
+- `--ki-input-appearance-border-width`: Default border width of explicit text fields. Default: `var(--ki-control-border-width)`.
+- `--ki-input-appearance-state-mix`: Default state paint mixed into explicit appearances on hover and readonly. Default: onmars `var(--ki-scale-unit)`, material3 `var(--ki-scale-zero)`.
 - `--ki-input-count-bg`: Resting character count surface over the surrounding page. Default: `var(--ki-surface-transparent)`.
 - `--ki-input-count-fg`: Character count when the value fits the maximum. Default: `var(--ki-text-supporting)`.
 - `--ki-input-count-over-bg`: Over-limit character count surface over the surrounding page. Default: `var(--ki-surface-transparent)`.
 - `--ki-input-count-over-fg`: Character count when the value exceeds the maximum. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-input-filled-backdrop-filter`: Optional backdrop filter of a filled field. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-input-filled-bg`: Surface of a filled text field. Default: `var(--ki-surface-s2)`.
+- `--ki-input-filled-bg`: Surface of a filled text field. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)`.
 - `--ki-input-filled-bg-image`: Optional background image of a filled field. Default: `var(--ki-surface-image-none)`.
+- `--ki-input-filled-border-block-end-width`: Block-end border width of a filled field. Default: `var(--ki-input-appearance-border-width)`.
+- `--ki-input-filled-border-block-start-width`: Block-start border width of a filled field. Default: onmars `var(--ki-input-appearance-border-width)`, material3 `var(--ki-space-zero)`.
+- `--ki-input-filled-border-inline-width`: Inline border width of a filled field. Default: onmars `var(--ki-input-appearance-border-width)`, material3 `var(--ki-space-zero)`.
+- `--ki-input-filled-end-radius-scale`: Multiplier for the filled field's block-end corner radius. Default: onmars `var(--ki-scale-unit)`, material3 `var(--ki-scale-zero)`.
 - `--ki-input-filled-fg`: Entered text on a filled field. Default: `var(--ki-text-high-em)`.
-- `--ki-input-filled-focus-width`: Stroke width of the block-end indicator while focused. Default: `var(--ki-focus-ring-width)`.
-- `--ki-input-filled-indicator`: Continuous block-end edge of an enabled filled text field. Default: `var(--ki-outline-control)`.
+- `--ki-input-filled-focus-indicator-strength`: Focus indicator strength: zero hides it, one uses the focus width and color. Default: onmars `var(--ki-scale-zero)`, material3 `var(--ki-scale-unit)`.
+- `--ki-input-filled-focus-width`: Block-end width when the filled focus indicator is on. Default: `var(--ki-focus-ring-width)`.
+- `--ki-input-filled-indicator`: Resting border color of a filled text field. Default: `var(--ki-outline-control)`.
 - `--ki-input-filled-placeholder-fg`: Placeholder on a filled field. Default: `var(--ki-text-supporting)`.
-- `--ki-input-filled-radius`: Block-start corner radius of a filled text field. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-input-filled-radius`: Block-start corner radius of a medium filled field. Default: onmars `var(--ki-input-radius)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-input-label-gap`: dimension used by the input component for label gap. Default: `var(--ki-space-xs)`.
+- `--ki-input-lg-filled-radius`: Block-start radius of a lg filled field. Default: onmars `var(--ki-input-lg-radius)`, material3 `var(--ki-input-filled-radius)`.
+- `--ki-input-lg-outlined-radius`: Corner radius of a lg outlined field. Default: onmars `var(--ki-input-lg-radius)`, material3 `var(--ki-input-outlined-radius)`.
 - `--ki-input-outlined-bg`: Surface of an outlined text field. Default: `var(--ki-surface-transparent)`.
 - `--ki-input-outlined-border`: Full outline of an enabled outlined text field. Default: `var(--ki-outline-control)`.
 - `--ki-input-outlined-fg`: Entered text on an outlined field. Default: `var(--ki-text-high-em)`.
 - `--ki-input-outlined-placeholder-fg`: Placeholder on an outlined field. Default: `var(--ki-text-supporting)`.
-- `--ki-input-outlined-radius`: Corner radius of an outlined text field. Default: `var(--ki-radius-component-sm)`.
+- `--ki-input-outlined-radius`: Corner radius of a medium outlined field. Default: onmars `var(--ki-input-radius)`, material3 `var(--ki-radius-component-sm)`.
+- `--ki-input-sm-filled-radius`: Block-start radius of a sm filled field. Default: onmars `var(--ki-input-sm-radius)`, material3 `var(--ki-input-filled-radius)`.
+- `--ki-input-sm-outlined-radius`: Corner radius of a sm outlined field. Default: onmars `var(--ki-input-sm-radius)`, material3 `var(--ki-input-outlined-radius)`.
+- `--ki-input-xl-filled-radius`: Block-start radius of a xl filled field. Default: onmars `var(--ki-input-xl-radius)`, material3 `var(--ki-input-filled-radius)`.
+- `--ki-input-xl-outlined-radius`: Corner radius of a xl outlined field. Default: onmars `var(--ki-input-xl-radius)`, material3 `var(--ki-input-outlined-radius)`.
+- `--ki-input-xs-filled-radius`: Block-start radius of a xs filled field. Default: onmars `var(--ki-input-xs-radius)`, material3 `var(--ki-input-filled-radius)`.
+- `--ki-input-xs-outlined-radius`: Corner radius of a xs outlined field. Default: onmars `var(--ki-input-xs-radius)`, material3 `var(--ki-input-outlined-radius)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.

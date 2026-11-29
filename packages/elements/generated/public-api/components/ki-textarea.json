@@ -4,7 +4,7 @@
       "appearance": {
         "default": "'default'",
         "deprecatedSince": null,
-        "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
+        "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
         "replacement": null,
         "required": false,
         "type": "\"default\" | \"filled\" | \"outlined\" | undefined"
@@ -174,7 +174,15 @@
       "--ki-input-appearance-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Resting stroke width of both explicit text field appearances.",
+        "description": "Default border width of explicit text fields.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-appearance-state-mix": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default state paint mixed into explicit appearances on hover and readonly.",
         "replacement": null,
         "required": false,
         "type": null
@@ -235,6 +243,38 @@
         "required": false,
         "type": null
       },
+      "--ki-input-filled-border-block-end-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block-end border width of a filled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-filled-border-block-start-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block-start border width of a filled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-filled-border-inline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline border width of a filled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-filled-end-radius-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplier for the filled field's block-end corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-input-filled-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -243,10 +283,18 @@
         "required": false,
         "type": null
       },
+      "--ki-input-filled-focus-indicator-strength": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Focus indicator strength: zero hides it, one uses the focus width and color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-input-filled-focus-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Stroke width of the block-end indicator while focused.",
+        "description": "Block-end width when the filled focus indicator is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -254,7 +302,7 @@
       "--ki-input-filled-indicator": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Continuous block-end edge of an enabled filled text field.",
+        "description": "Resting border color of a filled text field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -270,7 +318,7 @@
       "--ki-input-filled-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Block-start corner radius of a filled text field.",
+        "description": "Block-start corner radius of a medium filled field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -279,6 +327,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "dimension used by the input component for label gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-lg-filled-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block-start radius of a lg filled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-lg-outlined-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of a lg outlined field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -318,7 +382,55 @@
       "--ki-input-outlined-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corner radius of an outlined text field.",
+        "description": "Corner radius of a medium outlined field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-sm-filled-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block-start radius of a sm filled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-sm-outlined-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of a sm outlined field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-xl-filled-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block-start radius of a xl filled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-xl-outlined-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of a xl outlined field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-xs-filled-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block-start radius of a xs filled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-xs-outlined-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of a xs outlined field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1142,7 +1254,7 @@
       "appearance": {
         "default": "'default'",
         "deprecatedSince": null,
-        "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
+        "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
         "replacement": null,
         "required": false,
         "type": "\"default\" | \"filled\" | \"outlined\" | undefined"

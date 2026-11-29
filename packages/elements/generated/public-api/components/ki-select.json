@@ -654,7 +654,7 @@
       "--ki-select-listbox-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Listbox background. Onmars v2 is opaque. Adjust the backdrop filter separately for a blurred surface.",
+        "description": "Listbox background, opaque in onmars. Adjust the backdrop filter separately for a blurred surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -703,6 +703,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Listbox elevation shadow. Material 3 uses level 2 for menus.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-min-inline-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum inline size of the select.",
         "replacement": null,
         "required": false,
         "type": null

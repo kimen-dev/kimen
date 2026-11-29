@@ -357,6 +357,28 @@ Feature: Textarea
     When the page renders
     Then the label starts at the inline start edge
     And the entered text follows the right-to-left direction
+
+  # S26
+  Scenario: Onmars explicit appearances follow the field size
+    Given default, outlined and filled textarea examples in every size under onmars
+    When the filled fields receive focus
+    Then all four corners of each appearance match the default field at its size
+    And each filled field shows a focus ring without changing its bottom border
+
+  # S27
+  Scenario: Material 3 retains its outlined and filled geometry
+    Given outlined and filled textarea examples in every size under Material 3
+    When the filled fields receive focus
+    Then the outlined fields keep their full borders and uniform radius across sizes
+    And the filled fields keep square bottom corners and only a bottom border
+    And the bottom indicator thickens and takes the focus ring color
+
+  # S28
+  Scenario: Onmars invalid fields show danger on all sides
+    Given an outlined and a filled textarea under onmars
+    When an application error marks each field invalid
+    Then each field displays the default field's danger border on all four sides
+    And each field displays the default field's danger ring
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -367,7 +389,7 @@ Feature: Textarea
 | Keyboard path | S7, S8, S21 | |
 | Assistive-tech outcome | S9, S10, S11, S22, S25 | |
 | Form participation | S12, S13, S14, S15, S16, S23 | |
-| Theming | S17, S18, S24 | |
+| Theming | S17, S18, S24, S26, S27, S28 | |
 
 ## Requirements *(mandatory)*
 

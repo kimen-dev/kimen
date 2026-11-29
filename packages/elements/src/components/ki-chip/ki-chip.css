@@ -12,6 +12,7 @@
   --_ki-chip-inset: var(--ki-chip-inset);
   --_ki-chip-font-size: var(--ki-chip-font-size);
   --_ki-chip-line-height: var(--ki-chip-line-height);
+  --_ki-chip-grip-width: max(var(--ki-chip-height-sm), var(--ki-density-target-min));
 }
 
 :host([hidden]) {
@@ -126,16 +127,50 @@ slot[name="start"]::slotted(ki-icon) {
   color: var(--ki-chip-remove-fg);
 }
 
-[part="drag-handle"] {
-  inline-size: var(--ki-density-target-min);
+.grip {
+  display: inline-grid;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--ki-chip-grip-inset);
+  block-size: var(--ki-chip-height-sm);
+  margin-block: auto;
   color: var(--ki-chip-fg);
+}
+
+[part="chip"][draggable="true"] {
+  padding-inline-start: calc(
+    var(--ki-chip-grip-inset) +
+    var(--_ki-chip-grip-width) +
+    var(--ki-chip-gap)
+  );
+  cursor: grab;
+}
+
+/* Chromium starts no drag from slotted content, even inside a draggable pill
+   and even when the host itself is draggable. Presses on the label and the
+   leading content fall through to the pill, so the whole pill starts the drag. */
+[part="chip"][draggable="true"] :is([part="label"], [part="start"]) {
+  pointer-events: none;
+}
+
+[part="chip"][data-kind="input"] + .grip {
+  color: var(--ki-chip-input-fg);
+}
+
+[part="chip"][aria-pressed="true"] + .grip {
+  color: var(--ki-chip-selected-fg);
+}
+
+[part="drag-handle"] {
+  inline-size: var(--_ki-chip-grip-width);
+  background-color: transparent;
+  color: inherit;
   cursor: grab;
 }
 
 /* A group reserves touch room around the paint. The pseudo-element extends
    the button's actual hit area while the pill keeps its visual size. */
-button:not(:disabled)::after,
-[part="drag-handle"]::after {
+button:not(:disabled)::after {
   position: absolute;
   inset-block: min(0px, calc((100% - var(--ki-density-target-min)) / 2));
   inset-inline: min(0px, calc((100% - var(--ki-density-target-min)) / 2));
@@ -143,8 +178,27 @@ button:not(:disabled)::after,
   content: "";
 }
 
-[part="drag-handle"] + button[part="chip"] {
-  min-inline-size: var(--ki-density-target-min);
+:host([data-ki-chip-insert])::before {
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--_ki-chip-group-insertion-thickness);
+  background-color: var(--_ki-chip-group-insertion-color);
+  pointer-events: none;
+  content: "";
+}
+
+:host([data-ki-chip-insert="before"])::before {
+  inset-inline-start: calc(
+    (var(--_ki-chip-group-column-gap) + var(--_ki-chip-group-insertion-thickness)) /
+    -2
+  );
+}
+
+:host([data-ki-chip-insert="after"])::before {
+  inset-inline-end: calc(
+    (var(--_ki-chip-group-column-gap) + var(--_ki-chip-group-insertion-thickness)) /
+    -2
+  );
 }
 
 :host([data-ki-chip-picked]) [part="drag-handle"] {
@@ -182,7 +236,7 @@ button[part="chip"]:not(:disabled):is(:active, [data-ki-pressed]),
   color: var(--ki-chip-pressed-fg);
 }
 
-:where([part="chip"], [part="remove"]):focus-visible {
+:where([part="chip"], [part="remove"], [part="drag-handle"]):focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -197,6 +251,11 @@ button[part="chip"]:not(:disabled):is(:active, [data-ki-pressed]),
 }
 
 @media (forced-colors: active) {
+  :host([data-ki-chip-insert])::before {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
   [part="chip"][data-kind="input"] {
     border: thin solid CanvasText;
   }
@@ -209,7 +268,7 @@ button[part="chip"]:not(:disabled):is(:active, [data-ki-pressed]),
     border-color: Highlight;
   }
 
-  :where([part="chip"], [part="remove"]):focus-visible {
+  :where([part="chip"], [part="remove"], [part="drag-handle"]):focus-visible {
     outline-color: Highlight;
   }
 }

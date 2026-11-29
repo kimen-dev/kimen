@@ -17,7 +17,10 @@ Use a named dialog popover for interactive filters. The host supplies the trigge
 ```html
 <ki-button id="filters" type="button" variant="secondary">Filters</ki-button>
 <ki-popover for="filters" label="Incident filters" placement="bottom-start">
-  <ki-checkbox checked>Open incidents</ki-checkbox>
+  <ki-checkbox-group label="Show">
+    <ki-checkbox value="open" checked>Open incidents</ki-checkbox>
+    <ki-checkbox value="assigned">Assigned to me</ki-checkbox>
+  </ki-checkbox-group>
 </ki-popover>
 ```
 

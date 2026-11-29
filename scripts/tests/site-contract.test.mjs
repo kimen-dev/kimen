@@ -294,6 +294,15 @@ test('every component page is titled by its tag and belongs to at most one famil
   );
 });
 
+test('the skeleton docs demo gives its loading section a width in the flex row', async () => {
+  const source = await readFile(
+    join(repositoryRoot, 'packages/elements/src/components/ki-skeleton/docs/site.mdx'),
+    'utf8',
+  );
+  const [style] = attributeValues(source, 'section', 'style');
+  assert.match(style, /(?:^|;)\s*inline-size:\s*100%\s*(?:;|$)/u);
+});
+
 test('the Pages assembler publishes canonical generated assets and the playground route', async () => {
   const source = await readFile(join(repositoryRoot, 'scripts/build-site.sh'), 'utf8');
 

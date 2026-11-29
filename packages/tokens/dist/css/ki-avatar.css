@@ -31,8 +31,8 @@
   --ki-counter-fg:var(--ki-text-primary-on-danger);
   --ki-counter-bg-image:var(--ki-surface-image-none);
   --ki-counter-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-counter-ring:var(--ki-surface-s0);
-  --ki-counter-ring-width:var(--ki-notification-marker-ring-width);
+  --ki-counter-ring:var(--ki-surface-base);
+  --ki-counter-ring-width:var(--ki-size-border-hairline);
   --ki-counter-radius:var(--ki-notification-marker-radius);
   --ki-counter-padding-inline:var(--ki-notification-marker-padding-inline);
   --ki-counter-font-family:var(--ki-typography-family-body);
@@ -44,4 +44,14 @@
   --ki-counter-success-fg:var(--ki-surface-s0);
   --ki-counter-neutral-bg:var(--ki-surface-inverse-white);
   --ki-counter-neutral-fg:var(--ki-text-inverse-black);
+  --ki-status-size:var(--ki-space-md);
+  --ki-status-radius:var(--ki-radius-round);
+  --ki-status-shadow:var(--ki-effect-component-primary-default-shadow);
+  --ki-status-ring-width:var(--ki-space-xxs);
+  --ki-status-ring-color:var(--ki-outline-inverse-black);
+  --ki-status-neutral-color:var(--ki-outline-control);
+  --ki-status-success-color:var(--ki-surface-success-med-em);
+  --ki-status-danger-color:var(--ki-surface-danger-med-em);
+  --ki-status-info-color:var(--ki-surface-info-high-em);
+  --ki-status-warning-color:var(--ki-text-warning-high-em);
 }

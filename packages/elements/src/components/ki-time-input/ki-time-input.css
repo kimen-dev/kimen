@@ -65,6 +65,11 @@
   overflow-wrap: anywhere;
 }
 
+[part="help"],
+[part="error"] {
+  contain: inline-size;
+}
+
 [part="field"] {
   anchor-name: --ki-time-input-field;
   display: flex;
