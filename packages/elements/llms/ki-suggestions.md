@@ -101,7 +101,7 @@ None.
 - `--ki-suggestion-card-inset`: Block padding of each starter card. Default: `var(--ki-control-compact-pill-inset)`.
 - `--ki-suggestion-card-pressed-bg`: Card surface while a pointer or key holds activation. Default: `var(--ki-surface-s2)`.
 - `--ki-suggestion-card-pressed-fg`: Title over the pressed card surface. Default: `var(--ki-text-high-em)`.
-- `--ki-suggestion-card-radius`: Corners of a starter card. Default: `var(--ki-radius-component-lg)`.
+- `--ki-suggestion-card-radius`: Corners of a starter card. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-suggestion-card-weight`: Weight of the card title. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-suggestions-card-width`: Maximum inline size of each starter card. Default: `var(--ki-layout-grid-min)`.
 - `--ki-suggestions-font-family`: Typeface inherited by the suggestion group. Default: `var(--ki-typography-family-body)`.

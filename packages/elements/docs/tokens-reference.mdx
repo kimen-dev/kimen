@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2526
+The value tables list 566 semantic and 2528
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -438,6 +438,8 @@ every component at once.
 | `--ki-motion-easing-standard-accelerate` | `cubic-bezier(0.42, 0, 1, 1)` | Accelerating curve for everyday exits. |
 | `--ki-motion-easing-standard-decelerate` | `cubic-bezier(0, 0, 0.58, 1)` | Decelerating curve for everyday entrances. |
 | `--ki-motion-scale-activity-pulse-min` | `0.7` | Smallest visual scale of an activity pulse. |
+| `--ki-motion-scale-none` | `none` | No scaling on activation. |
+| `--ki-motion-scale-pressed` | `0.98` | Scale of a held action. |
 
 ### `ki.navigation-bar`
 
@@ -3222,9 +3224,9 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-suggestion-backdrop-filter` | `none` | Filter behind the chip surface. |
-| `--ki-suggestion-bg` | `rgba(0, 0, 0, 0)` | Resting chip surface. |
+| `--ki-suggestion-bg` | `#ffffff` | Resting chip surface. |
 | `--ki-suggestion-bg-image` | `none` | Image layered over the chip surface. |
-| `--ki-suggestion-border` | `#86827b` | Resting chip boundary. |
+| `--ki-suggestion-border` | `rgba(24, 22, 19, 0.14)` | Resting chip boundary. |
 | `--ki-suggestion-border-width` | `1px` | Boundary width for either suggestion variant. |
 | `--ki-suggestion-card-backdrop-filter` | `none` | Filter behind the card surface. |
 | `--ki-suggestion-card-bg` | `#ffffff` | Resting card surface. |
@@ -3243,10 +3245,11 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-suggestion-card-pressed-description-bg` | `#f3f0eb` | Pressed card surface beneath the description. |
 | `--ki-suggestion-card-pressed-description-fg` | `#5e5953` | Description over the pressed card surface. |
 | `--ki-suggestion-card-pressed-fg` | `#181613` | Title over the pressed card surface. |
-| `--ki-suggestion-card-radius` | `12px` | Corners of a starter card. |
+| `--ki-suggestion-card-radius` | `14px` | Corners of a starter card. |
 | `--ki-suggestion-card-weight` | `600` | Weight of the card title. |
 | `--ki-suggestion-description-line-height` | `1rem` | Line height of the card description. |
 | `--ki-suggestion-description-size` | `0.75rem` | Type size of the card description. |
+| `--ki-suggestion-description-weight` | `500` | Weight of the card description. |
 | `--ki-suggestion-fg` | `#181613` | Resting chip title. |
 | `--ki-suggestion-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface of the suggestion text. |
 | `--ki-suggestion-font-size` | `0.8125rem` | Type size of the prompt title. |
@@ -3257,8 +3260,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-suggestion-line-height` | `1.5rem` | Line height of the prompt title. |
 | `--ki-suggestion-pressed-bg` | `#ebe7e1` | Chip surface while a pointer or key holds activation. |
 | `--ki-suggestion-pressed-fg` | `#181613` | Title over the pressed chip surface. |
-| `--ki-suggestion-radius` | `1000px` | Rounded outline of a chip. |
-| `--ki-suggestion-weight` | `500` | Weight of chip titles and card descriptions. |
+| `--ki-suggestion-pressed-scale` | `0.98` | Scale of a held suggestion. |
+| `--ki-suggestion-radius` | `8px` | Corners of a follow-up chip. |
+| `--ki-suggestion-weight` | `600` | Weight of follow-up chip titles. |
 | `--ki-suggestions-card-width` | `15rem` | Maximum inline size of each starter card. |
 | `--ki-suggestions-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface inherited by the suggestion group. |
 | `--ki-suggestions-gap` | `0.5rem` | Spacing between suggestions. |

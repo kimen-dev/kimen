@@ -47339,7 +47339,8 @@
         {
           "name": "--ki-suggestion-bg",
           "description": "Resting chip surface.",
-          "default": "var(--ki-surface-transparent)"
+          "default": "var(--ki-button-secondary-neutral-rest-bg)",
+          "material3Default": "var(--ki-surface-transparent)"
         },
         {
           "name": "--ki-suggestion-bg-image",
@@ -47349,7 +47350,8 @@
         {
           "name": "--ki-suggestion-border",
           "description": "Resting chip boundary.",
-          "default": "var(--ki-outline-control)"
+          "default": "var(--ki-button-secondary-neutral-rest-border)",
+          "material3Default": "var(--ki-outline-control)"
         },
         {
           "name": "--ki-suggestion-border-width",
@@ -47402,9 +47404,15 @@
           "default": "var(--ki-typography-size-caption-2)"
         },
         {
+          "name": "--ki-suggestion-description-weight",
+          "description": "Weight of the card description.",
+          "default": "var(--ki-typography-weight-body-normal)"
+        },
+        {
           "name": "--ki-suggestion-fg",
           "description": "Resting chip title.",
-          "default": "var(--ki-text-high-em)"
+          "default": "var(--ki-button-secondary-neutral-rest-fg)",
+          "material3Default": "var(--ki-text-high-em)"
         },
         {
           "name": "--ki-suggestion-font-family",
@@ -47424,7 +47432,8 @@
         {
           "name": "--ki-suggestion-hover-bg",
           "description": "Chip surface on a hovering device.",
-          "default": "var(--ki-surface-s2)"
+          "default": "var(--ki-button-secondary-neutral-hover-bg)",
+          "material3Default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-suggestion-hover-fg",
@@ -47452,14 +47461,22 @@
           "default": "var(--ki-text-high-em)"
         },
         {
+          "name": "--ki-suggestion-pressed-scale",
+          "description": "Scale of a held suggestion.",
+          "default": "var(--ki-motion-scale-pressed)",
+          "material3Default": "var(--ki-motion-scale-none)"
+        },
+        {
           "name": "--ki-suggestion-radius",
-          "description": "Rounded outline of a chip.",
-          "default": "var(--ki-control-compact-pill-radius)"
+          "description": "Corners of a follow-up chip.",
+          "default": "var(--ki-button-sm-radius)",
+          "material3Default": "var(--ki-control-compact-pill-radius)"
         },
         {
           "name": "--ki-suggestion-weight",
-          "description": "Weight of chip titles and card descriptions.",
-          "default": "var(--ki-typography-weight-body-normal)"
+          "description": "Weight of follow-up chip titles.",
+          "default": "var(--ki-button-font-weight)",
+          "material3Default": "var(--ki-typography-weight-body-normal)"
         }
       ]
     },
@@ -47725,7 +47742,8 @@
         {
           "name": "--ki-suggestion-card-radius",
           "description": "Corners of a starter card.",
-          "default": "var(--ki-radius-component-lg)"
+          "default": "var(--ki-card-radius)",
+          "material3Default": "var(--ki-radius-component-lg)"
         },
         {
           "name": "--ki-suggestion-card-weight",

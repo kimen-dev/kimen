@@ -526,6 +526,9 @@
       "activity-pulse-min": {
         "$value": 0.7,
         "$description": "Smallest scale for a typing dot during a pulse."
+      },
+      "pressed": {
+        "$value": 0.98
       }
     },
     "radius": {

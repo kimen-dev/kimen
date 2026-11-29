@@ -85,7 +85,7 @@ button::after {
   background-color: var(--_ki-suggestion-description-bg, var(--ki-suggestion-card-description-bg));
   color: var(--_ki-suggestion-description-fg, var(--ki-suggestion-card-description-fg));
   font-size: var(--ki-suggestion-description-size);
-  font-weight: var(--ki-suggestion-weight);
+  font-weight: var(--ki-suggestion-description-weight);
   line-height: var(--ki-suggestion-description-line-height);
   overflow-wrap: anywhere;
   pointer-events: none;
@@ -105,6 +105,16 @@ button::after {
   --_ki-suggestion-state-fg: var(--_ki-suggestion-pressed-fg, var(--ki-suggestion-pressed-fg));
   --_ki-suggestion-description-bg: var(--ki-suggestion-card-pressed-description-bg);
   --_ki-suggestion-description-fg: var(--ki-suggestion-card-pressed-description-fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .surface:has(> button:is(:active, [data-ki-pressed])) {
+    scale: var(--ki-suggestion-pressed-scale);
+  }
+
+  button:is(:active, [data-ki-pressed]) {
+    scale: var(--_ki-suggestion-button-scale, var(--ki-suggestion-pressed-scale));
+  }
 }
 
 .surface:has(> button:focus-visible),

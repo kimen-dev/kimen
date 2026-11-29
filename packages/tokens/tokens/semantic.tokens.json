@@ -2048,6 +2048,15 @@
         "activity-pulse-min": {
           "$value": "{ki.scale.activity-pulse-min}",
           "$description": "Smallest visual scale of an activity pulse."
+        },
+        "pressed": {
+          "$value": "{ki.scale.pressed}",
+          "$description": "Scale of a held action."
+        },
+        "none": {
+          "$type": "other",
+          "$value": "none",
+          "$description": "No scaling on activation."
         }
       }
     },

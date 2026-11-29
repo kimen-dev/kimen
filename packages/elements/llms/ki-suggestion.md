@@ -64,9 +64,9 @@ None.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-suggestion-backdrop-filter`: Filter behind the chip surface. Default: `var(--ki-effect-no-backdrop-filter)`.
-- `--ki-suggestion-bg`: Resting chip surface. Default: `var(--ki-surface-transparent)`.
+- `--ki-suggestion-bg`: Resting chip surface. Default: onmars `var(--ki-button-secondary-neutral-rest-bg)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-suggestion-bg-image`: Image layered over the chip surface. Default: `var(--ki-surface-image-none)`.
-- `--ki-suggestion-border`: Resting chip boundary. Default: `var(--ki-outline-control)`.
+- `--ki-suggestion-border`: Resting chip boundary. Default: onmars `var(--ki-button-secondary-neutral-rest-border)`, material3 `var(--ki-outline-control)`.
 - `--ki-suggestion-border-width`: Boundary width for either suggestion variant. Default: `var(--ki-control-border-width)`.
 - `--ki-suggestion-card-description-bg`: Resting card surface beneath the description. Default: `var(--ki-surface-s0)`.
 - `--ki-suggestion-card-description-fg`: Resting card description. Default: `var(--ki-text-supporting)`.
@@ -77,15 +77,17 @@ None.
 - `--ki-suggestion-card-pressed-description-fg`: Description over the pressed card surface. Default: `var(--ki-text-supporting)`.
 - `--ki-suggestion-description-line-height`: Line height of the card description. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-suggestion-description-size`: Type size of the card description. Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-suggestion-fg`: Resting chip title. Default: `var(--ki-text-high-em)`.
+- `--ki-suggestion-description-weight`: Weight of the card description. Default: `var(--ki-typography-weight-body-normal)`.
+- `--ki-suggestion-fg`: Resting chip title. Default: onmars `var(--ki-button-secondary-neutral-rest-fg)`, material3 `var(--ki-text-high-em)`.
 - `--ki-suggestion-font-family`: Typeface of the suggestion text. Default: `var(--ki-typography-family-body)`.
 - `--ki-suggestion-font-size`: Type size of the prompt title. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-suggestion-height`: Minimum painted height of a chip. Default: `var(--ki-control-compact-pill-height)`.
-- `--ki-suggestion-hover-bg`: Chip surface on a hovering device. Default: `var(--ki-surface-s2)`.
+- `--ki-suggestion-hover-bg`: Chip surface on a hovering device. Default: onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-surface-s2)`.
 - `--ki-suggestion-hover-fg`: Title over the chip hover surface. Default: `var(--ki-text-high-em)`.
 - `--ki-suggestion-inset`: Inline padding for either variant. Default: `var(--ki-control-compact-pill-inset)`.
 - `--ki-suggestion-line-height`: Line height of the prompt title. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-suggestion-pressed-bg`: Chip surface while a pointer or key holds activation. Default: `var(--ki-surface-s3)`.
 - `--ki-suggestion-pressed-fg`: Title over the pressed chip surface. Default: `var(--ki-text-high-em)`.
-- `--ki-suggestion-radius`: Rounded outline of a chip. Default: `var(--ki-control-compact-pill-radius)`.
-- `--ki-suggestion-weight`: Weight of chip titles and card descriptions. Default: `var(--ki-typography-weight-body-normal)`.
+- `--ki-suggestion-pressed-scale`: Scale of a held suggestion. Default: onmars `var(--ki-motion-scale-pressed)`, material3 `var(--ki-motion-scale-none)`.
+- `--ki-suggestion-radius`: Corners of a follow-up chip. Default: onmars `var(--ki-button-sm-radius)`, material3 `var(--ki-control-compact-pill-radius)`.
+- `--ki-suggestion-weight`: Weight of follow-up chip titles. Default: onmars `var(--ki-button-font-weight)`, material3 `var(--ki-typography-weight-body-normal)`.

@@ -664,6 +664,14 @@
   --ki-stat-radius:var(--ki-radius-component-md);
   --ki-status-size:var(--ki-space-sm);
   --ki-status-shadow:0 0 0 0 var(--ki-color-transparent-black);
+  --ki-suggestion-bg:var(--ki-surface-transparent);
+  --ki-suggestion-fg:var(--ki-text-high-em);
+  --ki-suggestion-border:var(--ki-outline-control);
+  --ki-suggestion-radius:var(--ki-control-compact-pill-radius);
+  --ki-suggestion-hover-bg:var(--ki-surface-s2);
+  --ki-suggestion-pressed-scale:var(--ki-motion-scale-none);
+  --ki-suggestion-weight:var(--ki-typography-weight-body-normal);
+  --ki-suggestion-card-radius:var(--ki-radius-component-lg);
   --ki-switch-track-width:var(--ki-space-15xl);
   --ki-switch-track-height:var(--ki-space-10xl);
   --ki-switch-control-width:var(--ki-space-15xl);
