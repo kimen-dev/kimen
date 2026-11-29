@@ -167,12 +167,12 @@
       },
       "footer": {
         "padding-block-start": {
-          "$value": "{ki.space.7xl}",
-          "$description": "dimension used by the dialog component for footer section padding block start (Modal-actions/CTAs 14158:28302: Space/7xl 24px, below the divider.)"
+          "$value": "{ki.space.3xl}",
+          "$description": "Block-start padding of the dialog footer."
         },
         "padding-block-end": {
-          "$value": "{ki.space.7xl}",
-          "$description": "dimension used by the dialog component for footer section padding block end (Modal-actions/CTAs: Space/7xl 24px.)"
+          "$value": "{ki.space.3xl}",
+          "$description": "Block-end padding of the dialog footer."
         },
         "padding-inline": {
           "$value": "{ki.space.5xl}",

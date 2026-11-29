@@ -487,6 +487,7 @@
   --ki-dialog-body-padding-block-end:var(--ki-space-7xl);
   --ki-dialog-body-padding-inline:var(--ki-space-7xl);
   --ki-dialog-footer-padding-block-start:var(--ki-space-zero);
+  --ki-dialog-footer-padding-block-end:var(--ki-space-7xl);
   --ki-dialog-footer-padding-inline:var(--ki-space-7xl);
   --ki-dialog-divider-width:var(--ki-space-zero);
   --ki-dialog-motion-duration:var(--ki-motion-duration-medium-2);

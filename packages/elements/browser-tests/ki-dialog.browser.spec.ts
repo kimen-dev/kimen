@@ -6,7 +6,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // top layer, inertness, Escape close requests, or ::backdrop.
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiAlert } from '../dist/components/ki-alert.js';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement } from '../dist/components/ki-dialog.js';
@@ -28,6 +28,9 @@ type KiDialogElement = HTMLElement & {
 
 const STYLE_ID = 'ki-dialog-browser-token-style';
 const MATERIAL3_STYLE_ID = 'ki-dialog-browser-material3-token-style';
+const browserCommands = commands as unknown as {
+  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+};
 beforeAll(() => {
   defineCustomElement();
   defineKiAlert();
@@ -1021,6 +1024,9 @@ describe('ki-dialog in a real browser', () => {
 
     expect(styles.backgroundImage).toBe('none');
     expect(styles.borderRadius).not.toBe(onmarsRadius);
+    const footerStyle = getComputedStyle(requireEl(dialog, '[part="footer"]'));
+    expect(footerStyle.paddingBlockStart).toBe('0px');
+    expect(footerStyle.paddingBlockEnd).toBe('24px');
     // The page behind stays dimmed under the second theme too.
     expect(backdrop.backgroundColor).not.toMatch(/, 0\)$/u);
   });
@@ -1069,10 +1075,7 @@ describe('ki-dialog in a real browser', () => {
     expect(getComputedStyle(paragraph).lineHeight).toBe('20px');
   });
 
-  // Modal master, compact (16414:19665): the surface has no padding of its
-  // own; Modal-header pads 16/20 over a hairline, the body 20/20, and
-  // Modal-actions 24/20 under a hairline, its actions 12px apart (CTAs).
-  it('S1 splits the surface into the Modal master header, body and actions sections', async () => {
+  it('S1 splits the surface into header, body and actions sections', async () => {
     cleanup();
     const el = await mountDialog();
     await openDialog(el);
@@ -1096,7 +1099,7 @@ describe('ki-dialog in a real browser', () => {
     expect(getComputedStyle(internalDialog(el)).paddingBlockStart).toBe('0px');
     expect(padding(heading)).toEqual(['16px', '16px', '20px', '20px']);
     expect(padding(body)).toEqual(['20px', '20px', '20px', '20px']);
-    expect(padding(footer)).toEqual(['24px', '24px', '20px', '20px']);
+    expect(padding(footer).slice(2)).toEqual(['20px', '20px']);
 
     // Hairlines: below the header, above the actions, and nowhere else.
     expect(getComputedStyle(heading).borderBlockEndWidth).toBe('1px');
@@ -1112,6 +1115,55 @@ describe('ki-dialog in a real browser', () => {
     const destroy = footerButton(el, 'Delete').getBoundingClientRect();
     expect(destroy.left - cancel.right).toBeCloseTo(12, 0);
     await el.close();
+  });
+
+  it('S18 keeps both keyboard focus outlines inside the compact onmars footer', async () => {
+    cleanup();
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
+      const el = await mountDialog(
+        {},
+        document.body,
+        `<button type="button" autofocus>Review changes</button>
+         <ki-button slot="footer">Cancel</ki-button>
+         <ki-button slot="footer">Confirm</ki-button>`,
+      );
+      const dialog = internalDialog(el);
+      const footer = requireEl(dialog, '[part="footer"]');
+      await openDialog(el);
+      await expect.poll(() => activeElementDeep()).toBe(el.querySelector('[autofocus]'));
+
+      const footerStyle = getComputedStyle(footer);
+      expect(footerStyle.paddingBlockStart).toBe('16px');
+      expect(footerStyle.paddingBlockEnd).toBe('16px');
+      const bounds = footer.getBoundingClientRect();
+
+      for (const name of ['Cancel', 'Confirm']) {
+        const action = page.getByRole('button', { name, exact: true });
+        await expect.element(action).toBeVisible();
+        const button = action.element();
+        const restingOutline = getComputedStyle(button).outlineColor;
+        await userEvent.keyboard('{Tab}');
+        await expect.poll(() => activeElementDeep()).toBe(button);
+        expect(button.matches(':focus-visible')).toBe(true);
+
+        const style = getComputedStyle(button);
+        expect(style.outlineStyle).toBe('solid');
+        expect(style.outlineColor).not.toBe(restingOutline);
+        expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
+        const extent =
+          Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
+        const buttonBounds = button.getBoundingClientRect();
+        expect(buttonBounds.top - extent).toBeGreaterThan(bounds.top);
+        expect(buttonBounds.bottom + extent).toBeLessThan(bounds.bottom);
+        expect(buttonBounds.left - extent).toBeGreaterThan(bounds.left);
+        expect(buttonBounds.right + extent).toBeLessThan(bounds.right);
+      }
+      await el.close();
+    } finally {
+      cleanup();
+      await browserCommands.emulateReducedMotion(null);
+    }
   });
 
   it('S13 dialog actions follow the right-to-left writing direction', async () => {

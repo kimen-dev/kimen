@@ -119,8 +119,8 @@ confirmation button with the same label and event.
 - `--ki-dialog-focus-ring-color`: color used by the dialog component for focus ring color. Default: `var(--ki-focus-ring-color)`.
 - `--ki-dialog-focus-ring-offset`: dimension used by the dialog component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.
 - `--ki-dialog-focus-ring-width`: dimension used by the dialog component for focus ring width. Default: `var(--ki-focus-ring-width)`.
-- `--ki-dialog-footer-padding-block-end`: dimension used by the dialog component for footer section padding block end (Modal-actions/CTAs: Space/7xl 24px.) Default: `var(--ki-space-7xl)`.
-- `--ki-dialog-footer-padding-block-start`: dimension used by the dialog component for footer section padding block start (Modal-actions/CTAs 14158:28302: Space/7xl 24px, below the divider.) Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-space-zero)`.
+- `--ki-dialog-footer-padding-block-end`: Block-end padding of the dialog footer. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-7xl)`.
+- `--ki-dialog-footer-padding-block-start`: Block-start padding of the dialog footer. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-zero)`.
 - `--ki-dialog-footer-padding-inline`: dimension used by the dialog component for footer section padding inline (Modal-actions/CTAs: Space/5xl 20px.) Default: onmars `var(--ki-space-5xl)`, material3 `var(--ki-space-7xl)`.
 - `--ki-dialog-fullscreen-backdrop-filter`: Complete backdrop filter for the fullscreen surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-dialog-fullscreen-bg`: Solid raised surface for the fullscreen dialog. Default: `var(--ki-surface-s1)`.
