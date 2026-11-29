@@ -587,6 +587,7 @@
     ["carousel-control-size",2],
     ["carousel-full-screen-block-size",2],
     ["carousel-gap",2],
+    ["carousel-intrinsic-inline-size",2],
     ["carousel-item-backdrop-filter",0],
     ["carousel-item-bg",1],
     ["carousel-item-bg-image",0],

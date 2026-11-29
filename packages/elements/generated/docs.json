@@ -8499,6 +8499,11 @@
           "default": "var(--ki-space-xl)"
         },
         {
+          "name": "--ki-carousel-intrinsic-inline-size",
+          "description": "Inline size contributed by the carousel viewport in shrink-to-fit layouts.",
+          "default": "var(--ki-size-surface-sm)"
+        },
+        {
           "name": "--ki-carousel-preview-min-inline-size",
           "description": "Minimum inline size of a decorative carousel preview when space permits.",
           "default": "var(--ki-control-size-sm)"

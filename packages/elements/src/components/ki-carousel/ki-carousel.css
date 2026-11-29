@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ki-carousel-gap);
+  inline-size: 100%;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
 }
@@ -13,13 +14,16 @@
 [part="viewport"] {
   --_ki-carousel-gap: calc(var(--ki-carousel-gap) * var(--ki-density-space-scale));
   --_ki-carousel-regular: calc(
-    (100% - (var(--_ki-carousel-view) - 1) * var(--_ki-carousel-gap)) /
+    (100cqi - (var(--_ki-carousel-view) - 1) * var(--_ki-carousel-gap)) /
     var(--_ki-carousel-view)
   );
   --_ki-carousel-medium: var(--_ki-carousel-regular);
   --_ki-carousel-small: var(--_ki-carousel-regular);
+  --_ki-carousel-item-content-inline-size: var(--_ki-carousel-regular);
 
   display: flex;
+  container-type: inline-size;
+  contain-intrinsic-inline-size: var(--ki-carousel-intrinsic-inline-size);
   gap: var(--_ki-carousel-gap);
   overflow-inline: auto;
   overflow-block: hidden;
@@ -30,20 +34,24 @@
 }
 
 [part="viewport"][data-layout="multi-browse"] {
-  --_ki-carousel-available: calc(100% - 2 * var(--_ki-carousel-gap));
-  --_ki-carousel-min: min(100%, var(--ki-carousel-preview-min-inline-size));
+  --_ki-carousel-available: calc(100cqi - 2 * var(--_ki-carousel-gap));
+  --_ki-carousel-min: min(100cqi, var(--ki-carousel-preview-min-inline-size));
   --_ki-carousel-regular: max(var(--_ki-carousel-min), calc(var(--_ki-carousel-available) * 0.58));
   --_ki-carousel-medium: max(var(--_ki-carousel-min), calc(var(--_ki-carousel-available) * 0.29));
   --_ki-carousel-small: max(var(--_ki-carousel-min), calc(var(--_ki-carousel-available) * 0.13));
 }
 
+[data-layout="multi-browse"][data-end-size="end"] {
+  --_ki-carousel-item-content-inline-size: 100cqi;
+}
+
 [part="viewport"][data-layout="hero"] {
-  --_ki-carousel-small: min(35%, max(var(--ki-carousel-preview-min-inline-size), 18%));
-  --_ki-carousel-regular: calc(100% - var(--_ki-carousel-small) - var(--_ki-carousel-gap));
+  --_ki-carousel-small: min(35cqi, max(var(--ki-carousel-preview-min-inline-size), 18cqi));
+  --_ki-carousel-regular: calc(100cqi - var(--_ki-carousel-small) - var(--_ki-carousel-gap));
 }
 
 [part="viewport"][data-layout="uncontained"] {
-  --_ki-carousel-regular: 80%;
+  --_ki-carousel-regular: 80cqi;
 }
 
 [part="viewport"][data-layout="full-screen"] {
@@ -80,6 +88,10 @@ slot {
   flex-basis: 100%;
 }
 
+[data-end-size="last"] ::slotted(ki-carousel-item) {
+  scroll-snap-align: end;
+}
+
 [data-layout="full-screen"] ::slotted(ki-carousel-item) {
   flex: 0 0 auto;
   min-block-size: 100%;
@@ -87,20 +99,22 @@ slot {
   --_ki-carousel-item-radius: 0;
 }
 
-/* The final preview still needs a reachable snap point before it grows. */
-[part="viewport"][data-end-size="medium"] {
+/* Leave room to reach the preview's snap point before it grows. */
+[data-end-size="last"],
+[data-end-size="medium"] {
   --_ki-carousel-tail: var(--_ki-carousel-medium);
 }
 
-[part="viewport"][data-end-size="small"] {
+[data-end-size="small"] {
   --_ki-carousel-tail: var(--_ki-carousel-small);
 }
 
+[data-end-size="last"]::before,
 [part="viewport"]:is(
   [data-layout="hero"],
   [data-layout="multi-browse"],
   [data-layout="uncontained"]
-):not([data-end-size="end"])::after {
+):not([data-end-size="end"], [data-end-size="last"])::after {
   flex: 0 0
     max(
       0px,

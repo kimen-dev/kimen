@@ -235,6 +235,14 @@
         "required": false,
         "type": null
       },
+      "--ki-carousel-intrinsic-inline-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline size contributed by the carousel viewport in shrink-to-fit layouts.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-carousel-preview-min-inline-size": {
         "default": null,
         "deprecatedSince": null,

@@ -25,6 +25,7 @@ export default {
   ">
     <ki-carousel label="Kimen highlights" loop>${slides}</ki-carousel>
     <ki-carousel label="Browse highlights" layout="multi-browse">${slides}</ki-carousel>
+    <ki-carousel label="Last highlight" layout="multi-browse" current="3">${slides}</ki-carousel>
     <ki-carousel label="Featured highlights" layout="hero" dir="rtl">${slides}</ki-carousel>
     <ki-carousel label="More highlights" layout="uncontained" current="2">${slides}</ki-carousel>
     <ki-carousel label="Highlights feed" layout="full-screen"

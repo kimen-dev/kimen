@@ -1,0 +1,40 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-carousel/cssProperties/--ki-carousel-intrinsic-inline-size": "a911a4ec78e08048d116f26bcbc7d317805cb947c4305e50322223f0c43107a6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-carousel": "d025c70a6df2430f6f37f063fd988ac0d7d46dfbcc36aad5eeda258993cf0064",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-carousel-item": "b7274b95f50e77fd104b7e9e2dee1c908cc511888cb5c4d31684ebbcd44b072e",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-carousel-intrinsic-inline-size": "6c8d110a632d9a7fdf604f1ff6848bcb0ba0fc48f4cc0ac90c2a39402dd29d2a",
+    "/packages/@kimen~1tokens/tokens/--ki-carousel-intrinsic-inline-size": "a36d2368595d4d1281dd8d0db4266b86f834bc19d725c2da32c6bb6f8cbb1246"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Stabilize carousel sizing and mirror the final multi-browse previews.",
+  "release": "major",
+  "schemaVersion": 2
+}

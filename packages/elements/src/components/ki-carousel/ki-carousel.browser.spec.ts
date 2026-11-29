@@ -72,6 +72,11 @@ function slide(host: Carousel, index: number): HTMLElement {
   return element;
 }
 
+function geometry(element: HTMLElement): number[] {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return [x, y, width, height];
+}
+
 async function frames(): Promise<void> {
   if (pausedClock) {
     await browser.fastForwardClock(60);
@@ -86,11 +91,15 @@ async function frames(): Promise<void> {
   );
 }
 
-async function mount(attributes: Record<string, string> = {}, count = 3): Promise<Carousel> {
+async function mount(
+  attributes: Record<string, string> = {},
+  count = 3,
+  container?: HTMLElement,
+): Promise<Carousel> {
   const host = document.createElement('ki-carousel') as Carousel;
   host.id = 'carousel-under-test';
   host.setAttribute('label', 'Highlights');
-  host.style.inlineSize = 'min(100%, 24rem)';
+  if (!container) host.style.inlineSize = 'min(100%, 24rem)';
   for (const [name, value] of Object.entries(attributes)) host.setAttribute(name, value);
   for (const [index, name] of names.slice(0, count).entries()) {
     const item = document.createElement('ki-carousel-item');
@@ -101,7 +110,7 @@ async function mount(attributes: Record<string, string> = {}, count = 3): Promis
     item.append(link);
     host.append(item);
   }
-  fixture.append(host);
+  (container ?? fixture).append(host);
   await frames();
   await expect
     .poll(async () => {
@@ -369,6 +378,104 @@ it('S12 hides small preview text until that item grows into the active slide', a
   await expect.element(text).toBeVisible();
   expect(preview.inert).toBe(false);
   expect(preview.getBoundingClientRect().width).toBeGreaterThan(initialWidth);
+});
+
+it.each(['single', 'hero', 'uncontained'])(
+  'S26 fills a flex row and keeps its size and controls steady in %s',
+  async (layout) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;inline-size:min(100%, 36rem)';
+    fixture.append(row);
+    const host = await mount({ layout }, 3, row);
+    const tallestSlide = slide(host, 2);
+    tallestSlide.firstElementChild?.setAttribute('style', 'min-block-size:15rem');
+    const viewport = part(host, 'viewport');
+    const previous = part(host, 'previous');
+    const next = part(host, 'next');
+    const before = [host, viewport, previous, next].map(geometry);
+
+    await page.getByRole('button', { name: 'Next slide' }).click();
+    await expect.poll(() => aligned(host, 2)).toBe(true);
+
+    expect(host.getBoundingClientRect().width).toBeCloseTo(row.getBoundingClientRect().width);
+    expect(viewport.getBoundingClientRect().height).toBeCloseTo(
+      tallestSlide.getBoundingClientRect().height,
+    );
+    expect(viewport.getBoundingClientRect().height).toBeGreaterThan(
+      tallestSlide.firstElementChild?.getBoundingClientRect().height ?? 0,
+    );
+    expect([host, viewport, previous, next].map(geometry)).toEqual(before);
+  },
+);
+
+it.each(['ltr', 'rtl'])(
+  'S27 mirrors the final multi-browse previews and keeps the active width in %s',
+  async (dir) => {
+    const host = await mount({ layout: 'multi-browse', dir });
+    const viewport = part(host, 'viewport');
+    const end = dir === 'rtl' ? 'left' : 'right';
+    const start = dir === 'rtl' ? 'right' : 'left';
+    const first = slide(host, 1);
+    const second = slide(host, 2);
+    const third = slide(host, 3);
+    const large = first.getBoundingClientRect().width;
+    const medium = second.getBoundingClientRect().width;
+    const small = third.getBoundingClientRect().width;
+
+    await host.goTo(3);
+    await expect.poll(() => host.current).toBe(3);
+    expect(first.getBoundingClientRect().width).toBeCloseTo(small, 1);
+    expect(second.getBoundingClientRect().width).toBeCloseTo(medium, 1);
+    expect(third.getBoundingClientRect().width).toBeCloseTo(large, 1);
+    expect(first.getBoundingClientRect()[start]).toBeCloseTo(
+      viewport.getBoundingClientRect()[start],
+      0,
+    );
+    expect(third.getBoundingClientRect()[end]).toBeCloseTo(
+      viewport.getBoundingClientRect()[end],
+      0,
+    );
+    expect(second.inert).toBe(true);
+
+    const previousEnd = slide(host, 2).getBoundingClientRect()[end];
+    viewport.scrollTo({
+      left: viewport.scrollLeft + previousEnd - viewport.getBoundingClientRect()[end],
+      behavior: 'instant',
+    });
+    await expect.poll(() => host.current).toBe(2);
+  },
+);
+
+it('S28 honors the themed intrinsic width and fits the tallest multi-browse slide', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:inline-flex;max-inline-size:100%';
+    row.style.setProperty('--ki-carousel-intrinsic-inline-size', '320px');
+    fixture.append(row);
+    const host = await mount({ layout: 'multi-browse' }, 3, row);
+    const tallText = document.createElement('p');
+    tallText.style.minBlockSize = '280px';
+    tallText.textContent = 'Additional detail';
+    const lastLine = document.createElement('span');
+    lastLine.textContent = 'End of the slide';
+    const tallSlide = slide(host, 2);
+    tallSlide.append(tallText, lastLine);
+    const before = geometry(host);
+    const viewport = part(host, 'viewport');
+    expect(viewport.getBoundingClientRect().width).toBe(320);
+
+    await page.getByRole('button', { name: 'Next slide' }).click();
+    await expect.poll(() => aligned(host, 2)).toBe(true);
+
+    expect(geometry(host)).toEqual(before);
+    expect(viewport.getBoundingClientRect().height).toBeGreaterThan(tallText.offsetHeight);
+    expect(lastLine.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      viewport.getBoundingClientRect().bottom,
+    );
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
 });
 
 it('S13 follows a navigation background token override', async () => {
