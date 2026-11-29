@@ -450,18 +450,24 @@ it('S23: an onmars menu action keeps its e2 shadow and uses neutral secondary ho
   await expectFabHoverPaint(control(0), '--ki-button-secondary-neutral-hover-bg', 'e2');
 });
 
-it('S24: a focused trigger gives feedback before Space opens the menu', async () => {
-  const host = mount();
-  await expect.element(create).toBeEnabled();
-  await expectFabKeyboardPress(part(host, 'trigger'), '--ki-fab-menu-trigger');
-  await expect.element(message).toBeVisible();
-});
+it.each(['reduce', 'no-preference'] as const)(
+  'S24: a focused trigger gives feedback before Space opens the menu (motion %s)',
+  async (motion) => {
+    const host = mount();
+    await expect.element(create).toBeEnabled();
+    await expectFabKeyboardPress(part(host, 'trigger'), '--ki-fab-menu-trigger', motion);
+    await expect.element(message).toBeVisible();
+  },
+);
 
-it('S24: a focused command gives feedback before Space selects it', async () => {
-  const host = mount('open scrim="false"');
-  await expect.element(message).toBeVisible();
-  const selects = vi.fn();
-  host.addEventListener('ki-select', selects);
-  await expectFabKeyboardPress(control(0), '--ki-fab-menu-item');
-  expect(selects).toHaveBeenCalledTimes(1);
-});
+it.each(['reduce', 'no-preference'] as const)(
+  'S24: a focused command gives feedback before Space selects it (motion %s)',
+  async (motion) => {
+    const host = mount('open scrim="false"');
+    await expect.element(message).toBeVisible();
+    const selects = vi.fn();
+    host.addEventListener('ki-select', selects);
+    await expectFabKeyboardPress(control(0), '--ki-fab-menu-item', motion);
+    expect(selects).toHaveBeenCalledTimes(1);
+  },
+);

@@ -315,32 +315,42 @@ it('S15: disabling scroll collapse restores and keeps the label', async () => {
   await expect.element(composeText).toBeVisible();
 });
 
-it('S19: the onmars default FAB matches a large button', async () => {
-  fixture.innerHTML =
-    '<ki-fab label="Compose" icon-name="pencil" extended></ki-fab>' +
-    '<ki-button size="lg"><ki-icon name="pencil" slot="start"></ki-icon>Large button</ki-button>';
-  await expect.element(compose).toBeVisible();
-  await expect.element(page.getByRole('button', { name: 'Large button' })).toBeVisible();
-  const buttonHost = fixture.querySelector<HTMLElement>('ki-button');
-  if (!buttonHost) throw new Error('Missing large button');
-  const button = partOf(buttonHost, 'button');
-  const fab = partOf(host(), 'control');
-  const paint = getComputedStyle(fab);
-  const buttonPaint = getComputedStyle(button);
-  expect(fab.offsetHeight).toBe(48);
-  expect(fab.offsetHeight).toBe(button.offsetHeight);
-  expect(paint.borderStartStartRadius).toBe('12px');
-  expect(paint.borderStartStartRadius).toBe(buttonPaint.borderStartStartRadius);
-  expect(paint.fontSize).toBe(buttonPaint.fontSize);
-  expect(paint.fontWeight).toBe('600');
-  expect(paint.fontWeight).toBe(buttonPaint.fontWeight);
-  const buttonIcon = buttonHost.querySelector('ki-icon');
-  const fabIcon = partOf(host(), 'icon');
-  expect(fabIcon.offsetWidth).toBe(20);
-  await expect
-    .poll(() => buttonIcon?.shadowRoot?.querySelector('svg')?.getBoundingClientRect().width)
-    .toBe(fabIcon.offsetWidth);
-});
+it.each([
+  ['', 'lg', 48, '12px', 20],
+  ['size="lg"', 'xl', 56, '14px', 24],
+  ['size="xl"', 'xl', 56, '14px', 24],
+] as const)(
+  'S19: the onmars extended FAB (%s) matches a %s button',
+  async (size, buttonSize, height, radius, iconSize) => {
+    fixture.innerHTML =
+      `<ki-fab label="Compose" icon-name="pencil" extended ${size}></ki-fab>` +
+      `<ki-button size="${buttonSize}"><ki-icon name="pencil" slot="start"></ki-icon>Sized button</ki-button>`;
+    await expect.element(compose).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Sized button' })).toBeVisible();
+    const buttonHost = fixture.querySelector<HTMLElement>('ki-button');
+    if (!buttonHost) throw new Error('Missing sized button');
+    const button = partOf(buttonHost, 'button');
+    const fab = partOf(host(), 'control');
+    const paint = getComputedStyle(fab);
+    const buttonPaint = getComputedStyle(button);
+    expect(fab.offsetHeight).toBe(height);
+    expect(fab.offsetHeight).toBe(button.offsetHeight);
+    expect(paint.borderStartStartRadius).toBe(radius);
+    expect(paint.borderStartStartRadius).toBe(buttonPaint.borderStartStartRadius);
+    const label = getComputedStyle(partOf(host(), 'label'));
+    const buttonLabel = getComputedStyle(partOf(buttonHost, 'label'));
+    expect(label.fontSize).toBe(buttonLabel.fontSize);
+    expect(label.lineHeight).toBe(buttonLabel.lineHeight);
+    expect(label.fontWeight).toBe('600');
+    expect(label.fontWeight).toBe(buttonLabel.fontWeight);
+    const buttonIcon = buttonHost.querySelector('ki-icon');
+    const fabIcon = partOf(host(), 'icon');
+    expect(fabIcon.offsetWidth).toBe(iconSize);
+    await expect
+      .poll(() => buttonIcon?.shadowRoot?.querySelector('svg')?.getBoundingClientRect().width)
+      .toBe(fabIcon.offsetWidth);
+  },
+);
 
 it('S20: the Material 3 default FAB retains its geometry', async () => {
   fixture.dataset.kiTheme = 'material3';
@@ -388,12 +398,15 @@ it.each([
   },
 );
 
-it('S23: a focused FAB button gives feedback before Space activates it', async () => {
-  fixture.innerHTML = '<ki-fab label="Compose"></ki-fab>';
-  await expect.element(compose).toBeVisible();
-  const fab = host();
-  const clicks = vi.fn();
-  fab.addEventListener('click', clicks);
-  await expectFabKeyboardPress(partOf(fab, 'control'), '--ki-fab');
-  expect(clicks).toHaveBeenCalledTimes(1);
-});
+it.each(['reduce', 'no-preference'] as const)(
+  'S23: a focused FAB button gives feedback before Space activates it (motion %s)',
+  async (motion) => {
+    fixture.innerHTML = '<ki-fab label="Compose"></ki-fab>';
+    await expect.element(compose).toBeVisible();
+    const fab = host();
+    const clicks = vi.fn();
+    fab.addEventListener('click', clicks);
+    await expectFabKeyboardPress(partOf(fab, 'control'), '--ki-fab', motion);
+    expect(clicks).toHaveBeenCalledTimes(1);
+  },
+);

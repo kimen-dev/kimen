@@ -310,7 +310,9 @@
   --ki-fab-lg-size:var(--ki-button-xl-height);
   --ki-fab-lg-radius:var(--ki-button-xl-radius);
   --ki-fab-lg-icon-size:var(--ki-button-xl-icon-size);
-  --ki-fab-lg-font-weight:var(--ki-typography-weight-body-semibold);
+  --ki-fab-lg-font-size:var(--ki-button-xl-font-size);
+  --ki-fab-lg-font-weight:var(--ki-button-font-weight);
+  --ki-fab-lg-line-height:var(--ki-button-xl-line-height);
   --ki-fab-lg-gap:var(--ki-layout-spacing-md);
   --ki-fab-lg-padding-inline-start:var(--ki-layout-spacing-3xl);
   --ki-fab-lg-padding-inline-end:var(--ki-layout-spacing-4xl);

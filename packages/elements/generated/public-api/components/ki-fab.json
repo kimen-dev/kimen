@@ -219,6 +219,14 @@
         "required": false,
         "type": null
       },
+      "--ki-fab-lg-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text size for extended lg and xl FAB labels.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-fab-lg-font-weight": {
         "default": null,
         "deprecatedSince": null,
@@ -239,6 +247,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Glyph size of the medium FAB.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-lg-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height for extended lg and xl FAB labels.",
         "replacement": null,
         "required": false,
         "type": null

@@ -26,9 +26,17 @@
           "$value": "{ki.button.xl.icon-size}",
           "$description": "Glyph size of the medium FAB."
         },
+        "font-size": {
+          "$value": "{ki.button.xl.font-size}",
+          "$description": "Text size for extended lg and xl FAB labels."
+        },
         "font-weight": {
-          "$value": "{ki.typography.weight.body.semibold}",
+          "$value": "{ki.button.font-weight}",
           "$description": "Text weight for extended lg and xl FAB labels."
+        },
+        "line-height": {
+          "$value": "{ki.button.xl.line-height}",
+          "$description": "Line height for extended lg and xl FAB labels."
         },
         "gap": {
           "$value": "{ki.layout.spacing.md}",

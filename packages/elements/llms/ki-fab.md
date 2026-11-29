@@ -126,9 +126,11 @@ None.
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
 - `--ki-fab-gap`: Space between icon and label in an extended FAB. Default: onmars `var(--ki-button-lg-gap)`, material3 `var(--ki-layout-spacing-md)`.
 - `--ki-fab-icon-size`: Glyph size of the default FAB. Default: onmars `var(--ki-button-lg-icon-size)`, material3 `var(--ki-glyph-size-lg)`.
-- `--ki-fab-lg-font-weight`: Text weight for extended lg and xl FAB labels. Default: `var(--ki-typography-weight-body-semibold)`.
+- `--ki-fab-lg-font-size`: Text size for extended lg and xl FAB labels. Default: onmars `var(--ki-button-xl-font-size)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-fab-lg-font-weight`: Text weight for extended lg and xl FAB labels. Default: onmars `var(--ki-button-font-weight)`, material3 `var(--ki-typography-weight-body-semibold)`.
 - `--ki-fab-lg-gap`: Space between icon and label in an extended lg and xl FAB. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-fab-lg-icon-size`: Glyph size of the medium FAB. Default: onmars `var(--ki-button-xl-icon-size)`, material3 `var(--ki-layout-floating-action-lg-icon)`.
+- `--ki-fab-lg-line-height`: Line height for extended lg and xl FAB labels. Default: onmars `var(--ki-button-xl-line-height)`, material3 `var(--ki-typography-line-height-body-2)`.
 - `--ki-fab-lg-padding-block`: Block padding of an extended lg or xl FAB. Default: `var(--ki-fab-lg-gap)`.
 - `--ki-fab-lg-padding-inline-end`: Inline end padding of an extended lg and xl FAB. Default: `var(--ki-layout-spacing-4xl)`.
 - `--ki-fab-lg-padding-inline-start`: Inline start padding of an extended lg and xl FAB. Default: `var(--ki-layout-spacing-3xl)`.

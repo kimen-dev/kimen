@@ -130,10 +130,16 @@ Feature: Floating action button
 
   # Family: theming
   # S19
-  Scenario: The default onmars FAB matches the large button
-    Given an onmars page with a default-size FAB and a large button
+  Scenario Outline: Each onmars FAB size matches its button size
+    Given an onmars page with an extended FAB in <fab size> and a button in <button size>
     When the controls render
-    Then their height, corner radius, glyph size and label weight match
+    Then their height, corner radius, glyph size, label size and label weight match
+
+    Examples:
+      | fab size     | button size |
+      | no size      | size "lg"   |
+      | size "lg"    | size "xl"   |
+      | size "xl"    | size "xl"   |
 
   # S20
   Scenario: Material 3 preserves the default FAB geometry

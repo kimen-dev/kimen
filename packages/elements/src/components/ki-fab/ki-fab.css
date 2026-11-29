@@ -64,7 +64,9 @@
 }
 
 :host(:is([size="lg"], [size="xl"])) .control {
+  --ki-fab-font-size: var(--ki-fab-lg-font-size);
   --ki-fab-font-weight: var(--ki-fab-lg-font-weight);
+  --ki-fab-line-height: var(--ki-fab-lg-line-height);
   --ki-fab-gap: var(--ki-fab-lg-gap);
   --ki-fab-padding-block: var(--ki-fab-lg-padding-block);
   --ki-fab-padding-inline-start: var(--ki-fab-lg-padding-inline-start);

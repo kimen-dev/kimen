@@ -75,7 +75,7 @@ None.
 - `--ki-fab-menu-item-height`: Minimum block size and inline target of an action. Default: onmars `var(--ki-button-md-height)`, material3 `var(--ki-layout-floating-action-md)`.
 - `--ki-fab-menu-item-icon-size`: Size of the glyph preceding an action label. Default: onmars `var(--ki-button-md-icon-size)`, material3 `var(--ki-glyph-size-md)`.
 - `--ki-fab-menu-item-line-height`: Line height of an action label. Default: onmars `var(--ki-button-md-line-height)`, material3 `var(--ki-typography-line-height-body-2)`.
-- `--ki-fab-menu-item-padding-block`: Block padding for a wrapping action label. Default: `var(--ki-layout-spacing-md)`.
+- `--ki-fab-menu-item-padding-block`: Block padding for a wrapping action label. Default: onmars `var(--ki-button-padding-block)`, material3 `var(--ki-layout-spacing-md)`.
 - `--ki-fab-menu-item-padding-end`: Inline-end padding of an action. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-fab-menu-item-padding-start`: Inline-start padding of an action. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-fab-menu-item-primary-bg`: Fill of a primary action. Default: `var(--ki-fab-primary-bg)`.

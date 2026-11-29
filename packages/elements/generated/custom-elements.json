@@ -16651,9 +16651,16 @@
               "material3Default": "var(--ki-glyph-size-lg)"
             },
             {
+              "name": "--ki-fab-lg-font-size",
+              "description": "Text size for extended lg and xl FAB labels.",
+              "default": "var(--ki-button-xl-font-size)",
+              "material3Default": "var(--ki-typography-size-body-2)"
+            },
+            {
               "name": "--ki-fab-lg-font-weight",
               "description": "Text weight for extended lg and xl FAB labels.",
-              "default": "var(--ki-typography-weight-body-semibold)"
+              "default": "var(--ki-button-font-weight)",
+              "material3Default": "var(--ki-typography-weight-body-semibold)"
             },
             {
               "name": "--ki-fab-lg-gap",
@@ -16665,6 +16672,12 @@
               "description": "Glyph size of the medium FAB.",
               "default": "var(--ki-button-xl-icon-size)",
               "material3Default": "var(--ki-layout-floating-action-lg-icon)"
+            },
+            {
+              "name": "--ki-fab-lg-line-height",
+              "description": "Line height for extended lg and xl FAB labels.",
+              "default": "var(--ki-button-xl-line-height)",
+              "material3Default": "var(--ki-typography-line-height-body-2)"
             },
             {
               "name": "--ki-fab-lg-padding-block",
@@ -17708,7 +17721,8 @@
             {
               "name": "--ki-fab-menu-item-padding-block",
               "description": "Block padding for a wrapping action label.",
-              "default": "var(--ki-layout-spacing-md)"
+              "default": "var(--ki-button-padding-block)",
+              "material3Default": "var(--ki-layout-spacing-md)"
             },
             {
               "name": "--ki-fab-menu-item-padding-end",

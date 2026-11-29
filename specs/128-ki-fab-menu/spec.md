@@ -229,7 +229,8 @@ In onmars, the trigger retains the large button's 48 px footprint and 12 px
 radius, with level 2 elevation at rest and level 3 on hover. The default
 closed trigger and the open trigger use the neutral primary hover fill.
 Actions previously matched the trigger's 48 px height. They now use the
-medium button's 40 px height, 10 px radius, label and glyph sizes, and the
-neutral secondary palette for the default variant. Actions retain level 2
-elevation throughout hover. The coarse-pointer minimum target still applies.
-Holding Space shows the pressed layer on the trigger and command buttons.
+medium button's 40 px height, 10 px radius, block padding, label and glyph
+sizes, and the neutral secondary palette for the default variant. Actions
+retain level 2 elevation throughout hover. The coarse-pointer minimum target
+still applies. Holding Space shows the pressed layer on the trigger and
+command buttons.

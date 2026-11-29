@@ -509,6 +509,7 @@
   --ki-fab-menu-item-font-weight:var(--ki-typography-weight-body-medium);
   --ki-fab-menu-item-line-height:var(--ki-typography-line-height-body-2);
   --ki-fab-menu-item-icon-size:var(--ki-glyph-size-md);
+  --ki-fab-menu-item-padding-block:var(--ki-layout-spacing-md);
   --ki-fab-menu-item-hover-bg:var(--ki-fab-menu-item-bg);
   --ki-fab-menu-trigger-bg:var(--ki-surface-primary-low-em);
   --ki-fab-menu-trigger-fg:var(--ki-text-primary-on-primary-light);
@@ -519,6 +520,9 @@
   --ki-fab-lg-size:var(--ki-layout-floating-action-lg);
   --ki-fab-lg-radius:var(--ki-radius-component-4xl);
   --ki-fab-lg-icon-size:var(--ki-layout-floating-action-lg-icon);
+  --ki-fab-lg-font-size:var(--ki-typography-size-body-2);
+  --ki-fab-lg-font-weight:var(--ki-typography-weight-body-semibold);
+  --ki-fab-lg-line-height:var(--ki-typography-line-height-body-2);
   --ki-fab-xl-size:var(--ki-layout-floating-action-xl);
   --ki-fab-xl-radius:var(--ki-radius-component-6xl);
   --ki-fab-xl-icon-size:var(--ki-layout-floating-action-xl-icon);

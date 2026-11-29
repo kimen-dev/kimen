@@ -120,16 +120,24 @@ export async function expectFabHoverPaint(
   }
 }
 
-export async function expectFabKeyboardPress(control: HTMLElement, stem: string): Promise<void> {
+export async function expectFabKeyboardPress(
+  control: HTMLElement,
+  stem: string,
+  motion: 'reduce' | 'no-preference' = 'reduce',
+): Promise<void> {
   try {
     await parkPointer();
-    await browser.emulateReducedMotion('reduce');
+    await browser.emulateReducedMotion(motion);
     control.focus();
     const rest = paint(control);
     await userEvent.keyboard('{ >}');
+    await expect
+      .poll(() => paint(control).backgroundColor)
+      .toBe(tokenColor(control, `${stem}-active-bg`));
     expectState(control, stem, 'active');
     expect(paint(control).backgroundImage).not.toBe(rest.backgroundImage);
-    expect(paint(control).transform).toBe('none');
+    if (motion === 'reduce') expect(paint(control).transform).toBe('none');
+    else await expect.poll(() => paint(control).transform).toBe('matrix(0.98, 0, 0, 0.98, 0, 0)');
   } finally {
     try {
       await userEvent.keyboard('{/ }');
