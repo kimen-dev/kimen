@@ -5,26 +5,12 @@
     "@kimen/tokens": "0.0.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "c438d42f31e43d70d56e8b5bb2fa8dbc85606ea6fa1141bb589717137a7eeeaf",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "d3e9a73549de0f51642376c90763f25aa6d98ab3844989c455e2854bd7526dbf",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "dc40e82b0e5b3f706e0d221fc6ce465454d5f6fee6f118dc237c3af4c89ce616",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "041f9f38777c021be9ff2b4ddc9be8551a64790e08c88ae7eece651dbb34eb93",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-chip": "1686dd1b21d5a31fefa085878f942583f170d75a2f582a92c38e3753ddd609ed",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-chip-group": "27fd9924242ef63a6f917e1678dc55d4bc88290604c3ff15a405be8be370fb9e",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-confirmation": "577f55a897137313d41caa81847e7cb4da790aeefcda2c20491bc8a0b249b214",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-conversation": "f95d0bb1d5f5f88455ee4b680a37271a557092862d551d926ab144314bf90b43",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-fab": "9bf4a626cb15ce61c9f23fed7b1f514c0822dff79d59dfbe8e4ddaa4f9a3f59d",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-fab-menu": "d1237b997bd4a772d9c5a8188a0dcb083ab88768785328f70d6aa6a6f66aa2e5",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-fab-menu-item": "11aa502c66fecc8f234ee590dd2863a4274619d6af292c1098f5ba6736d21a84",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-markdown": "25608ba765bb6097c87cacc815c7a18280f5dee8a2e5fa6ef1b92c25e340859d",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-message": "d98f1dfe8eec224fa3c241d4c91e13e606be50bd084043fafe8b11c3fef3f780",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-prompt-input": "9fe3ba81e4a0459d129ec93b102b7477ba4989abab0e00356abf1063f7f16fcb",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-search": "1c5176b32070f471acbb39755d637668cedfecb2e9f1d80b69e512bd852f7a87",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-segment": "5d91d1f72edb170e5ea08489dcb847c5da463c4b2c44b9a3030b8d24862c4724",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-segmented-control": "33026e18141873861384a305447d515aed459b9322df163d895d5f4520f530d1",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-suggestion": "e430122be67361f0061aa4dfd471d015ad068c1efd987d4bdc383151765f665c",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-suggestions": "e430122be67361f0061aa4dfd471d015ad068c1efd987d4bdc383151765f665c",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-toolbar": "b9036a431f0024f1376112deccbb3cea91a4816286efb6ad2673bd11cd852a1f"
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "bae3c08962048fac1123d8475b409de60f95626f552c51432fa440dac1d11ab3",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "ace4ebc7b61ef9d7c85b7a78d536756780796d11715a9e5b4ad6ee2b513e0e0d",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "987e0a123b9de565246b77cb4497a4dc7644faf3febb5a59174e5c1ea9f04e26",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "566ee96926b574421dcad1fb74c6c4cf26895063e75210b90e819d043f14615f",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-prompt-input": "d497ba0c09bc009e308e4cac36bf1a4d644630234a0f95f5d9c68540ed0c0e34",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-search": "1c5176b32070f471acbb39755d637668cedfecb2e9f1d80b69e512bd852f7a87"
   },
   "packages": [
     "@kimen/elements",
