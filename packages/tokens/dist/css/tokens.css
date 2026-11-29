@@ -1576,6 +1576,8 @@
   --ki-checkbox-lg-control-size:var(--ki-space-7xl);
   --ki-checkbox-lg-min-target:var(--ki-space-9xl);
   --ki-chip-group-gap:var(--ki-control-compact-pill-collection-gap);
+  --ki-chip-group-insertion-color:var(--ki-focus-ring-color);
+  --ki-chip-group-insertion-thickness:var(--ki-focus-ring-width);
   --ki-chip-group-font-family:var(--ki-typography-family-body);
   --ki-chip-height:var(--ki-control-compact-pill-height);
   --ki-chip-height-sm:var(--ki-control-compact-pill-height-sm);
@@ -1583,6 +1585,7 @@
   --ki-chip-inset:var(--ki-control-compact-pill-inset);
   --ki-chip-inset-sm:var(--ki-control-compact-pill-inset-sm);
   --ki-chip-inset-action:var(--ki-control-compact-pill-inset-action);
+  --ki-chip-grip-inset:var(--ki-control-compact-pill-inset-action);
   --ki-chip-gap:var(--ki-control-compact-pill-gap);
   --ki-chip-radius:var(--ki-control-compact-pill-radius);
   --ki-chip-border-width:var(--ki-control-compact-pill-border-width);
@@ -1709,8 +1712,8 @@
   --ki-counter-fg:var(--ki-text-primary-on-danger);
   --ki-counter-bg-image:var(--ki-surface-image-none);
   --ki-counter-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-counter-ring:var(--ki-surface-base);
-  --ki-counter-ring-width:var(--ki-size-border-hairline);
+  --ki-counter-ring:var(--ki-surface-s0);
+  --ki-counter-ring-width:var(--ki-notification-marker-ring-width);
   --ki-counter-radius:var(--ki-notification-marker-radius);
   --ki-counter-padding-inline:var(--ki-notification-marker-padding-inline);
   --ki-counter-font-family:var(--ki-typography-family-body);

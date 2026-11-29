@@ -299,6 +299,7 @@
   --ki-chip-inset:var(--ki-control-compact-pill-inset);
   --ki-chip-inset-sm:var(--ki-control-compact-pill-inset-sm);
   --ki-chip-inset-action:var(--ki-control-compact-pill-inset-action);
+  --ki-chip-grip-inset:var(--ki-control-compact-pill-inset-action);
   --ki-chip-gap:var(--ki-control-compact-pill-gap);
   --ki-chip-radius:var(--ki-control-compact-pill-radius);
   --ki-chip-border-width:var(--ki-control-compact-pill-border-width);

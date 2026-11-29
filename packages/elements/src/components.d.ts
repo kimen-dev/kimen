@@ -361,6 +361,7 @@ export namespace Components {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
+     * Use the counter slot for a decorative count or presence dot.
      */
     interface KiAvatar {
         /**
@@ -862,7 +863,8 @@ export namespace Components {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -882,6 +884,16 @@ export namespace Components {
           * @default 'Remove'
          */
         "removeLabel": string;
+        /**
+          * Localized tooltip and accessible description for the reorder grip.
+          * @default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
+         */
+        "reorderHelp": string;
+        /**
+          * Localized action prefix in the grip's accessible name, followed by the chip label.
+          * @default 'Move'
+         */
+        "reorderLabel": string;
         /**
           * The pressed state of a filter chip. The user can toggle it in place.
           * @default false
@@ -924,7 +936,7 @@ export namespace Components {
          */
         "reorderAnnouncement": string;
         /**
-          * Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
+          * Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
           * @default false
          */
         "reorderable": boolean;
@@ -1338,8 +1350,6 @@ export namespace Components {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
-     * The ring cuts the counter out of the trigger. Match the surface behind it
-     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -3963,10 +3973,12 @@ export namespace Components {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Use the avatar's `status` slot
-     * for edge placement. Label it (`label`) or pair it with visible state text.
+     * list entry, connection state in a toolbar. Label it (`label`) or pair it
+     * with adjacent visible text — color is never the only carrier of the
+     * meaning (WCAG 1.4.1).
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counts (ki-counter), messages that need
+     * never renders text), notification counters or the overlay attachment
+     * mechanism (a future, separate nav-badge concern), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -5209,6 +5221,7 @@ declare global {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
+     * Use the counter slot for a decorative count or presence dot.
      */
     interface HTMLKiAvatarElement extends Components.KiAvatar, HTMLStencilElement {
     }
@@ -5435,7 +5448,8 @@ declare global {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -5635,8 +5649,6 @@ declare global {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
-     * The ring cuts the counter out of the trigger. Match the surface behind it
-     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -6714,10 +6726,12 @@ declare global {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Use the avatar's `status` slot
-     * for edge placement. Label it (`label`) or pair it with visible state text.
+     * list entry, connection state in a toolbar. Label it (`label`) or pair it
+     * with adjacent visible text — color is never the only carrier of the
+     * meaning (WCAG 1.4.1).
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counts (ki-counter), messages that need
+     * never renders text), notification counters or the overlay attachment
+     * mechanism (a future, separate nav-badge concern), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -7543,6 +7557,7 @@ declare namespace LocalJSX {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
+     * Use the counter slot for a decorative count or presence dot.
      */
     interface KiAvatar {
         /**
@@ -8060,7 +8075,8 @@ declare namespace LocalJSX {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content.
+     * field, or offer a small contextual action alongside content. Register
+     * ki-tooltip alongside direct imports to show the reorder grip's help.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -8096,6 +8112,16 @@ declare namespace LocalJSX {
           * @default 'Remove'
          */
         "removeLabel"?: string;
+        /**
+          * Localized tooltip and accessible description for the reorder grip.
+          * @default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
+         */
+        "reorderHelp"?: string;
+        /**
+          * Localized action prefix in the grip's accessible name, followed by the chip label.
+          * @default 'Move'
+         */
+        "reorderLabel"?: string;
         /**
           * The pressed state of a filter chip. The user can toggle it in place.
           * @default false
@@ -8142,7 +8168,7 @@ declare namespace LocalJSX {
          */
         "reorderAnnouncement"?: string;
         /**
-          * Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
+          * Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
           * @default false
          */
         "reorderable"?: boolean;
@@ -8596,8 +8622,6 @@ declare namespace LocalJSX {
      * @whenToUse mark unread or pending items on a trigger, or presence on an
      * avatar. Supply the full meaning in the host's accessible name and use a
      * page-owned polite live region for important updates.
-     * The ring cuts the counter out of the trigger. Match the surface behind it
-     * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
      * @whenNotToUse for an object's status (use ki-badge), a count inside a list
      * row (use text or ki-badge), or an announcement that needs its own semantics.
      */
@@ -11391,10 +11415,12 @@ declare namespace LocalJSX {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Use the avatar's `status` slot
-     * for edge placement. Label it (`label`) or pair it with visible state text.
+     * list entry, connection state in a toolbar. Label it (`label`) or pair it
+     * with adjacent visible text — color is never the only carrier of the
+     * meaning (WCAG 1.4.1).
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counts (ki-counter), messages that need
+     * never renders text), notification counters or the overlay attachment
+     * mechanism (a future, separate nav-badge concern), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -12558,6 +12584,8 @@ declare namespace LocalJSX {
         "size": KiChipSize;
         "disabled": boolean;
         "removeLabel": string;
+        "reorderLabel": string;
+        "reorderHelp": string;
     }
     interface KiChipGroupAttributes {
         "label": string;
@@ -13537,6 +13565,7 @@ declare module "@stencil/core" {
              * @whenNotToUse as a clickable control (compose the avatar inside an
              * interactive host such as ki-button), for logos or arbitrary illustrations
              * (plain `img`), or unlabeled when no adjacent text names the identity.
+             * Use the counter slot for a decorative count or presence dot.
              */
             "ki-avatar": LocalJSX.IntrinsicElements["ki-avatar"] & JSXBase.HTMLAttributes<HTMLKiAvatarElement>;
             /**
@@ -13650,7 +13679,8 @@ declare module "@stencil/core" {
             /**
              * A compact filter toggle, removable picked value, or contextual action.
              * @whenToUse apply independent filters, represent values selected in an entry
-             * field, or offer a small contextual action alongside content.
+             * field, or offer a small contextual action alongside content. Register
+             * ki-tooltip alongside direct imports to show the reorder grip's help.
              * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
              * prompts, or mutually exclusive choices (ki-radio-group).
              */
@@ -13727,8 +13757,6 @@ declare module "@stencil/core" {
              * @whenToUse mark unread or pending items on a trigger, or presence on an
              * avatar. Supply the full meaning in the host's accessible name and use a
              * page-owned polite live region for important updates.
-             * The ring cuts the counter out of the trigger. Match the surface behind it
-             * on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
              * @whenNotToUse for an object's status (use ki-badge), a count inside a list
              * row (use text or ki-badge), or an announcement that needs its own semantics.
              */
@@ -14276,10 +14304,12 @@ declare module "@stencil/core" {
              * A tiny, non-interactive status dot that marks the state of a nearby item.
              * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
              * on) the item it describes: presence on an avatar, health of a service
-             * list entry, connection state in a toolbar. Use the avatar's `status` slot
-             * for edge placement. Label it (`label`) or pair it with visible state text.
+             * list entry, connection state in a toolbar. Label it (`label`) or pair it
+             * with adjacent visible text — color is never the only carrier of the
+             * meaning (WCAG 1.4.1).
              * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-             * never renders text), notification counts (ki-counter), messages that need
+             * never renders text), notification counters or the overlay attachment
+             * mechanism (a future, separate nav-badge concern), messages that need
              * attention or announcement (ki-alert — the dot has no live region),
              * progress or loading (ki-progress). An unlabeled dot without adjacent
              * visible text is an authoring mistake (WCAG 1.4.1).

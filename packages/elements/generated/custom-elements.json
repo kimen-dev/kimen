@@ -1822,7 +1822,7 @@
           "tagName": "ki-avatar",
           "description": "A static identity visual that shows a person or entity at a glance through\na fallback chain: portrait, then initials, then a built-in generic figure.",
           "whenToUse": "a compact identity visual for a person or entity — a comment\nauthor, a contact list item, a project member. Set `label` whenever the\navatar is the only carrier of the identity (no adjacent visible name);\ncompose several into `ki-avatar-group` for a compact \"who is involved\"\nstack with overflow.",
-          "whenNotToUse": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.",
+          "whenNotToUse": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot.",
           "attributes": [
             {
               "name": "initials",
@@ -1911,11 +1911,7 @@
           "slots": [
             {
               "name": "counter",
-              "description": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label."
-            },
-            {
-              "name": "status",
-              "description": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
+              "description": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
             }
           ],
           "cssParts": [
@@ -2066,9 +2062,9 @@
               "default": "var(--ki-space-5xl)"
             },
             {
-              "name": "--ki-counter-dot-size",
-              "description": "Width and height of the presence dot.",
-              "default": "var(--ki-notification-marker-dot-size)"
+              "name": "--ki-counter-ring-width",
+              "description": "Thickness of the separating ring.",
+              "default": "var(--ki-notification-marker-ring-width)"
             },
             {
               "name": "--ki-motion-duration-fast",
@@ -2081,12 +2077,6 @@
               "description": "Decelerating interaction transition easing curve.",
               "default": "var(--ki-easing-out)",
               "material3Default": "cubic-bezier(0,0,0,1)"
-            },
-            {
-              "name": "--ki-status-size",
-              "description": "dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006).",
-              "default": "var(--ki-space-md)",
-              "material3Default": "var(--ki-space-sm)"
             }
           ]
         }
@@ -8517,7 +8507,7 @@
           "customElement": true,
           "tagName": "ki-chip",
           "description": "A compact filter toggle, removable picked value, or contextual action.",
-          "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content.",
+          "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help.",
           "whenNotToUse": "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).",
           "attributes": [
             {
@@ -8546,6 +8536,24 @@
               },
               "default": "'Remove'",
               "description": "Localized action prefix in the remove button's accessible name, followed by the chip label."
+            },
+            {
+              "name": "reorder-help",
+              "fieldName": "reorderHelp",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+              "description": "Localized tooltip and accessible description for the reorder grip."
+            },
+            {
+              "name": "reorder-label",
+              "fieldName": "reorderLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move'",
+              "description": "Localized action prefix in the grip's accessible name, followed by the chip label."
             },
             {
               "name": "selected",
@@ -8619,6 +8627,30 @@
               "description": "Localized action prefix in the remove button's accessible name, followed by the chip label.",
               "attribute": "remove-label",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderHelp",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+              "description": "Localized tooltip and accessible description for the reorder grip.",
+              "attribute": "reorder-help",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "reorderLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move'",
+              "description": "Localized action prefix in the grip's accessible name, followed by the chip label.",
+              "attribute": "reorder-label",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -8708,7 +8740,7 @@
             },
             {
               "name": "drag-handle",
-              "description": "The grip enabled by a reorderable parent group."
+              "description": "The leading grip button in a reorderable chip."
             },
             {
               "name": "label",
@@ -8797,6 +8829,11 @@
               "name": "--ki-chip-gap",
               "description": "Gap between content in a compact pill.",
               "default": "var(--ki-control-compact-pill-gap)"
+            },
+            {
+              "name": "--ki-chip-grip-inset",
+              "description": "Leading inset for the reorder grip.",
+              "default": "var(--ki-control-compact-pill-inset-action)"
             },
             {
               "name": "--ki-chip-height",
@@ -9049,7 +9086,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips."
+              "description": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right."
             },
             {
               "name": "type",
@@ -9106,7 +9143,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+              "description": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
               "attribute": "reorderable",
               "reflects": true
             },
@@ -9154,6 +9191,16 @@
               "name": "--ki-chip-group-gap",
               "description": "Gap between adjacent chips and rows.",
               "default": "var(--ki-control-compact-pill-collection-gap)"
+            },
+            {
+              "name": "--ki-chip-group-insertion-color",
+              "description": "Color of the drag insertion marker.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-chip-group-insertion-thickness",
+              "description": "Thickness of the drag insertion marker.",
+              "default": "var(--ki-focus-ring-width)"
             },
             {
               "name": "--ki-chip-height-sm",
@@ -13484,7 +13531,7 @@
           "customElement": true,
           "tagName": "ki-counter",
           "description": "A decorative count or dot over a trigger or avatar.",
-          "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.",
+          "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.",
           "whenNotToUse": "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.",
           "attributes": [
             {
@@ -13674,15 +13721,13 @@
             },
             {
               "name": "--ki-counter-ring",
-              "description": "Cutout color. Match the surface behind the trigger.",
-              "default": "var(--ki-surface-base)",
-              "material3Default": "var(--ki-surface-s0)"
+              "description": "Surface-colored ring that separates the indicator from the trigger.",
+              "default": "var(--ki-surface-s0)"
             },
             {
               "name": "--ki-counter-ring-width",
               "description": "Thickness of the separating ring.",
-              "default": "var(--ki-size-border-hairline)",
-              "material3Default": "var(--ki-notification-marker-ring-width)"
+              "default": "var(--ki-notification-marker-ring-width)"
             },
             {
               "name": "--ki-counter-size",
@@ -20491,6 +20536,11 @@
               "description": "dimension used by the button component for xs radius (Button master 8003:300 binds Radius/small-component/xs, the scale a radius mode reassigns).",
               "default": "var(--ki-radius-component-xs)",
               "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-counter-ring-width",
+              "description": "Thickness of the separating ring.",
+              "default": "var(--ki-notification-marker-ring-width)"
             },
             {
               "name": "--ki-density-control-offset",
@@ -36728,8 +36778,8 @@
           "customElement": true,
           "tagName": "ki-status",
           "description": "A tiny, non-interactive status dot that marks the state of a nearby item.",
-          "whenToUse": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text.",
-          "whenNotToUse": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).",
+          "whenToUse": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1).",
+          "whenNotToUse": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).",
           "attributes": [
             {
               "name": "label",

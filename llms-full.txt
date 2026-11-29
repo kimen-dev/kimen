@@ -579,6 +579,7 @@ stack with overflow.
 When NOT to use: as a clickable control (compose the avatar inside an
 interactive host such as ki-button), for logos or arbitrary illustrations
 (plain `img`), or unlabeled when no adjacent text names the identity.
+Use the counter slot for a decorative count or presence dot.
 
 Examples:
 
@@ -604,18 +605,6 @@ Beside a visible name the avatar is decorative — omit `label` so assistive tec
 <ki-avatar label="Ana García" initials="AG" size="xl"></ki-avatar>
 ```
 
-Use `ki-counter dot` in the `counter` slot for decorative presence when the avatar label already carries the state. Use `ki-status` in the `status` slot when presence needs its own accessible name. Both dots sit on the lower trailing edge of round avatars and in the lower trailing corner of square avatars.
-
-```html
-<ki-avatar label="Ana García, online" initials="AG">
-  <ki-counter slot="counter" tone="success" dot></ki-counter>
-</ki-avatar>
-
-<ki-avatar label="Sam Bel" initials="SB">
-  <ki-status slot="status" tone="success" label="Online" ring></ki-status>
-</ki-avatar>
-```
-
 Attributes:
 - `initials` (string | undefined): Initials rendered verbatim as the second fallback step — never derived from the label, never truncated (FR-003). Catalog guidance: one to two characters. With a label present the initials are presentational; assistive technology receives the label alone.
 - `label` (string | undefined): Accessible name for the identity ("Ana García"). With a label the avatar is exposed as a named non-interactive image (role `img`) in every content mode — the portrait never carries a second alternative text of its own. Without a label the avatar is decorative and contributes nothing to the accessibility tree; the identity must then live in adjacent visible text (FR-002).
@@ -623,8 +612,7 @@ Attributes:
 - `src` (string | undefined, URL): Portrait URL, the first step of the fallback chain. When it fails to load — initially or at runtime — the avatar silently falls back to the initials (or the generic figure) with no error, no layout change and no event (FR-001). Loading policy follows the platform image defaults.
 
 Slots:
-- `counter`: Decorative ki-counter. Counts sit at the top end, dots at the lower trailing edge. Include its meaning in the avatar label.
-- `status`: Labeled ki-status for presence with its own accessible name. The dot sits at the lower trailing edge.
+- `counter`: Decorative ki-counter. Counts sit at block-start inline-end and dots at block-end inline-end. Include its meaning in the avatar label.
 
 Parts:
 - `avatar`: The avatar box: size, shape, surface, border and typography.
@@ -662,10 +650,9 @@ CSS custom properties:
 - `--ki-avatar-xxs-font-size`: dimension used by the avatar component for xxs initials (MarsUI UI/Caption 1: 10px). Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-avatar-xxs-icon-size`: dimension used by the avatar component for the xxs generic-figure glyph (MarsUI Icon/User 14px, Space/2xl). Default: `var(--ki-space-2xl)`.
 - `--ki-avatar-xxs-size`: dimension used by the avatar component for the xxs box (20px circle, Figma Space/5xl; specs/019-ki-avatar/design-extraction.md). Default: `var(--ki-space-5xl)`.
-- `--ki-counter-dot-size`: Width and height of the presence dot. Default: `var(--ki-notification-marker-dot-size)`.
+- `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
-- `--ki-status-size`: dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006). Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-sm)`.
 
 ### ki-avatar-group
 
@@ -2191,7 +2178,8 @@ CSS custom properties:
 A compact filter toggle, removable picked value, or contextual action.
 
 When to use: apply independent filters, represent values selected in an entry
-field, or offer a small contextual action alongside content.
+field, or offer a small contextual action alongside content. Register
+ki-tooltip alongside direct imports to show the reorder grip's help.
 When NOT to use: static status (ki-badge), primary actions (ki-button), suggested
 prompts, or mutually exclusive choices (ki-radio-group).
 
@@ -2222,7 +2210,7 @@ apply the DOM change, then focus the next chip or the linked field.
   </ki-chip>
   <ki-chip value="luis" removable>Luis</ki-chip>
 </ki-chip-group>
-<input id="recipient" aria-label="Add recipient">
+<ki-input id="recipient" label="Add recipient"></ki-input>
 ```
 
 Use assist for a contextual action. Handle `ki-activate` in application code.
@@ -2241,6 +2229,8 @@ Attributes:
 - `disabled` (boolean, default false): Prevents activation, removal and moving the chip.
 - `removable` (boolean, default false): Gives an input chip a trailing remove button and keyboard deletion.
 - `remove-label` (string, default 'Remove'): Localized action prefix in the remove button's accessible name, followed by the chip label.
+- `reorder-help` (string, default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'): Localized tooltip and accessible description for the reorder grip.
+- `reorder-label` (string, default 'Move'): Localized action prefix in the grip's accessible name, followed by the chip label.
 - `selected` (boolean, default false): The pressed state of a filter chip. The user can toggle it in place.
 - `size` ("md" | "sm", default 'md'): Visual size of the pill, 24 CSS px for sm and 32 CSS px for md at standard text spacing.
 - `type` ("assist" | "filter" | "input" | undefined): Chip kind. Inherits the immediate chip group's type when omitted. Standalone chips default to filter.
@@ -2252,7 +2242,7 @@ Slots:
 
 Parts:
 - `chip`: The painted pill.
-- `drag-handle`: The grip enabled by a reorderable parent group.
+- `drag-handle`: The leading grip button in a reorderable chip.
 - `label`: The text wrapper around the default slot.
 - `remove`: The native remove button on a removable input chip.
 - `selection-icon`: The selected filter check.
@@ -2282,6 +2272,7 @@ Other CSS custom properties:
 - `--ki-chip-font-size-sm`: Small chip label size. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-chip-font-weight`: Weight for a chip label. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-chip-gap`: Gap between content in a compact pill. Default: `var(--ki-control-compact-pill-gap)`.
+- `--ki-chip-grip-inset`: Leading inset for the reorder grip. Default: `var(--ki-control-compact-pill-inset-action)`.
 - `--ki-chip-height`: Default height of a compact pill. Default: `var(--ki-control-compact-pill-height)`.
 - `--ki-chip-height-sm`: Small height of a compact pill. Default: `var(--ki-control-compact-pill-height-sm)`.
 - `--ki-chip-icon-size`: Icon size inside a compact pill. Default: `var(--ki-control-compact-pill-icon-size)`.
@@ -2328,23 +2319,41 @@ Examples:
 
 # Chip group examples
 
-A labelled group lets the user reorder direct chips with a drag handle,
-two pointer activations on the handles, or Alt+Left/Right. The order is
-announced on each move. Listen for `ki-reorder` to persist the new order.
+## Recipients
+
+Link the group's `focus-target` to the entry field. On Enter, the app
+uses the entered name to add a removable chip and clears the field. Removing
+the final chip returns focus to the field.
 
 ```html
-<ki-chip-group label="Recipients" type="input" reorderable focus-target="recipient">
+<ki-chip-group label="Recipients" type="input" focus-target="recipient">
   <ki-chip value="ana" removable>Ana García</ki-chip>
   <ki-chip value="luis" removable>Luis</ki-chip>
 </ki-chip-group>
-<input id="recipient" aria-label="Add recipient">
+<ki-input id="recipient" label="Add recipient"></ki-input>
+```
+
+## Sort by
+
+Use `reorderable` for lists where order matters, such as sort criteria,
+priorities or steps. Leave it off for recipients and tags. Drag the pill to
+a gap, press one grip and then another, or press Alt+Left/Right on a focused
+chip. Listen for `ki-reorder` to update the summary from the new chip order.
+
+```html
+<ki-chip-group label="Sort by" type="input" reorderable>
+  <ki-chip value="priority">Priority</ki-chip>
+  <ki-chip value="due">Due date</ki-chip>
+  <ki-chip value="owner">Owner</ki-chip>
+</ki-chip-group>
+<p>Sorted by Priority, then Due date, then Owner.</p>
 ```
 
 Attributes:
 - `focus-target` (string | undefined, ID of another element of the same spec): ID of the entry field in the same document or shadow root for focus after the last chip.
 - `label` (string, default ''): Accessible name for the group or list.
 - `reorder-announcement` (string, default '{label} moved to position {position} of {total}.'): Localized polite message using {label}, {position} and {total}. Position is one-based.
-- `reorderable` (boolean, default false): Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
+- `reorderable` (boolean, default false): Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
 - `type` ("assist" | "filter" | "input", default 'filter'): Shared chip kind and collection semantics. Input chips are presented as a list.
 
 Slots:
@@ -2361,6 +2370,8 @@ Methods: none
 CSS custom properties:
 - `--ki-chip-group-font-family`: Font family inherited by chip group content. Default: `var(--ki-typography-family-body)`.
 - `--ki-chip-group-gap`: Gap between adjacent chips and rows. Default: `var(--ki-control-compact-pill-collection-gap)`.
+- `--ki-chip-group-insertion-color`: Color of the drag insertion marker. Default: `var(--ki-focus-ring-color)`.
+- `--ki-chip-group-insertion-thickness`: Thickness of the drag insertion marker. Default: `var(--ki-focus-ring-width)`.
 - `--ki-chip-height-sm`: Small height of a compact pill. Default: `var(--ki-control-compact-pill-height-sm)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 
@@ -3383,8 +3394,6 @@ A decorative count or dot over a trigger or avatar.
 When to use: mark unread or pending items on a trigger, or presence on an
 avatar. Supply the full meaning in the host's accessible name and use a
 page-owned polite live region for important updates.
-The ring cuts the counter out of the trigger. Match the surface behind it
-on its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.
 When NOT to use: for an object's status (use ki-badge), a count inside a list
 row (use text or ki-badge), or an announcement that needs its own semantics.
 
@@ -3421,15 +3430,6 @@ document or shadow root. Set the trigger's accessible name directly.
 For an important count update, update the trigger name and the counter, then
 write one localized announcement to the pre-existing status region.
 
-The separator cuts the counter out of the trigger. It matches the page surface
-by default. On a card with an `s2` background, set the ring color on the card.
-
-```css
-.card {
-  --ki-counter-ring: var(--ki-surface-s2);
-}
-```
-
 Attributes:
 - `dot` (boolean, default false): Show a dot independently of the count, including when the value is zero.
 - `for` (string | undefined, ID of another element of the same spec): Literal ID of a trigger in the same document or shadow root. Places the indicator at its block-start inline-end corner and hides it while the trigger is unavailable. For a named host slot, omit this property.
@@ -3461,8 +3461,8 @@ CSS custom properties:
 - `--ki-counter-primary-bg`: Primary notification indicator fill. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-counter-primary-fg`: Primary notification count text. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-counter-radius`: Radius of the painted pill or dot. Default: `var(--ki-notification-marker-radius)`.
-- `--ki-counter-ring`: Cutout color. Match the surface behind the trigger. Default: onmars `var(--ki-surface-base)`, material3 `var(--ki-surface-s0)`.
-- `--ki-counter-ring-width`: Thickness of the separating ring. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-notification-marker-ring-width)`.
+- `--ki-counter-ring`: Surface-colored ring that separates the indicator from the trigger. Default: `var(--ki-surface-s0)`.
+- `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
 - `--ki-counter-size`: Minimum width and height of a count pill. Default: `var(--ki-notification-marker-count-size)`.
 - `--ki-counter-success-bg`: Success notification indicator fill. Default: `var(--ki-text-success-high-em)`.
 - `--ki-counter-success-fg`: Success notification count text. Default: `var(--ki-surface-s0)`.
@@ -5087,6 +5087,7 @@ Other CSS custom properties:
 - `--ki-button-toggle-unselected-fg`: Foreground of unselected filled toggle buttons. Default: `var(--ki-text-high-em)`.
 - `--ki-button-xl-radius`: dimension used by the button component for xl radius (Button master 8003:300 binds Radius/small-component/xl, the scale a radius mode reassigns). Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xs-radius`: dimension used by the button component for xs radius (Button master 8003:300 binds Radius/small-component/xs, the scale a radius mode reassigns). Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-effect-component-no-backdrop-filter`: An unadorned surface applies no backdrop filter. Default: `none`.
@@ -9545,10 +9546,12 @@ A tiny, non-interactive status dot that marks the state of a nearby item.
 
 When to use: mark a state with minimal footprint adjacent to (or overlaid
 on) the item it describes: presence on an avatar, health of a service
-list entry, connection state in a toolbar. Use the avatar's `status` slot
-for edge placement. Label it (`label`) or pair it with visible state text.
+list entry, connection state in a toolbar. Label it (`label`) or pair it
+with adjacent visible text — color is never the only carrier of the
+meaning (WCAG 1.4.1).
 When NOT to use: short labeled status text (that pill is ki-badge — this dot
-never renders text), notification counts (ki-counter), messages that need
+never renders text), notification counters or the overlay attachment
+mechanism (a future, separate nav-badge concern), messages that need
 attention or announcement (ki-alert — the dot has no live region),
 progress or loading (ki-progress). An unlabeled dot without adjacent
 visible text is an authoring mistake (WCAG 1.4.1).
@@ -9568,12 +9571,18 @@ Without a `label` the dot is decorative and contributes nothing to the accessibi
 <p><ki-status tone="success"></ki-status> Online</p>
 ```
 
-Use the avatar's `status` slot to center a labeled presence dot on its lower trailing edge. The optional `ring` separates the dot from the portrait without shifting layout.
+`ring` keeps the dot distinguishable over media; positioning the overlay is the consumer's layout concern, and the ring never shifts layout:
 
 ```html
-<ki-avatar label="Ana García" src="avatar.png" size="lg">
-  <ki-status slot="status" tone="success" label="Online" ring></ki-status>
-</ki-avatar>
+<div style="position: relative">
+  <img src="avatar.png" alt="" />
+  <ki-status
+    tone="success"
+    ring
+    label="Online"
+    style="position: absolute; inset-block-end: 0; inset-inline-end: 0"
+  ></ki-status>
+</div>
 ```
 
 Attributes:

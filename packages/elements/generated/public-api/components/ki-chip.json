@@ -25,6 +25,22 @@
         "required": false,
         "type": "string"
       },
+      "reorder-help": {
+        "default": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+        "deprecatedSince": null,
+        "description": "Localized tooltip and accessible description for the reorder grip.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "reorder-label": {
+        "default": "'Move'",
+        "deprecatedSince": null,
+        "description": "Localized action prefix in the grip's accessible name, followed by the chip label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "selected": {
         "default": "false",
         "deprecatedSince": null,
@@ -167,6 +183,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Gap between content in a compact pill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chip-grip-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Leading inset for the reorder grip.",
         "replacement": null,
         "required": false,
         "type": null
@@ -436,7 +460,7 @@
       "drag-handle": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The grip enabled by a reorderable parent group.",
+        "description": "The leading grip button in a reorderable chip.",
         "replacement": null,
         "required": false,
         "type": null
@@ -495,6 +519,22 @@
         "default": "'Remove'",
         "deprecatedSince": null,
         "description": "Localized action prefix in the remove button's accessible name, followed by the chip label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "reorderHelp": {
+        "default": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+        "deprecatedSince": null,
+        "description": "Localized tooltip and accessible description for the reorder grip.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "reorderLabel": {
+        "default": "'Move'",
+        "deprecatedSince": null,
+        "description": "Localized action prefix in the grip's accessible name, followed by the chip label.",
         "replacement": null,
         "required": false,
         "type": "string"

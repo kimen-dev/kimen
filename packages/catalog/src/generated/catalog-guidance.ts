@@ -94,10 +94,9 @@ export const catalogGuidance: CatalogGuidance = {
       "src": "Portrait URL, the first step of the fallback chain. When it fails to\nload — initially or at runtime — the avatar silently falls back to the\ninitials (or the generic figure) with no error, no layout change and no\nevent (FR-001). Loading policy follows the platform image defaults."
     },
     "slots": {
-      "counter": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label.",
-      "status": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
+      "counter": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
     },
-    "whenNotToUse": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.",
+    "whenNotToUse": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot.",
     "whenToUse": "a compact identity visual for a person or entity — a comment\nauthor, a contact list item, a project member. Set `label` whenever the\navatar is the only carrier of the identity (no adjacent visible name);\ncompose several into `ki-avatar-group` for a compact \"who is involved\"\nstack with overflow."
   },
   "ki-avatar-group": {
@@ -318,6 +317,8 @@ export const catalogGuidance: CatalogGuidance = {
       "disabled": "Prevents activation, removal and moving the chip.",
       "removable": "Gives an input chip a trailing remove button and keyboard deletion.",
       "remove-label": "Localized action prefix in the remove button's accessible name, followed by the chip label.",
+      "reorder-help": "Localized tooltip and accessible description for the reorder grip.",
+      "reorder-label": "Localized action prefix in the grip's accessible name, followed by the chip label.",
       "selected": "The pressed state of a filter chip. The user can toggle it in place.",
       "size": "Visual size of the pill, 24 CSS px for sm and 32 CSS px for md at standard text spacing.",
       "type": "Chip kind. Inherits the immediate chip group's type when omitted. Standalone chips default to filter.",
@@ -328,7 +329,7 @@ export const catalogGuidance: CatalogGuidance = {
       "start": "One decorative glyph or extra-extra-small avatar. A filter check\nreplaces it when selected. Do not slot controls."
     },
     "whenNotToUse": "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).",
-    "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content."
+    "whenToUse": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help."
   },
   "ki-chip-group": {
     "description": "A named collection of filter, input or assist chips, with optional ordering.",
@@ -339,7 +340,7 @@ export const catalogGuidance: CatalogGuidance = {
       "focus-target": "ID of the entry field in the same document or shadow root for focus after the last chip.",
       "label": "Accessible name for the group or list.",
       "reorder-announcement": "Localized polite message using {label}, {position} and {total}. Position is one-based.",
-      "reorderable": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+      "reorderable": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
       "type": "Shared chip kind and collection semantics. Input chips are presented as a list."
     },
     "slots": {
@@ -515,7 +516,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {},
     "whenNotToUse": "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.",
-    "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`."
+    "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates."
   },
   "ki-date-picker": {
     "description": "A locale-aware date field with an anchored keyboard-operable calendar.",
@@ -1631,8 +1632,8 @@ export const catalogGuidance: CatalogGuidance = {
       "tone": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007)."
     },
     "slots": {},
-    "whenNotToUse": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).",
-    "whenToUse": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text."
+    "whenNotToUse": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).",
+    "whenToUse": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1)."
   },
   "ki-step": {
     "description": "One authored step in a Stepper.",

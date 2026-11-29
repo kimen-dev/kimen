@@ -370,11 +370,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly counter: "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label.";
-        readonly status: "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge.";
+        readonly counter: "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label.";
       };
       readonly tag: "ki-avatar";
-      readonly whenNotToUse: "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.";
+      readonly whenNotToUse: "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot.";
       readonly whenToUse: "a compact identity visual for a person or entity — a comment\nauthor, a contact list item, a project member. Set `label` whenever the\navatar is the only carrier of the identity (no adjacent visible name);\ncompose several into `ki-avatar-group` for a compact \"who is involved\"\nstack with overflow.";
     };
     readonly "ki-avatar-group": {
@@ -898,6 +897,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Localized action prefix in the remove button's accessible name, followed by the chip label.";
           readonly default: "Remove";
         };
+        readonly "reorder-help": {
+          readonly type: "string";
+          readonly description: "Localized tooltip and accessible description for the reorder grip.";
+          readonly default: "Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.";
+        };
+        readonly "reorder-label": {
+          readonly type: "string";
+          readonly description: "Localized action prefix in the grip's accessible name, followed by the chip label.";
+          readonly default: "Move";
+        };
         readonly selected: {
           readonly type: "boolean";
           readonly description: "The pressed state of a filter chip. The user can toggle it in place.";
@@ -926,7 +935,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly tag: "ki-chip";
       readonly whenNotToUse: "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).";
-      readonly whenToUse: "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content.";
+      readonly whenToUse: "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help.";
     };
     readonly "ki-chip-group": {
       readonly description: "A named collection of filter, input or assist chips, with optional ordering.";
@@ -951,7 +960,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly reorderable: {
           readonly type: "boolean";
-          readonly description: "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.";
+          readonly description: "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.";
           readonly default: false;
         };
         readonly type: {
@@ -1436,7 +1445,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly slots: {};
       readonly tag: "ki-counter";
       readonly whenNotToUse: "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.";
-      readonly whenToUse: "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.";
+      readonly whenToUse: "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.";
     };
     readonly "ki-date-picker": {
       readonly description: "A locale-aware date field with an anchored keyboard-operable calendar.";
@@ -4247,8 +4256,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {};
       readonly tag: "ki-status";
-      readonly whenNotToUse: "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).";
-      readonly whenToUse: "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text.";
+      readonly whenNotToUse: "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).";
+      readonly whenToUse: "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1).";
     };
     readonly "ki-step": {
       readonly description: "One authored step in a Stepper.";

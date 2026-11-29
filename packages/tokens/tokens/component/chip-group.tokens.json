@@ -5,6 +5,14 @@
         "$value": "{ki.control.compact-pill.collection-gap}",
         "$description": "Gap between adjacent chips and rows."
       },
+      "insertion-color": {
+        "$value": "{ki.focus.ring-color}",
+        "$description": "Color of the drag insertion marker."
+      },
+      "insertion-thickness": {
+        "$value": "{ki.focus.ring-width}",
+        "$description": "Thickness of the drag insertion marker."
+      },
       "font-family": {
         "$value": "{ki.typography.family.body}",
         "$description": "Font family inherited by chip group content."

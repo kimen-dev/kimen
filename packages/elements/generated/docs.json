@@ -2249,15 +2249,11 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity."
+          "text": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot."
         },
         {
           "name": "slot",
-          "text": "counter - Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label."
-        },
-        {
-          "name": "slot",
-          "text": "status - Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
+          "text": "counter - Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
         },
         {
           "name": "part",
@@ -2277,7 +2273,7 @@
         }
       ],
       "usage": {
-        "examples": "The fallback chain is content, never a mode switch: a portrait that loads wins, `initials` render verbatim otherwise, and a built-in generic figure covers the rest; `label` exposes the avatar as a named non-interactive image:\n\n```html\n<ki-avatar label=\"Ana García\" src=\"/avatars/ana.png\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Sam Bel\" initials=\"SB\"></ki-avatar>\n<ki-avatar label=\"Guest\"></ki-avatar>\n```\n\nBeside a visible name the avatar is decorative — omit `label` so assistive technology hears the name exactly once:\n\n```html\n<p><ki-avatar initials=\"AG\" size=\"sm\"></ki-avatar> Ana García</p>\n```\n\n`size` steps over the shared scale (`xxs` to `xl`, default `md`); an unrecognized value keeps the medium metrics:\n\n```html\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xs\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xl\"></ki-avatar>\n```\n\nUse `ki-counter dot` in the `counter` slot for decorative presence when the avatar label already carries the state. Use `ki-status` in the `status` slot when presence needs its own accessible name. Both dots sit on the lower trailing edge of round avatars and in the lower trailing corner of square avatars.\n\n```html\n<ki-avatar label=\"Ana García, online\" initials=\"AG\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n\n<ki-avatar label=\"Sam Bel\" initials=\"SB\">\n  <ki-status slot=\"status\" tone=\"success\" label=\"Online\" ring></ki-status>\n</ki-avatar>\n```\n"
+        "examples": "The fallback chain is content, never a mode switch: a portrait that loads wins, `initials` render verbatim otherwise, and a built-in generic figure covers the rest; `label` exposes the avatar as a named non-interactive image:\n\n```html\n<ki-avatar label=\"Ana García\" src=\"/avatars/ana.png\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Sam Bel\" initials=\"SB\"></ki-avatar>\n<ki-avatar label=\"Guest\"></ki-avatar>\n```\n\nBeside a visible name the avatar is decorative — omit `label` so assistive technology hears the name exactly once:\n\n```html\n<p><ki-avatar initials=\"AG\" size=\"sm\"></ki-avatar> Ana García</p>\n```\n\n`size` steps over the shared scale (`xxs` to `xl`, default `md`); an unrecognized value keeps the medium metrics:\n\n```html\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xs\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xl\"></ki-avatar>\n```\n"
       },
       "props": [
         {
@@ -2441,11 +2437,7 @@
       "slots": [
         {
           "name": "counter",
-          "docs": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label."
-        },
-        {
-          "name": "status",
-          "docs": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
+          "docs": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
         }
       ],
       "parts": [
@@ -2600,9 +2592,9 @@
           "default": "var(--ki-space-5xl)"
         },
         {
-          "name": "--ki-counter-dot-size",
-          "description": "Width and height of the presence dot.",
-          "default": "var(--ki-notification-marker-dot-size)"
+          "name": "--ki-counter-ring-width",
+          "description": "Thickness of the separating ring.",
+          "default": "var(--ki-notification-marker-ring-width)"
         },
         {
           "name": "--ki-motion-duration-fast",
@@ -2615,12 +2607,6 @@
           "description": "Decelerating interaction transition easing curve.",
           "default": "var(--ki-easing-out)",
           "material3Default": "cubic-bezier(0,0,0,1)"
-        },
-        {
-          "name": "--ki-status-size",
-          "description": "dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006).",
-          "default": "var(--ki-space-md)",
-          "material3Default": "var(--ki-space-sm)"
         }
       ]
     },
@@ -10109,7 +10095,7 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content."
+          "text": "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help."
         },
         {
           "name": "whenNotToUse",
@@ -10145,11 +10131,11 @@
         },
         {
           "name": "part",
-          "text": "drag-handle - The grip enabled by a reorderable parent group."
+          "text": "drag-handle - The leading grip button in a reorderable chip."
         }
       ],
       "usage": {
-        "examples": "# Chip examples\n\nUse a filter group for independent toggles. Read `ki-change.detail.selected` to\nupdate the results. The chip's `value` identifies the filter.\n\n```html\n<ki-chip-group label=\"Team\" type=\"filter\">\n  <ki-chip value=\"design\" selected>Design</ki-chip>\n  <ki-chip value=\"eng\">Engineering</ki-chip>\n</ki-chip-group>\n```\n\nUse an input group for picked values. Link the entry field by ID so focus\nreturns to it after the last chip. Listen to `ki-remove` to update your\ncollection. If a framework owns these nodes, cancel the event and let it\napply the DOM change, then focus the next chip or the linked field.\n\n```html\n<ki-chip-group label=\"Recipients\" type=\"input\" focus-target=\"recipient\">\n  <ki-chip value=\"ana\" removable>\n    <ki-avatar slot=\"start\" size=\"xxs\" initials=\"AG\" label=\"Ana García\"></ki-avatar>\n    Ana García\n  </ki-chip>\n  <ki-chip value=\"luis\" removable>Luis</ki-chip>\n</ki-chip-group>\n<input id=\"recipient\" aria-label=\"Add recipient\">\n```\n\nUse assist for a contextual action. Handle `ki-activate` in application code.\n\n```html\n<ki-chip type=\"assist\" value=\"calendar\">\n  <svg slot=\"start\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\">\n    <rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/>\n    <path d=\"M3 10h18M8 2v6m8-6v6\"/>\n  </svg>\n  Add to calendar\n</ki-chip>\n```\n"
+        "examples": "# Chip examples\n\nUse a filter group for independent toggles. Read `ki-change.detail.selected` to\nupdate the results. The chip's `value` identifies the filter.\n\n```html\n<ki-chip-group label=\"Team\" type=\"filter\">\n  <ki-chip value=\"design\" selected>Design</ki-chip>\n  <ki-chip value=\"eng\">Engineering</ki-chip>\n</ki-chip-group>\n```\n\nUse an input group for picked values. Link the entry field by ID so focus\nreturns to it after the last chip. Listen to `ki-remove` to update your\ncollection. If a framework owns these nodes, cancel the event and let it\napply the DOM change, then focus the next chip or the linked field.\n\n```html\n<ki-chip-group label=\"Recipients\" type=\"input\" focus-target=\"recipient\">\n  <ki-chip value=\"ana\" removable>\n    <ki-avatar slot=\"start\" size=\"xxs\" initials=\"AG\" label=\"Ana García\"></ki-avatar>\n    Ana García\n  </ki-chip>\n  <ki-chip value=\"luis\" removable>Luis</ki-chip>\n</ki-chip-group>\n<ki-input id=\"recipient\" label=\"Add recipient\"></ki-input>\n```\n\nUse assist for a contextual action. Handle `ki-activate` in application code.\n\n```html\n<ki-chip type=\"assist\" value=\"calendar\">\n  <svg slot=\"start\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\">\n    <rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/>\n    <path d=\"M3 10h18M8 2v6m8-6v6\"/>\n  </svg>\n  Add to calendar\n</ki-chip>\n```\n"
       },
       "props": [
         {
@@ -10229,6 +10215,64 @@
             }
           ],
           "default": "'Remove'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "reorderHelp",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "reorder-help",
+          "reflectToAttr": false,
+          "docs": "Localized tooltip and accessible description for the reorder grip.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'"
+            }
+          ],
+          "default": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "reorderLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "reorder-label",
+          "reflectToAttr": false,
+          "docs": "Localized action prefix in the grip's accessible name, followed by the chip label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Move'"
+            }
+          ],
+          "default": "'Move'",
           "values": [
             {
               "type": "string"
@@ -10444,7 +10488,7 @@
         },
         {
           "name": "drag-handle",
-          "docs": "The grip enabled by a reorderable parent group."
+          "docs": "The leading grip button in a reorderable chip."
         },
         {
           "name": "label",
@@ -10543,6 +10587,11 @@
           "name": "--ki-chip-gap",
           "description": "Gap between content in a compact pill.",
           "default": "var(--ki-control-compact-pill-gap)"
+        },
+        {
+          "name": "--ki-chip-grip-inset",
+          "description": "Leading inset for the reorder grip.",
+          "default": "var(--ki-control-compact-pill-inset-action)"
         },
         {
           "name": "--ki-chip-height",
@@ -10752,7 +10801,7 @@
         }
       ],
       "usage": {
-        "examples": "# Chip group examples\n\nA labelled group lets the user reorder direct chips with a drag handle,\ntwo pointer activations on the handles, or Alt+Left/Right. The order is\nannounced on each move. Listen for `ki-reorder` to persist the new order.\n\n```html\n<ki-chip-group label=\"Recipients\" type=\"input\" reorderable focus-target=\"recipient\">\n  <ki-chip value=\"ana\" removable>Ana García</ki-chip>\n  <ki-chip value=\"luis\" removable>Luis</ki-chip>\n</ki-chip-group>\n<input id=\"recipient\" aria-label=\"Add recipient\">\n```\n"
+        "examples": "# Chip group examples\n\n## Recipients\n\nLink the group's `focus-target` to the entry field. On Enter, the app\nuses the entered name to add a removable chip and clears the field. Removing\nthe final chip returns focus to the field.\n\n```html\n<ki-chip-group label=\"Recipients\" type=\"input\" focus-target=\"recipient\">\n  <ki-chip value=\"ana\" removable>Ana García</ki-chip>\n  <ki-chip value=\"luis\" removable>Luis</ki-chip>\n</ki-chip-group>\n<ki-input id=\"recipient\" label=\"Add recipient\"></ki-input>\n```\n\n## Sort by\n\nUse `reorderable` for lists where order matters, such as sort criteria,\npriorities or steps. Leave it off for recipients and tags. Drag the pill to\na gap, press one grip and then another, or press Alt+Left/Right on a focused\nchip. Listen for `ki-reorder` to update the summary from the new chip order.\n\n```html\n<ki-chip-group label=\"Sort by\" type=\"input\" reorderable>\n  <ki-chip value=\"priority\">Priority</ki-chip>\n  <ki-chip value=\"due\">Due date</ki-chip>\n  <ki-chip value=\"owner\">Owner</ki-chip>\n</ki-chip-group>\n<p>Sorted by Priority, then Due date, then Owner.</p>\n```\n"
       },
       "props": [
         {
@@ -10855,7 +10904,7 @@
           "mutable": false,
           "attr": "reorderable",
           "reflectToAttr": true,
-          "docs": "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.",
+          "docs": "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.",
           "docsTags": [
             {
               "name": "default",
@@ -10964,6 +11013,11 @@
           "passive": false
         },
         {
+          "event": "dragleave",
+          "capture": false,
+          "passive": true
+        },
+        {
           "event": "drop",
           "capture": false,
           "passive": false
@@ -11001,6 +11055,16 @@
           "name": "--ki-chip-group-gap",
           "description": "Gap between adjacent chips and rows.",
           "default": "var(--ki-control-compact-pill-collection-gap)"
+        },
+        {
+          "name": "--ki-chip-group-insertion-color",
+          "description": "Color of the drag insertion marker.",
+          "default": "var(--ki-focus-ring-color)"
+        },
+        {
+          "name": "--ki-chip-group-insertion-thickness",
+          "description": "Thickness of the drag insertion marker.",
+          "default": "var(--ki-focus-ring-width)"
         },
         {
           "name": "--ki-chip-height-sm",
@@ -16175,7 +16239,7 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`."
+          "text": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates."
         },
         {
           "name": "whenNotToUse",
@@ -16187,7 +16251,7 @@
         }
       ],
       "usage": {
-        "examples": "# Notification count and presence\n\nProvide the actual count or presence in the host's label. The visible counter\nis decorative, so a label can expose the full count even if the pill says\n`99+`.\n\n```html\n<ki-icon-button variant=\"secondary\" label=\"Notifications, 3 unread\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\">\n    <path d=\"M6 17h12l-2-3V9a4 4 0 0 0-8 0v5l-2 3Zm4 3h4\" stroke-width=\"2\" />\n  </svg>\n  <ki-counter slot=\"counter\" value=\"3\"></ki-counter>\n</ki-icon-button>\n\n<ki-avatar initials=\"AG\" label=\"Ana García, online\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n```\n\nThe `for` attribute attaches the indicator to a trigger ID in the same\ndocument or shadow root. Set the trigger's accessible name directly.\n\n```html\n<a id=\"inbox-link\" href=\"/inbox\" aria-label=\"Inbox, 120 unread\">Inbox</a>\n<ki-counter for=\"inbox-link\" value=\"120\" max=\"99\"></ki-counter>\n<p id=\"inbox-updates\" role=\"status\"></p>\n```\n\nFor an important count update, update the trigger name and the counter, then\nwrite one localized announcement to the pre-existing status region.\n\nThe separator cuts the counter out of the trigger. It matches the page surface\nby default. On a card with an `s2` background, set the ring color on the card.\n\n```css\n.card {\n  --ki-counter-ring: var(--ki-surface-s2);\n}\n```\n"
+        "examples": "# Notification count and presence\n\nProvide the actual count or presence in the host's label. The visible counter\nis decorative, so a label can expose the full count even if the pill says\n`99+`.\n\n```html\n<ki-icon-button variant=\"secondary\" label=\"Notifications, 3 unread\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\">\n    <path d=\"M6 17h12l-2-3V9a4 4 0 0 0-8 0v5l-2 3Zm4 3h4\" stroke-width=\"2\" />\n  </svg>\n  <ki-counter slot=\"counter\" value=\"3\"></ki-counter>\n</ki-icon-button>\n\n<ki-avatar initials=\"AG\" label=\"Ana García, online\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n```\n\nThe `for` attribute attaches the indicator to a trigger ID in the same\ndocument or shadow root. Set the trigger's accessible name directly.\n\n```html\n<a id=\"inbox-link\" href=\"/inbox\" aria-label=\"Inbox, 120 unread\">Inbox</a>\n<ki-counter for=\"inbox-link\" value=\"120\" max=\"99\"></ki-counter>\n<p id=\"inbox-updates\" role=\"status\"></p>\n```\n\nFor an important count update, update the trigger name and the counter, then\nwrite one localized announcement to the pre-existing status region.\n"
       },
       "props": [
         {
@@ -16461,15 +16525,13 @@
         },
         {
           "name": "--ki-counter-ring",
-          "description": "Cutout color. Match the surface behind the trigger.",
-          "default": "var(--ki-surface-base)",
-          "material3Default": "var(--ki-surface-s0)"
+          "description": "Surface-colored ring that separates the indicator from the trigger.",
+          "default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-counter-ring-width",
           "description": "Thickness of the separating ring.",
-          "default": "var(--ki-size-border-hairline)",
-          "material3Default": "var(--ki-notification-marker-ring-width)"
+          "default": "var(--ki-notification-marker-ring-width)"
         },
         {
           "name": "--ki-counter-size",
@@ -25288,6 +25350,11 @@
           "description": "dimension used by the button component for xs radius (Button master 8003:300 binds Radius/small-component/xs, the scale a radius mode reassigns).",
           "default": "var(--ki-radius-component-xs)",
           "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-counter-ring-width",
+          "description": "Thickness of the separating ring.",
+          "default": "var(--ki-notification-marker-ring-width)"
         },
         {
           "name": "--ki-density-control-offset",
@@ -45449,11 +45516,11 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text."
+          "text": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1)."
         },
         {
           "name": "whenNotToUse",
-          "text": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1)."
+          "text": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1)."
         },
         {
           "name": "part",
@@ -45461,7 +45528,7 @@
         }
       ],
       "usage": {
-        "examples": "`tone` declares semantic intent and `label` exposes the dot as a named non-interactive image; an unrecognized tone keeps the neutral appearance:\n\n```html\n<ki-status tone=\"success\" label=\"Online\"></ki-status>\n<ki-status tone=\"danger\" label=\"Build failing\"></ki-status>\n```\n\nWithout a `label` the dot is decorative and contributes nothing to the accessibility tree — adjacent visible text must then carry the meaning (color is never the only carrier, WCAG 1.4.1):\n\n```html\n<p><ki-status tone=\"success\"></ki-status> Online</p>\n```\n\nUse the avatar's `status` slot to center a labeled presence dot on its lower trailing edge. The optional `ring` separates the dot from the portrait without shifting layout.\n\n```html\n<ki-avatar label=\"Ana García\" src=\"avatar.png\" size=\"lg\">\n  <ki-status slot=\"status\" tone=\"success\" label=\"Online\" ring></ki-status>\n</ki-avatar>\n```\n"
+        "examples": "`tone` declares semantic intent and `label` exposes the dot as a named non-interactive image; an unrecognized tone keeps the neutral appearance:\n\n```html\n<ki-status tone=\"success\" label=\"Online\"></ki-status>\n<ki-status tone=\"danger\" label=\"Build failing\"></ki-status>\n```\n\nWithout a `label` the dot is decorative and contributes nothing to the accessibility tree — adjacent visible text must then carry the meaning (color is never the only carrier, WCAG 1.4.1):\n\n```html\n<p><ki-status tone=\"success\"></ki-status> Online</p>\n```\n\n`ring` keeps the dot distinguishable over media; positioning the overlay is the consumer's layout concern, and the ring never shifts layout:\n\n```html\n<div style=\"position: relative\">\n  <img src=\"avatar.png\" alt=\"\" />\n  <ki-status\n    tone=\"success\"\n    ring\n    label=\"Online\"\n    style=\"position: absolute; inset-block-end: 0; inset-inline-end: 0\"\n  ></ki-status>\n</div>\n```\n"
       },
       "props": [
         {
