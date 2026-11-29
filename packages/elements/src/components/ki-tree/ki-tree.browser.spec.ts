@@ -4,6 +4,12 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import {
+  doubleClickText,
+  expectDragSelectsText,
+  expectNoTextSelection,
+} from '../../../browser-tests/text-selection';
+import { defineCustomElement as defineCheckbox } from '../../../dist/components/ki-checkbox.js';
 import { defineCustomElement as defineTreeItem } from '../../../dist/components/ki-tree-item.js';
 import { defineCustomElement as defineTree } from '../../../dist/components/ki-tree.js';
 
@@ -107,6 +113,7 @@ function selectionEvents(tree: HTMLElement) {
 }
 
 beforeAll(() => {
+  defineCheckbox();
   defineTreeItem();
   defineTree();
   styles.textContent = tokensCss;
@@ -523,6 +530,92 @@ it('S18 expands instantly under reduced motion', async () => {
     expect(disclosure.getAnimations({ subtree: true })).toHaveLength(0);
     expect(getComputedStyle(glyph).transitionDuration).toBe('0s');
   } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S20 double-clicking a tree branch label toggles twice without selecting text', async () => {
+  const tree = mount(
+    '<ki-tree-item id="files-branch"><span>Source files</span><ki-tree-item>Dialog</ki-tree-item></ki-tree-item>',
+    'selection="none"',
+  );
+  await expectRowState('files-branch', 'aria-expanded', 'false');
+  const states = itemEvents(tree);
+  const label = page.getByText('Source files', { exact: true }).element();
+  await doubleClickText(label);
+  await expectRowState('files-branch', 'aria-expanded', 'false');
+  expect(states.map(({ type }) => type)).toEqual(['ki-expand', 'ki-collapse']);
+  expectNoTextSelection(item('files-branch'));
+});
+
+it('S21 dragging across a tree label still selects its text', async () => {
+  mount('<ki-tree-item id="files-leaf"><span>Review source files</span></ki-tree-item>');
+  await expectRowState('files-leaf', 'role', 'treeitem');
+  const label = page.getByText('Review source files', { exact: true }).element();
+  await expectDragSelectsText(item('files-leaf'), label, 'source');
+});
+
+it('S22 spaces adjacent visible rows alike at every nesting depth', async () => {
+  const tree = mount(`
+    <ki-tree-item id="root" expanded>Source
+      <ki-tree-item id="child-a">Dialog</ki-tree-item>
+      <ki-tree-item hidden>Hidden</ki-tree-item>
+      <ki-tree-item id="child-b">Styles</ki-tree-item>
+    </ki-tree-item>
+    <ki-tree-item id="closed">Archive<ki-tree-item>Invisible</ki-tree-item></ki-tree-item>
+    <ki-tree-item id="empty" expanded>Empty<ki-tree-item hidden>Hidden</ki-tree-item></ki-tree-item>
+    <ki-tree-item id="last">Package</ki-tree-item>`);
+  await expectRowState('last', 'role', 'treeitem');
+  const rows = ['root', 'child-a', 'child-b', 'closed', 'empty', 'last'].map((id) =>
+    paintedPart(id, 'row'),
+  );
+  const gaps = () => {
+    const bounds = rows.map((row) => row.getBoundingClientRect());
+    return bounds.flatMap((row, i) => {
+      const previous = bounds[i - 1];
+      return previous ? [row.top - previous.bottom] : [];
+    });
+  };
+  await browser.emulateReducedMotion('reduce');
+  try {
+    expect(gaps()).toEqual([2, 2, 2, 2, 2]);
+    tree.style.setProperty('--ki-tree-row-gap', '8px');
+    expect(gaps()).toEqual([8, 8, 8, 8, 8]);
+  } finally {
+    tree.style.removeProperty('--ki-tree-row-gap');
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it.each(['ltr', 'rtl'])('S23 matches the checkbox-to-label gap in %s', async (dir) => {
+  const tree = mount(
+    '<ki-tree-item id="checked-row" selected>Dialog</ki-tree-item>',
+    `dir="${dir}" selection="multiple"`,
+  );
+  const checkbox = document.createElement('ki-checkbox');
+  checkbox.dir = dir;
+  checkbox.textContent = 'Dialog';
+  fixture.append(checkbox);
+  await expectRowState('checked-row', 'aria-checked', 'true');
+  const control = () => checkbox.shadowRoot?.querySelector('[part="control"]');
+  const label = () => checkbox.shadowRoot?.querySelector('[part="label"]');
+  await expect.poll(control).toBeInstanceOf(HTMLElement);
+  const paintedBox = paintedPart('checked-row', 'checkbox').querySelector('.box');
+  const gap = (box: Element | null | undefined, text: Element | null | undefined) => {
+    if (!box || !text) throw new Error('Missing checkbox or label');
+    const a = box.getBoundingClientRect();
+    const b = text.getBoundingClientRect();
+    return dir === 'rtl' ? a.left - b.right : b.left - a.right;
+  };
+  const labelGap = () => gap(paintedBox, paintedPart('checked-row', 'label'));
+  expect(labelGap()).toBeCloseTo(gap(control(), label()));
+
+  await browser.emulateReducedMotion('reduce');
+  try {
+    tree.style.setProperty('--ki-tree-item-checkbox-gap', '20px');
+    expect(labelGap()).toBeCloseTo(20);
+  } finally {
+    tree.style.removeProperty('--ki-tree-item-checkbox-gap');
     await browser.emulateReducedMotion(null);
   }
 });

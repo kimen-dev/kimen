@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2464
+The value tables list 564 semantic and 2467
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1799,6 +1799,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-details-bg-image` | `none` | Optional image painted over the disclosure surface. |
 | `--ki-details-body-bg` | `#ffffff` | Surface color of the disclosure body. |
 | `--ki-details-body-fg` | `#5e5953` | Supporting text color of the disclosure body. |
+| `--ki-details-body-padding-block-start` | `0.25rem` | Space between the summary and body content. |
 | `--ki-details-border` | `rgba(24, 22, 19, 0.1)` | Color of the disclosure frame and accordion separators. |
 | `--ki-details-border-width` | `1px` | Width of the disclosure or accordion frame. |
 | `--ki-details-disabled-fg` | `#5e5953` | Text and icon color of a disabled summary. |
@@ -3695,7 +3696,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-app-bar-bg-image` | `none` | Optional image above the app-bar fill. |
 | `--ki-app-bar-fg` | `#181613` | Resting app-bar title and control ink. |
 | `--ki-app-bar-height` | `4rem` | Height of a normal or collapsed app bar. |
-| `--ki-app-bar-lg-height` | `7rem` | Minimum expanded height of a large app bar. |
+| `--ki-app-bar-lg-height` | `7rem` | Expanded height of a large app bar. |
 | `--ki-app-bar-lg-title-size` | `1.5625rem` | Expanded two-row app-bar title size. |
 | `--ki-app-bar-scrolled-bg` | `#f3f0eb` | App-bar fill when its container scrolls. |
 | `--ki-app-bar-scrolled-fg` | `#181613` | App-bar title and control ink when its container scrolls. |
@@ -3705,7 +3706,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-app-bar-subtitle-fg` | `#5e5953` | Resting app-bar subtitle ink. |
 | `--ki-app-bar-title-font-family` | `'Instrument Sans', system-ui, sans-serif` | Screen heading typeface. |
 | `--ki-app-bar-title-size` | `1.125rem` | One-row app-bar title size. |
-| `--ki-app-bar-xl-height` | `9.5rem` | Minimum expanded height of an extra-large app bar. |
+| `--ki-app-bar-xl-height` | `9.5rem` | Expanded height of an extra-large app bar. |
 | `--ki-top-nav-backdrop-filter` | `none` | Filter applied to the entire header backdrop. |
 | `--ki-top-nav-bg` | `#ffffff` | Application header fill. |
 | `--ki-top-nav-bg-image` | `none` | Optional image above the header fill. |
@@ -3745,12 +3746,14 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tree-indent` | `1.25rem` | Inline indentation per hierarchy level. |
 | `--ki-tree-item-box-radius` | `2px` | Rounding of the visual checkbox indicator. |
 | `--ki-tree-item-box-size` | `1rem` | Size of the visual checkbox indicator. |
+| `--ki-tree-item-checkbox-gap` | `0.75rem` | Space between the checkbox and the label. |
 | `--ki-tree-item-gap` | `0.25rem` | Space between an optional item icon and its label. |
 | `--ki-tree-item-padding` | `0.5rem` | Inline-end inset of an item row. |
 | `--ki-tree-item-radius` | `8px` | Rounding of a highlighted item row. |
 | `--ki-tree-item-target` | `24px` | Minimum inline target of a disclosure or checkbox. |
 | `--ki-tree-padding` | `0.25rem` | Interior padding of the hierarchy surface. |
 | `--ki-tree-radius` | `12px` | Rounding of the hierarchy surface. |
+| `--ki-tree-row-gap` | `0.125rem` | Space between adjacent visible tree rows. |
 | `--ki-tree-row-height` | `2rem` | Minimum block size before density adjustment. |
 | `--ki-tree-selected-bg` | `#ffebe5` | Fill of a selected or checked row. |
 | `--ki-tree-selected-fg` | `#9a3715` | Text and glyph ink on a selected row. |

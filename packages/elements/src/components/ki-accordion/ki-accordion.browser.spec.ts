@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { defineCustomElement as defineAccordion } from '../../../dist/components/ki-accordion.js';
 import { defineCustomElement as defineDetails } from '../../../dist/components/ki-details.js';
 
@@ -200,4 +201,39 @@ it('S16 applies consecutive named open property writes in order', async () => {
   first.host.open = true;
   expect(second.host.open).toBe(false);
   expect(first.panel.open).toBe(true);
+});
+
+it('S18 double-clicking a panel heading leaves the accordion closed without selecting text', async () => {
+  await mount(`
+    <ki-accordion exclusive>
+      <ki-details id="permissions"><h2 slot="summary">Workspace permissions</h2></ki-details>
+      <ki-details id="exports" summary="Exports"></ki-details>
+    </ki-accordion>
+  `);
+  const { host, panel } = member('permissions');
+  await doubleClickText(page.getByText('Workspace permissions', { exact: true }).element());
+  expect(panel.open).toBe(false);
+  await expect.poll(() => host.open).toBe(false);
+  expect(member('exports').panel.open).toBe(false);
+  expectNoTextSelection(host);
+});
+
+it('S21 uses the same summary sizing and body inset for every accordion panel', async () => {
+  await mount(`
+    <ki-accordion>
+      <ki-details id="plain" open summary="Permissions"><div>Invite users.</div></ki-details>
+      <ki-details id="heading" open><h2 slot="summary">Exports</h2><div>Make a backup.</div></ki-details>
+    </ki-accordion>
+  `);
+  const plain = member('plain');
+  const heading = member('heading');
+  const plainHeight = plain.summary.getBoundingClientRect().height;
+  expect(heading.summary.getBoundingClientRect().height).toBeCloseTo(plainHeight);
+  for (const { host, summary } of [plain, heading]) {
+    const answer = host.querySelector('div');
+    if (!answer) throw new Error('Missing panel content');
+    expect(answer.getBoundingClientRect().top - summary.getBoundingClientRect().bottom).toBeCloseTo(
+      4,
+    );
+  }
 });

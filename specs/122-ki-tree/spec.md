@@ -1,5 +1,9 @@
 # Tree
 
+## Amendment — 2026-11-29
+
+Visible rows have a configurable gap. In multiple selection, the checkbox uses the standard checkbox label gap. Double-clicking a row leaves no text selected, and dragging over the label still selects text.
+
 **Issue** #411
 
 **Components** `ki-tree` and `ki-tree-item`
@@ -11,11 +15,11 @@ a nested navigation view. Use `ki-list` for a flat list.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S20, S21 | |
 | Keyboard path | S8, S9, S10, S11, S12 | |
 | Assistive-tech outcome | S13, S14, S15 | |
 | Form participation | N/A | Tree reports selection and navigation for a hierarchy. It has no submitted value. |
-| Theming | S16, S17, S18, S19 | |
+| Theming | S16, S17, S18, S19, S22, S23 | |
 
 ## Interpretations
 
@@ -227,4 +231,30 @@ Feature: Tree exposes an expandable hierarchy
     Given the Files tree is on a coarse-pointer device
     When the tree renders
     Then its rows are at least 44 CSS pixels tall
+
+  # Family: core behavior
+  # S20
+  Scenario: A double-click on a branch label leaves no text selected
+    Given a closed branch in a navigation tree
+    When the reader double-clicks its label
+    Then the branch is closed and no text is selected
+
+  # S21
+  Scenario: A row label can be copied by dragging
+    Given a tree item with a visible label
+    When the reader drags across its label
+    Then the dragged text is selected
+
+  # Family: theming
+  # S22
+  Scenario: Adjacent visible rows have a configurable gap
+    Given a tree with expanded, collapsed and hidden rows
+    When the row gap is customized
+    Then every pair of adjacent visible rows has the same configured gap
+
+  # S23
+  Scenario: The tree checkbox uses the standard checkbox label gap
+    Given a tree in multiple selection mode and a standalone checkbox
+    When both labels are displayed
+    Then the box-to-label gap is the same
 ```

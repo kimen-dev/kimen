@@ -8,7 +8,7 @@ Readers can open the disclosure to follow the supplied steps as they arrive.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4 | |
+| Core behavior | S1, S2, S3, S4, S13 | |
 | Keyboard path | S5 | |
 | Assistive-tech outcome | S6, S7 | |
 | Form participation | | The disclosure contains supporting content and has no form value, validation, or reset behavior. |
@@ -120,4 +120,11 @@ Feature: Reasoning keeps the assistant's plan available on demand
     Given a touch-density region is viewed with a coarse pointer
     When a reasoning disclosure is displayed
     Then the summary target is at least 44 by 44 CSS pixels
+
+  # Family: core behavior
+  # S13
+  Scenario: A double-click on the reasoning summary leaves no text selected
+    Given a closed reasoning disclosure
+    When the reader double-clicks its summary text
+    Then the disclosure is closed and no text is selected
 ```

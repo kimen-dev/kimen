@@ -14,6 +14,9 @@ slot {
 }
 
 [part="summary"] {
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
+  user-select: none;
   align-content: center;
   inline-size: fit-content;
   min-block-size: var(--ki-density-target-min);

@@ -1,6 +1,7 @@
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { doubleClickText, expectNoTextSelection } from './text-selection';
 import { commands, page, userEvent } from 'vitest/browser';
 
 // @spec:014-ki-tabs
@@ -1321,4 +1322,13 @@ describe('tabs variants and decorative icons', () => {
       await browserCommands.emulateReducedMotion(null);
     }
   });
+});
+
+it('S21 double-clicking a tab label selects its panel without selecting text', async () => {
+  const tabs = await mount(fixture());
+  const notifications = tab(tabs, 'notifications');
+  await doubleClickText(notifications);
+  await expect.poll(() => tabs.value).toBe('notifications');
+  expect(panel(tabs, 'notifications').hidden).toBe(false);
+  expectNoTextSelection(notifications);
 });

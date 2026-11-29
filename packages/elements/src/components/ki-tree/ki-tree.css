@@ -8,6 +8,9 @@
 }
 
 [part="base"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ki-tree-row-gap);
   padding: calc(var(--ki-tree-padding) * var(--ki-density-space-scale));
   border: var(--ki-tree-edge-width) solid var(--ki-tree-edge);
   border-radius: var(--ki-tree-radius);

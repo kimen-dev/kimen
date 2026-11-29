@@ -5,6 +5,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // Stencil never compiles them; the build gate runs before type-aware gates.
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { doubleClickText, expectDragSelectsText, expectNoTextSelection } from './text-selection';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineInput } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineRadio } from '../dist/components/ki-radio.js';
@@ -1164,4 +1165,31 @@ describe('ki-radio-group naming in a real browser', () => {
     ).toMatch(/^- radiogroup "Which plan suits you\? Choose one":/u);
     await expect.element(page.getByText('Choose one')).toBeVisible();
   });
+});
+
+it('S32 double-clicking an option label selects the option without selecting its text', async () => {
+  cleanup();
+  const group = await mount({ value: 'email' });
+  const radio = group.querySelector('ki-radio[value="phone"]');
+  if (!radio) throw new Error('Missing phone option');
+  radio.innerHTML = '<span>Phone notifications</span>';
+  await doubleClickText(page.getByText('Phone notifications', { exact: true }).element(), radio);
+  await expect.poll(() => group.value).toBe('phone');
+  expectNoTextSelection(radio);
+  cleanup();
+});
+
+it('S33 dragging across an option label still selects its text', async () => {
+  cleanup();
+  const group = await mount();
+  const radio = group.querySelector('ki-radio[value="phone"]');
+  if (!radio) throw new Error('Missing phone option');
+  radio.innerHTML = '<span>Phone notifications</span>';
+  await expectDragSelectsText(
+    radio,
+    page.getByText('Phone notifications', { exact: true }).element(),
+    'notification',
+    radio,
+  );
+  cleanup();
 });

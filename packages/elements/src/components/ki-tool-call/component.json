@@ -9,7 +9,7 @@
   "catalogAction": "ki-tool-retry",
   "sizeBudget": {
     "mcpApps": {
-      "raw": 11659,
+      "raw": 11684,
       "gzip": 3273,
       "brotli": 2356
     },

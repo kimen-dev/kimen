@@ -120,3 +120,10 @@ Feature: Sources
     When the person taps the citation
     Then the preview stays hidden and the linked source is shown
     And the disclosure and source link provide touch-sized targets
+
+  # Family: core behavior
+  # S17
+  Scenario: A double-click on the sources summary leaves no text selected
+    Given a closed list of sources
+    When the reader double-clicks the summary text
+    Then the list is closed and no text is selected

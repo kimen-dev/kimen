@@ -102,13 +102,20 @@ Feature: Timeline presents a chronological activity history
       | success |
       | warning |
       | danger  |
+
+  # Family: core behavior
+  # S14
+  Scenario: A double-click on an event summary leaves no text selected
+    Given a timeline event with closed details
+    When the reader double-clicks the disclosure summary text
+    Then the event details are closed and no text is selected
 ```
 
 ## Scenario family coverage
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S13 | |
+| Core behavior | S1, S2, S3, S4, S13, S14 | |
 | Keyboard path | S5 | |
 | Assistive-tech outcome | S6, S7 | |
 | Form participation | N/A | Timeline reports activity and its disclosure holds no form value. |

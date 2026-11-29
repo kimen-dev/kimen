@@ -224,3 +224,16 @@ Feature: Switch
       | md   |
       | lg   |
       | xl   |
+
+  # Family: core behavior
+  # S31
+  Scenario: A double-click on the label preserves the switch state
+    Given an off switch with a visible label
+    When the reader double-clicks its label
+    Then the switch is off and no text is selected
+
+  # S32
+  Scenario: The label can be copied by dragging
+    Given a switch with a visible label
+    When the reader drags across its label
+    Then the dragged text is selected

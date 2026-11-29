@@ -9,6 +9,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { checkboxGroupFor, checkboxGroupOptions } from '../../utils/checkbox-group-context';
 import {
   FieldMessage,
@@ -512,7 +513,8 @@ export class KiCheckbox {
             <path d="M5 9h8" stroke="currentColor" />
           </svg>
         </span>
-        <span part="label">
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The native input owns activation. This handler controls selection. */}
+        <span part="label" onMouseDown={preventMultiClickSelection}>
           {/* The slotted label keeps its own inline flow in one wrapper, so a
               hint beside it (spec 047) lays out two items, not one per
               slotted node. */}

@@ -17701,6 +17701,11 @@
           "default": "var(--ki-text-supporting)"
         },
         {
+          "name": "--ki-details-body-padding-block-start",
+          "description": "Space between the summary and body content.",
+          "default": "var(--ki-layout-spacing-xs)"
+        },
+        {
           "name": "--ki-details-border",
           "description": "Color of the disclosure frame and accordion separators.",
           "default": "var(--ki-outline-low-em)"
@@ -54790,7 +54795,7 @@
         },
         {
           "name": "slot",
-          "text": "- Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". Below the collapse point, a disclosure button reveals\nthese links in the named navigation landmark. Opening leaves focus on the\nbutton. Tab follows the links in authored order, and Escape closes the panel\nand returns focus to the button. The component preserves the links' authored\nattributes in every state. They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens."
+          "text": "- Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens."
         },
         {
           "name": "slot",
@@ -54822,7 +54827,7 @@
         },
         {
           "name": "part",
-          "text": "links - Wrapper for the primary links, including inside the collapsed header's disclosure."
+          "text": "links - Wrapper for the primary links, including when displayed as a menu."
         },
         {
           "name": "part",
@@ -54850,7 +54855,7 @@
         },
         {
           "name": "part",
-          "text": "menu - Anchored surface for the header disclosure or the app-bar overflow menu."
+          "text": "menu - Anchored navigation or overflow menu surface."
         },
         {
           "name": "part",
@@ -54959,7 +54964,7 @@
           "mutable": false,
           "attr": "navigation-label",
           "reflectToAttr": false,
-          "docs": "Accessible name for the compact header's disclosure button. Override for localization.",
+          "docs": "Accessible name for the compact navigation button and menu. Override for localization.",
           "docsTags": [
             {
               "name": "default",
@@ -55274,7 +55279,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". Below the collapse point, a disclosure button reveals\nthese links in the named navigation landmark. Opening leaves focus on the\nbutton. Tab follows the links in authored order, and Escape closes the panel\nand returns focus to the button. The component preserves the links' authored\nattributes in every state. They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens."
+          "docs": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens."
         },
         {
           "name": "actions",
@@ -55316,11 +55321,11 @@
         },
         {
           "name": "links",
-          "docs": "Wrapper for the primary links, including inside the collapsed header's disclosure."
+          "docs": "Wrapper for the primary links, including when displayed as a menu."
         },
         {
           "name": "menu",
-          "docs": "Anchored surface for the header disclosure or the app-bar overflow menu."
+          "docs": "Anchored navigation or overflow menu surface."
         },
         {
           "name": "menu-item",
@@ -55853,6 +55858,11 @@
           "material3Default": "var(--ki-corner-action-frame)"
         },
         {
+          "name": "--ki-tree-row-gap",
+          "description": "Space between adjacent visible tree rows.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
@@ -56288,6 +56298,11 @@
           "default": "var(--ki-glyph-size-sm)"
         },
         {
+          "name": "--ki-tree-item-checkbox-gap",
+          "description": "Space between the checkbox and the label.",
+          "default": "var(--ki-layout-spacing-xl)"
+        },
+        {
           "name": "--ki-tree-item-gap",
           "description": "Space between an optional item icon and its label.",
           "default": "var(--ki-spacing-action-inset)"
@@ -56306,6 +56321,11 @@
           "name": "--ki-tree-item-target",
           "description": "Minimum inline target of a disclosure or checkbox.",
           "default": "var(--ki-tree-layout-item-target)"
+        },
+        {
+          "name": "--ki-tree-row-gap",
+          "description": "Space between adjacent visible tree rows.",
+          "default": "var(--ki-space-xxs)"
         },
         {
           "name": "--ki-tree-row-height",

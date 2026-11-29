@@ -91,6 +91,14 @@
         "required": false,
         "type": null
       },
+      "--ki-tree-row-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between adjacent visible tree rows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,

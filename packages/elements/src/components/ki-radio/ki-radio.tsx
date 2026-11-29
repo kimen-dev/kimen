@@ -1,7 +1,6 @@
 import { Component, Element, h, Prop } from '@stencil/core';
+import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { forwardHostClick } from '../../utils/host-click';
-
-/* eslint-disable jsx-a11y/label-has-associated-control -- The slotted option label is the accessible text for the native input inside the shadow label. */
 
 /**
  * One option in a token-styled radio group.
@@ -61,7 +60,11 @@ export class KiRadio {
 
   render() {
     return (
-      <label>
+      // The label text ignores the pointer (`[part="label"]` sets
+      // pointer-events: none), so the second press of a double click lands
+      // on this label: the selection guard has to sit here.
+      // eslint-disable-next-line jsx-a11y/label-has-associated-control, jsx-a11y/no-noninteractive-element-interactions -- The slotted option label is the accessible text for the native input inside this label. The native input owns activation; this handler controls selection.
+      <label onMouseDown={preventMultiClickSelection}>
         <input
           type="radio"
           tabIndex={this.disabled ? -1 : 0}

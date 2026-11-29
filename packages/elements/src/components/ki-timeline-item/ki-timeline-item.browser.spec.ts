@@ -1,6 +1,8 @@
 // @spec:114-ki-timeline
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
+import { page } from 'vitest/browser';
 import { paintContrast } from '../../../browser-tests/contracts';
 import { parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-timeline-item.js';
@@ -79,4 +81,18 @@ it('S13 draws no dot once an icon or a start marker is supplied', async () => {
     await expect.poll(() => item.shadowRoot?.querySelector('[part="dot"]')).toBeTruthy();
     expect(item.shadowRoot?.querySelector('.tone-mark')).toBeNull();
   }
+});
+
+it('S14 double-clicking the event summary leaves it closed without selecting text', async () => {
+  fixture.innerHTML = `
+    <ki-timeline-item details-label="Failure details">
+      Job failed <span slot="details">The build exceeded its time limit.</span>
+    </ki-timeline-item>`;
+  const host = fixture.querySelector('ki-timeline-item');
+  if (!host) throw new Error('Missing timeline item');
+  const summary = page.getByText('Failure details', { exact: true });
+  await expect.element(summary).toBeVisible();
+  await doubleClickText(summary.element());
+  expect(host.shadowRoot?.querySelector('details')?.open).toBe(false);
+  expectNoTextSelection(host);
 });

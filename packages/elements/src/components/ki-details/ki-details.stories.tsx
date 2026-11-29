@@ -27,7 +27,7 @@ export const RichSummary: Story = {
     h(
       'ki-details',
       { open: true },
-      h('h2', { slot: 'summary', style: { margin: '0' } }, 'Workspace settings'),
+      h('h2', { slot: 'summary' }, 'Workspace settings'),
       'Choose who can invite members and manage workspace data.',
     ),
 };
