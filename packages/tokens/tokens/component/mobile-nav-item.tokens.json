@@ -31,7 +31,7 @@
         "$description": "Current destination ink."
       },
       "radius": {
-        "$value": "{ki.corner.navigation-row}",
+        "$value": "{ki.sidebar.item.radius}",
         "$description": "Destination corner radius."
       },
       "margin-block": {

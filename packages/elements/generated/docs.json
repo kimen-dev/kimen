@@ -33737,7 +33737,7 @@
         {
           "name": "--ki-mobile-nav-item-radius",
           "description": "Destination corner radius.",
-          "default": "var(--ki-corner-navigation-row)",
+          "default": "var(--ki-sidebar-item-radius)",
           "material3Default": "var(--ki-space-zero)"
         },
         {

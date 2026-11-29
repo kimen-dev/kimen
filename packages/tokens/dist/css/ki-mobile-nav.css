@@ -33,7 +33,7 @@
   --ki-mobile-nav-item-active-bg:var(--ki-sidebar-item-hover-bg);
   --ki-mobile-nav-item-current-bg:var(--ki-sidebar-item-current-bg);
   --ki-mobile-nav-item-current-fg:var(--ki-sidebar-item-current-fg);
-  --ki-mobile-nav-item-radius:var(--ki-corner-navigation-row);
+  --ki-mobile-nav-item-radius:var(--ki-sidebar-item-radius);
   --ki-mobile-nav-item-margin-block:var(--ki-space-xs);
   --ki-mobile-nav-item-margin-inline:var(--ki-space-xxs);
   --ki-mobile-nav-item-motion-duration:var(--ki-motion-duration-fast);
