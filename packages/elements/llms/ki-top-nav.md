@@ -135,7 +135,7 @@ None.
 - `--ki-app-bar-bg`: Resting app-bar fill. Default: `var(--ki-surface-s0)`.
 - `--ki-app-bar-bg-image`: Optional image above the app-bar fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-app-bar-fg`: Resting app-bar title and control ink. Default: `var(--ki-text-high-em)`.
-- `--ki-app-bar-height`: Height of a normal or collapsed app bar. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
+- `--ki-app-bar-height`: Height of a normal or collapsed app bar. Default: onmars `var(--ki-layout-spacing-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
 - `--ki-app-bar-lg-height`: Minimum expanded height of a large app bar before title rows are fitted. Default: onmars `var(--ki-app-bar-height)`, material3 `var(--ki-layout-app-bar-lg-height)`.
 - `--ki-app-bar-lg-title-size`: Expanded two-row app-bar title size. Default: `var(--ki-typography-size-heading-2)`.
 - `--ki-app-bar-scrolled-bg`: App-bar fill when its container scrolls. Default: `var(--ki-surface-s2)`.
@@ -172,7 +172,7 @@ None.
 - `--ki-top-nav-bg-image`: Optional image above the header fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-top-nav-border`: Edge color for sticky bars and menus. Default: `var(--ki-outline-low-em)`.
 - `--ki-top-nav-fg`: Application header brand and control ink. Default: `var(--ki-text-high-em)`.
-- `--ki-top-nav-height`: Height of a normal application header. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
+- `--ki-top-nav-height`: Height of a normal application header. Default: onmars `var(--ki-layout-spacing-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
 - `--ki-top-nav-height-compact`: Height of a small application header. Default: onmars `var(--ki-layout-spacing-14xl)`, material3 `var(--ki-layout-spacing-16xl)`.
 - `--ki-top-nav-indicator`: Bar marking the current primary destination. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-top-nav-item-bg`: Primary navigation item resting surface. Default: `var(--ki-surface-s0)`.

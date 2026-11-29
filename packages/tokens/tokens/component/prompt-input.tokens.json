@@ -38,7 +38,7 @@
         "$description": "Outline thickness around the composer."
       },
       "radius": {
-        "$value": "{ki.button.lg.radius}",
+        "$value": "{ki.corner.panel}",
         "$description": "Corner radius of the composer surface."
       },
       "focus-ring": {

@@ -83,11 +83,11 @@ None.
 - `--ki-sidebar-item-dot-offset`: Inset of the dot from the row block-start and inline-end edges. Default: `var(--ki-space-xxs)`.
 - `--ki-sidebar-item-dot-ring`: Outer ring that separates the rail dot from the row. Default: `var(--ki-surface-s1)`.
 - `--ki-sidebar-item-fg`: Resting row ink, with contrast-more support. Default: `var(--ki-text-supporting)`.
-- `--ki-sidebar-item-height`: Base row and toggle height before density adjustment. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-side-navigation-row-height)`.
+- `--ki-sidebar-item-height`: Base row and toggle height before density adjustment. Default: onmars `var(--ki-layout-spacing-12xl)`, material3 `var(--ki-side-navigation-row-height)`.
 - `--ki-sidebar-item-hover-bg`: Hovered navigation row background. Default: `var(--ki-surface-s3)`.
 - `--ki-sidebar-item-hover-fg`: Hovered navigation row ink. Default: `var(--ki-text-high-em)`.
 - `--ki-sidebar-item-padding`: Inline inset of an expanded row. Default: `var(--ki-space-md)`.
-- `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-corner-navigation-row)`.
+- `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-corner-navigation-row)`.
 - `--ki-sidebar-item-weight`: Weight of the navigation label. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-sidebar-line-height`: Line height of navigation labels. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.

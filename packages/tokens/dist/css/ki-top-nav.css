@@ -4,7 +4,7 @@
   --ki-icon-size-md:var(--ki-glyph-size-md);
   --ki-icon-size-lg:var(--ki-glyph-size-lg);
   --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
-  --ki-top-nav-height:var(--ki-space-16xl);
+  --ki-top-nav-height:var(--ki-layout-spacing-16xl);
   --ki-top-nav-height-compact:var(--ki-layout-spacing-14xl);
   --ki-top-nav-bg:var(--ki-surface-s0);
   --ki-top-nav-fg:var(--ki-text-high-em);
@@ -25,7 +25,7 @@
   --ki-top-nav-trigger-radius:var(--ki-corner-action-frame);
   --ki-top-nav-sticky-padding-block-start:var(--ki-layout-border-width);
   --ki-app-bar-title-fit:var(--ki-layout-app-bar-title-fit);
-  --ki-app-bar-height:var(--ki-space-16xl);
+  --ki-app-bar-height:var(--ki-layout-spacing-16xl);
   --ki-app-bar-lg-height:var(--ki-app-bar-height);
   --ki-app-bar-xl-height:var(--ki-app-bar-height);
   --ki-app-bar-bg:var(--ki-surface-s0);

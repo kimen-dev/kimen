@@ -143,7 +143,9 @@
   --ki-button-secondary-rest-shadow:var(--ki-effect-component-secondary-default-shadow);
   --ki-button-secondary-rest-border-bottom:var(--ki-outline-secondary-button-bottom);
   --ki-button-secondary-hover-shadow:var(--ki-effect-component-secondary-hover-shadow);
+  --ki-button-secondary-hover-overlay:var(--ki-surface-hover-overlay-inverse);
   --ki-button-secondary-active-shadow:var(--ki-effect-component-secondary-default-shadow);
+  --ki-button-secondary-active-overlay:var(--ki-surface-pressed-overlay-inverse);
   --ki-button-secondary-disabled-shadow:none;
   --ki-button-secondary-selected-bg:var(--ki-surface-secondary-med-em);
   --ki-button-secondary-selected-fg:var(--ki-text-primary-on-secondary);
@@ -376,7 +378,7 @@
   --ki-prompt-input-feedback-fg:var(--ki-text-danger-high-em);
   --ki-prompt-input-border:var(--ki-outline-control);
   --ki-prompt-input-border-width:var(--ki-control-multiline-border-width);
-  --ki-prompt-input-radius:var(--ki-button-lg-radius);
+  --ki-prompt-input-radius:var(--ki-corner-panel);
   --ki-prompt-input-focus-ring-color:var(--ki-focus-ring-color);
   --ki-prompt-input-focus-ring-width:var(--ki-focus-ring-width);
   --ki-prompt-input-focus-ring-offset:var(--ki-focus-ring-offset);

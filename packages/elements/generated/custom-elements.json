@@ -385,7 +385,7 @@
             {
               "name": "--ki-ai-label-active-overlay",
               "description": "Colour wash on the pressed AI disclosure.",
-              "default": "var(--ki-button-secondary-active-overlay)",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
               "material3Default": "var(--ki-surface-transparent)"
             },
             {
@@ -427,7 +427,7 @@
             {
               "name": "--ki-ai-label-hover-overlay",
               "description": "Colour wash on the hovered AI disclosure.",
-              "default": "var(--ki-button-secondary-hover-overlay)",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
               "material3Default": "var(--ki-surface-transparent)"
             },
             {
@@ -503,7 +503,7 @@
             {
               "name": "--ki-ai-label-sm-height",
               "description": "Minimum painted block size of the small AI mark.",
-              "default": "var(--ki-space-7xl)",
+              "default": "var(--ki-layout-spacing-7xl)",
               "material3Default": "var(--ki-layout-spacing-5xl)"
             },
             {
@@ -30624,7 +30624,7 @@
             {
               "name": "--ki-prompt-input-radius",
               "description": "Corner radius of the composer surface.",
-              "default": "var(--ki-button-lg-radius)",
+              "default": "var(--ki-corner-panel)",
               "material3Default": "var(--ki-radius-big-component-xs)"
             },
             {
@@ -35355,7 +35355,7 @@
             {
               "name": "--ki-sidebar-item-height",
               "description": "Base row and toggle height before density adjustment.",
-              "default": "var(--ki-space-12xl)",
+              "default": "var(--ki-layout-spacing-12xl)",
               "material3Default": "var(--ki-side-navigation-row-height)"
             },
             {
@@ -35371,7 +35371,7 @@
             {
               "name": "--ki-sidebar-item-radius",
               "description": "Corner of a row or toggle.",
-              "default": "var(--ki-radius-component-md)",
+              "default": "var(--ki-corner-action-frame)",
               "material3Default": "var(--ki-corner-navigation-row)"
             },
             {
@@ -35839,7 +35839,7 @@
             {
               "name": "--ki-sidebar-item-height",
               "description": "Base row and toggle height before density adjustment.",
-              "default": "var(--ki-space-12xl)",
+              "default": "var(--ki-layout-spacing-12xl)",
               "material3Default": "var(--ki-side-navigation-row-height)"
             },
             {
@@ -35860,7 +35860,7 @@
             {
               "name": "--ki-sidebar-item-radius",
               "description": "Corner of a row or toggle.",
-              "default": "var(--ki-radius-component-md)",
+              "default": "var(--ki-corner-action-frame)",
               "material3Default": "var(--ki-corner-navigation-row)"
             },
             {
@@ -45993,7 +45993,7 @@
             {
               "name": "--ki-app-bar-height",
               "description": "Height of a normal or collapsed app bar.",
-              "default": "var(--ki-space-16xl)",
+              "default": "var(--ki-layout-spacing-16xl)",
               "material3Default": "var(--ki-layout-spacing-18xl)"
             },
             {
@@ -46191,7 +46191,7 @@
             {
               "name": "--ki-top-nav-height",
               "description": "Height of a normal application header.",
-              "default": "var(--ki-space-16xl)",
+              "default": "var(--ki-layout-spacing-16xl)",
               "material3Default": "var(--ki-layout-spacing-18xl)"
             },
             {

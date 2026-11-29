@@ -2,7 +2,7 @@
   "ki": {
     "top-nav": {
       "height": {
-        "$value": "{ki.space.16xl}",
+        "$value": "{ki.layout.spacing.16xl}",
         "$description": "Height of a normal application header."
       },
       "height-compact": {
@@ -100,7 +100,7 @@
         "$description": "Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights."
       },
       "height": {
-        "$value": "{ki.space.16xl}",
+        "$value": "{ki.layout.spacing.16xl}",
         "$description": "Height of a normal or collapsed app bar."
       },
       "lg-height": {

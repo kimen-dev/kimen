@@ -125,7 +125,7 @@ None.
 - `--ki-ai-label-popover-shadow`: Elevation of the explanation panel. Default: `var(--ki-elevation-e3)`.
 - `--ki-ai-label-popover-width`: Preferred inline size of the explanation panel. Default: `var(--ki-surface-size-compact)`.
 - `--ki-ai-label-radius`: Corner radius of the AI provenance mark. Default: `var(--ki-corner-compact-mark)`.
-- `--ki-ai-label-sm-height`: Minimum painted block size of the small AI mark. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-layout-spacing-5xl)`.
+- `--ki-ai-label-sm-height`: Minimum painted block size of the small AI mark. Default: onmars `var(--ki-layout-spacing-7xl)`, material3 `var(--ki-layout-spacing-5xl)`.
 - `--ki-ai-label-sm-icon-size`: Sparkles icon size in the small AI mark. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-ai-label-sm-padding-inline`: Inline inset of the small AI mark. Default: `var(--ki-layout-spacing-sm)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
@@ -146,6 +146,6 @@ None.
 
 | Variant | Tone | State | Token | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| — | — | active | `--ki-ai-label-active-overlay` | onmars `var(--ki-button-secondary-active-overlay)`, material3 `var(--ki-surface-transparent)` | Colour wash on the pressed AI disclosure. |
+| — | — | active | `--ki-ai-label-active-overlay` | onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-transparent)` | Colour wash on the pressed AI disclosure. |
 | — | — | active | `--ki-ai-label-active-transform` | onmars `scale(0.98)`, material3 `none` | Transform of the pressed AI disclosure. |
-| — | — | hover | `--ki-ai-label-hover-overlay` | onmars `var(--ki-button-secondary-hover-overlay)`, material3 `var(--ki-surface-transparent)` | Colour wash on the hovered AI disclosure. |
+| — | — | hover | `--ki-ai-label-hover-overlay` | onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-transparent)` | Colour wash on the hovered AI disclosure. |

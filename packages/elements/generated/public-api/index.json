@@ -39793,8 +39793,6 @@
                   "--ki-ai-label-sm-height",
                   "--ki-ai-label-sm-icon-size",
                   "--ki-ai-label-sm-padding-inline",
-                  "--ki-button-secondary-active-overlay",
-                  "--ki-button-secondary-hover-overlay",
                   "--ki-icon-size-lg",
                   "--ki-icon-size-md",
                   "--ki-icon-size-sm",
@@ -40061,6 +40059,7 @@
                   "--ki-button-quaternary-success-rest-bg",
                   "--ki-button-quaternary-success-rest-border",
                   "--ki-button-quaternary-success-rest-fg",
+                  "--ki-button-secondary-active-overlay",
                   "--ki-button-secondary-active-shadow",
                   "--ki-button-secondary-danger-active-bg",
                   "--ki-button-secondary-danger-active-border",
@@ -40075,6 +40074,7 @@
                   "--ki-button-secondary-danger-rest-border",
                   "--ki-button-secondary-danger-rest-fg",
                   "--ki-button-secondary-disabled-shadow",
+                  "--ki-button-secondary-hover-overlay",
                   "--ki-button-secondary-hover-shadow",
                   "--ki-button-secondary-neutral-active-bg",
                   "--ki-button-secondary-neutral-active-border",
@@ -45690,6 +45690,7 @@
                   "--ki-button-quaternary-success-rest-bg",
                   "--ki-button-quaternary-success-rest-border",
                   "--ki-button-quaternary-success-rest-fg",
+                  "--ki-button-secondary-active-overlay",
                   "--ki-button-secondary-active-shadow",
                   "--ki-button-secondary-danger-active-bg",
                   "--ki-button-secondary-danger-active-border",
@@ -45704,6 +45705,7 @@
                   "--ki-button-secondary-danger-rest-border",
                   "--ki-button-secondary-danger-rest-fg",
                   "--ki-button-secondary-disabled-shadow",
+                  "--ki-button-secondary-hover-overlay",
                   "--ki-button-secondary-hover-shadow",
                   "--ki-button-secondary-neutral-active-bg",
                   "--ki-button-secondary-neutral-active-border",
@@ -46812,6 +46814,7 @@
                   "--ki-button-quaternary-success-rest-bg",
                   "--ki-button-quaternary-success-rest-border",
                   "--ki-button-quaternary-success-rest-fg",
+                  "--ki-button-secondary-active-overlay",
                   "--ki-button-secondary-active-shadow",
                   "--ki-button-secondary-danger-active-bg",
                   "--ki-button-secondary-danger-active-border",
@@ -46826,6 +46829,7 @@
                   "--ki-button-secondary-danger-rest-border",
                   "--ki-button-secondary-danger-rest-fg",
                   "--ki-button-secondary-disabled-shadow",
+                  "--ki-button-secondary-hover-overlay",
                   "--ki-button-secondary-hover-shadow",
                   "--ki-button-secondary-neutral-active-bg",
                   "--ki-button-secondary-neutral-active-border",
@@ -107175,5 +107179,5 @@
       }
     }
   },
-  "surfaceSha256": "4283951da8149966eab433daf04b112fa4c5190dc89fcdbbe85c1012f3a6d881"
+  "surfaceSha256": "b03b890809d54fcdf7a467d905db87ae6e859e2f02ddc65ac474ae29d5c780c8"
 }

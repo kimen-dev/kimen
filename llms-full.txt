@@ -238,7 +238,7 @@ Other CSS custom properties:
 - `--ki-ai-label-popover-shadow`: Elevation of the explanation panel. Default: `var(--ki-elevation-e3)`.
 - `--ki-ai-label-popover-width`: Preferred inline size of the explanation panel. Default: `var(--ki-surface-size-compact)`.
 - `--ki-ai-label-radius`: Corner radius of the AI provenance mark. Default: `var(--ki-corner-compact-mark)`.
-- `--ki-ai-label-sm-height`: Minimum painted block size of the small AI mark. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-layout-spacing-5xl)`.
+- `--ki-ai-label-sm-height`: Minimum painted block size of the small AI mark. Default: onmars `var(--ki-layout-spacing-7xl)`, material3 `var(--ki-layout-spacing-5xl)`.
 - `--ki-ai-label-sm-icon-size`: Sparkles icon size in the small AI mark. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-ai-label-sm-padding-inline`: Inline inset of the small AI mark. Default: `var(--ki-layout-spacing-sm)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
@@ -258,9 +258,9 @@ Other CSS custom properties:
 
 | Variant | Tone | State | Token | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| — | — | active | `--ki-ai-label-active-overlay` | onmars `var(--ki-button-secondary-active-overlay)`, material3 `var(--ki-surface-transparent)` | Colour wash on the pressed AI disclosure. |
+| — | — | active | `--ki-ai-label-active-overlay` | onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-transparent)` | Colour wash on the pressed AI disclosure. |
 | — | — | active | `--ki-ai-label-active-transform` | onmars `scale(0.98)`, material3 `none` | Transform of the pressed AI disclosure. |
-| — | — | hover | `--ki-ai-label-hover-overlay` | onmars `var(--ki-button-secondary-hover-overlay)`, material3 `var(--ki-surface-transparent)` | Colour wash on the hovered AI disclosure. |
+| — | — | hover | `--ki-ai-label-hover-overlay` | onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-transparent)` | Colour wash on the hovered AI disclosure. |
 
 ### ki-alert
 
@@ -7732,7 +7732,7 @@ CSS custom properties:
 - `--ki-prompt-input-min-height`: Minimum height of the editable draft. Default: `var(--ki-control-multiline-min-size)`.
 - `--ki-prompt-input-padding`: Inset and spacing between rows in the composer. Default: `var(--ki-space-md)`.
 - `--ki-prompt-input-placeholder-fg`: Placeholder and writing status on the composer surface. Default: `var(--ki-text-supporting)`.
-- `--ki-prompt-input-radius`: Corner radius of the composer surface. Default: onmars `var(--ki-button-lg-radius)`, material3 `var(--ki-radius-big-component-xs)`.
+- `--ki-prompt-input-radius`: Corner radius of the composer surface. Default: onmars `var(--ki-corner-panel)`, material3 `var(--ki-radius-big-component-xs)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-2`: semantic dimension for typography line height body 2. Default: `var(--ki-font-line-height-body-2)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
@@ -9044,10 +9044,10 @@ CSS custom properties:
 - `--ki-sidebar-item-bg-image`: Optional image over navigation row and toggle backgrounds. Default: `var(--ki-surface-image-none)`.
 - `--ki-sidebar-item-fg`: Resting row ink, with contrast-more support. Default: `var(--ki-text-supporting)`.
 - `--ki-sidebar-item-gap`: Gap between rows. Default: `var(--ki-space-xxs)`.
-- `--ki-sidebar-item-height`: Base row and toggle height before density adjustment. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-side-navigation-row-height)`.
+- `--ki-sidebar-item-height`: Base row and toggle height before density adjustment. Default: onmars `var(--ki-layout-spacing-12xl)`, material3 `var(--ki-side-navigation-row-height)`.
 - `--ki-sidebar-item-hover-bg`: Hovered navigation row background. Default: `var(--ki-surface-s3)`.
 - `--ki-sidebar-item-hover-fg`: Hovered navigation row ink. Default: `var(--ki-text-high-em)`.
-- `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-corner-navigation-row)`.
+- `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-corner-navigation-row)`.
 - `--ki-sidebar-line-height`: Line height of navigation labels. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-sidebar-padding`: Inset between the panel border and its content. Default: `var(--ki-space-md)`.
 - `--ki-sidebar-radius`: Navigation panel corner. Default: `var(--ki-corner-navigation-panel)`.
@@ -9170,11 +9170,11 @@ CSS custom properties:
 - `--ki-sidebar-item-dot-offset`: Inset of the dot from the row block-start and inline-end edges. Default: `var(--ki-space-xxs)`.
 - `--ki-sidebar-item-dot-ring`: Outer ring that separates the rail dot from the row. Default: `var(--ki-surface-s1)`.
 - `--ki-sidebar-item-fg`: Resting row ink, with contrast-more support. Default: `var(--ki-text-supporting)`.
-- `--ki-sidebar-item-height`: Base row and toggle height before density adjustment. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-side-navigation-row-height)`.
+- `--ki-sidebar-item-height`: Base row and toggle height before density adjustment. Default: onmars `var(--ki-layout-spacing-12xl)`, material3 `var(--ki-side-navigation-row-height)`.
 - `--ki-sidebar-item-hover-bg`: Hovered navigation row background. Default: `var(--ki-surface-s3)`.
 - `--ki-sidebar-item-hover-fg`: Hovered navigation row ink. Default: `var(--ki-text-high-em)`.
 - `--ki-sidebar-item-padding`: Inline inset of an expanded row. Default: `var(--ki-space-md)`.
-- `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-corner-navigation-row)`.
+- `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-corner-navigation-row)`.
 - `--ki-sidebar-item-weight`: Weight of the navigation label. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-sidebar-line-height`: Line height of navigation labels. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
@@ -12119,7 +12119,7 @@ CSS custom properties:
 - `--ki-app-bar-bg`: Resting app-bar fill. Default: `var(--ki-surface-s0)`.
 - `--ki-app-bar-bg-image`: Optional image above the app-bar fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-app-bar-fg`: Resting app-bar title and control ink. Default: `var(--ki-text-high-em)`.
-- `--ki-app-bar-height`: Height of a normal or collapsed app bar. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
+- `--ki-app-bar-height`: Height of a normal or collapsed app bar. Default: onmars `var(--ki-layout-spacing-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
 - `--ki-app-bar-lg-height`: Minimum expanded height of a large app bar before title rows are fitted. Default: onmars `var(--ki-app-bar-height)`, material3 `var(--ki-layout-app-bar-lg-height)`.
 - `--ki-app-bar-lg-title-size`: Expanded two-row app-bar title size. Default: `var(--ki-typography-size-heading-2)`.
 - `--ki-app-bar-scrolled-bg`: App-bar fill when its container scrolls. Default: `var(--ki-surface-s2)`.
@@ -12156,7 +12156,7 @@ CSS custom properties:
 - `--ki-top-nav-bg-image`: Optional image above the header fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-top-nav-border`: Edge color for sticky bars and menus. Default: `var(--ki-outline-low-em)`.
 - `--ki-top-nav-fg`: Application header brand and control ink. Default: `var(--ki-text-high-em)`.
-- `--ki-top-nav-height`: Height of a normal application header. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
+- `--ki-top-nav-height`: Height of a normal application header. Default: onmars `var(--ki-layout-spacing-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
 - `--ki-top-nav-height-compact`: Height of a small application header. Default: onmars `var(--ki-layout-spacing-14xl)`, material3 `var(--ki-layout-spacing-16xl)`.
 - `--ki-top-nav-indicator`: Bar marking the current primary destination. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-top-nav-item-bg`: Primary navigation item resting surface. Default: `var(--ki-surface-s0)`.
