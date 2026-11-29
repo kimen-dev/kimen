@@ -1159,10 +1159,13 @@ describe('ki-dialog boolean attributes', () => {
       events.push((event as KiCloseEvent).detail.reason);
     });
 
+    const closed = nextClose(el);
+
     // The native close event of the first change is queued behind the reopen.
     el.setAttribute('open', 'false');
     el.setAttribute('open', 'true');
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    // ki-close comes last: after the late native close event and the focus step.
+    await closed;
 
     expect(el.open).toBe(true);
     expect(el.hasAttribute('open')).toBe(true);
