@@ -94,11 +94,17 @@ Feature: ki-icon displays an imported Lucide glyph
     Then the server and packaged surface accept circle-check
     And both reject x and triangle-alert with the unavailable-icon issue
     And a component's icon-name prop is held to the same selection
+
+  # S15
+  Scenario: A container that sizes the icon sizes its glyph
+    Given a toolbar that gives each circle-check icon a 24 by 24 pixel box
+    When the page displays the toolbar with too little room for its content
+    Then each glyph fills its 24-pixel box, centred, and keeps that size
 ```
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1, S7, S8, S10 |
+| Core behavior | S1, S7, S8, S10, S15 |
 | Keyboard path | S2 |
 | Assistive-tech outcome | S3, S7 |
 | Form participation | S4 |

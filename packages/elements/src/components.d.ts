@@ -2039,7 +2039,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * Glyph size. Inherit follows the surrounding text at 1em.
+          * Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
           * @default 'inherit'
          */
         "size": KiIconSize;
@@ -9339,7 +9339,7 @@ declare namespace LocalJSX {
          */
         "name": string;
         /**
-          * Glyph size. Inherit follows the surrounding text at 1em.
+          * Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
           * @default 'inherit'
          */
         "size"?: KiIconSize;

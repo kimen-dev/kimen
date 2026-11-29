@@ -1,0 +1,16 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-icon/attributes/size": "598bf747eb5e9ac44e7cbd50021ed6ae9991c0078309dacf2f24ca6a59e36b61",
+    "/packages/@kimen~1elements/components/ki-icon/properties/size": "598bf747eb5e9ac44e7cbd50021ed6ae9991c0078309dacf2f24ca6a59e36b61"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "ki-icon sizes its host and the glyph fills it, so a width and height set on the element size the glyph",
+  "release": "minor",
+  "schemaVersion": 2
+}
