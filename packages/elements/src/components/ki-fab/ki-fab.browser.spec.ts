@@ -5,7 +5,11 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
-import { expectFabStates } from '../../../browser-tests/fab-state';
+import {
+  expectFabHoverPaint,
+  expectFabKeyboardPress,
+  expectFabStates,
+} from '../../../browser-tests/fab-state';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineFab } from '../../../dist/components/ki-fab.js';
 
@@ -84,24 +88,31 @@ async function expectCollapsed(control: HTMLElement): Promise<void> {
 }
 
 it.each([
-  ['', 48, 20],
-  ['size="lg"', 80, 28],
-  ['size="xl"', 96, 36],
-] as const)('S1: paints the icon FAB (%s) at %dpx square', async (size, width, iconSize) => {
-  fixture.innerHTML = `<ki-fab label="Compose" icon-name="pencil" ${size}></ki-fab>`;
-  await expect.element(compose).toBeVisible();
-  await expect.element(composeText).not.toBeInTheDocument();
+  ['', 48, 20, '12px'],
+  ['size="lg"', 56, 24, '14px'],
+  ['size="xl"', 56, 24, '14px'],
+] as const)(
+  'S1: paints the icon FAB (%s) at %dpx square',
+  async (size, width, iconSize, radius) => {
+    fixture.innerHTML = `<ki-fab label="Compose" icon-name="pencil" ${size}></ki-fab>`;
+    await expect.element(compose).toBeVisible();
+    await expect.element(composeText).not.toBeInTheDocument();
 
-  const rect = partOf(host(), 'control').getBoundingClientRect();
-  expect(rect.width).toBeCloseTo(width, 0);
-  expect(rect.height).toBeCloseTo(width, 0);
-  await expect
-    .poll(() => {
-      const svg = partOf(host(), 'icon').querySelector('ki-icon')?.shadowRoot?.querySelector('svg');
-      return svg?.getBoundingClientRect().width ?? 0;
-    })
-    .toBeCloseTo(iconSize, 0);
-});
+    const control = partOf(host(), 'control');
+    const rect = control.getBoundingClientRect();
+    expect(getComputedStyle(control).borderStartStartRadius).toBe(radius);
+    expect(rect.width).toBeCloseTo(width, 0);
+    expect(rect.height).toBeCloseTo(width, 0);
+    await expect
+      .poll(() => {
+        const svg = partOf(host(), 'icon')
+          .querySelector('ki-icon')
+          ?.shadowRoot?.querySelector('svg');
+        return svg?.getBoundingClientRect().width ?? 0;
+      })
+      .toBeCloseTo(iconSize, 0);
+  },
+);
 
 it('S2: the extended control shows the supplied glyph in place of the named glyph', async () => {
   fixture.innerHTML = `<ki-fab label="Compose" icon-name="pencil" extended>${slottedIcon}</ki-fab>`;
@@ -358,6 +369,31 @@ it.each(['secondary', 'primary', 'surface'])(
     fixture.innerHTML = `<ki-fab label="Compose" variant="${variant}"></ki-fab>`;
     await expect.element(compose).toBeVisible();
     const suffix = variant === 'secondary' ? '' : `-${variant}`;
-    await expectFabStates(partOf(host(), 'control'), `--ki-fab${suffix}`, 'reduce', true);
+    await expectFabStates(partOf(host(), 'control'), `--ki-fab${suffix}`, 'reduce', {
+      override: true,
+    });
   },
 );
+
+it.each([
+  ['primary', '--ki-button-primary-neutral-hover-bg'],
+  ['secondary', '--ki-button-secondary-neutral-hover-bg'],
+  ['surface', '--ki-button-secondary-neutral-hover-bg'],
+])(
+  'S22: the onmars %s FAB uses the button hover fill and raises from e2 to e3',
+  async (variant, fill) => {
+    fixture.innerHTML = `<ki-fab label="Compose" variant="${variant}"></ki-fab>`;
+    await expect.element(compose).toBeVisible();
+    await expectFabHoverPaint(partOf(host(), 'control'), fill, 'e3');
+  },
+);
+
+it('S23: a focused FAB button gives feedback before Space activates it', async () => {
+  fixture.innerHTML = '<ki-fab label="Compose"></ki-fab>';
+  await expect.element(compose).toBeVisible();
+  const fab = host();
+  const clicks = vi.fn();
+  fab.addEventListener('click', clicks);
+  await expectFabKeyboardPress(partOf(fab, 'control'), '--ki-fab');
+  expect(clicks).toHaveBeenCalledTimes(1);
+});

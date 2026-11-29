@@ -2,19 +2,19 @@
   "ki": {
     "fab-menu-item": {
       "height": {
-        "$value": "{ki.fab.size}",
+        "$value": "{ki.button.md.height}",
         "$description": "Minimum block size and inline target of an action."
       },
       "radius": {
-        "$value": "{ki.control.compact-pill.radius}",
-        "$description": "Pill radius of an action."
+        "$value": "{ki.button.md.radius}",
+        "$description": "Corner radius of an action."
       },
       "bg": {
-        "$value": "{ki.surface.primary-low-em}",
-        "$description": "Surface of a floating action: a tonal fill, or in onmars v2 the raised surface with a hairline, so the accent stays on selection."
+        "$value": "{ki.button.secondary.neutral.rest.bg}",
+        "$description": "Resting fill of the default action."
       },
       "fg": {
-        "$value": "{ki.text.primary-on-primary-light}",
+        "$value": "{ki.button.secondary.neutral.rest.fg}",
         "$description": "Label and icon ink on the action surface."
       },
       "bg-image": {
@@ -30,7 +30,7 @@
         "$description": "Width of the action edge. A tonal action draws none; onmars v2 edges its surface actions with a hairline."
       },
       "border-color": {
-        "$value": "{ki.outline.none}",
+        "$value": "{ki.button.secondary.neutral.rest.border}",
         "$description": "Color of the action edge, drawn at border-width."
       },
       "shadow": {
@@ -38,7 +38,7 @@
         "$description": "Elevation of a resting action."
       },
       "hover-shadow": {
-        "$value": "{ki.elevation.e3}",
+        "$value": "{ki.elevation.e2}",
         "$description": "Elevation of a hovered action."
       },
       "font-family": {
@@ -46,7 +46,7 @@
         "$description": "Typeface for action labels."
       },
       "font-size": {
-        "$value": "{ki.typography.size.body-2}",
+        "$value": "{ki.button.md.font-size}",
         "$description": "Text size for action labels."
       },
       "font-weight": {
@@ -54,11 +54,11 @@
         "$description": "Text weight of an action label."
       },
       "line-height": {
-        "$value": "{ki.typography.line-height.body-2}",
+        "$value": "{ki.button.md.line-height}",
         "$description": "Line height of an action label."
       },
       "icon-size": {
-        "$value": "{ki.glyph.size.md}",
+        "$value": "{ki.button.md.icon-size}",
         "$description": "Size of the glyph preceding an action label."
       },
       "content-gap": {
@@ -79,7 +79,7 @@
       },
       "hover": {
         "bg": {
-          "$value": "{ki.fab-menu-item.bg}",
+          "$value": "{ki.button.secondary.neutral.hover.bg}",
           "$description": "Fill when hovered.",
           "$type": "color"
         },

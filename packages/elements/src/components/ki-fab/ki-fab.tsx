@@ -1,5 +1,10 @@
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
 
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import { viewportScrollPosition } from './ki-fab.scroll';
 
 export type KiFabSize = 'md' | 'lg' | 'xl';
@@ -131,7 +136,13 @@ export class KiFab {
         {content}
       </a>
     ) : (
-      <button {...attrs} type="button">
+      <button
+        {...attrs}
+        type="button"
+        onKeyDown={startKeyboardPress}
+        onKeyUp={releaseKeyboardPress}
+        onBlur={endKeyboardPress}
+      >
         {content}
       </button>
     );

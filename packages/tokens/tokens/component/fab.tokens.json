@@ -15,15 +15,15 @@
       },
       "lg": {
         "size": {
-          "$value": "{ki.layout.floating-action.lg}",
+          "$value": "{ki.button.xl.height}",
           "$description": "Minimum footprint of the medium FAB."
         },
         "radius": {
-          "$value": "{ki.radius.component.4xl}",
+          "$value": "{ki.button.xl.radius}",
           "$description": "Corner radius of the medium FAB."
         },
         "icon-size": {
-          "$value": "{ki.layout.floating-action.lg-icon}",
+          "$value": "{ki.button.xl.icon-size}",
           "$description": "Glyph size of the medium FAB."
         },
         "font-weight": {
@@ -49,15 +49,15 @@
       },
       "xl": {
         "size": {
-          "$value": "{ki.layout.floating-action.xl}",
+          "$value": "{ki.button.xl.height}",
           "$description": "Minimum footprint of the large FAB."
         },
         "radius": {
-          "$value": "{ki.radius.component.6xl}",
+          "$value": "{ki.button.xl.radius}",
           "$description": "Corner radius of the large FAB."
         },
         "icon-size": {
-          "$value": "{ki.layout.floating-action.xl-icon}",
+          "$value": "{ki.button.xl.icon-size}",
           "$description": "Glyph size of the large FAB."
         }
       },
@@ -84,7 +84,7 @@
         },
         "hover": {
           "bg": {
-            "$value": "{ki.fab.primary.bg}",
+            "$value": "{ki.button.primary.neutral.hover.bg}",
             "$description": "Fill when hovered.",
             "$type": "color"
           },
@@ -120,7 +120,7 @@
         },
         "hover": {
           "bg": {
-            "$value": "{ki.fab.surface.bg}",
+            "$value": "{ki.button.secondary.neutral.hover.bg}",
             "$description": "Fill when hovered.",
             "$type": "color"
           },
@@ -152,11 +152,11 @@
         "$description": "Complete optional filter behind the FAB."
       },
       "shadow": {
-        "$value": "{ki.elevation.e3}",
+        "$value": "{ki.elevation.e2}",
         "$description": "Resting FAB elevation."
       },
       "hover-shadow": {
-        "$value": "{ki.elevation.e4}",
+        "$value": "{ki.elevation.e3}",
         "$description": "FAB elevation for a pointer that can hover."
       },
       "font-family": {
@@ -217,7 +217,7 @@
       },
       "hover": {
         "bg": {
-          "$value": "{ki.fab.bg}",
+          "$value": "{ki.button.secondary.neutral.hover.bg}",
           "$description": "Fill when hovered.",
           "$type": "color"
         },
@@ -238,6 +238,10 @@
           "$description": "Layer when pressed.",
           "$type": "color"
         }
+      },
+      "state-easing": {
+        "$value": "{ki.motion.easing.standard}",
+        "$description": "Easing for hover and press transitions."
       }
     }
   }

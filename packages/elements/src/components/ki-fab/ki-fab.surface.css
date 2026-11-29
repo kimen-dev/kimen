@@ -9,6 +9,7 @@
   --_ki-fab-hover-overlay: var(--ki-fab-hover-overlay);
   --_ki-fab-active-bg: var(--ki-fab-active-bg);
   --_ki-fab-active-overlay: var(--ki-fab-active-overlay);
+  --_ki-fab-state-easing: var(--ki-fab-state-easing, var(--ki-motion-easing-out));
   --_ki-fab-state-image:
     linear-gradient(var(--_ki-fab-overlay), var(--_ki-fab-overlay)), var(--ki-fab-bg-image);
 
@@ -54,14 +55,14 @@
   }
 }
 
-.fab-control:not(:disabled):active {
+.fab-control:not(:disabled):is(:active, [data-ki-pressed]) {
   --_ki-fab-state-bg: var(--_ki-fab-active-bg);
   --_ki-fab-overlay: var(--_ki-fab-active-overlay);
   --_ki-fab-shadow: var(--ki-fab-shadow);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .fab-control:not(:disabled):active {
+  .fab-control:not(:disabled):is(:active, [data-ki-pressed]) {
     transform: scale(0.98);
   }
 }
@@ -79,7 +80,7 @@
   }
 
   .fab-control:focus-visible,
-  .fab-control:not(:disabled):active {
+  .fab-control:not(:disabled):is(:active, [data-ki-pressed]) {
     outline: var(--ki-focus-ring-width) solid Highlight;
     outline-offset: var(--ki-focus-ring-offset);
   }

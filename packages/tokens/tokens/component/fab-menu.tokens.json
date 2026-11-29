@@ -20,7 +20,7 @@
         },
         "hover": {
           "bg": {
-            "$value": "{ki.fab-menu.trigger.bg}",
+            "$value": "{ki.fab.primary.hover.bg}",
             "$description": "Fill when hovered.",
             "$type": "color"
           },

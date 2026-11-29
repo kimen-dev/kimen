@@ -92,6 +92,28 @@
       "padding-block": {
         "$value": "{ki.fab.gap}",
         "$description": "Block padding of an extended FAB."
+      },
+      "hover": {
+        "bg": {
+          "$value": "{ki.fab.bg}"
+        }
+      },
+      "primary": {
+        "hover": {
+          "bg": {
+            "$value": "{ki.fab.primary.bg}"
+          }
+        }
+      },
+      "surface": {
+        "hover": {
+          "bg": {
+            "$value": "{ki.fab.surface.bg}"
+          }
+        }
+      },
+      "state-easing": {
+        "$value": "{ki.motion.easing.out}"
       }
     }
   }

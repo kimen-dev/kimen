@@ -75,7 +75,7 @@
   }
 }
 
-[part="control"]:active {
+[part="control"]:is(:active, [data-ki-pressed]) {
   --_ki-fab-item-state-bg: var(--_ki-fab-item-active-bg);
   --_ki-fab-item-overlay: var(--_ki-fab-item-active-overlay);
   --_ki-fab-item-shadow: var(--ki-fab-menu-item-shadow);
@@ -103,10 +103,10 @@
   [part="control"] {
     transition-property: background-color, box-shadow, transform;
     transition-duration: var(--ki-motion-duration-fast);
-    transition-timing-function: var(--ki-motion-easing-out);
+    transition-timing-function: var(--ki-fab-state-easing, var(--ki-motion-easing-out));
   }
 
-  [part="control"]:active {
+  [part="control"]:is(:active, [data-ki-pressed]) {
     transform: scale(0.98);
   }
 }
@@ -124,7 +124,7 @@
   }
 
   [part="control"]:focus-visible,
-  [part="control"]:active {
+  [part="control"]:is(:active, [data-ki-pressed]) {
     outline: var(--ki-focus-ring-width) solid Highlight;
     outline-offset: var(--ki-focus-ring-offset);
   }

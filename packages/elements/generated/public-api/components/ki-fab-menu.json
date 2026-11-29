@@ -347,6 +347,14 @@
         "required": false,
         "type": null
       },
+      "--ki-fab-state-easing": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Easing for hover and press transitions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-fab-surface-active-bg": {
         "default": null,
         "deprecatedSince": null,

@@ -4,7 +4,11 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
-import { expectFabStates } from '../../../browser-tests/fab-state';
+import {
+  expectFabHoverPaint,
+  expectFabKeyboardPress,
+  expectFabStates,
+} from '../../../browser-tests/fab-state';
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-fab-menu-item.js';
 import { defineCustomElement as defineMenu } from '../../../dist/components/ki-fab-menu.js';
 
@@ -394,17 +398,22 @@ it('S15: reduced motion renders the open stack without animations', async () => 
 });
 
 it.each([
-  ['onmars', 48, 600],
-  ['material3', 56, null],
+  ['onmars', 48, '12px', 40, '10px', '600'],
+  ['material3', 56, '16px', 56, '9999px', null],
 ] as const)(
   'S20: the %s trigger and actions keep their theme geometry',
-  async (theme, height, weight) => {
+  async (theme, triggerHeight, triggerRadius, actionHeight, actionRadius, weight) => {
     fixture.dataset.kiTheme = theme;
     const host = mount('open scrim="false"');
     await expect.element(message).toBeVisible();
-    expect(part(host, 'trigger').offsetHeight).toBe(height);
-    expect(control(0).offsetHeight).toBe(height);
-    if (weight !== null) expect(getComputedStyle(control(0)).fontWeight).toBe(String(weight));
+    const trigger = part(host, 'trigger');
+    const action = control(0);
+    expect(trigger.offsetHeight).toBe(triggerHeight);
+    expect(getComputedStyle(trigger).borderStartStartRadius).toBe(triggerRadius);
+    expect(action.offsetHeight).toBe(actionHeight);
+    const actionStyle = getComputedStyle(action);
+    expect(actionStyle.borderStartStartRadius).toBe(actionRadius);
+    if (weight !== null) expect(actionStyle.fontWeight).toBe(weight);
   },
 );
 
@@ -426,5 +435,33 @@ it.each([
 ])('S21: the trigger reads its current state palette (%s)', async (attributes, stem) => {
   const host = mount(attributes);
   await expect.element(attributes.includes('open') ? close : create).toBeEnabled();
-  await expectFabStates(part(host, 'trigger'), stem, 'reduce', true);
+  await expectFabStates(part(host, 'trigger'), stem, 'reduce', { override: true });
+});
+
+it('S18: the default onmars trigger borrows primary hover fill and raises from e2 to e3', async () => {
+  const host = mount();
+  await expect.element(create).toBeEnabled();
+  await expectFabHoverPaint(part(host, 'trigger'), '--ki-button-primary-neutral-hover-bg', 'e3');
+});
+
+it('S23: an onmars menu action keeps its e2 shadow and uses neutral secondary hover fill', async () => {
+  mount('open scrim="false"');
+  await expect.element(message).toBeVisible();
+  await expectFabHoverPaint(control(0), '--ki-button-secondary-neutral-hover-bg', 'e2');
+});
+
+it('S24: a focused trigger gives feedback before Space opens the menu', async () => {
+  const host = mount();
+  await expect.element(create).toBeEnabled();
+  await expectFabKeyboardPress(part(host, 'trigger'), '--ki-fab-menu-trigger');
+  await expect.element(message).toBeVisible();
+});
+
+it('S24: a focused command gives feedback before Space selects it', async () => {
+  const host = mount('open scrim="false"');
+  await expect.element(message).toBeVisible();
+  const selects = vi.fn();
+  host.addEventListener('ki-select', selects);
+  await expectFabKeyboardPress(control(0), '--ki-fab-menu-item');
+  expect(selects).toHaveBeenCalledTimes(1);
 });

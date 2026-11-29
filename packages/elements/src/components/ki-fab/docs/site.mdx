@@ -32,10 +32,14 @@ defineCustomElement();
 <ki-fab label="Compose" icon-name="pencil"></ki-fab>
 ```
 
-The default size is `md` (56 px). Use `lg` (80 px) or `xl` (96 px) for greater
-prominence. These dimensions assume a 16 px root font size. `secondary` is
-the default tinted fill. `primary` uses the strongest fill and `surface`
-uses a raised surface.
+Onmars derives the default `md` size from `ki-button` lg (48 px with a 12 px
+corner radius). Both `lg` and `xl` use the `ki-button` xl geometry (56 px
+with a 14 px radius). Material 3 uses 56 px for `md`, 80 px for `lg`, and
+96 px for `xl`. These dimensions assume a 16 px root font size. The
+coarse-pointer minimum is 56 px.
+
+`secondary` is the default tinted fill. `primary` uses the strongest fill
+and `surface` uses a raised surface.
 
 Without `href`, the FAB is a native button and Enter or Space activates it.
 Set `href` for a native link that follows its destination on Enter.

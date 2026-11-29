@@ -63,27 +63,28 @@ None.
 - `--ki-fab-coarse-min-size`: Minimum FAB and action target with a coarse pointer. Default: `var(--ki-layout-floating-action-md)`.
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
 - `--ki-fab-menu-item-backdrop-filter`: Complete optional filter behind the action. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-fab-menu-item-bg`: Surface of a floating action: a tonal fill, or in onmars v2 the raised surface with a hairline, so the accent stays on selection. Default: onmars `var(--ki-surface-special-light-s0-dark-s2)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-fab-menu-item-bg`: Resting fill of the default action. Default: onmars `var(--ki-button-secondary-neutral-rest-bg)`, material3 `var(--ki-surface-primary-low-em)`.
 - `--ki-fab-menu-item-bg-image`: Optional image painted above the action fill. Default: `var(--ki-surface-image-none)`.
-- `--ki-fab-menu-item-border-color`: Color of the action edge, drawn at border-width. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-none)`.
+- `--ki-fab-menu-item-border-color`: Color of the action edge, drawn at border-width. Default: onmars `var(--ki-button-secondary-neutral-rest-border)`, material3 `var(--ki-outline-none)`.
 - `--ki-fab-menu-item-border-width`: Width of the action edge. A tonal action draws none; onmars v2 edges its surface actions with a hairline. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
 - `--ki-fab-menu-item-content-gap`: Space between the action glyph and label. Default: `var(--ki-layout-spacing-md)`.
-- `--ki-fab-menu-item-fg`: Label and icon ink on the action surface. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-text-primary-on-primary-light)`.
+- `--ki-fab-menu-item-fg`: Label and icon ink on the action surface. Default: onmars `var(--ki-button-secondary-neutral-rest-fg)`, material3 `var(--ki-text-primary-on-primary-light)`.
 - `--ki-fab-menu-item-font-family`: Typeface for action labels. Default: `var(--ki-typography-family-body)`.
-- `--ki-fab-menu-item-font-size`: Text size for action labels. Default: `var(--ki-typography-size-body-2)`.
+- `--ki-fab-menu-item-font-size`: Text size for action labels. Default: onmars `var(--ki-button-md-font-size)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-fab-menu-item-font-weight`: Text weight of an action label. Default: onmars `var(--ki-button-font-weight)`, material3 `var(--ki-typography-weight-body-medium)`.
-- `--ki-fab-menu-item-height`: Minimum block size and inline target of an action. Default: onmars `var(--ki-fab-size)`, material3 `var(--ki-layout-floating-action-md)`.
-- `--ki-fab-menu-item-icon-size`: Size of the glyph preceding an action label. Default: `var(--ki-glyph-size-md)`.
-- `--ki-fab-menu-item-line-height`: Line height of an action label. Default: `var(--ki-typography-line-height-body-2)`.
+- `--ki-fab-menu-item-height`: Minimum block size and inline target of an action. Default: onmars `var(--ki-button-md-height)`, material3 `var(--ki-layout-floating-action-md)`.
+- `--ki-fab-menu-item-icon-size`: Size of the glyph preceding an action label. Default: onmars `var(--ki-button-md-icon-size)`, material3 `var(--ki-glyph-size-md)`.
+- `--ki-fab-menu-item-line-height`: Line height of an action label. Default: onmars `var(--ki-button-md-line-height)`, material3 `var(--ki-typography-line-height-body-2)`.
 - `--ki-fab-menu-item-padding-block`: Block padding for a wrapping action label. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-fab-menu-item-padding-end`: Inline-end padding of an action. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-fab-menu-item-padding-start`: Inline-start padding of an action. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-fab-menu-item-primary-bg`: Fill of a primary action. Default: `var(--ki-fab-primary-bg)`.
 - `--ki-fab-menu-item-primary-fg`: Ink of a primary action. Default: `var(--ki-fab-primary-fg)`.
-- `--ki-fab-menu-item-radius`: Pill radius of an action. Default: `var(--ki-control-compact-pill-radius)`.
+- `--ki-fab-menu-item-radius`: Corner radius of an action. Default: onmars `var(--ki-button-md-radius)`, material3 `var(--ki-control-compact-pill-radius)`.
 - `--ki-fab-menu-item-shadow`: Elevation of a resting action. Default: `var(--ki-elevation-e2)`.
 - `--ki-fab-menu-item-surface-bg`: Fill of a surface action. Default: `var(--ki-fab-surface-bg)`.
 - `--ki-fab-menu-item-surface-fg`: Ink of a surface action. Default: `var(--ki-fab-surface-fg)`.
+- `--ki-fab-state-easing`: Easing for hover and press transitions. Default: onmars `var(--ki-motion-easing-standard)`, material3 `var(--ki-motion-easing-out)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
@@ -94,14 +95,14 @@ None.
 
 | Variant | Tone | State | Token | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| — | — | hover | `--ki-fab-menu-item-hover-shadow` | `var(--ki-elevation-e3)` | Elevation of a hovered action. |
+| — | — | hover | `--ki-fab-menu-item-hover-shadow` | onmars `var(--ki-elevation-e2)`, material3 `var(--ki-elevation-e3)` | Elevation of a hovered action. |
 | primary | — | active | `--ki-fab-menu-item-primary-active-bg` | `var(--ki-fab-menu-item-primary-bg)` | Fill when pressed. |
 | primary | — | active | `--ki-fab-menu-item-primary-active-overlay` | `var(--ki-button-primary-active-overlay)` | Layer when pressed. |
 | primary | — | hover | `--ki-fab-menu-item-primary-hover-bg` | `var(--ki-fab-menu-item-primary-bg)` | Fill when hovered. |
 | primary | — | hover | `--ki-fab-menu-item-primary-hover-overlay` | `var(--ki-button-primary-hover-overlay)` | Layer when hovered. |
 | secondary | — | active | `--ki-fab-menu-item-active-bg` | `var(--ki-fab-menu-item-bg)` | Fill when pressed. |
 | secondary | — | active | `--ki-fab-menu-item-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
-| secondary | — | hover | `--ki-fab-menu-item-hover-bg` | `var(--ki-fab-menu-item-bg)` | Fill when hovered. |
+| secondary | — | hover | `--ki-fab-menu-item-hover-bg` | onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-fab-menu-item-bg)` | Fill when hovered. |
 | secondary | — | hover | `--ki-fab-menu-item-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |
 | surface | — | active | `--ki-fab-menu-item-surface-active-bg` | `var(--ki-fab-menu-item-surface-bg)` | Fill when pressed. |
 | surface | — | active | `--ki-fab-menu-item-surface-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |

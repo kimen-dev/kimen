@@ -14,6 +14,7 @@ function paint(control: HTMLElement) {
 function tokenColor(control: HTMLElement, token: string): string {
   const probe = document.createElement('span');
   probe.style.color = `var(${token})`;
+  probe.style.position = 'absolute';
   control.append(probe);
   try {
     return getComputedStyle(probe).color;
@@ -44,6 +45,9 @@ async function expectHeld(control: HTMLElement, stem: string, motion: 'reduce' |
   try {
     await Promise.race([down, release]);
     await expect.poll(() => control.matches(':active')).toBe(true);
+    await expect
+      .poll(() => paint(control).backgroundColor)
+      .toBe(tokenColor(control, `${stem}-active-bg`));
     expectState(control, stem, 'active');
     await expect
       .poll(() => paint(control).transform)
@@ -57,7 +61,7 @@ export async function expectFabStates(
   control: HTMLElement,
   stem: string,
   motion: 'reduce' | 'no-preference',
-  override = false,
+  { override = false, raises = true } = {},
 ): Promise<void> {
   try {
     await parkPointer();
@@ -72,9 +76,14 @@ export async function expectFabStates(
     const rest = paint(control);
     if (matchMedia('(hover: hover)').matches) {
       await userEvent.hover(control);
+      await expect
+        .poll(() => paint(control).backgroundColor)
+        .toBe(tokenColor(control, `${stem}-hover-bg`));
       expectState(control, stem, 'hover');
       expect(paint(control).backgroundImage).not.toBe(rest.backgroundImage);
-      await expect.poll(() => paint(control).boxShadow).not.toBe(rest.boxShadow);
+      const shadow = expect.poll(() => paint(control).boxShadow);
+      if (raises) await shadow.not.toBe(rest.boxShadow);
+      else await shadow.toBe(rest.boxShadow);
       expect(paint(control).transform).toBe('none');
     }
     expect(tokenColor(control, `${stem}-hover-overlay`)).not.toBe(
@@ -83,5 +92,49 @@ export async function expectFabStates(
     await expectHeld(control, stem, motion);
   } finally {
     await browser.emulateReducedMotion(null);
+  }
+}
+
+export async function expectFabHoverPaint(
+  control: HTMLElement,
+  fill: string,
+  hoverElevation: 'e2' | 'e3',
+): Promise<void> {
+  const probe = document.createElement('span');
+  probe.style.position = 'absolute';
+  control.append(probe);
+  try {
+    await parkPointer();
+    await browser.emulateReducedMotion('reduce');
+    probe.style.boxShadow = 'var(--ki-elevation-e2)';
+    expect(paint(control).boxShadow).toBe(getComputedStyle(probe).boxShadow);
+    if (!matchMedia('(hover: hover)').matches) return;
+
+    await userEvent.hover(control);
+    probe.style.boxShadow = `var(--ki-elevation-${hoverElevation})`;
+    expect(paint(control).boxShadow).toBe(getComputedStyle(probe).boxShadow);
+    expect(paint(control).backgroundColor).toBe(tokenColor(control, fill));
+  } finally {
+    probe.remove();
+    await browser.emulateReducedMotion(null);
+  }
+}
+
+export async function expectFabKeyboardPress(control: HTMLElement, stem: string): Promise<void> {
+  try {
+    await parkPointer();
+    await browser.emulateReducedMotion('reduce');
+    control.focus();
+    const rest = paint(control);
+    await userEvent.keyboard('{ >}');
+    expectState(control, stem, 'active');
+    expect(paint(control).backgroundImage).not.toBe(rest.backgroundImage);
+    expect(paint(control).transform).toBe('none');
+  } finally {
+    try {
+      await userEvent.keyboard('{/ }');
+    } finally {
+      await browser.emulateReducedMotion(null);
+    }
   }
 }

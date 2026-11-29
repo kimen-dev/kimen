@@ -14,6 +14,11 @@ import {
 } from '@stencil/core';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import { menuNavigationIndex } from '../ki-menu/ki-menu.keyboard';
 import type { KiFabPosition, KiFabVariant } from '../ki-fab/ki-fab';
 import type { KiFabMenuItem } from '../ki-fab-menu-item/ki-fab-menu-item';
@@ -211,6 +216,7 @@ export class KiFabMenu {
 
   private readonly onTriggerKeyDown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.isComposing) return;
+    startKeyboardPress(event);
     const intent = getVerticalKeyboardIntent(event.key);
     if (intent === 'next' || intent === 'previous') {
       event.preventDefault();
@@ -304,6 +310,8 @@ export class KiFabMenu {
           data-variant={open ? 'primary' : this.variant}
           onClick={this.onTriggerClick}
           onKeyDown={this.onTriggerKeyDown}
+          onKeyUp={releaseKeyboardPress}
+          onBlur={endKeyboardPress}
           ref={(trigger) => {
             this.trigger = trigger;
           }}

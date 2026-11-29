@@ -1,4 +1,9 @@
 import { Component, Element, Event, type EventEmitter, h, Prop } from '@stencil/core';
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import type { KiFabVariant } from '../ki-fab/ki-fab';
 import type { KiFabMenuSelectDetail } from '../ki-fab-menu/ki-fab-menu';
 import { fabMenuActionValue } from '../ki-fab-menu/ki-fab-menu.actions';
@@ -63,7 +68,14 @@ export class KiFabMenuItem {
         {content}
       </a>
     ) : (
-      <button {...attributes} type="button" onClick={this.onCommandClick}>
+      <button
+        {...attributes}
+        type="button"
+        onClick={this.onCommandClick}
+        onKeyDown={startKeyboardPress}
+        onKeyUp={releaseKeyboardPress}
+        onBlur={endKeyboardPress}
+      >
         {content}
       </button>
     );
