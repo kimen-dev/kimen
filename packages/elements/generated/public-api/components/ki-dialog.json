@@ -214,7 +214,7 @@
       "--ki-dialog-footer-padding-block-end": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Footer section block padding end (24px).",
+        "description": "Block-end padding of the dialog footer.",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-dialog-footer-padding-block-start": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Footer section block padding start (24px).",
+        "description": "Block-start padding of the dialog footer.",
         "replacement": null,
         "required": false,
         "type": null

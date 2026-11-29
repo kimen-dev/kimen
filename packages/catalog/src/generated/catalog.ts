@@ -251,6 +251,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Optional emphasized text rendered before the message inside the live\nregion. Empty strings render no heading. The heading is a `strong`\nelement, not a document heading, so it never changes page outline.\n\nWhen to use: add a short label when it helps identify the status message.\nWhen NOT to use: do not use heading for page structure; use a real heading\noutside the alert when the document needs one.";
         };
+        readonly layout: {
+          readonly type: "enum";
+          readonly values: readonly ["inline", "stacked"];
+          readonly description: "Layout of the icon relative to the text. Use `stacked` to place it above the text.";
+          readonly default: "inline";
+        };
         readonly tone: {
           readonly type: "enum";
           readonly values: readonly ["danger", "info", "neutral", "success", "warning"];
@@ -260,8 +266,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "Message body. It lives inside the live-region boundary.";
-        readonly actions: "Optional responses to this message, in a row at the bottom\nof the card, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`.";
-        readonly icon: "Optional decorative glyph shown in a round frame at the top of\nthe card, in the tone's colors. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message.";
+        readonly actions: "Optional responses in a row below the message, aligned with\nthe text, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`.";
+        readonly icon: "Decorative glyph in a round, tone-colored frame beside the text\nby default or above it with `layout=\"stacked\"`. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message.";
       };
       readonly tag: "ki-alert";
       readonly whenNotToUse: "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.";
@@ -370,10 +376,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly counter: "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label.";
+        readonly counter: "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label.";
+        readonly status: "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge.";
       };
       readonly tag: "ki-avatar";
-      readonly whenNotToUse: "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot.";
+      readonly whenNotToUse: "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.";
       readonly whenToUse: "a compact identity visual for a person or entity — a comment\nauthor, a contact list item, a project member. Set `label` whenever the\navatar is the only carrier of the identity (no adjacent visible name);\ncompose several into `ki-avatar-group` for a compact \"who is involved\"\nstack with overflow.";
     };
     readonly "ki-avatar-group": {
@@ -897,6 +904,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Localized action prefix in the remove button's accessible name, followed by the chip label.";
           readonly default: "Remove";
         };
+        readonly "reorder-help": {
+          readonly type: "string";
+          readonly description: "Localized tooltip and accessible description for the reorder grip.";
+          readonly default: "Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.";
+        };
+        readonly "reorder-label": {
+          readonly type: "string";
+          readonly description: "Localized action prefix in the grip's accessible name, followed by the chip label.";
+          readonly default: "Move";
+        };
         readonly selected: {
           readonly type: "boolean";
           readonly description: "The pressed state of a filter chip. The user can toggle it in place.";
@@ -925,7 +942,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly tag: "ki-chip";
       readonly whenNotToUse: "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).";
-      readonly whenToUse: "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content.";
+      readonly whenToUse: "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help.";
     };
     readonly "ki-chip-group": {
       readonly description: "A named collection of filter, input or assist chips, with optional ordering.";
@@ -950,7 +967,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly reorderable: {
           readonly type: "boolean";
-          readonly description: "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.";
+          readonly description: "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.";
           readonly default: false;
         };
         readonly type: {
@@ -1435,7 +1452,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly slots: {};
       readonly tag: "ki-counter";
       readonly whenNotToUse: "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.";
-      readonly whenToUse: "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.";
+      readonly whenToUse: "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.";
     };
     readonly "ki-date-picker": {
       readonly description: "A locale-aware date field with an anchored keyboard-operable calendar.";
@@ -1862,6 +1879,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly value: {
           readonly type: "string";
           readonly description: "Stable selection identifier. When omitted, the menu reports the trimmed visible label.";
+        };
+        readonly variant: {
+          readonly type: "enum";
+          readonly values: readonly ["primary", "secondary", "surface"];
+          readonly description: "Color variant of this action. The default uses the theme's menu action palette.";
+          readonly default: "secondary";
         };
       };
       readonly slots: {
@@ -2339,7 +2362,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly appearance: {
           readonly type: "enum";
           readonly values: readonly ["default", "filled", "outlined"];
-          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.";
+          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.";
           readonly default: "default";
         };
         readonly autocomplete: {
@@ -3392,7 +3415,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "icon-name": {
           readonly type: "string";
-          readonly description: "Lucide icon name. Import custom names before mounting. Unavailable names use star.";
+          readonly description: "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.";
           readonly default: "star";
         };
         readonly label: {
@@ -3413,12 +3436,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "option-label": {
           readonly type: "string";
-          readonly description: "Accessible name pattern for the other choices. Use {value} for the choice.";
+          readonly description: "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.";
           readonly default: "{value} stars";
         };
         readonly "option-singular-label": {
           readonly type: "string";
-          readonly description: "Accessible name pattern for the one-star choice. Use {value} for the choice.";
+          readonly description: "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.";
           readonly default: "{value} star";
         };
         readonly precision: {
@@ -4246,8 +4269,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {};
       readonly tag: "ki-status";
-      readonly whenNotToUse: "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).";
-      readonly whenToUse: "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1).";
+      readonly whenNotToUse: "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1).";
+      readonly whenToUse: "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text.";
     };
     readonly "ki-step": {
       readonly description: "One authored step in a Stepper.";
@@ -4565,7 +4588,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly appearance: {
           readonly type: "enum";
           readonly values: readonly ["default", "filled", "outlined"];
-          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.";
+          readonly description: "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.";
           readonly default: "default";
         };
         readonly autocomplete: {
