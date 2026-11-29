@@ -14,10 +14,11 @@ export type KiAvatarSize = 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
  * @whenNotToUse as a clickable control (compose the avatar inside an
  * interactive host such as ki-button), for logos or arbitrary illustrations
  * (plain `img`), or unlabeled when no adjacent text names the identity.
- * Use the counter slot for a decorative count or presence dot.
  *
- * @slot counter - Decorative ki-counter. Counts sit at block-start inline-end
- * and dots at block-end inline-end. Include its meaning in the avatar label.
+ * @slot counter - Decorative ki-counter. Counts sit at the top end, dots at
+ * the lower trailing edge. Include its meaning in the avatar label.
+ * @slot status - Labeled ki-status for presence with its own accessible name.
+ * The dot sits at the lower trailing edge.
  * @part avatar - The avatar box: size, shape, surface, border and typography.
  * @part image - The portrait image when `src` is set and loads.
  * @part initials - The verbatim initials text of the second fallback step.
@@ -82,17 +83,15 @@ export class KiAvatar {
   };
 
   render() {
-    // The label/decoration duality (FR-002): a named non-interactive image
-    // when labeled (initials and figure become presentational descendants),
-    // full accessibility-tree transparency when not.
+    // Scope image semantics to the avatar visual so the status can name itself.
     const semantics = this.label
       ? { role: 'img', 'aria-label': this.label }
       : { 'aria-hidden': 'true' };
     const portraitSrc = this.src && !this.portraitFailed ? this.src : null;
     const showInitials = portraitSrc === null && Boolean(this.initials);
     return (
-      <Host {...semantics}>
-        <span part="avatar" class={{ 'has-portrait': portraitSrc !== null }}>
+      <Host>
+        <span part="avatar" class={{ 'has-portrait': portraitSrc !== null }} {...semantics}>
           {portraitSrc !== null && (
             // A portrait is decoration beside a name: it loads only when it
             // can be seen (a member behind an avatar group's cap never
@@ -121,6 +120,7 @@ export class KiAvatar {
           )}
         </span>
         <slot name="counter" />
+        <slot name="status" />
       </Host>
     );
   }

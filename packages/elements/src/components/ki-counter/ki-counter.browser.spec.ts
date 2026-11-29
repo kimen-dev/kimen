@@ -79,7 +79,7 @@ it('S2: removes the indicator from layout when the count becomes zero', async ()
   expect(host('ki-counter').getBoundingClientRect().width).toBe(0);
 });
 
-it('S3: puts a digit-free success dot on the avatar corner', async () => {
+it('S3: puts a digit-free success dot on the round avatar edge', async () => {
   mount(`<ki-avatar label="Ana García, online" initials="AG">
     <ki-counter slot="counter" tone="success" value="3"></ki-counter>
   </ki-avatar>`);
@@ -91,8 +91,9 @@ it('S3: puts a digit-free success dot on the avatar corner', async () => {
   const avatar = host('ki-avatar').getBoundingClientRect();
   expect(rect.width).toBeGreaterThan(0);
   expect(rect.width).toBeCloseTo(rect.height);
-  expect(rect.right).toBeCloseTo(avatar.right);
-  expect(rect.bottom).toBeCloseTo(avatar.bottom);
+  const x = rect.right - rect.width / 2 - (avatar.left + avatar.width / 2);
+  const y = rect.bottom - rect.height / 2 - (avatar.top + avatar.height / 2);
+  expect(Math.abs(Math.hypot(x, y) - avatar.width / 2)).toBeLessThanOrEqual(0.5);
 });
 
 it('S4: follows a named link through ancestor scroll and hides when it disappears', async () => {

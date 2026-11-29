@@ -11,16 +11,10 @@ Without a `label` the dot is decorative and contributes nothing to the accessibi
 <p><ki-status tone="success"></ki-status> Online</p>
 ```
 
-`ring` keeps the dot distinguishable over media; positioning the overlay is the consumer's layout concern, and the ring never shifts layout:
+Use the avatar's `status` slot to center a labeled presence dot on its lower trailing edge. The optional `ring` separates the dot from the portrait without shifting layout.
 
 ```html
-<div style="position: relative">
-  <img src="avatar.png" alt="" />
-  <ki-status
-    tone="success"
-    ring
-    label="Online"
-    style="position: absolute; inset-block-end: 0; inset-inline-end: 0"
-  ></ki-status>
-</div>
+<ki-avatar label="Ana García" src="avatar.png" size="lg">
+  <ki-status slot="status" tone="success" label="Online" ring></ki-status>
+</ki-avatar>
 ```

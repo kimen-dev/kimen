@@ -2249,11 +2249,15 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity.\nUse the counter slot for a decorative count or presence dot."
+          "text": "as a clickable control (compose the avatar inside an\ninteractive host such as ki-button), for logos or arbitrary illustrations\n(plain `img`), or unlabeled when no adjacent text names the identity."
         },
         {
           "name": "slot",
-          "text": "counter - Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
+          "text": "counter - Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label."
+        },
+        {
+          "name": "slot",
+          "text": "status - Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
         },
         {
           "name": "part",
@@ -2273,7 +2277,7 @@
         }
       ],
       "usage": {
-        "examples": "The fallback chain is content, never a mode switch: a portrait that loads wins, `initials` render verbatim otherwise, and a built-in generic figure covers the rest; `label` exposes the avatar as a named non-interactive image:\n\n```html\n<ki-avatar label=\"Ana García\" src=\"/avatars/ana.png\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Sam Bel\" initials=\"SB\"></ki-avatar>\n<ki-avatar label=\"Guest\"></ki-avatar>\n```\n\nBeside a visible name the avatar is decorative — omit `label` so assistive technology hears the name exactly once:\n\n```html\n<p><ki-avatar initials=\"AG\" size=\"sm\"></ki-avatar> Ana García</p>\n```\n\n`size` steps over the shared scale (`xxs` to `xl`, default `md`); an unrecognized value keeps the medium metrics:\n\n```html\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xs\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xl\"></ki-avatar>\n```\n"
+        "examples": "The fallback chain is content, never a mode switch: a portrait that loads wins, `initials` render verbatim otherwise, and a built-in generic figure covers the rest; `label` exposes the avatar as a named non-interactive image:\n\n```html\n<ki-avatar label=\"Ana García\" src=\"/avatars/ana.png\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Sam Bel\" initials=\"SB\"></ki-avatar>\n<ki-avatar label=\"Guest\"></ki-avatar>\n```\n\nBeside a visible name the avatar is decorative — omit `label` so assistive technology hears the name exactly once:\n\n```html\n<p><ki-avatar initials=\"AG\" size=\"sm\"></ki-avatar> Ana García</p>\n```\n\n`size` steps over the shared scale (`xxs` to `xl`, default `md`); an unrecognized value keeps the medium metrics:\n\n```html\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xs\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\"></ki-avatar>\n<ki-avatar label=\"Ana García\" initials=\"AG\" size=\"xl\"></ki-avatar>\n```\n\nUse `ki-counter dot` in the `counter` slot for decorative presence when the avatar label already carries the state. Use `ki-status` in the `status` slot when presence needs its own accessible name. Both dots sit on the lower trailing edge of round avatars and in the lower trailing corner of square avatars.\n\n```html\n<ki-avatar label=\"Ana García, online\" initials=\"AG\">\n  <ki-counter slot=\"counter\" tone=\"success\" dot></ki-counter>\n</ki-avatar>\n\n<ki-avatar label=\"Sam Bel\" initials=\"SB\">\n  <ki-status slot=\"status\" tone=\"success\" label=\"Online\" ring></ki-status>\n</ki-avatar>\n```\n"
       },
       "props": [
         {
@@ -2437,7 +2441,11 @@
       "slots": [
         {
           "name": "counter",
-          "docs": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label."
+          "docs": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label."
+        },
+        {
+          "name": "status",
+          "docs": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge."
         }
       ],
       "parts": [
@@ -2592,6 +2600,11 @@
           "default": "var(--ki-space-5xl)"
         },
         {
+          "name": "--ki-counter-dot-size",
+          "description": "Width and height of the presence dot.",
+          "default": "var(--ki-notification-marker-dot-size)"
+        },
+        {
           "name": "--ki-counter-ring-width",
           "description": "Thickness of the separating ring.",
           "default": "var(--ki-notification-marker-ring-width)"
@@ -2607,6 +2620,12 @@
           "description": "Decelerating interaction transition easing curve.",
           "default": "var(--ki-easing-out)",
           "material3Default": "cubic-bezier(0,0,0,1)"
+        },
+        {
+          "name": "--ki-status-size",
+          "description": "dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006).",
+          "default": "var(--ki-space-md)",
+          "material3Default": "var(--ki-space-sm)"
         }
       ]
     },
@@ -45438,11 +45457,11 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Label it (`label`) or pair it\nwith adjacent visible text — color is never the only carrier of the\nmeaning (WCAG 1.4.1)."
+          "text": "mark a state with minimal footprint adjacent to (or overlaid\non) the item it describes: presence on an avatar, health of a service\nlist entry, connection state in a toolbar. Use the avatar's `status` slot\nfor edge placement. Label it (`label`) or pair it with visible state text."
         },
         {
           "name": "whenNotToUse",
-          "text": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counters or the overlay attachment\nmechanism (a future, separate nav-badge concern), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1)."
+          "text": "short labeled status text (that pill is ki-badge — this dot\nnever renders text), notification counts (ki-counter), messages that need\nattention or announcement (ki-alert — the dot has no live region),\nprogress or loading (ki-progress). An unlabeled dot without adjacent\nvisible text is an authoring mistake (WCAG 1.4.1)."
         },
         {
           "name": "part",
@@ -45450,7 +45469,7 @@
         }
       ],
       "usage": {
-        "examples": "`tone` declares semantic intent and `label` exposes the dot as a named non-interactive image; an unrecognized tone keeps the neutral appearance:\n\n```html\n<ki-status tone=\"success\" label=\"Online\"></ki-status>\n<ki-status tone=\"danger\" label=\"Build failing\"></ki-status>\n```\n\nWithout a `label` the dot is decorative and contributes nothing to the accessibility tree — adjacent visible text must then carry the meaning (color is never the only carrier, WCAG 1.4.1):\n\n```html\n<p><ki-status tone=\"success\"></ki-status> Online</p>\n```\n\n`ring` keeps the dot distinguishable over media; positioning the overlay is the consumer's layout concern, and the ring never shifts layout:\n\n```html\n<div style=\"position: relative\">\n  <img src=\"avatar.png\" alt=\"\" />\n  <ki-status\n    tone=\"success\"\n    ring\n    label=\"Online\"\n    style=\"position: absolute; inset-block-end: 0; inset-inline-end: 0\"\n  ></ki-status>\n</div>\n```\n"
+        "examples": "`tone` declares semantic intent and `label` exposes the dot as a named non-interactive image; an unrecognized tone keeps the neutral appearance:\n\n```html\n<ki-status tone=\"success\" label=\"Online\"></ki-status>\n<ki-status tone=\"danger\" label=\"Build failing\"></ki-status>\n```\n\nWithout a `label` the dot is decorative and contributes nothing to the accessibility tree — adjacent visible text must then carry the meaning (color is never the only carrier, WCAG 1.4.1):\n\n```html\n<p><ki-status tone=\"success\"></ki-status> Online</p>\n```\n\nUse the avatar's `status` slot to center a labeled presence dot on its lower trailing edge. The optional `ring` separates the dot from the portrait without shifting layout.\n\n```html\n<ki-avatar label=\"Ana García\" src=\"avatar.png\" size=\"lg\">\n  <ki-status slot=\"status\" tone=\"success\" label=\"Online\" ring></ki-status>\n</ki-avatar>\n```\n"
       },
       "props": [
         {

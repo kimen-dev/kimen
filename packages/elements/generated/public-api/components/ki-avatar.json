@@ -235,6 +235,14 @@
         "required": false,
         "type": null
       },
+      "--ki-counter-dot-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width and height of the presence dot.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-counter-ring-width": {
         "default": null,
         "deprecatedSince": null,
@@ -255,6 +263,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Decelerating interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-status-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006).",
         "replacement": null,
         "required": false,
         "type": null
@@ -335,7 +351,15 @@
       "counter": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label.",
+        "description": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge.",
         "replacement": null,
         "required": false,
         "type": null

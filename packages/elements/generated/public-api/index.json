@@ -39064,7 +39064,17 @@
                   "--ki-counter-ring-width",
                   "--ki-counter-size",
                   "--ki-counter-success-bg",
-                  "--ki-counter-success-fg"
+                  "--ki-counter-success-fg",
+                  "--ki-status-danger-color",
+                  "--ki-status-info-color",
+                  "--ki-status-neutral-color",
+                  "--ki-status-radius",
+                  "--ki-status-ring-color",
+                  "--ki-status-ring-width",
+                  "--ki-status-shadow",
+                  "--ki-status-size",
+                  "--ki-status-success-color",
+                  "--ki-status-warning-color"
                 ]
               },
               "ki-avatar-group": {
@@ -102757,5 +102767,5 @@
       }
     }
   },
-  "surfaceSha256": "22cb5255e74ca0c643f3d421cebe47c5c5d2131a7febb5c0f34056f7f62394ea"
+  "surfaceSha256": "fab866f35a026a0ef4efb247ccef1a9d5d8bd5b8cfafd7ffe5cf0785c99d790a"
 }

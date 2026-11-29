@@ -18,7 +18,7 @@ Feature: ki-counter marks new items on a trigger
   Scenario: A presence dot takes precedence over a number
     Given Ana García's avatar has a success counter with a value of 3
     When the counter is set to dot mode
-    Then a dot without digits sits at the avatar's block-end inline-end corner
+    Then a dot without digits sits on the round avatar's lower trailing edge
 
   # S4
   Scenario: An external counter follows the trigger named by its ID

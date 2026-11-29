@@ -1,0 +1,21 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-avatar/cssProperties/--ki-counter-dot-size": "7584ab9686a5ba5b3ecd450a16598bbd004e3b8697622ace3b64b6858fc79b67",
+    "/packages/@kimen~1elements/components/ki-avatar/cssProperties/--ki-status-size": "a642532f6334537239a9fb0aaaeac3ec6f4e95f0cae50e9ef2ef5bcf479c839d",
+    "/packages/@kimen~1elements/components/ki-avatar/slots/counter": "44f9f1bc6363b55fd8f35cc6cf870a3846ef47f9ca997a8e10c0c3f30259c60d",
+    "/packages/@kimen~1elements/components/ki-avatar/slots/status": "62c26fd2fa23b94e0d16841086f3766aecf1d21c308950fad8b9a3a4f8b94497",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-avatar": "c8de4ccc27cc0627c66284ecde157345ed6227c826bcd3ef1d06a0bc48af99cb"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Center avatar presence dots and expose a labeled status slot.",
+  "release": "major",
+  "schemaVersion": 2
+}

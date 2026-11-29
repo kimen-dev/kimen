@@ -361,7 +361,6 @@ export namespace Components {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface KiAvatar {
         /**
@@ -3962,12 +3961,10 @@ export namespace Components {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -5210,7 +5207,6 @@ declare global {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface HTMLKiAvatarElement extends Components.KiAvatar, HTMLStencilElement {
     }
@@ -6714,12 +6710,10 @@ declare global {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -7545,7 +7539,6 @@ declare namespace LocalJSX {
      * @whenNotToUse as a clickable control (compose the avatar inside an
      * interactive host such as ki-button), for logos or arbitrary illustrations
      * (plain `img`), or unlabeled when no adjacent text names the identity.
-     * Use the counter slot for a decorative count or presence dot.
      */
     interface KiAvatar {
         /**
@@ -11392,12 +11385,10 @@ declare namespace LocalJSX {
      * A tiny, non-interactive status dot that marks the state of a nearby item.
      * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
      * on) the item it describes: presence on an avatar, health of a service
-     * list entry, connection state in a toolbar. Label it (`label`) or pair it
-     * with adjacent visible text — color is never the only carrier of the
-     * meaning (WCAG 1.4.1).
+     * list entry, connection state in a toolbar. Use the avatar's `status` slot
+     * for edge placement. Label it (`label`) or pair it with visible state text.
      * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-     * never renders text), notification counters or the overlay attachment
-     * mechanism (a future, separate nav-badge concern), messages that need
+     * never renders text), notification counts (ki-counter), messages that need
      * attention or announcement (ki-alert — the dot has no live region),
      * progress or loading (ki-progress). An unlabeled dot without adjacent
      * visible text is an authoring mistake (WCAG 1.4.1).
@@ -13540,7 +13531,6 @@ declare module "@stencil/core" {
              * @whenNotToUse as a clickable control (compose the avatar inside an
              * interactive host such as ki-button), for logos or arbitrary illustrations
              * (plain `img`), or unlabeled when no adjacent text names the identity.
-             * Use the counter slot for a decorative count or presence dot.
              */
             "ki-avatar": LocalJSX.IntrinsicElements["ki-avatar"] & JSXBase.HTMLAttributes<HTMLKiAvatarElement>;
             /**
@@ -14278,12 +14268,10 @@ declare module "@stencil/core" {
              * A tiny, non-interactive status dot that marks the state of a nearby item.
              * @whenToUse mark a state with minimal footprint adjacent to (or overlaid
              * on) the item it describes: presence on an avatar, health of a service
-             * list entry, connection state in a toolbar. Label it (`label`) or pair it
-             * with adjacent visible text — color is never the only carrier of the
-             * meaning (WCAG 1.4.1).
+             * list entry, connection state in a toolbar. Use the avatar's `status` slot
+             * for edge placement. Label it (`label`) or pair it with visible state text.
              * @whenNotToUse short labeled status text (that pill is ki-badge — this dot
-             * never renders text), notification counters or the overlay attachment
-             * mechanism (a future, separate nav-badge concern), messages that need
+             * never renders text), notification counts (ki-counter), messages that need
              * attention or announcement (ki-alert — the dot has no live region),
              * progress or loading (ki-progress). An unlabeled dot without adjacent
              * visible text is an authoring mistake (WCAG 1.4.1).

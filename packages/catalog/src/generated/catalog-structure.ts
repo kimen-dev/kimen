@@ -189,7 +189,8 @@ export const catalogStructure: Catalog = {
         "src": {"type":"string","description":"","format":"url"}
       },
       "slots": {
-        "counter": ""
+        "counter": "",
+        "status": ""
       },
       "tag": "ki-avatar",
       "whenNotToUse": "",

@@ -579,7 +579,6 @@ stack with overflow.
 When NOT to use: as a clickable control (compose the avatar inside an
 interactive host such as ki-button), for logos or arbitrary illustrations
 (plain `img`), or unlabeled when no adjacent text names the identity.
-Use the counter slot for a decorative count or presence dot.
 
 Examples:
 
@@ -605,6 +604,18 @@ Beside a visible name the avatar is decorative — omit `label` so assistive tec
 <ki-avatar label="Ana García" initials="AG" size="xl"></ki-avatar>
 ```
 
+Use `ki-counter dot` in the `counter` slot for decorative presence when the avatar label already carries the state. Use `ki-status` in the `status` slot when presence needs its own accessible name. Both dots sit on the lower trailing edge of round avatars and in the lower trailing corner of square avatars.
+
+```html
+<ki-avatar label="Ana García, online" initials="AG">
+  <ki-counter slot="counter" tone="success" dot></ki-counter>
+</ki-avatar>
+
+<ki-avatar label="Sam Bel" initials="SB">
+  <ki-status slot="status" tone="success" label="Online" ring></ki-status>
+</ki-avatar>
+```
+
 Attributes:
 - `initials` (string | undefined): Initials rendered verbatim as the second fallback step — never derived from the label, never truncated (FR-003). Catalog guidance: one to two characters. With a label present the initials are presentational; assistive technology receives the label alone.
 - `label` (string | undefined): Accessible name for the identity ("Ana García"). With a label the avatar is exposed as a named non-interactive image (role `img`) in every content mode — the portrait never carries a second alternative text of its own. Without a label the avatar is decorative and contributes nothing to the accessibility tree; the identity must then live in adjacent visible text (FR-002).
@@ -612,7 +623,8 @@ Attributes:
 - `src` (string | undefined, URL): Portrait URL, the first step of the fallback chain. When it fails to load — initially or at runtime — the avatar silently falls back to the initials (or the generic figure) with no error, no layout change and no event (FR-001). Loading policy follows the platform image defaults.
 
 Slots:
-- `counter`: Decorative ki-counter. Counts sit at block-start inline-end and dots at block-end inline-end. Include its meaning in the avatar label.
+- `counter`: Decorative ki-counter. Counts sit at the top end, dots at the lower trailing edge. Include its meaning in the avatar label.
+- `status`: Labeled ki-status for presence with its own accessible name. The dot sits at the lower trailing edge.
 
 Parts:
 - `avatar`: The avatar box: size, shape, surface, border and typography.
@@ -650,9 +662,11 @@ CSS custom properties:
 - `--ki-avatar-xxs-font-size`: dimension used by the avatar component for xxs initials (MarsUI UI/Caption 1: 10px). Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-avatar-xxs-icon-size`: dimension used by the avatar component for the xxs generic-figure glyph (MarsUI Icon/User 14px, Space/2xl). Default: `var(--ki-space-2xl)`.
 - `--ki-avatar-xxs-size`: dimension used by the avatar component for the xxs box (20px circle, Figma Space/5xl; specs/019-ki-avatar/design-extraction.md). Default: `var(--ki-space-5xl)`.
+- `--ki-counter-dot-size`: Width and height of the presence dot. Default: `var(--ki-notification-marker-dot-size)`.
 - `--ki-counter-ring-width`: Thickness of the separating ring. Default: `var(--ki-notification-marker-ring-width)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
+- `--ki-status-size`: dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006). Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-sm)`.
 
 ### ki-avatar-group
 
@@ -9522,12 +9536,10 @@ A tiny, non-interactive status dot that marks the state of a nearby item.
 
 When to use: mark a state with minimal footprint adjacent to (or overlaid
 on) the item it describes: presence on an avatar, health of a service
-list entry, connection state in a toolbar. Label it (`label`) or pair it
-with adjacent visible text — color is never the only carrier of the
-meaning (WCAG 1.4.1).
+list entry, connection state in a toolbar. Use the avatar's `status` slot
+for edge placement. Label it (`label`) or pair it with visible state text.
 When NOT to use: short labeled status text (that pill is ki-badge — this dot
-never renders text), notification counters or the overlay attachment
-mechanism (a future, separate nav-badge concern), messages that need
+never renders text), notification counts (ki-counter), messages that need
 attention or announcement (ki-alert — the dot has no live region),
 progress or loading (ki-progress). An unlabeled dot without adjacent
 visible text is an authoring mistake (WCAG 1.4.1).
@@ -9547,18 +9559,12 @@ Without a `label` the dot is decorative and contributes nothing to the accessibi
 <p><ki-status tone="success"></ki-status> Online</p>
 ```
 
-`ring` keeps the dot distinguishable over media; positioning the overlay is the consumer's layout concern, and the ring never shifts layout:
+Use the avatar's `status` slot to center a labeled presence dot on its lower trailing edge. The optional `ring` separates the dot from the portrait without shifting layout.
 
 ```html
-<div style="position: relative">
-  <img src="avatar.png" alt="" />
-  <ki-status
-    tone="success"
-    ring
-    label="Online"
-    style="position: absolute; inset-block-end: 0; inset-inline-end: 0"
-  ></ki-status>
-</div>
+<ki-avatar label="Ana García" src="avatar.png" size="lg">
+  <ki-status slot="status" tone="success" label="Online" ring></ki-status>
+</ki-avatar>
 ```
 
 Attributes:

@@ -30,7 +30,7 @@ Feature: ki-counter marks new items on a trigger
   Scenario: A presence dot takes precedence over a number
     Given Ana García's avatar has a success counter with a value of 3
     When the counter is set to dot mode
-    Then a dot without digits sits at the avatar's block-end inline-end corner
+    Then a dot without digits sits on the round avatar's lower trailing edge
 
   # S4
   Scenario: An external counter follows the trigger named by its ID
@@ -108,7 +108,7 @@ Feature: ki-counter marks new items on a trigger
 - A missing, non-finite or nonpositive value hides the numeral. Finite
   fractional values round down. A cap below one or an invalid cap uses 99.
   An unrecognized tone uses danger.
-- A dot takes precedence over `value`. Avatar dots use the block-end corner.
+- A dot takes precedence over `value`. Avatar dots follow the lower trailing edge.
   Avatar counts, icon button counters, and ID-linked counters use block-start.
 - Unslotted counters without `for` render inline for custom composition.
   An explicit `for` associates with a literal ID in the same document or
