@@ -143,6 +143,7 @@ export const catalogStructure: Catalog = {
         "dismissed": {"type":"boolean","description":"","default":false},
         "dismissible": {"type":"boolean","description":"","default":false},
         "heading": {"type":"string","description":""},
+        "layout": {"type":"enum","values":["inline","stacked"],"description":"","default":"inline"},
         "tone": {"type":"enum","values":["danger","info","neutral","success","warning"],"description":"","default":"neutral"}
       },
       "slots": {
@@ -424,8 +425,6 @@ export const catalogStructure: Catalog = {
         "disabled": {"type":"boolean","description":"","default":false},
         "removable": {"type":"boolean","description":"","default":false},
         "remove-label": {"type":"string","description":"","default":"Remove"},
-        "reorder-help": {"type":"string","description":"","default":"Use Alt+Left or Alt+Right, or press this grip and then another to move the chip."},
-        "reorder-label": {"type":"string","description":"","default":"Move"},
         "selected": {"type":"boolean","description":"","default":false},
         "size": {"type":"enum","values":["md","sm"],"description":"","default":"md"},
         "type": {"type":"enum","values":["assist","filter","input"],"description":""},

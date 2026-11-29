@@ -307,7 +307,7 @@ An optional `heading` adds emphasized text inside the live region; it is a `stro
 </ki-alert>
 ```
 
-The `icon` slot takes a decorative glyph, drawn in the tone's colors in a round frame at the top of the card. Without one, every non-neutral tone draws its own Lucide glyph there (`info`, `circle-check`, `triangle-alert`, `octagon-alert`); slot an icon to replace it, or to give a neutral alert one. The `actions` slot takes the responses to the message as `size="sm"` buttons, in a row after the message and outside the live region. An action never dismisses the alert by itself: set `dismissed` when it should go, and focus moves on to the next control:
+The `icon` slot takes a decorative glyph in a round, tone-colored frame beside the text. Every non-neutral tone provides a default Lucide glyph (`info`, `circle-check`, `triangle-alert`, `octagon-alert`). Slot an icon to replace that glyph or to give a neutral alert one. Slot `size="sm"` buttons into `actions` to align them below the message, outside the live region. Set `dismissed` from an action to hide the alert and move focus to the next control.
 
 ```html
 <ki-alert tone="warning" heading="Session ending" dismissible>
@@ -320,17 +320,26 @@ The `icon` slot takes a decorative glyph, drawn in the tone's colors in a round 
 </ki-alert>
 ```
 
+Use `layout="stacked"` to place the icon above the text.
+
+```html
+<ki-alert layout="stacked" tone="info" heading="Scheduled maintenance">
+  Your dashboard will be unavailable on Sunday morning.
+</ki-alert>
+```
+
 Attributes:
 - `dismiss-label` (string, default 'Dismiss'): Accessible name for the dismiss button. Override for localization; the default English string is the component's only built-in user-visible text. When to use: provide a localized action name whenever the document language is not English. When NOT to use: do not put the alert message here; use the default slot.
 - `dismissed` (boolean, default false): Reflected dismissed state. User dismissal sets it; applications may also set or clear it. While true, the host remains in the document but renders no alert subtree and leaves the accessibility tree. Clearing it re-shows the alert and creates a dynamic live-region appearance. When to use: persist or restore acknowledgement state from application data. When NOT to use: do not listen for programmatic changes as dismissal events; `ki-dismiss` is only for user activation.
 - `dismissible` (boolean, default false): Renders one native dismiss button when true. The button sits outside the live-region boundary, so its accessible name is not announced as part of the alert message. When false, the alert adds no tab stop. When to use: allow a person to acknowledge and clear a persistent message. When NOT to use: do not use dismissible for auto-expiring messages; those belong to `ki-toast`.
 - `heading` (string | undefined): Optional emphasized text rendered before the message inside the live region. Empty strings render no heading. The heading is a `strong` element, not a document heading, so it never changes page outline. When to use: add a short label when it helps identify the status message. When NOT to use: do not use heading for page structure; use a real heading outside the alert when the document needs one.
+- `layout` ("inline" | "stacked", default 'inline'): Layout of the icon relative to the text. Use `stacked` to place it above the text.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning" | string & {}, default 'neutral'): Semantic intent for visual styling and live-region urgency. `danger` and `warning` expose `role="alert"`; `neutral`, `success`, `info`, absent, and unrecognized values expose `role="status"`. Unknown values keep rendering and fall back to the neutral token matrix by CSS construction. When to use: choose the tone that describes the page or section state. When NOT to use: do not use tone for layout, density, or filled-vs-outlined styling; those are token/theme decisions.
 
 Slots:
 - (default): Message body. It lives inside the live-region boundary.
-- `actions`: Optional responses to this message, in a row at the bottom of the card, outside the live region. Slot `size="sm"` buttons. The alert never activates them and an action does not dismiss the alert; the application does, by setting `dismissed`. When NOT to use: a response the person cannot skip belongs in `ki-dialog`.
-- `icon`: Optional decorative glyph shown in a round frame at the top of the card, in the tone's colors. Hidden from assistive technology: it never carries meaning the heading and message lack. Without one, a non-neutral alert draws its tone's default glyph. When to use: replace the default glyph, or give a neutral alert one. When NOT to use: never as the only cue for the message.
+- `actions`: Optional responses in a row below the message, aligned with the text, outside the live region. Slot `size="sm"` buttons. The alert never activates them and an action does not dismiss the alert; the application does, by setting `dismissed`. When NOT to use: a response the person cannot skip belongs in `ki-dialog`.
+- `icon`: Decorative glyph in a round, tone-colored frame beside the text by default or above it with `layout="stacked"`. Hidden from assistive technology: it never carries meaning the heading and message lack. Without one, a non-neutral alert draws its tone's default glyph. When to use: replace the default glyph, or give a neutral alert one. When NOT to use: never as the only cue for the message.
 
 Parts:
 - `actions`: Row around the `actions` slot, rendered only when it holds content.
@@ -369,10 +378,11 @@ CSS custom properties:
 - `--ki-alert-focus-ring-shadow`: shadow used by the alert dismiss control for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator). Default: `var(--ki-focus-primary)`.
 - `--ki-alert-focus-ring-width`: dimension used by the alert component for focus ring width. Default: `var(--ki-focus-ring-width)`.
 - `--ki-alert-font-size`: dimension used by the alert component for font size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-alert-gap`: dimension used by the alert component for the card stack gap between icon, text and actions (MarsUI Alert master List_wrap gap Space/xl 12px). Default: `var(--ki-space-xl)`.
+- `--ki-alert-gap`: dimension used by the alert component for the gap between rows. Default: `var(--ki-space-xl)`.
 - `--ki-alert-heading-font-family`: Font family for the alert heading. Override it to give alerts their own heading typeface. Default: `var(--ki-typography-family-heading)`.
 - `--ki-alert-heading-font-size`: dimension used by the alert component for heading font size. Default: `var(--ki-typography-size-body-2)`.
 - `--ki-alert-heading-font-weight`: font weight used by the alert component for heading font weight (MarsUI UI/Body 2/medium: weight 600 on the master heading). Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-alert-icon-gap`: dimension used by the alert component between the inline icon and text. Default: `var(--ki-space-xl)`.
 - `--ki-alert-icon-glyph-size`: dimension used by the alert component for the icon glyph inside the frame (MarsUI Alert master Feature-icon glyph 20px). Default: `var(--ki-space-5xl)`.
 - `--ki-alert-icon-radius`: dimension used by the alert component for the icon frame radius (MarsUI Alert master Feature-icon: a circle). Default: `var(--ki-radius-round)`.
 - `--ki-alert-icon-size`: dimension used by the alert component for the icon frame (MarsUI Alert master Feature-icon size xs: 32px). Default: `var(--ki-space-10xl)`.
@@ -381,6 +391,8 @@ CSS custom properties:
 - `--ki-alert-info-fg`: color used by the alert component for the info card foreground: heading and message ink (MarsUI Alert master Text/high-em in every tone; the message keeps this 4.5:1 ink instead of the master Text/low-em, spec 011 A1-D8). Default: `var(--ki-text-high-em)`.
 - `--ki-alert-info-icon-bg`: color used by the alert component for the info icon frame (MarsUI Alert master Feature-icon Surface/info-base-em-alpha at 12%). Default: `var(--ki-surface-info-tint)`.
 - `--ki-alert-info-icon-fg`: color used by the alert component for the info icon glyph (MarsUI Alert master Feature-icon glyph Text/info-high-em). Default: `var(--ki-text-info-high-em)`.
+- `--ki-alert-inline-icon-glyph-size`: dimension used by the alert component for the inline icon glyph. Default: `var(--ki-space-3xl)`.
+- `--ki-alert-inline-icon-size`: dimension used by the alert component for the inline icon frame. Default: `var(--ki-space-7xl)`.
 - `--ki-alert-line-height`: dimension used by the alert component for line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-alert-message-line-height`: dimension used by the alert component for message line height (MarsUI description is 13/20 line_height/para; the heading keeps 15/24). Default: `var(--ki-typography-line-height-para)`.
 - `--ki-alert-neutral-bg`: color used by the alert component for the neutral card background (MarsUI Alert master: the List_wrap card is Surface/special/light-s0-dark-s2 in every tone). onmars v2 keeps that card for the neutral tone and edges it with a hairline (spec 011 A2). Default: onmars `var(--ki-surface-special-light-s0-dark-s2)`, material3 `var(--ki-surface-s2)`.
@@ -2178,8 +2190,7 @@ CSS custom properties:
 A compact filter toggle, removable picked value, or contextual action.
 
 When to use: apply independent filters, represent values selected in an entry
-field, or offer a small contextual action alongside content. Register
-ki-tooltip alongside direct imports to show the reorder grip's help.
+field, or offer a small contextual action alongside content.
 When NOT to use: static status (ki-badge), primary actions (ki-button), suggested
 prompts, or mutually exclusive choices (ki-radio-group).
 
@@ -2210,7 +2221,7 @@ apply the DOM change, then focus the next chip or the linked field.
   </ki-chip>
   <ki-chip value="luis" removable>Luis</ki-chip>
 </ki-chip-group>
-<ki-input id="recipient" label="Add recipient"></ki-input>
+<input id="recipient" aria-label="Add recipient">
 ```
 
 Use assist for a contextual action. Handle `ki-activate` in application code.
@@ -2229,8 +2240,6 @@ Attributes:
 - `disabled` (boolean, default false): Prevents activation, removal and moving the chip.
 - `removable` (boolean, default false): Gives an input chip a trailing remove button and keyboard deletion.
 - `remove-label` (string, default 'Remove'): Localized action prefix in the remove button's accessible name, followed by the chip label.
-- `reorder-help` (string, default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'): Localized tooltip and accessible description for the reorder grip.
-- `reorder-label` (string, default 'Move'): Localized action prefix in the grip's accessible name, followed by the chip label.
 - `selected` (boolean, default false): The pressed state of a filter chip. The user can toggle it in place.
 - `size` ("md" | "sm", default 'md'): Visual size of the pill, 24 CSS px for sm and 32 CSS px for md at standard text spacing.
 - `type` ("assist" | "filter" | "input" | undefined): Chip kind. Inherits the immediate chip group's type when omitted. Standalone chips default to filter.
@@ -2242,7 +2251,7 @@ Slots:
 
 Parts:
 - `chip`: The painted pill.
-- `drag-handle`: The leading grip button in a reorderable chip.
+- `drag-handle`: The grip enabled by a reorderable parent group.
 - `label`: The text wrapper around the default slot.
 - `remove`: The native remove button on a removable input chip.
 - `selection-icon`: The selected filter check.
@@ -2272,7 +2281,6 @@ Other CSS custom properties:
 - `--ki-chip-font-size-sm`: Small chip label size. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-chip-font-weight`: Weight for a chip label. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-chip-gap`: Gap between content in a compact pill. Default: `var(--ki-control-compact-pill-gap)`.
-- `--ki-chip-grip-inset`: Leading inset for the reorder grip. Default: `var(--ki-control-compact-pill-inset-action)`.
 - `--ki-chip-height`: Default height of a compact pill. Default: `var(--ki-control-compact-pill-height)`.
 - `--ki-chip-height-sm`: Small height of a compact pill. Default: `var(--ki-control-compact-pill-height-sm)`.
 - `--ki-chip-icon-size`: Icon size inside a compact pill. Default: `var(--ki-control-compact-pill-icon-size)`.
@@ -2319,41 +2327,23 @@ Examples:
 
 # Chip group examples
 
-## Recipients
-
-Link the group's `focus-target` to the entry field. On Enter, the app
-uses the entered name to add a removable chip and clears the field. Removing
-the final chip returns focus to the field.
+A labelled group lets the user reorder direct chips with a drag handle,
+two pointer activations on the handles, or Alt+Left/Right. The order is
+announced on each move. Listen for `ki-reorder` to persist the new order.
 
 ```html
-<ki-chip-group label="Recipients" type="input" focus-target="recipient">
+<ki-chip-group label="Recipients" type="input" reorderable focus-target="recipient">
   <ki-chip value="ana" removable>Ana García</ki-chip>
   <ki-chip value="luis" removable>Luis</ki-chip>
 </ki-chip-group>
-<ki-input id="recipient" label="Add recipient"></ki-input>
-```
-
-## Sort by
-
-Use `reorderable` for lists where order matters, such as sort criteria,
-priorities or steps. Leave it off for recipients and tags. Drag the pill to
-a gap, press one grip and then another, or press Alt+Left/Right on a focused
-chip. Listen for `ki-reorder` to update the summary from the new chip order.
-
-```html
-<ki-chip-group label="Sort by" type="input" reorderable>
-  <ki-chip value="priority">Priority</ki-chip>
-  <ki-chip value="due">Due date</ki-chip>
-  <ki-chip value="owner">Owner</ki-chip>
-</ki-chip-group>
-<p>Sorted by Priority, then Due date, then Owner.</p>
+<input id="recipient" aria-label="Add recipient">
 ```
 
 Attributes:
 - `focus-target` (string | undefined, ID of another element of the same spec): ID of the entry field in the same document or shadow root for focus after the last chip.
 - `label` (string, default ''): Accessible name for the group or list.
 - `reorder-announcement` (string, default '{label} moved to position {position} of {total}.'): Localized polite message using {label}, {position} and {total}. Position is one-based.
-- `reorderable` (boolean, default false): Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
+- `reorderable` (boolean, default false): Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
 - `type` ("assist" | "filter" | "input", default 'filter'): Shared chip kind and collection semantics. Input chips are presented as a list.
 
 Slots:
@@ -2370,8 +2360,6 @@ Methods: none
 CSS custom properties:
 - `--ki-chip-group-font-family`: Font family inherited by chip group content. Default: `var(--ki-typography-family-body)`.
 - `--ki-chip-group-gap`: Gap between adjacent chips and rows. Default: `var(--ki-control-compact-pill-collection-gap)`.
-- `--ki-chip-group-insertion-color`: Color of the drag insertion marker. Default: `var(--ki-focus-ring-color)`.
-- `--ki-chip-group-insertion-thickness`: Thickness of the drag insertion marker. Default: `var(--ki-focus-ring-width)`.
 - `--ki-chip-height-sm`: Small height of a compact pill. Default: `var(--ki-control-compact-pill-height-sm)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 

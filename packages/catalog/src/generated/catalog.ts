@@ -251,6 +251,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Optional emphasized text rendered before the message inside the live\nregion. Empty strings render no heading. The heading is a `strong`\nelement, not a document heading, so it never changes page outline.\n\nWhen to use: add a short label when it helps identify the status message.\nWhen NOT to use: do not use heading for page structure; use a real heading\noutside the alert when the document needs one.";
         };
+        readonly layout: {
+          readonly type: "enum";
+          readonly values: readonly ["inline", "stacked"];
+          readonly description: "Layout of the icon relative to the text. Use `stacked` to place it above the text.";
+          readonly default: "inline";
+        };
         readonly tone: {
           readonly type: "enum";
           readonly values: readonly ["danger", "info", "neutral", "success", "warning"];
@@ -260,8 +266,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "Message body. It lives inside the live-region boundary.";
-        readonly actions: "Optional responses to this message, in a row at the bottom\nof the card, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`.";
-        readonly icon: "Optional decorative glyph shown in a round frame at the top of\nthe card, in the tone's colors. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message.";
+        readonly actions: "Optional responses in a row below the message, aligned with\nthe text, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`.";
+        readonly icon: "Decorative glyph in a round, tone-colored frame beside the text\nby default or above it with `layout=\"stacked\"`. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message.";
       };
       readonly tag: "ki-alert";
       readonly whenNotToUse: "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.";
@@ -897,16 +903,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Localized action prefix in the remove button's accessible name, followed by the chip label.";
           readonly default: "Remove";
         };
-        readonly "reorder-help": {
-          readonly type: "string";
-          readonly description: "Localized tooltip and accessible description for the reorder grip.";
-          readonly default: "Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.";
-        };
-        readonly "reorder-label": {
-          readonly type: "string";
-          readonly description: "Localized action prefix in the grip's accessible name, followed by the chip label.";
-          readonly default: "Move";
-        };
         readonly selected: {
           readonly type: "boolean";
           readonly description: "The pressed state of a filter chip. The user can toggle it in place.";
@@ -935,7 +931,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly tag: "ki-chip";
       readonly whenNotToUse: "static status (ki-badge), primary actions (ki-button), suggested\nprompts, or mutually exclusive choices (ki-radio-group).";
-      readonly whenToUse: "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content. Register\nki-tooltip alongside direct imports to show the reorder grip's help.";
+      readonly whenToUse: "apply independent filters, represent values selected in an entry\nfield, or offer a small contextual action alongside content.";
     };
     readonly "ki-chip-group": {
       readonly description: "A named collection of filter, input or assist chips, with optional ordering.";
@@ -960,7 +956,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly reorderable: {
           readonly type: "boolean";
-          readonly description: "Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.";
+          readonly description: "Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.";
           readonly default: false;
         };
         readonly type: {

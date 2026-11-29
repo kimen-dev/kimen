@@ -272,6 +272,11 @@ export namespace Components {
          */
         "heading"?: string;
         /**
+          * Layout of the icon relative to the text. Use `stacked` to place it above the text.
+          * @default 'inline'
+         */
+        "layout": 'inline' | 'stacked';
+        /**
           * Semantic intent for visual styling and live-region urgency. `danger` and `warning` expose `role="alert"`; `neutral`, `success`, `info`, absent, and unrecognized values expose `role="status"`. Unknown values keep rendering and fall back to the neutral token matrix by CSS construction.  When to use: choose the tone that describes the page or section state. When NOT to use: do not use tone for layout, density, or filled-vs-outlined styling; those are token/theme decisions.
           * @default 'neutral'
          */
@@ -863,8 +868,7 @@ export namespace Components {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content. Register
-     * ki-tooltip alongside direct imports to show the reorder grip's help.
+     * field, or offer a small contextual action alongside content.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -884,16 +888,6 @@ export namespace Components {
           * @default 'Remove'
          */
         "removeLabel": string;
-        /**
-          * Localized tooltip and accessible description for the reorder grip.
-          * @default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
-         */
-        "reorderHelp": string;
-        /**
-          * Localized action prefix in the grip's accessible name, followed by the chip label.
-          * @default 'Move'
-         */
-        "reorderLabel": string;
         /**
           * The pressed state of a filter chip. The user can toggle it in place.
           * @default false
@@ -936,7 +930,7 @@ export namespace Components {
          */
         "reorderAnnouncement": string;
         /**
-          * Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
+          * Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
           * @default false
          */
         "reorderable": boolean;
@@ -5448,8 +5442,7 @@ declare global {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content. Register
-     * ki-tooltip alongside direct imports to show the reorder grip's help.
+     * field, or offer a small contextual action alongside content.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -7448,6 +7441,11 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
+          * Layout of the icon relative to the text. Use `stacked` to place it above the text.
+          * @default 'inline'
+         */
+        "layout"?: 'inline' | 'stacked';
+        /**
           * Fired once after the user dismisses the alert — emitted after the alert is hidden and focus has been handed to the next control. `detail` is `null` and the event is not cancelable (the alert is already gone when it runs). When to use: record acknowledgement, or advance an application flow after a user closes the alert. When NOT to use: do not treat it as a veto point, and do not expect it for programmatic `dismissed` changes — it fires only for user activation.
          */
         "onKi-dismiss"?: (event: KiAlertCustomEvent<null>) => void;
@@ -8075,8 +8073,7 @@ declare namespace LocalJSX {
     /**
      * A compact filter toggle, removable picked value, or contextual action.
      * @whenToUse apply independent filters, represent values selected in an entry
-     * field, or offer a small contextual action alongside content. Register
-     * ki-tooltip alongside direct imports to show the reorder grip's help.
+     * field, or offer a small contextual action alongside content.
      * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
      * prompts, or mutually exclusive choices (ki-radio-group).
      */
@@ -8112,16 +8109,6 @@ declare namespace LocalJSX {
           * @default 'Remove'
          */
         "removeLabel"?: string;
-        /**
-          * Localized tooltip and accessible description for the reorder grip.
-          * @default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
-         */
-        "reorderHelp"?: string;
-        /**
-          * Localized action prefix in the grip's accessible name, followed by the chip label.
-          * @default 'Move'
-         */
-        "reorderLabel"?: string;
         /**
           * The pressed state of a filter chip. The user can toggle it in place.
           * @default false
@@ -8168,7 +8155,7 @@ declare namespace LocalJSX {
          */
         "reorderAnnouncement"?: string;
         /**
-          * Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
+          * Enables dragging, pointer pick-and-place and Alt+Left/Right to move chips.
           * @default false
          */
         "reorderable"?: boolean;
@@ -12459,6 +12446,7 @@ declare namespace LocalJSX {
     }
     interface KiAlertAttributes {
         "tone": KiAlertTone | (string & {});
+        "layout": 'inline' | 'stacked';
         "heading": string;
         "dismissible": boolean;
         "dismissLabel": string;
@@ -12584,8 +12572,6 @@ declare namespace LocalJSX {
         "size": KiChipSize;
         "disabled": boolean;
         "removeLabel": string;
-        "reorderLabel": string;
-        "reorderHelp": string;
     }
     interface KiChipGroupAttributes {
         "label": string;
@@ -13679,8 +13665,7 @@ declare module "@stencil/core" {
             /**
              * A compact filter toggle, removable picked value, or contextual action.
              * @whenToUse apply independent filters, represent values selected in an entry
-             * field, or offer a small contextual action alongside content. Register
-             * ki-tooltip alongside direct imports to show the reorder grip's help.
+             * field, or offer a small contextual action alongside content.
              * @whenNotToUse static status (ki-badge), primary actions (ki-button), suggested
              * prompts, or mutually exclusive choices (ki-radio-group).
              */

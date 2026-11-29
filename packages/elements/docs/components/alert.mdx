@@ -39,6 +39,18 @@ changes page outline:
 </ki-alert>
 ```
 
+## Layout
+
+With the default `layout="inline"`, a tone glyph or slotted `icon` appears
+beside the first line of text. Actions align with the text below the message.
+Use `layout="stacked"` to keep the icon above the text.
+
+```html
+<ki-alert layout="stacked" tone="info" heading="Scheduled maintenance">
+  Your dashboard will be unavailable on Sunday morning.
+</ki-alert>
+```
+
 ## Recipe: dismissal and re-showing
 
 `dismissible` renders one native dismiss button (the alert adds no tab stop
@@ -78,6 +90,11 @@ for them as dismissal events.
 | `--ki-alert-radius`         | Alert corner radius                 |
 | `--ki-alert-padding-inline` | Horizontal padding                  |
 | `--ki-alert-heading-font-family` | Heading typeface               |
+| `--ki-alert-icon-gap` | Gap between the inline icon and text |
+| `--ki-alert-inline-icon-size` | Inline icon frame size |
+| `--ki-alert-inline-icon-glyph-size` | Inline glyph size |
+| `--ki-alert-icon-size` | Stacked icon frame size |
+| `--ki-alert-icon-glyph-size` | Stacked glyph size |
 
 The heading typeface defaults to `--ki-typography-family-heading`, which
 themes can set on a theme root to style alert and dialog headings together.

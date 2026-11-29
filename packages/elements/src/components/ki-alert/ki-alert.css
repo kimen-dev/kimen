@@ -6,18 +6,14 @@
   --_ki-alert-border: var(--ki-alert-neutral-border);
   --_ki-alert-icon-bg: var(--ki-alert-neutral-icon-bg);
   --_ki-alert-icon-fg: var(--ki-alert-neutral-icon-fg);
+  --_ki-alert-icon-size: var(--ki-alert-inline-icon-size);
+  --_ki-alert-icon-glyph-size: var(--ki-alert-inline-icon-glyph-size);
+  --_ki-alert-shift: 0px;
   --_ki-alert-shell-padding: calc(var(--ki-alert-shell-padding) * var(--ki-density-space-scale));
   --_ki-alert-actions-gap: calc(var(--ki-alert-actions-gap) * var(--ki-density-space-scale));
   --_ki-alert-padding-inline: calc(var(--ki-alert-padding-inline) * var(--ki-density-space-scale));
   --_ki-alert-padding-block: calc(var(--ki-alert-padding-block) * var(--ki-density-space-scale));
   --_ki-alert-gap: calc(var(--ki-alert-gap) * var(--ki-density-space-scale));
-  --_ki-alert-radius: var(--ki-alert-radius);
-  --_ki-alert-border-width: var(--ki-alert-border-width);
-  --_ki-alert-font-size: var(--ki-alert-font-size);
-  --_ki-alert-line-height: var(--ki-alert-line-height);
-  --_ki-alert-heading-font-family: var(--ki-alert-heading-font-family);
-  --_ki-alert-heading-font-size: var(--ki-alert-heading-font-size);
-  --_ki-alert-heading-font-weight: var(--ki-alert-heading-font-weight);
   --_ki-alert-dismiss-fg: var(--ki-alert-dismiss-rest-fg);
   --_ki-alert-dismiss-size: var(--ki-alert-dismiss-size);
   --_ki-alert-dismiss-icon-size: var(--ki-alert-dismiss-icon-size);
@@ -31,6 +27,11 @@
 
 :host([dismissed]) {
   display: none;
+}
+
+:host([layout="stacked"]) {
+  --_ki-alert-icon-size: var(--ki-alert-icon-size);
+  --_ki-alert-icon-glyph-size: var(--ki-alert-icon-glyph-size);
 }
 
 :host([tone="success"]) {
@@ -85,24 +86,45 @@
   backdrop-filter: var(--_ki-alert-shell-backdrop-filter, var(--ki-alert-shell-backdrop-filter));
 }
 
-/* The card stacks the icon frame, the text and the actions row, 12px apart;
- * the dismiss control sits in its top inline-end corner, outside the stack. */
+[part="card"],
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--_ki-alert-gap);
+}
+
 [part="card"] {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--_ki-alert-gap);
   box-sizing: border-box;
   padding-block: var(--_ki-alert-padding-block);
   padding-inline: var(--_ki-alert-padding-inline);
-  border: var(--_ki-alert-border-width) solid var(--_ki-alert-border);
-  border-radius: var(--_ki-alert-radius);
+  border: var(--ki-alert-border-width) solid var(--_ki-alert-border);
+  border-radius: var(--ki-alert-radius);
   background: var(--_ki-alert-bg);
   box-shadow: var(--ki-alert-card-shadow);
   color: var(--_ki-alert-fg);
-  font-size: var(--_ki-alert-font-size);
-  line-height: var(--_ki-alert-line-height);
+  font-size: var(--ki-alert-font-size);
+  line-height: var(--ki-alert-line-height);
+}
+
+/* Inline layout (A3): the icon leads the text, centred on its first line,
+ * the heading's or, without one, the message's. The shift is half the frame
+ * minus half that line: the text moves down by it, or the frame by its
+ * opposite, so the frame, the first line and the dismiss control share one
+ * row. The stacked layout keeps the host's zero. */
+:host(:not([layout="stacked"])) .has-icon {
+  --_ki-alert-shift: calc((var(--_ki-alert-icon-size) - var(--ki-alert-message-line-height)) / 2);
+
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: calc(var(--ki-alert-icon-gap) * var(--ki-density-space-scale));
+}
+
+:host(:not([layout="stacked"])) .has-icon:has([part="heading"]) {
+  --_ki-alert-shift: calc((var(--_ki-alert-icon-size) - var(--ki-alert-line-height)) / 2);
+}
+
+.content {
+  margin-block-start: max(0px, var(--_ki-alert-shift));
 }
 
 /* The icon carries the tone (FR-022, A2): a round frame in the tone's tint,
@@ -112,10 +134,11 @@
 [part="icon"] {
   display: none;
   place-items: center;
-  align-self: flex-start;
+  place-self: start;
   box-sizing: border-box;
-  inline-size: var(--ki-alert-icon-size);
-  block-size: var(--ki-alert-icon-size);
+  inline-size: var(--_ki-alert-icon-size);
+  block-size: var(--_ki-alert-icon-size);
+  margin-block-start: max(0px, -1 * var(--_ki-alert-shift));
   border-radius: var(--ki-alert-icon-radius);
   background: var(--_ki-alert-icon-bg);
   color: var(--_ki-alert-icon-fg);
@@ -126,13 +149,13 @@
 }
 
 [part="icon"] ::slotted(*) {
-  inline-size: var(--ki-alert-icon-glyph-size);
-  block-size: var(--ki-alert-icon-glyph-size);
+  inline-size: var(--_ki-alert-icon-glyph-size);
+  block-size: var(--_ki-alert-icon-glyph-size);
 }
 
 [part="icon"] ki-icon,
 [part="icon"] ::slotted(ki-icon) {
-  --_ki-icon-size: var(--ki-alert-icon-glyph-size);
+  --_ki-icon-size: var(--_ki-alert-icon-glyph-size);
 }
 
 /* Responses to the message, in source order from the inline start; long
@@ -145,7 +168,7 @@
   gap: var(--_ki-alert-actions-gap);
 }
 
-.has-actions > [part="actions"] {
+.has-actions [part="actions"] {
   display: flex;
 }
 
@@ -251,25 +274,29 @@
 
 .live {
   display: grid;
+  overflow-wrap: anywhere;
 
   /* MarsUI Text_wrap: heading→description stack gap is Space/xs (4px), not
    * the outer 12px card gap. */
   gap: var(--ki-alert-text-gap);
 }
 
-/* Without an icon the text takes the card's first line, which it shares with
- * the dismiss control: it leaves the control's size plus the card gap free at
- * its inline end (FR-023). With an icon, the control shares the icon's row. */
-:host([dismissible]) [part="card"]:not(.has-icon) > .live {
+/* The text shares its first line with the dismiss control unless an icon
+ * occupies a separate row above it. */
+:host([dismissible]) .live {
   padding-inline-end: calc(var(--_ki-alert-dismiss-size) + var(--_ki-alert-gap));
+}
+
+:host([layout="stacked"]) .has-icon .live {
+  padding-inline-end: 0;
 }
 
 [part="heading"] {
   display: block;
-  font-family: var(--_ki-alert-heading-font-family);
-  font-size: var(--_ki-alert-heading-font-size);
-  font-weight: var(--_ki-alert-heading-font-weight);
-  line-height: var(--_ki-alert-line-height);
+  font-family: var(--ki-alert-heading-font-family);
+  font-size: var(--ki-alert-heading-font-size);
+  font-weight: var(--ki-alert-heading-font-weight);
+  line-height: var(--ki-alert-line-height);
 }
 
 [part="message"] {

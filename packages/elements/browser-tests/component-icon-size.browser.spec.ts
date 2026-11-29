@@ -30,8 +30,14 @@ const segment = `<ki-segmented-control label="View">
 const cases = [
   {
     tag: 'ki-alert',
-    token: '--ki-alert-icon-glyph-size',
+    token: '--ki-alert-inline-icon-glyph-size',
     html: `<ki-alert>${icon('icon')}Saved changes.</ki-alert>`,
+    count: 1,
+  },
+  {
+    tag: 'ki-alert',
+    token: '--ki-alert-icon-glyph-size',
+    html: `<ki-alert layout="stacked">${icon('icon')}Saved changes.</ki-alert>`,
     count: 1,
   },
   {
@@ -110,7 +116,7 @@ function svgSizes(root: ParentNode | null) {
   });
 }
 
-describe.each(cases)('$tag glyphs', ({ tag, token, html, count, internal }) => {
+describe.each(cases)('$tag glyphs sized by $token', ({ tag, token, html, count, internal }) => {
   it('draw each SVG at the default icon token size', async () => {
     const host = mount(tag, html);
     const expected = defaultSize(token);

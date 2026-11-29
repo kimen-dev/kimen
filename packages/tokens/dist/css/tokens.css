@@ -984,6 +984,7 @@
   --ki-alert-padding-inline:var(--ki-space-xl);
   --ki-alert-padding-block:var(--ki-space-xl);
   --ki-alert-gap:var(--ki-space-xl);
+  --ki-alert-icon-gap:var(--ki-space-xl);
   --ki-alert-text-gap:var(--ki-space-xs);
   --ki-alert-radius:var(--ki-radius-component-lg);
   --ki-alert-border-width:var(--ki-size-border-hairline);
@@ -1040,6 +1041,8 @@
   --ki-alert-icon-size:var(--ki-space-10xl);
   --ki-alert-icon-radius:var(--ki-radius-round);
   --ki-alert-icon-glyph-size:var(--ki-space-5xl);
+  --ki-alert-inline-icon-size:var(--ki-space-7xl);
+  --ki-alert-inline-icon-glyph-size:var(--ki-space-3xl);
   --ki-alert-actions-gap:var(--ki-space-xl);
   --ki-audio-bg:var(--ki-surface-raised);
   --ki-audio-fg:var(--ki-text-high-em);
@@ -1576,8 +1579,6 @@
   --ki-checkbox-lg-control-size:var(--ki-space-7xl);
   --ki-checkbox-lg-min-target:var(--ki-space-9xl);
   --ki-chip-group-gap:var(--ki-control-compact-pill-collection-gap);
-  --ki-chip-group-insertion-color:var(--ki-focus-ring-color);
-  --ki-chip-group-insertion-thickness:var(--ki-focus-ring-width);
   --ki-chip-group-font-family:var(--ki-typography-family-body);
   --ki-chip-height:var(--ki-control-compact-pill-height);
   --ki-chip-height-sm:var(--ki-control-compact-pill-height-sm);
@@ -1585,7 +1586,6 @@
   --ki-chip-inset:var(--ki-control-compact-pill-inset);
   --ki-chip-inset-sm:var(--ki-control-compact-pill-inset-sm);
   --ki-chip-inset-action:var(--ki-control-compact-pill-inset-action);
-  --ki-chip-grip-inset:var(--ki-control-compact-pill-inset-action);
   --ki-chip-gap:var(--ki-control-compact-pill-gap);
   --ki-chip-radius:var(--ki-control-compact-pill-radius);
   --ki-chip-border-width:var(--ki-control-compact-pill-border-width);
