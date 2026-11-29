@@ -160,15 +160,19 @@ export function createKimenServer(): McpServer {
     {
       annotations: QUERY_ANNOTATIONS,
       description:
-        'Check Kimen theme CSS for unknown, private or unread tokens, incompatible values and overrides blocked by a preference mode.',
+        'Check Kimen theme CSS for unknown, private or unread tokens, incompatible values and overrides blocked by a preference mode. Set theme to onmars for its component rules.',
       inputSchema: z.object({
         css: z.string().max(65_536).describe('Stylesheet text.'),
         file: z.string().max(1_024).optional().describe('Filename label for findings.'),
+        theme: z.literal('onmars').optional().describe('Apply the onmars component rules.'),
       }),
       title: 'Check a Kimen theme',
     },
-    ({ css, file }) => {
-      const result = { findings: checkTheme(css, file === undefined ? undefined : { file }) };
+    ({ css, file, theme }) => {
+      const options = file === undefined ? {} : { file };
+      const findings =
+        theme === 'onmars' ? checkTheme(css, { ...options, theme }) : checkTheme(css, options);
+      const result = { findings };
       return {
         content: [{ text: JSON.stringify(result), type: 'text' }],
         structuredContent: result,

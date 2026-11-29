@@ -6,6 +6,13 @@
           "$value": "{ki.overlay.high-em}",
           "$description": "Dimming fill behind the Material 3 menu and its trigger."
         }
+      },
+      "trigger": {
+        "hover": {
+          "bg": {
+            "$value": "{ki.fab-menu.trigger.bg}"
+          }
+        }
       }
     }
   }

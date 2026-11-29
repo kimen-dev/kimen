@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { hasToolbarCompanion } from './ki-toolbar.layout';
 import { toolbarScrollState } from './ki-toolbar.scroll';
+
+describe('toolbar layout', () => {
+  it('S19: reserves the companion action for the floating variant', () => {
+    expect(hasToolbarCompanion('inline')).toBe(false);
+    expect(hasToolbarCompanion('docked')).toBe(false);
+    expect(hasToolbarCompanion('floating')).toBe(true);
+  });
+});
 
 describe('toolbar scroll visibility', () => {
   it.each([

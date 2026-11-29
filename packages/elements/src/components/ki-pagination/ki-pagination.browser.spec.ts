@@ -298,3 +298,47 @@ it('keeps page changes free of motion with reduced motion enabled', async () => 
     await media.emulateReducedMotion(null);
   }
 });
+
+it('S14 matches the numbered controls’ resting and hover palette', async () => {
+  await media.emulateReducedMotion('reduce');
+  try {
+    mount();
+    const next = page.getByRole('button', { name: 'Next page' });
+    const otherPage = numbered(6);
+    await expect.element(next).toBeVisible();
+    await expect.element(otherPage).toBeVisible();
+    const palette = (element: Element) => {
+      const { color, backgroundColor } = getComputedStyle(element);
+      return { color, backgroundColor };
+    };
+    expect(palette(next.element()).color).toBe(palette(otherPage.element()).color);
+    await userEvent.hover(otherPage);
+    const pageHover = palette(otherPage.element());
+    await userEvent.hover(next);
+    await expect.poll(() => palette(next.element())).toEqual(pageHover);
+  } finally {
+    await parkPointer();
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it.each([
+  ['pages', 'button'],
+  ['compact', 'button'],
+  ['pages', 'link'],
+  ['compact', 'link'],
+] as const)('S15 centers the md chevron in the %s %s arrows', async (variant, role) => {
+  const href = role === 'link' ? 'href-template="?page={page}"' : '';
+  const host = mount(`variant="${variant}" page="5" pages="12" ${href}`);
+  const next = page.getByRole(role, { name: 'Next page' });
+  await expect.element(next).toBeVisible();
+  const layout = variant === 'pages' ? 'wide' : 'compact';
+  const icon = host.shadowRoot?.querySelector<HTMLElement>(`.${layout} [part="next"] ki-icon`);
+  if (!icon) throw new Error('Missing direction glyph');
+  const control = next.element().getBoundingClientRect();
+  const glyph = icon.getBoundingClientRect();
+  expect(glyph.width).toBeCloseTo(20);
+  expect(glyph.height).toBeCloseTo(20);
+  expect(glyph.x + glyph.width / 2).toBeCloseTo(control.x + control.width / 2);
+  expect(glyph.y + glyph.height / 2).toBeCloseTo(control.y + control.height / 2);
+});

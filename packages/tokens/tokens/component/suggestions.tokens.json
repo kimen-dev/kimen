@@ -2,7 +2,7 @@
   "ki": {
     "suggestion": {
       "bg": {
-        "$value": "{ki.surface.transparent}",
+        "$value": "{ki.surface.special.secondary-alpha-base}",
         "$description": "Resting chip surface."
       },
       "fg": {
@@ -18,7 +18,7 @@
         "$description": "Filter behind the chip surface."
       },
       "border": {
-        "$value": "{ki.outline.control}",
+        "$value": "{ki.outline.secondary-button-top}",
         "$description": "Resting chip boundary."
       },
       "border-width": {
@@ -26,12 +26,16 @@
         "$description": "Boundary width for either suggestion variant."
       },
       "radius": {
-        "$value": "{ki.control.compact-pill.radius}",
-        "$description": "Rounded outline of a chip."
+        "$value": "{ki.radius.component.sm}",
+        "$description": "Corners of a follow-up chip."
       },
       "hover-bg": {
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.surface.special.light-s2-dark-s3}",
         "$description": "Chip surface on a hovering device."
+      },
+      "hover-overlay": {
+        "$value": "{ki.surface.hover-overlay-inverse}",
+        "$description": "Layer over the chip surface on a hovering device."
       },
       "hover-fg": {
         "$value": "{ki.text.high-em}",
@@ -44,6 +48,11 @@
       "pressed-fg": {
         "$value": "{ki.text.high-em}",
         "$description": "Title over the pressed chip surface."
+      },
+      "pressed-scale": {
+        "$type": "other",
+        "$value": "{ki.motion.scale.pressed}",
+        "$description": "Scale of a held suggestion."
       },
       "height": {
         "$value": "{ki.control.compact-pill.height}",
@@ -66,12 +75,16 @@
         "$description": "Line height of the prompt title."
       },
       "weight": {
-        "$value": "{ki.typography.weight.body.normal}",
-        "$description": "Weight of chip titles and card descriptions."
+        "$value": "{ki.typography.weight.body.medium}",
+        "$description": "Weight of follow-up chip titles."
       },
       "description-size": {
         "$value": "{ki.typography.size.caption-2}",
         "$description": "Type size of the card description."
+      },
+      "description-weight": {
+        "$value": "{ki.typography.weight.body.normal}",
+        "$description": "Weight of the card description."
       },
       "description-line-height": {
         "$value": "{ki.typography.line-height.caption-2}",
@@ -98,7 +111,7 @@
         "$description": "Resting card boundary."
       },
       "card-radius": {
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.radius.component.xl}",
         "$description": "Corners of a starter card."
       },
       "card-hover-bg": {

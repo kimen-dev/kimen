@@ -15,6 +15,7 @@ export const KiRating: StencilVueComponent<JSX.KiRating> = /*@__PURE__*/ defineC
   'max',
   'readonly',
   'precision',
+  'tone',
   'iconName',
   'name',
   'required',

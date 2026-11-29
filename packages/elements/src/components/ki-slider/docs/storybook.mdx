@@ -8,10 +8,12 @@ Use a slider for approximate values such as volume and for intervals such
 as price filters. Tab to a thumb and use the arrows to adjust it. Page Up
 and Page Down move ten steps. Home and End reach the thumb's current limits.
 
+Give horizontal sliders an inline size in flex rows so there is room for the track.
+
 ```html
-<ki-slider label="Volume" value="60" marks="5" format="percent"></ki-slider>
-<ki-slider label="Price" range value="20,80" format="currency" currency="EUR"></ki-slider>
-<ki-slider label="Exposure" centered min="-50" max="50" value="-20"></ki-slider>
+<ki-slider style="inline-size:min(100%,22rem)" label="Volume" value="60" marks="5" format="percent"></ki-slider>
+<ki-slider style="inline-size:min(100%,22rem)" label="Price" range value="20,80" format="currency" currency="EUR"></ki-slider>
+<ki-slider style="inline-size:min(100%,22rem)" label="Exposure" centered min="-50" max="50" value="-20"></ki-slider>
 <ki-slider label="Bass" orientation="vertical" max="10" value="4"></ki-slider>
 ```
 

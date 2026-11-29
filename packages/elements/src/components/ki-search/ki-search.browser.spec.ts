@@ -1,6 +1,7 @@
 // @spec:099-ki-search
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import material3Css from '@kimen/tokens/css/material3?raw';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
@@ -32,7 +33,7 @@ const searchbox = () => page.getByRole('searchbox', { name: 'Search Kimen' });
 
 beforeAll(() => {
   defineAllComponents();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -70,9 +71,9 @@ async function mount(
   return search;
 }
 
-function part(search: SearchElement, name: string): HTMLElement {
-  const element = search.shadowRoot?.querySelector<HTMLElement>(`[part~="${name}"]`);
-  if (!element) throw new Error(`Search part ${name} is missing`);
+function part(host: HTMLElement, name: string): HTMLElement {
+  const element = host.shadowRoot?.querySelector<HTMLElement>(`[part~="${name}"]`);
+  if (!element) throw new Error(`${host.localName} part ${name} is missing`);
   return element;
 }
 
@@ -159,8 +160,8 @@ it.each([599, 600])('S4 honors the auto breakpoint at %dpx', async (width) => {
     await expect
       .poll(() => {
         const bar = part(search, 'bar').getBoundingClientRect();
-        const list = page.getByRole('listbox').element().getBoundingClientRect();
-        return Math.abs(bar.bottom - list.top) < 12 && Math.abs(bar.left - list.left) < 2;
+        const view = part(search, 'view').getBoundingClientRect();
+        return Math.abs(bar.bottom - view.top) < 12 && Math.abs(bar.left - view.left) < 2;
       })
       .toBe(true);
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
@@ -393,6 +394,312 @@ it('S20 shows the open view without motion when reduced motion is requested', as
     const search = await mount('mode="docked" open');
     await expect.element(page.getByRole('listbox')).toBeVisible();
     expect(part(search, 'view').getAnimations({ subtree: true })).toHaveLength(0);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S23 paints a medium onmars field with a distinct hover edge', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const search = await mount('mode="docked" value="dialog"');
+    await expect.element(searchbox()).toBeVisible();
+    const bar = part(search, 'bar');
+    const paint = getComputedStyle(bar);
+    expect(bar.getBoundingClientRect().height).toBe(40);
+    expect(paint.borderStartStartRadius).toBe('10px');
+    expect(paint.borderBlockStartWidth).toBe('1px');
+    expect(getComputedStyle(query(search)).fontSize).toBe('13px');
+    const clear = page.getByRole('button', { name: 'Clear search' });
+    expect(clear.element().getBoundingClientRect().width).toBe(32);
+    const restingEdge = paint.borderBlockStartColor;
+    await page.getByRole('search', { name: 'Search Kimen' }).hover();
+    await expect.poll(() => paint.borderBlockStartColor).not.toBe(restingEdge);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S24 paints a raised dock with a four-pixel gap and inset, and rounded options', async () => {
+  const search = await mount('mode="docked" open');
+  const option = page.getByRole('option', { name: /^Dialog/ });
+  await expect.element(option).toBeVisible();
+  const bar = part(search, 'bar').getBoundingClientRect();
+  const view = part(search, 'view');
+  const bounds = view.getBoundingClientRect();
+  const paint = getComputedStyle(view);
+  expect(bounds.top - bar.bottom).toBeCloseTo(4);
+  expect(option.element().getBoundingClientRect().top - bounds.top).toBeCloseTo(5);
+  expect(paint.borderBlockStartWidth).toBe('1px');
+  expect(paint.borderStartStartRadius).toBe('12px');
+  expect(paint.boxShadow).not.toBe('none');
+  expect(getComputedStyle(option.element()).borderStartStartRadius).toBe('8px');
+  const recent = page.getByRole('button', { name: 'button tokens', exact: true });
+  expect(getComputedStyle(recent.element()).borderStartStartRadius).toBe('8px');
+});
+
+it('S26 rings the focused onmars field like the medium input', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const reference = document.createElement('ki-input');
+    reference.setAttribute('label', 'Reference field');
+    fixture.append(reference);
+    const search = await mount('mode="docked" value="dialog"');
+    const field = page.getByRole('textbox', { name: 'Reference field' });
+    await expect.element(field).toBeVisible();
+    const ring = (element: Element) => {
+      const paint = getComputedStyle(element);
+      return {
+        style: paint.outlineStyle,
+        width: paint.outlineWidth,
+        color: paint.outlineColor,
+        offset: paint.outlineOffset,
+        halo: paint.boxShadow,
+      };
+    };
+    field.element().focus();
+    const expected = ring(part(reference, 'field'));
+    expect(expected.style).toBe('solid');
+    query(search).focus();
+    await expectShadowFocus(search, searchbox());
+    expect(ring(part(search, 'bar'))).toEqual(expected);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+function comparison(scheme: 'light' | 'dark', markup: string, density = 'default'): HTMLElement {
+  const region = document.createElement('section');
+  region.dataset.kiTheme = 'onmars';
+  region.dataset.kiColorScheme = scheme;
+  region.dataset.kiDensity = density;
+  region.innerHTML = markup;
+  fixture.append(region);
+  return region;
+}
+
+async function compareInput(scheme: 'light' | 'dark', density?: string) {
+  const region = comparison(
+    scheme,
+    '<ki-input size="md" label="Reference field" value="dialog"></ki-input>',
+    density,
+  );
+  const search = await mount('mode="docked" value="dialog"', '', region);
+  const input = region.querySelector('ki-input');
+  if (!input) throw new Error('Reference field is missing');
+  const reference = page.getByRole('textbox', { name: 'Reference field' });
+  await expect.element(reference).toBeVisible();
+  await expect.element(searchbox()).toBeVisible();
+  return { search, bar: part(search, 'bar'), reference, field: part(input, 'field') };
+}
+
+function paintOf(element: Element, ...properties: string[]): string[] {
+  const style = getComputedStyle(element);
+  return properties.map((property) => style.getPropertyValue(property));
+}
+
+const schemes = ['light', 'dark'] as const;
+const densities = ['default', 'compact', 'touch'] as const;
+const typography = ['font-size', 'font-weight', 'line-height'];
+const radius = 'border-start-start-radius';
+
+it.each(schemes)('S27 matches the small icon-button corner in %s', async (scheme) => {
+  const region = comparison(
+    scheme,
+    '<ki-icon-button size="sm" label="Reference action" icon="x"></ki-icon-button>',
+  );
+  await mount(
+    'mode="docked" value="dialog"',
+    '<button type="button" slot="trailing">Voice search</button>',
+    region,
+  );
+  const reference = page.getByRole('button', { name: 'Reference action' });
+  const clear = page.getByRole('button', { name: 'Clear search' });
+  await expect.element(reference).toBeVisible();
+  await expect.element(clear).toBeVisible();
+  const expected = paintOf(reference.element(), radius);
+  expect(paintOf(clear.element(), radius)).toEqual(expected);
+  expect(paintOf(page.getByRole('button', { name: 'Voice search' }).element(), radius)).toEqual(
+    expected,
+  );
+
+  // The docked view's own action keeps the small corner too.
+  await mount(
+    'mode="docked" open',
+    '<ki-search-suggestion recent>Tokens</ki-search-suggestion>',
+    region,
+  );
+  const remove = page.getByRole('button', { name: 'Remove Tokens' });
+  await expect.element(remove).toBeVisible();
+  expect(paintOf(remove.element(), radius)).toEqual(expected);
+});
+
+it.each(schemes)('S28 matches the medium input hover fill and edge in %s', async (scheme) => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const { bar, reference, field } = await compareInput(scheme);
+    const paint = ['background-color', 'border-block-end-color'];
+    const restingFill = getComputedStyle(field).backgroundColor;
+    await reference.hover();
+    const expected = paintOf(field, ...paint);
+    expect(expected[0]).not.toBe(restingFill);
+    await searchbox().hover();
+    await expect.poll(() => paintOf(bar, ...paint)).toEqual(expected);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it.each(schemes)('S29 matches the medium input focused fill in %s', async (scheme) => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const { search, bar, reference, field } = await compareInput(scheme);
+    reference.element().focus();
+    const expected = getComputedStyle(field).backgroundColor;
+    query(search).focus();
+    await expectShadowFocus(search, searchbox());
+    expect(getComputedStyle(bar).backgroundColor).toBe(expected);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it.each(schemes)('S30 matches the medium input value typography in %s', async (scheme) => {
+  const { search, reference } = await compareInput(scheme);
+  expect(paintOf(query(search), ...typography)).toEqual(
+    paintOf(reference.element(), ...typography),
+  );
+});
+
+it.each(schemes)(
+  'S33 matches the large icon button in the onmars fullscreen view in %s',
+  async (scheme) => {
+    const region = comparison(
+      scheme,
+      '<ki-icon-button size="lg" label="Reference action" icon="x"></ki-icon-button>',
+    );
+    await mount('mode="fullscreen" value="dialog" open', '', region);
+    const reference = page.getByRole('button', { name: 'Reference action' });
+    await expect.element(reference).toBeVisible();
+    const referenceGlyph = reference.element().querySelector('[part="icon"]');
+    if (!referenceGlyph) throw new Error('Reference icon part is missing');
+    const box = (element: Element): number[] => {
+      const bounds = element.getBoundingClientRect();
+      return [bounds.width, bounds.height];
+    };
+    const expected = {
+      box: box(reference.element()),
+      corner: paintOf(reference.element(), radius),
+      glyph: box(referenceGlyph),
+    };
+    expect(expected.box).toEqual([48, 48]);
+    // The collapsed bar stays in the tree behind the modal, so name the dialog's own actions.
+    const dialog = page.getByRole('dialog', { name: 'Search Kimen' });
+    for (const name of ['Back', 'Clear search']) {
+      const action = dialog.getByRole('button', { name });
+      await expect.element(action).toBeVisible();
+      const glyph = action.element().querySelector('ki-icon');
+      if (!glyph) throw new Error(`${name} glyph is missing`);
+      expect({
+        box: box(action.element()),
+        corner: paintOf(action.element(), radius),
+        glyph: box(glyph),
+      }).toEqual(expected);
+      const [width = 0, height = 0] = box(action.element());
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+    }
+  },
+);
+
+describe.each(schemes)('onmars search in %s', (scheme) => {
+  it.each(densities)(
+    'S31 follows medium input height and padding at %s density',
+    async (density) => {
+      const { search, bar, reference, field } = await compareInput(scheme, density);
+      const clear = page.getByRole('button', { name: 'Clear search' });
+      await expect.element(clear).toBeVisible();
+      const padding = ['padding-inline-start', 'padding-inline-end'];
+      expect(bar.getBoundingClientRect().height).toBeCloseTo(field.getBoundingClientRect().height);
+      expect(paintOf(bar, ...padding)).toEqual(paintOf(field, ...padding));
+      expect(paintOf(query(search), ...padding)).toEqual(paintOf(reference.element(), ...padding));
+      const target = clear.element().getBoundingClientRect();
+      const minimum = density === 'touch' ? 44 : 24;
+      expect(target.width).toBeGreaterThanOrEqual(minimum);
+      expect(target.height).toBeGreaterThanOrEqual(minimum);
+    },
+  );
+
+  it.each(densities)(
+    'S32 follows menu item geometry and typography at %s density',
+    async (density) => {
+      const region = comparison(
+        scheme,
+        `
+      <ki-button id="reference-menu-anchor">Actions</ki-button>
+      <ki-menu anchor="reference-menu-anchor" open>
+        <ki-menu-item value="reference">Reference option</ki-menu-item>
+      </ki-menu>
+    `,
+        density,
+      );
+      await mount(
+        'mode="docked" open',
+        `
+      <ki-search-suggestion value="dialog">Dialog</ki-search-suggestion>
+      <ki-search-suggestion recent>Tokens</ki-search-suggestion>
+    `,
+        region,
+      );
+      const reference = page.getByRole('menuitem', { name: 'Reference option' });
+      const option = page.getByRole('option', { name: 'Dialog' });
+      const recent = page.getByRole('button', { name: 'Tokens', exact: true });
+      await expect.element(reference).toBeVisible();
+      await expect.element(option).toBeVisible();
+      await expect.element(recent).toBeVisible();
+      const geometry = [
+        'padding-block-start',
+        'padding-block-end',
+        'padding-inline-start',
+        'padding-inline-end',
+        radius,
+      ];
+      const expected = reference.element();
+      for (const row of [option.element(), recent.element()]) {
+        expect(row.getBoundingClientRect().height).toBeCloseTo(
+          expected.getBoundingClientRect().height,
+        );
+        expect(paintOf(row, ...geometry)).toEqual(paintOf(expected, ...geometry));
+        expect(paintOf(row, ...typography)).toEqual(paintOf(expected, ...typography));
+      }
+      expect(paintOf(option.getByText('Dialog').element(), ...typography)).toEqual(
+        paintOf(expected, ...typography),
+      );
+      expect(paintOf(recent.getByText('Tokens').element(), ...typography)).toEqual(
+        paintOf(expected, ...typography),
+      );
+    },
+  );
+});
+
+it.each(schemes)('retains Material 3 search styles inside an onmars %s region', async (scheme) => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const outer = comparison(scheme, '<section data-ki-theme="material3"></section>', 'compact');
+    const region = outer.querySelector('section');
+    if (!region) throw new Error('Material 3 region is missing');
+    const search = await mount('mode="docked" value="dialog"', '', region);
+    await expect.element(searchbox()).toBeVisible();
+    const bar = part(search, 'bar');
+    const restingFill = getComputedStyle(bar).backgroundColor;
+    const clear = page.getByRole('button', { name: 'Clear search' });
+    expect(bar.getBoundingClientRect().height).toBe(56);
+    expect(paintOf(clear.element(), radius)).toEqual(paintOf(bar, radius));
+    expect(getComputedStyle(query(search)).lineHeight).toBe(getComputedStyle(bar).lineHeight);
+    await searchbox().hover();
+    expect(getComputedStyle(bar).backgroundColor).toBe(restingFill);
+    query(search).focus();
+    await expectShadowFocus(search, searchbox());
+    expect(getComputedStyle(bar).backgroundColor).toBe(restingFill);
   } finally {
     await browser.emulateReducedMotion(null);
   }

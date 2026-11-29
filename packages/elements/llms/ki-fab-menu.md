@@ -91,9 +91,9 @@ None.
 - `--ki-fab-fg`: Ink on the tinted secondary FAB. Default: `var(--ki-text-primary-on-primary-light)`.
 - `--ki-fab-font-family`: Typeface for FAB labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
-- `--ki-fab-hover-bg`: Fill when hovered. Default: `var(--ki-fab-bg)`.
+- `--ki-fab-hover-bg`: Fill when hovered: the resting tint under the hover layer. Default: `var(--ki-fab-bg)`.
 - `--ki-fab-hover-overlay`: Layer when hovered. Default: `var(--ki-button-secondary-hover-overlay)`.
-- `--ki-fab-hover-shadow`: FAB elevation for a pointer that can hover. Default: `var(--ki-elevation-e4)`.
+- `--ki-fab-hover-shadow`: FAB elevation for a pointer that can hover. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)`.
 - `--ki-fab-icon-size`: Glyph size of the default FAB. Default: onmars `var(--ki-button-lg-icon-size)`, material3 `var(--ki-glyph-size-lg)`.
 - `--ki-fab-menu-gap`: Gap between two stacked actions. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-fab-menu-scrim-backdrop-filter`: Complete optional filter behind the scrim. Default: `var(--ki-effect-component-no-backdrop-filter)`.
@@ -104,15 +104,16 @@ None.
 - `--ki-fab-menu-trigger-bg`: Fill of the closed trigger in the default secondary variant: the secondary FAB's tonal fill, or in onmars v2 the primary FAB ink, so the accent stays on selection, links and focus. Default: onmars `var(--ki-fab-primary-bg)`, material3 `var(--ki-surface-primary-low-em)`.
 - `--ki-fab-menu-trigger-fg`: Glyph ink on the closed secondary trigger. Default: onmars `var(--ki-fab-primary-fg)`, material3 `var(--ki-text-primary-on-primary-light)`.
 - `--ki-fab-menu-trigger-gap`: Gap between the last action and the FAB. Default: `var(--ki-layout-spacing-md)`.
-- `--ki-fab-menu-trigger-hover-bg`: Fill when hovered. Default: `var(--ki-fab-menu-trigger-bg)`.
+- `--ki-fab-menu-trigger-hover-bg`: Fill when hovered. Default: onmars `var(--ki-fab-primary-hover-bg)`, material3 `var(--ki-fab-menu-trigger-bg)`.
 - `--ki-fab-menu-trigger-hover-overlay`: Layer when hovered. Default: `var(--ki-button-primary-hover-overlay)`.
 - `--ki-fab-mobile-nav-block-size`: Height to reserve for mobile navigation, excluding the safe-area inset. Default: `var(--ki-layout-spacing-zero)`.
 - `--ki-fab-offset`: Fixed FAB gap to the viewport edge or mobile navigation. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-fab-primary-bg`: Strong primary FAB fill. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-fab-primary-fg`: Ink on the strong primary FAB. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-fab-radius`: Corner radius of the default FAB size. Default: onmars `var(--ki-button-lg-radius)`, material3 `var(--ki-radius-component-2xl)`.
-- `--ki-fab-shadow`: Resting FAB elevation. Default: `var(--ki-elevation-e3)`.
+- `--ki-fab-shadow`: Resting FAB elevation. Default: onmars `var(--ki-elevation-e2)`, material3 `var(--ki-elevation-e3)`.
 - `--ki-fab-size`: Minimum FAB footprint in the default size. Default: onmars `var(--ki-button-lg-height)`, material3 `var(--ki-layout-floating-action-md)`.
+- `--ki-fab-state-easing`: Easing for hover and press transitions. Default: onmars `var(--ki-motion-easing-standard)`, material3 `var(--ki-motion-easing-out)`.
 - `--ki-fab-surface-bg`: Raised surface FAB fill. Default: `var(--ki-surface-s1)`.
 - `--ki-fab-surface-fg`: Ink on the raised surface FAB. Default: `var(--ki-text-primary-high-em)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
@@ -127,9 +128,9 @@ None.
 | --- | --- | --- | --- | --- | --- |
 | primary | — | active | `--ki-fab-primary-active-bg` | `var(--ki-fab-primary-bg)` | Fill when pressed. |
 | primary | — | active | `--ki-fab-primary-active-overlay` | `var(--ki-button-primary-active-overlay)` | Layer when pressed. |
-| primary | — | hover | `--ki-fab-primary-hover-bg` | `var(--ki-fab-primary-bg)` | Fill when hovered. |
+| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-surface-primary-med-em-hover)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
 | primary | — | hover | `--ki-fab-primary-hover-overlay` | `var(--ki-button-primary-hover-overlay)` | Layer when hovered. |
 | surface | — | active | `--ki-fab-surface-active-bg` | `var(--ki-fab-surface-bg)` | Fill when pressed. |
 | surface | — | active | `--ki-fab-surface-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
-| surface | — | hover | `--ki-fab-surface-hover-bg` | `var(--ki-fab-surface-bg)` | Fill when hovered. |
+| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
 | surface | — | hover | `--ki-fab-surface-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |

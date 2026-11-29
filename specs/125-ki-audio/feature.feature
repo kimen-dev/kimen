@@ -71,6 +71,19 @@ Feature: Play a voice note or recording
   # Family: theming
   # S7
   Scenario: A semantic token changes the painted card
-    Given "Interview" uses the theme's raised surface
-    When the page changes the raised-surface token
+    Given "Interview" uses the onmars card surface
+    When the page changes the card background token
     Then the card repaints in that color
+
+  # S12
+  Scenario: A theme controls the playback speed selector edge
+    Given Interview can play at multiple speeds
+    When the theme customizes the speed selector border
+    Then the selector paints that border
+
+  # S13
+  Scenario: The speed selector rests in the select ink beside a neutral mute control
+    Given Interview can play at multiple speeds in the onmars theme
+    When the player is at rest
+    Then the speed selector uses the resting ink of a select
+    And the mute control keeps the neutral ink of a quaternary button

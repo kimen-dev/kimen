@@ -182,3 +182,11 @@ Feature: ki-prompt-input composes an assistant message
       | Attach files |
       | Send         |
       | Stop         |
+
+  # S25
+  Scenario: The onmars composer focus ring follows the large button corner
+    Given an empty onmars composer and a large button
+    When the person focuses the draft
+    Then the empty draft and button have the same height
+    And the field and button have the same corner radius
+    And the field shows one focus indicator around its outline

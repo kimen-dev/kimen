@@ -9,6 +9,7 @@ const styles = document.createElement('style');
 const fixture = document.createElement('main');
 const media = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
+  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
 };
 
 beforeAll(() => {
@@ -52,6 +53,55 @@ it('S1 selects a filter, renders its check, and reports selection', async () => 
     expect.objectContaining({ detail: { selected: true } }),
   );
 });
+
+it.each(['light', 'dark'])(
+  'S18 uses the %s onmars secondary toggle shape and palette',
+  async (scheme) => {
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    try {
+      await media.emulateReducedMotion('reduce');
+      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+      fixture.innerHTML =
+        '<ki-chip>Design</ki-chip><ki-button size="sm">Action</ki-button><ki-button toggle selected>Toggle</ki-button>';
+      const filter = page.getByRole('button', { name: 'Design' });
+      const action = page.getByRole('button', { name: 'Action' });
+      const toggle = page.getByRole('button', { name: 'Toggle' });
+      await expect.element(filter).toHaveAttribute('aria-pressed', 'false');
+      await expect.element(action).toBeVisible();
+      await expect.element(toggle).toHaveAttribute('aria-pressed', 'true');
+      const chip = filter.element();
+      expect(getComputedStyle(chip).borderStartStartRadius).toBe(
+        getComputedStyle(action.element()).borderStartStartRadius,
+      );
+
+      await filter.click();
+
+      await expect.element(filter).toHaveAttribute('aria-pressed', 'true');
+      const selected = getComputedStyle(chip);
+      const reference = getComputedStyle(toggle.element());
+      expect(selected.borderStartStartRadius).toBe(reference.borderStartStartRadius);
+      expect(selected.backgroundColor).toBe(reference.backgroundColor);
+      expect(selected.color).toBe(reference.color);
+      expect(selected.borderBlockStartColor).toBe(selected.backgroundColor);
+      expect(selected.transitionDuration).toBe('0s');
+      fixture.style.setProperty('--ki-chip-selected-radius', '6px');
+      expect(selected.borderStartStartRadius).toBe('6px');
+
+      // With motion allowed, the corner change animates over the toggle's duration.
+      await media.emulateReducedMotion(null);
+      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(false);
+      const animated = selected.transitionProperty.split(', ');
+      const durations = selected.transitionDuration.split(', ');
+      expect(animated).toContain('border-radius');
+      expect(durations[animated.indexOf('border-radius')]).toBe(reference.transitionDuration);
+      expect(reference.transitionDuration).not.toBe('0s');
+    } finally {
+      fixture.removeAttribute('style');
+      fixture.removeAttribute('data-ki-color-scheme');
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
 
 it('S3 S9 exposes one plain, text-named button and emits its contextual action', async () => {
   fixture.innerHTML =

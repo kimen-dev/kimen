@@ -212,3 +212,71 @@ Feature: TopNav
     When the user tabs through the navigation
     Then focus visits every primary link in authored order before the global actions
     And the panel closes when focus leaves navigation
+
+  # Family: theming
+  # S33
+  Scenario Outline: An onmars bar uses the extra-large button height
+    Given a default <variant> and an extra-large button in the onmars theme
+    When the bar appears on one row
+    Then the bar and button have the same height
+
+    Examples:
+      | variant |
+      | header  |
+      | app bar |
+
+  # Family: theming
+  # S34
+  Scenario Outline: A tall onmars app bar fits the displayed title rows
+    Given a <size> onmars app bar with a heading and <subtitle>
+    When the bar expands
+    Then it fits the title rows and their spacing below an extra-large button height control row
+
+    Examples:
+      | size | subtitle   |
+      | lg   | no subtitle |
+      | lg   | a subtitle  |
+      | xl   | no subtitle |
+      | xl   | a subtitle  |
+
+  # Family: theming
+  # S35
+  Scenario: An onmars app bar collapses to the extra-large button height
+    Given a tall onmars app bar with a title and subtitle and scroll collapse enabled
+    When the person scrolls past the expanded title rows
+    Then the bar animates to the height of an extra-large button
+
+  # Family: theming
+  # S36
+  Scenario Outline: A coarse-pointer onmars bar leaves room around its controls
+    Given a <variant> in the onmars theme with 44 pixel controls on a coarse pointer
+    When the bar appears on one row
+    Then it has the same height as an extra-large button
+    And each control has at least 6 pixels of block-edge clearance
+
+    Examples:
+      | variant |
+      | header  |
+      | app bar |
+
+  # Family: theming
+  # S37
+  Scenario Outline: A small onmars bar uses the large button height and a medium trigger
+    Given a small <variant> with a menu trigger, a large button and a medium icon button in the onmars theme
+    When the bar appears on one row
+    Then the bar and the large button have the same height
+    And the menu trigger and the medium icon button have the same size and corner radius
+
+    Examples:
+      | variant |
+      | header  |
+      | app bar |
+
+  # Family: theming
+  # S38
+  Scenario: The extra-large onmars app bar title takes the next heading step
+    Given large and extra-large onmars app bars with a heading
+    When the bars expand
+    Then the large heading keeps the second heading step
+    And the extra-large heading uses the display typeface at the third heading step
+    And the extra-large bar fits that heading below its control row

@@ -203,3 +203,46 @@ Feature: ki-carousel presents a sequence of slides
     When the reader navigates to a taller slide
     Then its viewport keeps the themed width
     And the tallest slide still fits in the viewport
+
+  # Amendment A3 (decided 2026-11-29): onmars navigation and corners
+
+  # S29
+  Scenario Outline: The onmars carousel matches the small outline control and card corners
+    Given an onmars carousel using the <layout> layout
+    When the carousel appears
+    Then its arrows match the resting small outline icon button without elevation
+    And its viewport and slides have the card corner radius
+
+    Examples:
+      | layout       |
+      | single       |
+      | multi-browse |
+      | hero         |
+      | uncontained  |
+      | full-screen  |
+
+  # Amendment A4 (decided 2026-11-29): onmars arrows hover and press as the small outline icon button
+
+  # S30
+  Scenario Outline: An onmars arrow hovers like the small outline icon button
+    Given an enabled onmars navigation arrow in the <scheme> color scheme
+    When the reader hovers over the arrow
+    Then its fill, border and ink match a hovered small outline icon button
+
+    Examples:
+      | scheme |
+      | light  |
+      | dark   |
+
+  # S31
+  Scenario Outline: An onmars arrow presses like the small outline icon button
+    Given an enabled onmars navigation arrow in the <scheme> color scheme and a reader who <motion>
+    When the reader presses the arrow
+    Then the arrow <response>, as a pressed small outline icon button does
+
+    Examples:
+      | scheme | motion                  | response                                                    |
+      | light  | allows motion           | keeps its resting paint and dips to 96% with its glyph at 92% |
+      | dark   | allows motion           | keeps its resting paint and dips to 96% with its glyph at 92% |
+      | light  | requests reduced motion | keeps its resting paint and size                            |
+      | dark   | requests reduced motion | keeps its resting paint and size                            |

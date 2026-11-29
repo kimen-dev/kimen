@@ -463,4 +463,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.stderr.write(result.stderr);
     process.exit(1);
   }
+  const source = '.specify/templates/agents-template.md';
+  const agents = await readFile(resolve(workspaceRoot, source), 'utf8');
+  await writeFile(
+    resolve(workspaceRoot, 'AGENTS.md'),
+    `<!-- Generated from ${source} by pnpm regen. -->\n\n${agents}`,
+  );
 }

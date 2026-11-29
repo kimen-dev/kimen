@@ -104,3 +104,14 @@ Feature: Sidebar navigation for grouped application sections
     Then the title is closer to its first destination than to the preceding destination
     And the title is separated from the current row's background
     And the title uses the configured group insets
+
+  # S16
+  Scenario Outline: Onmars sidebar rows follow the medium button scale
+    Given an onmars sidebar and a medium button
+    When the sidebar is shown in <mode> mode
+    Then the destination row and the button have the same height and corner radius
+
+    Examples:
+      | mode     |
+      | expanded |
+      | rail     |

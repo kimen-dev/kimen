@@ -14,6 +14,7 @@
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import ts from 'typescript';
 
 import { readComponentMetadata } from '../../packages/elements/scripts/component-metadata.mjs';
 import { readComponentCss } from './token-inventory.mjs';
@@ -57,6 +58,107 @@ function renderedTags(script) {
     for (const [, piece] of script.matchAll(calls)) tags.push(`ki-${piece}`);
   }
   return tags;
+}
+function jsxAttribute(element, name) {
+  const attribute = element.attributes.properties.find(
+    (attribute) =>
+      ts.isJsxAttribute(attribute) &&
+      ts.isIdentifier(attribute.name) &&
+      attribute.name.text === name,
+  );
+  const value = attribute?.initializer;
+  return value && ts.isJsxExpression(value) ? value.expression : value;
+}
+
+// Inspect the host and the primary JSX it renders. A neutral layout wrapper
+// can contain the public button part. Other descendants belong to their own
+// controls, such as a close button inside a dialog or a button in a landmark.
+function rendersPrimaryButton(script, componentPart) {
+  const file = ts.createSourceFile(
+    'component.tsx',
+    script,
+    ts.ScriptTarget.Latest,
+    false,
+    ts.ScriptKind.TSX,
+  );
+  return file.statements.some((statement) => {
+    if (!ts.isClassDeclaration(statement)) return false;
+    const methods = new Map(
+      statement.members
+        .filter(ts.isMethodDeclaration)
+        .map((method) => [method.name.getText(file), method]),
+    );
+    const visiting = new Set();
+
+    function childrenHaveButton(children, direct) {
+      const rendered = children.filter(
+        (child) => !ts.isJsxText(child) && (!ts.isJsxExpression(child) || child.expression),
+      );
+      const onlyRoot = direct && rendered.length === 1;
+      return rendered.some((child) => isButton(child, onlyRoot));
+    }
+
+    function returnsButton(method, direct) {
+      const visit = (node) => {
+        if (ts.isReturnStatement(node)) return isButton(node.expression, direct);
+        if (ts.isFunctionLike(node)) return false;
+        return ts.forEachChild(node, (child) => visit(child) || undefined);
+      };
+      if (!method?.body || visiting.has(method)) return false;
+      visiting.add(method);
+      const found = visit(method.body);
+      visiting.delete(method);
+      return found;
+    }
+
+    function isButton(node, direct) {
+      if (!node) return false;
+      if (ts.isParenthesizedExpression(node) || ts.isJsxExpression(node)) {
+        return isButton(node.expression, direct);
+      }
+      if (ts.isConditionalExpression(node)) {
+        return isButton(node.whenTrue, direct) || isButton(node.whenFalse, direct);
+      }
+      if (
+        ts.isBinaryExpression(node) &&
+        node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+      ) {
+        return isButton(node.right, direct);
+      }
+      if (
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.expression.kind === ts.SyntaxKind.ThisKeyword
+      ) {
+        return returnsButton(methods.get(node.expression.name.getText(file)), direct);
+      }
+      if (ts.isArrayLiteralExpression(node)) return childrenHaveButton(node.elements, direct);
+      if (ts.isJsxFragment(node)) return childrenHaveButton(node.children, direct);
+      if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node)) return false;
+
+      const element = ts.isJsxElement(node) ? node.openingElement : node;
+      const tag = element.tagName.getText(file);
+      const role = jsxAttribute(element, 'role');
+      const part = jsxAttribute(element, 'part');
+      const roleName = role && ts.isStringLiteral(role) ? role.text : undefined;
+      // With sibling roots, require the main control's part name. Secondary
+      // controls such as a carousel's rotation button can also be siblings.
+      const buttonPart =
+        part &&
+        ts.isStringLiteral(part) &&
+        ['button', 'control', 'trigger', componentPart].includes(part.text);
+      if ((direct || buttonPart) && (role ? roleName === 'button' : tag === 'button')) return true;
+      if (!ts.isJsxElement(node)) return false;
+      if (roleName && roleName !== 'none' && roleName !== 'presentation') return false;
+      if (tag === 'Host') return childrenHaveButton(node.children, direct);
+      if (!part && !role && (tag === 'div' || tag === 'span')) {
+        return childrenHaveButton(node.children, false);
+      }
+      return false;
+    }
+
+    return returnsButton(methods.get('render'), true);
+  });
 }
 const SCRIPT = /\.tsx?$/u;
 // Tests, stories, galleries and declarations are not the component.
@@ -102,6 +204,7 @@ export async function readComponentTokenUsage({ componentsRoot }) {
     usage.set(tag, {
       tokens: new Set([...text.matchAll(READ_TOKEN)].map((match) => match[1])),
       renders,
+      primaryButton: scripts.some((script) => rendersPrimaryButton(script, tag.slice(3))),
     });
   }
   return usage;

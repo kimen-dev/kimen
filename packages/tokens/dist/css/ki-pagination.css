@@ -352,7 +352,7 @@
   --ki-icon-size-lg:var(--ki-glyph-size-lg);
   --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
   --ki-pagination-item-size:var(--ki-layout-spacing-12xl);
-  --ki-pagination-item-radius:var(--ki-radius-component-sm);
+  --ki-pagination-item-radius:var(--ki-radius-component-md);
   --ki-pagination-item-bg:var(--ki-surface-transparent);
   --ki-pagination-item-fg:var(--ki-text-supporting);
   --ki-pagination-item-hover-bg:var(--ki-surface-s2);
@@ -364,6 +364,10 @@
   --ki-pagination-gap:var(--ki-layout-spacing-xs);
   --ki-pagination-compact-gap:var(--ki-layout-spacing-xl);
   --ki-pagination-more-gap:var(--ki-layout-spacing-md);
+  --ki-pagination-arrow-fg:var(--ki-pagination-item-fg);
+  --ki-pagination-arrow-hover-bg:var(--ki-pagination-item-hover-bg);
+  --ki-pagination-arrow-hover-fg:var(--ki-pagination-item-hover-fg);
+  --ki-pagination-link-arrow-icon-size:var(--ki-space-5xl);
   --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 

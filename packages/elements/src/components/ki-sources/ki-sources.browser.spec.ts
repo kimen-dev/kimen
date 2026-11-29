@@ -1,11 +1,27 @@
 // @spec:110-ki-sources
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { expect, it } from 'vitest';
-import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
-import { page } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
-import { definitions, sourcesFixture } from '../../../browser-tests/sources-fixture';
+import {
+  definitions,
+  shadowLinkHasFocus,
+  sourcesFixture,
+} from '../../../browser-tests/sources-fixture';
+import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
+import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
+import { defineCustomElement as defineIcon } from '../../../dist/components/ki-icon.js';
 
 const fixture = sourcesFixture();
+defineButton();
+defineIcon();
+const { accessibilityTree, emulateColorScheme, emulateReducedMotion } = commands as unknown as {
+  accessibilityTree: () => Promise<
+    { role: string; name: string; focusable: boolean; expanded: boolean | null }[] | null
+  >;
+  emulateColorScheme: (value: 'dark' | 'light' | null) => Promise<void>;
+  emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+};
 
 function titles(): string[] {
   const list = fixture.querySelector('ki-sources')?.shadowRoot;
@@ -106,4 +122,284 @@ it('S17 double-clicking the sources summary leaves it closed without selecting t
   if (!host) throw new Error('Missing sources');
   expect(host.shadowRoot?.querySelector('details')?.open).toBe(false);
   expectNoTextSelection(host);
+});
+
+// The reference control of S18 and S19: a real small secondary ki-button with
+// the same label and an end chevron, so the summary is measured against the
+// button itself rather than against numbers copied from it.
+const reference = `<p><ki-button size="sm" variant="secondary">2 sources<ki-icon slot="end" name="chevron-down"></ki-icon></ki-button></p>`;
+
+// Every painted trait of the two controls. The button's resting shadow is a
+// transparent zero offset (no paint), and a control on the page carries none,
+// so the shadow is not compared.
+const paintedTraits = [
+  'background-color',
+  'background-image',
+  'backdrop-filter',
+  'border-top-color',
+  'border-right-color',
+  'border-bottom-color',
+  'border-left-color',
+  'border-top-style',
+  'border-right-style',
+  'border-bottom-style',
+  'border-left-style',
+  'border-top-width',
+  'border-right-width',
+  'border-bottom-width',
+  'border-left-width',
+  'border-top-left-radius',
+  'border-top-right-radius',
+  'border-bottom-right-radius',
+  'border-bottom-left-radius',
+  'color',
+  'cursor',
+  'font-family',
+  'font-size',
+  'font-weight',
+  'line-height',
+] as const;
+
+interface Control {
+  readonly box: HTMLElement;
+  readonly label: Node;
+  readonly chevron: Element;
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+// Paint, size and the positions of the label and chevron inside the box. The
+// label starts after the border and inset alone, so a native disclosure marker
+// painted before it would move it in every engine.
+function appearance({ box, label, chevron }: Control) {
+  const style = getComputedStyle(box);
+  const outer = box.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(label);
+  const text = range.getBoundingClientRect();
+  const icon = chevron.getBoundingClientRect();
+  const paint = Object.fromEntries(
+    paintedTraits.map((name) => [name, style.getPropertyValue(name)]),
+  ) as Record<(typeof paintedTraits)[number], string>;
+  return {
+    ...paint,
+    blockSize: round(outer.height),
+    inlineSize: round(outer.width),
+    labelStart: round(text.left - outer.left),
+    labelTop: round(text.top - outer.top),
+    chevronEnd: round(outer.right - icon.right),
+    chevronTop: round(icon.top - outer.top),
+    chevronSize: [round(icon.width), round(icon.height)],
+  };
+}
+
+async function summaryAndButton(): Promise<{ summary: Control; button: Control; host: Element }> {
+  fixture.innerHTML = `<ki-sources>${definitions}</ki-sources>${reference}`;
+  const sources = fixture.querySelector('ki-sources');
+  const host = fixture.querySelector('ki-button');
+  await expect
+    .poll(() => sources?.shadowRoot?.querySelector('summary')?.checkVisibility())
+    .toBe(true);
+  await expect
+    .poll(() => host?.shadowRoot?.querySelector('button'))
+    .toBeInstanceOf(HTMLButtonElement);
+  const box = sources?.shadowRoot?.querySelector('summary');
+  const chevron = box?.querySelector('ki-icon');
+  const button = host?.shadowRoot?.querySelector('button');
+  const buttonChevron = host?.querySelector('ki-icon');
+  if (!box?.firstChild || !chevron || !host?.firstChild || !button || !buttonChevron) {
+    throw new Error('Missing summary or reference button');
+  }
+  for (const icon of [chevron, buttonChevron]) {
+    await expect.poll(() => icon.shadowRoot?.querySelector('svg')).toBeInstanceOf(SVGElement);
+  }
+  return {
+    summary: { box, label: box.firstChild, chevron },
+    button: { box: button, label: host.firstChild, chevron: buttonChevron },
+    host,
+  };
+}
+
+// WebKit re-evaluates the media queries of a shadow tree only while it is in
+// the document, so every preference is emulated after the components mount.
+async function preferReducedMotion(reduce: boolean): Promise<void> {
+  await emulateReducedMotion(reduce ? 'reduce' : 'no-preference');
+  await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(reduce);
+}
+
+async function pressed<T>(target: Element, read: () => T): Promise<T> {
+  await userEvent.pointer({ target, keys: '[MouseLeft>]' });
+  try {
+    return read();
+  } finally {
+    await userEvent.pointer({ target, keys: '[/MouseLeft]' });
+  }
+}
+
+it('S18 renders the onmars summary as a small outlined control with one visible marker', async () => {
+  try {
+    const { summary, button } = await summaryAndButton();
+    await preferReducedMotion(true);
+    const style = getComputedStyle(summary.box);
+    expect(style.blockSize).toBe('32px');
+    expect(style.borderStartStartRadius).toBe('8px');
+    expect(style.borderInlineStartWidth).toBe('1px');
+    expect(style.borderInlineStartColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(style.fontSize).toBe('13px');
+    expect(style.fontWeight).toBe('600');
+    expect(style.listStyleType).toBe('none');
+    const resting = appearance(summary);
+    expect(resting.labelStart).toBe(12);
+    expect(resting.chevronEnd).toBe(8);
+    expect(resting).toEqual(appearance(button));
+    expect((summary.chevron as HTMLElement & { name?: string }).name).toBe('chevron-down');
+    expect(summary.chevron.checkVisibility()).toBe(true);
+    expect(getComputedStyle(summary.chevron).rotate).toBe('none');
+
+    await emulateColorScheme('dark');
+    await expect.poll(() => matchMedia('(prefers-color-scheme: dark)').matches).toBe(true);
+    await expect.poll(() => appearance(summary).color).not.toBe(resting.color);
+    expect(appearance(summary)).toEqual(appearance(button));
+  } finally {
+    await emulateColorScheme(null);
+    await emulateReducedMotion(null);
+  }
+});
+
+it('S19 shows a hover layer and dips while the onmars summary is pressed', async () => {
+  try {
+    await parkPointer();
+    const { summary, button, host } = await summaryAndButton();
+    await preferReducedMotion(true);
+    const resting = appearance(summary);
+    await userEvent.hover(summary.box);
+    const hovered = appearance(summary);
+    expect(hovered['background-color']).not.toBe(resting['background-color']);
+    expect(hovered['background-image']).not.toBe('none');
+    await userEvent.hover(host);
+    expect(hovered).toEqual(appearance(button));
+
+    // A press keeps the hover layer, and the reduced-motion request removes
+    // the dip.
+    expect(await pressed(summary.box, () => appearance(summary))).toEqual(hovered);
+    expect(await pressed(summary.box, () => getComputedStyle(summary.box).scale)).toBe('none');
+
+    await preferReducedMotion(false);
+    expect(await pressed(summary.box, () => getComputedStyle(summary.box).scale)).toBe('0.98');
+    expect(getComputedStyle(summary.box).scale).toBe('none');
+  } finally {
+    await emulateReducedMotion(null);
+  }
+});
+
+it('S20 toggles the native named summary from the keyboard and turns the chevron without motion', async () => {
+  try {
+    fixture.innerHTML = `<input aria-label="Before sources"><ki-sources>${definitions}</ki-sources><input aria-label="After sources">`;
+    const summary = page.getByText('2 sources', { exact: true });
+    await expect.element(summary).toBeVisible();
+    await preferReducedMotion(true);
+    const control = summary.element();
+    const host = fixture.querySelector('ki-sources');
+    if (!host?.shadowRoot) throw new Error('Missing sources');
+    expect(control.localName).toBe('summary');
+    expect(control.hasAttribute('aria-expanded')).toBe(false);
+    await expect.element(summary).toHaveAccessibleName('2 sources');
+    const chevron = control.querySelector('ki-icon');
+    if (!chevron) throw new Error('Missing summary chevron');
+    expect(chevron.getAttribute('aria-hidden')).toBe('true');
+    expect(getComputedStyle(chevron).transitionDuration).toBe('0s');
+    // The engine's own tree, where it can be read (CDP, Chromium only; null
+    // elsewhere): the summary is still the native disclosure control, and the
+    // engine reports its state.
+    const disclosures = async () =>
+      (await accessibilityTree())?.filter((node) => node.name === '2 sources' && node.focusable);
+    const engine = await disclosures();
+    if (engine !== undefined) {
+      expect(engine).toEqual([
+        expect.objectContaining({ role: 'DisclosureTriangle', expanded: false }),
+      ]);
+    }
+
+    fixture.querySelector('input')?.focus();
+    await userEvent.tab();
+    await expect.poll(() => shadowLinkHasFocus(control)).toBe(true);
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('link', { name: 'Methods', exact: true })).toBeVisible();
+    await expect.poll(() => getComputedStyle(chevron).rotate).toBe('180deg');
+    expect(host.shadowRoot.getAnimations()).toHaveLength(0);
+    await expect.element(summary).toHaveAccessibleName('2 sources');
+    expect(shadowLinkHasFocus(control)).toBe(true);
+    if (engine !== undefined) {
+      expect(await disclosures()).toEqual([
+        expect.objectContaining({ role: 'DisclosureTriangle', expanded: true }),
+      ]);
+    }
+
+    await userEvent.keyboard('[Space]');
+    await expect.poll(() => host.hasAttribute('open')).toBe(false);
+    expect(getComputedStyle(chevron).rotate).toBe('none');
+    await userEvent.keyboard('[Space]');
+    await expect.poll(() => host.hasAttribute('open')).toBe(true);
+    expect(getComputedStyle(chevron).rotate).toBe('180deg');
+    expect(host.shadowRoot.getAnimations()).toHaveLength(0);
+  } finally {
+    await emulateReducedMotion(null);
+  }
+});
+
+it('S21 preserves the Material 3 native marker, appearance and pointer states', async () => {
+  const styles = document.createElement('style');
+  styles.textContent = material3Css;
+  document.head.append(styles);
+  try {
+    fixture.setAttribute('data-ki-theme', 'material3');
+    fixture.innerHTML = `
+      <ki-sources>${definitions}</ki-sources>
+      <details><summary>Native marker</summary></details>`;
+    await parkPointer();
+    const summary = page.getByText('2 sources', { exact: true });
+    await expect.element(summary).toBeVisible();
+    // Motion allowed, so a press that dipped would show.
+    await preferReducedMotion(false);
+    const control = summary.element();
+    const native = page.getByText('Native marker', { exact: true }).element();
+    const style = getComputedStyle(control);
+    // The native summary takes the same type, so its marker sits at the same
+    // place: the count starts exactly where the native label does.
+    for (const property of ['font-family', 'font-size', 'font-weight', 'line-height']) {
+      native.style.setProperty(property, style.getPropertyValue(property));
+    }
+    const labelStart = (element: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element.firstChild ?? element);
+      return round(range.getBoundingClientRect().left - element.getBoundingClientRect().left);
+    };
+    expect(labelStart(control)).toBeGreaterThan(0);
+    expect(labelStart(control)).toBe(labelStart(native));
+    expect(style.display).toBe(getComputedStyle(native).display);
+    expect(style.listStyle).toBe(getComputedStyle(native).listStyle);
+    expect(style.blockSize).toBe('24px');
+    expect(style.borderStartStartRadius).toBe('0px');
+    expect(style.borderInlineStartWidth).toBe('0px');
+    expect(style.paddingInlineStart).toBe('0px');
+    expect(style.fontSize).toBe('14px');
+    native.style.removeProperty('font-weight');
+    expect(style.fontWeight).toBe(getComputedStyle(native).fontWeight);
+    const chevron = control.querySelector('ki-icon');
+    if (!chevron) throw new Error('Missing summary chevron');
+    expect(chevron.checkVisibility()).toBe(false);
+    const resting = [style.backgroundColor, style.backgroundImage];
+    await summary.hover();
+    expect([style.backgroundColor, style.backgroundImage]).toEqual(resting);
+    expect(
+      await pressed(control, () => [style.backgroundColor, style.backgroundImage, style.scale]),
+    ).toEqual([...resting, 'none']);
+    await expect.element(page.getByRole('link', { name: 'Methods', exact: true })).toBeVisible();
+    expect(chevron.checkVisibility()).toBe(false);
+  } finally {
+    styles.remove();
+    await emulateReducedMotion(null);
+  }
 });

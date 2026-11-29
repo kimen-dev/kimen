@@ -9,6 +9,10 @@
         "radius": {
           "$value": "{ki.corner.navigation-row}",
           "$description": "Material 3 row corner."
+        },
+        "height": {
+          "$value": "{ki.side-navigation.row-height}",
+          "$description": "Base row and toggle height before density adjustment."
         }
       },
       "group": {

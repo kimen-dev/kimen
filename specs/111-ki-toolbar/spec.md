@@ -11,11 +11,11 @@ controls keep their own activation and accessible state.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S17 | |
+| Core behavior | S1, S2, S3, S4, S5, S17, S19 | |
 | Keyboard path | S6, S7, S8, S9, S10, S18 | |
 | Assistive-tech outcome | S11 | |
 | Form participation | | A toolbar groups actions. It has no form value, validity or reset behavior. |
-| Theming | S12, S13, S14, S15, S16 | |
+| Theming | S12, S13, S14, S15, S16, S20 | |
 
 ## Interpretations
 
@@ -27,16 +27,27 @@ Each interpretation is an agent's choice, pending founder confirmation.
 - The default slot participates in roving focus through directly slotted Kimen buttons, icon buttons and native buttons. Native disabled, hidden and inert controls are skipped. Focusable ARIA-disabled controls retain their own accessibility behavior. Arrow navigation wraps and respects horizontal text direction.
 - The branch base has no shipped FAB, ButtonGroup or toggle extension for IconButton. The implementation uses the shared keyboard helpers and leaves activation with the child. The gallery and executable browser fixtures represent the FAB slot and toggle behavior with existing controls until those issues land.
 
+## Amendment · 2026-11-29
+
+The founder adds an inline toolbar for page content. It shares the floating
+surface's corner and edge, supports both orientations, and has no elevation
+or companion slot. The docked toolbar still spans the bottom edge.
+
+Onmars uses a 48 px minimum, a 12 px floating and inline corner, and a card
+surface with a hairline edge. Material 3 retains its floating and docked
+geometry and uses the floating geometry for inline. Use neutral `quaternary`
+for toolbar commands and `ghost` for actions presented as links.
+
 ## Gherkin
 
 ```gherkin
 Feature: ki-toolbar groups the frequent actions of a page
 
   # S1
-  Scenario: A floating toolbar arranges actions in a pill
+  Scenario: A floating toolbar arranges actions on a rounded surface
     Given a toolbar labeled "Formatting" with Bold and Insert link
     When the toolbar is displayed
-    Then both actions appear side by side in a pill
+    Then both actions appear side by side on a rounded surface
 
   # S2
   Scenario: A docked toolbar spans the bottom of the screen
@@ -147,4 +158,18 @@ Feature: ki-toolbar groups the frequent actions of a page
     Given a toolbar where Bold is the current action and Insert link is available
     When Bold becomes disabled
     Then Insert link becomes the toolbar's tab stop
+
+  # S19
+  Scenario: An inline toolbar groups actions within the content
+    Given a vertical inline toolbar with Zoom in and Zoom out between two sections
+    When the page is displayed
+    Then the actions appear in a column between the sections
+    And only actions in the named group are displayed
+
+  # S20
+  Scenario: An inline toolbar shares the floating toolbar shape and edge
+    Given a page with inline and floating toolbars
+    When the page is displayed
+    Then both toolbars share the same corner radius and edge
+    And only the floating toolbar is elevated
 ```

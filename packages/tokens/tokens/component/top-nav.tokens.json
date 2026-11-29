@@ -2,11 +2,11 @@
   "ki": {
     "top-nav": {
       "height": {
-        "$value": "{ki.layout.spacing.18xl}",
+        "$value": "{ki.layout.spacing.16xl}",
         "$description": "Height of a normal application header."
       },
       "height-compact": {
-        "$value": "{ki.layout.spacing.16xl}",
+        "$value": "{ki.layout.spacing.14xl}",
         "$description": "Height of a small application header."
       },
       "bg": {
@@ -81,21 +81,35 @@
       },
       "menu-radius": {
         "$value": "{ki.layout.menu-radius}",
-        "$description": "Menu and trigger corner radius."
+        "$description": "Corner radius of the navigation and overflow menus."
+      },
+      "trigger-radius": {
+        "$value": "{ki.corner.action-frame}",
+        "$description": "Corner radius of the navigation and overflow menu trigger."
+      },
+      "sticky-padding-block-start": {
+        "$type": "dimension",
+        "$value": "{ki.layout.border-width}",
+        "$description": "Start inset that balances the sticky bar border."
       }
     },
     "app-bar": {
+      "title-fit": {
+        "$type": "number",
+        "$value": "{ki.layout.app-bar.title-fit}",
+        "$description": "Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights."
+      },
       "height": {
-        "$value": "{ki.layout.spacing.18xl}",
+        "$value": "{ki.layout.spacing.16xl}",
         "$description": "Height of a normal or collapsed app bar."
       },
       "lg-height": {
-        "$value": "{ki.layout.app-bar.lg-height}",
-        "$description": "Minimum expanded height of a large app bar."
+        "$value": "{ki.app-bar.height}",
+        "$description": "Minimum expanded height of a large app bar before title rows are fitted."
       },
       "xl-height": {
-        "$value": "{ki.layout.app-bar.xl-height}",
-        "$description": "Minimum expanded height of an extra-large app bar."
+        "$value": "{ki.app-bar.height}",
+        "$description": "Minimum expanded height of an extra-large app bar before title rows are fitted."
       },
       "bg": {
         "$type": "color",
@@ -156,6 +170,18 @@
       "lg-title-size": {
         "$value": "{ki.typography.size.heading-2}",
         "$description": "Expanded two-row app-bar title size."
+      },
+      "xl-title-font-family": {
+        "$value": "{ki.typography.family.display}",
+        "$description": "Expanded extra-large app-bar title typeface."
+      },
+      "xl-title-size": {
+        "$value": "{ki.typography.size.heading-3}",
+        "$description": "Expanded extra-large app-bar title size."
+      },
+      "xl-title-line-height": {
+        "$value": "{ki.typography.line-height.heading-3}",
+        "$description": "Expanded extra-large app-bar title line height."
       }
     }
   }

@@ -11,6 +11,7 @@ type Args = Pick<
   | 'precision'
   | 'readonly'
   | 'disabled'
+  | 'tone'
   | 'iconName'
   | 'optionSingularLabel'
   | 'optionLabel'
@@ -30,6 +31,9 @@ export default meta;
 export const Playground: Story = {};
 export const Average: Story = {
   args: { label: 'Average review score', value: 4.3, readonly: true },
+};
+export const Featured: Story = {
+  args: { label: 'Average review score', value: 4.3, readonly: true, tone: 'primary' },
 };
 export const HalfSteps: Story = {
   args: { precision: 0.5, value: 2.5 },

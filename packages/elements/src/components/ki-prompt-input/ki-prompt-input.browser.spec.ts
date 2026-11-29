@@ -569,3 +569,22 @@ it.each([
   expect(parseFloat(getComputedStyle(button).outlineWidth)).toBeGreaterThan(0);
   expect(getComputedStyle(part(host, 'field')).outlineStyle).toBe('none');
 });
+
+it('S25 paints the enclosure ring with the large button corner', async () => {
+  const host = await mount('', '<main>CONTENT<ki-button size="lg">Reference</ki-button></main>');
+  const reference = page.getByRole('button', { name: 'Reference' });
+  await expect.element(reference).toBeVisible();
+  await userEvent.tab();
+
+  const field = part(host, 'field');
+  const draft = textbox(host);
+  expect(host.shadowRoot?.activeElement).toBe(draft);
+  expect(draft.getBoundingClientRect().height).toBeCloseTo(
+    reference.element().getBoundingClientRect().height,
+  );
+  expect(getComputedStyle(field).borderStartStartRadius).toBe(
+    getComputedStyle(reference.element()).borderStartStartRadius,
+  );
+  expect(getComputedStyle(field).outlineStyle).toBe('solid');
+  expect(getComputedStyle(draft).outlineStyle).toBe('none');
+});

@@ -1,0 +1,40 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "bae3c08962048fac1123d8475b409de60f95626f552c51432fa440dac1d11ab3",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "ace4ebc7b61ef9d7c85b7a78d536756780796d11715a9e5b4ad6ee2b513e0e0d",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "987e0a123b9de565246b77cb4497a4dc7644faf3febb5a59174e5c1ea9f04e26",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "566ee96926b574421dcad1fb74c6c4cf26895063e75210b90e819d043f14615f",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-search-modal-row-height": "bace96c01b0b52bbe9a34aff13466c2a19ded766f734b5477daebdf7cdd691d9",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-audio": "d2f75b48b5c3e09e177a67df490b4e71ea0fa1721e98f2d5a2e6bd91221374f6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-chip": "33e205552e445d67e605f2cafec9fb6dce45eeb3b9670fcc97ae9d56591a19f6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-chip-group": "d4834ef03bafbf3bfdb1605f98760d9edf3e26ae40c69a31281bc91b2e924c71",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-prompt-input": "d497ba0c09bc009e308e4cac36bf1a4d644630234a0f95f5d9c68540ed0c0e34",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-segment": "0b792309d72b838ba9cb8dd4c2387ae693b9d2fba0380d2f35a4c44494f0a062",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-segmented-control": "4ebc07daa5da573289a45f2c9d67ffea2c125ab33a5876830304f0cf663079fd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-slider": "9b2ba399c4f5d0683cdbe2d60900faa164121689f70c3aa87c8c5519e449b68a",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-suggestion": "7ab1355973bfe5a9fd64014adc0d98eabad41b6fc8cfcf87f42ef05aa6d75236",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-suggestions": "7ab1355973bfe5a9fd64014adc0d98eabad41b6fc8cfcf87f42ef05aa6d75236",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-toolbar": "7a1a0edf4faf4b40082fa4e9bf66841b8c57307030909252d73037728eb6d37e"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Combines the onmars essence lots: the component typings and the tag sheets that several lots change together, the semantic alias sweep and the fullscreen search row alias.",
+  "release": "major",
+  "schemaVersion": 2
+}

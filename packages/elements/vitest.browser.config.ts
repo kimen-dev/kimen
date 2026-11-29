@@ -535,6 +535,9 @@ export default defineConfig({
                   // exposes through aria-disabled (spec 046).
                   disabled: property('disabled') === true,
                   focusable: property('focusable') === true,
+                  // A disclosure control's state, read from the engine rather
+                  // than from the attribute the component may or may not set.
+                  expanded: property('expanded') ?? null,
                 };
               });
           } finally {

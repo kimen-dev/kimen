@@ -29,7 +29,11 @@
     },
     "tokenStylesheets": {
       "onmars": 155,
-      "material3": 106
+      "material3": 143
+    },
+    "fullSheetPages": {
+      "button": 3,
+      "tenComponents": 3
     }
   }
 }

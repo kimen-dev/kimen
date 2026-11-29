@@ -113,15 +113,21 @@ None.
 ## CSS custom properties
 
 - `--ki-audio-backdrop-filter`: Complete backdrop filter applied to the player, off by default. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-audio-bg`: Background behind the player and transcript link. Default: `var(--ki-surface-raised)`.
+- `--ki-audio-bg`: Background behind the player and transcript link. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-raised)`.
 - `--ki-audio-bg-image`: Optional image painted over the player background. Default: `var(--ki-surface-image-none)`.
-- `--ki-audio-border`: Boundary of the player panel. Default: `var(--ki-outline-low-em)`.
+- `--ki-audio-border`: Boundary of the player panel. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-low-em)`.
 - `--ki-audio-fg`: Text on the player background. Default: `var(--ki-text-high-em)`.
 - `--ki-audio-progress-bg`: Colour of the elapsed timeline and seek thumb. Default: `var(--ki-surface-primary-med-em)`.
-- `--ki-audio-radius`: Corner radius of the player panel. Default: `var(--ki-corner-media-panel)`.
-- `--ki-audio-speed-radius`: Corner radius of the playback speed button. Default: onmars `var(--ki-control-radius-item)`, material3 `var(--ki-control-compact-pill-radius)`.
+- `--ki-audio-radius`: Corner radius of the player panel. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-corner-media-panel)`.
+- `--ki-audio-speed-bg`: Background of the playback speed selector. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-transparent-inverse)`.
+- `--ki-audio-speed-border`: Edge colour of the playback speed selector. Default: onmars `var(--ki-outline-control)`, material3 `var(--ki-outline-none)`.
+- `--ki-audio-speed-fg`: Ink of the playback speed selector at rest. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-audio-speed-hover-bg`: Background of the hovered speed selector. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-audio-speed-hover-border`: Edge colour of the hovered speed selector. Default: onmars `var(--ki-outline-control-hover)`, material3 `var(--ki-outline-none)`.
+- `--ki-audio-speed-hover-fg`: Ink of the hovered speed selector. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-audio-speed-radius`: Corner radius of the playback speed button. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.
 - `--ki-audio-title-family`: Font family of the recording title. Default: `var(--ki-typography-family-heading)`.
-- `--ki-audio-track-bg`: Colour of the inactive timeline. Default: `var(--ki-outline-control)`.
+- `--ki-audio-track-bg`: Colour of the inactive timeline. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-outline-control)`.
 - `--ki-button-ghost-neutral-disabled-border`: color used by the button component for ghost neutral disabled border. Default: `var(--ki-outline-none)`.
 - `--ki-button-ghost-neutral-hover-border`: color used by the button component for ghost neutral hover border. Default: `var(--ki-outline-none)`.
 - `--ki-button-ghost-neutral-rest-border`: color used by the button component for ghost neutral rest border. Default: `var(--ki-outline-none)`.

@@ -11,16 +11,18 @@ import { defineCustomElement } from '@kimen/elements/ki-slider';
 defineCustomElement();
 ```
 
+Give horizontal sliders an inline size in flex rows so there is room for the track.
+
 ```html
 <form>
-  <ki-slider label="Volume" name="volume" help-text="Playback level"
+  <ki-slider style="inline-size:min(100%,22rem)" label="Volume" name="volume" help-text="Playback level"
     min="0" max="100" step="1" value="60" marks="5" format="percent"></ki-slider>
-  <ki-slider label="Price per night" name="price" range
+  <ki-slider style="inline-size:min(100%,22rem)" label="Price per night" name="price" range
     value="20,80" format="currency" currency="EUR"></ki-slider>
   <button type="reset">Reset</button>
 </form>
 
-<ki-slider label="Exposure" centered min="-50" max="50" value="-20"></ki-slider>
+<ki-slider style="inline-size:min(100%,22rem)" label="Exposure" centered min="-50" max="50" value="-20"></ki-slider>
 <ki-slider label="Bass" orientation="vertical" max="10" value="4"></ki-slider>
 ```
 

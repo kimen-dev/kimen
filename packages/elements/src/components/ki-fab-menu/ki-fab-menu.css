@@ -113,7 +113,7 @@ slot {
   [part="trigger"] {
     transition-property: background-color, box-shadow, transform;
     transition-duration: var(--ki-motion-duration-fast);
-    transition-timing-function: var(--ki-motion-easing-out);
+    transition-timing-function: var(--_ki-fab-state-easing);
   }
 }
 

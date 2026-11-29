@@ -88,21 +88,28 @@ With per-tag imports, define both `ki-carousel` and `ki-carousel-item`.
 
 ## CSS custom properties
 
+- `--ki-carousel-control-active-border`: Boundary of a navigation arrow pressed under the pointer. Default: onmars `var(--ki-outline-control)`, material3 `var(--ki-carousel-control-fg)`.
 - `--ki-carousel-control-backdrop-filter`: Complete optional backdrop filter for the carousel controls. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-carousel-control-bg`: Surface of the carousel navigation and rotation controls. Default: `var(--ki-surface-s1)`.
+- `--ki-carousel-control-bg`: Surface of the carousel navigation and rotation controls. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s1)`.
 - `--ki-carousel-control-bg-image`: Optional image layered over the carousel control background color. Default: `var(--ki-surface-image-none)`.
 - `--ki-carousel-control-border`: Visible control boundary against the surrounding surface. Default: `var(--ki-outline-control)`.
 - `--ki-carousel-control-fg`: Text and glyph ink against the carousel control surface. Default: `var(--ki-text-high-em)`.
 - `--ki-carousel-control-gap`: Spacing between carousel controls. Default: `var(--ki-space-xs)`.
-- `--ki-carousel-control-icon-size`: Glyph size in the carousel navigation controls. Default: `var(--ki-space-5xl)`.
-- `--ki-carousel-control-radius`: Corner radius of the carousel controls. Default: `var(--ki-radius-round)`.
-- `--ki-carousel-control-shadow`: Resting elevation of the carousel controls. Default: `var(--ki-elevation-e2)`.
+- `--ki-carousel-control-hover-bg`: Surface of a hovered navigation arrow. Default: onmars `var(--ki-surface-s1)`, material3 `var(--ki-carousel-control-bg)`.
+- `--ki-carousel-control-hover-border`: Boundary of a hovered navigation arrow. Default: onmars `var(--ki-outline-control-hover)`, material3 `var(--ki-carousel-control-fg)`.
+- `--ki-carousel-control-hover-fg`: Glyph ink of a hovered navigation arrow. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-carousel-control-fg)`.
+- `--ki-carousel-control-icon-press-transform`: Transform of the glyph in a pressed navigation arrow when motion is allowed. Default: onmars `var(--ki-motion-transform-control-icon-press)`, material3 `var(--ki-motion-transform-none)`.
+- `--ki-carousel-control-icon-size`: Glyph size in the carousel navigation controls. Default: onmars `var(--ki-space-4xl)`, material3 `var(--ki-space-5xl)`.
+- `--ki-carousel-control-press-transform`: Transform of a pressed navigation arrow when motion is allowed. Default: onmars `var(--ki-motion-transform-control-press)`, material3 `var(--ki-motion-transform-none)`.
+- `--ki-carousel-control-radius`: Corner radius of the carousel controls. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-carousel-control-shadow`: Resting elevation of the carousel controls. Default: onmars `var(--ki-elevation-none)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-carousel-control-size`: Resting carousel control size before applying the density target floor. Default: `var(--ki-control-size-sm)`.
 - `--ki-carousel-full-screen-block-size`: Block size of the vertical carousel viewport. Default: `var(--ki-size-surface-xs)`.
+- `--ki-carousel-full-screen-radius`: Corner radius of the vertical viewport and its slides. Default: onmars `var(--ki-carousel-radius)`, material3 `var(--ki-space-zero)`.
 - `--ki-carousel-gap`: Gap between carousel slides and between the viewport and the controls. Default: `var(--ki-space-xl)`.
 - `--ki-carousel-intrinsic-inline-size`: Inline size contributed by the carousel viewport in shrink-to-fit layouts. Default: `var(--ki-size-surface-sm)`.
 - `--ki-carousel-preview-min-inline-size`: Minimum inline size of a decorative carousel preview when space permits. Default: `var(--ki-control-size-sm)`.
-- `--ki-carousel-radius`: Corner radius shared by the carousel viewport and slide surfaces. Default: `var(--ki-radius-big-component-xs)`.
+- `--ki-carousel-radius`: Corner radius shared by the carousel viewport and slide surfaces. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-big-component-xs)`.
 - `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.

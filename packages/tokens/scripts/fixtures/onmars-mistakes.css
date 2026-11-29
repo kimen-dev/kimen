@@ -1,0 +1,4 @@
+:root {
+  --ki-input-radius: var(--ki-radius-round);
+  --ki-search-bar-radius: var(--ki-radius-round);
+}

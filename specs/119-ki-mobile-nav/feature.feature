@@ -72,3 +72,11 @@ Feature: Mobile navigation keeps the main destinations visible
     Then Home has an outlined pill behind its icon
     And the floating bar has rounded ends
     And hovering another destination leaves its appearance unchanged
+
+  # S11
+  Scenario: The onmars bar is as tall as an extra-large button
+    Given the onmars theme in a light or dark scheme beside an extra-large button
+    When the fixed or floating bar is displayed
+    Then the bar is as tall as the button, not counting its border and the bottom safe area
+    And every destination target is at least 48 by 48 pixels and 4 pixels from the top and bottom of the bar
+    And the Material 3 bar remains 64 pixels tall

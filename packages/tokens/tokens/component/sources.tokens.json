@@ -2,12 +2,72 @@
   "ki": {
     "sources": {
       "summary-bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.surface.special.secondary-alpha-base}",
         "$description": "Background of the source-count control."
       },
       "summary-fg": {
         "$value": "{ki.text.high-em}",
         "$description": "Text on the source-count control."
+      },
+      "summary-height": {
+        "$value": "{ki.space.10xl}",
+        "$description": "Minimum height of the source-count control."
+      },
+      "summary-radius": {
+        "$value": "{ki.radius.component.sm}",
+        "$description": "Corner radius of the source-count control."
+      },
+      "summary-border": {
+        "$value": "{ki.outline.secondary-button-top}",
+        "$description": "Edge color of the source-count control."
+      },
+      "summary-border-width": {
+        "$value": "{ki.size.border.hairline}",
+        "$description": "Edge width of the source-count control."
+      },
+      "summary-padding-inline": {
+        "$value": "{ki.space.md}",
+        "$description": "Inline inset of the source-count control."
+      },
+      "summary-label-padding-inline": {
+        "$value": "{ki.space.xs}",
+        "$description": "Extra inset before the count, as on a button label."
+      },
+      "summary-font-size": {
+        "$value": "{ki.typography.size.body-1}",
+        "$description": "Label size of the source-count control."
+      },
+      "summary-font-weight": {
+        "$value": "{ki.typography.weight.body.medium}",
+        "$description": "Label weight of the source-count control."
+      },
+      "summary-hover-bg": {
+        "$value": "{ki.surface.special.light-s2-dark-s3}",
+        "$description": "Hovered and pressed background of the source-count control."
+      },
+      "summary-hover-overlay": {
+        "$value": "{ki.surface.hover-overlay-inverse}",
+        "$description": "Hover and press layer over the source-count control."
+      },
+      "summary-pressed-scale": {
+        "$value": "{ki.scale.pressed}",
+        "$description": "Scale of the source-count control while pressed."
+      },
+      "summary-gap": {
+        "$value": "{ki.space.sm}",
+        "$description": "Gap between the source count and chevron."
+      },
+      "summary-chevron-size": {
+        "$value": "{ki.space.3xl}",
+        "$description": "Size of the source-count chevron."
+      },
+      "summary-layout": {
+        "$value": "{ki.foundation.keyword.flex}",
+        "$description": "Source-count layout with a custom chevron."
+      },
+      "summary-marker": {
+        "$value": "{ki.foundation.keyword.none}",
+        "$description": "Native marker of the source-count control."
       },
       "list-gap": {
         "$value": "{ki.source-reference.list-gap}",

@@ -63,7 +63,7 @@ position. Rotation requires an explicit interval.
 | Keyboard path | S5, S19 | |
 | Assistive-tech outcome | S6–S8, S12 | |
 | Form participation | | N/A. The carousel presents content and has no form value. |
-| Theming | S13–S17, S28 | |
+| Theming | S13–S17, S28–S31 | |
 
 ## Amendment A1: a floor for automatic rotation *(decided 2026-11-24)*
 
@@ -233,6 +233,26 @@ inline size and has a themed intrinsic size in shrink-to-fit containers.
 Horizontal layouts reserve the height of the tallest full slide. Multi-browse
 keeps its large slide width at the end, with the available previews mirrored
 in reading order.
+
+## Amendment A3
+
+**2026-11-29 founder decision (Lot X5).** Onmars gives the carousel the
+card corner and the resting small outline icon button appearance. The arrows
+show the surface overlay on hover and scale to 98% while pressed when motion
+is allowed. The full-screen viewport and slides use the card corner too.
+Material 3 retains its existing shapes and interaction states.
+
+## Amendment A4
+
+**2026-11-29 founder decision (Lot X5, after browser verification).** The
+onmars arrows hover and press exactly as a `ki-icon-button size="sm"
+variant="outline"`: on hover they take its fill, border and ink, and while
+pressed they keep its resting paint and dip to 96% with the glyph at 92%,
+without a transform under reduced motion. This replaces A3's surface overlay
+and 98% press (S30 and S31 are restated). Carousel tokens alias the semantic
+tokens that give the same values, never another component's tokens, so the
+carousel sheet stays small and the spec 166 override order holds. Material 3
+keeps the computed styles of its arrows and slides unchanged.
 
 ## Gherkin scenarios
 
@@ -442,4 +462,47 @@ Feature: ki-carousel presents a sequence of slides
     When the reader navigates to a taller slide
     Then its viewport keeps the themed width
     And the tallest slide still fits in the viewport
+
+  # Amendment A3 (decided 2026-11-29): onmars navigation and corners
+
+  # S29
+  Scenario Outline: The onmars carousel matches the small outline control and card corners
+    Given an onmars carousel using the <layout> layout
+    When the carousel appears
+    Then its arrows match the resting small outline icon button without elevation
+    And its viewport and slides have the card corner radius
+
+    Examples:
+      | layout       |
+      | single       |
+      | multi-browse |
+      | hero         |
+      | uncontained  |
+      | full-screen  |
+
+  # Amendment A4 (decided 2026-11-29): onmars arrows hover and press as the small outline icon button
+
+  # S30
+  Scenario Outline: An onmars arrow hovers like the small outline icon button
+    Given an enabled onmars navigation arrow in the <scheme> color scheme
+    When the reader hovers over the arrow
+    Then its fill, border and ink match a hovered small outline icon button
+
+    Examples:
+      | scheme |
+      | light  |
+      | dark   |
+
+  # S31
+  Scenario Outline: An onmars arrow presses like the small outline icon button
+    Given an enabled onmars navigation arrow in the <scheme> color scheme and a reader who <motion>
+    When the reader presses the arrow
+    Then the arrow <response>, as a pressed small outline icon button does
+
+    Examples:
+      | scheme | motion                  | response                                                    |
+      | light  | allows motion           | keeps its resting paint and dips to 96% with its glyph at 92% |
+      | dark   | allows motion           | keeps its resting paint and dips to 96% with its glyph at 92% |
+      | light  | requests reduced motion | keeps its resting paint and size                            |
+      | dark   | requests reduced motion | keeps its resting paint and size                            |
 ```

@@ -2,6 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { brotliCompressSync } from 'node:zlib';
 
 import { componentSourceOf, declaredNames } from './component-sheets.mjs';
+import { onmarsInventory } from './onmars-inventory.mjs';
+import { referenceSources } from './onmars-reference-families.mjs';
 
 const CUSTOM_PROPERTY = /\bvar\(\s*(--ki-[a-z0-9-]+)/giu;
 const TYPE_FLAGS = { color: 1, dimension: 2, duration: 3, time: 3 };
@@ -22,13 +24,34 @@ function nameTree(names) {
   );
 }
 
-export function packThemeCheckerData({ modes, tokens, floatingPanels = [], privateDefaults = [] }) {
+export function packThemeCheckerData({
+  modes,
+  tokens,
+  floatingPanels = [],
+  privateDefaults = [],
+  onmars,
+}) {
   const groups = Map.groupBy(tokens, ([, flags]) => flags);
+  // Both sides already have the same alphabetical list of public names.
+  // Reuse those indexes for geometry partners and aliases in the MCP bundle.
+  const index = new Map(tokens.map(([name], offset) => [name, offset]));
+  const values = new Map(onmars?.defaults);
   const packed = [
     modes,
     [...groups].map(([flags, rows]) => [flags, nameTree(rows.map(([name]) => name))]),
     floatingPanels,
     privateDefaults,
+    onmars && [
+      onmars.controls.map(([height, radius]) => [index.get(height), index.get(radius)]),
+      tokens.map(([name]) => {
+        const value = values.get(name);
+        if (value === undefined) return 0;
+        const alias = /^var\(--ki-([a-z0-9-]+)\)$/u.exec(value);
+        const target = index.get(alias?.[1]);
+        return target === undefined ? value : target + 1;
+      }),
+      onmars.actions.map(([source, names]) => [source, names.map((name) => index.get(name))]),
+    ],
   ];
   return brotliCompressSync(JSON.stringify(packed)).toString('base64');
 }
@@ -39,6 +62,8 @@ export async function writeThemeCheckerData({
   baseModes,
   privateDefaults,
   sheets,
+  onmars,
+  sourceOf,
 }) {
   const byPath = new Map(sharedTokens.map((token) => [token.original.key, token]));
   // Style Dictionary leaves the type unset on untyped aliases such as
@@ -62,6 +87,9 @@ export async function writeThemeCheckerData({
     }
   }
 
+  const onmarsSources = new Map(
+    [...sourceOf].filter(([, source]) => !referenceSources.has(source)),
+  );
   const data = {
     modes: baseModes.map(({ mode }) => mode),
     floatingPanels: [...names]
@@ -73,19 +101,23 @@ export async function writeThemeCheckerData({
       )
       .sort(),
     privateDefaults,
+    onmars: onmarsInventory(onmars, onmarsSources, usage),
     tokens: [...names]
       .filter((name) => name.startsWith('--ki-'))
       .sort()
       .map((name) => {
         const token = byName.get(name);
         const warn = componentSourceOf(token?.filePath) !== null && !reads.has(name);
-        // Bits 0–1: checked type. Bit 2: unread advisory. Bits 3+: modes.
+        // Bits 0–1: checked type. Bit 2: unread. Bit 3: onmars scope. Bits 4+: modes.
         const modes = baseModes.reduce((mask, { declarations }, index) => {
-          return declarations.has(name) ? mask | (1 << (index + 3)) : mask;
+          return declarations.has(name) ? mask | (1 << (index + 4)) : mask;
         }, 0);
         return [
           name.slice('--ki-'.length),
-          (TYPE_FLAGS[typeOf(token)] ?? 0) | (warn ? 4 : 0) | modes,
+          (TYPE_FLAGS[typeOf(token)] ?? 0) |
+            (warn ? 4 : 0) |
+            (onmarsSources.has(name) ? 8 : 0) |
+            modes,
         ];
       }),
   };
@@ -100,7 +132,16 @@ export async function writeThemeCheckerData({
       `  "privateDefaults": ${JSON.stringify(data.privateDefaults)},`,
       '  "tokens": [',
       data.tokens.map((entry) => `    ${JSON.stringify(entry)}`).join(',\n'),
-      '  ]',
+      '  ],',
+      '  "onmars": {',
+      ...Object.entries(data.onmars).map(([key, rows], index, entries) =>
+        [
+          `    "${key}": [`,
+          rows.map((entry) => `      ${JSON.stringify(entry)}`).join(',\n'),
+          `    ]${index < entries.length - 1 ? ',' : ''}`,
+        ].join('\n'),
+      ),
+      '  }',
       '}',
       '',
     ].join('\n'),

@@ -10,6 +10,19 @@
   },
   "catalog": true,
   "sizeBudget": {
+    "mcpApps": {
+      "raw": 373,
+      "gzip": 100,
+      "brotli": 271
+    },
+    "mcpAppsData": {
+      "raw": 89
+    },
+    "mcpAppsForm": {
+      "raw": 89,
+      "gzip": 26,
+      "brotli": 59
+    },
     "mcpServer": {
       "raw": 14897,
       "gzip": 3520

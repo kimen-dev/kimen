@@ -21,5 +21,21 @@ export interface ThemeFinding {
   readonly fix: string;
 }
 
+/** Findings returned when the onmars component rules are enabled. */
+export interface OnmarsThemeFinding extends Omit<ThemeFinding, 'code'> {
+  readonly code:
+    | ThemeFindingCode
+    | 'onmars-round'
+    | 'onmars-control-height'
+    | 'onmars-control-radius'
+    | 'onmars-shadow'
+    | 'onmars-status-tone'
+    | 'onmars-action-states';
+}
+
 /** Check CSS against the public tokens of the installed Kimen version. */
+export function checkTheme(
+  css: string,
+  options: { readonly file?: string; readonly theme: 'onmars' },
+): OnmarsThemeFinding[];
 export function checkTheme(css: string, options?: { readonly file?: string }): ThemeFinding[];

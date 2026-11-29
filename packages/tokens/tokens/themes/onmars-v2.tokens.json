@@ -606,17 +606,8 @@
       }
     },
     "fab-menu-item": {
-      "bg": {
-        "$value": "{ki.surface.special.light-s0-dark-s2}"
-      },
-      "fg": {
-        "$value": "{ki.text.high-em}"
-      },
       "border-width": {
         "$value": "{ki.size.border.hairline}"
-      },
-      "border-color": {
-        "$value": "{ki.outline.low-em}"
       }
     },
     "input": {

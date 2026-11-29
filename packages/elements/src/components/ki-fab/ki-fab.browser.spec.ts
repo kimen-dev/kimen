@@ -5,7 +5,13 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
-import { expectFabStates } from '../../../browser-tests/fab-state';
+import {
+  expectFabHoverPaint,
+  expectFabKeyboardPress,
+  expectFabStates,
+  layeredLuminance,
+  tokenColor,
+} from '../../../browser-tests/fab-state';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineFab } from '../../../dist/components/ki-fab.js';
 
@@ -84,24 +90,31 @@ async function expectCollapsed(control: HTMLElement): Promise<void> {
 }
 
 it.each([
-  ['', 48, 20],
-  ['size="lg"', 80, 28],
-  ['size="xl"', 96, 36],
-] as const)('S1: paints the icon FAB (%s) at %dpx square', async (size, width, iconSize) => {
-  fixture.innerHTML = `<ki-fab label="Compose" icon-name="pencil" ${size}></ki-fab>`;
-  await expect.element(compose).toBeVisible();
-  await expect.element(composeText).not.toBeInTheDocument();
+  ['', 48, 20, '12px'],
+  ['size="lg"', 56, 24, '14px'],
+  ['size="xl"', 56, 24, '14px'],
+] as const)(
+  'S1: paints the icon FAB (%s) at %dpx square',
+  async (size, width, iconSize, radius) => {
+    fixture.innerHTML = `<ki-fab label="Compose" icon-name="pencil" ${size}></ki-fab>`;
+    await expect.element(compose).toBeVisible();
+    await expect.element(composeText).not.toBeInTheDocument();
 
-  const rect = partOf(host(), 'control').getBoundingClientRect();
-  expect(rect.width).toBeCloseTo(width, 0);
-  expect(rect.height).toBeCloseTo(width, 0);
-  await expect
-    .poll(() => {
-      const svg = partOf(host(), 'icon').querySelector('ki-icon')?.shadowRoot?.querySelector('svg');
-      return svg?.getBoundingClientRect().width ?? 0;
-    })
-    .toBeCloseTo(iconSize, 0);
-});
+    const control = partOf(host(), 'control');
+    const rect = control.getBoundingClientRect();
+    expect(getComputedStyle(control).borderStartStartRadius).toBe(radius);
+    expect(rect.width).toBeCloseTo(width, 0);
+    expect(rect.height).toBeCloseTo(width, 0);
+    await expect
+      .poll(() => {
+        const svg = partOf(host(), 'icon')
+          .querySelector('ki-icon')
+          ?.shadowRoot?.querySelector('svg');
+        return svg?.getBoundingClientRect().width ?? 0;
+      })
+      .toBeCloseTo(iconSize, 0);
+  },
+);
 
 it('S2: the extended control shows the supplied glyph in place of the named glyph', async () => {
   fixture.innerHTML = `<ki-fab label="Compose" icon-name="pencil" extended>${slottedIcon}</ki-fab>`;
@@ -304,32 +317,42 @@ it('S15: disabling scroll collapse restores and keeps the label', async () => {
   await expect.element(composeText).toBeVisible();
 });
 
-it('S19: the onmars default FAB matches a large button', async () => {
-  fixture.innerHTML =
-    '<ki-fab label="Compose" icon-name="pencil" extended></ki-fab>' +
-    '<ki-button size="lg"><ki-icon name="pencil" slot="start"></ki-icon>Large button</ki-button>';
-  await expect.element(compose).toBeVisible();
-  await expect.element(page.getByRole('button', { name: 'Large button' })).toBeVisible();
-  const buttonHost = fixture.querySelector<HTMLElement>('ki-button');
-  if (!buttonHost) throw new Error('Missing large button');
-  const button = partOf(buttonHost, 'button');
-  const fab = partOf(host(), 'control');
-  const paint = getComputedStyle(fab);
-  const buttonPaint = getComputedStyle(button);
-  expect(fab.offsetHeight).toBe(48);
-  expect(fab.offsetHeight).toBe(button.offsetHeight);
-  expect(paint.borderStartStartRadius).toBe('12px');
-  expect(paint.borderStartStartRadius).toBe(buttonPaint.borderStartStartRadius);
-  expect(paint.fontSize).toBe(buttonPaint.fontSize);
-  expect(paint.fontWeight).toBe('600');
-  expect(paint.fontWeight).toBe(buttonPaint.fontWeight);
-  const buttonIcon = buttonHost.querySelector('ki-icon');
-  const fabIcon = partOf(host(), 'icon');
-  expect(fabIcon.offsetWidth).toBe(20);
-  await expect
-    .poll(() => buttonIcon?.shadowRoot?.querySelector('svg')?.getBoundingClientRect().width)
-    .toBe(fabIcon.offsetWidth);
-});
+it.each([
+  ['', 'lg', 48, '12px', 20],
+  ['size="lg"', 'xl', 56, '14px', 24],
+  ['size="xl"', 'xl', 56, '14px', 24],
+] as const)(
+  'S19: the onmars extended FAB (%s) matches a %s button',
+  async (size, buttonSize, height, radius, iconSize) => {
+    fixture.innerHTML =
+      `<ki-fab label="Compose" icon-name="pencil" extended ${size}></ki-fab>` +
+      `<ki-button size="${buttonSize}"><ki-icon name="pencil" slot="start"></ki-icon>Sized button</ki-button>`;
+    await expect.element(compose).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Sized button' })).toBeVisible();
+    const buttonHost = fixture.querySelector<HTMLElement>('ki-button');
+    if (!buttonHost) throw new Error('Missing sized button');
+    const button = partOf(buttonHost, 'button');
+    const fab = partOf(host(), 'control');
+    const paint = getComputedStyle(fab);
+    const buttonPaint = getComputedStyle(button);
+    expect(fab.offsetHeight).toBe(height);
+    expect(fab.offsetHeight).toBe(button.offsetHeight);
+    expect(paint.borderStartStartRadius).toBe(radius);
+    expect(paint.borderStartStartRadius).toBe(buttonPaint.borderStartStartRadius);
+    const label = getComputedStyle(partOf(host(), 'label'));
+    const buttonLabel = getComputedStyle(partOf(buttonHost, 'label'));
+    expect(label.fontSize).toBe(buttonLabel.fontSize);
+    expect(label.lineHeight).toBe(buttonLabel.lineHeight);
+    expect(label.fontWeight).toBe('600');
+    expect(label.fontWeight).toBe(buttonLabel.fontWeight);
+    const buttonIcon = buttonHost.querySelector('ki-icon');
+    const fabIcon = partOf(host(), 'icon');
+    expect(fabIcon.offsetWidth).toBe(iconSize);
+    await expect
+      .poll(() => buttonIcon?.shadowRoot?.querySelector('svg')?.getBoundingClientRect().width)
+      .toBe(fabIcon.offsetWidth);
+  },
+);
 
 it('S20: the Material 3 default FAB retains its geometry', async () => {
   fixture.dataset.kiTheme = 'material3';
@@ -358,6 +381,50 @@ it.each(['secondary', 'primary', 'surface'])(
     fixture.innerHTML = `<ki-fab label="Compose" variant="${variant}"></ki-fab>`;
     await expect.element(compose).toBeVisible();
     const suffix = variant === 'secondary' ? '' : `-${variant}`;
-    await expectFabStates(partOf(host(), 'control'), `--ki-fab${suffix}`, 'reduce', true);
+    await expectFabStates(partOf(host(), 'control'), `--ki-fab${suffix}`, 'reduce', {
+      override: true,
+    });
   },
 );
+
+it.each([
+  ['primary', '--ki-button-primary-neutral-hover-bg'],
+  ['surface', '--ki-button-secondary-neutral-hover-bg'],
+])(
+  'S22: the onmars %s FAB uses the button hover fill and raises from e2 to e3',
+  async (variant, fill) => {
+    fixture.innerHTML = `<ki-fab label="Compose" variant="${variant}"></ki-fab>`;
+    await expect.element(compose).toBeVisible();
+    await expectFabHoverPaint(partOf(host(), 'control'), fill, 'e3');
+  },
+);
+
+it.each(['reduce', 'no-preference'] as const)(
+  'S23: a focused FAB button gives feedback before Space activates it (motion %s)',
+  async (motion) => {
+    fixture.innerHTML = '<ki-fab label="Compose"></ki-fab>';
+    await expect.element(compose).toBeVisible();
+    const fab = host();
+    const clicks = vi.fn();
+    fab.addEventListener('click', clicks);
+    await expectFabKeyboardPress(partOf(fab, 'control'), '--ki-fab', motion);
+    expect(clicks).toHaveBeenCalledTimes(1);
+  },
+);
+
+it('S24: the default onmars FAB keeps its tint one step darker on hover', async () => {
+  fixture.innerHTML = '<ki-fab label="Compose"></ki-fab>';
+  await expect.element(compose).toBeVisible();
+  const control = partOf(host(), 'control');
+  const tint = tokenColor(control, '--ki-surface-primary-low-em');
+  const layer = tokenColor(control, '--ki-button-secondary-hover-overlay');
+  const neutral = tokenColor(control, '--ki-button-secondary-neutral-hover-bg');
+  expect(getComputedStyle(control).backgroundColor).toBe(tint);
+  expect(neutral).not.toBe(tint);
+
+  await expectFabHoverPaint(control, '--ki-surface-primary-low-em', 'e3');
+  const hovered = getComputedStyle(control);
+  expect(hovered.backgroundColor).not.toBe(neutral);
+  expect(hovered.backgroundImage).toContain(`linear-gradient(${layer}, ${layer})`);
+  expect(layeredLuminance(layer, tint)).toBeLessThan(layeredLuminance('rgba(0, 0, 0, 0)', tint));
+});

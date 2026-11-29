@@ -24,7 +24,12 @@
       "brotli": 4225
     },
     "tokenStylesheets": {
-      "onmars": 339
+      "onmars": 339,
+      "material3": 31
+    },
+    "fullSheetPages": {
+      "button": 1,
+      "tenComponents": 1
     }
   }
 }

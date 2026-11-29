@@ -10,14 +10,16 @@ Use `ki-slider` for approximate values such as volume, exposure or a price
 filter. Use a number input for exact entry and a radio group for a few named
 choices.
 
-<Demo code={`<ki-slider label="Volume" name="volume" value="60" marks="5" format="percent"></ki-slider>
-<ki-slider label="Price per night" name="price" range value="20,80" format="currency" currency="EUR"></ki-slider>`} />
+Give horizontal sliders an inline size in flex rows so there is room for the track.
+
+<Demo code={`<ki-slider style="inline-size:min(100%,22rem)" label="Volume" name="volume" value="60" marks="5" format="percent"></ki-slider>
+<ki-slider style="inline-size:min(100%,22rem)" label="Price per night" name="price" range value="20,80" format="currency" currency="EUR"></ki-slider>`} />
 
 Use `centered` to fill from the midpoint and show a center tick on a
 single-thumb scale. Set `orientation="vertical"` to increase from bottom to
 top. Horizontal scales follow the enclosing writing direction.
 
-<Demo code={`<ki-slider label="Exposure" centered min="-50" max="50" value="-20"></ki-slider>
+<Demo code={`<ki-slider style="inline-size:min(100%,22rem)" label="Exposure" centered min="-50" max="50" value="-20"></ki-slider>
 <ki-slider label="Bass" orientation="vertical" max="10" value="4"></ki-slider>`} />
 
 ## Keyboard and forms

@@ -54,6 +54,7 @@ import { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./compon
 import { KiProgressShape } from "./components/ki-progress/ki-progress";
 import { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
 import { KiRadioGroupSize } from "./components/ki-radio-group/ki-radio-group";
+import { KiRatingTone } from "./components/ki-rating/ki-rating";
 import { KiReasoningStatus, KiReasoningToggleDetail } from "./components/ki-reasoning/ki-reasoning";
 import { KiScrollerOrientation } from "./components/ki-scroller/ki-scroller";
 import { KiSearchMode, KiSearchValueDetail } from "./components/ki-search/ki-search";
@@ -130,6 +131,7 @@ export { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./compon
 export { KiProgressShape } from "./components/ki-progress/ki-progress";
 export { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
 export { KiRadioGroupSize } from "./components/ki-radio-group/ki-radio-group";
+export { KiRatingTone } from "./components/ki-rating/ki-rating";
 export { KiReasoningStatus, KiReasoningToggleDetail } from "./components/ki-reasoning/ki-reasoning";
 export { KiScrollerOrientation } from "./components/ki-scroller/ki-scroller";
 export { KiSearchMode, KiSearchValueDetail } from "./components/ki-search/ki-search";
@@ -1675,6 +1677,11 @@ export namespace Components {
           * @default 'md'
          */
         "size": 'sm' | 'md';
+        /**
+          * Use card for a standalone view. Use none inside a list, table or panel.
+          * @default 'none'
+         */
+        "surface": 'none' | 'card';
         /**
           * FeatureIcon tone. Unrecognized tones use the neutral tile.
           * @default 'neutral'
@@ -3286,6 +3293,11 @@ export namespace Components {
          */
         "scoreLabel": string;
         /**
+          * Neutral by default. Use primary for a featured rating.
+          * @default 'neutral'
+         */
+        "tone": KiRatingTone;
+        /**
           * Current score. Zero means unanswered in input mode. Editable scores use the nearest allowed step. Read-only scores retain their decimal precision.
           * @minimum 0
           * @maximum 10
@@ -4738,7 +4750,7 @@ export namespace Components {
         "toolTitle"?: string;
     }
     /**
-     * Brings frequent page actions together in a floating pill or docked surface.
+     * Groups frequent page actions in a floating, docked, or inline toolbar.
      * @whenToUse group a small set of related page actions, such as text
      * formatting or the commands on a compact message screen.
      * @whenNotToUse for site navigation, mutually exclusive choices, or a docked
@@ -4755,7 +4767,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.
+          * Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.
           * @default 'horizontal'
          */
         "orientation": KiToolbarOrientation;
@@ -4765,7 +4777,7 @@ export namespace Components {
          */
         "tone": KiToolbarTone;
         /**
-          * Floating leaves placement to the page. Docked fixes the surface to the viewport's bottom edge. Reserve space below the content when docking.
+          * Floating has elevation and leaves placement to the page. Inline sits in the page flow without elevation. Docked fixes the bar to the bottom edge.
           * @default 'floating'
          */
         "variant": KiToolbarVariant;
@@ -7114,7 +7126,7 @@ declare global {
         new (): HTMLKiToolCallElement;
     };
     /**
-     * Brings frequent page actions together in a floating pill or docked surface.
+     * Groups frequent page actions in a floating, docked, or inline toolbar.
      * @whenToUse group a small set of related page actions, such as text
      * formatting or the commands on a compact message screen.
      * @whenNotToUse for site navigation, mutually exclusive choices, or a docked
@@ -8972,6 +8984,11 @@ declare namespace LocalJSX {
          */
         "size"?: 'sm' | 'md';
         /**
+          * Use card for a standalone view. Use none inside a list, table or panel.
+          * @default 'none'
+         */
+        "surface"?: 'none' | 'card';
+        /**
           * FeatureIcon tone. Unrecognized tones use the neutral tile.
           * @default 'neutral'
          */
@@ -10700,6 +10717,11 @@ declare namespace LocalJSX {
          */
         "scoreLabel"?: string;
         /**
+          * Neutral by default. Use primary for a featured rating.
+          * @default 'neutral'
+         */
+        "tone"?: KiRatingTone;
+        /**
           * Current score. Zero means unanswered in input mode. Editable scores use the nearest allowed step. Read-only scores retain their decimal precision.
           * @minimum 0
           * @maximum 10
@@ -12236,7 +12258,7 @@ declare namespace LocalJSX {
         "toolTitle"?: string;
     }
     /**
-     * Brings frequent page actions together in a floating pill or docked surface.
+     * Groups frequent page actions in a floating, docked, or inline toolbar.
      * @whenToUse group a small set of related page actions, such as text
      * formatting or the commands on a compact message screen.
      * @whenNotToUse for site navigation, mutually exclusive choices, or a docked
@@ -12253,7 +12275,7 @@ declare namespace LocalJSX {
          */
         "label": string;
         /**
-          * Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.
+          * Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.
           * @default 'horizontal'
          */
         "orientation"?: KiToolbarOrientation;
@@ -12263,7 +12285,7 @@ declare namespace LocalJSX {
          */
         "tone"?: KiToolbarTone;
         /**
-          * Floating leaves placement to the page. Docked fixes the surface to the viewport's bottom edge. Reserve space below the content when docking.
+          * Floating has elevation and leaves placement to the page. Inline sits in the page flow without elevation. Docked fixes the bar to the bottom edge.
           * @default 'floating'
          */
         "variant"?: KiToolbarVariant;
@@ -12779,6 +12801,7 @@ declare namespace LocalJSX {
     | 'warning'
     | 'danger';
         "size": 'sm' | 'md';
+        "surface": 'none' | 'card';
         "headingLevel": number;
         "announce": boolean;
     }
@@ -13099,6 +13122,7 @@ declare namespace LocalJSX {
         "max": number;
         "readonly": boolean;
         "precision": number;
+        "tone": KiRatingTone;
         "iconName": string;
         "name": string;
         "required": boolean;
@@ -14559,7 +14583,7 @@ declare module "@stencil/core" {
              */
             "ki-tool-call": LocalJSX.IntrinsicElements["ki-tool-call"] & JSXBase.HTMLAttributes<HTMLKiToolCallElement>;
             /**
-             * Brings frequent page actions together in a floating pill or docked surface.
+             * Groups frequent page actions in a floating, docked, or inline toolbar.
              * @whenToUse group a small set of related page actions, such as text
              * formatting or the commands on a compact message screen.
              * @whenNotToUse for site navigation, mutually exclusive choices, or a docked

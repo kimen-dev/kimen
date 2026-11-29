@@ -27,16 +27,18 @@ import { defineCustomElement } from '@kimen/elements/ki-slider';
 defineCustomElement();
 ```
 
+Give horizontal sliders an inline size in flex rows so there is room for the track.
+
 ```html
 <form>
-  <ki-slider label="Volume" name="volume" help-text="Playback level"
+  <ki-slider style="inline-size:min(100%,22rem)" label="Volume" name="volume" help-text="Playback level"
     min="0" max="100" step="1" value="60" marks="5" format="percent"></ki-slider>
-  <ki-slider label="Price per night" name="price" range
+  <ki-slider style="inline-size:min(100%,22rem)" label="Price per night" name="price" range
     value="20,80" format="currency" currency="EUR"></ki-slider>
   <button type="reset">Reset</button>
 </form>
 
-<ki-slider label="Exposure" centered min="-50" max="50" value="-20"></ki-slider>
+<ki-slider style="inline-size:min(100%,22rem)" label="Exposure" centered min="-50" max="50" value="-20"></ki-slider>
 <ki-slider label="Bass" orientation="vertical" max="10" value="4"></ki-slider>
 ```
 
@@ -117,8 +119,9 @@ None.
 - `--ki-slider-gap`: Gap between the slider control and its labels. Default: `var(--ki-spacing-activity-label-gap)`.
 - `--ki-slider-label-bg`: Background beneath the field label. Default: `var(--ki-surface-transparent)`.
 - `--ki-slider-label-fg`: Ink of the field label. Default: `var(--ki-text-high-em)`.
+- `--ki-slider-mark-bg`: Colour of the interval and midpoint ticks. Default: onmars `var(--ki-outline-control)`, material3 `var(--ki-slider-track-bg)`.
 - `--ki-slider-mark-width`: Thickness of each interval tick. Default: `var(--ki-scale-control-mark-width)`.
-- `--ki-slider-radius`: Round rail, grip and midpoint tick corners. Default: `var(--ki-corner-activity-mark)`.
+- `--ki-slider-radius`: Corner radius of the rail and midpoint tick. Default: `var(--ki-corner-activity-mark)`.
 - `--ki-slider-text-bg`: Background beneath the value readout and help. Default: `var(--ki-surface-transparent)`.
 - `--ki-slider-text-fg`: Ink of the value readout and help. Default: `var(--ki-text-high-em)`.
 - `--ki-slider-thumb-backdrop-filter`: Optional effect behind the grip. Default: `var(--ki-effect-component-no-backdrop-filter)`.
@@ -126,10 +129,13 @@ None.
 - `--ki-slider-thumb-bg-image`: Optional image painted on the grip. Default: `var(--ki-surface-image-none)`.
 - `--ki-slider-thumb-border`: Outline colour of the visible grip. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-slider-thumb-border-width`: Outline thickness of the visible grip. Default: `var(--ki-scale-control-thumb-border-width)`.
-- `--ki-slider-thumb-shadow`: Optional grip elevation. Default: `var(--ki-elevation-e2)`.
+- `--ki-slider-thumb-disabled-bg`: Grip surface of a disabled slider. Default: onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-slider-thumb-bg)`.
+- `--ki-slider-thumb-disabled-border`: Grip outline of a disabled slider. Default: onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-slider-thumb-radius`: Corner radius of the visible grip. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-slider-thumb-shadow`: Optional grip elevation. Default: onmars `var(--ki-elevation-e1)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-slider-thumb-size`: Diameter of the visible grip within the pointer target. Default: `var(--ki-glyph-size-md)`.
 - `--ki-slider-track-backdrop-filter`: Optional effect behind the inactive rail. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-slider-track-bg`: Inactive rail colour against the surrounding surface. Default: `var(--ki-outline-control)`.
+- `--ki-slider-track-bg`: Inactive rail colour against the surrounding surface. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-outline-control)`.
 - `--ki-slider-track-bg-image`: Optional image painted on the inactive rail. Default: `var(--ki-surface-image-none)`.
 - `--ki-slider-track-height`: Inactive rail thickness. Default: `var(--ki-scale-control-track-height)`.
 - `--ki-slider-vertical-length`: Length of the vertical rail. Default: `var(--ki-scale-control-vertical-length)`.

@@ -11,13 +11,14 @@
   --ki-segmented-item-bg-image:var(--ki-surface-image-none);
   --ki-segmented-item-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
   --ki-segmented-item-fg:var(--ki-text-supporting);
+  --ki-segmented-item-hover-fg:var(--ki-text-high-em);
   --ki-segmented-item-disabled-fg:var(--ki-text-low-em);
-  --ki-segmented-selected-bg:var(--ki-surface-special-light-s0-dark-s4);
+  --ki-segmented-selected-bg:var(--ki-surface-secondary-med-em);
   --ki-segmented-selected-bg-image:var(--ki-surface-image-none);
   --ki-segmented-selected-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-segmented-selected-fg:var(--ki-text-high-em);
-  --ki-segmented-selected-shadow:var(--ki-elevation-e1);
-  --ki-segmented-selected-border-color:var(--ki-outline-strong);
+  --ki-segmented-selected-fg:var(--ki-text-primary-on-secondary);
+  --ki-segmented-selected-shadow:var(--ki-elevation-none);
+  --ki-segmented-selected-border-color:var(--ki-segmented-selected-bg);
   --ki-segmented-selected-border-width:var(--ki-control-border-width);
   --ki-segmented-control-track-size-xs:var(--ki-control-size-xs);
   --ki-segmented-control-track-size-sm:var(--ki-control-size-sm);

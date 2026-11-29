@@ -20,19 +20,29 @@
   background-color: var(--ki-toolbar-bg);
   background-image: var(--ki-toolbar-bg-image);
   border-radius: var(--ki-toolbar-radius);
-  box-shadow: var(--ki-toolbar-shadow);
   box-sizing: border-box;
   color: var(--ki-toolbar-fg);
   display: flex;
   flex-wrap: wrap;
   gap: var(--ki-toolbar-gap);
   min-inline-size: 0;
+  outline: var(--ki-outline-hairline-width) solid var(--ki-toolbar-border);
+  outline-offset: calc(-1 * var(--ki-outline-hairline-width));
   padding: var(--ki-toolbar-padding);
+}
+
+:host([variant="floating"]) [part="toolbar"] {
+  box-shadow: var(--ki-toolbar-shadow);
 }
 
 :host([tone="vibrant"]) [part="toolbar"] {
   background-color: var(--ki-toolbar-vibrant-bg);
   color: var(--ki-toolbar-vibrant-fg);
+}
+
+/* A vertical column keeps the automatic minimum, so a short host cannot wrap its actions. */
+[aria-orientation="horizontal"] {
+  min-block-size: var(--ki-toolbar-undocked-min-height);
 }
 
 [aria-orientation="vertical"] {
@@ -64,7 +74,6 @@ slot:not([name])::slotted(button) {
 
 :host([variant="docked"]) [part="toolbar"] {
   border-radius: var(--ki-toolbar-docked-radius);
-  box-shadow: none;
   inline-size: 100%;
   justify-content: space-around;
   min-block-size: calc(var(--ki-toolbar-height) + env(safe-area-inset-bottom, 0px));

@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
 
 import { parkPointer } from '../../../browser-tests/axe';
+import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
 import { defineCustomElement } from '../../../dist/components/ki-top-nav.js';
 
@@ -16,6 +17,7 @@ const fixture = document.createElement('main');
 beforeAll(() => {
   defineCustomElement();
   defineIconButton();
+  defineButton();
   styles.textContent = tokensCss;
   document.head.append(styles);
   document.body.append(fixture);
@@ -84,3 +86,48 @@ it('S2: a collapsed bar never reaches past its own box on a coarse pointer', asy
   // And nothing in the row widens the page.
   expect(scroller.scrollWidth).toBe(scroller.clientWidth);
 });
+
+it.for(['header', 'app-bar'] as const)(
+  'S36 preserves six pixels of block clearance for coarse-pointer targets in %s mode',
+  async (variant, test) => {
+    try {
+      if (!(await media.emulateHoverCapability('none'))) {
+        if (navigator.userAgent.includes('Chrome/'))
+          throw new Error('Chromium could not emulate a coarse pointer');
+        test.skip('This browser cannot emulate a coarse primary pointer');
+      }
+      await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
+      const target = 'type="button" style="min-block-size:44px;min-inline-size:44px"';
+      const actions = ['Share', 'Pin', 'Edit', 'Export']
+        .map((name) => `<button slot="actions" ${target}>${name}</button>`)
+        .join('');
+      fixture.innerHTML = `<ki-top-nav variant="${variant}" title="Releases" sticky style="inline-size: 21rem">
+        <a href="#overview">Overview</a>
+        ${variant === 'header' ? `<button slot="actions" ${target}>Share</button>` : `<button slot="leading" ${target}>Back</button>${actions}`}
+      </ki-top-nav><ki-button size="xl">Reference</ki-button>`;
+      const menu = page.getByRole('button', {
+        name: variant === 'header' ? 'Open navigation' : 'More actions',
+      });
+      const reference = page.getByRole('button', { name: 'Reference' });
+      await expect.element(menu).toBeVisible();
+      await expect.element(reference).toBeVisible();
+      const surface = fixture
+        .querySelector('ki-top-nav')
+        ?.shadowRoot?.querySelector('[part="bar"]');
+      if (!surface) throw new Error('Missing bar surface');
+      const bar = surface.getBoundingClientRect();
+      expect(bar.height).toBeCloseTo(reference.element().getBoundingClientRect().height);
+      const controls = [menu, page.getByRole('button', { name: 'Share' })];
+      if (variant === 'app-bar') controls.push(page.getByRole('button', { name: 'Back' }));
+      for (const control of controls) {
+        await expect.element(control).toBeVisible();
+        const box = control.element().getBoundingClientRect();
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        expect(Math.min(box.top - bar.top, bar.bottom - box.bottom)).toBeGreaterThanOrEqual(6);
+        expect(Math.min(box.left - bar.left, bar.right - box.right)).toBeGreaterThanOrEqual(4);
+      }
+    } finally {
+      await media.emulateHoverCapability(null);
+    }
+  },
+);

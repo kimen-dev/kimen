@@ -6,6 +6,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-audio.js';
 
 const browser = commands as unknown as {
+  emulateColorScheme: (scheme: 'light' | 'dark' | null) => Promise<void>;
   emulateForcedColors: (value: 'active' | 'none' | null) => Promise<void>;
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
 };
@@ -21,7 +22,6 @@ beforeAll(() => {
 
 afterEach(async () => {
   fixture.replaceChildren();
-  document.documentElement.style.removeProperty('--ki-surface-raised');
   await parkPointer();
 });
 
@@ -55,29 +55,47 @@ const pauseButton = () => page.getByRole('button', { name: 'Pause', exact: true 
 const seek = () => page.getByRole('slider', { name: 'Seek' });
 const speedControl = () => page.getByRole('combobox', { name: 'Playback speed' });
 
-// Design-system review 2026-11-20, item 4: the secondary controls are neutral
-// (quaternary) buttons beside the primary play button; the accent stays on
-// selection, links and focus.
-it('draws the speed and mute controls in the quaternary neutral ink', async () => {
-  const { host } = await mountRecording();
-  const probe = document.createElement('span');
-  fixture.append(probe);
-  probe.style.color = 'var(--ki-button-quaternary-neutral-rest-fg)';
-  const neutral = getComputedStyle(probe).color;
-  probe.style.color = 'var(--ki-button-ghost-neutral-rest-fg)';
-  const accent = getComputedStyle(probe).color;
-  probe.remove();
+// Design-system review 2026-11-20, item 4, as amended on 2026-11-29: the mute
+// control is a neutral (quaternary) button beside the primary play button, and
+// the speed control rests in the select's ink. The accent stays on selection,
+// links and focus.
+it.each(['light', 'dark'] as const)(
+  'S13 rests the speed control in the select ink and the mute control in the quaternary neutral ink in %s',
+  async (scheme) => {
+    await browser.emulateColorScheme(scheme);
+    await browser.emulateReducedMotion('reduce');
+    try {
+      const { host } = await mountRecording();
+      const probe = document.createElement('span');
+      fixture.append(probe);
+      const ink = (value: string) => {
+        probe.style.color = value;
+        return getComputedStyle(probe).color;
+      };
+      const select = ink('var(--ki-select-rest-fg)');
+      const neutral = ink('var(--ki-button-quaternary-neutral-rest-fg)');
+      const accent = ink('var(--ki-button-ghost-neutral-rest-fg)');
+      probe.remove();
+      expect(select).not.toBe(neutral);
 
-  for (const name of ['speed', 'mute']) {
-    const control = part(host, name) as HTMLButtonElement | HTMLSelectElement;
-    expect(control.disabled, name).toBe(false);
-    expect(getComputedStyle(control).color, name).toBe(neutral);
-    expect(getComputedStyle(control).color, name).not.toBe(accent);
-  }
-  expect(getComputedStyle(part(host, 'speed')).backgroundColor).not.toBe(
-    getComputedStyle(part(host, 'play')).backgroundColor,
-  );
-});
+      const speed = part(host, 'speed') as HTMLSelectElement;
+      const mute = part(host, 'mute') as HTMLButtonElement;
+      expect(speed.disabled).toBe(false);
+      expect(mute.disabled).toBe(false);
+      expect(getComputedStyle(speed).color, 'speed').toBe(select);
+      expect(getComputedStyle(mute).color, 'mute').toBe(neutral);
+      for (const control of [speed, mute]) {
+        expect(getComputedStyle(control).color).not.toBe(accent);
+      }
+      expect(getComputedStyle(speed).backgroundColor).not.toBe(
+        getComputedStyle(part(host, 'play')).backgroundColor,
+      );
+    } finally {
+      await browser.emulateReducedMotion(null);
+      await browser.emulateColorScheme(null);
+    }
+  },
+);
 
 function seekInput(host: HTMLElement): HTMLInputElement {
   return required(host.shadowRoot?.querySelector<HTMLInputElement>('input[part~="seek"]'));
@@ -334,15 +352,20 @@ it('S6 exposes the named group and seek time with no axe findings', async () => 
   await expectAccessible(fixture);
 });
 
-it('S7 repaints the player when the page overrides its raised-surface token', async () => {
+it('S7 repaints the player when the page overrides the onmars card background', async () => {
   const host = await mount();
   const player = part(host, 'player');
   const background = () => getComputedStyle(player).backgroundColor;
   expect(background()).not.toBe('rgb(232, 238, 244)');
 
-  document.documentElement.style.setProperty('--ki-surface-raised', 'rgb(232, 238, 244)');
-
-  await expect.poll(background).toBe('rgb(232, 238, 244)');
+  await browser.emulateReducedMotion('reduce');
+  try {
+    document.documentElement.style.setProperty('--ki-card-bg', 'rgb(232, 238, 244)');
+    await expect.poll(background).toBe('rgb(232, 238, 244)');
+  } finally {
+    document.documentElement.style.removeProperty('--ki-card-bg');
+    await browser.emulateReducedMotion('no-preference');
+  }
 });
 
 it('S9 renders the transcript URL as a named link', async () => {
@@ -466,5 +489,18 @@ it('shows the updated seek time immediately under reduced motion', async () => {
     expect(part(host, 'player').getAnimations({ subtree: true })).toEqual([]);
   } finally {
     await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S12 paints the configured speed selector border', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const { host } = await mountRecording();
+    host.style.setProperty('--ki-audio-speed-border', 'rgb(24, 58, 82)');
+    const style = getComputedStyle(speedControl().element());
+    expect(style.borderBlockStartColor).toBe('rgb(24, 58, 82)');
+    expect(Number.parseFloat(style.borderBlockStartWidth)).toBeGreaterThan(0);
+  } finally {
+    await browser.emulateReducedMotion('no-preference');
   }
 });

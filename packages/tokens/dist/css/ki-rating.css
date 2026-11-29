@@ -4,7 +4,8 @@
   --ki-icon-size-md:var(--ki-glyph-size-md);
   --ki-icon-size-lg:var(--ki-glyph-size-lg);
   --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
-  --ki-rating-on-fg:var(--ki-text-warning-high-em);
+  --ki-rating-on-fg:var(--ki-surface-primary-med-em);
+  --ki-rating-primary-on-fg:var(--ki-text-primary-high-em);
   --ki-rating-on-bg:var(--ki-surface-transparent);
   --ki-rating-off-fg:var(--ki-outline-control);
   --ki-rating-off-bg:var(--ki-surface-transparent);

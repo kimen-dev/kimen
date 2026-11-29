@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { contrast, parseColor } from '../../../browser-tests/modes';
 import { defineCustomElement as defineSegment } from '../../../dist/components/ki-segment.js';
 import { defineCustomElement as defineGroup } from '../../../dist/components/ki-segmented-control.js';
 import { defineCustomElement as defineTooltip } from '../../../dist/components/ki-tooltip.js';
@@ -53,6 +54,54 @@ async function mount(markup: string) {
   await expect.element(page.getByRole('radiogroup')).toBeInTheDocument();
   return control;
 }
+
+it.each([
+  ['light', 'rgb(29, 26, 22)'],
+  ['dark', 'rgb(237, 235, 231)'],
+])('S17 marks the available selection with %s onmars toggle ink', async (scheme, fill) => {
+  fixture.setAttribute('data-ki-color-scheme', scheme);
+  try {
+    await media.emulateReducedMotion('reduce');
+    await mount(
+      group(
+        fallbackOptions +
+          month +
+          `<ki-segment value="week">
+      <svg slot="start" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h12v12H2z"/></svg>
+      Week
+    </ki-segment>`,
+      ),
+    );
+    await expect.element(radio('Week')).toBeChecked();
+    await expect.element(radio('Day')).toBeDisabled();
+    await expect.element(radio('Day')).not.toBeChecked();
+    const selected = getComputedStyle(radio('Week').element());
+    const disabled = getComputedStyle(radio('Day').element());
+    const icon = fixture.querySelector('svg path');
+    if (!icon) throw new Error('Missing segment icon');
+    const background = parseColor(selected.backgroundColor);
+    expect(selected.backgroundColor).toBe(fill);
+    expect(selected.borderBlockStartColor).toBe(fill);
+    const shadowInk = /(?:rgba?|color)\([^)]*\)/u.exec(selected.boxShadow);
+    expect(parseColor(shadowInk?.[0] ?? 'none').a).toBe(0);
+    expect(contrast(parseColor(selected.color), background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(parseColor(getComputedStyle(icon).fill), background)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(disabled.backgroundColor).not.toBe(fill);
+    expect(disabled.color).not.toBe(getComputedStyle(radio('Month').element()).color);
+    if (matchMedia('(hover: hover)').matches) {
+      await radio('Month').hover();
+      const hovered = getComputedStyle(radio('Month').element());
+      expect(
+        contrast(parseColor(hovered.color), parseColor(hovered.backgroundColor)),
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  } finally {
+    fixture.removeAttribute('data-ki-color-scheme');
+    await media.emulateReducedMotion(null);
+  }
+});
 
 function listenForChanges(control: HTMLElement) {
   const listener = vi.fn<(event: Event) => void>();

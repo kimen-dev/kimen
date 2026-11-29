@@ -183,3 +183,37 @@ it('S13 keeps the configured row height in every frame after the sidebar changes
     await motion.emulateReducedMotion(null);
   }
 });
+
+it.each(['expanded', 'rail'])(
+  'S16 matches the medium button height and corner in %s mode',
+  async (mode) => {
+    await motion.emulateReducedMotion('reduce');
+    try {
+      const sidebar = mount();
+      sidebar.toggleAttribute('collapsed', mode === 'rail');
+      const reference = document.createElement('ki-button');
+      reference.setAttribute('size', 'md');
+      reference.textContent = 'Reference';
+      fixture.append(reference);
+      await expect
+        .element(
+          page.getByRole('button', {
+            name: mode === 'rail' ? 'Expand sidebar' : 'Collapse sidebar',
+          }),
+        )
+        .toBeVisible();
+      const button = page.getByRole('button', { name: 'Reference' });
+      const link = page.getByRole('link', { name: 'Home' });
+      await expect.element(button).toBeVisible();
+      await expect.element(link).toBeVisible();
+      expect(link.element().getBoundingClientRect().height).toBeCloseTo(
+        button.element().getBoundingClientRect().height,
+      );
+      expect(getComputedStyle(link.element()).borderStartStartRadius).toBe(
+        getComputedStyle(button.element()).borderStartStartRadius,
+      );
+    } finally {
+      await motion.emulateReducedMotion(null);
+    }
+  },
+);

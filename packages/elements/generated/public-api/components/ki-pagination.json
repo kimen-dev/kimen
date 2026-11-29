@@ -155,6 +155,30 @@
         "required": false,
         "type": null
       },
+      "--ki-pagination-arrow-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting ink of the numbered-layout arrow buttons.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background of hovered numbered-layout arrow buttons.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of hovered numbered-layout arrow buttons.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-pagination-compact-gap": {
         "default": null,
         "deprecatedSince": null,
@@ -247,6 +271,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum size of a numbered page control at standard density.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-link-arrow-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Size of the chevron in a page direction link.",
         "replacement": null,
         "required": false,
         "type": null

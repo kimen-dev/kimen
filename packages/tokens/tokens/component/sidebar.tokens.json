@@ -72,11 +72,11 @@
       },
       "item": {
         "height": {
-          "$value": "{ki.side-navigation.row-height}",
+          "$value": "{ki.layout.spacing.12xl}",
           "$description": "Base row and toggle height before density adjustment."
         },
         "radius": {
-          "$value": "{ki.corner.navigation-row}",
+          "$value": "{ki.corner.action-frame}",
           "$description": "Corner of a row or toggle."
         },
         "padding": {

@@ -1,6 +1,9 @@
 {
   "ki": {
     "mobile-nav": {
+      "height": {
+        "$value": "{ki.navigation-bar.bar-height}"
+      },
       "bg": {
         "$value": "{ki.surface.s0}",
         "$description": "Fixed bar surface."
@@ -21,6 +24,9 @@
       },
       "floating-shadow": {
         "$value": "{ki.elevation.e4}"
+      },
+      "indicator-block-size": {
+        "$value": "{ki.navigation-bar.indicator-block-size}"
       },
       "indicator-radius": {
         "$value": "{ki.radius.round}"

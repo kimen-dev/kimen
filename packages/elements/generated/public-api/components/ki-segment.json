@@ -155,6 +155,14 @@
         "required": false,
         "type": null
       },
+      "--ki-segmented-item-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hover ink of an unselected segment.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-segmented-item-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -174,7 +182,7 @@
       "--ki-segmented-selected-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Raised selected surface, lighter than the track in both schemes.",
+        "description": "Fill of the selected segment.",
         "replacement": null,
         "required": false,
         "type": null
@@ -190,7 +198,7 @@
       "--ki-segmented-selected-border-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "High-contrast selection boundary when elevation or surface differences are subtle.",
+        "description": "Outline of the selected segment.",
         "replacement": null,
         "required": false,
         "type": null
@@ -214,7 +222,7 @@
       "--ki-segmented-selected-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Elevation of the selected segment.",
+        "description": "Shadow of the selected segment.",
         "replacement": null,
         "required": false,
         "type": null

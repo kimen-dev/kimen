@@ -1,6 +1,7 @@
 // @spec:017-agent-surfaces
 // @spec:018-project-integrity-hardening
 // @spec:154-action-per-event
+// @spec:120-ki-rating
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -274,6 +275,25 @@ const readWorkspaceGenUi = async (): Promise<{
 };
 
 describe('agent surfaces', () => {
+  it('S21 declares the neutral default and S22 exposes a reflected rating tone', async () => {
+    const docs = normalizeDocs(await readJson(docsUrl));
+    const manifest = buildManifest(docs);
+    const module = manifest.modules.find(
+      (candidate: { path: string }) => candidate.path === 'src/components/ki-rating/ki-rating.tsx',
+    );
+    const tone = module?.declarations[0]?.members.find(
+      (member: ManifestMember) => member.name === 'tone',
+    );
+
+    expect(tone).toMatchObject({
+      kind: 'field',
+      type: { text: '"neutral" | "primary"' },
+      default: "'neutral'",
+      attribute: 'tone',
+      reflects: true,
+    });
+  });
+
   it('S6 normalizeDocs removes timestamps, absolute reference paths, and serializes stable bytes', async () => {
     const docs = await readFixture('path-a-docs.json');
     const normalized = normalizeDocs(docs, {

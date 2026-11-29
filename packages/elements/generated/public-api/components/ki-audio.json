@@ -163,6 +163,54 @@
         "required": false,
         "type": null
       },
+      "--ki-audio-speed-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background of the playback speed selector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-audio-speed-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge colour of the playback speed selector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-audio-speed-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the playback speed selector at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-audio-speed-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background of the hovered speed selector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-audio-speed-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge colour of the hovered speed selector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-audio-speed-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the hovered speed selector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-audio-speed-radius": {
         "default": null,
         "deprecatedSince": null,

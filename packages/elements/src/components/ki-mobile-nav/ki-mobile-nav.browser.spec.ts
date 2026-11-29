@@ -1,10 +1,16 @@
 // @spec:119-ki-mobile-nav
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { parkPointer } from '../../../browser-tests/axe';
+import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineMobileNavItem } from '../../../dist/components/ki-mobile-nav-item.js';
 import { defineCustomElement as defineMobileNav } from '../../../dist/components/ki-mobile-nav.js';
+import '../../../icons/circle-user.js';
+import '../../../icons/house.js';
+import '../../../icons/inbox.js';
+import '../../../icons/search.js';
 
 const tokens = document.createElement('style');
 let fixture: HTMLElement | undefined;
@@ -12,7 +18,8 @@ let fixture: HTMLElement | undefined;
 beforeAll(() => {
   defineMobileNav();
   defineMobileNavItem();
-  tokens.textContent = tokensCss;
+  defineButton();
+  tokens.textContent = tokensCss + material3Css;
   document.head.append(tokens);
 });
 
@@ -184,3 +191,68 @@ it('S4 tabs through native links, reverses direction, and follows the Inbox link
     history.replaceState(history.state, '', url);
   }
 });
+
+/** The edges of the bar's own box: inside its border and above the bottom safe area. */
+function barEdges(bar: Element): { top: number; bottom: number } {
+  const style = getComputedStyle(bar);
+  const rect = bar.getBoundingClientRect();
+  return {
+    top: rect.top + Number.parseFloat(style.borderTopWidth),
+    bottom:
+      rect.bottom -
+      Number.parseFloat(style.borderBottomWidth) -
+      Number.parseFloat(style.paddingBottom),
+  };
+}
+
+const barHeight = (bar: Element): number => {
+  const { top, bottom } = barEdges(bar);
+  return bottom - top;
+};
+
+it.each(['light', 'dark'])(
+  'S11 makes the onmars %s bar as tall as an extra-large button and keeps Material 3 at 64 px',
+  async (scheme) => {
+    await page.viewport(320, 640);
+    const root = mount(
+      '<ki-button size="xl">Save</ki-button>',
+      '',
+      '<ki-mobile-nav-item href="#mobile-profile" icon-name="circle-user" count="125">Profile</ki-mobile-nav-item>',
+    );
+    root.setAttribute('data-ki-color-scheme', scheme);
+    const nav = root.querySelector('ki-mobile-nav');
+    if (!nav) throw new Error('Missing mobile navigation');
+    const bar = page.getByRole('navigation', { name: 'Main' });
+    const button = page.getByRole('button', { name: 'Save' });
+    await expect.element(bar).toBeVisible();
+    await expect.element(button).toBeVisible();
+    await expect.poll(() => page.getByRole('link').elements().length).toBe(4);
+    expect(getComputedStyle(root).colorScheme).toBe(scheme);
+    const extraLarge = button.element().getBoundingClientRect().height;
+    expect(extraLarge).toBeGreaterThan(0);
+
+    const show = (variant: 'fixed' | 'floating') => {
+      if (variant === 'floating') nav.setAttribute('variant', 'floating');
+      else nav.removeAttribute('variant');
+    };
+
+    for (const variant of ['fixed', 'floating'] as const) {
+      show(variant);
+      await expect.poll(() => barHeight(bar.element())).toBeCloseTo(extraLarge, 1);
+      const edges = barEdges(bar.element());
+      for (const link of page.getByRole('link').elements()) {
+        const target = link.getBoundingClientRect();
+        expect(target.width).toBeGreaterThanOrEqual(48);
+        expect(target.height).toBeGreaterThanOrEqual(48);
+        expect(target.top - edges.top).toBeGreaterThanOrEqual(4);
+        expect(edges.bottom - target.bottom).toBeGreaterThanOrEqual(4);
+      }
+    }
+
+    root.setAttribute('data-ki-theme', 'material3');
+    for (const variant of ['fixed', 'floating'] as const) {
+      show(variant);
+      await expect.poll(() => barHeight(bar.element())).toBeCloseTo(64, 1);
+    }
+  },
+);

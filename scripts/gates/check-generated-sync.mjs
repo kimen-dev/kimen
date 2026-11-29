@@ -73,6 +73,7 @@ const publicApiDirectory = 'packages/elements/generated/public-api';
 // Both indexes, their per-topic documents and the site's complete summary
 // are committed. The package ships the documents, not the summary.
 const surfaces = Object.freeze([
+  'AGENTS.md',
   ...genUiGuides,
   siteFullSummary,
   'llms.txt',
@@ -125,6 +126,7 @@ export const generatedGroups = Object.freeze({
     required: surfaces,
     handWritten: Object.freeze([]),
     scopes: Object.freeze([
+      'AGENTS.md',
       'llms',
       siteFullSummary,
       'llms.txt',

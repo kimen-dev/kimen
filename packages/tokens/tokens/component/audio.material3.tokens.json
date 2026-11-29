@@ -4,6 +4,46 @@
       "speed-radius": {
         "$value": "{ki.control.compact-pill.radius}",
         "$description": "Material 3 rounded corner shape for the speed control."
+      },
+      "bg": {
+        "$value": "{ki.surface.raised}",
+        "$description": "Background behind the player and transcript link."
+      },
+      "border": {
+        "$value": "{ki.outline.low-em}",
+        "$description": "Boundary of the player panel."
+      },
+      "radius": {
+        "$value": "{ki.corner.media-panel}",
+        "$description": "Corner radius of the player panel."
+      },
+      "track-bg": {
+        "$value": "{ki.outline.control}",
+        "$description": "Colour of the inactive timeline."
+      },
+      "speed-bg": {
+        "$value": "{ki.transparent-inverse}",
+        "$description": "Background of the playback speed selector."
+      },
+      "speed-fg": {
+        "$value": "{ki.text.primary-high-em}",
+        "$description": "Ink of the playback speed selector at rest."
+      },
+      "speed-border": {
+        "$value": "{ki.outline.none}",
+        "$description": "Edge colour of the playback speed selector."
+      },
+      "speed-hover-bg": {
+        "$value": "{ki.surface.primary-base-em-alpha}",
+        "$description": "Background of the hovered speed selector."
+      },
+      "speed-hover-fg": {
+        "$value": "{ki.text.primary-high-em}",
+        "$description": "Ink of the hovered speed selector."
+      },
+      "speed-hover-border": {
+        "$value": "{ki.outline.none}",
+        "$description": "Edge colour of the hovered speed selector."
       }
     }
   }

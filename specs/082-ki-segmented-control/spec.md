@@ -1,5 +1,7 @@
 # Feature specification for ki-segmented-control
 
+**2026-11-29 founder decision (X4).** In onmars, the selected choice uses the secondary toggle fill and ink with a matching border and a flat surface. Selected text and current-color icons meet 4.5:1. Disabled choices retain their own ink and stay unselected. Material 3 retains its raised selection.
+
 **2026-11-27 founder decision (F4).** The gate-driven.dev integrator report led to one boolean attribute rule for both builds. An absent attribute uses the property default. A present attribute is true unless its value is exactly `"false"`. The same parsing applies to markup and later writes.
 
 **Branch** `feat/381-ki-segmented-control` · **Created** 2026-11-19 · **Issue** [#381](https://github.com/kimen-dev/kimen/issues/381)
@@ -123,6 +125,14 @@ Feature: Segmented control applies one in-place choice
       | set to exactly "false"   | after the first render | false        |
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
+
+  # S17
+  Scenario: An available onmars choice is marked with toggle ink
+    Given a group with a selected choice and an unavailable choice in onmars
+    When the group appears
+    Then the selected surface is flat and uses the secondary toggle fill
+    And its label and icon have at least 4.5:1 contrast
+    And the unavailable choice stays disabled and uses its own ink
 ```
 
 | Family | Scenarios |
@@ -131,7 +141,7 @@ Feature: Segmented control applies one in-place choice
 | Keyboard path | S3, S4, S10 |
 | Assistive-tech outcome | S5 |
 | Form participation | S6 |
-| Theming | S7, S8, S9, S11 |
+| Theming | S7, S8, S9, S11, S17 |
 
 ## Requirements
 

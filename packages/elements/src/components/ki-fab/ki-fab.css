@@ -64,7 +64,9 @@
 }
 
 :host(:is([size="lg"], [size="xl"])) .control {
+  --ki-fab-font-size: var(--ki-fab-lg-font-size);
   --ki-fab-font-weight: var(--ki-fab-lg-font-weight);
+  --ki-fab-line-height: var(--ki-fab-lg-line-height);
   --ki-fab-gap: var(--ki-fab-lg-gap);
   --ki-fab-padding-block: var(--ki-fab-lg-padding-block);
   --ki-fab-padding-inline-start: var(--ki-fab-lg-padding-inline-start);
@@ -104,8 +106,8 @@
       grid-template-columns var(--ki-fab-collapse-duration) var(--ki-fab-collapse-easing),
       column-gap var(--ki-fab-collapse-duration) var(--ki-fab-collapse-easing),
       padding-inline var(--ki-fab-collapse-duration) var(--ki-fab-collapse-easing),
-      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
-      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
-      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+      background-color var(--ki-motion-duration-fast) var(--_ki-fab-state-easing),
+      box-shadow var(--ki-motion-duration-fast) var(--_ki-fab-state-easing),
+      transform var(--ki-motion-duration-fast) var(--_ki-fab-state-easing);
   }
 }

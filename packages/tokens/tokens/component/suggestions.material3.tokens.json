@@ -9,6 +9,10 @@
         "$value": "{ki.surface.s2}",
         "$description": "Chip surface on a hovering device."
       },
+      "hover-overlay": {
+        "$value": "{ki.surface.transparent}",
+        "$description": "Layer over the chip surface on a hovering device."
+      },
       "hover-fg": {
         "$value": "{ki.text.high-em}",
         "$description": "Title over the chip hover surface."
@@ -48,6 +52,29 @@
       "card-hover-description-fg": {
         "$value": "{ki.text.supporting}",
         "$description": "Description over the card hover surface."
+      },
+      "radius": {
+        "$value": "{ki.control.compact-pill.radius}",
+        "$description": "Rounded outline of a chip."
+      },
+      "bg": {
+        "$value": "{ki.surface.transparent}",
+        "$description": "Resting chip surface."
+      },
+      "fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Resting chip title."
+      },
+      "weight": {
+        "$value": "{ki.typography.weight.body.normal}",
+        "$description": "Weight of chip titles and card descriptions."
+      },
+      "card-radius": {
+        "$value": "{ki.radius.component.lg}",
+        "$description": "Corners of a starter card."
+      },
+      "pressed-scale": {
+        "$value": "{ki.motion.scale.none}"
       }
     },
     "suggestions": {

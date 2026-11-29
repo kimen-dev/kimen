@@ -301,7 +301,7 @@
   --ki-chip-inset-action:var(--ki-control-compact-pill-inset-action);
   --ki-chip-grip-inset:var(--ki-control-compact-pill-inset-action);
   --ki-chip-gap:var(--ki-control-compact-pill-gap);
-  --ki-chip-radius:var(--ki-control-compact-pill-radius);
+  --ki-chip-radius:var(--ki-radius-component-sm);
   --ki-chip-border-width:var(--ki-control-compact-pill-border-width);
   --ki-chip-bg-image:var(--ki-control-compact-pill-bg-image);
   --ki-chip-backdrop-filter:var(--ki-control-compact-pill-backdrop-filter);
@@ -312,9 +312,9 @@
   --ki-chip-hover-fg:var(--ki-text-high-em);
   --ki-chip-pressed-bg:var(--ki-surface-s3);
   --ki-chip-pressed-fg:var(--ki-text-high-em);
-  --ki-chip-selected-bg:var(--ki-surface-primary-low-em);
-  --ki-chip-selected-fg:var(--ki-text-primary-on-primary-light);
-  --ki-chip-selected-border:var(--ki-outline-primary-high-em);
+  --ki-chip-selected-bg:var(--ki-surface-secondary-med-em);
+  --ki-chip-selected-fg:var(--ki-text-primary-on-secondary);
+  --ki-chip-selected-border:var(--ki-chip-selected-bg);
   --ki-chip-input-bg:var(--ki-surface-s2);
   --ki-chip-input-fg:var(--ki-text-high-em);
   --ki-chip-assist-icon-fg:var(--ki-text-primary-high-em);
@@ -330,6 +330,7 @@
   --ki-chip-font-weight:var(--ki-typography-weight-body-medium);
   --ki-chip-line-height:var(--ki-typography-line-height-body-1);
   --ki-chip-line-height-sm:var(--ki-typography-line-height-caption-2);
+  --ki-chip-selected-radius:var(--ki-radius-round);
   --ki-icon-button-xs-size:var(--ki-space-7xl);
   --ki-icon-button-xs-icon-size:var(--ki-space-3xl);
   --ki-icon-button-xs-spinner-size:var(--ki-space-3xl);
@@ -378,7 +379,7 @@
   --ki-prompt-input-feedback-fg:var(--ki-text-danger-high-em);
   --ki-prompt-input-border:var(--ki-outline-control);
   --ki-prompt-input-border-width:var(--ki-control-multiline-border-width);
-  --ki-prompt-input-radius:var(--ki-radius-big-component-xs);
+  --ki-prompt-input-radius:var(--ki-corner-panel);
   --ki-prompt-input-focus-ring-color:var(--ki-focus-ring-color);
   --ki-prompt-input-focus-ring-width:var(--ki-focus-ring-width);
   --ki-prompt-input-focus-ring-offset:var(--ki-focus-ring-offset);

@@ -2,16 +2,40 @@
   "ki": {
     "search": {
       "bar-height": {
-        "$value": "{ki.layout.spacing.16xl}",
-        "$description": "Minimum height of the search bar, 56px at the default root size."
+        "$value": "{ki.space.12xl}",
+        "$description": "Minimum height of the search bar."
       },
       "bar-radius": {
-        "$value": "{ki.corner.search-bar}",
-        "$description": "Pill corner of the collapsed and docked bar."
+        "$value": "{ki.radius.component.md}",
+        "$description": "Corner of the collapsed and docked bar."
       },
       "bar-bg": {
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.surface.special.light-s0-dark-s1}",
         "$description": "Fill of the collapsed and docked bar."
+      },
+      "bar-border": {
+        "$value": "{ki.outline.control}",
+        "$description": "Resting edge of the search bar."
+      },
+      "bar-hover-border": {
+        "$value": "{ki.outline.control-hover}",
+        "$description": "Hovered edge of the search bar."
+      },
+      "bar-border-width": {
+        "$value": "{ki.control.border-width}",
+        "$description": "Edge width of the search bar."
+      },
+      "bar-focus-shadow": {
+        "$value": "{ki.focus.primary}",
+        "$description": "Halo around the focused search bar."
+      },
+      "bar-focus-ring-offset": {
+        "$value": "{ki.focus.ring-offset}",
+        "$description": "Gap from the edge of the search bar to its focus ring."
+      },
+      "bar-focus-ring-inset": {
+        "$value": "{ki.space.zero}",
+        "$description": "Distance the focus ring of the search bar moves inside its edge."
       },
       "bar-bg-image": {
         "$value": "{ki.surface-image.none}",
@@ -34,8 +58,8 @@
         "$description": "Default contrast pair for placeholder text over the search bar."
       },
       "view-bg": {
-        "$value": "{ki.surface.s1}",
-        "$description": "Raised fill of the docked and full-screen view."
+        "$value": "{ki.surface.raised}",
+        "$description": "Fill of the docked view."
       },
       "view-bg-image": {
         "$value": "{ki.surface-image.none}",
@@ -54,20 +78,68 @@
         "$description": "Ink for descriptions and the recent-search group label."
       },
       "view-radius": {
-        "$value": "{ki.corner.search-view}",
-        "$description": "Corner for the docked view."
+        "$value": "{ki.menu-layout.surface-radius}",
+        "$description": "Corner of the docked view."
       },
       "view-shadow": {
         "$value": "{ki.elevation.e3}",
         "$description": "Resting elevation of the docked view."
       },
+      "view-border": {
+        "$value": "{ki.outline.low-em}",
+        "$description": "Edge of the docked view."
+      },
+      "view-border-width": {
+        "$value": "{ki.menu-layout.edge-width}",
+        "$description": "Edge width of the docked view."
+      },
+      "view-padding-inline": {
+        "$value": "{ki.menu-layout.surface-padding}",
+        "$description": "Inline inset of the docked view."
+      },
+      "view-gap": {
+        "$value": "{ki.layout.spacing.xs}",
+        "$description": "Gap from the bar to the docked view."
+      },
+      "view-control-size": {
+        "$value": "{ki.space.14xl}",
+        "$description": "Base size of a fullscreen view action."
+      },
+      "view-control-radius": {
+        "$value": "{ki.radius.component.lg}",
+        "$description": "Corner of a fullscreen view action."
+      },
+      "view-control-icon-size": {
+        "$value": "{ki.space.7xl}",
+        "$description": "Glyph size of a fullscreen view action."
+      },
+      "modal-row-height": {
+        "$value": "{ki.menu-layout.touch-row-min}",
+        "$description": "Minimum height of a fullscreen row."
+      },
       "view-divider": {
         "$value": "{ki.outline.low-em}",
         "$description": "Divider separating the active field and full-screen results."
       },
-      "option-active-bg": {
+      "modal-bg": {
+        "$value": "{ki.surface.s1}",
+        "$description": "Fill of the fullscreen dialog."
+      },
+      "modal-bar-height": {
+        "$value": "{ki.layout.spacing.16xl}",
+        "$description": "Minimum height of the fullscreen bar."
+      },
+      "modal-option-active-bg": {
         "$value": "{ki.surface.s2}",
-        "$description": "Fill of the focused or hovered suggestion."
+        "$description": "Fill of a hovered or active fullscreen option."
+      },
+      "option-radius": {
+        "$value": "{ki.menu-layout.row-radius}",
+        "$description": "Corner of a docked option."
+      },
+      "option-active-bg": {
+        "$value": "{ki.surface.s3}",
+        "$description": "Fill of a hovered or active docked option."
       },
       "option-active-fg": {
         "$value": "{ki.text.high-em}",
@@ -82,12 +154,80 @@
         "$description": "Font family for the recent-query group heading."
       },
       "control-size": {
-        "$value": "{ki.layout.spacing.13xl}",
-        "$description": "Base size of actions and minimum height of search rows."
+        "$value": "{ki.space.10xl}",
+        "$description": "Base size of a search bar action."
+      },
+      "input-size": {
+        "$value": "{ki.typography.size.body-1}",
+        "$description": "Query font size in the search bar."
       },
       "input-touch-size": {
-        "$value": "{ki.layout.spacing.3xl}",
+        "$value": "{ki.space.3xl}",
         "$description": "Minimum input font size on coarse pointers to avoid focus zoom."
+      },
+      "bar-hover-bg": {
+        "$value": "{ki.surface.s3}",
+        "$description": "Hovered search bar fill."
+      },
+      "bar-focus-bg": {
+        "$value": "{ki.surface.s0}",
+        "$description": "Focused search bar fill."
+      },
+      "bar-padding-inline-start": {
+        "$value": "{ki.space.lg}",
+        "$description": "Search bar start inset."
+      },
+      "bar-padding-inline-end": {
+        "$value": "{ki.space.lg}",
+        "$description": "Search bar end inset."
+      },
+      "density-scale": {
+        "$value": "{ki.scale.unit}",
+        "$description": "Density offset multiplier for the bar and docked rows."
+      },
+      "control-radius": {
+        "$value": "{ki.radius.component.sm}",
+        "$description": "Corner of a search bar action."
+      },
+      "input-padding-inline": {
+        "$value": "{ki.space.xs}",
+        "$description": "Inline inset of the search bar query."
+      },
+      "input-weight": {
+        "$value": "{ki.typography.weight.body.normal}",
+        "$description": "Weight of the search bar query."
+      },
+      "input-line-height": {
+        "$value": "{ki.typography.line-height.body-1}",
+        "$description": "Line height of the search bar query."
+      },
+      "option-height": {
+        "$value": "{ki.menu-layout.row-min}",
+        "$description": "Minimum height of a docked row."
+      },
+      "option-touch-height": {
+        "$value": "{ki.menu-layout.touch-row-min}",
+        "$description": "Docked row and removal target on coarse pointers."
+      },
+      "option-padding-block": {
+        "$value": "{ki.menu-layout.row-block-padding}",
+        "$description": "Block inset of a docked row."
+      },
+      "option-padding-inline": {
+        "$value": "{ki.menu-layout.inline-space}",
+        "$description": "Inline inset of a docked row."
+      },
+      "option-gap": {
+        "$value": "{ki.menu-layout.inline-space}",
+        "$description": "Gap between a docked row label and its icon."
+      },
+      "option-size": {
+        "$value": "{ki.typography.size.body-1}",
+        "$description": "Title text size of a docked row."
+      },
+      "option-line-height": {
+        "$value": "{ki.typography.line-height.body-1}",
+        "$description": "Line height of docked row text."
       }
     }
   }

@@ -23,6 +23,16 @@ export default {
           <path d="M14 13h36v14H14z M14 13l18 10 18-10" fill="none" stroke="var(--ki-text-high-em)" />
         </svg>
       </ki-empty-state>
+      <ki-empty-state surface="card" heading="Start a workspace" icon-name="folder-plus" tone="primary-light">
+        Workspaces group the projects of one team.
+        <ki-button slot="actions" variant="primary">New workspace</ki-button>
+      </ki-empty-state>
+      <ki-empty-state surface="card" size="sm" heading="No saved views">
+        <svg slot="media" width="64" height="40" viewBox="0 0 64 40" aria-hidden="true">
+          <rect width="64" height="40" rx="8" fill="var(--ki-surface-s2)" />
+          <path d="M18 12h28v16H18z M18 18h28" fill="none" stroke="var(--ki-text-high-em)" />
+        </svg>
+      </ki-empty-state>
     </div>`,
   async prepare() {
     await settleFrames(3);

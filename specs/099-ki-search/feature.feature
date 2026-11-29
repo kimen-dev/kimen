@@ -145,3 +145,75 @@ Feature: Search
     Given a search field with highlight set to "false"
     When the application removes the attribute
     Then the corresponding property reads true
+
+  # S23
+  Scenario: The onmars search bar follows the medium input
+    Given an onmars page with a collapsed search bar
+    When the pointer hovers over the bar
+    Then the bar shows the medium input’s height, corner and surface
+    And the bar shows its hover outline
+
+  # S24
+  Scenario: The onmars docked view follows the floating menu
+    Given an onmars docked search with suggestions and recent queries
+    When the view opens
+    Then the view shows the menu’s surface, outline and elevation four pixels below the bar
+    And its rows have the menu’s corner radius
+
+  # S25
+  Scenario: The onmars search bar is readable and operable on touch
+    Given touch density, a coarse pointer and an onmars search bar with a query
+    When the bar is displayed
+    Then the query text is at least 16 pixels
+    And the clear action offers a target of at least 44 by 44 pixels
+
+  # S26
+  Scenario: The onmars search bar shows the medium input’s focus ring
+    Given an onmars search bar beside a medium input
+    When each field receives focus in turn
+    Then the bar shows the same focus ring, offset and halo as the input
+
+  # S27
+  Scenario: Onmars search actions follow the small icon button corner
+    Given an onmars docked search with clear and a slotted voice action
+    When the search actions are displayed
+    Then their corners match the small icon button
+
+  # S28
+  Scenario: The hovered onmars bar follows the medium input
+    Given an onmars search bar beside a medium input
+    When the pointer hovers over each field in turn
+    Then both fields show the same hover fill and edge
+
+  # S29
+  Scenario: The focused onmars bar follows the medium input fill
+    Given an onmars search bar beside a medium input
+    When each field receives focus in turn
+    Then both fields show the same focused fill
+
+  # S30
+  Scenario: Onmars query typography follows the medium input
+    Given an onmars search bar beside a medium input
+    When both fields display entered text
+    Then the text has the same size, weight and line height in both fields
+
+  # S31
+  Scenario: The onmars bar follows medium input density
+    Given an onmars search bar with a clear action beside a medium input
+    When both fields render at default, compact or touch density
+    Then their heights and inline padding match
+    And the clear action meets the density's minimum target
+
+  # S32
+  Scenario: Onmars docked rows follow menu items at each density
+    Given an onmars docked search with a suggestion and a recent query beside a menu
+    When both views open at default, compact or touch density
+    Then their single-line options have the same height, padding and corners
+    And their option text has the same size, weight and line height
+
+  # S33
+  Scenario: Onmars fullscreen actions follow the large icon button
+    Given an onmars fullscreen search with a query beside a large icon button
+    When the fullscreen view opens
+    Then its back and clear actions have the large icon button’s size, corner and glyph size
+    And each action offers a target of at least 44 by 44 pixels

@@ -84,3 +84,22 @@ Feature: Conversation suggestions offer a prompt to send or edit
     Given a suggestion card with custom rest, hover and pressed description backgrounds
     When the user holds down the suggestion action
     Then the description shows its pressed background
+
+  # S14
+  Scenario: Onmars suggestions use the secondary button and card styling
+    Given a follow-up chip and a starter card with a description in onmars
+    When the suggestions are displayed
+    Then the chip uses small neutral secondary button styling
+    And the card uses Card corners and keeps its description weight
+
+  # S15
+  Scenario: An onmars suggestion surface dips while activation is held
+    Given a suggestion displayed in onmars with motion allowed
+    When the user holds down the suggestion action
+    Then the painted surface scales down to 98 percent
+
+  # S16
+  Scenario: A hovered onmars follow-up chip matches a hovered secondary button
+    Given a follow-up chip in onmars
+    When the pointer rests on the chip
+    Then the chip shows the hover fill and hover layer of a small secondary button

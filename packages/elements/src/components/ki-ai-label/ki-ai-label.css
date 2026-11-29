@@ -27,7 +27,7 @@
   padding-inline: var(--_ki-ai-label-inset);
   border-radius: var(--ki-ai-label-radius);
   background-color: var(--ki-ai-label-bg);
-  background-image: var(--ki-ai-label-bg-image);
+  background-image: var(--_ki-ai-label-state-image, var(--ki-ai-label-bg-image));
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-backdrop-filter: var(--ki-ai-label-backdrop-filter);
   backdrop-filter: var(--ki-ai-label-backdrop-filter);
@@ -60,6 +60,32 @@
   display: inline-grid;
   place-items: center;
   padding: 0;
+}
+
+@media (hover: hover) {
+  [part="trigger"]:hover:where(:enabled) {
+    --_ki-ai-label-overlay: var(--ki-ai-label-hover-overlay);
+  }
+}
+
+[part="trigger"]:active:where(:enabled) {
+  --_ki-ai-label-overlay: var(--ki-ai-label-active-overlay);
+}
+
+[part="trigger"] [part="label"] {
+  --_ki-ai-label-state-image:
+    linear-gradient(var(--_ki-ai-label-overlay), var(--_ki-ai-label-overlay)),
+    var(--ki-ai-label-bg-image);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="trigger"] {
+    transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+  }
+
+  [part="trigger"]:enabled:active {
+    transform: var(--ki-ai-label-active-transform);
+  }
 }
 
 [part="revert"] {

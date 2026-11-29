@@ -58,7 +58,9 @@ it.each([
   ['material3', 'href="#event"'],
 ] as const)('S19: the %s action responds to hover and press', async (theme, attributes) => {
   fixture.dataset.kiTheme = theme;
-  await expectFabStates(await mountItem(attributes), '--ki-fab-menu-item', 'no-preference');
+  await expectFabStates(await mountItem(attributes), '--ki-fab-menu-item', 'no-preference', {
+    raises: theme === 'material3',
+  });
 });
 
 it.each(['secondary', 'primary', 'surface'])(
@@ -69,7 +71,7 @@ it.each(['secondary', 'primary', 'surface'])(
       await mountItem(`variant="${variant}"`),
       `--ki-fab-menu-item${suffix}`,
       'reduce',
-      true,
+      { override: true, raises: false },
     );
   },
 );

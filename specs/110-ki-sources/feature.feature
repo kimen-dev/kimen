@@ -127,3 +127,32 @@ Feature: Sources
     Given a closed list of sources
     When the reader double-clicks the summary text
     Then the list is closed and no text is selected
+
+  # Family: theming
+  # S18
+  Scenario: The onmars summary matches a small secondary control
+    Given a closed source list in onmars
+    When the summary is displayed
+    Then it shows the count in a small rounded control with a hairline border
+    And a downward chevron is its only disclosure marker
+
+  # S19
+  Scenario: The onmars summary responds to the pointer
+    Given a closed source list in onmars
+    When the reader hovers over the summary
+    Then the summary shows a hover layer
+    And pressing the summary gives it a slight dip when motion is allowed
+
+  # S20
+  Scenario: The onmars summary indicates expansion without motion when requested
+    Given a focused onmars summary and a reader who prefers reduced motion
+    When the reader presses Enter
+    Then the native disclosure opens and keeps its source-count name
+    And the chevron points upward immediately
+
+  # S21
+  Scenario: Material 3 retains its native summary appearance
+    Given a closed source list in Material 3
+    When the summary is displayed
+    Then it retains the native marker and body typography
+    And the summary keeps its original size and surface across pointer states

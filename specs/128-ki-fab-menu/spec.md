@@ -151,7 +151,7 @@ Feature: Floating action menu
   Scenario: The menu action has hover and pressed feedback
     Given a visible command or link action in the open menu
     When the user interacts with it using a pointer
-    Then hover raises the action and shows a state layer
+    Then hover shows a state layer at the theme’s hover elevation
     And pressing shows a stronger layer and scales the action only when motion is allowed
 
   # Family: theming
@@ -159,7 +159,8 @@ Feature: Floating action menu
   Scenario: Each theme uses its own menu geometry
     Given a floating action menu in onmars or Material 3
     When the menu opens
-    Then the trigger and actions are 48 pixels tall in onmars and 56 pixels tall in Material 3
+    Then the trigger is 48 pixels tall and the actions are 40 pixels tall in onmars
+    And the trigger and actions are 56 pixels tall in Material 3
 
   # S21
   Scenario: Trigger variant tokens customize the hover and pressed paint
@@ -172,6 +173,24 @@ Feature: Floating action menu
     Given a menu action with custom state fills and layers
     When the user interacts with the action
     Then the visible state uses the fill and layer for the action's variant
+
+  # S23
+  Scenario: Onmars default actions use the neutral secondary button palette
+    Given an open onmars menu with a default action and level 2 elevation
+    When the pointer hovers over the action
+    Then the action uses the neutral secondary hover fill and keeps its elevation
+
+  # Family: keyboard path
+  # S24
+  Scenario Outline: Holding Space gives the menu button pressed feedback
+    Given focus on the <control>
+    When the user holds Space
+    Then the control shows the pressed layer before activation
+
+    Examples:
+      | control          |
+      | menu trigger     |
+      | command action   |
 ```
 
 ## Scenario family coverage
@@ -179,10 +198,10 @@ Feature: Floating action menu
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
 | Core behavior | S1–S5, S17–S19 | |
-| Keyboard path | S6–S10 | |
+| Keyboard path | S6–S10, S24 | |
 | Assistive-tech outcome | S11 | |
 | Form participation | N/A | The actions are commands and native links. Buttons use `type="button"` and the component contributes no form value. |
-| Theming | S12–S16, S20–S22 | |
+| Theming | S12–S16, S20–S23 | |
 
 ## Requirements
 
@@ -203,3 +222,15 @@ Each item is an agent's choice, pending founder confirmation.
 5. Use the existing high-emphasis overlay as the scrim, including its theme opacity. Static placement requires block-start clearance for the action stack. Fixed placement reuses the FAB inset and mobile navigation reservation.
 6. The catalog binds the parent action to `ki-select`. Command items expose a local, non-bubbling `ki-select` for distinct catalog action IDs. Link items use native navigation and the existing URL policy.
 7. Measure the two tags together for the component budget. Record only the measured MCP server growth of 26,162 raw bytes and 4,396 gzip bytes against the same-dependency build of `8879dbb`. The existing Brotli allowance has headroom.
+
+## Amendment (2026-11-29)
+
+In onmars, the trigger retains the large button's 48 px footprint and 12 px
+radius, with level 2 elevation at rest and level 3 on hover. The default
+closed trigger and the open trigger use the neutral primary hover fill.
+Actions previously matched the trigger's 48 px height. They now use the
+medium button's 40 px height, 10 px radius, block padding, label and glyph
+sizes, and the neutral secondary palette for the default variant. Actions
+retain level 2 elevation throughout hover. The coarse-pointer minimum target
+still applies. Holding Space shows the pressed layer on the trigger and
+command buttons.

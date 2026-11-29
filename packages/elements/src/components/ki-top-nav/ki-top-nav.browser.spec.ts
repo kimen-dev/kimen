@@ -1,9 +1,11 @@
 // @spec:105-ki-top-nav
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineCounter } from '../../../dist/components/ki-counter.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
 import { defineCustomElement } from '../../../dist/components/ki-top-nav.js';
@@ -33,9 +35,10 @@ const actions = ['Share', 'Edit', 'Pin', 'Archive', 'Export']
 
 beforeAll(() => {
   defineCustomElement();
+  defineButton();
   defineCounter();
   defineIconButton();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -88,6 +91,16 @@ function mountScrollBar(attributes: string): { scroller: HTMLElement; bar: HTMLE
 function required<T>(value: T | null | undefined): T {
   if (value == null) throw new Error('Missing TopNav fixture');
   return value;
+}
+
+// The theme's collapsed bar height, resolved where the bar inherits its tokens.
+function appBarHeight(scope: HTMLElement): number {
+  const probe = document.createElement('div');
+  probe.style.blockSize = 'var(--ki-app-bar-height)';
+  scope.append(probe);
+  const { height } = probe.getBoundingClientRect();
+  probe.remove();
+  return height;
 }
 
 function part(host: HTMLElement, name: string): HTMLElement {
@@ -247,30 +260,44 @@ it('S3: keeps three direct actions and exposes the remaining two in order', asyn
   );
 });
 
-it('S4: collapses XL to the medium bar while sticking to a nested scroller', async () => {
-  const { scroller, bar } = mountScrollBar('size="xl" scroll-behavior="collapse"');
-  await expect.element(heading()).toBeVisible();
-  const surface = part(bar, 'bar');
-  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-  expect(Math.abs(surface.getBoundingClientRect().height - 9.5 * rem)).toBeLessThanOrEqual(0.5);
-  expect((heading().element() as HTMLElement).getBoundingClientRect().top).toBeGreaterThan(
-    page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
-  );
-  scroller.scrollTop = 160;
-  await expect
-    .poll(() => Math.abs(surface.getBoundingClientRect().height - 4 * rem) <= 0.5)
-    .toBe(true);
-  expect((heading().element() as HTMLElement).getBoundingClientRect().top).toBeLessThan(
-    page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
-  );
-  expect(
-    Math.abs(surface.getBoundingClientRect().top - scroller.getBoundingClientRect().top),
-  ).toBeLessThanOrEqual(0.5);
-  scroller.scrollTop = 0;
-  await expect
-    .poll(() => Math.abs(surface.getBoundingClientRect().height - 9.5 * rem) <= 0.5)
-    .toBe(true);
-});
+// Material 3 keeps its fixed 152px expanded and 64px collapsed heights; onmars
+// fits the title rows and collapses to its own app bar height.
+it.each([
+  { theme: 'onmars', expandedRem: null, mediumRem: null },
+  { theme: 'material3', expandedRem: 9.5, mediumRem: 4 },
+])(
+  'S4: collapses the $theme XL bar to its medium height inside a nested scroller',
+  async ({ theme, expandedRem, mediumRem }) => {
+    const { scroller, bar } = mountScrollBar('size="xl" scroll-behavior="collapse"');
+    if (theme === 'material3') scroller.setAttribute('data-ki-theme', 'material3');
+    await expect.element(heading()).toBeVisible();
+    const surface = part(bar, 'bar');
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const medium = appBarHeight(scroller);
+    if (mediumRem !== null) expect(Math.abs(medium - mediumRem * rem)).toBeLessThanOrEqual(0.5);
+    const expanded = surface.getBoundingClientRect().height;
+    if (expandedRem !== null)
+      expect(Math.abs(expanded - expandedRem * rem)).toBeLessThanOrEqual(0.5);
+    expect(expanded).toBeGreaterThan(medium);
+    expect((heading().element() as HTMLElement).getBoundingClientRect().top).toBeGreaterThan(
+      page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
+    );
+    scroller.scrollTop = 160;
+    await expect
+      .poll(() => Math.abs(surface.getBoundingClientRect().height - medium) <= 0.5)
+      .toBe(true);
+    expect((heading().element() as HTMLElement).getBoundingClientRect().top).toBeLessThan(
+      page.getByRole('button', { name: 'Back' }).element().getBoundingClientRect().bottom,
+    );
+    expect(
+      Math.abs(surface.getBoundingClientRect().top - scroller.getBoundingClientRect().top),
+    ).toBeLessThanOrEqual(0.5);
+    scroller.scrollTop = 0;
+    await expect
+      .poll(() => Math.abs(surface.getBoundingClientRect().height - expanded) <= 0.5)
+      .toBe(true);
+  },
+);
 
 it.each(['lg', 'xl'])(
   'S29: a %s app bar keeps its heading clear of the controls row',
@@ -633,8 +660,8 @@ it('S18: changes to the compact height with no transition under reduced motion',
     const { scroller, bar } = mountScrollBar('size="lg" scroll-behavior="collapse"');
     await expect.element(heading()).toBeVisible();
     const surface = part(bar, 'bar');
+    const target = appBarHeight(scroller);
     scroller.scrollTop = 160;
-    const target = 4 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
     await expect
       .poll(() => Math.abs(surface.getBoundingClientRect().height - target) <= 0.5)
       .toBe(true);
@@ -932,4 +959,182 @@ it('S28 the app bar paints its subtitle background before and after scrolling', 
   } finally {
     await media.emulateReducedMotion(null);
   }
+});
+
+async function extraLargeButtonHeight(): Promise<number> {
+  const reference = document.createElement('ki-button');
+  reference.setAttribute('size', 'xl');
+  reference.textContent = 'Reference';
+  fixture.append(reference);
+  const button = page.getByRole('button', { name: 'Reference' });
+  await expect.element(button).toBeVisible();
+  return button.element().getBoundingClientRect().height;
+}
+
+it.each(['header', 'app-bar'])(
+  'S33 matches the extra-large button height in %s mode',
+  async (variant) => {
+    const bar = mountHeader(`variant="${variant}" title="Release notes"`, '');
+    const buttonHeight = await extraLargeButtonHeight();
+    await expect
+      .poll(() => part(bar, 'bar').getBoundingClientRect().height)
+      .toBeCloseTo(buttonHeight);
+  },
+);
+
+it.each([
+  ['lg', ''],
+  ['lg', 'Version 2.4'],
+  ['xl', ''],
+  ['xl', 'Version 2.4'],
+])('S34 fits the title content in a %s app bar with subtitle "%s"', async (size, subtitle) => {
+  await media.emulateReducedMotion('reduce');
+  try {
+    const bar = mountHeader(
+      `variant="app-bar" size="${size}" title="Release notes" subtitle="${subtitle}"`,
+      '',
+    );
+    const buttonHeight = await extraLargeButtonHeight();
+    const inset = document.createElement('div');
+    inset.style.blockSize = 'var(--ki-layout-spacing-xl)';
+    fixture.append(inset);
+    const gap = inset.getBoundingClientRect().height;
+    await expect.element(heading()).toBeVisible();
+    const titleBox = heading().element().getBoundingClientRect();
+    const subtitleHeight = subtitle ? part(bar, 'subtitle').getBoundingClientRect().height : 0;
+    const barBox = part(bar, 'bar').getBoundingClientRect();
+
+    expect(titleBox.top - barBox.top).toBeCloseTo(buttonHeight + gap);
+    expect(barBox.height).toBeCloseTo(buttonHeight + titleBox.height + subtitleHeight + 2 * gap);
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it.each([
+  ['lg', 7],
+  ['xl', 9.5],
+])('S34 retains the Material 3 %s height with a title only', async (size, heightInRem) => {
+  const bar = mountHeader(
+    `data-ki-theme="material3" variant="app-bar" size="${size}" title="Release notes"`,
+    '',
+  );
+  await expect.element(heading()).toBeVisible();
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  expect(part(bar, 'bar').getBoundingClientRect().height).toBeCloseTo(heightInRem * rem);
+});
+
+it('S35 animates the onmars app bar to the extra-large button height on scroll', async () => {
+  const { scroller, bar } = mountScrollBar('size="xl" scroll-behavior="collapse"');
+  const buttonHeight = await extraLargeButtonHeight();
+  await expect.element(heading()).toBeVisible();
+  const surface = part(bar, 'bar');
+  const expanded = surface.getBoundingClientRect().height;
+  const resize = vi.fn();
+  surface.addEventListener('transitionend', (event) => {
+    if (['block-size', 'height'].includes(event.propertyName)) resize();
+  });
+  scroller.scrollTop = 160;
+
+  await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(buttonHeight);
+  await expect.poll(() => resize.mock.calls.length).toBe(1);
+  scroller.scrollTop = 0;
+  await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(expanded);
+  await expect.poll(() => resize.mock.calls.length).toBe(2);
+});
+
+async function referenceControl(markup: string, name: string): Promise<HTMLElement> {
+  fixture.insertAdjacentHTML('beforeend', markup);
+  const control = page.getByRole('button', { name, exact: true });
+  await expect.element(control).toBeVisible();
+  return control.element() as HTMLElement;
+}
+
+it.each([
+  { variant: 'header', trigger: 'Open navigation' },
+  { variant: 'app-bar', trigger: 'More actions' },
+])(
+  'S37 sizes the small onmars $variant to the large button with a medium trigger',
+  async ({ variant, trigger }) => {
+    const bar =
+      variant === 'header'
+        ? mountHeader('size="sm" style="inline-size: 21rem"')
+        : mountHeader(
+            'variant="app-bar" size="sm" title="Release notes"',
+            `<button type="button" slot="leading" tabindex="0">Back</button>${actions}`,
+          );
+    const large = await referenceControl(
+      '<ki-button size="lg">Large reference</ki-button>',
+      'Large reference',
+    );
+    const medium = await referenceControl(
+      '<ki-icon-button size="md" label="Medium reference"></ki-icon-button>',
+      'Medium reference',
+    );
+    const control = page.getByRole('button', { name: trigger, exact: true });
+    await expect.element(control).toBeVisible();
+
+    await expect
+      .poll(() => part(bar, 'bar').getBoundingClientRect().height)
+      .toBeCloseTo(large.getBoundingClientRect().height);
+    const box = control.element().getBoundingClientRect();
+    const reference = medium.getBoundingClientRect();
+    expect(box.width).toBeCloseTo(reference.width);
+    expect(box.height).toBeCloseTo(reference.height);
+    expect(getComputedStyle(control.element()).borderStartStartRadius).toBe(
+      getComputedStyle(medium).borderStartStartRadius,
+    );
+  },
+);
+
+type TitleType = Pick<CSSStyleDeclaration, 'fontFamily' | 'fontSize' | 'lineHeight'>;
+
+function titleType(element: Element): TitleType {
+  const { fontFamily, fontSize, lineHeight } = getComputedStyle(element);
+  return { fontFamily, fontSize, lineHeight };
+}
+
+// The type a heading step resolves to where the bar inherits its tokens.
+function headingStep(scope: HTMLElement, step: string, family: string): TitleType {
+  const probe = document.createElement('span');
+  probe.style.fontFamily = `var(--ki-typography-family-${family})`;
+  probe.style.fontSize = `var(--ki-typography-size-${step})`;
+  probe.style.lineHeight = `var(--ki-typography-line-height-${step})`;
+  scope.append(probe);
+  const type = titleType(probe);
+  probe.remove();
+  return type;
+}
+
+it('S38 sets the onmars extra-large heading one heading step above the large heading', async () => {
+  await media.emulateReducedMotion('reduce');
+  try {
+    mountHeader('variant="app-bar" size="lg" title="Release notes"', '');
+    await expect.element(heading()).toBeVisible();
+    expect(titleType(heading().element())).toEqual(headingStep(fixture, 'heading-2', 'heading'));
+
+    const bar = mountHeader('variant="app-bar" size="xl" title="Release notes"', '');
+    await expect.element(heading()).toBeVisible();
+    const display = headingStep(fixture, 'heading-3', 'display');
+    expect(titleType(heading().element())).toEqual(display);
+    const row = await extraLargeButtonHeight();
+    const inset = document.createElement('div');
+    inset.style.blockSize = 'var(--ki-layout-spacing-xl)';
+    fixture.append(inset);
+    const gap = inset.getBoundingClientRect().height;
+    expect(part(bar, 'bar').getBoundingClientRect().height).toBeCloseTo(
+      row + Number.parseFloat(display.lineHeight) + 2 * gap,
+    );
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it('S38 keeps the Material 3 extra-large heading on the large heading type', async () => {
+  mountHeader('data-ki-theme="material3" variant="app-bar" size="lg" title="Release notes"', '');
+  await expect.element(heading()).toBeVisible();
+  const large = titleType(heading().element());
+  mountHeader('data-ki-theme="material3" variant="app-bar" size="xl" title="Release notes"', '');
+  await expect.element(heading()).toBeVisible();
+  expect(titleType(heading().element())).toEqual(large);
 });

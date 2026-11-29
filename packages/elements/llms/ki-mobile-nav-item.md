@@ -67,7 +67,7 @@ None.
 - `--ki-mobile-nav-border-width`: Bar border width. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-mobile-nav-indicator-bg`: Fill behind the current destination icon. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-primary-low-em)`.
-- `--ki-mobile-nav-indicator-block-size`: Current icon pill height. Default: `var(--ki-navigation-bar-indicator-block-size)`.
+- `--ki-mobile-nav-indicator-block-size`: Current icon pill height. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-navigation-bar-indicator-block-size)`.
 - `--ki-mobile-nav-indicator-fg`: Ink of the current destination icon. Default: onmars `var(--ki-mobile-nav-item-current-fg)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-mobile-nav-indicator-inline-size`: Current icon pill width. Default: `var(--ki-navigation-bar-indicator-inline-size)`.
 - `--ki-mobile-nav-indicator-outline-width`: Outline width of the current icon indicator. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-mobile-nav-border-width)`.

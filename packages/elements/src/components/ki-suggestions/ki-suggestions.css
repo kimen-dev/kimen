@@ -41,5 +41,6 @@
   --_ki-suggestion-button-line-width: 0;
   --_ki-suggestion-button-bg: transparent;
   --_ki-suggestion-button-effect: none;
+  --_ki-suggestion-button-scale: none;
   --_ki-suggestion-hit-layer: -1;
 }

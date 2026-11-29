@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 
 import { checkTheme } from './check-theme.mjs';
 
-const usage = 'Usage: kimen-tokens check-theme [--json] <file.css…>';
+const usage = 'Usage: kimen-tokens check-theme [--theme onmars] [--json] <file.css…>';
 
 async function main([command, ...args]) {
   if (command === '--help') {
@@ -14,13 +14,15 @@ async function main([command, ...args]) {
   const { positionals, values } = parseArgs({
     args,
     allowPositionals: true,
-    options: { json: { type: 'boolean' }, help: { type: 'boolean' } },
+    options: { json: { type: 'boolean' }, help: { type: 'boolean' }, theme: { type: 'string' } },
   });
   if (command === 'check-theme' && values.help) {
     console.log(usage);
     return;
   }
   if (command !== 'check-theme' || positionals.length === 0) throw new Error(usage);
+
+  if (values.theme !== undefined && values.theme !== 'onmars') throw new Error(usage);
 
   const findings = [];
   for (const file of positionals) {
@@ -35,7 +37,7 @@ async function main([command, ...args]) {
         fix: 'Provide a readable CSS file.',
       });
     } else {
-      for (const finding of checkTheme(css, { file })) findings.push(finding);
+      for (const finding of checkTheme(css, { file, theme: values.theme })) findings.push(finding);
     }
   }
   if (values.json) console.log(JSON.stringify(findings));

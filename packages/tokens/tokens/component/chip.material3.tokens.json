@@ -44,6 +44,14 @@
       "assist-icon-fg": {
         "$value": "{ki.text.primary-high-em}",
         "$description": "Decorative glyph in an assist chip."
+      },
+      "radius": {
+        "$value": "{ki.control.compact-pill.radius}",
+        "$description": "Fully rounded compact pill shape."
+      },
+      "selected-radius": {
+        "$value": "{ki.chip.radius}",
+        "$description": "Corners of a selected filter chip."
       }
     }
   }

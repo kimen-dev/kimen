@@ -2,7 +2,7 @@
   "ki": {
     "audio": {
       "bg": {
-        "$value": "{ki.surface.raised}",
+        "$value": "{ki.card.bg}",
         "$description": "Background behind the player and transcript link."
       },
       "fg": {
@@ -18,15 +18,15 @@
         "$description": "Complete backdrop filter applied to the player, off by default."
       },
       "border": {
-        "$value": "{ki.outline.low-em}",
+        "$value": "{ki.card.border-color}",
         "$description": "Boundary of the player panel."
       },
       "radius": {
-        "$value": "{ki.corner.media-panel}",
+        "$value": "{ki.card.radius}",
         "$description": "Corner radius of the player panel."
       },
       "track-bg": {
-        "$value": "{ki.outline.control}",
+        "$value": "{ki.surface.s3}",
         "$description": "Colour of the inactive timeline."
       },
       "progress-bg": {
@@ -38,8 +38,32 @@
         "$description": "Font family of the recording title."
       },
       "speed-radius": {
-        "$value": "{ki.control.radius.item}",
+        "$value": "{ki.radius.component.sm}",
         "$description": "Corner radius of the playback speed button."
+      },
+      "speed-bg": {
+        "$value": "{ki.surface.special.light-s0-dark-s1}",
+        "$description": "Background of the playback speed selector."
+      },
+      "speed-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Ink of the playback speed selector at rest."
+      },
+      "speed-border": {
+        "$value": "{ki.outline.control}",
+        "$description": "Edge colour of the playback speed selector."
+      },
+      "speed-hover-bg": {
+        "$value": "{ki.surface.special.light-s0-dark-s1}",
+        "$description": "Background of the hovered speed selector."
+      },
+      "speed-hover-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Ink of the hovered speed selector."
+      },
+      "speed-hover-border": {
+        "$value": "{ki.outline.control-hover}",
+        "$description": "Edge colour of the hovered speed selector."
       }
     }
   }

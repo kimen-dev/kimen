@@ -1,8 +1,8 @@
+<!-- Generated from .specify/templates/agents-template.md by pnpm regen. -->
+
 # AGENTS.md
 
-<!-- Constitution stamp: v2.0.1. Bootstrap file, maintained by hand until the
-     Art. I generation pipeline exists (Fase 2); then it becomes a generated
-     artifact like every other agent surface. -->
+<!-- Constitution stamp: v2.0.1. -->
 
 ## What this is
 
@@ -29,7 +29,7 @@ and a single founder merges.
    and three-browser verification run at release, and path-specific controls
    run only when their surface changes.
 4. **Never hand-edit generated artifacts** (Art. I): manifests, catalog,
-   llms.txt, wrappers and this file (once generated) are regenerated, not
+   llms.txt, wrappers and this file are regenerated, not
    patched. `pnpm regen` rebuilds the token stylesheets and reference, the
    elements manifests, API snapshot, wrappers and agent docs, and the catalog.
    The generated-sync gates verify their outputs.
@@ -89,8 +89,9 @@ and a single founder merges.
 ## Adding a component
 
 1. Write and lint the Gherkin contract. Run `pnpm component:new ki-name --spec NNN-ki-name` to scaffold from it.
-2. Work in `packages/elements/src/components/ki-name/` and the two component token files under `packages/tokens/tokens/component/`. Replace the TODOs and map the real-browser tests to the approved S-IDs. Add pure-logic unit coverage when the component has a helper.
-3. Complete the states in `gallery.ts`, the stories, `docs/site.mdx`, `docs/storybook.mdx` and `usage/examples.md`. The visual suite collects galleries from component folders. The CI visual-baselines workflow produces the Linux references.
-4. Set bare-page and pointer expectations in `component.json`. Direct imports, wrappers and docs discover the tag. Agent catalog inclusion requires a separate reviewed opt-in (Art. VIII).
-5. Keep a component within its individual budget. Add a reviewed marginal `sizeBudget` entry only when its emitted artifacts need more headroom. Declare `budgetGroup.members` for a composite measured together. See `scripts/lib/bundle-size-budget.mjs` for the re-base rule.
-6. Run `pnpm regen`, declare any public API additions with `pnpm api:declare`, and run `bash scripts/gates/gates-suite.sh`.
+2. Follow DESIGN.md → Component rules. Name the source component each part derives from and record it in the spec.
+3. Work in `packages/elements/src/components/ki-name/` and the two component token files under `packages/tokens/tokens/component/`. Replace the TODOs and map the real-browser tests to the approved S-IDs. Add pure-logic unit coverage when the component has a helper.
+4. Complete the states in `gallery.ts`, the stories, `docs/site.mdx`, `docs/storybook.mdx` and `usage/examples.md`. The visual suite collects galleries from component folders. The CI visual-baselines workflow produces the Linux references.
+5. Set bare-page and pointer expectations in `component.json`. Direct imports, wrappers and docs discover the tag. Agent catalog inclusion requires a separate reviewed opt-in (Art. VIII).
+6. Keep a component within its individual budget. Add a reviewed marginal `sizeBudget` entry only when its emitted artifacts need more headroom. Declare `budgetGroup.members` for a composite measured together. See `scripts/lib/bundle-size-budget.mjs` for the re-base rule.
+7. Run `pnpm regen`, declare any public API additions with `pnpm api:declare`, and run `bash scripts/gates/gates-suite.sh`.

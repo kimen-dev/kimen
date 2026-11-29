@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-ai-label.js';
+import { defineCustomElement as defineKiButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineKiInput } from '../../../dist/components/ki-input.js';
 
 const explanation = 'Written from the incident reports of the last 30 days.';
@@ -17,12 +18,14 @@ const isChromium = navigator.userAgent.includes('Chrome/');
 const browserCommands = commands as unknown as {
   accessibilityTree: () => Promise<{ role: string; name: string; description: string }[] | null>;
   emulateForcedColors: (mode: 'active' | null) => Promise<boolean | undefined>;
-  emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
+  emulateReducedMotion: (mode: 'reduce' | 'no-preference' | null) => Promise<void>;
+  setMousePressed: (selector: string | null) => Promise<void>;
 };
 
 beforeAll(() => {
   defineCustomElement();
   defineKiInput();
+  defineKiButton();
   styles.textContent = tokensCss + baseCss;
   document.head.append(styles);
   document.body.append(fixture);
@@ -309,3 +312,86 @@ it('S12 opens without animation under reduced motion', async () => {
     await browserCommands.emulateReducedMotion(null);
   }
 });
+
+function mountReferenceButton() {
+  const reference = document.createElement('ki-button');
+  reference.setAttribute('variant', 'secondary');
+  reference.setAttribute('tone', 'neutral');
+  reference.setAttribute('size', 'xs');
+  reference.textContent = 'Reference';
+  fixture.append(reference);
+  return page.getByRole('button', { name: 'Reference', exact: true });
+}
+
+it('S14 matches the small AI mark and trigger to the extra-small button geometry', async () => {
+  const label = mountLabel(explanation);
+  const reference = mountReferenceButton();
+  await expect.element(trigger()).toBeVisible();
+  await expect.element(reference).toBeVisible();
+
+  const mark = part(label, 'label');
+  expect(mark.getBoundingClientRect().height).toBeCloseTo(
+    reference.element().getBoundingClientRect().height,
+  );
+  expect(getComputedStyle(mark).borderStartStartRadius).toBe(
+    getComputedStyle(reference.element()).borderStartStartRadius,
+  );
+  expect(getComputedStyle(trigger().element()).borderStartStartRadius).toBe(
+    getComputedStyle(mark).borderStartStartRadius,
+  );
+});
+
+function stateLayer(control: Element) {
+  return getComputedStyle(control).backgroundImage.replace(/,\s*none$/u, '');
+}
+
+it('S15 paints the same hover layer as the filled secondary button', async (test) => {
+  if (!matchMedia('(hover: hover)').matches)
+    test.skip('The primary pointer does not support hover');
+  const label = mountLabel(explanation);
+  const reference = mountReferenceButton();
+  await browserCommands.emulateReducedMotion('reduce');
+  try {
+    await expect.element(trigger()).toBeVisible();
+    const mark = part(label, 'label');
+    const rest = getComputedStyle(mark).backgroundImage;
+    await reference.hover();
+    const layer = getComputedStyle(reference.element()).backgroundImage;
+    expect(layer).toContain('linear-gradient');
+    await trigger().hover();
+    expect(getComputedStyle(mark).backgroundImage).not.toBe(rest);
+    expect(stateLayer(mark)).toBe(layer);
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it.each(['no-preference', 'reduce'] as const)(
+  'S16 matches the filled secondary button while pressed with motion set to %s',
+  async (motion) => {
+    const label = mountLabel(explanation);
+    const reference = mountReferenceButton();
+    await browserCommands.emulateReducedMotion(motion);
+    try {
+      await expect.element(reference).toBeVisible();
+      await expect.element(trigger()).toBeVisible();
+      await browserCommands.setMousePressed('ki-button [part="button"]');
+      const button = reference.element();
+      await expect
+        .poll(() => getComputedStyle(button).transform)
+        .toBe(motion === 'reduce' ? 'none' : 'matrix(0.98, 0, 0, 0.98, 0, 0)');
+      expect(button.matches(':active')).toBe(true);
+      const { backgroundImage, transform } = getComputedStyle(button);
+      expect(backgroundImage).toContain('linear-gradient');
+      await browserCommands.setMousePressed(null);
+      await browserCommands.setMousePressed('ki-ai-label [part="trigger"]');
+      const disclosure = trigger().element();
+      expect(disclosure.matches(':active')).toBe(true);
+      expect(stateLayer(part(label, 'label'))).toBe(backgroundImage);
+      await expect.poll(() => getComputedStyle(disclosure).transform).toBe(transform);
+    } finally {
+      await browserCommands.setMousePressed(null);
+      await browserCommands.emulateReducedMotion(null);
+    }
+  },
+);

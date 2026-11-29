@@ -82,9 +82,22 @@ Feature: Play a voice note or recording
   # Family: theming
   # S7
   Scenario: A semantic token changes the painted card
-    Given "Interview" uses the theme's raised surface
-    When the page changes the raised-surface token
+    Given "Interview" uses the onmars card surface
+    When the page changes the card background token
     Then the card repaints in that color
+
+  # S12
+  Scenario: A theme controls the playback speed selector edge
+    Given Interview can play at multiple speeds
+    When the theme customizes the speed selector border
+    Then the selector paints that border
+
+  # S13
+  Scenario: The speed selector rests in the select ink beside a neutral mute control
+    Given Interview can play at multiple speeds in the onmars theme
+    When the player is at rest
+    Then the speed selector uses the resting ink of a select
+    And the mute control keeps the neutral ink of a quaternary button
 ```
 
 ## Scenario Family Coverage
@@ -95,7 +108,7 @@ Feature: Play a voice note or recording
 | Keyboard path | S4, S5 | |
 | Assistive-tech outcome | S6 | |
 | Form participation | | Transport state is local to playback and contributes no form value. |
-| Theming | S7 | |
+| Theming | S7, S12, S13 | |
 
 ## Interpretations
 
@@ -121,3 +134,9 @@ The AudioPlayer direct entry measures 4.78 kB marginal and 23.85 kB with the Ste
 | MCP server bundle, Brotli | 405374 | 409588 | 4214 |
 | Onmars stylesheet, minified Brotli | 15188 | 15263 | 75 |
 | Material 3 stylesheet, minified Brotli | 5345 | 5349 | 4 |
+
+## Amendment · 2026-11-29
+
+The onmars panel follows the card surface. Material 3 retains its previous raised surface. The speed selector has its own rest and hover tokens.
+
+**Founder decision, 2026-11-29.** This supersedes item 4 of the 2026-11-20 design-system review for the speed control only. In onmars, the speed selector rests in the select's ink (`audio.speed-fg` aliases `ki.text.high-em`, the semantic token the select's resting ink resolves to), so it no longer turns from grey to dark on hover. The mute control keeps the quaternary neutral ink of that review item. Material 3 keeps the quaternary neutral ink for both controls (S13).

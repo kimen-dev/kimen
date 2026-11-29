@@ -2,6 +2,35 @@
 
 **2026-11-27 founder decision (F4).** The gate-driven.dev integrator report led to one boolean attribute rule. An absent attribute uses the property default. A present attribute is true unless its value is exactly `"false"`.
 
+**2026-11-29 founder decision (Lot X2).** The onmars search bar uses the
+medium input’s size, surface, typography and outlined edge. Its actions use
+the small icon-button size with the density target floor. The docked view uses
+the menu’s surface, outline, elevation and row corners, with a 4px inset and a
+4px gap. The fullscreen dialog keeps its existing appearance. Material 3
+keeps its pre-amendment values.
+
+**2026-11-29 verification (Lot X2).** The focused onmars bar shows the medium
+input’s focus ring outside its edge, with the same offset and halo (S26);
+Material 3 keeps the ring inside the edge. The 44px clear target of S25 comes
+from touch density: a coarse pointer alone keeps the density floor of the
+small icon button, as spec 094 S12 requires.
+
+**2026-11-29 amendment (Lot X2b).** In both color schemes, onmars search
+actions take the small icon-button corners. The bar follows the medium input
+for hover fill and edge, focus fill, query typography, height and padding
+across densities. The docked view follows menu-item sizing, spacing and
+typography across densities (S27–S32). Material 3 retains its existing values.
+It leaves nine of the new tokens unset (the bar's hover and focus fills, the
+action corner, the query weight and line height, and the row height, touch
+height, text size and line height), so its search keeps its earlier defaults.
+
+**2026-11-29 founder decision (fullscreen actions).** In onmars, the Back and
+Clear actions of the fullscreen view take the large icon button’s 48px size,
+12px corner and 24px glyph, in both color schemes, and keep a target of at
+least 44px (S33). S27 now covers the actions of the docked bar only. The same
+view control size sets the minimum height of the fullscreen rows, which moves
+from 44px to 48px. Material 3 keeps its values.
+
 **Issue** #378 · **Branch** `feat/378-ki-search`
 
 Search composes a pill-shaped query field with a view for suggestions, recent
@@ -38,7 +67,7 @@ the visual anatomy. The issue defines the responsive and accessibility contract.
 | Keyboard path | S6, S7, S8, S9, S10, S11 | |
 | Assistive-tech outcome | S12, S13, S14 | |
 | Form participation | S15, S16 | |
-| Theming | S17, S18, S19, S20, S21 | |
+| Theming | S17, S18, S19, S20, S21, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33 | |
 
 ## Gherkin
 
@@ -190,4 +219,76 @@ Feature: Search
     Given a search field with highlight set to "false"
     When the application removes the attribute
     Then the corresponding property reads true
+
+  # S23
+  Scenario: The onmars search bar follows the medium input
+    Given an onmars page with a collapsed search bar
+    When the pointer hovers over the bar
+    Then the bar shows the medium input’s height, corner and surface
+    And the bar shows its hover outline
+
+  # S24
+  Scenario: The onmars docked view follows the floating menu
+    Given an onmars docked search with suggestions and recent queries
+    When the view opens
+    Then the view shows the menu’s surface, outline and elevation four pixels below the bar
+    And its rows have the menu’s corner radius
+
+  # S25
+  Scenario: The onmars search bar is readable and operable on touch
+    Given touch density, a coarse pointer and an onmars search bar with a query
+    When the bar is displayed
+    Then the query text is at least 16 pixels
+    And the clear action offers a target of at least 44 by 44 pixels
+
+  # S26
+  Scenario: The onmars search bar shows the medium input’s focus ring
+    Given an onmars search bar beside a medium input
+    When each field receives focus in turn
+    Then the bar shows the same focus ring, offset and halo as the input
+
+  # S27
+  Scenario: Onmars search actions follow the small icon button corner
+    Given an onmars docked search with clear and a slotted voice action
+    When the search actions are displayed
+    Then their corners match the small icon button
+
+  # S28
+  Scenario: The hovered onmars bar follows the medium input
+    Given an onmars search bar beside a medium input
+    When the pointer hovers over each field in turn
+    Then both fields show the same hover fill and edge
+
+  # S29
+  Scenario: The focused onmars bar follows the medium input fill
+    Given an onmars search bar beside a medium input
+    When each field receives focus in turn
+    Then both fields show the same focused fill
+
+  # S30
+  Scenario: Onmars query typography follows the medium input
+    Given an onmars search bar beside a medium input
+    When both fields display entered text
+    Then the text has the same size, weight and line height in both fields
+
+  # S31
+  Scenario: The onmars bar follows medium input density
+    Given an onmars search bar with a clear action beside a medium input
+    When both fields render at default, compact or touch density
+    Then their heights and inline padding match
+    And the clear action meets the density's minimum target
+
+  # S32
+  Scenario: Onmars docked rows follow menu items at each density
+    Given an onmars docked search with a suggestion and a recent query beside a menu
+    When both views open at default, compact or touch density
+    Then their single-line options have the same height, padding and corners
+    And their option text has the same size, weight and line height
+
+  # S33
+  Scenario: Onmars fullscreen actions follow the large icon button
+    Given an onmars fullscreen search with a query beside a large icon button
+    When the fullscreen view opens
+    Then its back and clear actions have the large icon button’s size, corner and glyph size
+    And each action offers a target of at least 44 by 44 pixels
 ```

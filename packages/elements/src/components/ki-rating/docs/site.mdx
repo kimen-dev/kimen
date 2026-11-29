@@ -16,6 +16,14 @@ Give an editable rating a question in `label`. Tab enters the group, arrows move
 
 Use `name` to include a selected score in form data and `required` to require an answer. Listen for `ki-change` and read the numeric score from `event.detail.value`.
 
+## Choose a tone
+
+Use the default `neutral` tone for ratings alongside other content. In Onmars it uses the same ink as a selected control. Use `tone="primary"` when the rating is the focus of the view. Onmars uses its link accent for the filled glyphs. Material 3 uses the same palette for both tones.
+
+<Demo code={`<ki-rating readonly label="Answer feedback" value="3.5"></ki-rating>`} />
+
+<Demo code={`<ki-rating readonly tone="primary" label="Average review score" value="4.3"></ki-rating>`} />
+
 ## Use another glyph
 
 Import the Lucide glyph before rendering the rating. Set `icon-name` and give both choice labels the matching singular and plural names. Use `{value}` for the number in each label.
@@ -32,7 +40,7 @@ import '@kimen/elements/icons/heart';
   option-label="{value} hearts"
 ></ki-rating>`} />
 
-The selected state fills the icon, so closed shapes such as heart, star, thumbs-up and zap work best. Use `--ki-rating-on-fg` for the filled glyph colour and `--ki-rating-off-fg` for the outline.
+The selected state fills the icon, so closed shapes such as heart, star, thumbs-up and zap work best. Set the fill with `--ki-rating-on-fg` for neutral or `--ki-rating-primary-on-fg` for primary. Both tones use `--ki-rating-off-fg` for the outline.
 
 ## API reference
 

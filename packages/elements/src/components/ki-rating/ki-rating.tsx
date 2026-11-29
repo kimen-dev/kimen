@@ -7,6 +7,8 @@ import { rovingFocusIndex } from '../../utils/roving-focus';
 import { resolveRatingIcon } from './ki-rating.glyph';
 import { ratingMax, ratingStep, ratingValue } from './ki-rating.scale';
 
+export type KiRatingTone = 'neutral' | 'primary';
+
 /**
  * Displays a score or collects one choice on a small rating scale.
  *
@@ -56,6 +58,9 @@ export class KiRating {
 
   /** Choose 1 for whole steps or 0.5 for half steps. Other inputs use whole steps. */
   @Prop() precision = 1;
+
+  /** Neutral by default. Use primary for a featured rating. */
+  @Prop({ reflect: true }) tone: KiRatingTone = 'neutral';
 
   /**
    * Lucide glyph for every step. Use a glyph the page or host has registered;

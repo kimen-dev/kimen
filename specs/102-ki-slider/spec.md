@@ -65,7 +65,7 @@ list of choices.
 | Keyboard path | S2, S3, S9 | |
 | Assistive-tech outcome | S4, S9 | |
 | Form participation | S5, S6, S12 | |
-| Theming | S7, S8, S10 | |
+| Theming | S7, S8, S10, S14, S15 | |
 
 ## Gherkin Scenarios
 
@@ -177,4 +177,20 @@ Feature: ki-slider selects one value or an interval
       | set to exactly "false"   | after the first render | false        |
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
+
+  # S14
+  Scenario: A theme shapes the grip independently of the rail
+    Given a Volume slider with a rounded rail
+    When the theme sets a smaller grip radius
+    Then the grip has tighter corners and the rail keeps its shape
+
+  # S15
+  Scenario: A disabled grip looks like a disabled switch thumb
+    Given a disabled onmars Volume slider beside a disabled switch
+    When the page shows both controls
+    Then the slider grip has the fill and edge of the switch thumb
 ```
+
+## Amendment · 2026-11-29
+
+The grip has its own corner token. The rail and ticks retain their existing corner token. A disabled grip takes the fill and edge of a disabled onmars switch thumb. Material 3 keeps its disabled grip in the standard appearance. In both themes the disabled grip edge no longer changes under more contrast, as specs 043 and 044 require for disabled controls.

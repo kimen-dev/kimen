@@ -20,7 +20,7 @@
       "orientation": {
         "default": "'horizontal'",
         "deprecatedSince": null,
-        "description": "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.",
+        "description": "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.",
         "replacement": null,
         "required": false,
         "type": "\"horizontal\" | \"vertical\""
@@ -36,10 +36,10 @@
       "variant": {
         "default": "'floating'",
         "deprecatedSince": null,
-        "description": "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking.",
+        "description": "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge.",
         "replacement": null,
         "required": false,
-        "type": "\"docked\" | \"floating\""
+        "type": "\"docked\" | \"floating\" | \"inline\""
       }
     },
     "cssProperties": {
@@ -55,6 +55,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
         "replacement": null,
         "required": false,
         "type": null
@@ -83,6 +91,14 @@
         "required": false,
         "type": null
       },
+      "--ki-toolbar-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hairline edge color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-toolbar-docked-padding-inline": {
         "default": null,
         "deprecatedSince": null,
@@ -102,7 +118,7 @@
       "--ki-toolbar-fab-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Gap between a floating pill and its companion FAB.",
+        "description": "Gap between a floating toolbar and its companion FAB.",
         "replacement": null,
         "required": false,
         "type": null
@@ -126,7 +142,7 @@
       "--ki-toolbar-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Minimum height of the docked toolbar before its safe area.",
+        "description": "Minimum height derived from ki-button lg.",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +158,7 @@
       "--ki-toolbar-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Radius of the floating pill.",
+        "description": "Floating and inline corner radius.",
         "replacement": null,
         "required": false,
         "type": null
@@ -166,7 +182,15 @@
       "--ki-toolbar-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Resting elevation of the floating pill.",
+        "description": "Floating toolbar shadow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toolbar-undocked-min-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Floating and inline minimum height.",
         "replacement": null,
         "required": false,
         "type": null
@@ -196,7 +220,7 @@
         "type": null
       }
     },
-    "description": "Brings frequent page actions together in a floating pill or docked surface.",
+    "description": "Groups frequent page actions in a floating, docked, or inline toolbar.",
     "events": {},
     "methods": {},
     "parts": {
@@ -229,7 +253,7 @@
       "orientation": {
         "default": "'horizontal'",
         "deprecatedSince": null,
-        "description": "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.",
+        "description": "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.",
         "replacement": null,
         "required": false,
         "type": "\"horizontal\" | \"vertical\""
@@ -245,10 +269,10 @@
       "variant": {
         "default": "'floating'",
         "deprecatedSince": null,
-        "description": "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking.",
+        "description": "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge.",
         "replacement": null,
         "required": false,
-        "type": "\"docked\" | \"floating\""
+        "type": "\"docked\" | \"floating\" | \"inline\""
       }
     },
     "slots": {
@@ -301,7 +325,7 @@
         "kinds": [
           "type"
         ],
-        "signature": "export type KiToolbarVariant = 'floating' | 'docked';"
+        "signature": "export type KiToolbarVariant = 'floating' | 'docked' | 'inline';"
       },
       "defineCustomElement": {
         "kinds": [

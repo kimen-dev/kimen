@@ -13,6 +13,10 @@
   display: none;
 }
 
+:host([tone="primary"]) {
+  --_ki-rating-on: var(--ki-rating-primary-on-fg);
+}
+
 [part="label"] {
   display: block;
   margin-block-end: var(--ki-rating-label-gap);

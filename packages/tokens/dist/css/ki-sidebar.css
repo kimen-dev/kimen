@@ -20,8 +20,8 @@
   --ki-sidebar-line-height:var(--ki-typography-line-height-body-1);
   --ki-sidebar-brand-weight:var(--ki-typography-weight-display-semibold);
   --ki-sidebar-icon-size:var(--ki-glyph-size-md);
-  --ki-sidebar-item-height:var(--ki-side-navigation-row-height);
-  --ki-sidebar-item-radius:var(--ki-corner-navigation-row);
+  --ki-sidebar-item-height:var(--ki-layout-spacing-12xl);
+  --ki-sidebar-item-radius:var(--ki-corner-action-frame);
   --ki-sidebar-item-padding:var(--ki-space-md);
   --ki-sidebar-item-gap:var(--ki-space-xxs);
   --ki-sidebar-item-weight:var(--ki-typography-weight-body-medium);

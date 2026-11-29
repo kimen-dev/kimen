@@ -81,3 +81,26 @@ Feature: ki-ai-label identifies AI-generated content
     Given a coarse-pointer page with an interactive AI label
     When the label appears
     Then the button provides a larger target than in compact density
+
+  # S14
+  Scenario: The small AI mark follows the onmars extra-small button scale
+    Given a small AI disclosure and an extra-small button in the onmars theme
+    When the controls appear
+    Then the mark and button have the same height and corner radius
+
+  # S15
+  Scenario: The AI disclosure shows the onmars button state layers
+    Given an AI disclosure and a filled secondary button in the onmars theme
+    When the pointer hovers over either control
+    Then the control shows the secondary-button hover layer
+
+  # S16
+  Scenario Outline: The AI disclosure follows the onmars button press feedback
+    Given an AI disclosure and a filled secondary button with <motion> motion in the onmars theme
+    When the person holds either control pressed
+    Then the control shows the secondary-button pressed layer and <scale>
+
+    Examples:
+      | motion | scale                    |
+      | normal | the same slight dip       |
+      | reduced | no change in scale       |

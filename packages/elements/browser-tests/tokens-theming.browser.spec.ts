@@ -22,6 +22,29 @@ const inheritedDefaults = [
   '--ki-link-neutral-hover-fg',
 ] as const;
 
+// Material 3 leaves these tokens unset (`initial`). Search keeps the fill,
+// action corners, query type and row size it had before onmars matched the
+// medium input and the menu (spec 099 S27–S32), and ki-sources falls back to
+// the native summary (spec 110 S21). Each stays declared, so an author can
+// still set it.
+const material3UnsetDefaults = [
+  '--ki-search-bar-focus-bg',
+  '--ki-search-bar-hover-bg',
+  '--ki-search-control-radius',
+  '--ki-search-input-line-height',
+  '--ki-search-input-weight',
+  '--ki-search-option-height',
+  '--ki-search-option-line-height',
+  '--ki-search-option-size',
+  '--ki-search-option-touch-height',
+  '--ki-sources-summary-font-weight',
+  '--ki-sources-summary-hover-bg',
+  '--ki-sources-summary-hover-overlay',
+  '--ki-sources-summary-layout',
+  '--ki-sources-summary-marker',
+  '--ki-sources-summary-pressed-scale',
+] as const;
+
 function injectStylesheet(_css: string, _id = STYLE_ID): void {
   const style = document.createElement('style');
   style.id = _id;
@@ -197,7 +220,7 @@ describe('material3 theme and fallback', () => {
     const contract = extractTokenNames(onmarsCss);
 
     expect(contract.length).toBeGreaterThan(0);
-    expectEveryTokenResolved(contract, inheritedDefaults);
+    expectEveryTokenResolved(contract, [...inheritedDefaults, ...material3UnsetDefaults]);
   });
 
   it('S6 reassigns no token name outside the onmars contract', () => {

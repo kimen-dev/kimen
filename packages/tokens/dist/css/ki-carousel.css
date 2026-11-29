@@ -1,19 +1,26 @@
 :where(:root),
 :where([data-ki-theme]) {
   --ki-carousel-gap:var(--ki-space-xl);
-  --ki-carousel-radius:var(--ki-radius-big-component-xs);
+  --ki-carousel-radius:var(--ki-radius-component-xl);
   --ki-carousel-intrinsic-inline-size:var(--ki-size-surface-sm);
   --ki-carousel-preview-min-inline-size:var(--ki-control-size-sm);
   --ki-carousel-full-screen-block-size:var(--ki-size-surface-xs);
-  --ki-carousel-control-bg:var(--ki-surface-s1);
+  --ki-carousel-full-screen-radius:var(--ki-carousel-radius);
+  --ki-carousel-control-bg:var(--ki-surface-transparent);
   --ki-carousel-control-fg:var(--ki-text-high-em);
   --ki-carousel-control-bg-image:var(--ki-surface-image-none);
   --ki-carousel-control-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-carousel-control-shadow:var(--ki-elevation-e2);
-  --ki-carousel-control-radius:var(--ki-radius-round);
+  --ki-carousel-control-shadow:var(--ki-elevation-none);
+  --ki-carousel-control-radius:var(--ki-radius-component-sm);
   --ki-carousel-control-border:var(--ki-outline-control);
   --ki-carousel-control-size:var(--ki-control-size-sm);
-  --ki-carousel-control-icon-size:var(--ki-space-5xl);
+  --ki-carousel-control-icon-size:var(--ki-space-4xl);
+  --ki-carousel-control-hover-bg:var(--ki-surface-s1);
+  --ki-carousel-control-hover-fg:var(--ki-text-high-em);
+  --ki-carousel-control-hover-border:var(--ki-outline-control-hover);
+  --ki-carousel-control-active-border:var(--ki-outline-control);
+  --ki-carousel-control-press-transform:var(--ki-motion-transform-control-press);
+  --ki-carousel-control-icon-press-transform:var(--ki-motion-transform-control-icon-press);
   --ki-carousel-control-gap:var(--ki-space-xs);
   --ki-icon-size-sm:var(--ki-glyph-size-sm);
   --ki-icon-size-md:var(--ki-glyph-size-md);

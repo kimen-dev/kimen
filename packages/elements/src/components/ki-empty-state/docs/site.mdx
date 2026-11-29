@@ -12,6 +12,8 @@ step. Supply a primary action when the user can do something about it. Use
 
 ## First run
 
+Use `surface="card"` when the empty state stands alone on the page.
+
 Choose a heading level that fits the surrounding page. The default is level
 three. Import the Lucide glyph by name before mounting an icon example.
 
@@ -19,7 +21,7 @@ three. Import the Lucide glyph by name before mounting an icon example.
 import '@kimen/elements/icons/folder-plus';
 ```
 
-<Demo live={false} code={`<ki-empty-state heading="No projects yet" icon-name="folder-plus" tone="primary-light">
+<Demo live={false} code={`<ki-empty-state surface="card" heading="No projects yet" icon-name="folder-plus" tone="primary-light">
   Projects hold your surfaces, catalogs and themes.
   <ki-button slot="actions" variant="primary">New project</ki-button>
 </ki-empty-state>`} />
@@ -29,11 +31,12 @@ with empty alternative text and keep interactive controls in `actions`.
 
 ## Search results
 
-Use `size="sm"` in a table or panel. Set `announce` before inserting the
+Use the default `surface="none"` inside a table, list or panel. Choose
+`size="sm"` for a compact region. Set `announce` before inserting the
 component to put the message in a polite status region. The action controls
 stay outside that region and retain their usual keyboard behavior.
 
-<Demo code={`<ki-empty-state heading="No results for webhok" heading-level="2" size="sm" announce>
+<Demo code={`<ki-empty-state surface="none" heading="No results for webhok" heading-level="2" size="sm" announce>
   Check the spelling or remove a filter.
   <ki-button slot="actions" variant="secondary">Clear filters</ki-button>
 </ki-empty-state>`} />

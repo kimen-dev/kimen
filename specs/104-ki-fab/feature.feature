@@ -4,15 +4,15 @@ Feature: Floating action button
   # Family: core behavior
   # S1
   Scenario Outline: An icon FAB uses the selected square size
-    Given a FAB named "Compose" with a pencil icon and <size>
+    Given an onmars FAB named "Compose" with a pencil icon and <size>
     When the FAB appears
-    Then the icon-only control is <width> pixels square
+    Then the icon-only control is <width> pixels square with a <radius> pixel radius
 
     Examples:
-      | size        | width |
-      | no size     | 48    |
-      | size "lg"   | 80    |
-      | size "xl"   | 96    |
+      | size        | width | radius |
+      | no size     | 48    | 12     |
+      | size "lg"   | 56    | 14     |
+      | size "xl"   | 56    | 14     |
 
   # S2
   Scenario: An extended FAB can use a supplied icon
@@ -130,10 +130,16 @@ Feature: Floating action button
 
   # Family: theming
   # S19
-  Scenario: The default onmars FAB matches the large button
-    Given an onmars page with a default-size FAB and a large button
+  Scenario Outline: Each onmars FAB size matches its button size
+    Given an onmars page with an extended FAB in <fab size> and a button in <button size>
     When the controls render
-    Then their height, corner radius, glyph size and label weight match
+    Then their height, corner radius, glyph size, label size and label weight match
+
+    Examples:
+      | fab size     | button size |
+      | no size      | size "lg"   |
+      | size "lg"    | size "xl"   |
+      | size "xl"    | size "xl"   |
 
   # S20
   Scenario: Material 3 preserves the default FAB geometry
@@ -146,3 +152,24 @@ Feature: Floating action button
     Given a themed FAB with custom state fills and layers
     When the user interacts with the FAB
     Then the visible state uses the fill and layer for that variant
+
+  # S22
+  Scenario: Onmars primary and surface FABs use the button hover fill and floating elevation
+    Given an onmars primary or surface FAB at rest with level 2 elevation
+    When the pointer hovers over it
+    Then it uses the matching button's hover fill and level 3 elevation
+
+  # Family: keyboard path
+  # S23
+  Scenario: Holding Space gives the focused FAB pressed feedback
+    Given a focused FAB button
+    When the user holds Space
+    Then the FAB shows the pressed layer before activation
+
+  # Family: theming
+  # S24
+  Scenario: The default onmars FAB keeps its tint one step darker on hover
+    Given a light onmars FAB on the default tinted fill at level 2 elevation
+    When the pointer hovers over it
+    Then the tint stays under the hover layer, one step darker, at level 3 elevation
+    And the FAB does not take the neutral secondary button's hover fill

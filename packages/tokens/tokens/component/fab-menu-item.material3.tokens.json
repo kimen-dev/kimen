@@ -60,6 +60,15 @@
       "hover-shadow": {
         "$value": "{ki.elevation.e3}",
         "$description": "Elevation of a hovered action."
+      },
+      "border-color": {
+        "$value": "{ki.outline.none}",
+        "$description": "Color of the action edge, drawn at border-width."
+      },
+      "hover": {
+        "bg": {
+          "$value": "{ki.fab-menu-item.bg}"
+        }
       }
     }
   }

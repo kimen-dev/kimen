@@ -18,7 +18,11 @@ const NON_TEXT_MIN_RATIO = 3;
 // the checked fill sitting at 2.35:1 against a dark page.
 const NON_TEXT_COMPONENTS = new Set(['checkbox', 'radio']);
 // Rating has both graphic and text pairs. Only the glyphs use WCAG 1.4.11.
-const NON_TEXT_RATING_INKS = new Set(['--ki-rating-on-fg', '--ki-rating-off-fg']);
+const NON_TEXT_RATING_INKS = new Set([
+  '--ki-rating-on-fg',
+  '--ki-rating-primary-on-fg',
+  '--ki-rating-off-fg',
+]);
 // A theme is the default stylesheet plus, for an opt-in theme, the stylesheet of
 // its overrides loaded after it — exactly what a consumer page loads.
 const DEFAULT_STYLESHEET = new URL('../dist/css/tokens.css', import.meta.url);
@@ -387,7 +391,7 @@ const COMPONENT_BG_PATTERN = /^--ki-([a-z][a-z0-9]*)(?:-[\w-]+)?-bg$/u;
 // guard is defeated once any other component contributes a pair).
 const CANARY_COMPONENT = 'button';
 
-// Several text roles share the same painted surfaces.
+// Several foreground roles share the same painted surfaces.
 const CODE_INKS = [
   '--ki-code-keyword',
   '--ki-code-string',
@@ -400,6 +404,7 @@ const CODE_INKS = [
 const SHARED_SURFACE_FOREGROUNDS = {
   '--ki-code-bg': ['--ki-code-header-fg', ...CODE_INKS],
   '--ki-code-highlight-bg': ['--ki-code-fg', ...CODE_INKS],
+  '--ki-rating-on-bg': ['--ki-rating-primary-on-fg'],
   '--ki-stat-bg': [
     '--ki-stat-label-fg',
     '--ki-stat-value-fg',
@@ -959,9 +964,7 @@ export function overlayRamps(declarations) {
       // The overlay is tone-independent; the fill it washes is not. Every rest
       // fill under the same stem is a surface this pair has to work over.
       fills: [...declarations.keys()].filter(
-        (name) =>
-          (name === `${entry.stem}-bg` && FAB_STATE_BG.test(`${entry.stem}-hover-bg`)) ||
-          isRestFillOf(entry.stem, name),
+        (name) => name === `${entry.stem}-bg` || isRestFillOf(entry.stem, name),
       ),
     }));
 }
@@ -985,6 +988,17 @@ function sweepOverlayRamps(theme, scheme, declarations) {
       failures.push(`${theme}/${scheme} ${ramp.stem}: an overlay pair with no rest fill to wash`);
       continue;
     }
+
+    // The reference theme can explicitly turn off both washes to preserve its original paint.
+    if (
+      theme.startsWith('material3') &&
+      [ramp.hover, ramp.active].every(
+        (name) => declarations.get(name) === 'var(--ki-surface-transparent)',
+      ) &&
+      hover.a === 0 &&
+      active.a === 0
+    )
+      continue;
 
     for (const fillName of ramp.fills) {
       const rawFill = parseColor(resolveCustomProperty(fillName, declarations));

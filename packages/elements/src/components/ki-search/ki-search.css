@@ -1,4 +1,8 @@
 :host {
+  --_ki-search-active-bg: var(--ki-search-option-active-bg);
+  --_ki-search-control-size: var(--ki-search-view-control-size);
+  --_ki-search-control-radius: var(--ki-search-view-control-radius);
+
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
@@ -9,13 +13,14 @@
 }
 
 .bar {
+  --_ki-search-text-size: var(--ki-search-input-size);
+
   border-radius: var(--ki-search-bar-radius);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--ki-layout-spacing-xs);
   box-sizing: border-box;
-  min-block-size: var(--ki-search-bar-height);
   min-inline-size: 0;
   padding-inline: var(--ki-layout-spacing-xs) var(--ki-layout-spacing-md);
   color: var(--ki-search-bar-fg);
@@ -25,7 +30,31 @@
 }
 
 [part="bar"] {
+  --_ki-search-control-size: var(--ki-search-control-size);
+  --_ki-search-control-radius: var(--ki-search-control-radius, var(--ki-search-bar-radius));
+
   anchor-name: --ki-search-anchor;
+  min-block-size: max(
+    calc(var(--ki-density-target-min) * var(--ki-search-density-scale)),
+    calc(
+      var(--ki-search-bar-height) +
+      var(--ki-density-control-offset) *
+      var(--ki-search-density-scale)
+    )
+  );
+  padding-inline: var(--ki-search-bar-padding-inline-start) var(--ki-search-bar-padding-inline-end);
+  border: var(--ki-search-bar-border-width) solid var(--ki-search-bar-border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [part="bar"]:hover:not(:focus-within) {
+    background-color: var(--ki-search-bar-hover-bg, var(--ki-search-bar-bg));
+    border-color: var(--ki-search-bar-hover-border);
+  }
+}
+
+[part="bar"]:focus-within {
+  background-color: var(--ki-search-bar-focus-bg, var(--ki-search-bar-bg));
 }
 
 .bar-icon {
@@ -38,6 +67,15 @@
   gap: var(--ki-layout-spacing-xs);
 }
 
+/* Let a touch-sized action span the bar's border rows when it needs the full height. */
+[part="bar"] .bar-actions {
+  margin-block: calc(-1 * var(--ki-search-bar-border-width) * var(--ki-search-density-scale));
+}
+
+slot[name="trailing"]::slotted(button) {
+  border-radius: var(--ki-search-control-radius, revert);
+}
+
 input {
   appearance: none;
   align-self: stretch;
@@ -45,9 +83,15 @@ input {
   border: 0;
   padding: 0;
   font: inherit;
-  font-size: var(--ki-typography-size-body-2);
+  font-size: var(--_ki-search-text-size);
   color: inherit;
   background-color: transparent;
+}
+
+[part="bar"] input {
+  padding-inline: var(--ki-search-input-padding-inline);
+  font-weight: var(--ki-search-input-weight, inherit);
+  line-height: var(--ki-search-input-line-height, inherit);
 }
 
 input::-webkit-search-cancel-button {
@@ -65,7 +109,7 @@ input:focus {
 
 @media (pointer: coarse) {
   input {
-    font-size: max(var(--ki-typography-size-body-2), var(--ki-search-input-touch-size));
+    font-size: max(var(--_ki-search-text-size), var(--ki-search-input-touch-size));
   }
 }
 
@@ -81,18 +125,14 @@ button {
 }
 
 .icon-action {
+  --_ki-search-action-size: calc(var(--_ki-search-control-size) + var(--ki-density-control-offset));
+
   display: inline-grid;
   flex: none;
   place-items: center;
-  min-block-size: max(
-    var(--ki-density-target-min),
-    calc(var(--ki-search-control-size) + var(--ki-density-control-offset))
-  );
-  min-inline-size: max(
-    var(--ki-density-target-min),
-    calc(var(--ki-search-control-size) + var(--ki-density-control-offset))
-  );
-  border-radius: var(--ki-search-bar-radius);
+  min-block-size: max(var(--ki-density-target-min), var(--_ki-search-action-size));
+  min-inline-size: max(var(--ki-density-target-min), var(--_ki-search-action-size));
+  border-radius: var(--_ki-search-control-radius);
 }
 
 ki-icon {
@@ -105,7 +145,6 @@ ki-icon {
   border: 0;
   margin: 0;
   padding: 0;
-  background-color: var(--ki-search-view-bg);
   background-image: var(--ki-search-view-bg-image);
   backdrop-filter: var(--ki-search-view-backdrop-filter);
   color: var(--ki-search-view-fg);
@@ -121,17 +160,24 @@ ki-icon {
   max-inline-size: 100%;
   max-block-size: 100%;
   overflow: auto;
+  margin-block-start: var(--ki-search-view-gap);
+  padding-inline: var(--ki-search-view-padding-inline);
+  border: var(--ki-search-view-border-width) solid var(--ki-search-view-border);
   border-radius: var(--ki-search-view-radius);
+  background-color: var(--ki-search-view-bg);
   box-shadow: var(--ki-search-view-shadow);
 }
 
 .modal {
+  --_ki-search-active-bg: var(--ki-search-modal-option-active-bg);
+
   position: fixed;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
   max-inline-size: none;
   max-block-size: none;
+  background-color: var(--ki-search-modal-bg);
 }
 
 .modal[open] {
@@ -140,12 +186,19 @@ ki-icon {
 }
 
 .modal .bar {
+  --_ki-search-text-size: var(--ki-typography-size-body-2);
+
+  min-block-size: var(--ki-search-modal-bar-height);
   border-radius: 0;
   border-block-end: var(--ki-typography-visually-hidden-size) solid var(--ki-search-view-divider);
   color: inherit;
   background-color: transparent;
   background-image: none;
   backdrop-filter: none;
+}
+
+.modal .icon-action ki-icon {
+  font-size: var(--ki-search-view-control-icon-size);
 }
 
 :host(:dir(rtl)) .back ki-icon {
@@ -166,16 +219,70 @@ button:focus-visible {
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
 }
 
+/* After the shared ring so the bar's own offset wins at equal specificity. */
+[part="bar"]:has(input:focus-visible) {
+  outline-offset: calc(
+    var(--ki-search-bar-focus-ring-offset) -
+    var(--ki-search-bar-focus-ring-inset)
+  );
+  box-shadow: var(--ki-search-bar-focus-shadow);
+}
+
 .row {
   display: flex;
   align-items: center;
   box-sizing: border-box;
   gap: var(--ki-layout-spacing-xl);
-  min-block-size: max(var(--ki-density-target-min), var(--ki-search-control-size));
+  min-block-size: max(var(--ki-density-target-min), var(--_ki-search-control-size));
   padding-block: var(--ki-layout-spacing-sm);
   padding-inline: var(--ki-layout-spacing-3xl);
   text-align: start;
   cursor: pointer;
+}
+
+.modal .row {
+  min-block-size: max(var(--ki-density-target-min), var(--ki-search-modal-row-height));
+}
+
+.dock .row {
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(
+      var(--ki-search-option-height, var(--ki-search-view-control-size)) +
+      var(--ki-density-control-offset) *
+      var(--ki-search-density-scale)
+    )
+  );
+  padding-block: var(--ki-search-option-padding-block);
+  padding-inline: var(--ki-search-option-padding-inline);
+  gap: var(--ki-search-option-gap);
+  border-radius: var(--ki-search-option-radius);
+  font-size: var(--ki-search-option-size, inherit);
+  line-height: var(--ki-search-option-line-height, inherit);
+}
+
+.dock .icon-action {
+  --_ki-search-control-size: var(--ki-search-option-height, var(--ki-search-view-control-size));
+  --_ki-search-control-radius: var(
+    --ki-search-control-radius,
+    var(--ki-search-view-control-radius)
+  );
+}
+
+@media (pointer: coarse) {
+  .dock .row {
+    min-block-size: max(
+      var(--ki-density-target-min),
+      var(--ki-search-option-touch-height, var(--ki-search-view-control-size))
+    );
+  }
+
+  .dock .icon-action {
+    --_ki-search-action-size: var(
+      --ki-search-option-touch-height,
+      calc(var(--_ki-search-control-size) + var(--ki-density-control-offset))
+    );
+  }
 }
 
 .row-text {
@@ -183,6 +290,10 @@ button:focus-visible {
   min-inline-size: 0;
   overflow-wrap: anywhere;
   font-size: var(--ki-typography-size-body-1);
+}
+
+.dock .row-text {
+  font-size: var(--ki-search-option-size, var(--ki-typography-size-body-1));
 }
 
 .row small,
@@ -193,7 +304,7 @@ button:focus-visible {
 
 .row[aria-selected="true"] {
   color: var(--ki-search-option-active-fg);
-  background-color: var(--ki-search-option-active-bg);
+  background-color: var(--_ki-search-active-bg);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
 }
@@ -206,7 +317,7 @@ button:focus-visible {
   .row:hover,
   .icon-action:hover {
     color: var(--ki-search-option-active-fg);
-    background-color: var(--ki-search-option-active-bg);
+    background-color: var(--_ki-search-active-bg);
   }
 
   .row:hover small {

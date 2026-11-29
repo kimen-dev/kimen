@@ -1,9 +1,11 @@
 // @spec:117-ki-suggestions
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineSuggestion } from '../../../dist/components/ki-suggestion.js';
 import { defineCustomElement as defineSuggestions } from '../../../dist/components/ki-suggestions.js';
 
@@ -71,6 +73,133 @@ function listenForSelection() {
   fixture.addEventListener('ki-select', select);
   return select;
 }
+
+it.each(['light', 'dark'])('S14 styles the chip and card in %s onmars', async (scheme) => {
+  defineButton();
+  fixture.setAttribute('data-ki-color-scheme', scheme);
+  try {
+    await media.emulateReducedMotion('reduce');
+    fixture.innerHTML = `<ki-button size="sm">Reference</ki-button>${group()}${group('variant="cards"', 'Starter cards')}`;
+    // The group role sits in each host's shadow tree and the slotted options
+    // are not its DOM descendants, so scope by host instead.
+    const [followUps, cards] = fixture.querySelectorAll('ki-suggestions');
+    if (!followUps || !cards) throw new Error('Missing suggestion groups');
+    const chip = page.elementLocator(followUps).getByRole('button', {
+      name: firstText,
+      exact: true,
+    });
+    const starters = page.elementLocator(cards);
+    const card = starters.getByRole('button', {
+      name: secondText,
+      exact: true,
+    });
+    const reference = button('Reference');
+    await expect.element(chip).toBeVisible();
+    await expect.element(card).toBeVisible();
+    await expect.element(reference).toBeVisible();
+    await parkPointer();
+
+    const chipStyle = getComputedStyle(chip.element());
+    const buttonStyle = getComputedStyle(reference.element());
+    const rest = chipStyle.backgroundColor;
+    expect(rest).toBe(buttonStyle.backgroundColor);
+    expect(chipStyle.color).toBe(buttonStyle.color);
+    expect(chipStyle.borderBlockStartColor).toBe(buttonStyle.borderBlockStartColor);
+    expect(chipStyle.borderStartStartRadius).toBe(buttonStyle.borderStartStartRadius);
+    expect(chipStyle.borderStartStartRadius).toBe('8px');
+    expect(chipStyle.fontWeight).toBe(buttonStyle.fontWeight);
+    expect(chipStyle.fontWeight).toBe('600');
+    expect(getComputedStyle(paintedSurface(card.element(), 'cards')).borderStartStartRadius).toBe(
+      '14px',
+    );
+    expect(
+      getComputedStyle(starters.getByText(description, { exact: true }).element()).fontWeight,
+    ).toBe('500');
+    if (matchMedia('(hover: hover)').matches) {
+      await reference.hover();
+      const buttonHover = buttonStyle.backgroundColor;
+      await chip.hover();
+      expect(chipStyle.backgroundColor).not.toBe(rest);
+      expect(chipStyle.backgroundColor).toBe(buttonHover);
+    }
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it.each([
+  ['chips', 'onmars', null, '0.98'],
+  ['cards', 'onmars', null, '0.98'],
+  ['cards', 'onmars', 'reduce', 'none'],
+  ['cards', 'material3', null, 'none'],
+] as const)(
+  'S15 scales %s in %s with motion override %s to %s',
+  async (variant, theme, motion, scale) => {
+    const themeStyles = document.createElement('style');
+    try {
+      await media.emulateReducedMotion(motion);
+      await expect
+        .poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+        .toBe(motion === 'reduce');
+      if (theme === 'material3') {
+        themeStyles.textContent = material3Css;
+        document.head.append(themeStyles);
+        fixture.setAttribute('data-ki-theme', theme);
+      }
+      fixture.innerHTML = group(`variant="${variant}"`);
+      const option = button(secondText);
+      await expect.element(option).toBeVisible();
+      const control = option.element() as HTMLButtonElement;
+      const paint = getComputedStyle(paintedSurface(control, variant));
+      expect(paint.scale).toBe('none');
+      control.focus();
+
+      await userEvent.keyboard('{ >}');
+      try {
+        expect(paint.scale).toBe(scale);
+      } finally {
+        await userEvent.keyboard('{/ }');
+      }
+      expect(paint.scale).toBe('none');
+    } finally {
+      themeStyles.remove();
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
+
+it.each(['light', 'dark'])(
+  'S16 hovers the follow-up chip like a small secondary button in %s onmars',
+  async (scheme) => {
+    defineButton();
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    try {
+      await media.emulateReducedMotion('reduce');
+      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+      expect(matchMedia('(hover: hover)').matches).toBe(true);
+      fixture.innerHTML = `<ki-button size="sm" variant="secondary">Reference</ki-button>${group()}`;
+      const chip = button(firstText);
+      const reference = button('Reference');
+      await expect.element(chip).toBeVisible();
+      await expect.element(reference).toBeVisible();
+      const chipStyle = getComputedStyle(chip.element());
+      const buttonStyle = getComputedStyle(reference.element());
+
+      await reference.hover();
+      const hoverFill = buttonStyle.backgroundColor;
+      const hoverLayer = buttonStyle.backgroundImage;
+      expect(hoverLayer).not.toBe('none');
+      expect(chipStyle.backgroundImage).toBe('none');
+
+      await chip.hover();
+
+      expect(chipStyle.backgroundColor).toBe(hoverFill);
+      expect(chipStyle.backgroundImage).toBe(hoverLayer);
+    } finally {
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
 
 it('S1 emits the chosen text in send mode and returns focus to the composer', async () => {
   fixture.innerHTML = group() + composerMarkup;

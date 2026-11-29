@@ -62,7 +62,7 @@ None.
 - `--ki-carousel-item-fg`: Text on the carousel slide surface. Default: `var(--ki-text-high-em)`.
 - `--ki-carousel-item-min-block-size`: Minimum block size of a full slide. Default: `var(--ki-space-22xl)`.
 - `--ki-carousel-item-padding`: Inset of full slide content. Default: `var(--ki-space-3xl)`.
-- `--ki-carousel-radius`: Corner radius shared by the carousel viewport and slide surfaces. Default: `var(--ki-radius-big-component-xs)`.
+- `--ki-carousel-radius`: Corner radius shared by the carousel viewport and slide surfaces. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-big-component-xs)`.
 - `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

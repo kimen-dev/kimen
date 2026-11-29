@@ -81,6 +81,14 @@ Feature: Mobile navigation keeps the main destinations visible
     Then Home has an outlined pill behind its icon
     And the floating bar has rounded ends
     And hovering another destination leaves its appearance unchanged
+
+  # S11
+  Scenario: The onmars bar is as tall as an extra-large button
+    Given the onmars theme in a light or dark scheme beside an extra-large button
+    When the fixed or floating bar is displayed
+    Then the bar is as tall as the button, not counting its border and the bottom safe area
+    And every destination target is at least 48 by 48 pixels and 4 pixels from the top and bottom of the bar
+    And the Material 3 bar remains 64 pixels tall
 ```
 
 ## Scenario families
@@ -91,7 +99,7 @@ Feature: Mobile navigation keeps the main destinations visible
 | Keyboard path | S4 | |
 | Assistive-tech outcome | S5 | |
 | Form participation | | Navigation links have no form value, validity or submission behavior. |
-| Theming | S6, S7, S8, S9, S10 | |
+| Theming | S6, S7, S8, S9, S10, S11 | |
 
 ## Requirements
 
@@ -119,3 +127,12 @@ The visual requirements and interpretations above record the original design. Th
 - Hover and press share the sidebar item's hover colours on other destinations. The fast colour transition is disabled when the reader prefers reduced motion.
 - The onmars floating bar uses the card radius and level-three elevation. The icon stays above the caption-1 medium label, unread counts remain visible, and links still have at least 48 × 48 CSS pixels of target area.
 - S6 now names Home rather than the current icon, because onmars marks the whole link. It previously read "Then the current icon remains visibly distinguished from the other icons". Its theme override, forced-colours and reduced-motion conditions are unchanged.
+
+## 2026-11-29 founder amendment (bar height)
+
+The onmars control scale has 24, 32, 40, 48 and 56 px steps, so the 64 px bar is outside it. This amendment sets the onmars bar to the 56 px extra-large step and leaves Material 3 unchanged.
+
+- Onmars `--ki-mobile-nav-height` aliases `ki.space.16xl`, 56 CSS px at the default root size. This is the height of `ki-button size="xl"`. Material 3 keeps `ki.navigation-bar.bar-height`, 64 CSS px, in its own override.
+- **Agent's choice, pending founder confirmation.** A 56 px bar leaves 48 px for the link once the 4 px block insets are taken out. The 28 px current icon box made the onmars link 50 px tall and grew the bar to 58 px. Onmars `--ki-mobile-nav-indicator-block-size` therefore aliases `ki.space.7xl`, 24 px, the first step of the onmars scale. The icon, the caption-1 label and the gap between them keep their sizes, and the box is only painted in forced colours. Material 3 keeps its 28 px pill.
+- **Agent's choice, pending founder confirmation.** The bar keeps ignoring density, as before. Compact and touch keep the 56 px bar, while an extra-large button is 48 px in compact and 60 px in touch.
+- S11 adds the bar height to the theming family.

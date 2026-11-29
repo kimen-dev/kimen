@@ -2048,6 +2048,29 @@
         "activity-pulse-min": {
           "$value": "{ki.scale.activity-pulse-min}",
           "$description": "Smallest visual scale of an activity pulse."
+        },
+        "pressed": {
+          "$value": "{ki.scale.pressed}",
+          "$description": "Scale of a held action."
+        },
+        "none": {
+          "$type": "other",
+          "$value": "none",
+          "$description": "No scaling on activation."
+        }
+      },
+      "transform": {
+        "none": {
+          "$value": "{ki.transform.none}",
+          "$description": "State change without a transform."
+        },
+        "control-press": {
+          "$value": "{ki.transform.control-press}",
+          "$description": "Transform of a small control that dips on press."
+        },
+        "control-icon-press": {
+          "$value": "{ki.transform.control-icon-press}",
+          "$description": "Transform of the glyph inside a small control that dips on press."
         }
       }
     },
@@ -2285,6 +2308,16 @@
         }
       },
       "app-bar": {
+        "title-fit": {
+          "$type": "number",
+          "$value": "{ki.scale.unit}",
+          "$description": "Fit the app bar to its visible title rows."
+        },
+        "fixed-title-fit": {
+          "$type": "number",
+          "$value": "{ki.scale.zero}",
+          "$description": "Keep the theme's configured title sizing."
+        },
         "lg-height": {
           "$value": "{ki.size.app-bar.lg}",
           "$description": "Height of a large two-row screen bar."

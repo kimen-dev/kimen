@@ -6,6 +6,8 @@
 
 **Branch** `feat/396-ki-sources`
 
+**2026-11-29 founder decision (X8).** In onmars, the source count uses the small secondary button's shape, surface and hover layer, a dip when pressed, and a chevron. Material 3 retains the existing native summary appearance. Both themes use the native disclosure interaction.
+
 ## User outcome
 
 A reader can check what an answer relied on. Inline citations identify claims,
@@ -20,7 +22,7 @@ title, domain, and optional snippet.
 | Keyboard path | S7, S8 | Focus opens the preview, Escape dismisses it, Enter opens the list and focuses the source. |
 | Assistive-tech outcome | S9 | Link names, ordered list and axe. |
 | Form participation | N/A | The elements display and navigate references. They have no value to submit, validate or reset. |
-| Theming | S10–S14 | Semantic overrides, RTL, forced colors, reduced motion and touch density. |
+| Theming | S10–S14, S18–S21 | Semantic overrides, RTL, forced colors, reduced motion, touch density and the onmars and Material 3 summary states. |
 
 ## Interpretations
 
@@ -200,4 +202,33 @@ Feature: Sources
     Given a closed list of sources
     When the reader double-clicks the summary text
     Then the list is closed and no text is selected
+
+  # Family: theming
+  # S18
+  Scenario: The onmars summary matches a small secondary control
+    Given a closed source list in onmars
+    When the summary is displayed
+    Then it shows the count in a small rounded control with a hairline border
+    And a downward chevron is its only disclosure marker
+
+  # S19
+  Scenario: The onmars summary responds to the pointer
+    Given a closed source list in onmars
+    When the reader hovers over the summary
+    Then the summary shows a hover layer
+    And pressing the summary gives it a slight dip when motion is allowed
+
+  # S20
+  Scenario: The onmars summary indicates expansion without motion when requested
+    Given a focused onmars summary and a reader who prefers reduced motion
+    When the reader presses Enter
+    Then the native disclosure opens and keeps its source-count name
+    And the chevron points upward immediately
+
+  # S21
+  Scenario: Material 3 retains its native summary appearance
+    Given a closed source list in Material 3
+    When the summary is displayed
+    Then it retains the native marker and body typography
+    And the summary keeps its original size and surface across pointer states
 ```

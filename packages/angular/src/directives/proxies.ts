@@ -867,14 +867,14 @@ export declare interface KiDrawer extends Components.KiDrawer {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiEmptyState,
-  inputs: ['announce', 'heading', 'headingLevel', 'iconName', 'size', 'tone']
+  inputs: ['announce', 'heading', 'headingLevel', 'iconName', 'size', 'surface', 'tone']
 })
 @Component({
   selector: 'ki-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['announce', { name: 'heading', required: true }, 'headingLevel', 'iconName', 'size', 'tone'],
+  inputs: ['announce', { name: 'heading', required: true }, 'headingLevel', 'iconName', 'size', 'surface', 'tone'],
 })
 export class KiEmptyState {
   protected el: HTMLKiEmptyStateElement;
@@ -1671,14 +1671,14 @@ export declare interface KiRadioGroup extends Components.KiRadioGroup {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiRating,
-  inputs: ['disabled', 'iconName', 'label', 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'value']
+  inputs: ['disabled', 'iconName', 'label', 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'tone', 'value']
 })
 @Component({
   selector: 'ki-rating',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'iconName', { name: 'label', required: true }, 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'value'],
+  inputs: ['disabled', 'iconName', { name: 'label', required: true }, 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'tone', 'value'],
 })
 export class KiRating {
   protected el: HTMLKiRatingElement;

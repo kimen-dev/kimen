@@ -1,6 +1,7 @@
 // @spec:120-ki-rating
 import '../../../icons/heart.js';
 
+import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -19,7 +20,7 @@ const browserCommands = commands as unknown as {
 
 beforeAll(() => {
   defineAllComponents();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -34,7 +35,7 @@ afterAll(() => {
   styles.remove();
 });
 
-type RatingElement = HTMLElement & { value: number };
+type RatingElement = HTMLKiRatingElement;
 
 function radio(name: string) {
   return page.getByRole('radio', { name, exact: true });
@@ -74,6 +75,24 @@ function filledCounts(shadow: ShadowRoot) {
   return glyphs(shadow).map(
     (glyph) => glyphPaint(glyph).filter((style) => style.fill !== 'none').length,
   );
+}
+
+function glyphColours(shadow: ShadowRoot) {
+  const [full, half, empty] = glyphs(shadow).map(glyphPaint);
+  return [full?.[0]?.fill, half?.[1]?.fill, half?.[0]?.stroke, empty?.[0]?.stroke];
+}
+
+// The probe is a sibling: an unslotted child of the shadow host is outside the
+// flat tree, and Chromium computes no style for it.
+function tokenColour(element: HTMLElement, token: string) {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${token})`;
+  element.after(probe);
+  try {
+    return getComputedStyle(probe).color;
+  } finally {
+    probe.remove();
+  }
 }
 
 function expectHalfFill(shadow: ShadowRoot, index: number) {
@@ -415,6 +434,105 @@ it('S14 paints filled and empty glyphs using their theme overrides', async () =>
   if (!first || !fourth) throw new Error('Expected filled and empty glyphs');
   await expect.poll(() => glyphPaint(first).at(-1)?.fill).toBe('rgb(130, 60, 10)');
   await expect.poll(() => glyphPaint(fourth)[0]?.stroke).toBe('rgb(20, 80, 120)');
+});
+
+it('S21 defaults to neutral and reflects it on the host', async () => {
+  const { rating } = await mount(
+    '<ki-rating label="Usefulness" value="1"></ki-rating>',
+    'Usefulness',
+  );
+
+  expect(rating.tone).toBe('neutral');
+  await expect.poll(() => rating.getAttribute('tone')).toBe('neutral');
+});
+
+it('S22 reflects primary and uses its own fill ink for full and half glyphs', async () => {
+  await browserCommands.emulateReducedMotion('reduce');
+  try {
+    const { rating, shadow } = await mount(
+      '<ki-rating label="Usefulness" value="1.5" max="3" precision="0.5"></ki-rating>',
+      'Usefulness',
+    );
+    const neutral = 'rgb(130, 60, 10)';
+    const primary = 'rgb(110, 30, 75)';
+    const outline = 'rgb(20, 80, 120)';
+    rating.style.setProperty('--ki-rating-on-fg', neutral);
+    rating.style.setProperty('--ki-rating-primary-on-fg', primary);
+    rating.style.setProperty('--ki-rating-off-fg', outline);
+
+    await expect.poll(() => glyphColours(shadow)).toEqual([neutral, neutral, outline, outline]);
+    rating.tone = 'primary';
+
+    await expect.poll(() => rating.getAttribute('tone')).toBe('primary');
+    await expect.poll(() => glyphColours(shadow)).toEqual([primary, primary, outline, outline]);
+    expectHalfFill(shadow, 1);
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it.each([
+  { scheme: 'light', tone: 'neutral' },
+  { scheme: 'light', tone: 'primary' },
+  { scheme: 'dark', tone: 'neutral' },
+  { scheme: 'dark', tone: 'primary' },
+] as const)(
+  'S23 keeps $tone stars and hearts legible in Onmars $scheme',
+  async ({ scheme, tone }) => {
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
+      for (const icon of ['star', 'heart']) {
+        const { rating, shadow } = await mount(
+          `<div data-ki-theme="onmars" data-ki-color-scheme="${scheme}">
+          <ki-rating label="Usefulness" value="1.5" max="3" precision="0.5" tone="${tone}"
+            icon-name="${icon}" option-singular-label="{value} ${icon}" option-label="{value} ${icon}s">
+          </ki-rating>
+        </div>`,
+          'Usefulness',
+        );
+        const filled = tokenColour(
+          rating,
+          tone === 'neutral' ? '--ki-button-primary-neutral-rest-bg' : '--ki-link-fg',
+        );
+        const outline = tokenColour(rating, '--ki-rating-off-fg');
+        const paints = [filled, filled, outline, outline];
+        await expect.poll(() => glyphColours(shadow)).toEqual(paints);
+        expectHalfFill(shadow, 1);
+
+        for (const surface of ['--ki-surface-s0', '--ki-surface-s1', '--ki-rating-hover-bg']) {
+          const background = tokenColour(rating, surface);
+          expect(
+            Math.min(...paints.map((paint) => paintContrast(paint, background))),
+          ).toBeGreaterThanOrEqual(3);
+        }
+      }
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+    }
+  },
+);
+
+it.each(['light', 'dark'])('S24 preserves the Material 3 palette in %s', async (scheme) => {
+  await browserCommands.emulateReducedMotion('reduce');
+  try {
+    const { rating, shadow } = await mount(
+      `<div data-ki-theme="material3" data-ki-color-scheme="${scheme}">
+        <ki-rating label="Usefulness" value="1.5" max="3" precision="0.5"></ki-rating>
+      </div>`,
+      'Usefulness',
+    );
+    const fill = tokenColour(rating, '--ki-text-warning-high-em');
+    const outline = tokenColour(rating, '--ki-rating-off-fg');
+    const paints = [fill, fill, outline, outline];
+    await expect.poll(() => glyphColours(shadow)).toEqual(paints);
+
+    rating.tone = 'primary';
+
+    await expect.poll(() => rating.getAttribute('tone')).toBe('primary');
+    await expect.poll(() => glyphColours(shadow)).toEqual(paints);
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
 });
 
 it('S15 keeps filled and outlined glyphs distinct in forced colours', async (test) => {

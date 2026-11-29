@@ -98,6 +98,10 @@ slot[name="start"]::slotted(ki-icon) {
   border-color: var(--ki-chip-selected-border);
 }
 
+:host([selected]) [part="chip"][aria-pressed="true"] {
+  border-radius: var(--ki-chip-selected-radius);
+}
+
 [part="chip"][data-kind="input"] {
   border-width: 0;
   background-color: var(--ki-chip-input-bg);
@@ -246,7 +250,8 @@ button[part="chip"]:not(:disabled):is(:active, [data-ki-pressed]),
     transition:
       background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
       color var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
-      border-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+      border-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
+      border-radius var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
   }
 }
 

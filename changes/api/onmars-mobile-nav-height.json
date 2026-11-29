@@ -1,0 +1,34 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-mobile-nav-height": "bba01aff240761843b17f6ac30859fca19c95a3e90ae8d67f9572be61bf81d08",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-mobile-nav-indicator-block-size": "d0a4f8be9d850287a73a23173b959b973c35a23ac8d3e9d903f53de0ac8bc0b7"
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "The onmars mobile navigation bar is 56px, the extra-large control height, and its current icon box is 24px so the 48px destinations keep 4px insets; Material 3 keeps the 64px bar and the 28px pill.",
+  "release": "major",
+  "schemaVersion": 2
+}

@@ -310,7 +310,7 @@
       "--ki-chip-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Fully rounded compact pill shape.",
+        "description": "Corners of an unselected, input or assist chip.",
         "replacement": null,
         "required": false,
         "type": null
@@ -358,7 +358,7 @@
       "--ki-chip-selected-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Accessible boundary of a selected filter.",
+        "description": "Outline of a selected filter.",
         "replacement": null,
         "required": false,
         "type": null
@@ -367,6 +367,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Selected filter label and check.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chip-selected-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corners of a selected filter chip.",
         "replacement": null,
         "required": false,
         "type": null

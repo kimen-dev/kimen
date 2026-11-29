@@ -632,6 +632,7 @@ export const catalogGuidance: CatalogGuidance = {
       "heading-level": "Native heading level for the surrounding document outline. Only integers\nfrom 2 through 6 are valid; unsupported values use level 3.",
       "icon-name": "Optional decorative Lucide glyph. Register it with a per-icon import before\nmounting. A supplied illustration takes precedence.",
       "size": "Use small inside a table or narrow panel. Unrecognized sizes use the medium layout.",
+      "surface": "Use card for a standalone view. Use none inside a list, table or panel.",
       "tone": "FeatureIcon tone. Unrecognized tones use the neutral tile."
     },
     "slots": {
@@ -1305,6 +1306,7 @@ export const catalogGuidance: CatalogGuidance = {
       "required": "Requires an editable score before the form can be submitted.",
       "required-message": "Validation message for an unanswered required rating.",
       "score-label": "Visible score pattern in input mode. Use {value} and {max} for the scores.",
+      "tone": "Neutral by default. Use primary for a featured rating.",
       "value": "Current score. Zero means unanswered in input mode. Editable scores use\nthe nearest allowed step. Read-only scores retain their decimal precision."
     },
     "slots": {},
@@ -1945,14 +1947,14 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "show which tool ran, its state and duration, and let the reader\ninspect the supplied input, output or error. Use a conversation log for status updates."
   },
   "ki-toolbar": {
-    "description": "Brings frequent page actions together in a floating pill or docked surface.",
+    "description": "Groups frequent page actions in a floating, docked, or inline toolbar.",
     "events": {},
     "props": {
       "hide-on-scroll": "Hides on downward page scroll and reveals on upward scroll or when an\naction receives focus. Use for secondary actions where content needs room.",
       "label": "Accessible name for the group, such as \"Formatting\". Supply it in the page's language.",
-      "orientation": "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.",
+      "orientation": "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.",
       "tone": "Surface palette. Use vibrant to emphasize the toolbar with an accent tint.",
-      "variant": "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking."
+      "variant": "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge."
     },
     "slots": {
       "": "Direct ki-button, ki-icon-button (including toggles), native button\nand ki-divider children. Give every icon-only action an accessible name.",

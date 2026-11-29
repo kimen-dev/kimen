@@ -6,7 +6,7 @@
         "$description": "Gap between carousel slides and between the viewport and the controls."
       },
       "radius": {
-        "$value": "{ki.radius.big-component.xs}",
+        "$value": "{ki.radius.component.xl}",
         "$description": "Corner radius shared by the carousel viewport and slide surfaces."
       },
       "intrinsic-inline-size": {
@@ -21,8 +21,12 @@
         "$value": "{ki.size.surface.xs}",
         "$description": "Block size of the vertical carousel viewport."
       },
+      "full-screen-radius": {
+        "$value": "{ki.carousel.radius}",
+        "$description": "Corner radius of the vertical viewport and its slides."
+      },
       "control-bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.surface.transparent}",
         "$description": "Surface of the carousel navigation and rotation controls."
       },
       "control-fg": {
@@ -38,11 +42,11 @@
         "$description": "Complete optional backdrop filter for the carousel controls."
       },
       "control-shadow": {
-        "$value": "{ki.elevation.e2}",
+        "$value": "{ki.elevation.none}",
         "$description": "Resting elevation of the carousel controls."
       },
       "control-radius": {
-        "$value": "{ki.radius.round}",
+        "$value": "{ki.radius.component.sm}",
         "$description": "Corner radius of the carousel controls."
       },
       "control-border": {
@@ -54,8 +58,32 @@
         "$description": "Resting carousel control size before applying the density target floor."
       },
       "control-icon-size": {
-        "$value": "{ki.space.5xl}",
+        "$value": "{ki.space.4xl}",
         "$description": "Glyph size in the carousel navigation controls."
+      },
+      "control-hover-bg": {
+        "$value": "{ki.surface.s1}",
+        "$description": "Surface of a hovered navigation arrow."
+      },
+      "control-hover-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Glyph ink of a hovered navigation arrow."
+      },
+      "control-hover-border": {
+        "$value": "{ki.outline.control-hover}",
+        "$description": "Boundary of a hovered navigation arrow."
+      },
+      "control-active-border": {
+        "$value": "{ki.outline.control}",
+        "$description": "Boundary of a navigation arrow pressed under the pointer."
+      },
+      "control-press-transform": {
+        "$value": "{ki.motion.transform.control-press}",
+        "$description": "Transform of a pressed navigation arrow when motion is allowed."
+      },
+      "control-icon-press-transform": {
+        "$value": "{ki.motion.transform.control-icon-press}",
+        "$description": "Transform of the glyph in a pressed navigation arrow when motion is allowed."
       },
       "control-gap": {
         "$value": "{ki.space.xs}",

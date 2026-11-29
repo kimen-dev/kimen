@@ -105,6 +105,14 @@
         "required": false,
         "type": "string"
       },
+      "tone": {
+        "default": "'neutral'",
+        "deprecatedSince": null,
+        "description": "Neutral by default. Use primary for a featured rating.",
+        "replacement": null,
+        "required": false,
+        "type": "\"neutral\" | \"primary\""
+      },
       "value": {
         "default": "0",
         "deprecatedSince": null,
@@ -231,6 +239,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Ink of a filled glyph.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rating-primary-on-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of a primary filled glyph.",
         "replacement": null,
         "required": false,
         "type": null
@@ -475,6 +491,14 @@
         "required": false,
         "type": "string"
       },
+      "tone": {
+        "default": "'neutral'",
+        "deprecatedSince": null,
+        "description": "Neutral by default. Use primary for a featured rating.",
+        "replacement": null,
+        "required": false,
+        "type": "\"neutral\" | \"primary\""
+      },
       "value": {
         "default": "0",
         "deprecatedSince": null,
@@ -500,6 +524,12 @@
           "value"
         ],
         "signature": "interface KiRating extends Components.KiRating, HTMLElement {\n}\nexport const KiRating: {\n    prototype: KiRating;\n    new (): KiRating;\n};"
+      },
+      "KiRatingTone": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiRatingTone = 'neutral' | 'primary';"
       },
       "defineCustomElement": {
         "kinds": [

@@ -219,6 +219,14 @@
         "required": false,
         "type": null
       },
+      "--ki-slider-mark-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the interval and midpoint ticks.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-slider-mark-width": {
         "default": null,
         "deprecatedSince": null,
@@ -230,7 +238,7 @@
       "--ki-slider-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Round rail, grip and midpoint tick corners.",
+        "description": "Corner radius of the rail and midpoint tick.",
         "replacement": null,
         "required": false,
         "type": null
@@ -287,6 +295,30 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Outline thickness of the visible grip.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-slider-thumb-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip surface of a disabled slider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-slider-thumb-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip outline of a disabled slider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-slider-thumb-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the visible grip.",
         "replacement": null,
         "required": false,
         "type": null

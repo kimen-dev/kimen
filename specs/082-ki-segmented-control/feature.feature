@@ -112,3 +112,11 @@ Feature: Segmented control applies one in-place choice
       | set to exactly "false"   | after the first render | false        |
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
+
+  # S17
+  Scenario: An available onmars choice is marked with toggle ink
+    Given a group with a selected choice and an unavailable choice in onmars
+    When the group appears
+    Then the selected surface is flat and uses the secondary toggle fill
+    And its label and icon have at least 4.5:1 contrast
+    And the unavailable choice stays disabled and uses its own ink

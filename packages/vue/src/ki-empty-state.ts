@@ -14,6 +14,7 @@ export const KiEmptyState: StencilVueComponent<JSX.KiEmptyState> = /*@__PURE__*/
   'iconName',
   'tone',
   'size',
+  'surface',
   'headingLevel',
   'announce'
 ]);

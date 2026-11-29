@@ -1,9 +1,10 @@
 import { Component, Element, h, Host, Listen, Prop, State, Watch } from '@stencil/core';
 import { getKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex, rovingTabIndex } from '../../utils/roving-focus';
+import { hasToolbarCompanion } from './ki-toolbar.layout';
 import { toolbarScrollState } from './ki-toolbar.scroll';
 
-export type KiToolbarVariant = 'floating' | 'docked';
+export type KiToolbarVariant = 'floating' | 'docked' | 'inline';
 export type KiToolbarOrientation = 'horizontal' | 'vertical';
 export type KiToolbarTone = 'standard' | 'vibrant';
 
@@ -34,7 +35,7 @@ function isAvailable({ child, button }: Action): boolean {
 }
 
 /**
- * Brings frequent page actions together in a floating pill or docked surface.
+ * Groups frequent page actions in a floating, docked, or inline toolbar.
  *
  * @whenToUse group a small set of related page actions, such as text
  * formatting or the commands on a compact message screen.
@@ -56,14 +57,14 @@ export class KiToolbar {
   @Prop({ reflect: true }) label!: string;
 
   /**
-   * Floating leaves placement to the page. Docked fixes the surface to the
-   * viewport's bottom edge. Reserve space below the content when docking.
+   * Floating has elevation and leaves placement to the page. Inline sits in
+   * the page flow without elevation. Docked fixes the bar to the bottom edge.
    * @default 'floating'
    */
   @Prop({ reflect: true }) variant: KiToolbarVariant = 'floating';
 
   /**
-   * Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.
+   * Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.
    * @default 'horizontal'
    */
   @Prop({ reflect: true }) orientation: KiToolbarOrientation = 'horizontal';
@@ -274,7 +275,7 @@ export class KiToolbar {
             onSlotchange={this.refreshActions}
           />
         </div>
-        {this.variant !== 'docked' && <slot name="fab" />}
+        {hasToolbarCompanion(this.variant) && <slot name="fab" />}
       </Host>
     );
   }

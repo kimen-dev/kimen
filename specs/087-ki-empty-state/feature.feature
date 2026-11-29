@@ -85,3 +85,21 @@ Feature: ki-empty-state explains an empty view
     Given a coarse-pointer panel using touch density
     When a small empty state offers a "Clear filters" button
     Then the button has a touch-sized target and can be activated
+
+  # S12
+  Scenario: An embedded empty state leaves the region surface visible
+    Given an onmars results panel with an empty list
+    When the application displays the default empty state
+    Then the empty state has no background or border of its own
+
+  # S13
+  Scenario: A standalone empty state has its own card surface
+    Given an empty projects page
+    When the application selects the card surface for its empty state
+    Then the message appears on the theme’s card surface with the card edge and corners
+
+  # S14
+  Scenario: A card empty state has the card inset in every theme
+    Given an empty projects page in either theme
+    When the application selects the card surface for its empty state
+    Then the message keeps the same distance from the card edge as card content

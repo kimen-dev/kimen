@@ -523,9 +523,31 @@
         "$value": 0.75,
         "$description": "Compact density spacing multiplier (spec 045): 16px -> 12px."
       },
+      "pressed": {
+        "$value": 0.98,
+        "$description": "Scale of a control while pressed."
+      },
       "activity-pulse-min": {
         "$value": 0.7,
         "$description": "Smallest scale for a typing dot during a pulse."
+      },
+      "pressed": {
+        "$value": 0.98
+      }
+    },
+    "transform": {
+      "$type": "other",
+      "none": {
+        "$value": "none",
+        "$description": "No visual transform."
+      },
+      "control-press": {
+        "$value": "scale(0.96)",
+        "$description": "Dip of a small control on press."
+      },
+      "control-icon-press": {
+        "$value": "scale(0.92)",
+        "$description": "Deeper dip of the glyph inside a pressed small control."
       }
     },
     "radius": {
@@ -2481,6 +2503,22 @@
         "inherit": {
           "$type": "other",
           "$value": "inherit"
+        },
+        "initial": {
+          "$type": "other",
+          "$value": "initial"
+        },
+        "flex": {
+          "$type": "other",
+          "$value": "flex"
+        },
+        "none": {
+          "$type": "other",
+          "$value": "none"
+        },
+        "press-transform": {
+          "$type": "other",
+          "$value": "scale(0.98)"
         }
       },
       "onmars-v2": {

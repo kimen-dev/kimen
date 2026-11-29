@@ -111,3 +111,35 @@ test('a component never counts itself, and a tag that is not a component is left
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('action role comes from the host or primary control in the rendered component', async () => {
+  const examples = {
+    'ki-host-button': 'return <Host role="button"><slot /></Host>;',
+    'ki-button-part': 'return <Host><div><button part="button" /></div></Host>;',
+    'ki-button-variant': 'return href ? <a href={href} /> : <button />;',
+    'ki-link': 'return <a href="/" />;',
+    'ki-role-override': 'return <button role={"menuitem"} />;',
+    'ki-navigation': 'return <nav><button part="button" /></nav>;',
+    'ki-landmark-host': 'return <Host role="navigation"><button /></Host>;',
+    'ki-panel': 'return <div part="panel"><button part="dismiss" /></div>;',
+    'ki-gallery': 'return <Host><button part="rotation" /><div part="viewport" /></Host>;',
+    'ki-stepper': 'return [compact && <button part="summary" />, <ol part="list" />];',
+  };
+  const root = await components(
+    Object.fromEntries(
+      Object.entries(examples).map(([tag, body]) => [
+        `${tag}/${tag}.tsx`,
+        tsx(tag, `render() { ${body} }`),
+      ]),
+    ),
+  );
+  try {
+    const usage = await readComponentTokenUsage({ componentsRoot: root });
+    assert.deepEqual(
+      [...usage].filter(([, { primaryButton }]) => primaryButton).map(([tag]) => tag),
+      ['ki-button-part', 'ki-button-variant', 'ki-host-button'],
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

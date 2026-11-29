@@ -1,13 +1,17 @@
 // @spec:087-ki-empty-state
 import '../../../icons/folder-plus.js';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
+import { alphaOf } from '../../../browser-tests/contracts';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { defineCustomElement as defineCard } from '../../../dist/components/ki-card.js';
 import { defineCustomElement } from '../../../dist/components/ki-empty-state.js';
 
 const browser = commands as unknown as {
+  emulateReducedMotion: (value: 'reduce' | 'no-preference') => Promise<void>;
   accessibilityTree: () => Promise<{ role: string; live: unknown; text: string }[] | null>;
 };
 
@@ -34,7 +38,8 @@ function part(host: Element, name: string): HTMLElement {
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  defineCard();
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -253,4 +258,69 @@ it('S10 places the first action at the inline start of the RTL row', async () =>
   expect(first.element().getBoundingClientRect().left).toBeGreaterThan(
     second.element().getBoundingClientRect().right,
   );
+});
+
+it.each(['sm', 'md'])('S12 leaves the enclosing surface visible at size %s', async (size) => {
+  fixture.innerHTML = markup(`size="${size}"`);
+  const host = emptyState();
+  await expect.element(page.getByRole('heading', { name: heading })).toBeVisible();
+
+  expect(host).toHaveProperty('surface', 'none');
+  expect(host.getAttribute('surface')).toBe('none');
+  const container = getComputedStyle(part(host, 'container'));
+  expect(alphaOf(container.backgroundColor)).toBe(0);
+  expect(container.borderBlockStartWidth).toBe('0px');
+  expect(container.paddingBlockStart).toBe('24px');
+});
+
+it('S13 reflects the card surface and paints the configured card edge', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    fixture.setAttribute('data-ki-theme', 'onmars');
+    fixture.style.setProperty('--ki-card-bg', 'rgb(232, 238, 244)');
+    fixture.style.setProperty('--ki-card-border-color', 'rgb(24, 58, 82)');
+    fixture.style.setProperty('--ki-card-border-width', '2px');
+    fixture.style.setProperty('--ki-card-radius', '14px');
+    fixture.innerHTML = markup();
+    const host = fixture.querySelector('ki-empty-state');
+    if (!host) throw new Error('Expected the EmptyState host');
+    await expect.element(page.getByRole('heading', { name: heading })).toBeVisible();
+    host.surface = 'card';
+
+    await expect.poll(() => host.getAttribute('surface')).toBe('card');
+    const container = getComputedStyle(part(host, 'container'));
+    expect(container.backgroundColor).toBe('rgb(232, 238, 244)');
+    expect(container.borderBlockStartColor).toBe('rgb(24, 58, 82)');
+    expect(container.borderBlockStartWidth).toBe('2px');
+    expect(container.borderStartStartRadius).toBe('14px');
+    host.setAttribute('surface', 'none');
+    await expect.poll(() => host.surface).toBe('none');
+    expect(alphaOf(container.backgroundColor)).toBe(0);
+  } finally {
+    await browser.emulateReducedMotion('no-preference');
+  }
+});
+
+it.each([
+  ['onmars', 'sm'],
+  ['onmars', 'md'],
+  ['material3', 'sm'],
+  ['material3', 'md'],
+] as const)('S14 insets the %s card surface like a card at size %s', async (theme, size) => {
+  fixture.setAttribute('data-ki-theme', theme);
+  fixture.innerHTML = `${markup(`surface="card" size="${size}"`)}<ki-card><span slot="header">Projects</span>Card body</ki-card>`;
+  await expect.element(page.getByRole('heading', { name: heading })).toBeVisible();
+  const card = fixture.querySelector('ki-card');
+  if (!card) throw new Error('Expected the reference card');
+  await expect.poll(() => card.shadowRoot?.querySelector('[part="body"]')).toBeTruthy();
+  // The card pads its surface in the block axis and each region in the inline axis.
+  const surface = getComputedStyle(part(emptyState(), 'container'));
+  const cardSurface = getComputedStyle(part(card, 'card'));
+  const cardBody = getComputedStyle(part(card, 'body'));
+
+  expect(surface.paddingBlockStart).toBe(cardSurface.paddingBlockStart);
+  expect(surface.paddingBlockEnd).toBe(cardSurface.paddingBlockEnd);
+  expect(surface.paddingInlineStart).toBe(cardBody.paddingInlineStart);
+  expect(surface.paddingInlineEnd).toBe(cardBody.paddingInlineEnd);
+  expect(surface.paddingBlockStart).not.toBe('0px');
 });

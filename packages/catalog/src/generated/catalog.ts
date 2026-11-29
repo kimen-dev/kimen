@@ -1743,6 +1743,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Use small inside a table or narrow panel. Unrecognized sizes use the medium layout.";
           readonly default: "md";
         };
+        readonly surface: {
+          readonly type: "enum";
+          readonly values: readonly ["card", "none"];
+          readonly description: "Use card for a standalone view. Use none inside a list, table or panel.";
+          readonly default: "none";
+        };
         readonly tone: {
           readonly type: "enum";
           readonly values: readonly ["danger", "info", "neutral", "primary", "primary-light", "success", "warning"];
@@ -3484,6 +3490,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Visible score pattern in input mode. Use {value} and {max} for the scores.";
           readonly default: "{value} of {max}";
         };
+        readonly tone: {
+          readonly type: "enum";
+          readonly values: readonly ["neutral", "primary"];
+          readonly description: "Neutral by default. Use primary for a featured rating.";
+          readonly default: "neutral";
+        };
         readonly value: {
           readonly type: "number";
           readonly description: "Current score. Zero means unanswered in input mode. Editable scores use\nthe nearest allowed step. Read-only scores retain their decimal precision.";
@@ -5006,7 +5018,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "show which tool ran, its state and duration, and let the reader\ninspect the supplied input, output or error. Use a conversation log for status updates.";
     };
     readonly "ki-toolbar": {
-      readonly description: "Brings frequent page actions together in a floating pill or docked surface.";
+      readonly description: "Groups frequent page actions in a floating, docked, or inline toolbar.";
       readonly events: {};
       readonly props: {
         readonly "hide-on-scroll": {
@@ -5022,7 +5034,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly orientation: {
           readonly type: "enum";
           readonly values: readonly ["horizontal", "vertical"];
-          readonly description: "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.";
+          readonly description: "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.";
           readonly default: "horizontal";
         };
         readonly tone: {
@@ -5033,8 +5045,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly variant: {
           readonly type: "enum";
-          readonly values: readonly ["docked", "floating"];
-          readonly description: "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking.";
+          readonly values: readonly ["docked", "floating", "inline"];
+          readonly description: "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge.";
           readonly default: "floating";
         };
       };

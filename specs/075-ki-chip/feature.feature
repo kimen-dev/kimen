@@ -116,3 +116,10 @@ Feature: Chips expose filters, picked values and contextual actions
     When the user focuses its leading grip
     Then the grip is named "Move Priority"
     And the help describes Alt+Left/Right and pressing one grip followed by another
+
+  # S18
+  Scenario: Selection changes the shape and ink of an onmars filter chip
+    Given an unselected filter chip in onmars
+    When the user selects it
+    Then it changes from small button corners to a pill
+    And its fill and ink match a selected secondary toggle

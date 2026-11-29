@@ -67,3 +67,51 @@ Feature: Check Kimen theme CSS
     When the author checks the stylesheet
     Then the checker warns about the floating panel fill
     And intentionally translucent scrims are exempt
+
+  # S12
+  Scenario: Onmars reports component rules violations
+    Given an onmars stylesheet overrides component shapes, shadows and color roles
+    When the author checks it as onmars
+    Then the checker warns about overrides that break the onmars component rules
+
+  # S13
+  Scenario: A button without pointer feedback gets a warning
+    Given onmars components without a reference design include buttons, links and landmarks
+    When the author checks their tokens as onmars
+    Then the checker warns only for buttons with neither hover nor pressed feedback tokens
+
+  # S14
+  Scenario: Theme authors choose when to check onmars rules
+    Given a stylesheet uses a shape that onmars disallows
+    When the author checks it with and without the onmars option
+    Then only the onmars check warns about that shape
+
+  # S15
+  Scenario: Every checker interface accepts the onmars option
+    Given an onmars stylesheet with a component rule violation and the same filename on all interfaces
+    When the author checks it as onmars via MCP, the CLI and the function export
+    Then all three interfaces return the same onmars warnings
+
+  # S16
+  Scenario: Approved onmars exceptions cover existing deviations
+    Given the shipped onmars stylesheet and the documented exceptions
+    When the maintainer audits its component tokens
+    Then each violation has a matching exception with a written reason
+
+  # S17
+  Scenario: Reference families are outside the onmars component rules
+    Given a stylesheet overrides tokens from families with and without a reference design
+    When the author checks it as onmars
+    Then only families without a reference design receive onmars component warnings
+
+  # S18
+  Scenario: A focus halo is not an onmars elevation
+    Given an onmars stylesheet gives a focused control a halo that aliases a focus ring shadow
+    When the author checks it as onmars
+    Then the checker does not warn about that halo
+
+  # S19
+  Scenario: A touch target minimum is not an onmars control height
+    Given an onmars stylesheet sizes a touch row with a height that aliases a target size
+    When the author checks it as onmars
+    Then the checker does not warn about that height

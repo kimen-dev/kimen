@@ -86,7 +86,7 @@
       "--ki-fab-menu-item-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Surface of a floating action: a tonal fill, or in onmars v2 the raised surface with a hairline, so the accent stays on selection.",
+        "description": "Resting fill of the default action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -278,7 +278,7 @@
       "--ki-fab-menu-item-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Pill radius of an action.",
+        "description": "Corner radius of an action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -335,6 +335,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Layer when hovered.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-state-easing": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Easing for hover and press transitions.",
         "replacement": null,
         "required": false,
         "type": null

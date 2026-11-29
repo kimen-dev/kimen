@@ -122,7 +122,7 @@
   inset-inline-start: calc(var(--_position) - var(--ki-slider-mark-width) / 2);
   inline-size: var(--ki-slider-mark-width);
   block-size: var(--ki-slider-track-height);
-  background-color: var(--ki-slider-track-bg);
+  background-color: var(--ki-slider-mark-bg);
   pointer-events: none;
 }
 
@@ -181,7 +181,7 @@
   inline-size: var(--ki-slider-thumb-size);
   block-size: var(--ki-slider-thumb-size);
   border: var(--ki-slider-thumb-border-width) solid var(--ki-slider-thumb-border);
-  border-radius: var(--ki-slider-radius);
+  border-radius: var(--ki-slider-thumb-radius);
   background-color: var(--ki-slider-thumb-bg);
   background-image: var(--ki-slider-thumb-bg-image);
   backdrop-filter: var(--ki-slider-thumb-backdrop-filter);
@@ -213,7 +213,8 @@
 }
 
 .disabled [part="thumb"]::before {
-  border-color: var(--ki-slider-track-bg);
+  border-color: var(--ki-slider-thumb-disabled-border);
+  background-color: var(--ki-slider-thumb-disabled-bg);
   box-shadow: none;
 }
 

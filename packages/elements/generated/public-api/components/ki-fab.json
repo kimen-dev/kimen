@@ -190,7 +190,7 @@
       "--ki-fab-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Fill when hovered.",
+        "description": "Fill when hovered: the resting tint under the hover layer.",
         "replacement": null,
         "required": false,
         "type": null
@@ -219,6 +219,14 @@
         "required": false,
         "type": null
       },
+      "--ki-fab-lg-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text size for extended lg and xl FAB labels.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-fab-lg-font-weight": {
         "default": null,
         "deprecatedSince": null,
@@ -239,6 +247,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Glyph size of the medium FAB.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-lg-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height for extended lg and xl FAB labels.",
         "replacement": null,
         "required": false,
         "type": null
@@ -399,6 +415,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum FAB footprint in the default size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-fab-state-easing": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Easing for hover and press transitions.",
         "replacement": null,
         "required": false,
         "type": null

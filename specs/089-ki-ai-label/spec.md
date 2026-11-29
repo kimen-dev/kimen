@@ -41,7 +41,7 @@ A quiet mark identifies AI-generated content. Where a source explanation is avai
 | Keyboard path | S4, S5 |
 | Assistive-tech outcome | S6, S7 |
 | Form participation | S8, through the containing field |
-| Theming | S9, S10, S11, S12, S13 |
+| Theming | S9, S10, S11, S12, S13, S14, S15, S16 |
 
 ## Gherkin scenarios
 
@@ -129,4 +129,31 @@ Feature: ki-ai-label identifies AI-generated content
     Given a coarse-pointer page with an interactive AI label
     When the label appears
     Then the button provides a larger target than in compact density
+
+  # S14
+  Scenario: The small AI mark follows the onmars extra-small button scale
+    Given a small AI disclosure and an extra-small button in the onmars theme
+    When the controls appear
+    Then the mark and button have the same height and corner radius
+
+  # S15
+  Scenario: The AI disclosure shows the onmars button state layers
+    Given an AI disclosure and a filled secondary button in the onmars theme
+    When the pointer hovers over either control
+    Then the control shows the secondary-button hover layer
+
+  # S16
+  Scenario Outline: The AI disclosure follows the onmars button press feedback
+    Given an AI disclosure and a filled secondary button with <motion> motion in the onmars theme
+    When the person holds either control pressed
+    Then the control shows the secondary-button pressed layer and <scale>
+
+    Examples:
+      | motion | scale                    |
+      | normal | the same slight dip       |
+      | reduced | no change in scale       |
 ```
+
+## Founder amendment (2026-11-29, X9)
+
+The onmars small AI mark adopts the extra-small button geometry. Its disclosure uses the filled secondary button state layers and dips on press when motion is allowed. The Material 3 mark retains its original geometry and feedback.
