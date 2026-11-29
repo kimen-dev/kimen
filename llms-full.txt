@@ -7830,12 +7830,12 @@ import '@kimen/elements/icons/heart';
 
 Attributes:
 - `disabled` (boolean, default false): Makes an editable rating unavailable and excludes it from form submission.
-- `icon-name` (string, default 'star'): Lucide icon name. Import custom names before mounting. Unavailable names use star.
+- `icon-name` (string, default 'star'): Lucide glyph for every step. Use a glyph the page or host has registered; unknown names fall back to star. When you change it, also set option-label and option-singular-label.
 - `label` (string, required): Visible question in input mode and accessible context in read-only mode. Always supply it.
 - `max` (number, default 5, minimum 1, maximum 10): Highest score and number of glyphs. Use a whole number from 1 to 10.
 - `name` (string | undefined): Form field name for a selected editable score.
-- `option-label` (string, default '{value} stars'): Accessible name pattern for the other choices. Use {value} for the choice.
-- `option-singular-label` (string, default '{value} star'): Accessible name pattern for the one-star choice. Use {value} for the choice.
+- `option-label` (string, default '{value} stars'): Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.
+- `option-singular-label` (string, default '{value} star'): Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.
 - `precision` (number, default 1): Choose 1 for whole steps or 0.5 for half steps. Other inputs use whole steps.
 - `rated-label` (string, default 'Rated {value} out of {max}'): Accessible name pattern for the read-only image. Use {value} and {max} for the scores.
 - `readonly` (boolean, default false): Displays a score without editing or submitting it.

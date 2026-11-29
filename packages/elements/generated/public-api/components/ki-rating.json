@@ -12,7 +12,7 @@
       "icon-name": {
         "default": "'star'",
         "deprecatedSince": null,
-        "description": "Lucide icon name. Import custom names before mounting. Unavailable names use star.",
+        "description": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -44,7 +44,7 @@
       "option-label": {
         "default": "'{value} stars'",
         "deprecatedSince": null,
-        "description": "Accessible name pattern for the other choices. Use {value} for the choice.",
+        "description": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -52,7 +52,7 @@
       "option-singular-label": {
         "default": "'{value} star'",
         "deprecatedSince": null,
-        "description": "Accessible name pattern for the one-star choice. Use {value} for the choice.",
+        "description": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -382,7 +382,7 @@
       "iconName": {
         "default": "'star'",
         "deprecatedSince": null,
-        "description": "Lucide icon name. Import custom names before mounting. Unavailable names use star.",
+        "description": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -414,7 +414,7 @@
       "optionLabel": {
         "default": "'{value} stars'",
         "deprecatedSince": null,
-        "description": "Accessible name pattern for the other choices. Use {value} for the choice.",
+        "description": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -422,7 +422,7 @@
       "optionSingularLabel": {
         "default": "'{value} star'",
         "deprecatedSince": null,
-        "description": "Accessible name pattern for the one-star choice. Use {value} for the choice.",
+        "description": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.",
         "replacement": null,
         "required": false,
         "type": "string"

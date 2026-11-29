@@ -30470,7 +30470,7 @@
                 "text": "string"
               },
               "default": "'star'",
-              "description": "Lucide icon name. Import custom names before mounting. Unavailable names use star."
+              "description": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label."
             },
             {
               "name": "label",
@@ -30507,7 +30507,7 @@
                 "text": "string"
               },
               "default": "'{value} stars'",
-              "description": "Accessible name pattern for the other choices. Use {value} for the choice."
+              "description": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name."
             },
             {
               "name": "option-singular-label",
@@ -30516,7 +30516,7 @@
                 "text": "string"
               },
               "default": "'{value} star'",
-              "description": "Accessible name pattern for the one-star choice. Use {value} for the choice."
+              "description": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name."
             },
             {
               "name": "precision",
@@ -30605,7 +30605,7 @@
                 "text": "string"
               },
               "default": "'star'",
-              "description": "Lucide icon name. Import custom names before mounting. Unavailable names use star.",
+              "description": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.",
               "attribute": "icon-name",
               "reflects": false
             },
@@ -30654,7 +30654,7 @@
                 "text": "string"
               },
               "default": "'{value} stars'",
-              "description": "Accessible name pattern for the other choices. Use {value} for the choice.",
+              "description": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.",
               "attribute": "option-label",
               "reflects": false
             },
@@ -30666,7 +30666,7 @@
                 "text": "string"
               },
               "default": "'{value} star'",
-              "description": "Accessible name pattern for the one-star choice. Use {value} for the choice.",
+              "description": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.",
               "attribute": "option-singular-label",
               "reflects": false
             },

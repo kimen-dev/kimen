@@ -1,4 +1,6 @@
 // @spec:120-ki-rating
+import '../../../icons/heart.js';
+
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -236,6 +238,22 @@ it('restores default labels when localization attributes are removed', async () 
 
   await expect.element(radio('3 stars')).toBeChecked();
   await expect.element(page.getByText('3 of 5', { exact: true })).toBeVisible();
+});
+
+it('S20 presents filled and outlined hearts with matching choice names', async () => {
+  const { shadow } = await mount(
+    `<ki-rating label="How much did you like it?" value="2" icon-name="heart"
+      option-singular-label="{value} heart" option-label="{value} hearts"></ki-rating>`,
+    'How much did you like it?',
+  );
+
+  await expect.element(radio('1 heart')).toBeVisible();
+  await expect.element(radio('2 hearts')).toBeChecked();
+  await expect.poll(() => glyphs(shadow).flatMap(glyphSvgs)).toHaveLength(5);
+  expect([...shadow.querySelectorAll('ki-icon')].map((icon) => icon.name)).toEqual(
+    Array(5).fill('heart'),
+  );
+  await expect.poll(() => filledCounts(shadow)).toEqual([1, 1, 0, 0, 0]);
 });
 
 it('S10 submits one decimal value for each named rating', async () => {

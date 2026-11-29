@@ -3392,7 +3392,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "icon-name": {
           readonly type: "string";
-          readonly description: "Lucide icon name. Import custom names before mounting. Unavailable names use star.";
+          readonly description: "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.";
           readonly default: "star";
         };
         readonly label: {
@@ -3413,12 +3413,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "option-label": {
           readonly type: "string";
-          readonly description: "Accessible name pattern for the other choices. Use {value} for the choice.";
+          readonly description: "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.";
           readonly default: "{value} stars";
         };
         readonly "option-singular-label": {
           readonly type: "string";
-          readonly description: "Accessible name pattern for the one-star choice. Use {value} for the choice.";
+          readonly description: "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.";
           readonly default: "{value} star";
         };
         readonly precision: {
