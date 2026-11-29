@@ -33,13 +33,9 @@ export class KiStatus {
   @Prop({ reflect: true }) tone: KiStatusTone = 'neutral';
 
   /**
-   * Draws a separating ring around the dot for placement over media (an
-   * avatar photo), keeping it distinguishable from the pixels beneath. A
-   * per-instance functional axis — MarsUI ships Outline=True|False as
-   * sibling variants under one theme (recorded deviation from the 002
-   * token-only rule) — while ring width and color stay per-theme
-   * `--ki-status-ring-*` tokens. The ring paints outside the dot's box and
-   * never shifts layout.
+   * Enable to separate the dot from a photo or other media. The ring paints
+   * outside the dot without shifting layout. Set its width and color with
+   * the `--ki-status-ring-*` tokens.
    * @default false
    */
   @Prop({ reflect: true }) ring = false;

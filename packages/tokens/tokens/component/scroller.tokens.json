@@ -3,23 +3,23 @@
     "scroller": {
       "thumb-color": {
         "$value": "{ki.inverse-white.alpha-48}",
-        "$description": "color used by the scroller component for the indicator thumb: Inverse_white/alpha_48 (Black/48 light, White/48 dark) — a declared a11y deviation from the MarsUI binding Inverse_white/alpha_6 (Black/5 light, White/5 dark), which reads 1.12:1 and 1.09:1 against the content surface. The thumb is the only mark that shows the scroll position, so it takes the first step of the same ramp that clears WCAG 1.4.11's 3:1. The scheme flip rides the semantic layer (specs/023-ki-scroller/design-extraction.md)."
+        "$description": "Scrollbar thumb color. Keep at least 3:1 against the content surface in both schemes."
       },
       "thumb-thickness": {
         "$value": "{ki.space.xs}",
-        "$description": "dimension used by the scroller component for the thumb cross size: the 4px pill measured inside the 8px MarsUI rail (rail = thumb + 2×gutter, verified 2026-07-17)."
+        "$description": "4px thumb thickness. The rail also includes a gutter on each side."
       },
       "thumb-radius": {
         "$value": "{ki.radius.round}",
-        "$description": "dimension used by the scroller component for the thumb shape: Radius/radius_round bound in Figma — the pill is a radius token, never an attribute (002 shape precedent)."
+        "$description": "Corner radius of the thumb. Increase it for rounded ends."
       },
       "thumb-min-length": {
         "$value": "{ki.space.3xl}",
-        "$description": "dimension used by the scroller component for the minimum thumb length along the scroll axis: the 16px min-height on the Figma scroll pill; the actual length stays the native visible-fraction proportion (FR-003)."
+        "$description": "Minimum length of the thumb along the scroll axis (16px). Longer thumbs reflect the visible fraction."
       },
       "track-color": {
         "$value": "{ki.transparent-inverse}",
-        "$description": "color used by the scroller component for the track: the MarsUI pill floats directly on the content surface with no visible track — transparent in onmars; a theme opts into a visible track through this token, never an attribute."
+        "$description": "Track background. Set a fill to show the track behind the thumb."
       },
       "gutter": {
         "$value": "{ki.space.xxs}",
@@ -27,7 +27,7 @@
       },
       "track-inset": {
         "$value": "{ki.space.xs}",
-        "$description": "dimension used by the scroller component for the rail end insets: Space/xs bound as the 4px padding along the scroll axis of both Scroller variants (design-extraction §Decisiones 5)."
+        "$description": "4px inset at each end of the scrollbar rail."
       },
       "surface": {
         "$value": "{ki.transparent-inverse}",
@@ -49,7 +49,7 @@
         "shadow": {
           "$value": "{ki.focus.primary}",
           "$type": "shadow",
-          "$description": "shadow used by the scroller component for the viewport focus ring glow (MarsUI Focus/primary 3px 20%-alpha halo, the ki-button double mechanism; completes the theming hook ki-scroller.css already consumes)."
+          "$description": "3px focus glow. Pair it with the opaque focus indicator."
         }
       }
     }

@@ -78,7 +78,7 @@
       "--ki-button-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for border width (MarsUI outline stroke: 1px).",
+        "description": "Width of the button border (1px when enabled).",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +102,7 @@
       "--ki-button-focus-ring-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the button component for the focus ring glow (MarsUI Focus/primary: 3px spread ring).",
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
         "replacement": null,
         "required": false,
         "type": null
@@ -390,7 +390,7 @@
       "--ki-button-label-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for the label Text_wrap inline padding (MarsUI 8003:300: 4px each side of the label; the flex gap subtracts the same value so icon-to-text keeps the composite distance).",
+        "description": "4px inline padding within the label. The layout compensates for it to preserve the configured icon gap.",
         "replacement": null,
         "required": false,
         "type": null
@@ -454,7 +454,7 @@
       "--ki-button-lg-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for lg radius (Button master 8003:300 binds Radius/small-component/lg, the scale a radius mode reassigns).",
+        "description": "Corner radius for lg buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -462,7 +462,7 @@
       "--ki-button-lg-spinner-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for the lg loading spinner box (20px, the lg icon size; spec 046 D5: no Figma source, the spinner takes the place of the content).",
+        "description": "20px loading spinner for lg buttons. It takes the place of the button content.",
         "replacement": null,
         "required": false,
         "type": null
@@ -478,7 +478,7 @@
       "--ki-button-md-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for md gap (MarsUI effective icon-to-text gap 6px).",
+        "description": "6px gap between the icon and label on md buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -526,7 +526,7 @@
       "--ki-button-md-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for md radius (Button master 8003:300 binds Radius/small-component/md, the scale a radius mode reassigns).",
+        "description": "Corner radius for md buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -534,7 +534,7 @@
       "--ki-button-md-spinner-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for the md loading spinner box (18px, the md icon size; spec 046 D5: no Figma source, the spinner takes the place of the content).",
+        "description": "18px loading spinner for md buttons. It takes the place of the button content.",
         "replacement": null,
         "required": false,
         "type": null
@@ -614,7 +614,7 @@
       "--ki-button-padding-block": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for padding block (MarsUI: 4px in every size).",
+        "description": "4px block padding shared across button sizes.",
         "replacement": null,
         "required": false,
         "type": null
@@ -622,7 +622,7 @@
       "--ki-button-primary-active-overlay": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Pressed state layer for the primary button: primary paints on a dark brand fill, so its wash lightens: the next rung above ki.surface.hover-overlay (White/5 -> White/8 light). Replaces this variant's share of a 45-cell active bg/fg/border matrix whose values were documented mirrors of rest and which WITHDREW the hover overlay rather than deepening it, an appearance legible only to a pointer user who had hovered first.",
+        "description": "Pressed overlay on primary buttons. Use a stronger wash than hover so pressing stays visible with reduced motion.",
         "replacement": null,
         "required": false,
         "type": null
@@ -638,7 +638,7 @@
       "--ki-button-primary-danger-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary danger hover background (MarsUI: rest fill; hover lightening comes from the hover overlay).",
+        "description": "Fill of the danger primary button on hover. The overlay supplies the visible hover change.",
         "replacement": null,
         "required": false,
         "type": null
@@ -646,7 +646,7 @@
       "--ki-button-primary-danger-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary danger hover border (MarsUI top/inline edge; none in onmars v2).",
+        "description": "Top and inline border color of the danger primary button on hover. Transparent in Onmars v2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -662,7 +662,7 @@
       "--ki-button-primary-danger-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary danger rest background. Deliberate deviation: Figma specifies the 500 ramp (Surface/danger_med_em #f05149) but white on 500 is ≈3.5:1 < AA 4.5:1; Kimen keeps the 700 ramp (precedent 010 D2, pending founder ratification).",
+        "description": "Resting fill of the primary danger button. Use a shade that keeps white text at 4.5:1 or higher.",
         "replacement": null,
         "required": false,
         "type": null
@@ -670,7 +670,7 @@
       "--ki-button-primary-danger-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary danger rest border (MarsUI top/inline edge; none in onmars v2).",
+        "description": "Top and inline border color of the danger primary button at rest. Transparent in Onmars v2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -694,7 +694,7 @@
       "--ki-button-primary-hover-overlay": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for the primary hover overlay layer (MarsUI hover overlay, White/5).",
+        "description": "Lightening overlay on hovered primary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -702,7 +702,7 @@
       "--ki-button-primary-hover-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the button component for button primary hover shadow (MarsUI Component_effect/primary_hover).",
+        "description": "Hover shadow for primary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -734,7 +734,7 @@
       "--ki-button-primary-neutral-disabled-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral disabled background. Deliberate deviation: Figma disabled is Surface/disabled_base_em gray.100 with gray.400 text (≈1.4:1); Kimen keeps gray.200 for contrast (precedent 010 D2, pending founder ratification).",
+        "description": "Disabled neutral primary fill. Pair with the disabled foreground for readable text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -750,7 +750,7 @@
       "--ki-button-primary-neutral-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral disabled foreground. Deliberate deviation: Figma disabled text is text/base_em gray.400 (≈1.4:1 on gray.100); Kimen keeps text.muted gray.700 for readable disabled text (precedent 010 D2, pending founder ratification).",
+        "description": "Disabled neutral primary text color. Pair with the disabled background for readable text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -758,7 +758,7 @@
       "--ki-button-primary-neutral-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral hover background (MarsUI: rest fill; hover lightening comes from the hover overlay).",
+        "description": "Fill of the neutral primary button on hover. The overlay supplies the visible hover change.",
         "replacement": null,
         "required": false,
         "type": null
@@ -766,7 +766,7 @@
       "--ki-button-primary-neutral-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral hover border (MarsUI top/inline edge; none in onmars v2).",
+        "description": "Top and inline border color of the neutral primary button on hover. Transparent in Onmars v2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -782,7 +782,7 @@
       "--ki-button-primary-neutral-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral rest background (MarsUI Surface/primary_med_em, brand 500).",
+        "description": "Resting fill of the neutral primary button. Uses the brand color by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -790,7 +790,7 @@
       "--ki-button-primary-neutral-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary neutral rest border (MarsUI top/inline edge; none in onmars v2).",
+        "description": "Top and inline border color of the neutral primary button at rest. Transparent in Onmars v2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -806,7 +806,7 @@
       "--ki-button-primary-rest-border-bottom": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for the primary bottom edge (MarsUI Outline/primary_button_bottom; none in onmars v2).",
+        "description": "Bottom border color of primary buttons. Transparent in Onmars v2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -814,7 +814,7 @@
       "--ki-button-primary-rest-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the button component for button primary rest shadow (MarsUI Component_effect/primary_default).",
+        "description": "Resting shadow for primary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -838,7 +838,7 @@
       "--ki-button-primary-success-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary success hover background (MarsUI: rest fill; hover lightening comes from the hover overlay).",
+        "description": "Fill of the success primary button on hover. The overlay supplies the visible hover change.",
         "replacement": null,
         "required": false,
         "type": null
@@ -846,7 +846,7 @@
       "--ki-button-primary-success-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary success hover border (MarsUI top/inline edge; none in onmars v2).",
+        "description": "Top and inline border color of the success primary button on hover. Transparent in Onmars v2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -862,7 +862,7 @@
       "--ki-button-primary-success-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary success rest background. Deliberate deviation: Figma specifies the 500 ramp (Surface/success_med_em #409b3f) but white on 500 is ≈3.5:1 < AA 4.5:1; Kimen keeps the 700 ramp (precedent 010 D2, pending founder ratification).",
+        "description": "Resting fill of the primary success button. Use a shade that keeps white text at 4.5:1 or higher.",
         "replacement": null,
         "required": false,
         "type": null
@@ -870,7 +870,7 @@
       "--ki-button-primary-success-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for primary success rest border (MarsUI top/inline edge; none in onmars v2).",
+        "description": "Top and inline border color of the success primary button at rest. Transparent in Onmars v2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -902,7 +902,7 @@
       "--ki-button-quaternary-danger-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary danger hover border (MarsUI quaternary is borderless in every state).",
+        "description": "Border color of the quaternary danger button on hover. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -926,7 +926,7 @@
       "--ki-button-quaternary-danger-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary danger rest border (MarsUI quaternary is borderless in every state).",
+        "description": "Border color of the quaternary danger button at rest. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -990,7 +990,7 @@
       "--ki-button-quaternary-neutral-disabled-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary neutral disabled border (MarsUI quaternary is borderless in every state).",
+        "description": "Border color of the quaternary neutral button when disabled. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -998,7 +998,7 @@
       "--ki-button-quaternary-neutral-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary neutral disabled foreground: the disabled ink of every field and selection control (Text/base_em). quaternary has no fill or border, so its ink alone shows the state; ki.text.muted equals its resting ki.text.med-em in onmars.",
+        "description": "Disabled text color of the neutral quaternary button. The color alone signals the disabled state.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1006,7 +1006,7 @@
       "--ki-button-quaternary-neutral-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary neutral hover background (MarsUI hover mechanism: hover-overlay-inverse Black/3 wash over the transparent rest fill).",
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1014,7 +1014,7 @@
       "--ki-button-quaternary-neutral-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary neutral hover border (MarsUI quaternary is borderless in every state).",
+        "description": "Border color of the quaternary neutral button on hover. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1022,7 +1022,7 @@
       "--ki-button-quaternary-neutral-hover-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary neutral hover foreground (MarsUI quaternary label text/med_em gray; never the accent).",
+        "description": "Neutral quaternary button text color on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1038,7 +1038,7 @@
       "--ki-button-quaternary-neutral-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary neutral rest border (MarsUI quaternary is borderless in every state).",
+        "description": "Border color of the quaternary neutral button at rest. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1046,7 +1046,7 @@
       "--ki-button-quaternary-neutral-rest-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary neutral rest foreground (MarsUI quaternary label text/med_em gray; never the accent).",
+        "description": "Neutral quaternary button text color at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1086,7 +1086,7 @@
       "--ki-button-quaternary-success-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary success hover border (MarsUI quaternary is borderless in every state).",
+        "description": "Border color of the quaternary success button on hover. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1110,7 +1110,7 @@
       "--ki-button-quaternary-success-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for quaternary success rest border (MarsUI quaternary is borderless in every state).",
+        "description": "Border color of the quaternary success button at rest. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1126,7 +1126,7 @@
       "--ki-button-secondary-active-overlay": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Pressed state layer for the secondary button: secondary paints on a light fill, so its wash darkens: the next rung above ki.surface.hover-overlay-inverse (Black/3 -> Black/5 light). Replaces this variant's share of a 45-cell active bg/fg/border matrix whose values were documented mirrors of rest and which WITHDREW the hover overlay rather than deepening it, an appearance legible only to a pointer user who had hovered first.",
+        "description": "Pressed overlay on secondary buttons. Onmars uses a stronger darkening wash than hover in light mode (5% versus 3%).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1150,7 +1150,7 @@
       "--ki-button-secondary-danger-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary danger hover border (MarsUI top/inline edge, variant trait).",
+        "description": "Top and inline border color of the danger secondary button on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1174,7 +1174,7 @@
       "--ki-button-secondary-danger-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary danger rest border (MarsUI top/inline edge, variant trait).",
+        "description": "Top and inline border color of the danger secondary button at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1198,7 +1198,7 @@
       "--ki-button-secondary-hover-overlay": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for the secondary hover overlay layer (MarsUI hover overlay inverse, Black/3).",
+        "description": "Darkening overlay on hovered secondary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1206,7 +1206,7 @@
       "--ki-button-secondary-hover-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the button component for secondary hover shadow (MarsUI Component_effect/secondary_hover).",
+        "description": "Hover shadow for secondary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1262,7 +1262,7 @@
       "--ki-button-secondary-neutral-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral hover background (MarsUI: rest fill; hover darkening comes from the hover overlay).",
+        "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1270,7 +1270,7 @@
       "--ki-button-secondary-neutral-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral hover border (MarsUI top/inline edge).",
+        "description": "Top and inline border color of the neutral secondary button on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1278,7 +1278,7 @@
       "--ki-button-secondary-neutral-hover-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral hover foreground (MarsUI text/high_em).",
+        "description": "Neutral secondary button text color on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1286,7 +1286,7 @@
       "--ki-button-secondary-neutral-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral rest background (MarsUI Surface/special/secondary_alpha_base: neutral, not a brand tint; white in onmars v2).",
+        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1294,7 +1294,7 @@
       "--ki-button-secondary-neutral-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral rest border (MarsUI top/inline edge).",
+        "description": "Top and inline border color of the neutral secondary button at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1302,7 +1302,7 @@
       "--ki-button-secondary-neutral-rest-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary neutral rest foreground (MarsUI text/high_em).",
+        "description": "Neutral secondary button text color at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1310,7 +1310,7 @@
       "--ki-button-secondary-rest-border-bottom": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for the secondary bottom edge (MarsUI Outline/secondary_button_bottom).",
+        "description": "Bottom border color of secondary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1318,7 +1318,7 @@
       "--ki-button-secondary-rest-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the button component for secondary rest shadow (MarsUI Component_effect/secondary_default).",
+        "description": "Resting shadow for secondary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1350,7 +1350,7 @@
       "--ki-button-secondary-success-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary success hover border (MarsUI top/inline edge, variant trait).",
+        "description": "Top and inline border color of the success secondary button on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1374,7 +1374,7 @@
       "--ki-button-secondary-success-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for secondary success rest border (MarsUI top/inline edge, variant trait).",
+        "description": "Top and inline border color of the success secondary button at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1398,7 +1398,7 @@
       "--ki-button-sm-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for sm gap (Button master 8003:301: root gap Space/xxs 2px + Text_wrap inline padding Space/xs 4px = 6px icon-to-text).",
+        "description": "6px gap between the icon and label on sm buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1446,7 +1446,7 @@
       "--ki-button-sm-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for sm radius (Button master 8003:300 binds Radius/small-component/sm, the scale a radius mode reassigns).",
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1454,7 +1454,7 @@
       "--ki-button-sm-spinner-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for the sm loading spinner box (16px, the sm icon size; spec 046 D5: no Figma source, the spinner takes the place of the content).",
+        "description": "16px loading spinner for sm buttons. It takes the place of the button content.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1494,7 +1494,7 @@
       "--ki-button-tertiary-danger-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for tertiary danger hover border (MarsUI secondary top/inline edge — tertiary carries the secondary_button outline pair).",
+        "description": "Top and inline border color of the danger tertiary button on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1518,7 +1518,7 @@
       "--ki-button-tertiary-danger-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for tertiary danger rest border (MarsUI secondary top/inline edge — tertiary carries the secondary_button outline pair).",
+        "description": "Top and inline border color of the danger tertiary button at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1550,7 +1550,7 @@
       "--ki-button-tertiary-hover-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the button component for tertiary hover shadow (MarsUI Component_effect/secondary_hover).",
+        "description": "Hover shadow for tertiary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1614,7 +1614,7 @@
       "--ki-button-tertiary-neutral-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for tertiary neutral hover border (MarsUI secondary top/inline edge — tertiary carries the secondary_button outline pair).",
+        "description": "Top and inline border color of the neutral tertiary button on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1638,7 +1638,7 @@
       "--ki-button-tertiary-neutral-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for tertiary neutral rest border (MarsUI secondary top/inline edge — tertiary carries the secondary_button outline pair).",
+        "description": "Top and inline border color of the neutral tertiary button at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1654,7 +1654,7 @@
       "--ki-button-tertiary-rest-border-bottom": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for the tertiary bottom edge (MarsUI Outline/secondary_button_bottom, as secondary).",
+        "description": "Bottom border color of tertiary buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1662,7 +1662,7 @@
       "--ki-button-tertiary-rest-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the button component for tertiary rest shadow (MarsUI Component_effect/secondary_default — replaces the migrated M2-era stack, which the material3 theme keeps via its own override).",
+        "description": "Resting shadow of tertiary buttons. Material 3 supplies its own effect.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1678,7 +1678,7 @@
       "--ki-button-tertiary-success-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for tertiary success hover border (MarsUI secondary top/inline edge — tertiary carries the secondary_button outline pair).",
+        "description": "Top and inline border color of the success tertiary button on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1702,7 +1702,7 @@
       "--ki-button-tertiary-success-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the button component for tertiary success rest border (MarsUI secondary top/inline edge — tertiary carries the secondary_button outline pair).",
+        "description": "Top and inline border color of the success tertiary button at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1758,7 +1758,7 @@
       "--ki-button-xl-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xl gap (MarsUI effective icon-to-text gap 8px).",
+        "description": "8px gap between the icon and label on xl buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1798,7 +1798,7 @@
       "--ki-button-xl-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xl padding inline (MarsUI 14px).",
+        "description": "Inline padding at size xl (14px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1806,7 +1806,7 @@
       "--ki-button-xl-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xl radius (Button master 8003:300 binds Radius/small-component/xl, the scale a radius mode reassigns).",
+        "description": "Corner radius for xl buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1814,7 +1814,7 @@
       "--ki-button-xl-spinner-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for the xl loading spinner box (24px, the xl icon size; spec 046 D5: no Figma source, the spinner takes the place of the content).",
+        "description": "24px loading spinner for xl buttons. It takes the place of the button content.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1822,7 +1822,7 @@
       "--ki-button-xs-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xs font size: caption_2, 12px, the smallest size the library ships for informative text (spec 002 amendment A1, issue #321). The Figma Button master draws caption_1, 10px.",
+        "description": "12px text for the extra-small size.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1830,7 +1830,7 @@
       "--ki-button-xs-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xs gap (MarsUI effective icon-to-text gap 4px).",
+        "description": "4px gap between the icon and label on xs buttons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1846,7 +1846,7 @@
       "--ki-button-xs-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xs icon size (MarsUI 14px).",
+        "description": "Icon size at size xs (14px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1878,7 +1878,7 @@
       "--ki-button-xs-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xs radius (Button master 8003:300 binds Radius/small-component/xs, the scale a radius mode reassigns).",
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1886,7 +1886,7 @@
       "--ki-button-xs-spinner-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for the xs loading spinner box (14px, the xs icon size; spec 046 D5: no Figma source, the spinner takes the place of the content).",
+        "description": "14px loading spinner for xs buttons. It takes the place of the button content.",
         "replacement": null,
         "required": false,
         "type": null

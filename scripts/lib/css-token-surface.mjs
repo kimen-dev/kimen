@@ -944,10 +944,18 @@ export function buildPublicStylesheetSurface({
     return core;
   };
   const tokenExports = cssExports.filter(([subpath]) => {
-    if (!THEME_FONT_EXPORTS.has(subpath)) return true;
-    // The package export is sealed with the other entry points. A face-only
-    // sheet has no effective token values to add to the stylesheet snapshot.
-    assertFontStylesheet(sourceOf(subpath), `${subpath} stylesheet`);
+    if (THEME_FONT_EXPORTS.has(subpath)) {
+      // A face-only sheet has no effective token values to snapshot.
+      assertFontStylesheet(sourceOf(subpath), `${subpath} stylesheet`);
+      return false;
+    }
+    if (!subpath.endsWith('.css')) return true;
+    const canonical = subpath === './css/tokens.css' ? DEFAULT_THEME_EXPORT : subpath.slice(0, -4);
+    if (exports[canonical]?.target !== exports[subpath].target) {
+      throw new Error(`${subpath} must target the same stylesheet as ${canonical}`);
+    }
+    // Export aliases are tracked by the package snapshot. Snapshot the shared
+    // token values once, under the original import path.
     return false;
   });
   return sortedObject(

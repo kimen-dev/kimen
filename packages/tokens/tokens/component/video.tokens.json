@@ -3,15 +3,15 @@
     "video": {
       "frame-radius": {
         "$value": "{ki.radius.big-component.xs}",
-        "$description": "dimension used by the video component for the frame corners: Radius/big_component/radius_xs, the exact variable bound to the Size=md Video frame (node 12089:6570, specs/025-ki-video/design-extraction.md) — the sm frame's radius_md is the scale demo, not a second API value."
+        "$description": "Corner radius of the video frame."
       },
       "scrim-color": {
         "$value": "{ki.inverse-white.alpha-6}",
-        "$description": "color used by the video component for the overlay scrim behind the play control: Inverse_white/alpha_6, the exact variable bound to the Play halo on both Video variants (Black/5 light, White/5 dark) — the scheme flip rides the semantic layer."
+        "$description": "Scheme-aware tint behind the play control, with 5% black in light mode and 5% white in dark mode."
       },
       "scrim-radius": {
         "$value": "{ki.radius.component.6xl}",
-        "$description": "dimension used by the video component for the overlay scrim shape: Radius/component/radius_6xl, the exact variable bound to the Size=md Play halo (28px pill-cornered square)."
+        "$description": "28px corner radius of the scrim behind the play control."
       },
       "scrim-padding": {
         "$value": "{ki.space.3xl}",
@@ -20,7 +20,7 @@
       "backdrop-blur": {
         "$value": "{ki.effect.component.backdrop-blur}",
         "$type": "dimension",
-        "$description": "dimension used by the video component for the backdrop of the scrim and the play container (MarsUI Blur/24, as buttons; none in onmars v2 and material3).",
+        "$description": "Blur behind the facade scrim and play control. Onmars v2 and Material 3 disable it.",
         "$deprecated": "Use a complete filter value so a flat theme can turn compositing off.",
         "$extensions": {
           "dev.kimen.deprecation": {
@@ -41,27 +41,27 @@
       },
       "play-icon-size": {
         "$value": "{ki.space.9xl}",
-        "$description": "dimension used by the video component for the play glyph: the 28px Icon/Placeholder_xl slot measured inside the Size=md play container (the ki-icon-button xl icon size)."
+        "$description": "28px play glyph inside the play control."
       },
       "play-radius": {
         "$value": "{ki.radius.component.xl}",
-        "$description": "dimension used by the video component for the play container shape: Radius/component/radius_xl, the exact variable bound to the Size=md Icon_button instance (14px, the ki-icon-button xl radius)."
+        "$description": "14px corner radius of the play control."
       },
       "play-bg": {
         "$value": "{ki.surface.inverse-white}",
-        "$description": "color used by the video component for the play container surface: Surface/inverse_white, the exact variable bound to the Icon_button fill (black over light, white over dark) — the control carries its own surface so glyph contrast never depends on the poster imagery (FR-008)."
+        "$description": "Play control fill. Its own surface keeps glyph contrast independent of the poster image."
       },
       "play-fg": {
         "$value": "{ki.text.inverse-black}",
-        "$description": "color used by the video component for the play glyph: Text/inverse_black, the counterpart of the inverse container surface (white over light, black over dark) — the glyph inherits it via currentColor; the -bg/-fg pair is swept by the contrast gate (FR-008)."
+        "$description": "Play glyph color. Pair with the play control fill to preserve contrast in both schemes."
       },
       "play-border-color": {
         "$value": "{ki.outline.primary-button-top}",
-        "$description": "color used by the video component for the play container edge: Outline/primary_button_top, the exact variable bound to the Icon_button stroke (as ki-button; none in onmars v2)."
+        "$description": "Border color of the play control. Onmars v2 uses a transparent border."
       },
       "play-border-width": {
         "$value": "{ki.size.border.hairline}",
-        "$description": "dimension used by the video component for the play container edge width (MarsUI hairline stroke, ki-icon-button precedent)."
+        "$description": "Width of the play control border when enabled."
       },
       "play-shadow": {
         "$value": [
@@ -110,7 +110,7 @@
           "{ki.shadow.inner.primary-default}"
         ],
         "$type": "shadow",
-        "$description": "shadow used by the video component for the play control (MarsUI stacks Elevation/e6 on the button_wrap beneath the Component_effect/primary_default inner White/12 highlight — the measured master stack)."
+        "$description": "Elevation shadow and inner highlight of the play control."
       },
       "focus-ring": {
         "color": {
@@ -128,7 +128,7 @@
       },
       "motion-duration": {
         "$value": "{ki.motion.duration.fast}",
-        "$description": "duration used by the video component for the facade dismissal fade: the Figma set documents no motion, so onmars resolves the single transition to the fast semantic duration (FR-013; disabled under reduced motion by construction, 024 precedent)."
+        "$description": "Duration of the facade fade on dismissal. Reduced motion disables the fade."
       }
     }
   }

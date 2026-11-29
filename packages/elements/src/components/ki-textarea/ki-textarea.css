@@ -90,9 +90,8 @@
   }
 }
 
-/* MarsUI active fields (Input_field master 12022:7132, shared anatomy): fill
-   switches to Surface s0 and the glow carries the state — the border STAYS
-   the rest hairline (no opaque brand line); matches ki-input. */
+/* Focus switches to the s0 fill and adds the glow while retaining the resting hairline, as on the
+ * input. */
 :host(:focus-within) {
   --_ki-field-bg: var(--ki-textarea-focus-bg);
   --_ki-field-fg: var(--ki-textarea-focus-fg);
@@ -138,8 +137,7 @@
   gap: var(--ki-textarea-label-gap);
 }
 
-/* MarsUI Input_label 12021:6068: the label row carries 2px (Space/xxs) inline
-   padding so its ink aligns with the cell radius; matches ki-input. */
+/* The 2px inline label inset aligns its text with the field edge. */
 [part="label"] {
   padding-inline: var(--ki-textarea-label-padding-inline);
   color: var(--_ki-textarea-label-fg);
@@ -170,19 +168,16 @@
   );
 }
 
-/* Double focus mechanism (patrón V.1 §2.5, same as ki-input): MarsUI
-   Focus/primary glow (3px spread at 20%) plus a real outline ring —
-   outline-offset is surface-independent, unlike the retired s0 shadow layer
-   that painted the wrong gap color on any non-s0 surface. */
+/* Pair the 3px focus glow with an opaque outline. The outline offset leaves the underlying
+ * surface visible at any surface color. */
 :host(:focus-within) [part="field"] {
   box-shadow: var(--ki-textarea-focus-ring-shadow);
   outline: var(--ki-textarea-focus-ring-width) solid var(--ki-textarea-focus-ring-color);
   outline-offset: var(--ki-textarea-focus-ring-offset);
 }
 
-/* MarsUI danger fields: persistent Focus/danger ring (3px danger alpha
-   spread) over the white fill. Declared AFTER the focus rule so a focused
-   invalid field keeps the danger signal (the outline ring still marks focus). */
+/* Apply the invalid glow after the focus rule so the error stays visible. The outline still marks
+ * keyboard focus. */
 :host(:state(user-invalid)) [part="field"] {
   box-shadow: var(--ki-textarea-invalid-ring);
 }
@@ -220,10 +215,8 @@
   }
 }
 
-/* Micro-motion (MarsUI soft-surface language): fill/border crossfade on
-   hover, glow fade-in on focus and invalid — color/shadow only, no layout.
-   Gated exactly like ki-checkbox so the reduced-motion harness stays
-   deterministic; same curve as ki-input so the fields feel like one family. */
+/* Crossfade the fill, border and glow with the same motion as the input. Reduced motion applies
+ * the styles immediately. */
 @media (prefers-reduced-motion: no-preference) {
   [part="field"] {
     transition-duration: var(--ki-motion-duration-fast);

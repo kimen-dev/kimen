@@ -1,15 +1,6 @@
-/* Tokens-only styling (Art. VI): every value resolves from --ki-badge-*.
-   Unknown tone/size attributes match no selector, so the :host defaults
-   (neutral, md) apply — fallback by construction, zero validation code.
-
-   MarsUI Tag master (10106:4651): tone tags draw no border in the default
-   state (ki.badge.border-width = 0); only the neutral (secondary glass) type
-   carries the raised-chip chrome — 1px bevel (Outline/secondary_button_top
-   over _bottom), Component_effect/secondary_default shadow pair (drop +
-   inner White/3 highlight) and the 12px glass backdrop blur. Tone selectors
-   reset the private effect vars to `initial` (guaranteed-invalid) so the
-   consuming declarations take their `none` fallback — the ki-button glass
-   precedent. */
+/* Unknown variants fall back to the host's neutral medium styles. The neutral badge has its own
+ * bevel and glass effects. The colored variants reset the private effect variables to initial so
+ * the consuming declarations use their none fallback. */
 
 :host {
   display: inline-flex;
@@ -96,8 +87,8 @@
   display: inline-flex;
   align-items: center;
 
-  /* border-box: block-size IS the MarsUI outer height (md 28 / sm 24) —
-     the bevel must never inflate the box. */
+  /* Border-box sizing keeps the outer height fixed at 28px for medium and 24px for small,
+   * including any border. */
   box-sizing: border-box;
   block-size: var(--_ki-badge-height);
   padding-inline: var(--_ki-badge-padding-inline);

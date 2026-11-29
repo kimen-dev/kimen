@@ -38,7 +38,7 @@
       "--ki-avatar-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the avatar component for the initials/figure surface: Surface/primary_med_em, the exact variable behind the Type=text gradient start and the Type=icon solid fill. The Figma text gradient (primary_med_em -> primary_low_em_alpha 20%) is deliberately flattened to its solid start color — the token pipeline models no gradients and the spec defines one family-level bg (declared deviation, specs/019-ki-avatar/design-extraction.md decision 2, pending founder ratification). onmars v2 fills it with the neutral surface.s3, since a list of people is not a list of selected items.",
+        "description": "Fill behind initials and the fallback icon. Onmars uses a neutral surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -46,7 +46,7 @@
       "--ki-avatar-border-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the avatar component for the surface border: Outline/base_em (Black/3 light, White/3 dark), the exact variable on Type=text variants.",
+        "description": "Color of the border around initials or the fallback icon, with scheme-aware contrast.",
         "replacement": null,
         "required": false,
         "type": null
@@ -54,7 +54,7 @@
       "--ki-avatar-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the surface border (MarsUI 1px hairline on Type=text; applied to the token surface behind initials and figure, dropped under a loaded portrait — design-extraction decision 4).",
+        "description": "1px border around initials or the fallback icon. Loaded portraits fill the avatar without this border.",
         "replacement": null,
         "required": false,
         "type": null
@@ -62,7 +62,7 @@
       "--ki-avatar-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the avatar component for the initials text and the generic-figure glyph (via currentColor): Text/primary_on_primary, the exact variable on every Type=text variant. onmars v2 sets the initials in the text.supporting ink (med-em, stronger under more contrast) on its neutral fill.",
+        "description": "Color of initials and the fallback icon. Onmars uses supporting text color, which strengthens in high contrast.",
         "replacement": null,
         "required": false,
         "type": null
@@ -78,7 +78,7 @@
       "--ki-avatar-font-weight": {
         "default": null,
         "deprecatedSince": null,
-        "description": "font weight used by the avatar component for initials (MarsUI Typeface/weight/body/medium: 600).",
+        "description": "Font weight of avatar initials (600).",
         "replacement": null,
         "required": false,
         "type": null
@@ -86,7 +86,7 @@
       "--ki-avatar-lg-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for lg initials (MarsUI UI/Body 2: 15px).",
+        "description": "Font size of initials at size lg (15px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -94,7 +94,7 @@
       "--ki-avatar-lg-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the lg generic-figure glyph (MarsUI Icon/User 24px, Space/7xl).",
+        "description": "Fallback icon size at size lg (24px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +102,7 @@
       "--ki-avatar-lg-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the lg box (48px circle, Figma Space/14xl).",
+        "description": "Box at size lg (48px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -110,7 +110,7 @@
       "--ki-avatar-md-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for md initials (MarsUI UI/Para: body_1 13px).",
+        "description": "Font size of initials at size md (13px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -118,7 +118,7 @@
       "--ki-avatar-md-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the md generic-figure glyph (MarsUI Icon/User 20px, Space/5xl).",
+        "description": "Fallback icon size at size md (20px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -126,7 +126,7 @@
       "--ki-avatar-md-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the md box (40px circle, Figma Space/12xl, node 10011:947).",
+        "description": "Box at size md (40px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -134,7 +134,7 @@
       "--ki-avatar-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the shape: Radius/radius_round bound to every avatar variant — the circle is a radius token, never an attribute (002 shape precedent, FR-005).",
+        "description": "Corner radius for the avatar shape. The default makes it circular.",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +142,7 @@
       "--ki-avatar-sm-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for sm initials (MarsUI UI/Caption 2: 12px).",
+        "description": "Font size of initials at size sm (12px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -150,7 +150,7 @@
       "--ki-avatar-sm-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the sm generic-figure glyph (MarsUI Icon/User 18px, Space/4xl).",
+        "description": "Fallback icon size at size sm (18px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -158,7 +158,7 @@
       "--ki-avatar-sm-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the sm box (32px circle, Figma Space/10xl).",
+        "description": "Box at size sm (32px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -166,7 +166,7 @@
       "--ki-avatar-xl-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for xl initials (MarsUI UI/Title 2: 18px).",
+        "description": "Font size of initials at size xl (18px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -174,7 +174,7 @@
       "--ki-avatar-xl-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the xl generic-figure glyph (MarsUI Icon/User 28px, Space/9xl).",
+        "description": "Fallback icon size at size xl (28px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -182,7 +182,7 @@
       "--ki-avatar-xl-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the xl box (56px circle, Figma Space/16xl).",
+        "description": "Box at size xl (56px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -190,7 +190,7 @@
       "--ki-avatar-xs-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for xs initials (MarsUI UI/Caption 1: 10px, same step as xxs — verified on Type=text Size=xs 10108:6226).",
+        "description": "Font size of initials at size xs (10px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -198,7 +198,7 @@
       "--ki-avatar-xs-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the xs generic-figure glyph (MarsUI Icon/User 14px, same step as xxs — NOT the icon-button 16px ramp; verified on 10108:6230).",
+        "description": "14px fallback icon for the xs avatar.",
         "replacement": null,
         "required": false,
         "type": null
@@ -206,7 +206,7 @@
       "--ki-avatar-xs-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the xs box (24px circle, Figma Space/7xl).",
+        "description": "Box at size xs (24px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -214,7 +214,7 @@
       "--ki-avatar-xxs-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for xxs initials (MarsUI UI/Caption 1: 10px).",
+        "description": "Font size of initials at size xxs (10px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-avatar-xxs-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the xxs generic-figure glyph (MarsUI Icon/User 14px, Space/2xl).",
+        "description": "Fallback icon size at size xxs (14px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -230,15 +230,15 @@
       "--ki-avatar-xxs-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar component for the xxs box (20px circle, Figma Space/5xl; specs/019-ki-avatar/design-extraction.md).",
+        "description": "Box at size xxs (20px).",
         "replacement": null,
         "required": false,
         "type": null
       },
-      "--ki-counter-dot-size": {
+      "--ki-counter-ring-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Width and height of the presence dot.",
+        "description": "Thickness of the separating ring.",
         "replacement": null,
         "required": false,
         "type": null
@@ -255,14 +255,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Decelerating interaction transition easing curve.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-status-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "dimension used by the status component for the dot: the MarsUI 4px dot, Space/xs bound to every Status variant (specs/021-ki-status/design-extraction.md). One size per theme, never an attribute (FR-006).",
         "replacement": null,
         "required": false,
         "type": null
@@ -343,15 +335,7 @@
       "counter": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Decorative ki-counter. Counts sit at the top end, dots at\nthe lower trailing edge. Include its meaning in the avatar label.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "status": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Labeled ki-status for presence with its own accessible name.\nThe dot sits at the lower trailing edge.",
+        "description": "Decorative ki-counter. Counts sit at block-start inline-end\nand dots at block-end inline-end. Include its meaning in the avatar label.",
         "replacement": null,
         "required": false,
         "type": null

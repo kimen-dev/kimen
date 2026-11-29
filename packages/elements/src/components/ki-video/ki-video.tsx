@@ -211,11 +211,8 @@ export class KiVideo {
           onBlur={endKeyboardPress}
         >
           <span class="control" aria-hidden="true">
-            {/* The MarsUI Placeholder_xl play vector (12089:6573): inset
-                20.83% / 12.5% / 16.67% / 12.5% of the icon slot, so the ink
-                spans exactly 15x18 of the 24-unit viewBox (17.5x21px in the
-                28px md slot). Rounded corners preserved; currentColor keeps
-                --ki-video-play-fg driving the fill. */}
+            {/* The rounded play glyph occupies 15 by 18 units of its 24-unit viewBox. Its fill
+             * inherits the play foreground. */}
             <svg class="glyph" viewBox="0 0 24 24">
               <path
                 fill="currentColor"

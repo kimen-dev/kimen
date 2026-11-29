@@ -19,8 +19,7 @@
   color: var(--_ki-field-help-fg, var(--ki-text-supporting));
 }
 
-/* The MarsUI hint red (danger-500) reads 3.51:1 on the onmars light page, so
-   the error takes the high-emphasis danger ink: a declared a11y deviation. */
+/* Use high-emphasis danger text so the hint reaches 4.5:1 on the light page surface. */
 [part="error"] {
   display: flex;
   align-items: flex-start;

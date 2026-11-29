@@ -31,7 +31,7 @@
       },
       "radius": {
         "$value": "{ki.radius.big-component.sm}",
-        "$description": "dimension used by the dialog component for radius (MarsUI compact Modal master 16414:19665: Radius/big_component/radius_sm 20px; the large variant anchors 24px big_component/radius_md)."
+        "$description": "Dialog corner radius (20px). Increase it for larger dialogs."
       },
       "padding": {
         "$value": "{ki.space.7xl}",
@@ -39,7 +39,7 @@
       },
       "gap": {
         "$value": "{ki.space.xl}",
-        "$description": "dimension used by the dialog component for the gap between its footer actions (Modal-actions/CTAs 14158:28302: Space/xl 12px)."
+        "$description": "12px gap between footer actions."
       },
       "min-width": {
         "$value": "{ki.size.surface.sm}",
@@ -84,7 +84,7 @@
       "backdrop-blur": {
         "$value": "{ki.effect.component.backdrop-blur}",
         "$type": "dimension",
-        "$description": "backdrop blur used by the dialog component surface (MarsUI BACKGROUND_BLUR Blur/24 = CSS 12px; none in onmars v2 and material3; perf-measure before enabling per DNA section 5).",
+        "$description": "Blur behind the dialog surface. Onmars v2 and Material 3 disable it.",
         "$deprecated": "Use a complete filter value so a flat theme can turn compositing off.",
         "$extensions": {
           "dev.kimen.deprecation": {
@@ -105,12 +105,12 @@
       },
       "border": {
         "$value": "{ki.border.hairline-base-em}",
-        "$description": "border used by the dialog component for border (MarsUI 1px solid Outline/base_em Black/3 light / White/3 dark; retires the migrated Black/5 foundation reference).",
+        "$description": "1px solid dialog border with a scheme-aware hairline color.",
         "$type": "border"
       },
       "shadow": {
         "$value": "{ki.elevation.e4}",
-        "$description": "Dialog elevation: MarsUI elevation ramp level e4 (brief §5, high modal surface; replaces the migrated approximation). material3 keeps its own e3 override (M3 dialog = level3).",
+        "$description": "Shadow for the raised dialog. Material 3 uses its level 3 elevation.",
         "$type": "shadow"
       },
       "backdrop-bg": {
@@ -176,7 +176,7 @@
         },
         "padding-inline": {
           "$value": "{ki.space.5xl}",
-          "$description": "dimension used by the dialog component for footer section padding inline (Modal-actions/CTAs: Space/5xl 20px.)"
+          "$description": "Footer section inline padding (20px)."
         }
       },
       "divider": {
@@ -186,7 +186,7 @@
         },
         "color": {
           "$value": "{ki.outline.base-em}",
-          "$description": "color used by the dialog component for the dividers under the heading and above the footer (Outline/base-em)."
+          "$description": "Color of the dividers under the heading and above the footer."
         }
       },
       "focus-ring": {
@@ -206,12 +206,12 @@
       "motion": {
         "duration": {
           "$value": "{ki.motion.duration.medium-1}",
-          "$description": "duration used by the dialog component for the enter transition (MarsUI moderate step 240ms; retires the migrated 0ms token that disabled the @starting-style fade).",
+          "$description": "240ms duration for the dialog entrance.",
           "$type": "duration"
         },
         "easing": {
           "$value": "{ki.motion.easing.out}",
-          "$description": "easing used by the dialog component for the enter transition (MarsUI decelerate curve; retires the migrated linear pair).",
+          "$description": "Decelerating curve for the dialog entrance.",
           "$type": "cubicBezier"
         }
       }

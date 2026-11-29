@@ -135,7 +135,6 @@ None.
 - `--ki-date-picker-field-bg`: Fill of the text field. Default: `var(--ki-surface-s2)`.
 - `--ki-date-picker-field-fg`: Text, icon and caret of the field. Default: `var(--ki-text-high-em)`.
 - `--ki-date-picker-heading-family`: Family of the calendar month heading. Default: `var(--ki-typography-family-heading)`.
-- `--ki-date-picker-nav-disabled-fg`: Ink of unavailable month arrows. Default: `var(--ki-text-muted)`.
 - `--ki-date-picker-outside-bg`: Fill behind dates in neighboring months. Default: `var(--ki-surface-raised)`.
 - `--ki-date-picker-outside-fg`: Ink of dates in neighboring months. Default: `var(--ki-text-supporting)`.
 - `--ki-date-picker-radius`: Calendar popup corner radius. Default: onmars `var(--ki-corner-calendar-surface)`, material3 `var(--ki-menu-layout-surface-radius)`.
@@ -157,7 +156,7 @@ None.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
-- `--ki-outline-control`: The boundary of a control that can be EMPTY — field, checkbox, radio, switch. Such a control carries no label inside its own box, so the box IS what identifies it and must clear WCAG 1.4.11's 3:1 against every surface it can sit on (s0-s2). Pinned to an accessibility floor, NOT to a position in the emphasis ramp: rebalancing outline.base/low/med/high must never silently erase a control's edge. MarsUI draws Outline/Black-8 here, but as an edge over a filled cell on a fixed canvas — transcribed literally it measured 1.19:1 against a fill identical to the page (audit 2026-07-25). Declared deviation. Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
+- `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
 - `--ki-outline-danger-high-em`: semantic color for outline danger high em. Default: onmars `light-dark(var(--ki-color-danger-500),var(--ki-color-danger-300))`, material3 `light-dark(#b3261e,#f2b8b5)`.
 - `--ki-surface-transparent`: Transparent surface backing for a background image that carries its own opacity. Default: `var(--ki-color-transparent-black)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.

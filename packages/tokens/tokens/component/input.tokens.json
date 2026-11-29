@@ -99,7 +99,7 @@
       },
       "height": {
         "$value": "{ki.space.12xl}",
-        "$description": "dimension used by the input component for height (MarsUI Input_field md cell: min-height 40px; consume as min-block-size so the field can grow)."
+        "$description": "Minimum height of the medium input (40px). The field can grow with the text."
       },
       "min-target": {
         "$value": "{ki.space.7xl}",
@@ -127,11 +127,11 @@
       },
       "label-padding-inline": {
         "$value": "{ki.space.xxs}",
-        "$description": "dimension used by the input component for label padding inline (MarsUI Input_label row 2px inset aligning the label ink with the cell radius)."
+        "$description": "2px inline label inset, aligning the text with the field edge."
       },
       "radius": {
         "$value": "{ki.radius.component.md}",
-        "$description": "dimension used by the input component for radius (MarsUI Radius/component/radius_md 10px, the md Input_cell binding; component ramp so personality modes reach it)."
+        "$description": "Medium field corner radius (10px), linked to the component radius scale."
       },
       "icon-size": {
         "$value": "{ki.space.4xl}",
@@ -156,7 +156,7 @@
       "label": {
         "font-size": {
           "$value": "{ki.typography.size.body-1}",
-          "$description": "dimension used by the input component for label font size (MarsUI UI/Para/medium: body_1 13px)."
+          "$description": "Label font size (13px)."
         },
         "font-weight": {
           "$value": "{ki.typography.weight.body.medium}",
@@ -164,20 +164,20 @@
         },
         "line-height": {
           "$value": "{ki.typography.line-height.para}",
-          "$description": "dimension used by the input component for label line height (MarsUI line_height/para 20px)."
+          "$description": "Label line height (20px)."
         }
       },
       "label-hint-fg": {
         "$value": "{ki.text.supporting}",
-        "$description": "color used by the input component for the label hint after the label text (spec 047: the supporting-text role, a declared a11y deviation from the MarsUI Input_label support text Text/low_em, which reads 2.8-3.13:1 on the onmars light surfaces; under more contrast it strengthens with every other supporting text)."
+        "$description": "Supporting text color for the label hint. It strengthens in high-contrast mode."
       },
       "label-hint-gap": {
         "$value": "{ki.space.xs}",
-        "$description": "dimension used by the input component for the gap between the label text and the label hint (MarsUI Input_label: Space/xs 4px)."
+        "$description": "4px gap between the label and its hint."
       },
       "border-width": {
         "$value": "{ki.size.border.hairline}",
-        "$description": "dimension used by the input component for border width (MarsUI Input_cell stroke: 1px hairline; the border color stays ki.outline.control per the 2026-07-25 declared a11y deviation)."
+        "$description": "1px field border. Keep its color visible against the surrounding surface."
       },
       "border": {
         "block-start": {
@@ -208,7 +208,7 @@
       "rest": {
         "bg": {
           "$value": "{ki.surface.s2}",
-          "$description": "color used by the input component for rest background (MarsUI Input_field rest fill Surface/s2: the fill identifies the field, not the outline)."
+          "$description": "Resting field fill. It separates the input area from the page."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
@@ -220,17 +220,17 @@
         },
         "label-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for rest label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint)."
+          "$description": "Field label color at rest."
         },
         "placeholder-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for rest placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1)."
+          "$description": "Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill."
         }
       },
       "hover": {
         "bg": {
           "$value": "{ki.surface.s3}",
-          "$description": "color used by the input component for hover background (MarsUI hover = s2 + Black/3 overlay; s3 is the nearest token)."
+          "$description": "Field fill on hover. Keep it distinguishable from the resting fill."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
@@ -242,17 +242,17 @@
         },
         "label-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for hover label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint)."
+          "$description": "Field label color on hover."
         },
         "placeholder-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for hover placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1)."
+          "$description": "Placeholder color while the field is hovered. Keep at least 4.5:1 contrast with the field fill."
         }
       },
       "focus": {
         "bg": {
           "$value": "{ki.surface.s0}",
-          "$description": "color used by the input component for focus background (MarsUI active state switches the fill to Surface/Special white / dark s2 — modeled with the scheme ladder s0)."
+          "$description": "Field fill while focused. It adapts to the color scheme."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
@@ -260,11 +260,11 @@
         },
         "label-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for focus label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint)."
+          "$description": "Field label color when focused."
         },
         "placeholder-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for focus placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1)."
+          "$description": "Placeholder color while the field is focused. Keep at least 4.5:1 contrast with the field fill."
         }
       },
       "disabled": {
@@ -274,7 +274,7 @@
         },
         "fg": {
           "$value": "{ki.text.base-em}",
-          "$description": "color used by the input component for disabled foreground (MarsUI disabled text Text/base_em; disabled cells are exempt from the contrast sweep)."
+          "$description": "Text color of the disabled field."
         },
         "border": {
           "$value": "{ki.outline.low-em}",
@@ -304,17 +304,17 @@
         },
         "label-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for readonly label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint)."
+          "$description": "Field label color when read-only."
         },
         "placeholder-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for readonly placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1)."
+          "$description": "Placeholder color while the field is read-only. Keep at least 4.5:1 contrast with the field fill."
         }
       },
       "invalid": {
         "bg": {
           "$value": "{ki.surface.s0}",
-          "$description": "color used by the input component for invalid background (MarsUI danger state keeps the white active fill; the ring and hint carry the signal)."
+          "$description": "Fill of the invalid field. The ring and message carry the error cue."
         },
         "fg": {
           "$value": "{ki.text.high-em}",
@@ -326,16 +326,16 @@
         },
         "label-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for invalid label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint)."
+          "$description": "Field label color when invalid."
         },
         "placeholder-fg": {
           "$value": "{ki.text.supporting}",
-          "$description": "color used by the input component for invalid placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1)."
+          "$description": "Placeholder color while the field is invalid. Keep at least 4.5:1 contrast with the field fill."
         },
         "ring": {
           "$value": "{ki.focus.danger}",
           "$type": "shadow",
-          "$description": "shadow used by the input component for the persistent invalid ring (MarsUI Focus/danger: 3px danger-500 alpha spread; applied as box-shadow while :state(user-invalid))."
+          "$description": "3px glow around the field while it is marked invalid after user interaction."
         }
       },
       "focus-ring": {
@@ -354,7 +354,7 @@
         "shadow": {
           "$value": "{ki.focus.primary}",
           "$type": "shadow",
-          "$description": "shadow used by the input component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator)."
+          "$description": "3px focus glow. Pair it with the opaque focus indicator."
         }
       },
       "xs": {
@@ -372,19 +372,19 @@
         },
         "padding-inline": {
           "$value": "{ki.space.sm}",
-          "$description": "dimension used by the input component for xs padding inline (Input-cell 8016:286 xs binds Space/sm, 6px)."
+          "$description": "Inline padding at size xs (6px)."
         },
         "text-padding-inline": {
           "$value": "{ki.space.xxs}",
-          "$description": "dimension used by the input component for the xs inline padding of the native control (Input-cell 8016:286 xs Text_wrap binds Space/xxs, 2px; medium uses the gap token)."
+          "$description": "2px inset between the xs field text and its adornments. The medium size uses the field gap token."
         },
         "radius": {
           "$value": "{ki.radius.component.xs}",
-          "$description": "dimension used by the input component for xs radius (Input-cell 8016:286 xs binds Radius/small-component/xs)."
+          "$description": "Radius at size xs."
         },
         "font-size": {
           "$value": "{ki.typography.size.caption-2}",
-          "$description": "dimension used by the input component for xs font size: caption-2 (Input-cell 8016:286 xs). Figma draws caption_1, 10px; caption_2, 12px, is the smallest text the library ships (spec 050 D7)."
+          "$description": "12px text for the extra-small size."
         },
         "line-height": {
           "$value": "{ki.typography.line-height.caption-2}",
@@ -418,15 +418,15 @@
         },
         "padding-inline": {
           "$value": "{ki.space.md}",
-          "$description": "dimension used by the input component for sm padding inline (Input-cell 8016:286 sm binds Space/md, 8px)."
+          "$description": "Inline padding at size sm (8px)."
         },
         "text-padding-inline": {
           "$value": "{ki.space.xs}",
-          "$description": "dimension used by the input component for the sm inline padding of the native control (Input-cell 8016:286 sm Text_wrap binds Space/xs, 4px; medium uses the gap token)."
+          "$description": "Inline padding of the native control at size sm (4px). The medium size uses the field gap token."
         },
         "radius": {
           "$value": "{ki.radius.component.sm}",
-          "$description": "dimension used by the input component for sm radius (Input-cell 8016:286 sm binds Radius/small-component/sm)."
+          "$description": "Radius at size sm."
         },
         "font-size": {
           "$value": "{ki.typography.size.caption-2}",
@@ -464,15 +464,15 @@
         },
         "padding-inline": {
           "$value": "{ki.space.xl}",
-          "$description": "dimension used by the input component for lg padding inline (Input-cell 8016:286 lg binds Space/xl, 12px)."
+          "$description": "Inline padding at size lg (12px)."
         },
         "text-padding-inline": {
           "$value": "{ki.space.xs}",
-          "$description": "dimension used by the input component for the lg inline padding of the native control (Input-cell 8016:286 lg Text_wrap binds Space/xs, 4px; medium uses the gap token)."
+          "$description": "Inline padding of the native control at size lg (4px). The medium size uses the field gap token."
         },
         "radius": {
           "$value": "{ki.radius.component.lg}",
-          "$description": "dimension used by the input component for lg radius (Input-cell 8016:286 lg binds Radius/small-component/lg)."
+          "$description": "Radius at size lg."
         },
         "font-size": {
           "$value": "{ki.typography.size.body-2}",
@@ -514,11 +514,11 @@
         },
         "text-padding-inline": {
           "$value": "{ki.space.sm}",
-          "$description": "dimension used by the input component for the xl inline padding of the native control (Input-cell 8016:286 xl Text_wrap binds Space/sm, 6px; medium uses the gap token)."
+          "$description": "Inline padding of the native control at size xl (6px). The medium size uses the field gap token."
         },
         "radius": {
           "$value": "{ki.radius.component.xl}",
-          "$description": "dimension used by the input component for xl radius (Input-cell 8016:286 xl binds Radius/small-component/xl)."
+          "$description": "Radius at size xl."
         },
         "font-size": {
           "$value": "{ki.typography.size.title-2}",

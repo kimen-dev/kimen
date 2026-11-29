@@ -657,23 +657,23 @@
       },
       "8": {
         "$value": "4px",
-        "$description": "MarsUI Blur/8 (Figma radius 8 → CSS blur 4px, official export convention radius/2)."
+        "$description": "4px CSS blur for a lightly softened backdrop."
       },
       "16": {
         "$value": "8px",
-        "$description": "MarsUI Blur/16 (Figma radius 16 → CSS blur 8px, official export convention radius/2)."
+        "$description": "8px CSS blur for a softly frosted backdrop."
       },
       "24": {
         "$value": "12px",
-        "$description": "MarsUI Blur/24 (Figma radius 24 → CSS blur 12px, official export convention radius/2)."
+        "$description": "12px CSS blur for a frosted backdrop."
       },
       "48": {
         "$value": "24px",
-        "$description": "MarsUI Blur/48 (Figma radius 48 → CSS blur 24px, official export convention radius/2)."
+        "$description": "24px CSS blur for a strongly frosted backdrop."
       },
       "96": {
         "$value": "48px",
-        "$description": "MarsUI Blur/96 (Figma radius 96 → CSS blur 48px, official export convention radius/2)."
+        "$description": "48px CSS blur for the most diffuse backdrop."
       }
     },
     "shadow": {
@@ -681,66 +681,66 @@
       "distance": {
         "1": {
           "$value": "1px",
-          "$description": "MarsUI Elevation/e1 layer geometry: 1px offset/blur."
+          "$description": "Elevation e1 shadow offset and blur (1px)."
         },
         "2": {
           "$value": "3px",
-          "$description": "MarsUI Elevation/e2 layer geometry: 3px offset/blur (also the Component_effect inner-highlight offset/blur)."
+          "$description": "Elevation level 2 shadow offset and blur, also used by component inner highlights (3px)."
         },
         "3": {
           "$value": "20px",
-          "$description": "MarsUI Elevation/e3 layer geometry: 20px offset/blur."
+          "$description": "Elevation e3 shadow offset and blur (20px)."
         },
         "4": {
           "$value": "32px",
-          "$description": "MarsUI Elevation/e4 layer geometry: 32px offset/blur."
+          "$description": "Elevation e4 shadow offset and blur (32px)."
         },
         "5": {
           "$value": "56px",
-          "$description": "MarsUI Elevation/e5 layer geometry: 56px offset/blur."
+          "$description": "Elevation e5 shadow offset and blur (56px)."
         },
         "6": {
           "$value": "72px",
-          "$description": "MarsUI Elevation/e6 layer geometry: 72px offset/blur."
+          "$description": "Elevation e6 shadow offset and blur (72px)."
         }
       },
       "spread": {
         "1": {
           "$value": "-0.5px",
-          "$description": "MarsUI Elevation/e1 layer spread: -0.5px."
+          "$description": "Elevation e1 shadow spread (-0.5px)."
         },
         "2": {
           "$value": "-1.5px",
-          "$description": "MarsUI Elevation/e2 layer spread: -1.5px."
+          "$description": "Elevation e2 shadow spread (-1.5px)."
         },
         "3": {
           "$value": "-12px",
-          "$description": "MarsUI Elevation/e3 layer spread: -12px."
+          "$description": "Elevation e3 shadow spread (-12px)."
         },
         "4": {
           "$value": "-16px",
-          "$description": "MarsUI Elevation/e4 layer spread: -16px."
+          "$description": "Elevation e4 shadow spread (-16px)."
         },
         "5": {
           "$value": "-28px",
-          "$description": "MarsUI Elevation/e5 layer spread: -28px."
+          "$description": "Elevation e5 shadow spread (-28px)."
         },
         "6": {
           "$value": "-36px",
-          "$description": "MarsUI Elevation/e6 layer spread: -36px."
+          "$description": "Elevation e6 shadow spread (-36px)."
         }
       },
       "effect-y": {
         "$value": "2px",
-        "$description": "MarsUI Component_effect/secondary drop and inner-highlight offset: 2px."
+        "$description": "2px offset for secondary component shadows and inner highlights."
       },
       "effect-blur": {
         "$value": "1.5px",
-        "$description": "MarsUI Component_effect/secondary_default drop blur: 1.5px."
+        "$description": "1.5px blur for the secondary component shadow at rest."
       },
       "ring": {
         "$value": "3px",
-        "$description": "MarsUI Focus/*: 3px focus-ring spread."
+        "$description": "3px spread for the outer focus glow."
       },
       "inner": {
         "$type": "shadow",
@@ -759,7 +759,7 @@
             },
             "inset": true
           },
-          "$description": "MarsUI Component_effect/primary_default inner highlight: inset White/12 0/3/3."
+          "$description": "Inner highlight for a resting primary surface (12% white)."
         },
         "primary-hover": {
           "$value": {
@@ -776,7 +776,7 @@
             },
             "inset": true
           },
-          "$description": "MarsUI Component_effect/primary_hover inner highlight: inset White/18 0/3/3."
+          "$description": "Inner highlight for a hovered primary surface (18% white)."
         },
         "secondary-default": {
           "$value": {
@@ -793,7 +793,7 @@
             },
             "inset": true
           },
-          "$description": "MarsUI Component_effect/secondary_default inner highlight: inset White/3 0/2/3."
+          "$description": "Inner highlight for a resting secondary surface (3% white)."
         },
         "secondary-hover": {
           "$value": {
@@ -810,7 +810,7 @@
             },
             "inset": true
           },
-          "$description": "MarsUI Component_effect/secondary_hover inner highlight: inset White/8 0/2/3."
+          "$description": "Inner highlight for a hovered secondary surface (8% white)."
         }
       }
     },
@@ -829,7 +829,7 @@
       "border": {
         "hairline": {
           "$value": "1px",
-          "$description": "MarsUI hairline stroke: 1px divider/border width."
+          "$description": "1px hairline for dividers and borders."
         },
         "thin": {
           "$value": "2px",
@@ -886,7 +886,7 @@
       },
       "qr": {
         "$value": "8rem",
-        "$description": "QR symbol edge: the Figma master's 128x128 symbol frame (nodes 12019:6059 / 16158:27560), as a dedicated surface size decoupled from ki.space (DNA brief section 3). Replaces the interim 120px ki.space.24xl declaration."
+        "$description": "8rem square size for QR symbols, independent of layout spacing."
       },
       "tooltip-rich": {
         "$value": "19rem",
@@ -927,27 +927,27 @@
         },
         "xxs": {
           "$value": "18rem",
-          "$description": "Surface size scale (MarsUI brief: sizes for large surfaces in rem, decoupled from ki.space). Floating hint surfaces such as tooltips."
+          "$description": "Size in rem for floating hints such as tooltips."
         },
         "xs": {
           "$value": "20rem",
-          "$description": "Surface size scale (MarsUI brief: sizes for large surfaces in rem, decoupled from ki.space). Small floating surfaces such as listboxes."
+          "$description": "Size in rem for small floating surfaces such as listboxes."
         },
         "sm": {
           "$value": "24rem",
-          "$description": "Surface size scale (MarsUI brief: sizes for large surfaces in rem, decoupled from ki.space)."
+          "$description": "Medium surface size in rem, independent of layout spacing."
         },
         "md": {
           "$value": "32rem",
-          "$description": "Surface size scale (MarsUI brief: sizes for large surfaces in rem, decoupled from ki.space)."
+          "$description": "Large surface size in rem, independent of layout spacing."
         },
         "lg": {
           "$value": "40rem",
-          "$description": "Surface size scale (MarsUI brief: sizes for large surfaces in rem, decoupled from ki.space)."
+          "$description": "Extra-large surface size in rem, independent of layout spacing."
         },
         "xl": {
           "$value": "48rem",
-          "$description": "Surface size scale (MarsUI brief: sizes for large surfaces in rem, decoupled from ki.space)."
+          "$description": "Largest surface size in rem, independent of layout spacing."
         }
       },
       "layout": {
@@ -988,7 +988,7 @@
           "width": "{ki.size.border.hairline}",
           "style": "solid"
         },
-        "$description": "1px solid Outline/base_em hairline as a composed border (Black/3 light; the dark mode overrides the color to White/3). Lives in the primitive layer because composed borders carry the style keyword, which the non-primitive-literal contract forbids elsewhere; the color mirrors ki.outline.base-em."
+        "$description": "1px solid hairline border with 3% black in light mode and 3% white in dark mode."
       },
       "style": {
         "solid": {
@@ -2810,11 +2810,11 @@
       },
       "moderate": {
         "$value": "240ms",
-        "$description": "MarsUI motion scale: 2x the 120ms base, for medium transitions."
+        "$description": "240ms duration for medium transitions."
       },
       "slow": {
         "$value": "360ms",
-        "$description": "MarsUI motion scale: 3x the 120ms base, for large or emphatic transitions."
+        "$description": "360ms duration for large or emphatic transitions."
       },
       "instant": {
         "$value": "0ms",
@@ -2847,11 +2847,11 @@
       },
       "in": {
         "$value": [0.42, 0, 1, 1],
-        "$description": "MarsUI accelerate curve: mirror of ki.easing.out (CSS ease-in)."
+        "$description": "Accelerating curve for exits, equivalent to CSS ease-in."
       },
       "spring": {
         "$value": [0.34, 1.56, 0.64, 1],
-        "$description": "Gentle overshoot curve for pops and playful state transfers (completes the MarsUI single-curve family; onmars v2 drops the overshoot)."
+        "$description": "Gentle overshoot curve for pops and state transfers. Onmars v2 uses its standard curve."
       },
       "linear": {
         "$value": [0, 0, 1, 1],

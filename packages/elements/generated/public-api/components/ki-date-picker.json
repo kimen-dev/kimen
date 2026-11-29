@@ -299,14 +299,6 @@
         "required": false,
         "type": null
       },
-      "--ki-date-picker-nav-disabled-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Ink of unavailable month arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-date-picker-outside-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -478,7 +470,7 @@
       "--ki-outline-control": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The boundary of a control that can be EMPTY — field, checkbox, radio, switch. Such a control carries no label inside its own box, so the box IS what identifies it and must clear WCAG 1.4.11's 3:1 against every surface it can sit on (s0-s2). Pinned to an accessibility floor, NOT to a position in the emphasis ramp: rebalancing outline.base/low/med/high must never silently erase a control's edge. MarsUI draws Outline/Black-8 here, but as an edge over a filled cell on a fixed canvas — transcribed literally it measured 1.19:1 against a fill identical to the page (audit 2026-07-25). Declared deviation.",
+        "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
         "replacement": null,
         "required": false,
         "type": null

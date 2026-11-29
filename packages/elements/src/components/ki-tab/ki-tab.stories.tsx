@@ -31,8 +31,7 @@ type Story = StoryObj<JSX.KiTab>;
 export const Playground: Story = {};
 
 export const WithStartMedia: Story = {
-  // A real 14px icon (the master's media metric) instead of a text glyph; the
-  // tab does not size slotted media, so the story provides the icon box.
+  // Give the slotted icon a 14px box. The tab leaves slotted media sizing to the consumer.
   render: (args) => (
     <ki-tabs label="Settings" value="email">
       <ki-tab {...args}>

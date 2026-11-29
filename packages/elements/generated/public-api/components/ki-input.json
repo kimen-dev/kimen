@@ -12,7 +12,7 @@
       "appearance": {
         "default": "'default'",
         "deprecatedSince": null,
-        "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
+        "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
         "replacement": null,
         "required": false,
         "type": "\"default\" | \"filled\" | \"outlined\" | undefined"
@@ -190,15 +190,7 @@
       "--ki-input-appearance-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Default border width of explicit text fields.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-input-appearance-state-mix": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default state paint mixed into explicit appearances on hover and readonly.",
+        "description": "Resting stroke width of both explicit text field appearances.",
         "replacement": null,
         "required": false,
         "type": null
@@ -286,7 +278,7 @@
       "--ki-input-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for disabled foreground (MarsUI disabled text Text/base_em; disabled cells are exempt from the contrast sweep).",
+        "description": "Text color of the disabled field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -331,38 +323,6 @@
         "required": false,
         "type": null
       },
-      "--ki-input-filled-border-block-end-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Block-end border width of a filled field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-input-filled-border-block-start-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Block-start border width of a filled field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-input-filled-border-inline-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Inline border width of a filled field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-input-filled-end-radius-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Multiplier for the filled field's block-end corner radius.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-input-filled-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -371,18 +331,10 @@
         "required": false,
         "type": null
       },
-      "--ki-input-filled-focus-indicator-strength": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Focus indicator strength: zero hides it, one uses the focus width and color.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-input-filled-focus-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Block-end width when the filled focus indicator is on.",
+        "description": "Stroke width of the block-end indicator while focused.",
         "replacement": null,
         "required": false,
         "type": null
@@ -390,7 +342,7 @@
       "--ki-input-filled-indicator": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Resting border color of a filled text field.",
+        "description": "Continuous block-end edge of an enabled filled text field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -406,7 +358,7 @@
       "--ki-input-filled-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Block-start corner radius of a medium filled field.",
+        "description": "Block-start corner radius of a filled text field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -414,7 +366,7 @@
       "--ki-input-focus-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for focus background (MarsUI active state switches the fill to Surface/Special white / dark s2 — modeled with the scheme ladder s0).",
+        "description": "Field fill while focused. It adapts to the color scheme.",
         "replacement": null,
         "required": false,
         "type": null
@@ -430,7 +382,7 @@
       "--ki-input-focus-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for focus label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color when focused.",
         "replacement": null,
         "required": false,
         "type": null
@@ -438,7 +390,7 @@
       "--ki-input-focus-placeholder-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for focus placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1).",
+        "description": "Placeholder color while the field is focused. Keep at least 4.5:1 contrast with the field fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -462,7 +414,7 @@
       "--ki-input-focus-ring-shadow": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the input component for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator).",
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
         "replacement": null,
         "required": false,
         "type": null
@@ -510,7 +462,7 @@
       "--ki-input-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for height (MarsUI Input_field md cell: min-height 40px; consume as min-block-size so the field can grow).",
+        "description": "Minimum height of the medium input (40px). The field can grow with the text.",
         "replacement": null,
         "required": false,
         "type": null
@@ -518,7 +470,7 @@
       "--ki-input-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for hover background (MarsUI hover = s2 + Black/3 overlay; s3 is the nearest token).",
+        "description": "Field fill on hover. Keep it distinguishable from the resting fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -542,7 +494,7 @@
       "--ki-input-hover-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for hover label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color on hover.",
         "replacement": null,
         "required": false,
         "type": null
@@ -550,7 +502,7 @@
       "--ki-input-hover-placeholder-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for hover placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1).",
+        "description": "Placeholder color while the field is hovered. Keep at least 4.5:1 contrast with the field fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -566,7 +518,7 @@
       "--ki-input-invalid-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for invalid background (MarsUI danger state keeps the white active fill; the ring and hint carry the signal).",
+        "description": "Fill of the invalid field. The ring and message carry the error cue.",
         "replacement": null,
         "required": false,
         "type": null
@@ -590,7 +542,7 @@
       "--ki-input-invalid-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for invalid label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color when invalid.",
         "replacement": null,
         "required": false,
         "type": null
@@ -598,7 +550,7 @@
       "--ki-input-invalid-placeholder-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for invalid placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1).",
+        "description": "Placeholder color while the field is invalid. Keep at least 4.5:1 contrast with the field fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -606,7 +558,7 @@
       "--ki-input-invalid-ring": {
         "default": null,
         "deprecatedSince": null,
-        "description": "shadow used by the input component for the persistent invalid ring (MarsUI Focus/danger: 3px danger-500 alpha spread; applied as box-shadow while :state(user-invalid)).",
+        "description": "3px glow around the field while it is marked invalid after user interaction.",
         "replacement": null,
         "required": false,
         "type": null
@@ -614,7 +566,7 @@
       "--ki-input-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for label font size (MarsUI UI/Para/medium: body_1 13px).",
+        "description": "Label font size (13px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -638,7 +590,7 @@
       "--ki-input-label-hint-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for the label hint after the label text (spec 047: the supporting-text role, a declared a11y deviation from the MarsUI Input_label support text Text/low_em, which reads 2.8-3.13:1 on the onmars light surfaces; under more contrast it strengthens with every other supporting text).",
+        "description": "Supporting text color for the label hint. It strengthens in high-contrast mode.",
         "replacement": null,
         "required": false,
         "type": null
@@ -646,7 +598,7 @@
       "--ki-input-label-hint-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the gap between the label text and the label hint (MarsUI Input_label: Space/xs 4px).",
+        "description": "4px gap between the label and its hint.",
         "replacement": null,
         "required": false,
         "type": null
@@ -654,7 +606,7 @@
       "--ki-input-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for label line height (MarsUI line_height/para 20px).",
+        "description": "Label line height (20px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -662,15 +614,7 @@
       "--ki-input-label-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for label padding inline (MarsUI Input_label row 2px inset aligning the label ink with the cell radius).",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-input-lg-filled-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Block-start radius of a lg filled field.",
+        "description": "2px inline label inset, aligning the text with the field edge.",
         "replacement": null,
         "required": false,
         "type": null
@@ -723,18 +667,10 @@
         "required": false,
         "type": null
       },
-      "--ki-input-lg-outlined-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of a lg outlined field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-input-lg-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for lg padding inline (Input-cell 8016:286 lg binds Space/xl, 12px).",
+        "description": "Inline padding at size lg (12px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -742,7 +678,7 @@
       "--ki-input-lg-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for lg radius (Input-cell 8016:286 lg binds Radius/small-component/lg).",
+        "description": "Radius at size lg.",
         "replacement": null,
         "required": false,
         "type": null
@@ -750,7 +686,7 @@
       "--ki-input-lg-text-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the lg inline padding of the native control (Input-cell 8016:286 lg Text_wrap binds Space/xs, 4px; medium uses the gap token).",
+        "description": "Inline padding of the native control at size lg (4px). The medium size uses the field gap token.",
         "replacement": null,
         "required": false,
         "type": null
@@ -806,7 +742,7 @@
       "--ki-input-outlined-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corner radius of a medium outlined field.",
+        "description": "Corner radius of an outlined text field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -822,7 +758,7 @@
       "--ki-input-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for radius (MarsUI Radius/component/radius_md 10px, the md Input_cell binding; component ramp so personality modes reach it).",
+        "description": "Medium field corner radius (10px), linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -854,7 +790,7 @@
       "--ki-input-readonly-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for readonly label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color when read-only.",
         "replacement": null,
         "required": false,
         "type": null
@@ -862,7 +798,7 @@
       "--ki-input-readonly-placeholder-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for readonly placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1).",
+        "description": "Placeholder color while the field is read-only. Keep at least 4.5:1 contrast with the field fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -870,7 +806,7 @@
       "--ki-input-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for rest background (MarsUI Input_field rest fill Surface/s2: the fill identifies the field, not the outline).",
+        "description": "Resting field fill. It separates the input area from the page.",
         "replacement": null,
         "required": false,
         "type": null
@@ -894,7 +830,7 @@
       "--ki-input-rest-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for rest label foreground (MarsUI label is Text/med_em in every non-disabled state — active and danger included; the danger signal lives in the hint).",
+        "description": "Field label color at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -902,15 +838,7 @@
       "--ki-input-rest-placeholder-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the input component for rest placeholder foreground (Text/med_em — a declared a11y deviation from the MarsUI placeholder binding Text/low_em, which reads 2.66-3.13:1 on the light field fills; a placeholder is not the accessible name but it is still text, so the contrast gate holds it to 4.5:1).",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-input-sm-filled-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Block-start radius of a sm filled field.",
+        "description": "Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill.",
         "replacement": null,
         "required": false,
         "type": null
@@ -963,18 +891,10 @@
         "required": false,
         "type": null
       },
-      "--ki-input-sm-outlined-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of a sm outlined field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-input-sm-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for sm padding inline (Input-cell 8016:286 sm binds Space/md, 8px).",
+        "description": "Inline padding at size sm (8px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -982,7 +902,7 @@
       "--ki-input-sm-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for sm radius (Input-cell 8016:286 sm binds Radius/small-component/sm).",
+        "description": "Radius at size sm.",
         "replacement": null,
         "required": false,
         "type": null
@@ -990,15 +910,7 @@
       "--ki-input-sm-text-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the sm inline padding of the native control (Input-cell 8016:286 sm Text_wrap binds Space/xs, 4px; medium uses the gap token).",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-input-xl-filled-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Block-start radius of a xl filled field.",
+        "description": "Inline padding of the native control at size sm (4px). The medium size uses the field gap token.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1051,14 +963,6 @@
         "required": false,
         "type": null
       },
-      "--ki-input-xl-outlined-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of a xl outlined field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-input-xl-padding-inline": {
         "default": null,
         "deprecatedSince": null,
@@ -1070,7 +974,7 @@
       "--ki-input-xl-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for xl radius (Input-cell 8016:286 xl binds Radius/small-component/xl).",
+        "description": "Radius at size xl.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1078,15 +982,7 @@
       "--ki-input-xl-text-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the xl inline padding of the native control (Input-cell 8016:286 xl Text_wrap binds Space/sm, 6px; medium uses the gap token).",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-input-xs-filled-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Block-start radius of a xs filled field.",
+        "description": "Inline padding of the native control at size xl (6px). The medium size uses the field gap token.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1094,7 +990,7 @@
       "--ki-input-xs-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for xs font size: caption-2 (Input-cell 8016:286 xs). Figma draws caption_1, 10px; caption_2, 12px, is the smallest text the library ships (spec 050 D7).",
+        "description": "12px text for the extra-small size.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1139,18 +1035,10 @@
         "required": false,
         "type": null
       },
-      "--ki-input-xs-outlined-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of a xs outlined field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-input-xs-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for xs padding inline (Input-cell 8016:286 xs binds Space/sm, 6px).",
+        "description": "Inline padding at size xs (6px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1158,7 +1046,7 @@
       "--ki-input-xs-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for xs radius (Input-cell 8016:286 xs binds Radius/small-component/xs).",
+        "description": "Radius at size xs.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1166,7 +1054,7 @@
       "--ki-input-xs-text-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the xs inline padding of the native control (Input-cell 8016:286 xs Text_wrap binds Space/xxs, 2px; medium uses the gap token).",
+        "description": "2px inset between the xs field text and its adornments. The medium size uses the field gap token.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1358,7 +1246,7 @@
       "appearance": {
         "default": "'default'",
         "deprecatedSince": null,
-        "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface with a theme-defined\nshape. Material 3 draws a bottom indicator. The label stays above.\nWhen to use: choose an outlined or tinted field within a theme.",
+        "description": "Field appearance. `default` uses the current theme, `outlined` draws a\nfull border, and `filled` uses a tinted surface and bottom indicator.\nThe visible label stays above the field.\nWhen to use: set an explicit appearance when fields must share a shape\nacross themes.",
         "replacement": null,
         "required": false,
         "type": "\"default\" | \"filled\" | \"outlined\" | undefined"

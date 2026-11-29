@@ -184,6 +184,27 @@ test('[S10] canonical snapshots sort set-like data and hash only the normalized 
   assert.match(snapshot.surfaceSha256, /^[0-9a-f]{64}$/);
 });
 
+test('adding declarations to a stylesheet is MINOR and removing them is MAJOR', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const sheet = './css/onmars-light.css';
+  const stylesheetModule = {
+    target: './dist/css/onmars-light.css',
+    declaration: null,
+    symbols: {},
+  };
+  surface.packages[tokensPackage].modules = { [sheet]: stylesheetModule };
+  const baseline = createPublicApiSnapshot(surface);
+  stylesheetModule.declaration = './css/css.d.ts';
+  const candidate = createPublicApiSnapshot(surface);
+
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'minor');
+  assert.equal(
+    classifyPublicApiChange({ baseline: candidate, candidate: baseline }).release,
+    'major',
+  );
+});
+
 test('[S10] a description-only delta is PATCH', async () => {
   const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
   const baseline = createPublicApiSnapshot(aSurface());

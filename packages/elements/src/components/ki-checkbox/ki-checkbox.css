@@ -5,13 +5,8 @@
   --_ki-checkbox-fg: var(--ki-checkbox-unchecked-rest-fg);
   --_ki-checkbox-border: var(--ki-checkbox-unchecked-rest-border);
 
-  /* MarsUI glass DNA (master 10030:982): the unchecked box carries a vertical
-     Surface/Special gradient (dark-s0_light_s2 -> light-s0_dark-s4, both
-     scheme-aware) and every state keeps Component_effect/primary_default
-     (drop 0/1/1/-0.5 + inset White/12 0/3/3). The gradient lives in a private
-     custom property, following the ki-button overlay-image precedent, so
-     solid-fill states can reset it to none. backdrop-filter blur is skipped:
-     the fill is opaque, the blur is invisible (audited decision). */
+  /* The unchecked state uses a scheme-aware gradient. Solid states clear the gradient through a
+   * private custom property. The opaque fill needs no backdrop blur. */
   --_ki-checkbox-bg-image: linear-gradient(
     var(--ki-surface-special-dark-s0-light-s2),
     var(--ki-surface-special-light-s0-dark-s4)
@@ -151,10 +146,7 @@
   }
 }
 
-/* Checkbox_label rows are items-start in the master (10095:3846): the box
-   rides the FIRST text line instead of centering against a wrapped block.
-   The control's margin-block-start centers it on line one — invisible for
-   single-line labels, correct for multiline ones. */
+/* Align the box with the first line of a multiline label by giving it a block-start margin. */
 label {
   position: relative;
   display: inline-flex;
@@ -222,8 +214,7 @@ input {
   box-shadow: var(--_ki-checkbox-shadow);
 }
 
-/* Double focus mechanism (patrón V.1 §2.5, same as ki-button): MarsUI
-   Focus/primary glow (3px spread at 40%) under the opaque outline ring. */
+/* Layer the 3px focus glow under the opaque outline. */
 input:focus-visible ~ [part="control"] {
   box-shadow: var(--ki-checkbox-focus-ring-shadow);
   outline: var(--ki-checkbox-focus-ring-width) solid var(--ki-checkbox-focus-ring-color);

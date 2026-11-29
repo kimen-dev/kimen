@@ -28,9 +28,7 @@ const MEMBER_DATA = [
   ['Uma Devi', 'UD'],
 ] as const;
 
-// `compact` renders single-character initials: at the 20px xxs step the
-// two-character pair overflows the circle, so the smallest row mirrors the
-// Figma 20px masters (single character or image members).
+// `compact` uses one initial so the text fits the 20px xxs avatar.
 function Members(compact = false): HTMLElement[] {
   return MEMBER_DATA.map(([label, initials]) => (
     <ki-avatar label={label} initials={compact ? initials.charAt(0) : initials} />
@@ -55,8 +53,7 @@ export const Uncapped: Story = {
 
 /** The group size governs every member; member-declared sizes are overridden. */
 export const Sizes: Story = {
-  // All six shared-scale steps, including xs (the synthesized step without a
-  // Figma frame, exercised here exactly so review eyes land on it) and lg.
+  // Show all six sizes, including the two smallest sizes.
   render: (args) => (
     <div style={{ display: 'grid', gap: 'var(--ki-space-5xl)', justifyItems: 'start' }}>
       <ki-avatar-group {...args} size="xxs">

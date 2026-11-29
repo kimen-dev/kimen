@@ -62,15 +62,14 @@ attributes copied from other design systems are ignored:
 | `--ki-qr-color`          | Module and finder ink (scheme-stable black in both shipped themes)              |
 | `--ki-qr-background`     | The light tile behind the modules (scheme-stable white in both shipped themes)  |
 | `--ki-qr-module-radius`  | Data-module corner radius: 0 square (default), 4px full round dots              |
-| `--ki-qr-finder-radius`  | Finder-ring midline radius: 0 square (default), 14px the MarsUI round rings     |
+| `--ki-qr-finder-radius`  | Finder-ring midline radius: 0 for square rings (default), 14px for round rings  |
 | `--ki-qr-quiet-zone`     | Floor of the light margin around the modules (onmars: 8px; material3: 16px); the rendered margin never drops under the four modules scanners assume |
 | `--ki-qr-radius`         | Tile corners (onmars: 0; material3: 12px)                                       |
 
-The MarsUI `Type` square|round axis is carried entirely by the two shape
-tokens (there is no `shape` attribute): inside the code's coordinate space
-one module measures 8px, so `--ki-qr-module-radius: 4px` is half a module —
-a full round dot — and `--ki-qr-finder-radius: 14px` reproduces the measured
-round finder rings; the inner-edge and center radii derive by construction.
+Use the two shape tokens to round the symbol. A module is 8px wide in the
+symbol's coordinate space, so `--ki-qr-module-radius: 4px` makes it a round
+dot. Set `--ki-qr-finder-radius: 14px` for round finder rings. The inner-edge
+and center radii follow from that setting.
 Themes MUST keep dark modules on a light tile in both color schemes at ≥3:1
 non-text contrast: an inverted code scans unreliably on common devices, so
 restyling never costs scannability. Part: `::part(code)` (the tile).

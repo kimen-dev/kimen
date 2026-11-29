@@ -89,10 +89,8 @@ export class KiAvatarGroup {
     members.forEach((member, index) => {
       if (index < visibleCount) {
         member.removeAttribute('data-ki-avatar-group-overflow');
-        // MarsUI stacks with reversed z-order: the leading member paints over
-        // the next one and the counter sits at the bottom layer (extraction
-        // decision 5). Descending per-index depth has no pure-CSS form for
-        // arbitrary N, so the group coordinates it (007 composite precedent).
+        // An earlier avatar paints over the next one. Compute descending depths so the overflow
+        // counter stays underneath every member.
         member.style.zIndex = String(visibleCount - index);
         // The same coordination hands the stylesheet the stacking index for
         // the reduced-motion-gated entrance stagger (a private custom

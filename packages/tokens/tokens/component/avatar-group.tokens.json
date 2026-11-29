@@ -4,11 +4,11 @@
       "xxs": {
         "overlap": {
           "$value": "{ki.space.md}",
-          "$description": "dimension used by the avatar group component for the xxs member overlap (the -8px stack step on the 20px Avatar_group frame — named xs in Figma, the vocabulary skew recorded in spec 019 Assumptions)."
+          "$description": "Overlap between xxs avatars. The default stacks 20px members with an 8px overlap."
         },
         "counter-padding-inline": {
           "$value": "{ki.space.md}",
-          "$description": "dimension used by the avatar group component for xxs counter padding inline (raised to clear the 8px member tuck so the + glyph is never occluded; the 20px Figma frame ships no counter — synthesized step, founder review pending)."
+          "$description": "Inline padding for the xxs overflow counter. Allow room for the plus sign clear of the adjacent avatar."
         },
         "counter-font-size": {
           "$value": "{ki.typography.size.caption-1}",
@@ -18,7 +18,7 @@
       "xs": {
         "overlap": {
           "$value": "{ki.space.md}",
-          "$description": "dimension used by the avatar group component for the xs member overlap: the 24px group step exists in no Figma frame (five-step set), so it inherits the -8px overlap of the neighboring 20/32px frames (synthesized step, spec 019 Assumptions)."
+          "$description": "Overlap between xs avatars (8px for the default 24px members)."
         },
         "counter-padding-inline": {
           "$value": "{ki.space.sm}",
@@ -36,7 +36,7 @@
         },
         "counter-padding-inline": {
           "$value": "{ki.space.md}",
-          "$description": "dimension used by the avatar group component for the sm counter inline padding (Space/md 8px on the 32px frame)."
+          "$description": "8px inline padding of the small overflow counter."
         },
         "counter-font-size": {
           "$value": "{ki.typography.size.body-1}",
@@ -50,7 +50,7 @@
         },
         "counter-padding-inline": {
           "$value": "{ki.space.lg}",
-          "$description": "dimension used by the avatar group component for the md counter inline padding (Space/lg 10px on the 40px frame)."
+          "$description": "10px inline padding of the medium overflow counter."
         },
         "counter-font-size": {
           "$value": "{ki.typography.size.body-1}",
@@ -64,7 +64,7 @@
         },
         "counter-padding-inline": {
           "$value": "{ki.space.xl}",
-          "$description": "dimension used by the avatar group component for the lg counter inline padding (Space/xl 12px on the 48px frame)."
+          "$description": "12px inline padding of the large overflow counter."
         },
         "counter-font-size": {
           "$value": "{ki.typography.size.body-2}",
@@ -95,28 +95,28 @@
       },
       "counter-bg": {
         "$value": "{ki.surface.special.secondary-alpha-base}",
-        "$description": "color used by the avatar group component for the +N counter surface: Surface/special/secondary_alpha_base, the exact variable on the secondary-button-styled counter of every capped Avatar_group frame."
+        "$description": "Background of the overflow count, shared with the secondary button surface."
       },
       "counter-fg": {
         "$value": "{ki.text.high-em}",
-        "$description": "color used by the avatar group component for the +N counter text: Text/high_em, the exact variable on the counter label."
+        "$description": "Text color of the overflow count."
       },
       "counter-border-width": {
         "$value": "{ki.size.border.hairline}",
-        "$description": "dimension used by the avatar group component for the counter border (MarsUI 1px hairline on the counter pill)."
+        "$description": "1px border width of the overflow counter."
       },
       "counter-border-color": {
         "$value": "{ki.outline.secondary-button-top}",
-        "$description": "color used by the avatar group component for the counter border: Outline/secondary_button_top, the exact variable on the counter pill (a hairline in onmars v2)."
+        "$description": "Border color of the overflow counter."
       },
       "counter-radius": {
         "$value": "{ki.radius.round}",
-        "$description": "dimension used by the avatar group component for the counter shape: Radius/component/radius_* resolves to 1000 in the MarsUI Round mode — the pill is a radius token, never an attribute."
+        "$description": "Corner radius of the overflow counter. Increase for a pill shape."
       },
       "counter-shadow": {
         "$value": "{ki.effect.component.secondary.default.shadow}",
         "$type": "shadow",
-        "$description": "shadow used by the avatar group component for the counter effects: the exact Component_effect/secondary_default pair (drop 0/2/1.5/-0.5 Elevation/shadow + inner White/3 0/2/3), flat in onmars v2; no backdrop blur (021 decision 3)."
+        "$description": "Shadow and inner highlight of the overflow counter. Onmars v2 keeps it flat."
       }
     }
   }

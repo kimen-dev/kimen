@@ -34,11 +34,8 @@ const renderDialog = (
   const heading = args.heading;
   const open = Boolean(args.open);
   const closeOnBackdrop = Boolean(args.closeOnBackdrop);
-  // Figma Modal_actions renders two equal-width (flex 1 0 0) actions; the
-  // shadow footer lays slotted actions out as an end-aligned inline row, so
-  // the story approximates the equal split with calc widths on each action.
-  // Both slotted actions carry the footer's 1.25rem margin-inline-start gap,
-  // so each width leaves that much plus a rounding allowance.
+  // Give both slotted actions equal widths, leaving room for the footer's 1.25rem inline gap
+  // and rounding.
   const actionStyle = options.equalActions ? { inlineSize: 'calc(50% - 1.375rem)' } : {};
 
   return (

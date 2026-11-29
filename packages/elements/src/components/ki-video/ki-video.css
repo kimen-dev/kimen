@@ -29,10 +29,8 @@
   block-size: auto;
 }
 
-/* The play control (FR-001): the button's own box is the overlay scrim —
- * the Figma Play halo — and the .control span inside it is the glass
- * container. Centered by construction: inset 0 + auto margins on a
- * fit-content box, direction-agnostic (RTL edge case). */
+/* The button carries the scrim and the inner span carries the play surface. Auto margins center
+ * the fit-content control in either direction. */
 [part="play"] {
   position: absolute;
 
@@ -97,13 +95,9 @@
   z-index: -1;
 }
 
-/* Glass lift (MarsUI Component_effect/primary_hover): hovering the facade
- * control adds the hover drop layers and the brighter inner highlight on
- * top of the rest e6 stack, with a 2% scale. Press compresses to 97% and
- * drops back to the primary_default effect. State styling stays outside
- * the motion gate — only the transitions below are motion. Hover paint is
- * gated on a hovering pointer: a touch screen latches :hover on the tap
- * (pointer-capability contract). */
+/* Hover adds a brighter highlight, more shadow and 2% scale. Press uses 97% scale and the resting
+ * highlight. Apply hover paint only on hover-capable pointers to avoid a sticky state after
+ * tapping. */
 @media (hover: hover) {
   [part="play"]:hover .control {
     --_ki-video-hover-shadow: var(--ki-effect-component-primary-hover-shadow);
@@ -155,10 +149,8 @@
   }
 }
 
-/* Micro-motion (MarsUI Component_effect language, ki-switch/ki-dialog
- * gating precedent): transform/opacity/box-shadow/outline-color only,
- * enabled only under no-preference so the reduce branch above stays the
- * exact instant behavior S12 asserts. */
+/* Animate only transform, opacity, shadow and outline color. Reduced motion applies the end
+ * states instantly. */
 @media (prefers-reduced-motion: no-preference) {
   /* Cinematic yield: the facade dismissal upgrades to the moderate step
    * with a gentle 1 -> 1.06 scale-out, so the glass dissolves toward the

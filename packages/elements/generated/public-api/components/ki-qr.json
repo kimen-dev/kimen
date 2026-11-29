@@ -30,7 +30,7 @@
       "--ki-motion-duration-medium-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base).",
+        "description": "Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms.",
         "replacement": null,
         "required": false,
         "type": null
@@ -46,7 +46,7 @@
       "--ki-motion-easing-standard-decelerate": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Utility entrance curve. M3 md.sys.motion.easing.standard-decelerate. onmars: the MarsUI decelerate curve (ki.easing.out).",
+        "description": "Decelerating curve for everyday entrances.",
         "replacement": null,
         "required": false,
         "type": null
@@ -54,7 +54,7 @@
       "--ki-qr-background": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the qr component for the light tile behind the modules: the Figma symbol is transparent over the showcase card's Surface/s0 white, but a scannable code owns its tile — the scheme-stable white keeps dark-on-light module contrast in both schemes (FR-010, a documented theme obligation).",
+        "description": "Light tile behind the QR symbol. Keep it light in both schemes to preserve scan contrast.",
         "replacement": null,
         "required": false,
         "type": null
@@ -62,7 +62,7 @@
       "--ki-qr-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the qr component for module/finder ink (the master binds Text/high_em, whose light-scheme hue is Gray/950 #0a0c11; referenced as the scheme-stable primitive because FR-010 keeps QR ink from flipping in dark — 18.9:1 on white).",
+        "description": "Ink of the modules and finder rings. The default provides 18.9:1 on white in both schemes.",
         "replacement": null,
         "required": false,
         "type": null
@@ -78,7 +78,7 @@
       "--ki-qr-module-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the qr component for the corner radius of every data module, in the code's internal coordinate space of 8px per module: Type=square (the set default) renders pure squares (radius 0); the documented round value is {ki.radius.xs} (4px = half a module, the MarsUI Type=round dot carried as a token value, never an attribute — FR-007, 002 shape precedent).",
+        "description": "Data-module corner radius in the symbol's 8px grid. Use 0 for squares or 4px for round dots.",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +102,7 @@
       "--ki-qr-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the qr component for size (MarsUI 128x128 symbol frame via the dedicated ki.size.qr surface size; replaces the 120px space-scale approximation).",
+        "description": "Edge length of the square QR symbol (8rem).",
         "replacement": null,
         "required": false,
         "type": null

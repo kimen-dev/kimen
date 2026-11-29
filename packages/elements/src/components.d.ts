@@ -272,11 +272,6 @@ export namespace Components {
          */
         "heading"?: string;
         /**
-          * Layout of the icon relative to the text. Use `stacked` to place it above the text.
-          * @default 'inline'
-         */
-        "layout": 'inline' | 'stacked';
-        /**
           * Semantic intent for visual styling and live-region urgency. `danger` and `warning` expose `role="alert"`; `neutral`, `success`, `info`, absent, and unrecognized values expose `role="status"`. Unknown values keep rendering and fall back to the neutral token matrix by CSS construction.  When to use: choose the tone that describes the page or section state. When NOT to use: do not use tone for layout, density, or filled-vs-outlined styling; those are token/theme decisions.
           * @default 'neutral'
          */
@@ -2044,7 +2039,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * Glyph size. Inherit follows the surrounding text at 1em.
+          * Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
           * @default 'inherit'
          */
         "size": KiIconSize;
@@ -3984,7 +3979,7 @@ export namespace Components {
          */
         "label"?: string;
         /**
-          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
+          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
           * @default false
          */
         "ring": boolean;
@@ -7441,11 +7436,6 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
-          * Layout of the icon relative to the text. Use `stacked` to place it above the text.
-          * @default 'inline'
-         */
-        "layout"?: 'inline' | 'stacked';
-        /**
           * Fired once after the user dismisses the alert — emitted after the alert is hidden and focus has been handed to the next control. `detail` is `null` and the event is not cancelable (the alert is already gone when it runs). When to use: record acknowledgement, or advance an application flow after a user closes the alert. When NOT to use: do not treat it as a veto point, and do not expect it for programmatic `dismissed` changes — it fires only for user activation.
          */
         "onKi-dismiss"?: (event: KiAlertCustomEvent<null>) => void;
@@ -9349,7 +9339,7 @@ declare namespace LocalJSX {
          */
         "name": string;
         /**
-          * Glyph size. Inherit follows the surrounding text at 1em.
+          * Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
           * @default 'inherit'
          */
         "size"?: KiIconSize;
@@ -11419,7 +11409,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
+          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
           * @default false
          */
         "ring"?: boolean;
@@ -12446,7 +12436,6 @@ declare namespace LocalJSX {
     }
     interface KiAlertAttributes {
         "tone": KiAlertTone | (string & {});
-        "layout": 'inline' | 'stacked';
         "heading": string;
         "dismissible": boolean;
         "dismissLabel": string;

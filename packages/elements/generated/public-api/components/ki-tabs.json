@@ -62,7 +62,7 @@
       "--ki-tab-lg-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for lg font size (Tab-nav-item 10048:1068 lg: UI/body-2).",
+        "description": "Font size at size lg.",
         "replacement": null,
         "required": false,
         "type": null
@@ -70,7 +70,7 @@
       "--ki-tab-lg-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for lg line height (Tab-nav-item 10048:1068 lg: UI/body-2).",
+        "description": "Line height at size lg.",
         "replacement": null,
         "required": false,
         "type": null
@@ -86,7 +86,7 @@
       "--ki-tab-padding-block-end": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for padding block end (MarsUI Tab_nav_item: 8px inset keeping the 2px underline clear of the 13/24 label; formalizes the fallback ki-tab.css already consumes).",
+        "description": "8px inset between the label and underline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -110,7 +110,7 @@
       "--ki-tab-sm-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for sm font size (Tab-nav-item 10048:1068 sm: UI/para).",
+        "description": "Font size at size sm.",
         "replacement": null,
         "required": false,
         "type": null
@@ -118,7 +118,7 @@
       "--ki-tab-sm-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for sm line height (Tab-nav-item 10048:1068 sm: UI/para).",
+        "description": "Line height at size sm.",
         "replacement": null,
         "required": false,
         "type": null
@@ -134,7 +134,7 @@
       "--ki-tab-xl-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for xl font size (Tab-nav-item 10048:1068 xl: UI/title-2).",
+        "description": "Font size at size xl.",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +142,7 @@
       "--ki-tab-xl-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for xl line height (Tab-nav-item 10048:1068 xl: UI/title-2).",
+        "description": "Line height at size xl.",
         "replacement": null,
         "required": false,
         "type": null
@@ -158,7 +158,7 @@
       "--ki-tab-xs-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for xs font size (Tab-nav-item 10048:1068 xs: UI/caption-2). Figma draws caption_1, 10px; caption_2, 12px, is the smallest text the library ships (spec 050 D7).",
+        "description": "12px text for the extra-small size.",
         "replacement": null,
         "required": false,
         "type": null
@@ -166,7 +166,7 @@
       "--ki-tab-xs-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tab component for xs line height (Tab-nav-item 10048:1068 xs: UI/caption-2).",
+        "description": "Line height at size xs.",
         "replacement": null,
         "required": false,
         "type": null
@@ -198,7 +198,7 @@
       "--ki-tabs-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the tabs component for gap (MarsUI md bar item gap Space/8xl 26px; the gap carries all spacing now that items have zero inline padding).",
+        "description": "26px gap between medium tabs. It supplies the spacing when tabs have zero inline padding.",
         "replacement": null,
         "required": false,
         "type": null

@@ -66,11 +66,9 @@
   --_ki-alert-icon-fg: var(--ki-alert-warning-icon-fg);
 }
 
-/* MarsUI Alert master (12074:6202): a washed, blurred shell around an
- * elevated card. A theme flattens the two into one box through tokens alone
- * (no shell padding, fill or blur; no card elevation), as onmars v2 and
- * material3 do (Amendment A2). Stencil does not autoprefix: the -webkit-
- * alias ships explicitly for Safari. */
+/* The shell can wash and blur the surface behind an elevated card. Onmars v2 and Material 3
+ * flatten it by zeroing shell padding, fill and blur and card elevation. The prefixed backdrop
+ * filter supports Safari. */
 [part="alert"] {
   display: block;
   box-sizing: border-box;
@@ -172,12 +170,8 @@
   display: flex;
 }
 
-/* MarsUI Alert master close button (12074:6202): a raised 24px circular chip
- * — 1px Outline/secondary_button_top bevel, Surface/special light-s0/dark-s2
- * fill, Component_effect/secondary_default shadow pair (drop + inner White/3
- * highlight) and the 12px glass backdrop blur — same construction as the
- * secondary ki-button. Stencil does not autoprefix: the -webkit- alias ships
- * explicitly for Safari. */
+/* The circular dismiss control shares the secondary button's 24px box, 1px bevel, surface and
+ * glass effects. The prefixed backdrop filter supports Safari. */
 [part="dismiss"] {
   position: absolute;
   inset-block-start: var(--_ki-alert-padding-block);
@@ -193,8 +187,7 @@
   border-radius: var(--ki-alert-dismiss-radius);
   background-color: var(--ki-surface-special-light-s0-dark-s2);
 
-  /* MarsUI hover mechanism: the Black/3 wash composites over the rest fill
-   * as a flat gradient layer; at rest nothing paints (fallback none). */
+  /* Hover composites a flat gradient over the resting fill. The overlay is absent at rest. */
   background-image: var(--_ki-alert-dismiss-overlay-image, none);
   box-shadow: var(--ki-effect-component-secondary-default-shadow);
   /* stylelint-disable-next-line property-no-vendor-prefix */
@@ -256,11 +249,8 @@
 }
 
 [part="dismiss"]:focus-visible {
-  /* MarsUI Focus/primary: 3px 40%-alpha spread ring
-     (specs/002-ki-button/design-extraction.md §2.5). The opaque 2px outline
-     stays as the WCAG 1.4.11-proof indicator: the soft ring alone is below
-     3:1 against adjacent surfaces. The chip's resting effect pair stays
-     underneath so focus never flattens the raised chrome. */
+  /* The 3px glow preserves the resting shadow underneath. The opaque 2px outline supplies the 3:1
+   * focus contrast. */
   --_ki-alert-dismiss-halo: var(--ki-alert-focus-ring-shadow);
 
   outline: var(--_ki-alert-focus-ring-width) solid var(--_ki-alert-focus-ring-color);
@@ -276,8 +266,7 @@
   display: grid;
   overflow-wrap: anywhere;
 
-  /* MarsUI Text_wrap: heading→description stack gap is Space/xs (4px), not
-   * the outer 12px card gap. */
+  /* The 4px heading-to-message gap is independent of the outer 12px card gap. */
   gap: var(--ki-alert-text-gap);
 }
 
@@ -302,8 +291,7 @@
 [part="message"] {
   display: block;
 
-  /* MarsUI description: 13/20 (line_height/para) while the heading keeps
-   * the body ramp. */
+  /* The 13px message uses a 20px line height. The heading uses the body scale. */
   line-height: var(--ki-alert-message-line-height);
 }
 

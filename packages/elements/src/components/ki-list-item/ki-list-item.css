@@ -90,9 +90,7 @@
   box-sizing: border-box;
 }
 
-/* Hover/pressed wash (MarsUI List State=hover Inverse_white/alpha_3 and
- * State=active alpha_6): an opacity-composited overlay so the tint fades
- * cheaply and stays inert for hit-testing. */
+/* Change the overlay opacity for hover and press without affecting hit-testing. */
 [part="item"]::after {
   content: "";
   position: absolute;
@@ -137,15 +135,12 @@
   background-color: var(--ki-inverse-white-alpha-6);
 }
 
-/* Leading media follows the scheme (MarsUI draws icons in the text ramp,
- * never page-default black): slotted content inherits the primary fg. */
+/* Leading media inherits the primary foreground so it follows the color scheme. */
 [part="start"] {
   color: var(--_ki-list-item-primary-fg);
 }
 
-/* Trailing meta (MarsUI trail group, right-aligned): trail-primary reads at
- * the primary size ramp (body_1 13 / para 20, weight 600) in Text/med_em —
- * the secondary-fg token — so slotted meta never renders page-default. */
+/* Trailing content uses the 13px primary text size, 20px line height and secondary foreground. */
 [part="end"] {
   color: var(--_ki-list-item-secondary-fg);
   font-size: var(--_ki-list-item-primary-font-size);

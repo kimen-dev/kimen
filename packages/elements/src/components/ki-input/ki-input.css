@@ -102,9 +102,7 @@
   }
 }
 
-/* MarsUI Input_field active (12022:7132): fill switches to Surface s0 and the
-   glow carries the state — the border STAYS the rest hairline (measured: no
-   opaque brand line). The border swap was a pre-master synthesis. */
+/* Focus switches to the s0 fill and adds the glow while retaining the resting hairline. */
 :host(:focus-within:not(:disabled)) {
   --_ki-field-bg: var(--ki-input-focus-bg);
   --_ki-field-fg: var(--ki-input-focus-fg);
@@ -147,8 +145,7 @@
   gap: var(--ki-input-label-gap);
 }
 
-/* MarsUI Input_label 12021:6068: the label row carries 2px (Space/xxs) inline
-   padding so its ink aligns with the cell radius. */
+/* The 2px inline label inset aligns its text with the field edge. */
 [part="label"] {
   padding-inline: var(--ki-input-label-padding-inline);
   color: var(--_ki-input-label-fg);
@@ -166,8 +163,7 @@
   /* The field must be able to shrink with its host in narrow columns. */
   min-inline-size: 0;
 
-  /* MarsUI Input_field md cell measures min-height 40px — consumed as
-     min-block-size (token-wave handoff) so the field can grow, never clip. */
+  /* Set a 40px minimum height for the medium input so it can grow with the text. */
   min-block-size: max(
     var(--ki-density-target-min),
     var(--ki-input-min-target),
@@ -190,23 +186,20 @@
   border-radius: var(--_ki-input-radius);
 }
 
-/* Double focus mechanism (patrón V.1 §2.5, same as ki-button): MarsUI
-   Focus/primary glow (3px spread at 20%) under the opaque outline ring. */
+/* Layer the 3px focus glow under the opaque focus outline. */
 :host(:focus-within) [part="field"] {
   box-shadow: var(--ki-input-focus-ring-shadow);
   outline: var(--ki-input-focus-ring-width) solid var(--ki-input-focus-ring-color);
   outline-offset: var(--ki-input-focus-ring-offset);
 }
 
-/* MarsUI Input_field danger: persistent Focus/danger ring (3px danger alpha
-   spread) over the white fill. Declared AFTER the focus rule so a focused
-   invalid field keeps the danger signal (the outline ring still marks focus). */
+/* Keep the invalid glow after the focus rule so it wins when both states apply. The outline still
+ * marks keyboard focus. */
 :host(:state(user-invalid)) [part="field"] {
   box-shadow: var(--ki-input-invalid-ring);
 }
 
-/* MarsUI Text_wrap carries 4px (Space/xs) inline padding, giving the 8px
-   visual icon-to-text distance next to adornments (4px gap + 4px pad). */
+/* Combine 4px label padding and 4px gap for 8px between the text and adornment. */
 [part="input"] {
   /* The native input is the pointer target: it spans the whole field height,
      not only its text line, so the field never offers a target under the
@@ -266,7 +259,7 @@ slot:is([name="start"], [name="end"])::slotted(*) {
   line-height: var(--_ki-input-line-height);
 }
 
-/* Icon-shaped adornments get the 18px icon box (MarsUI Left_md/Right_md). */
+/* Use the 18px icon box for icon-shaped adornments. */
 slot:is([name="start"], [name="end"])::slotted(svg),
 slot:is([name="start"], [name="end"])::slotted(img) {
   inline-size: var(--_ki-input-icon-size);
@@ -286,10 +279,8 @@ slot[name="action"]::slotted(:not([hidden])) {
     calc(var(--ki-input-action-padding-end) - var(--_ki-input-padding-inline));
 }
 
-/* Micro-motion (MarsUI soft-surface language): fill/border crossfade on
-   hover, glow fade-in on focus and invalid — color/shadow only, no layout.
-   Gated exactly like ki-checkbox so the reduced-motion harness stays
-   deterministic. */
+/* Crossfade the fill and border on hover, and fade in the focus or invalid glow. Reduced motion
+ * applies those styles immediately. */
 @media (prefers-reduced-motion: no-preference) {
   [part="field"] {
     transition-duration: var(--ki-motion-duration-fast);

@@ -46,10 +46,8 @@
   display: none;
 }
 
-/* Bevel bottom edge (specs/002-ki-button/design-extraction.md §2: MarsUI
-   paints the top and bottom borders with different alphas). Variant-level
-   like the shadows; identical across rest/hover/active, switched off by the
-   disabled section. */
+/* The bevel uses a separate bottom color. The variant keeps it across rest, hover and pressed
+ * states and drops it when disabled. */
 :host([variant="primary"]) {
   --_ki-button-disabled-bg: var(--ki-button-primary-neutral-disabled-bg);
   --_ki-button-disabled-fg: var(--ki-button-primary-neutral-disabled-fg);
@@ -58,11 +56,8 @@
   --_ki-button-border-bottom: var(--ki-button-primary-rest-border-bottom);
 }
 
-/* Tertiary is deprecated (issue 344, spec 002 S16-S18): it keeps its own theme
-   hooks, whose defaults alias the secondary ones, so it renders like
-   secondary. It carries the SECONDARY bevel pair (Figma 8003:300: stroke 1px
-   Outline/secondary_button_top with the secondary_button_bottom edge) and
-   keeps the glass backdrop from the :host defaults. */
+/* The deprecated tertiary variant keeps its theme hooks. They default to the secondary bevel,
+ * shadow and backdrop treatment. */
 :host([variant="tertiary"]) {
   --_ki-button-disabled-bg: var(--ki-button-tertiary-neutral-disabled-bg);
   --_ki-button-disabled-fg: var(--ki-button-tertiary-neutral-disabled-fg);
@@ -297,20 +292,15 @@
   align-items: center;
   appearance: none;
 
-  /* MarsUI glass backdrop (Blur/24 → CSS blur 12px, radius/2 convention,
-     specs/002-ki-button/design-extraction.md §0). Off-path by default: only
-     the glass variants set --_ki-button-backdrop-filter; everything else
-     (and consumers without the token loaded) resolves the `none` fallback.
-     Stencil does not autoprefix; the -webkit- alias ships for Safari. */
+  /* Only glass variants set the backdrop filter. The others use the none fallback. The prefixed
+   * declaration supports Safari. */
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-backdrop-filter: var(--_ki-button-backdrop-filter, none);
   backdrop-filter: var(--_ki-button-backdrop-filter, none);
   background-color: var(--_ki-button-bg);
 
-  /* MarsUI hover overlay painted as a flat gradient layer over the fill
-     (hover keeps the rest fill and composites White/5 or Black/3 on top).
-     At rest nothing paints: only the :hover blocks that use the overlay set
-     --_ki-button-overlay-image, so the default is background-image: none. */
+  /* Hover applies a flat gradient over the resting fill. Only variants using an overlay set the
+   * image, and the default is none. */
   background-image: var(--_ki-button-overlay-image, none);
   border-color: var(--_ki-button-border);
 
@@ -349,17 +339,9 @@
   z-index: -1;
 }
 
-/* Disabled resolves the variant and tone palette, keyed on
-   the inner native button rather than on the host. It is the one disabled
-   signal both hosts share: ki-button is form-associated and matches
-   :disabled (also under a disabled fieldset, where it carries no attribute);
-   ki-icon-button is not and can only show a reflected [disabled] attribute;
-   the button inside either one is :disabled in every case. Declared on the
-   element that paints, these values override whatever the host resolved —
-   the resting matrix and, with a pointer over it, the hover blocks — so
-   neither source order nor a :not() on every hover selector has to keep the
-   two apart. The hover overlay image is withdrawn here for the same reason;
-   the bevel goes off (Figma: borderless) by following the disabled border. */
+/* Both hosts share the native button's :disabled state, including a form-associated button inside
+ * a disabled fieldset. Set the palette on the element that paints so it wins over the host's
+ * hover and rest styles. Disabled state also clears the overlay and bevel. */
 :is(button:disabled, a:not([href])) {
   --_ki-button-bg: var(--_ki-button-disabled-bg);
   --_ki-button-fg: var(--_ki-button-disabled-fg);
@@ -377,12 +359,8 @@
 }
 
 :is(button, a):focus-visible {
-  /* MarsUI Focus/primary: 3px alpha spread ring, and the Figma focus column
-     removes ALL drop shadows while focused — the ring is the whole stack
-     (figma_notes 8003:300: focus = rest fill, border kept, shadows removed).
-     The opaque 2px outline stays as the WCAG 1.4.11-proof indicator: the
-     soft ring alone is below 3:1 against adjacent surfaces (documented
-     deviation, flagged for founder ratification). */
+  /* The 3px focus glow replaces the resting shadow. The opaque 2px outline provides 3:1 contrast
+   * where the glow alone cannot. */
   box-shadow: var(--ki-button-focus-ring-shadow);
   outline-color: var(--ki-button-focus-ring-color);
 }

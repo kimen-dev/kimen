@@ -54,7 +54,7 @@
       "--ki-motion-duration-medium-2": {
         "default": null,
         "deprecatedSince": null,
-        "description": "M3 md.sys.motion.duration.medium2 (300ms). onmars: MarsUI moderate step (240ms).",
+        "description": "Medium motion duration 2. Material 3 uses 300ms and Onmars uses 240ms.",
         "replacement": null,
         "required": false,
         "type": null
@@ -102,7 +102,7 @@
       "--ki-progress-indicator-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "MarsUI fills components with the med-em (500) tone of the ramp (marsui-design-dna.md §1; specs/002-ki-button/design-extraction.md §§2.1-2.4 delta 500-vs-high-em): progress indicator uses surface.primary-med-em.",
+        "description": "Fill of the progress indicator. Change it to adjust the accent on the completed portion.",
         "replacement": null,
         "required": false,
         "type": null

@@ -105,10 +105,8 @@
   font-size: var(--_ki-button-font-size);
   font-weight: var(--ki-button-font-weight);
 
-  /* The per-size gap tokens encode the COMPOSITE icon-to-text distance
-     (Figma root gap + Text_wrap padding, e.g. 2px + 4px = 6px at md). The
-     label now carries the Text_wrap Space/xs padding itself, so the flex gap
-     compensates to keep icon-to-text exactly at the composite. */
+  /* The gap token measures the full icon-to-text distance. Subtract the label's inline padding
+   * from the flex gap to preserve that distance. */
   gap: calc(var(--_ki-button-gap) - var(--ki-button-label-padding-inline));
   inline-size: 100%;
 
@@ -129,11 +127,8 @@
   );
   min-inline-size: var(--_ki-button-min-target);
 
-  /* Figma strokes are INNER: the 4px padding-block already contains the 1px
-     border, so the border width is subtracted to keep every size at exactly
-     24/32/40/48/56 (specs/002-ki-button/design-extraction.md §1). The same
-     convention applies inline: the Figma padding (10px at md) contains the
-     stroke, so edge-to-label stays exactly at the token value. */
+  /* Subtract the border width from both padding axes so the border fits inside the configured
+   * outer size and edge-to-label spacing. */
   padding-block: calc(var(--ki-button-padding-block) - var(--ki-button-border-width));
   padding-inline: calc(var(--_ki-button-padding-inline) - var(--ki-button-border-width));
   text-align: var(--ki-button-text-align);
@@ -143,9 +138,7 @@
 [part="label"] {
   min-inline-size: 0;
 
-  /* Figma Text_wrap carries its own Space/xs inline padding in every size
-     (8003:300): text-only edge-to-label = padding-inline + 4 (14px at md).
-     The flex gap above subtracts this so icon-to-text keeps the composite. */
+  /* The label has 4px inline padding. The flex gap compensates when an icon precedes the label. */
   padding-inline: var(--ki-button-label-padding-inline);
 }
 

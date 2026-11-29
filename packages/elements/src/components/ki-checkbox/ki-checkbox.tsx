@@ -507,8 +507,7 @@ export class KiCheckbox {
           <svg class="mark mark-check" viewBox="0 0 18 18" aria-hidden="true">
             <path d="M4 9.5 7.5 13 14 5" stroke="currentColor" />
           </svg>
-          {/* Indeterminate dash: 8x2 fully-rounded rect centered in the 18px
-              box (x 5..13 with round caps), per master 10030:982. */}
+          {/* The mixed-state dash is an 8 by 2 rounded rectangle centered in the 18px box. */}
           <svg class="mark mark-dash" viewBox="0 0 18 18" aria-hidden="true">
             <path d="M5 9h8" stroke="currentColor" />
           </svg>

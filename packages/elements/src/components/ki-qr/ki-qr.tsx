@@ -84,10 +84,8 @@ export class KiQr {
     const inFinder = (x: number, y: number): boolean =>
       finders.some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
 
-    // Data, timing, alignment and format modules render as one rect per
-    // dark module; the three finders render as dedicated ring + center
-    // rects so the theme's finder-radius token shapes them as continuous
-    // rounded rings (the MarsUI Type=round anatomy), never as dots.
+    // Rows render one rectangle per dark module. The finder rings and their center blocks
+    // render separately so the finder radius preserves continuous rings.
     const modules = [];
     for (let y = 0; y < matrix.size; y++) {
       for (let x = 0; x < matrix.size; x++) {
