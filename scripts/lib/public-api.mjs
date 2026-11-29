@@ -549,7 +549,13 @@ function compareModules(before, after, path, packageName, addChange, removals) {
     const afterModule = assertRecord(afterModules[subpath], `${modulePath.join('.')} candidate`);
     for (const key of ['target', 'declaration', 'elementBaseTypes']) {
       if (!isDeepStrictEqual(beforeModule[key], afterModule[key])) {
-        addChange('major', [...modulePath, key], key, packageName);
+        const addsStylesheetTypes =
+          key === 'declaration' &&
+          beforeModule.target.endsWith('.css') &&
+          beforeModule.target === afterModule.target &&
+          beforeModule.declaration === null &&
+          typeof afterModule.declaration === 'string';
+        addChange(addsStylesheetTypes ? 'minor' : 'major', [...modulePath, key], key, packageName);
       }
     }
     const beforeSymbols = assertRecord(

@@ -1,0 +1,41 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/exports/.~1css~1base.css": "2131e3b8792d9d62558ee1bd7b12c3d6cdb5d318d9d8ab9ddf0fd6a19b1f7e00",
+    "/packages/@kimen~1tokens/exports/.~1css~1core.css": "01b1992e7eb94d1a515a151dd86bc9ef79e29ae1bebcc2677336d947a0ac9469",
+    "/packages/@kimen~1tokens/exports/.~1css~1ki-*.css": "e69dd97620eca2708f5873eaf5a85f04b72d2b96914102f4c706436b52814605",
+    "/packages/@kimen~1tokens/exports/.~1css~1material3.css": "005444050c87046952fcbcae05a1e3624f26d09a8f49a777caa872a8855c5779",
+    "/packages/@kimen~1tokens/exports/.~1css~1tokens.css": "d3b44ab9e6f353d1fa98d667a3eaa38af59737441a20361773d34ba2c51f290a",
+    "/packages/@kimen~1tokens/modules/.~1css/declaration": "762761c5e5ab350cce9d6127b0a2b43b6aa2770412234e8c5159aefe2d0d989d",
+    "/packages/@kimen~1tokens/modules/.~1css~1base.css": "c96b95af7b6d90ab7815eb21a0d271420aa7f324d8b311cf7cf51b2735a94dbc",
+    "/packages/@kimen~1tokens/modules/.~1css~1base.css/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1base.css/target": "12989de886d5b73a06aeeacbf396829f220d72d0a6e10b38a4f13d2ce912af36",
+    "/packages/@kimen~1tokens/modules/.~1css~1base/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1core.css": "c96b95af7b6d90ab7815eb21a0d271420aa7f324d8b311cf7cf51b2735a94dbc",
+    "/packages/@kimen~1tokens/modules/.~1css~1core.css/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1core.css/target": "1601482ee6c9871c0de55e9ebbe9bf34ca27aa43b64508c4f8b72fa6c133d312",
+    "/packages/@kimen~1tokens/modules/.~1css~1core/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1ki-*.css": "c96b95af7b6d90ab7815eb21a0d271420aa7f324d8b311cf7cf51b2735a94dbc",
+    "/packages/@kimen~1tokens/modules/.~1css~1ki-*.css/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1ki-*.css/target": "d27f67c7023c94a731fbb22aa009f9b22d1a86d7eb80871ac1a3445e8a2f0f48",
+    "/packages/@kimen~1tokens/modules/.~1css~1ki-*/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1material3-fonts.css/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1material3.css": "c96b95af7b6d90ab7815eb21a0d271420aa7f324d8b311cf7cf51b2735a94dbc",
+    "/packages/@kimen~1tokens/modules/.~1css~1material3.css/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1material3.css/target": "1c1c9c461d8fdc618ecf50ce20766202c127cda315cf40766655d321db5ca14a",
+    "/packages/@kimen~1tokens/modules/.~1css~1material3/declaration": "762761c5e5ab350cce9d6127b0a2b43b6aa2770412234e8c5159aefe2d0d989d",
+    "/packages/@kimen~1tokens/modules/.~1css~1onmars-fonts.css/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1tokens.css": "c96b95af7b6d90ab7815eb21a0d271420aa7f324d8b311cf7cf51b2735a94dbc",
+    "/packages/@kimen~1tokens/modules/.~1css~1tokens.css/declaration": "1f2114d2d8a51bc85db1c5c40a4da9d09201d1bc79a3e533a2fc069bd50ffbaf",
+    "/packages/@kimen~1tokens/modules/.~1css~1tokens.css/target": "a7e13be933038fabb3985f067a9e86ba7494c8d72dc6b645c1e954945ccca1a5"
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Add TypeScript declarations and .css aliases for the @kimen/tokens stylesheet exports.",
+  "release": "minor",
+  "schemaVersion": 2
+}

@@ -30,6 +30,9 @@ npm install @kimen/react @kimen/tokens
 Peers: `react` and `react-dom` `^18 || ^19`. TypeScript needs
 `moduleResolution` set to `bundler` or `nodenext`.
 
+Both extensionless token stylesheet imports and their `.css` aliases are typed
+and work with TypeScript 6's strict side-effect import checks.
+
 ```tsx
 import { useState } from 'react';
 import { KiButton, KiInput } from '@kimen/react';
