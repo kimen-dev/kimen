@@ -1,5 +1,7 @@
 {
   "modes": [{"name":"reduced-transparency","media":"(prefers-reduced-transparency: reduce), (prefers-contrast: more)","activations":["[data-ki-transparency='reduce']","[data-ki-contrast='more']"]},{"name":"contrast-more","media":"(prefers-contrast: more)","activations":["[data-ki-contrast='more']"]}],
+  "floatingPanels": ["--ki-ai-label-popover-bg","--ki-breadcrumb-menu-bg","--ki-citation-preview-bg","--ki-combobox-listbox-bg","--ki-date-picker-bg","--ki-dialog-bg","--ki-dialog-fullscreen-bg","--ki-drawer-bg","--ki-menu-bg","--ki-popover-bg","--ki-search-view-bg","--ki-select-listbox-bg","--ki-time-input-list-bg","--ki-toast-bg","--ki-tooltip-bg","--ki-tooltip-rich-bg"],
+  "privateDefaults": [["--_ki-backdrop-filter-default","blur(var(--ki-effect-component-backdrop-blur))"],["--_ki-listbox-backdrop-filter-default","blur(var(--ki-blur-48))"]],
   "tokens": [
     ["accordion-divider-width",2],
     ["activity-size-dot",2],

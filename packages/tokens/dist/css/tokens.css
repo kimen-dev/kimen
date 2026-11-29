@@ -2621,7 +2621,7 @@
   --ki-select-disabled-border:var(--ki-outline-base-em);
   --ki-select-disabled-label-fg:var(--ki-text-base-em);
   --ki-select-placeholder-fg:var(--ki-text-supporting);
-  --ki-select-listbox-bg:var(--ki-surface-special-blur-base-light);
+  --ki-select-listbox-bg:var(--ki-surface-raised);
   --ki-select-listbox-bg-image:var(--ki-surface-image-listbox);
   --ki-select-listbox-backdrop-blur:var(--ki-blur-48); /* deprecated since 0.1.0, removed in 1.0.0: use --ki-select-listbox-backdrop-filter */
   --ki-select-listbox-backdrop-filter:var(--ki-effect-component-listbox-backdrop-filter);

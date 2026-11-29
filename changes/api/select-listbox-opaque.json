@@ -1,0 +1,29 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-select/cssProperties/--ki-select-listbox-bg": "c3d913c0c8f0303973bab76e9fe7c7edfda009911aafa02eeff8c44e9ffcb082",
+    "/packages/@kimen~1tokens/modules/.~1check-theme/symbols/ThemeFindingCode": "bfbb9267fcf1c7631b7048a34ef6715a611961141dc8ddd01bfb97249aff098e",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-select-listbox-bg": "66f6443d72b91802fe52a6b88da0458cf26c38a38d11a0f5803bfe16f56c853e",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-select-listbox-bg": "741ba6889504fa6f0486f3aa0426830c4e486ffe992d99690da1aa173b3bf130",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-select-listbox-bg": "66f6443d72b91802fe52a6b88da0458cf26c38a38d11a0f5803bfe16f56c853e",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-select-listbox-bg": "741ba6889504fa6f0486f3aa0426830c4e486ffe992d99690da1aa173b3bf130",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-select-listbox-bg": "67e31ba69750e5f8bacc8164eb06ee377944445cedda5a9311dc0923924070fe",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-select-listbox-bg": "bf13426de6404ad0160b91afa3d04c7d6a8fb30eb10be6ee238ed83f53a90959",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-select-listbox-bg": "66f6443d72b91802fe52a6b88da0458cf26c38a38d11a0f5803bfe16f56c853e",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-select-listbox-bg": "741ba6889504fa6f0486f3aa0426830c4e486ffe992d99690da1aa173b3bf130",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-select-listbox-bg": "66f6443d72b91802fe52a6b88da0458cf26c38a38d11a0f5803bfe16f56c853e",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-select-listbox-bg": "741ba6889504fa6f0486f3aa0426830c4e486ffe992d99690da1aa173b3bf130",
+    "/packages/@kimen~1tokens/tokens/--ki-select-listbox-bg/description": "46b02848bb3c0067a8b76bc6ddf6703b062e3ea8d977a371e7b1c90290e71f22"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "The onmars default for --ki-select-listbox-bg changes to the opaque raised surface.",
+  "release": "major",
+  "schemaVersion": 2
+}

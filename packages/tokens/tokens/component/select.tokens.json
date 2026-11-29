@@ -167,8 +167,8 @@
       },
       "listbox": {
         "bg": {
-          "$value": "{ki.surface.special.blur-base-light}",
-          "$description": "color used by the select component for listbox background (MarsUI Dropmenu panel Surface/Special/blur_base_light, opaque in onmars v2; pair with --ki-select-listbox-backdrop-filter)."
+          "$value": "{ki.surface.raised}",
+          "$description": "Fill for the floating listbox."
         },
         "bg-image": {
           "$value": "{ki.surface-image.listbox}",

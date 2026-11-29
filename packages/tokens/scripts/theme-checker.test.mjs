@@ -222,6 +222,52 @@ test('S10: declared preferences apply from a document or theme root to its desce
   );
 });
 
+test('S11: a floating panel with no backdrop filter warns at its final translucent fill', () => {
+  const css = `:root {
+    --ki-select-listbox-bg: #fff;
+    --ki-select-listbox-backdrop-filter: var(--glass-effect);
+    --glass-effect: NONE;
+    --ki-select-listbox-bg: light-dark(#fff, var(--glass-fill));
+    --glass-fill: rgb(36 36 36 / 80%);
+    --ki-combobox-listbox-bg: #135b;
+    --ki-combobox-listbox-backdrop-filter: none;
+    --ki-fab-menu-scrim-bg: rgba(0,0,0,.5);
+    --ki-fab-menu-scrim-backdrop-filter: none;
+    --ki-card-bg: #ffffffcc;
+    --ki-card-backdrop-filter: none;
+    --ki-popover-bg: #ffffffcc;
+    --ki-popover-backdrop-filter: blur(1rem);
+    --ki-menu-bg: #ffffffcc;
+  }
+  .other { --ki-menu-backdrop-filter: none; }
+  .solid { --ki-tooltip-bg: rgba(0,0,0,1); --ki-tooltip-backdrop-filter: none; }
+  .glass {
+    --ki-dialog-bg: #fff !important;
+    --ki-dialog-bg: #ffffffcc;
+    --ki-dialog-backdrop-filter: none;
+  }
+  .mixed {
+    --ki-popover-bg: color-mix(in srgb, #fff 80%, transparent);
+    --ki-popover-backdrop-filter: none;
+  }
+  .opaque-mix {
+    --ki-popover-bg: color-mix(in srgb, transparent 0%, #fff);
+    --ki-popover-backdrop-filter: none;
+  }`;
+  assert.deepEqual(
+    checkTheme(css).map(({ code, severity, token, line }) => [code, severity, token, line]),
+    [
+      ['unblurred-translucent-panel', 'warning', '--ki-select-listbox-bg', 5],
+      ['unblurred-translucent-panel', 'warning', '--ki-combobox-listbox-bg', 7],
+      ['unblurred-translucent-panel', 'warning', '--ki-popover-bg', 25],
+    ],
+  );
+});
+
+test('S11: onmars checks clean with the same rules as consumer themes', () => {
+  assert.deepEqual(checkTheme(readFileSync(filePath('../dist/css/tokens.css'), 'utf8')), []);
+});
+
 test('the CLI reports each mistake and preserves input order across files', () => {
   const clean = filePath('../dist/css/base.css');
   const result = cli('check-theme', fixture, clean, '--json');
@@ -238,6 +284,7 @@ test('the CLI reports each mistake and preserves input order across files', () =
       'type-mismatch',
       'type-mismatch',
       'type-mismatch',
+      'unblurred-translucent-panel',
       'mode-token',
     ],
   );

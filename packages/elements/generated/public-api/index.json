@@ -2553,7 +2553,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "export type ThemeFindingCode = 'unknown-token' | 'private-token' | 'unitless-dimension' | 'type-mismatch' | 'unread-token' | 'mode-token' | 'invalid-css' | 'unreadable-file';"
+                "signature": "export type ThemeFindingCode = 'unknown-token' | 'private-token' | 'unitless-dimension' | 'type-mismatch' | 'unread-token' | 'unblurred-translucent-panel' | 'mode-token' | 'invalid-css' | 'unreadable-file';"
               },
               "checkTheme": {
                 "kinds": [
@@ -4659,7 +4659,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "rgba(36,36,36,0.8)",
+                "--ki-select-listbox-bg": "#22201d",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -7689,7 +7689,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "rgba(255,255,255,0.8)",
+                "--ki-select-listbox-bg": "#f9f7f4",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -10719,7 +10719,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "#312f2b",
+                "--ki-select-listbox-bg": "#22201d",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -13749,7 +13749,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "#ffffff",
+                "--ki-select-listbox-bg": "#f9f7f4",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -16779,7 +16779,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "rgba(36,36,36,0.8)",
+                "--ki-select-listbox-bg": "#22201d",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -19809,7 +19809,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "rgba(255,255,255,0.8)",
+                "--ki-select-listbox-bg": "#f9f7f4",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -22839,7 +22839,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "#312f2b",
+                "--ki-select-listbox-bg": "#22201d",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -25869,7 +25869,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "#ffffff",
+                "--ki-select-listbox-bg": "#f9f7f4",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -28899,7 +28899,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "rgba(36,36,36,0.8)",
+                "--ki-select-listbox-bg": "#22201d",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -31929,7 +31929,7 @@
                 "--ki-select-line-height": "1.5rem",
                 "--ki-select-listbox-backdrop-blur": "24px",
                 "--ki-select-listbox-backdrop-filter": "none",
-                "--ki-select-listbox-bg": "rgba(255,255,255,0.8)",
+                "--ki-select-listbox-bg": "#f9f7f4",
                 "--ki-select-listbox-bg-image": "none",
                 "--ki-select-listbox-max-block-size": "20rem",
                 "--ki-select-listbox-offset": "0.25rem",
@@ -94695,9 +94695,9 @@
             "type": "other"
           },
           "--ki-select-listbox-bg": {
-            "default": "#ffffffcc",
+            "default": "#f9f7f4",
             "deprecatedSince": null,
-            "description": "color used by the select component for listbox background (MarsUI Dropmenu panel Surface/Special/blur_base_light, opaque in onmars v2; pair with --ki-select-listbox-backdrop-filter).",
+            "description": "Fill for the floating listbox.",
             "replacement": null,
             "required": false,
             "type": null
@@ -102757,5 +102757,5 @@
       }
     }
   },
-  "surfaceSha256": "22cb5255e74ca0c643f3d421cebe47c5c5d2131a7febb5c0f34056f7f62394ea"
+  "surfaceSha256": "c6b0e2cb69c879f11ca2cdbaeba8923fd1a5fc15bc5c1d60213a0dc267d894c9"
 }
