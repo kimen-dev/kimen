@@ -114,7 +114,7 @@
         "$description": "Glyph size of a fullscreen view action."
       },
       "modal-row-height": {
-        "$value": "{ki.layout.spacing.13xl}",
+        "$value": "{ki.menu-layout.touch-row-min}",
         "$description": "Minimum height of a fullscreen row."
       },
       "view-divider": {

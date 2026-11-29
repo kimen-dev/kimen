@@ -30,6 +30,7 @@ const references = {
   'option-active-bg': 'menu-item-hover-bg',
   'option-height': 'menu-item-height',
   'option-touch-height': 'menu-touch-target',
+  'modal-row-height': 'menu-touch-target',
   'option-padding-block': 'menu-item-padding',
   'option-padding-inline': 'menu-inline-padding',
   'option-radius': 'menu-item-radius',
