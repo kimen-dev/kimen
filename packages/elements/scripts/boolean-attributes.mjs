@@ -95,6 +95,7 @@ const PARSED_EXCEPTION =
 const ATTRIBUTE_EXCEPTION =
   /newValue = newValue === null \|\| newValue === "false" && !isFormAssociated \? false : true;/gu;
 const VDOM_ATTRIBUTE = /let xlink = false;/gu;
+const FORM_CALLBACK = /Object\.defineProperty\(prototype, cbName, \{(\s+)value\(\.\.\.args\) \{/gu;
 
 function replaceOnce(source, pattern, replacement, label) {
   const found = source.match(pattern)?.length ?? 0;
@@ -103,7 +104,10 @@ function replaceOnce(source, pattern, replacement, label) {
       `boolean-attributes: expected one ${label} in Stencil's client runtime, found ${String(found)}`,
     );
   }
-  return source.replace(pattern, () => replacement);
+  return source.replace(
+    pattern,
+    typeof replacement === 'function' ? replacement : () => replacement,
+  );
 }
 
 export function kimenBooleanAttributes(source, booleanDefaults = readBooleanDefaults()) {
@@ -130,7 +134,18 @@ export function kimenBooleanAttributes(source, booleanDefaults = readBooleanDefa
     'if (newValue === false && flags & 4 && kimenBooleanDefault(elm, memberName) !== false) newValue = "false"; let xlink = false;',
     'VDOM attribute reflection',
   );
-  return `const kimenBooleanDefaults = ${JSON.stringify(booleanDefaults)}; const kimenBooleanDefault = (host, attr) => { const value = kimenBooleanDefaults[attr] ?? kimenBooleanDefaults[host.localName + "/" + attr]; return value === 2 ? void 0 : value === 1; }; ${reflected}`;
+  const callbacks = replaceOnce(
+    reflected,
+    FORM_CALLBACK,
+    // Removing `disabled="false"` while an element upgrades changes its
+    // disabled state twice, and WebKit delivers the upgrade's stale
+    // formDisabledCallback(true) after the formDisabledCallback(false) of the
+    // removal. Hand every component the state the element is in instead.
+    (_match, space) =>
+      `Object.defineProperty(prototype, cbName, {${space}value(...args) { if (cbName === "formDisabledCallback") args = [this.matches(":disabled")];`,
+    'form-associated callback proxy',
+  );
+  return `const kimenBooleanDefaults = ${JSON.stringify(booleanDefaults)}; const kimenBooleanDefault = (host, attr) => { const value = kimenBooleanDefaults[attr] ?? kimenBooleanDefaults[host.localName + "/" + attr]; return value === 2 ? void 0 : value === 1; }; ${callbacks}`;
 }
 
 export const booleanAttributes = {
