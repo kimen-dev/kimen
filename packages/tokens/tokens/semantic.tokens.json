@@ -1,13 +1,5 @@
 {
   "ki": {
-    "button": {
-      "sm": {
-        "radius": {
-          "$value": "{ki.radius.component.sm}",
-          "$description": "Corner radius for sm buttons, linked to the component radius scale."
-        }
-      }
-    },
     "surface-image": {
       "none": {
         "$type": "other",

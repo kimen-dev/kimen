@@ -199,11 +199,9 @@
   --ki-space-26xl:10rem;
   --ki-space-minus-md:-0.5rem;
   --ki-scale-unit:1;
-  --ki-scale-zero:0;
   --ki-scale-icon-stroke:2;
   --ki-scale-compact:0.75;
   --ki-scale-activity-pulse-min:0.7;
-  --ki-scale-pressed:0.98;
   --ki-transform-none:none;
   --ki-transform-control-press:scale(0.98);
   --ki-radius-0:0px;
@@ -377,7 +375,6 @@
   --ki-font-letter-spacing-sm:-0.03em;
   --ki-font-letter-spacing-md:-0.05em;
   --ki-font-letter-spacing-lg:-0.07em;
-  --ki-button-sm-radius:var(--ki-radius-component-sm);
   --ki-surface-image-none:none;
   --ki-surface-image-dialog:none;
   --ki-surface-image-listbox:none;
@@ -785,8 +782,6 @@
   --ki-motion-distance-sm:var(--ki-space-xs);
   --ki-motion-distance-md:var(--ki-space-md);
   --ki-motion-scale-activity-pulse-min:var(--ki-scale-activity-pulse-min);
-  --ki-motion-scale-pressed:var(--ki-scale-pressed);
-  --ki-motion-scale-none:none;
   --ki-motion-transform-none:var(--ki-transform-none);
   --ki-motion-transform-control-press:var(--ki-transform-control-press);
   --ki-activity-size-ring-sm:var(--ki-space-3xl);

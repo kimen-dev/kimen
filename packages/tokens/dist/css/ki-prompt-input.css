@@ -1,13 +1,5 @@
 :where(:root),
 :where([data-ki-theme]) {
-  --ki-button-sm-height:var(--ki-space-10xl);
-  --ki-button-sm-padding-inline:var(--ki-space-md);
-  --ki-button-sm-gap:var(--ki-space-sm);
-  --ki-button-sm-font-size:var(--ki-typography-size-body-1);
-  --ki-button-sm-line-height:var(--ki-typography-line-height-body-1);
-  --ki-button-sm-icon-size:var(--ki-space-3xl);
-  --ki-button-sm-spinner-size:var(--ki-space-3xl);
-  --ki-button-sm-min-target:var(--ki-space-7xl);
   --ki-button-xs-height:var(--ki-space-7xl);
   --ki-button-xs-padding-inline:var(--ki-space-sm);
   --ki-button-xs-gap:var(--ki-space-xs);
@@ -17,6 +9,15 @@
   --ki-button-xs-icon-size:var(--ki-space-2xl);
   --ki-button-xs-spinner-size:var(--ki-space-2xl);
   --ki-button-xs-min-target:var(--ki-space-7xl);
+  --ki-button-sm-height:var(--ki-space-10xl);
+  --ki-button-sm-padding-inline:var(--ki-space-md);
+  --ki-button-sm-gap:var(--ki-space-sm);
+  --ki-button-sm-radius:var(--ki-radius-component-sm);
+  --ki-button-sm-font-size:var(--ki-typography-size-body-1);
+  --ki-button-sm-line-height:var(--ki-typography-line-height-body-1);
+  --ki-button-sm-icon-size:var(--ki-space-3xl);
+  --ki-button-sm-spinner-size:var(--ki-space-3xl);
+  --ki-button-sm-min-target:var(--ki-space-7xl);
   --ki-button-md-height:var(--ki-space-12xl);
   --ki-button-md-padding-inline:var(--ki-space-lg);
   --ki-button-md-gap:var(--ki-space-sm);
@@ -298,9 +299,8 @@
   --ki-chip-inset:var(--ki-control-compact-pill-inset);
   --ki-chip-inset-sm:var(--ki-control-compact-pill-inset-sm);
   --ki-chip-inset-action:var(--ki-control-compact-pill-inset-action);
-  --ki-chip-grip-inset:var(--ki-control-compact-pill-inset-action);
   --ki-chip-gap:var(--ki-control-compact-pill-gap);
-  --ki-chip-radius:var(--ki-button-sm-radius);
+  --ki-chip-radius:var(--ki-control-compact-pill-radius);
   --ki-chip-border-width:var(--ki-control-compact-pill-border-width);
   --ki-chip-bg-image:var(--ki-control-compact-pill-bg-image);
   --ki-chip-backdrop-filter:var(--ki-control-compact-pill-backdrop-filter);
@@ -311,9 +311,9 @@
   --ki-chip-hover-fg:var(--ki-text-high-em);
   --ki-chip-pressed-bg:var(--ki-surface-s3);
   --ki-chip-pressed-fg:var(--ki-text-high-em);
-  --ki-chip-selected-bg:var(--ki-button-secondary-selected-bg);
-  --ki-chip-selected-fg:var(--ki-button-secondary-selected-fg);
-  --ki-chip-selected-border:var(--ki-chip-selected-bg);
+  --ki-chip-selected-bg:var(--ki-surface-primary-low-em);
+  --ki-chip-selected-fg:var(--ki-text-primary-on-primary-light);
+  --ki-chip-selected-border:var(--ki-outline-primary-high-em);
   --ki-chip-input-bg:var(--ki-surface-s2);
   --ki-chip-input-fg:var(--ki-text-high-em);
   --ki-chip-assist-icon-fg:var(--ki-text-primary-high-em);
@@ -329,7 +329,6 @@
   --ki-chip-font-weight:var(--ki-typography-weight-body-medium);
   --ki-chip-line-height:var(--ki-typography-line-height-body-1);
   --ki-chip-line-height-sm:var(--ki-typography-line-height-caption-2);
-  --ki-chip-selected-radius:var(--ki-button-toggle-selected-radius);
   --ki-icon-button-xs-size:var(--ki-space-7xl);
   --ki-icon-button-xs-icon-size:var(--ki-space-3xl);
   --ki-icon-button-xs-spinner-size:var(--ki-space-3xl);
@@ -379,10 +378,6 @@
   --ki-prompt-input-border:var(--ki-outline-control);
   --ki-prompt-input-border-width:var(--ki-control-multiline-border-width);
   --ki-prompt-input-radius:var(--ki-radius-big-component-xs);
-  --ki-prompt-input-focus-ring-color:var(--ki-focus-ring-color);
-  --ki-prompt-input-focus-ring-width:var(--ki-focus-ring-width);
-  --ki-prompt-input-focus-ring-offset:var(--ki-focus-ring-offset);
-  --ki-prompt-input-focus-ring-shadow:var(--ki-focus-primary);
   --ki-prompt-input-padding:var(--ki-space-md);
   --ki-prompt-input-editor-padding-block:var(--ki-space-xs);
   --ki-prompt-input-editor-padding-inline:var(--ki-space-md);

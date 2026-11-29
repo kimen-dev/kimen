@@ -107,15 +107,8 @@ test('S2 every registered tag has its own token sheet, and the core exists', () 
 
 test('S1 the ki-button sheet declares the button tokens and no other component token', () => {
   const names = customProperties(sheet('ki-button.css'));
-  const sharedRadius = '--ki-button-sm-radius';
-  const core = mainRule(sheet('core.css'), FULL_SELECTOR);
-  assert.ok(core.declarations.has(sharedRadius));
-  assert.equal(core.declarations.get(sharedRadius), fullMain.declarations.get(sharedRadius));
   const button = [...fullNames].filter(
-    (name) =>
-      name.startsWith('--ki-button-') &&
-      !name.startsWith('--ki-button-group-') &&
-      name !== sharedRadius,
+    (name) => name.startsWith('--ki-button-') && !name.startsWith('--ki-button-group-'),
   );
   const buttonModeValues = button
     .flatMap((name) => MODES.map((mode) => modeValueName(mode, name)))

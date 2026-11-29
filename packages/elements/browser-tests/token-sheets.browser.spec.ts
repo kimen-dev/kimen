@@ -274,6 +274,13 @@ describe('themes, preference modes and overrides restyle a split page as a full 
     expect(buttonIn(wrapper).getBoundingClientRect().height).toBe(48);
   });
 
+  it('S5 a small button corner override on the root wins when it loads before the core', async () => {
+    loadSheets(':root { --ki-button-sm-radius: 3px; }', coreCss, kiButtonCss);
+    const wrapper = await mount('<ki-button size="sm">Save</ki-button>');
+
+    expect(getComputedStyle(buttonSurface(buttonIn(wrapper))).borderRadius).toBe('3px');
+  });
+
   it('S6 a Material 3 region restyles a split-sheet component as it does with the full sheet', async () => {
     const html = '<ki-button variant="primary">Save</ki-button>';
     const { full, split } = await compare(html, [coreCss, kiButtonCss], {

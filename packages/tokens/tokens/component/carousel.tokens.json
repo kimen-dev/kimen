@@ -6,7 +6,7 @@
         "$description": "Gap between carousel slides and between the viewport and the controls."
       },
       "radius": {
-        "$value": "{ki.card.radius}",
+        "$value": "{ki.radius.component.xl}",
         "$description": "Corner radius shared by the carousel viewport and slide surfaces."
       },
       "intrinsic-inline-size": {
@@ -46,7 +46,7 @@
         "$description": "Resting elevation of the carousel controls."
       },
       "control-radius": {
-        "$value": "{ki.button.sm.radius}",
+        "$value": "{ki.radius.component.sm}",
         "$description": "Corner radius of the carousel controls."
       },
       "control-border": {

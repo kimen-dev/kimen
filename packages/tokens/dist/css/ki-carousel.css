@@ -1,34 +1,7 @@
 :where(:root),
 :where([data-ki-theme]) {
-  --ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
-  --ki-card-fg:var(--ki-text-high-em);
-  --ki-card-border-color:var(--ki-outline-low-em);
-  --ki-card-border-width:var(--ki-size-border-hairline);
-  --ki-card-radius:var(--ki-radius-component-xl);
-  --ki-card-elevation:var(--ki-elevation-none);
-  --ki-card-gap:var(--ki-space-xl);
-  --ki-card-media-padding:var(--ki-space-md);
-  --ki-card-padding-block:var(--ki-space-3xl);
-  --ki-card-media-radius:var(--ki-radius-big-component-sm);
-  --ki-card-header-padding:var(--ki-space-3xl);
-  --ki-card-body-padding:var(--ki-space-3xl);
-  --ki-card-footer-padding:var(--ki-space-3xl);
-  --ki-card-bg-image:var(--ki-surface-image-none);
-  --ki-card-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-card-elevated-bg:var(--ki-surface-s1);
-  --ki-card-elevated-fg:var(--ki-text-high-em);
-  --ki-card-elevated-shadow:var(--ki-elevation-e1);
-  --ki-card-filled-bg:var(--ki-surface-s2);
-  --ki-card-filled-fg:var(--ki-text-high-em);
-  --ki-card-outlined-bg:var(--ki-surface-s0);
-  --ki-card-outlined-fg:var(--ki-text-high-em);
-  --ki-card-outlined-border:var(--ki-outline-low-em);
-  --ki-card-outlined-border-width:var(--ki-size-border-hairline);
-  --ki-card-hover-shadow:var(--ki-elevation-e2);
-  --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
-  --ki-card-title-family:var(--ki-typography-family-heading);
   --ki-carousel-gap:var(--ki-space-xl);
-  --ki-carousel-radius:var(--ki-card-radius);
+  --ki-carousel-radius:var(--ki-radius-component-xl);
   --ki-carousel-intrinsic-inline-size:var(--ki-size-surface-sm);
   --ki-carousel-preview-min-inline-size:var(--ki-control-size-sm);
   --ki-carousel-full-screen-block-size:var(--ki-size-surface-xs);
@@ -38,7 +11,7 @@
   --ki-carousel-control-bg-image:var(--ki-surface-image-none);
   --ki-carousel-control-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
   --ki-carousel-control-shadow:var(--ki-elevation-none);
-  --ki-carousel-control-radius:var(--ki-button-sm-radius);
+  --ki-carousel-control-radius:var(--ki-radius-component-sm);
   --ki-carousel-control-border:var(--ki-icon-button-outline-rest-border);
   --ki-carousel-control-size:var(--ki-icon-button-sm-size);
   --ki-carousel-control-icon-size:var(--ki-icon-button-sm-icon-size);
@@ -96,16 +69,12 @@
   --ki-indicator-dot-current-hole-block-size:var(--ki-space-sm);
   --ki-indicator-motion-duration:var(--ki-motion-duration-fast);
   --ki-indicator-motion-easing:var(--ki-motion-easing-standard);
-  --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
-  --ki-contrast-more-card-border-color:var(--ki-outline-strong);
   --ki-contrast-more-indicator-dot-color:var(--ki-outline-strong);
 }
 
 @media (prefers-contrast: more) {
   :root,
   :where([data-ki-theme]) {
-    --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
-    --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
     --ki-indicator-dot-color:var(--ki-contrast-more-indicator-dot-color) !important;
   }
 }
@@ -113,7 +82,5 @@
 :root:where([data-ki-contrast='more']),
 :where([data-ki-theme]:is([data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
-  --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
-  --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
   --ki-indicator-dot-color:var(--ki-contrast-more-indicator-dot-color) !important;
 }

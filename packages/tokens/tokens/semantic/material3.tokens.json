@@ -1,13 +1,5 @@
 {
   "ki": {
-    "button": {
-      "sm": {
-        "radius": {
-          "$value": "{ki.radius.round}",
-          "$description": "Material 3 dimension used by the button component for sm radius."
-        }
-      }
-    },
     "surface-image": {
       "dialog": {
         "$value": "none"

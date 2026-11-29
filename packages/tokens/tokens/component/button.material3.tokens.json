@@ -7,6 +7,12 @@
           "$description": "Material 3 dimension used by the button component for xs radius."
         }
       },
+      "sm": {
+        "radius": {
+          "$value": "{ki.radius.round}",
+          "$description": "Material 3 dimension used by the button component for sm radius."
+        }
+      },
       "md": {
         "radius": {
           "$value": "{ki.radius.round}",
