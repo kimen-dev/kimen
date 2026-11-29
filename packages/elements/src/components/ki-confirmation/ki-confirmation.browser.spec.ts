@@ -4,6 +4,7 @@ import pageCss from '@kimen/tokens/css/base?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { defineCustomElement as defineCheckbox } from '../../../dist/components/ki-checkbox.js';
 import { defineCustomElement } from '../../../dist/components/ki-confirmation.js';
 
 const browser = commands as unknown as {
@@ -25,6 +26,7 @@ const remember = () => page.getByRole('checkbox', { name: rememberLabel });
 
 beforeAll(() => {
   defineCustomElement();
+  defineCheckbox();
   styles.textContent = tokensCss + pageCss;
   document.head.append(styles);
   document.body.append(fixture);
@@ -436,6 +438,14 @@ it('S22: the inline tool identifier uses a tighter gap than the five sections', 
     expect(getComputedStyle(action).display).toBe('inline');
     expect(getComputedStyle(header).rowGap).toBe('4px');
     expect(getComputedStyle(surface).rowGap).toBe('12px');
+    // Beneath the question, 4px below it and start-aligned, at caption size.
+    const question = header.querySelector('h3')?.getBoundingClientRect();
+    const identifier = action.closest('header > *')?.getBoundingClientRect();
+    if (!question || !identifier) throw new Error('Expected the question and its identifier');
+    expect(identifier.top - question.bottom).toBeCloseTo(4);
+    expect(identifier.left).toBeCloseTo(question.left);
+    expect(getComputedStyle(action).fontSize).toBe('12px');
+    expect(getComputedStyle(action).lineHeight).toBe('16px');
 
     const sections = [
       header,
@@ -499,6 +509,68 @@ it('S23: Space selects the themed conversation preference without dispatching a 
   } finally {
     fixture.removeEventListener('click', enclosing);
     fixture.removeEventListener('change', enclosing);
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S23: the conversation preference paints the box, mark and label gap of ki-checkbox', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const host = mount({ remember: true });
+    const reference = document.createElement('ki-checkbox') as HTMLElement & { checked: boolean };
+    reference.textContent = 'Reference preference';
+    fixture.append(reference);
+    const referenceControl = page.getByRole('checkbox', { name: 'Reference preference' });
+    await expect.element(remember()).toBeVisible();
+    await expect.element(referenceControl).toBeVisible();
+    const label = host.shadowRoot?.querySelector('label[part="remember"]');
+    const box = label?.querySelector('.remember-box');
+    const text = label?.querySelector('span');
+    const mark = box?.querySelector('path');
+    const referenceRoot = reference.shadowRoot;
+    const referenceLabel = referenceRoot?.querySelector('label');
+    const referenceBox = referenceRoot?.querySelector('[part="control"]');
+    const referenceText = referenceRoot?.querySelector('[part="label"]');
+    const referenceMark = referenceRoot?.querySelector('.mark-check path');
+    if (!label || !box || !text || !mark) throw new Error('Expected the preference drawing');
+    if (!referenceLabel || !referenceBox || !referenceText || !referenceMark) {
+      throw new Error('Expected the reference checkbox drawing');
+    }
+    // The painted box, its position on the label's first line and the gap to
+    // the label text, as ki-checkbox draws them from the same tokens.
+    const drawing = (row: Element, control: Element, caption: Element) => {
+      const style = getComputedStyle(control);
+      const rowStyle = getComputedStyle(row);
+      const controlRect = control.getBoundingClientRect();
+      return {
+        size: `${style.inlineSize} x ${style.blockSize}`,
+        border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`,
+        radius: style.borderStartStartRadius,
+        background: `${style.backgroundColor} ${style.backgroundImage}`,
+        shadow: style.boxShadow,
+        lineOffset: controlRect.top - row.getBoundingClientRect().top,
+        labelGap: caption.getBoundingClientRect().left - controlRect.right,
+        label: `${rowStyle.fontSize}/${rowStyle.lineHeight} ${rowStyle.fontWeight} ${rowStyle.color}`,
+      };
+    };
+    expect(drawing(label, box, text)).toEqual(drawing(referenceLabel, referenceBox, referenceText));
+    expect(getComputedStyle(mark).visibility).toBe('hidden');
+
+    expect(await host.focusPrompt()).toBe(true);
+    await userEvent.keyboard('{Tab}');
+    await userEvent.keyboard(' ');
+    await expect.element(remember()).toBeChecked();
+    // Compare the checked paint without the focus ring the reference lacks.
+    (remember().element() as HTMLInputElement).blur();
+    reference.checked = true;
+    await expect.element(referenceControl).toBeChecked();
+    // The reference paints its checked state from the reflected attribute.
+    await expect.poll(() => reference.hasAttribute('checked')).toBe(true);
+    expect(drawing(label, box, text)).toEqual(drawing(referenceLabel, referenceBox, referenceText));
+    expect(getComputedStyle(mark).visibility).toBe('visible');
+    expect(getComputedStyle(referenceMark.parentElement as Element).opacity).toBe('1');
+    expect(getComputedStyle(mark).stroke).toBe(getComputedStyle(referenceMark).stroke);
+  } finally {
     await browser.emulateReducedMotion(null);
   }
 });
