@@ -39,16 +39,28 @@ function shippedStyle(component: unknown): string {
   return style;
 }
 
+function declarations(block: string): Map<string, string> {
+  const properties = new Map<string, string>();
+  for (const declaration of block.split(';')) {
+    const colon = declaration.indexOf(':');
+    if (colon !== -1) {
+      properties.set(declaration.slice(0, colon).trim(), declaration.slice(colon + 1).trim());
+    }
+  }
+  return properties;
+}
+
 // Every declaration block that sets user-select also sets the prefixed name
 // to the same value.
 function unprefixedUserSelectBlocks(css: string): string[] {
   return css
+    .replace(/\/\*[\s\S]*?\*\//gu, '')
     .split(/[{}]/u)
-    .filter((block) => /(?:^|[;\s])user-select\s*:/u.test(block))
     .filter((block) => {
-      const value = /(?:^|[;\s])user-select\s*:\s*([\w-]+)/u.exec(block)?.[1];
-      return !new RegExp(`-webkit-user-select\\s*:\\s*${String(value)}(?:[;\\s]|$)`, 'u').test(
-        block,
+      const properties = declarations(block);
+      return (
+        properties.has('user-select') &&
+        properties.get('-webkit-user-select') !== properties.get('user-select')
       );
     });
 }
