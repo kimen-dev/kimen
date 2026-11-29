@@ -300,7 +300,11 @@ it('S12: the close button uses the primary FAB colors and the item uses its own 
   expect(getComputedStyle(trigger).backgroundColor).not.toBe('rgb(18, 52, 86)');
   await create.click();
   await expect.element(message).toBeVisible();
-  await parkPointer();
+  // The open menu's scrim covers parkPointer()'s probe, which then leaves the
+  // pointer on the trigger, now painted in its hover state. Rest it on the
+  // scrim, away from the trigger and the items.
+  await userEvent.hover(part(host, 'scrim'));
+  await expect.poll(() => trigger.matches(':hover')).toBe(false);
 
   await expect.poll(() => getComputedStyle(trigger).backgroundColor).toBe('rgb(18, 52, 86)');
   expect(getComputedStyle(trigger).color).toBe('rgb(255, 255, 255)');
