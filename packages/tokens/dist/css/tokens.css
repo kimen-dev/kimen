@@ -1731,6 +1731,7 @@
   --ki-date-picker-radius:var(--ki-corner-calendar-surface);
   --ki-date-picker-day-size:var(--ki-control-size-md);
   --ki-date-picker-day-radius:var(--ki-control-radius-item);
+  --ki-date-picker-nav-disabled-fg:var(--ki-text-muted);
   --ki-date-picker-selected-bg:var(--ki-surface-primary-med-em);
   --ki-date-picker-selected-fg:var(--ki-text-primary-on-primary);
   --ki-date-picker-range-bg:var(--ki-surface-primary-low-em);
@@ -1793,8 +1794,8 @@
   --ki-dialog-body-padding-block-start:var(--ki-space-5xl);
   --ki-dialog-body-padding-block-end:var(--ki-space-5xl);
   --ki-dialog-body-padding-inline:var(--ki-space-5xl);
-  --ki-dialog-footer-padding-block-start:var(--ki-space-3xl);
-  --ki-dialog-footer-padding-block-end:var(--ki-space-3xl);
+  --ki-dialog-footer-padding-block-start:var(--ki-space-7xl);
+  --ki-dialog-footer-padding-block-end:var(--ki-space-7xl);
   --ki-dialog-footer-padding-inline:var(--ki-space-5xl);
   --ki-dialog-divider-width:var(--ki-size-border-hairline);
   --ki-dialog-divider-color:var(--ki-outline-base-em);

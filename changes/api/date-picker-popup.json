@@ -1,0 +1,39 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-date-picker/cssProperties/--ki-date-picker-nav-disabled-fg": "ce6ad39fd02dd3e0e794c7600f03347217b2765c1fb76b0e2d938b90f93801f4",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-date-picker-nav-disabled-fg": "678d00c0ad82bb500cb57dd081043f2233a78b76dd5d70a00581baef5317bcc6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-date-picker-nav-disabled-fg": "8ea4f104424efdc42bc8d51a71a09f680211c649be1a5dd9762f1914ed04d958",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-date-picker-nav-disabled-fg": "678d00c0ad82bb500cb57dd081043f2233a78b76dd5d70a00581baef5317bcc6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-date-picker-nav-disabled-fg": "8ea4f104424efdc42bc8d51a71a09f680211c649be1a5dd9762f1914ed04d958",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-date-picker-nav-disabled-fg": "678d00c0ad82bb500cb57dd081043f2233a78b76dd5d70a00581baef5317bcc6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-date-picker-nav-disabled-fg": "8ea4f104424efdc42bc8d51a71a09f680211c649be1a5dd9762f1914ed04d958",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-date-picker-nav-disabled-fg": "678d00c0ad82bb500cb57dd081043f2233a78b76dd5d70a00581baef5317bcc6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-date-picker-nav-disabled-fg": "8ea4f104424efdc42bc8d51a71a09f680211c649be1a5dd9762f1914ed04d958",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-date-picker-nav-disabled-fg": "678d00c0ad82bb500cb57dd081043f2233a78b76dd5d70a00581baef5317bcc6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-date-picker-nav-disabled-fg": "8ea4f104424efdc42bc8d51a71a09f680211c649be1a5dd9762f1914ed04d958",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-date-picker": "fb03cda441fe8e2b0953d22fbef2bf0e4ea017b783ea9c413f346537145224fa",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-date-picker-nav-disabled-fg": "09a510d13e1d3081f71cbec2b125c7c8b46f78c22524d75178108edf62d5dbde",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-date-picker-nav-disabled-fg": "a10ead9045335ee3be9a9f2f9b007df6bdaf09863ddbcad1a205c580ccfb02f3",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-date-picker-nav-disabled-fg": "09a510d13e1d3081f71cbec2b125c7c8b46f78c22524d75178108edf62d5dbde",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-date-picker-nav-disabled-fg": "a10ead9045335ee3be9a9f2f9b007df6bdaf09863ddbcad1a205c580ccfb02f3",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-date-picker-nav-disabled-fg": "09a510d13e1d3081f71cbec2b125c7c8b46f78c22524d75178108edf62d5dbde",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-date-picker-nav-disabled-fg": "a10ead9045335ee3be9a9f2f9b007df6bdaf09863ddbcad1a205c580ccfb02f3",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-date-picker-nav-disabled-fg": "09a510d13e1d3081f71cbec2b125c7c8b46f78c22524d75178108edf62d5dbde",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-date-picker-nav-disabled-fg": "a10ead9045335ee3be9a9f2f9b007df6bdaf09863ddbcad1a205c580ccfb02f3",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-date-picker-nav-disabled-fg": "09a510d13e1d3081f71cbec2b125c7c8b46f78c22524d75178108edf62d5dbde",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-date-picker-nav-disabled-fg": "a10ead9045335ee3be9a9f2f9b007df6bdaf09863ddbcad1a205c580ccfb02f3",
+    "/packages/@kimen~1tokens/tokens/--ki-date-picker-nav-disabled-fg": "6805ff662121e3001fe1d931cf091e433bc38766954f6b37a86e905533735516"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Keep the calendar usable in short windows and expose disabled month arrow ink as a date-picker token.",
+  "release": "major",
+  "schemaVersion": 2
+}

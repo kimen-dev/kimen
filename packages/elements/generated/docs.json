@@ -17303,6 +17303,11 @@
           "default": "var(--ki-typography-family-heading)"
         },
         {
+          "name": "--ki-date-picker-nav-disabled-fg",
+          "description": "Ink of unavailable month arrows.",
+          "default": "var(--ki-text-muted)"
+        },
+        {
           "name": "--ki-date-picker-outside-bg",
           "description": "Fill behind dates in neighboring months.",
           "default": "var(--ki-surface-raised)"
@@ -37602,7 +37607,7 @@
           "mutable": false,
           "attr": "icon-name",
           "reflectToAttr": false,
-          "docs": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.",
+          "docs": "Lucide icon name. Import custom names before mounting. Unavailable names use star.",
           "docsTags": [
             {
               "name": "default",
@@ -37717,7 +37722,7 @@
           "mutable": false,
           "attr": "option-label",
           "reflectToAttr": false,
-          "docs": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.",
+          "docs": "Accessible name pattern for the other choices. Use {value} for the choice.",
           "docsTags": [
             {
               "name": "default",
@@ -37746,7 +37751,7 @@
           "mutable": false,
           "attr": "option-singular-label",
           "reflectToAttr": false,
-          "docs": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.",
+          "docs": "Accessible name pattern for the one-star choice. Use {value} for the choice.",
           "docsTags": [
             {
               "name": "default",

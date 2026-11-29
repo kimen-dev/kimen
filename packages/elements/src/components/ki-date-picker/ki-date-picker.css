@@ -108,7 +108,10 @@ ki-icon {
     (var(--ki-layout-spacing-xl) + var(--ki-control-border-width))
   );
   max-inline-size: 100vi;
-  max-block-size: calc(100% - var(--ki-layout-spacing-xs));
+
+  /* Size the calendar independently of each anchor area's available space. */
+  block-size: max-content;
+  max-block-size: calc(100dvb - 2 * var(--ki-layout-spacing-xs));
   overflow: auto;
   margin: 0;
   margin-block-start: var(--ki-layout-spacing-xs);
@@ -118,8 +121,8 @@ ki-icon {
   position-try-fallbacks:
     flip-block,
     flip-inline,
-    flip-block flip-inline;
-  position-try-order: most-block-size;
+    flip-block flip-inline,
+    --ki-date-picker-in-window;
   justify-self: start;
   color: var(--ki-date-picker-fg);
   background-color: var(--ki-date-picker-bg);
@@ -130,12 +133,23 @@ ki-icon {
   box-shadow: var(--ki-date-picker-shadow);
 }
 
+@position-try --ki-date-picker-in-window {
+  position-area: none;
+  inset: 0;
+  margin: auto;
+}
+
 .calendar-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   margin-block-end: var(--ki-layout-spacing-md);
   text-align: center;
+}
+
+.calendar-header [aria-disabled="true"] {
+  color: var(--ki-date-picker-nav-disabled-fg);
+  cursor: default;
 }
 
 :dir(ltr) .next ki-icon,
@@ -281,7 +295,8 @@ th {
     border: var(--ki-control-border-width) solid CanvasText;
   }
 
-  .day[aria-disabled="true"] {
+  .day[aria-disabled="true"],
+  .calendar-header [aria-disabled="true"] {
     color: GrayText;
   }
 }

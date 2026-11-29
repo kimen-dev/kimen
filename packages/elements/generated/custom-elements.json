@@ -14288,6 +14288,11 @@
               "default": "var(--ki-typography-family-heading)"
             },
             {
+              "name": "--ki-date-picker-nav-disabled-fg",
+              "description": "Ink of unavailable month arrows.",
+              "default": "var(--ki-text-muted)"
+            },
+            {
               "name": "--ki-date-picker-outside-bg",
               "description": "Fill behind dates in neighboring months.",
               "default": "var(--ki-surface-raised)"
@@ -30470,7 +30475,7 @@
                 "text": "string"
               },
               "default": "'star'",
-              "description": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label."
+              "description": "Lucide icon name. Import custom names before mounting. Unavailable names use star."
             },
             {
               "name": "label",
@@ -30507,7 +30512,7 @@
                 "text": "string"
               },
               "default": "'{value} stars'",
-              "description": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name."
+              "description": "Accessible name pattern for the other choices. Use {value} for the choice."
             },
             {
               "name": "option-singular-label",
@@ -30516,7 +30521,7 @@
                 "text": "string"
               },
               "default": "'{value} star'",
-              "description": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name."
+              "description": "Accessible name pattern for the one-star choice. Use {value} for the choice."
             },
             {
               "name": "precision",
@@ -30605,7 +30610,7 @@
                 "text": "string"
               },
               "default": "'star'",
-              "description": "Lucide glyph for every step. Use a glyph the page or host has registered;\nunknown names fall back to star. When you change it, also set option-label\nand option-singular-label.",
+              "description": "Lucide icon name. Import custom names before mounting. Unavailable names use star.",
               "attribute": "icon-name",
               "reflects": false
             },
@@ -30654,7 +30659,7 @@
                 "text": "string"
               },
               "default": "'{value} stars'",
-              "description": "Accessible name for choices other than one. Use {value} and name the same glyph as icon-name.",
+              "description": "Accessible name pattern for the other choices. Use {value} for the choice.",
               "attribute": "option-label",
               "reflects": false
             },
@@ -30666,7 +30671,7 @@
                 "text": "string"
               },
               "default": "'{value} star'",
-              "description": "Accessible name for the choice of one. Use {value} and name the same glyph as icon-name.",
+              "description": "Accessible name pattern for the one-star choice. Use {value} for the choice.",
               "attribute": "option-singular-label",
               "reflects": false
             },
