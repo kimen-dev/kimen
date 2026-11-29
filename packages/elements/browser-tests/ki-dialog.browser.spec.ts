@@ -1149,4 +1149,26 @@ describe('ki-dialog boolean attributes', () => {
     expect(dialog.matches(':modal')).toBe(false);
     await expect.poll(() => el.hasAttribute('open')).toBe(false);
   });
+
+  it('S15 S17 a dialog reopened before the browser reports its close stays open and reports that close once', async () => {
+    cleanup();
+    const el = await mountDialog({ open: true });
+    const dialog = internalDialog(el);
+    const events: CloseReason[] = [];
+    el.addEventListener('ki-close', (event) => {
+      events.push((event as KiCloseEvent).detail.reason);
+    });
+
+    // The native close event of the first change is queued behind the reopen.
+    el.setAttribute('open', 'false');
+    el.setAttribute('open', 'true');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(el.open).toBe(true);
+    expect(el.hasAttribute('open')).toBe(true);
+    expect(dialog.matches(':modal')).toBe(true);
+    expect(events).toEqual(['method']);
+    const focused = document.activeElement;
+    expect(focused === el || el.contains(focused), 'focus stays in the reopened dialog').toBe(true);
+  });
 });

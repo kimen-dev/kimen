@@ -363,14 +363,22 @@ export class KiDialog {
     this.commandInvoker = undefined;
     this.pendingReason = 'method';
     this.backdropArmed = false;
+    // The browser queues the close event. When `open` came back before it
+    // arrived, the dialog is modal again: the close it reports did happen,
+    // but the reopened state and the focus inside it are left alone.
+    const reopened = this.dialog?.open === true;
 
-    if (this.open) {
-      this.open = false;
+    if (!reopened) {
+      if (this.open) {
+        this.open = false;
+      }
+      this.host.removeAttribute('open');
     }
-    this.host.removeAttribute('open');
 
     setTimeout(() => {
-      if (invoker?.isConnected && !this.open) {
+      if (this.dialog?.open) {
+        // Reopened since the close: focus belongs to the dialog again.
+      } else if (invoker?.isConnected && !this.open) {
         focusThroughShadow(invoker);
       } else {
         this.moveHostFallbackFocusToBody();
