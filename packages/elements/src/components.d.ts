@@ -1771,6 +1771,11 @@ export namespace Components {
           * Stable selection identifier. When omitted, the menu reports the trimmed visible label.
          */
         "value"?: string;
+        /**
+          * Color variant of this action. The default uses the theme's menu action palette.
+          * @default 'secondary'
+         */
+        "variant": KiFabVariant1;
     }
     /**
      * A decorative glyph centered on a tinted tile.
@@ -9055,6 +9060,11 @@ declare namespace LocalJSX {
           * Stable selection identifier. When omitted, the menu reports the trimmed visible label.
          */
         "value"?: string;
+        /**
+          * Color variant of this action. The default uses the theme's menu action palette.
+          * @default 'secondary'
+         */
+        "variant"?: KiFabVariant1;
     }
     /**
      * A decorative glyph centered on a tinted tile.
@@ -12744,6 +12754,7 @@ declare namespace LocalJSX {
         "iconName": string;
         "href": string;
         "value": string;
+        "variant": KiFabVariant;
     }
     interface KiFeatureIconAttributes {
         "tone": KiFeatureIconTone;

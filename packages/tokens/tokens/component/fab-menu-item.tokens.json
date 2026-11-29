@@ -2,7 +2,7 @@
   "ki": {
     "fab-menu-item": {
       "height": {
-        "$value": "{ki.layout.floating-action.md}",
+        "$value": "{ki.fab.size}",
         "$description": "Minimum block size and inline target of an action."
       },
       "radius": {
@@ -50,7 +50,7 @@
         "$description": "Text size for action labels."
       },
       "font-weight": {
-        "$value": "{ki.typography.weight.body.medium}",
+        "$value": "{ki.button.font-weight}",
         "$description": "Text weight of an action label."
       },
       "line-height": {
@@ -76,6 +76,102 @@
       "padding-end": {
         "$value": "{ki.layout.spacing.3xl}",
         "$description": "Inline-end padding of an action."
+      },
+      "hover": {
+        "bg": {
+          "$value": "{ki.fab-menu-item.bg}",
+          "$description": "Fill when hovered.",
+          "$type": "color"
+        },
+        "overlay": {
+          "$value": "{ki.button.secondary.hover.overlay}",
+          "$description": "Layer when hovered.",
+          "$type": "color"
+        }
+      },
+      "active": {
+        "bg": {
+          "$value": "{ki.fab-menu-item.bg}",
+          "$description": "Fill when pressed.",
+          "$type": "color"
+        },
+        "overlay": {
+          "$value": "{ki.button.secondary.active.overlay}",
+          "$description": "Layer when pressed.",
+          "$type": "color"
+        }
+      },
+      "primary": {
+        "bg": {
+          "$value": "{ki.fab.primary.bg}",
+          "$description": "Fill of a primary action.",
+          "$type": "color"
+        },
+        "fg": {
+          "$value": "{ki.fab.primary.fg}",
+          "$description": "Ink of a primary action.",
+          "$type": "color"
+        },
+        "hover": {
+          "bg": {
+            "$value": "{ki.fab-menu-item.primary.bg}",
+            "$description": "Fill when hovered.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.primary.hover.overlay}",
+            "$description": "Layer when hovered.",
+            "$type": "color"
+          }
+        },
+        "active": {
+          "bg": {
+            "$value": "{ki.fab-menu-item.primary.bg}",
+            "$description": "Fill when pressed.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.primary.active.overlay}",
+            "$description": "Layer when pressed.",
+            "$type": "color"
+          }
+        }
+      },
+      "surface": {
+        "bg": {
+          "$value": "{ki.fab.surface.bg}",
+          "$description": "Fill of a surface action.",
+          "$type": "color"
+        },
+        "fg": {
+          "$value": "{ki.fab.surface.fg}",
+          "$description": "Ink of a surface action.",
+          "$type": "color"
+        },
+        "hover": {
+          "bg": {
+            "$value": "{ki.fab-menu-item.surface.bg}",
+            "$description": "Fill when hovered.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.secondary.hover.overlay}",
+            "$description": "Layer when hovered.",
+            "$type": "color"
+          }
+        },
+        "active": {
+          "bg": {
+            "$value": "{ki.fab-menu-item.surface.bg}",
+            "$description": "Fill when pressed.",
+            "$type": "color"
+          },
+          "overlay": {
+            "$value": "{ki.button.secondary.active.overlay}",
+            "$description": "Layer when pressed.",
+            "$type": "color"
+          }
+        }
       }
     }
   }

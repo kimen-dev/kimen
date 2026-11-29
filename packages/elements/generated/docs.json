@@ -19984,6 +19984,16 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-fab-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-bg)"
+        },
+        {
+          "name": "--ki-fab-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-secondary-active-overlay)"
+        },
+        {
           "name": "--ki-fab-backdrop-filter",
           "description": "Complete optional filter behind the FAB.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -19997,6 +20007,11 @@
           "name": "--ki-fab-bg-image",
           "description": "Optional layer painted over the FAB fill.",
           "default": "var(--ki-surface-image-none)"
+        },
+        {
+          "name": "--ki-fab-coarse-min-size",
+          "description": "Minimum FAB and action target with a coarse pointer.",
+          "default": "var(--ki-layout-floating-action-md)"
         },
         {
           "name": "--ki-fab-collapse-duration",
@@ -20021,12 +20036,14 @@
         {
           "name": "--ki-fab-font-size",
           "description": "Text size for extended FAB labels.",
-          "default": "var(--ki-typography-size-body-2)"
+          "default": "var(--ki-button-lg-font-size)",
+          "material3Default": "var(--ki-typography-size-body-2)"
         },
         {
           "name": "--ki-fab-font-weight",
           "description": "Text weight for extended FAB labels.",
-          "default": "var(--ki-typography-weight-body-semibold)"
+          "default": "var(--ki-button-font-weight)",
+          "material3Default": "var(--ki-typography-weight-body-semibold)"
         },
         {
           "name": "--ki-fab-forced-colors-border-width",
@@ -20036,7 +20053,18 @@
         {
           "name": "--ki-fab-gap",
           "description": "Space between icon and label in an extended FAB.",
-          "default": "var(--ki-layout-spacing-md)"
+          "default": "var(--ki-button-lg-gap)",
+          "material3Default": "var(--ki-layout-spacing-md)"
+        },
+        {
+          "name": "--ki-fab-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-bg)"
+        },
+        {
+          "name": "--ki-fab-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-secondary-hover-overlay)"
         },
         {
           "name": "--ki-fab-hover-shadow",
@@ -20046,12 +20074,38 @@
         {
           "name": "--ki-fab-icon-size",
           "description": "Glyph size of the default FAB.",
-          "default": "var(--ki-glyph-size-lg)"
+          "default": "var(--ki-button-lg-icon-size)",
+          "material3Default": "var(--ki-glyph-size-lg)"
+        },
+        {
+          "name": "--ki-fab-lg-font-weight",
+          "description": "Text weight for extended lg and xl FAB labels.",
+          "default": "var(--ki-typography-weight-body-semibold)"
+        },
+        {
+          "name": "--ki-fab-lg-gap",
+          "description": "Space between icon and label in an extended lg and xl FAB.",
+          "default": "var(--ki-layout-spacing-md)"
         },
         {
           "name": "--ki-fab-lg-icon-size",
           "description": "Glyph size of the medium FAB.",
           "default": "var(--ki-layout-floating-action-lg-icon)"
+        },
+        {
+          "name": "--ki-fab-lg-padding-block",
+          "description": "Block padding of an extended lg or xl FAB.",
+          "default": "var(--ki-fab-lg-gap)"
+        },
+        {
+          "name": "--ki-fab-lg-padding-inline-end",
+          "description": "Inline end padding of an extended lg and xl FAB.",
+          "default": "var(--ki-layout-spacing-4xl)"
+        },
+        {
+          "name": "--ki-fab-lg-padding-inline-start",
+          "description": "Inline start padding of an extended lg and xl FAB.",
+          "default": "var(--ki-layout-spacing-3xl)"
         },
         {
           "name": "--ki-fab-lg-radius",
@@ -20066,7 +20120,8 @@
         {
           "name": "--ki-fab-line-height",
           "description": "Line height for extended FAB labels.",
-          "default": "var(--ki-typography-line-height-body-2)"
+          "default": "var(--ki-button-lg-line-height)",
+          "material3Default": "var(--ki-typography-line-height-body-2)"
         },
         {
           "name": "--ki-fab-mobile-nav-block-size",
@@ -20079,14 +20134,32 @@
           "default": "var(--ki-layout-spacing-3xl)"
         },
         {
+          "name": "--ki-fab-padding-block",
+          "description": "Block padding of an extended FAB.",
+          "default": "var(--ki-button-padding-block)",
+          "material3Default": "var(--ki-fab-gap)"
+        },
+        {
           "name": "--ki-fab-padding-inline-end",
           "description": "Inline end padding of an extended FAB.",
-          "default": "var(--ki-layout-spacing-4xl)"
+          "default": "var(--ki-button-lg-padding-inline)",
+          "material3Default": "var(--ki-layout-spacing-4xl)"
         },
         {
           "name": "--ki-fab-padding-inline-start",
           "description": "Inline start padding of an extended FAB.",
-          "default": "var(--ki-layout-spacing-3xl)"
+          "default": "var(--ki-button-lg-padding-inline)",
+          "material3Default": "var(--ki-layout-spacing-3xl)"
+        },
+        {
+          "name": "--ki-fab-primary-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-primary-bg)"
+        },
+        {
+          "name": "--ki-fab-primary-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-primary-active-overlay)"
         },
         {
           "name": "--ki-fab-primary-bg",
@@ -20099,9 +20172,20 @@
           "default": "var(--ki-text-primary-on-primary)"
         },
         {
+          "name": "--ki-fab-primary-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-primary-bg)"
+        },
+        {
+          "name": "--ki-fab-primary-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-primary-hover-overlay)"
+        },
+        {
           "name": "--ki-fab-radius",
           "description": "Corner radius of the default FAB size.",
-          "default": "var(--ki-radius-component-2xl)"
+          "default": "var(--ki-button-lg-radius)",
+          "material3Default": "var(--ki-radius-component-2xl)"
         },
         {
           "name": "--ki-fab-shadow",
@@ -20111,7 +20195,18 @@
         {
           "name": "--ki-fab-size",
           "description": "Minimum FAB footprint in the default size.",
-          "default": "var(--ki-layout-floating-action-md)"
+          "default": "var(--ki-button-lg-height)",
+          "material3Default": "var(--ki-layout-floating-action-md)"
+        },
+        {
+          "name": "--ki-fab-surface-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-surface-bg)"
+        },
+        {
+          "name": "--ki-fab-surface-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-secondary-active-overlay)"
         },
         {
           "name": "--ki-fab-surface-bg",
@@ -20122,6 +20217,16 @@
           "name": "--ki-fab-surface-fg",
           "description": "Ink on the raised surface FAB.",
           "default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-fab-surface-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-surface-bg)"
+        },
+        {
+          "name": "--ki-fab-surface-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-secondary-hover-overlay)"
         },
         {
           "name": "--ki-fab-xl-icon-size",
@@ -20153,6 +20258,82 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-out",
+          "description": "Decelerating interaction transition easing curve.",
+          "default": "var(--ki-easing-out)",
+          "material3Default": "cubic-bezier(0,0,0,1)"
+        }
+      ],
+      "tokenStates": [
+        {
+          "variant": null,
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-hover-shadow"
+          ]
+        },
+        {
+          "variant": "primary",
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-fab-primary-active-bg",
+            "--ki-fab-primary-active-overlay"
+          ]
+        },
+        {
+          "variant": "primary",
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-primary-hover-bg",
+            "--ki-fab-primary-hover-overlay"
+          ]
+        },
+        {
+          "variant": "secondary",
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-fab-active-bg",
+            "--ki-fab-active-overlay"
+          ]
+        },
+        {
+          "variant": "secondary",
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-hover-bg",
+            "--ki-fab-hover-overlay"
+          ]
+        },
+        {
+          "variant": "surface",
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-fab-surface-active-bg",
+            "--ki-fab-surface-active-overlay"
+          ]
+        },
+        {
+          "variant": "surface",
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-surface-hover-bg",
+            "--ki-fab-surface-hover-overlay"
+          ]
         }
       ]
     },
@@ -20507,6 +20688,16 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-fab-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-bg)"
+        },
+        {
+          "name": "--ki-fab-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-secondary-active-overlay)"
+        },
+        {
           "name": "--ki-fab-backdrop-filter",
           "description": "Complete optional filter behind the FAB.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -20520,6 +20711,11 @@
           "name": "--ki-fab-bg-image",
           "description": "Optional layer painted over the FAB fill.",
           "default": "var(--ki-surface-image-none)"
+        },
+        {
+          "name": "--ki-fab-coarse-min-size",
+          "description": "Minimum FAB and action target with a coarse pointer.",
+          "default": "var(--ki-layout-floating-action-md)"
         },
         {
           "name": "--ki-fab-fg",
@@ -20537,6 +20733,16 @@
           "default": "var(--ki-typography-visually-hidden-size)"
         },
         {
+          "name": "--ki-fab-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-bg)"
+        },
+        {
+          "name": "--ki-fab-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-secondary-hover-overlay)"
+        },
+        {
           "name": "--ki-fab-hover-shadow",
           "description": "FAB elevation for a pointer that can hover.",
           "default": "var(--ki-elevation-e4)"
@@ -20544,7 +20750,8 @@
         {
           "name": "--ki-fab-icon-size",
           "description": "Glyph size of the default FAB.",
-          "default": "var(--ki-glyph-size-lg)"
+          "default": "var(--ki-button-lg-icon-size)",
+          "material3Default": "var(--ki-glyph-size-lg)"
         },
         {
           "name": "--ki-fab-menu-gap",
@@ -20567,6 +20774,16 @@
           "default": "var(--ki-surface-image-none)"
         },
         {
+          "name": "--ki-fab-menu-trigger-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-menu-trigger-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-trigger-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-primary-active-overlay)"
+        },
+        {
           "name": "--ki-fab-menu-trigger-bg",
           "description": "Fill of the closed trigger in the default secondary variant: the secondary FAB's tonal fill, or in onmars v2 the primary FAB ink, so the accent stays on selection, links and focus.",
           "default": "var(--ki-fab-primary-bg)",
@@ -20584,6 +20801,16 @@
           "default": "var(--ki-layout-spacing-md)"
         },
         {
+          "name": "--ki-fab-menu-trigger-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-menu-trigger-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-trigger-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-primary-hover-overlay)"
+        },
+        {
           "name": "--ki-fab-mobile-nav-block-size",
           "description": "Height to reserve for mobile navigation, excluding the safe-area inset.",
           "default": "var(--ki-layout-spacing-zero)"
@@ -20592,6 +20819,16 @@
           "name": "--ki-fab-offset",
           "description": "Fixed FAB gap to the viewport edge or mobile navigation.",
           "default": "var(--ki-layout-spacing-3xl)"
+        },
+        {
+          "name": "--ki-fab-primary-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-primary-bg)"
+        },
+        {
+          "name": "--ki-fab-primary-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-primary-active-overlay)"
         },
         {
           "name": "--ki-fab-primary-bg",
@@ -20604,9 +20841,20 @@
           "default": "var(--ki-text-primary-on-primary)"
         },
         {
+          "name": "--ki-fab-primary-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-primary-bg)"
+        },
+        {
+          "name": "--ki-fab-primary-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-primary-hover-overlay)"
+        },
+        {
           "name": "--ki-fab-radius",
           "description": "Corner radius of the default FAB size.",
-          "default": "var(--ki-radius-component-2xl)"
+          "default": "var(--ki-button-lg-radius)",
+          "material3Default": "var(--ki-radius-component-2xl)"
         },
         {
           "name": "--ki-fab-shadow",
@@ -20616,7 +20864,18 @@
         {
           "name": "--ki-fab-size",
           "description": "Minimum FAB footprint in the default size.",
-          "default": "var(--ki-layout-floating-action-md)"
+          "default": "var(--ki-button-lg-height)",
+          "material3Default": "var(--ki-layout-floating-action-md)"
+        },
+        {
+          "name": "--ki-fab-surface-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-surface-bg)"
+        },
+        {
+          "name": "--ki-fab-surface-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-secondary-active-overlay)"
         },
         {
           "name": "--ki-fab-surface-bg",
@@ -20627,6 +20886,16 @@
           "name": "--ki-fab-surface-fg",
           "description": "Ink on the raised surface FAB.",
           "default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-fab-surface-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-surface-bg)"
+        },
+        {
+          "name": "--ki-fab-surface-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-secondary-hover-overlay)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -20643,6 +20912,56 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-out",
+          "description": "Decelerating interaction transition easing curve.",
+          "default": "var(--ki-easing-out)",
+          "material3Default": "cubic-bezier(0,0,0,1)"
+        }
+      ],
+      "tokenStates": [
+        {
+          "variant": "primary",
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-fab-primary-active-bg",
+            "--ki-fab-primary-active-overlay"
+          ]
+        },
+        {
+          "variant": "primary",
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-primary-hover-bg",
+            "--ki-fab-primary-hover-overlay"
+          ]
+        },
+        {
+          "variant": "surface",
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-fab-surface-active-bg",
+            "--ki-fab-surface-active-overlay"
+          ]
+        },
+        {
+          "variant": "surface",
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-surface-hover-bg",
+            "--ki-fab-surface-hover-overlay"
+          ]
         }
       ]
     },
@@ -20759,6 +21078,51 @@
           "required": false,
           "getter": false,
           "setter": false
+        },
+        {
+          "name": "variant",
+          "type": "\"primary\" | \"secondary\" | \"surface\"",
+          "complexType": {
+            "original": "KiFabVariant",
+            "resolved": "\"primary\" | \"secondary\" | \"surface\"",
+            "references": {
+              "KiFabVariant": {
+                "location": "import",
+                "path": "../ki-fab/ki-fab",
+                "id": "src/components/ki-fab/ki-fab.tsx::KiFabVariant",
+                "referenceLocation": "KiFabVariant"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "variant",
+          "reflectToAttr": true,
+          "docs": "Color variant of this action. The default uses the theme's menu action palette.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'secondary'"
+            }
+          ],
+          "default": "'secondary'",
+          "values": [
+            {
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "value": "secondary",
+              "type": "string"
+            },
+            {
+              "value": "surface",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
         }
       ],
       "methods": [],
@@ -20820,9 +21184,24 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-fab-coarse-min-size",
+          "description": "Minimum FAB and action target with a coarse pointer.",
+          "default": "var(--ki-layout-floating-action-md)"
+        },
+        {
           "name": "--ki-fab-forced-colors-border-width",
           "description": "Boundary width for the FAB in forced colors.",
           "default": "var(--ki-typography-visually-hidden-size)"
+        },
+        {
+          "name": "--ki-fab-menu-item-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-menu-item-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-secondary-active-overlay)"
         },
         {
           "name": "--ki-fab-menu-item-backdrop-filter",
@@ -20876,12 +21255,24 @@
         {
           "name": "--ki-fab-menu-item-font-weight",
           "description": "Text weight of an action label.",
-          "default": "var(--ki-typography-weight-body-medium)"
+          "default": "var(--ki-button-font-weight)",
+          "material3Default": "var(--ki-typography-weight-body-medium)"
         },
         {
           "name": "--ki-fab-menu-item-height",
           "description": "Minimum block size and inline target of an action.",
-          "default": "var(--ki-layout-floating-action-md)"
+          "default": "var(--ki-fab-size)",
+          "material3Default": "var(--ki-layout-floating-action-md)"
+        },
+        {
+          "name": "--ki-fab-menu-item-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-menu-item-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-secondary-hover-overlay)"
         },
         {
           "name": "--ki-fab-menu-item-hover-shadow",
@@ -20914,6 +21305,36 @@
           "default": "var(--ki-layout-spacing-xl)"
         },
         {
+          "name": "--ki-fab-menu-item-primary-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-menu-item-primary-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-primary-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-primary-active-overlay)"
+        },
+        {
+          "name": "--ki-fab-menu-item-primary-bg",
+          "description": "Fill of a primary action.",
+          "default": "var(--ki-fab-primary-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-primary-fg",
+          "description": "Ink of a primary action.",
+          "default": "var(--ki-fab-primary-fg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-primary-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-menu-item-primary-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-primary-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-primary-hover-overlay)"
+        },
+        {
           "name": "--ki-fab-menu-item-radius",
           "description": "Pill radius of an action.",
           "default": "var(--ki-control-compact-pill-radius)"
@@ -20922,6 +21343,36 @@
           "name": "--ki-fab-menu-item-shadow",
           "description": "Elevation of a resting action.",
           "default": "var(--ki-elevation-e2)"
+        },
+        {
+          "name": "--ki-fab-menu-item-surface-active-bg",
+          "description": "Fill when pressed.",
+          "default": "var(--ki-fab-menu-item-surface-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-surface-active-overlay",
+          "description": "Layer when pressed.",
+          "default": "var(--ki-button-secondary-active-overlay)"
+        },
+        {
+          "name": "--ki-fab-menu-item-surface-bg",
+          "description": "Fill of a surface action.",
+          "default": "var(--ki-fab-surface-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-surface-fg",
+          "description": "Ink of a surface action.",
+          "default": "var(--ki-fab-surface-fg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-surface-hover-bg",
+          "description": "Fill when hovered.",
+          "default": "var(--ki-fab-menu-item-surface-bg)"
+        },
+        {
+          "name": "--ki-fab-menu-item-surface-hover-overlay",
+          "description": "Layer when hovered.",
+          "default": "var(--ki-button-secondary-hover-overlay)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -20938,6 +21389,82 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-out",
+          "description": "Decelerating interaction transition easing curve.",
+          "default": "var(--ki-easing-out)",
+          "material3Default": "cubic-bezier(0,0,0,1)"
+        }
+      ],
+      "tokenStates": [
+        {
+          "variant": null,
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-menu-item-hover-shadow"
+          ]
+        },
+        {
+          "variant": "primary",
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-fab-menu-item-primary-active-bg",
+            "--ki-fab-menu-item-primary-active-overlay"
+          ]
+        },
+        {
+          "variant": "primary",
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-menu-item-primary-hover-bg",
+            "--ki-fab-menu-item-primary-hover-overlay"
+          ]
+        },
+        {
+          "variant": "secondary",
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-fab-menu-item-active-bg",
+            "--ki-fab-menu-item-active-overlay"
+          ]
+        },
+        {
+          "variant": "secondary",
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-menu-item-hover-bg",
+            "--ki-fab-menu-item-hover-overlay"
+          ]
+        },
+        {
+          "variant": "surface",
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-fab-menu-item-surface-active-bg",
+            "--ki-fab-menu-item-surface-active-overlay"
+          ]
+        },
+        {
+          "variant": "surface",
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-fab-menu-item-surface-hover-bg",
+            "--ki-fab-menu-item-surface-hover-overlay"
+          ]
         }
       ]
     },

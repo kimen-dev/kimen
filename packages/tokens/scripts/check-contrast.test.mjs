@@ -279,6 +279,16 @@ test('a stem is matched literally, so a metacharacter in it pools nothing extra'
   ]);
 });
 
+test('FAB overlays resolve the resting fill of their own variant', () => {
+  const declarations = new Map([
+    ['--ki-fab-menu-item-primary-bg', '#121212'],
+    ['--ki-fab-menu-item-primary-hover-bg', '#121212'],
+    ['--ki-fab-menu-item-primary-hover-overlay', 'rgba(255, 255, 255, 0.05)'],
+    ['--ki-fab-menu-item-primary-active-overlay', 'rgba(255, 255, 255, 0.08)'],
+  ]);
+  assert.deepEqual(overlayRamps(declarations)[0].fills, ['--ki-fab-menu-item-primary-bg']);
+});
+
 test('a rest fill whose name only overlaps the stem tail is not collected', () => {
   const declarations = new Map([
     ['--ki-a-rest-b-hover-overlay', 'rgba(0, 0, 0, 0.03)'],

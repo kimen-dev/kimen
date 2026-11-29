@@ -1,8 +1,10 @@
 // @spec:128-ki-fab-menu
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { expectFabStates } from '../../../browser-tests/fab-state';
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-fab-menu-item.js';
 import { defineCustomElement as defineMenu } from '../../../dist/components/ki-fab-menu.js';
 
@@ -26,7 +28,7 @@ const actions =
 beforeAll(() => {
   defineItem();
   defineMenu();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -34,6 +36,7 @@ beforeAll(() => {
 afterEach(async () => {
   fixture.replaceChildren();
   fixture.removeAttribute('dir');
+  delete fixture.dataset.kiTheme;
   fixture.removeAttribute('style');
   await parkPointer();
 });
@@ -297,8 +300,9 @@ it('S12: the close button uses the primary FAB colors and the item uses its own 
   expect(getComputedStyle(trigger).backgroundColor).not.toBe('rgb(18, 52, 86)');
   await create.click();
   await expect.element(message).toBeVisible();
+  await parkPointer();
 
-  expect(getComputedStyle(trigger).backgroundColor).toBe('rgb(18, 52, 86)');
+  await expect.poll(() => getComputedStyle(trigger).backgroundColor).toBe('rgb(18, 52, 86)');
   expect(getComputedStyle(trigger).color).toBe('rgb(255, 255, 255)');
   expect(getComputedStyle(control(0)).backgroundColor).toBe('rgb(242, 228, 207)');
   expect(getComputedStyle(control(0)).color).toBe('rgb(52, 33, 0)');
@@ -383,4 +387,40 @@ it('S15: reduced motion renders the open stack without animations', async () => 
   } finally {
     await browser.emulateReducedMotion(null);
   }
+});
+
+it.each([
+  ['onmars', 48, 600],
+  ['material3', 56, null],
+] as const)(
+  'S20: the %s trigger and actions keep their theme geometry',
+  async (theme, height, weight) => {
+    fixture.dataset.kiTheme = theme;
+    const host = mount('open scrim="false"');
+    await expect.element(message).toBeVisible();
+    expect(part(host, 'trigger').offsetHeight).toBe(height);
+    expect(control(0).offsetHeight).toBe(height);
+    if (weight !== null) expect(getComputedStyle(control(0)).fontWeight).toBe(String(weight));
+  },
+);
+
+it.each(['onmars', 'material3'] as const)(
+  'S18: the %s trigger responds to hover and press',
+  async (theme) => {
+    fixture.dataset.kiTheme = theme;
+    const host = mount();
+    await expect.element(create).toBeEnabled();
+    await expectFabStates(part(host, 'trigger'), '--ki-fab-menu-trigger', 'no-preference');
+  },
+);
+
+it.each([
+  ['', '--ki-fab-menu-trigger'],
+  ['variant="primary"', '--ki-fab-primary'],
+  ['variant="surface"', '--ki-fab-surface'],
+  ['variant="surface" open scrim="false"', '--ki-fab-primary'],
+])('S21: the trigger reads its current state palette (%s)', async (attributes, stem) => {
+  const host = mount(attributes);
+  await expect.element(attributes.includes('open') ? close : create).toBeEnabled();
+  await expectFabStates(part(host, 'trigger'), stem, 'reduce', true);
 });

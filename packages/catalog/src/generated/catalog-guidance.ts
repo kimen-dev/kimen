@@ -686,7 +686,8 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "href": "A nonempty destination renders a native link and preserves relative URL resolution.",
       "icon-name": "Registered Lucide glyph. Import the desired icon before rendering.",
-      "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label."
+      "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label.",
+      "variant": "Color variant of this action. The default uses the theme's menu action palette."
     },
     "slots": {
       "": "The visible action label."

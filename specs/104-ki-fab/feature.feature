@@ -10,7 +10,7 @@ Feature: Floating action button
 
     Examples:
       | size        | width |
-      | no size     | 56    |
+      | no size     | 48    |
       | size "lg"   | 80    |
       | size "xl"   | 96    |
 
@@ -113,3 +113,36 @@ Feature: Floating action button
     Given the "Compose" FAB has keyboard focus
     When the system forces its color palette
     Then the FAB has a visible edge, readable content and a visible focus indicator
+
+  # Family: core behavior
+  # S17
+  Scenario: Hovering raises and shades the floating action
+    Given a floating action at rest
+    When the pointer hovers over the action
+    Then the action shows its hover fill, layer and elevation
+
+  # S18
+  Scenario: Holding the pointer down shows the pressed state
+    Given a floating action under the pointer
+    When the user holds the action down
+    Then the action shows its pressed fill and stronger layer
+    And it scales down only when reduced motion is not requested
+
+  # Family: theming
+  # S19
+  Scenario: The default onmars FAB matches the large button
+    Given an onmars page with a default-size FAB and a large button
+    When the controls render
+    Then their height, corner radius, glyph size and label weight match
+
+  # S20
+  Scenario: Material 3 preserves the default FAB geometry
+    Given a Material 3 page with a default-size FAB
+    When the action renders
+    Then its icon-only footprint is 56 pixels square with a 16 pixel radius and a 24 pixel glyph
+
+  # S21
+  Scenario: Variant tokens customize the hover and pressed paint
+    Given a themed FAB with custom state fills and layers
+    When the user interacts with the FAB
+    Then the visible state uses the fill and layer for that variant

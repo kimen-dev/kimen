@@ -23,7 +23,7 @@ Feature: Floating action button
 
     Examples:
       | size        | width |
-      | no size     | 56    |
+      | no size     | 48    |
       | size "lg"   | 80    |
       | size "xl"   | 96    |
 
@@ -126,23 +126,56 @@ Feature: Floating action button
     Given the "Compose" FAB has keyboard focus
     When the system forces its color palette
     Then the FAB has a visible edge, readable content and a visible focus indicator
+
+  # Family: core behavior
+  # S17
+  Scenario: Hovering raises and shades the floating action
+    Given a floating action at rest
+    When the pointer hovers over the action
+    Then the action shows its hover fill, layer and elevation
+
+  # S18
+  Scenario: Holding the pointer down shows the pressed state
+    Given a floating action under the pointer
+    When the user holds the action down
+    Then the action shows its pressed fill and stronger layer
+    And it scales down only when reduced motion is not requested
+
+  # Family: theming
+  # S19
+  Scenario: The default onmars FAB matches the large button
+    Given an onmars page with a default-size FAB and a large button
+    When the controls render
+    Then their height, corner radius, glyph size and label weight match
+
+  # S20
+  Scenario: Material 3 preserves the default FAB geometry
+    Given a Material 3 page with a default-size FAB
+    When the action renders
+    Then its icon-only footprint is 56 pixels square with a 16 pixel radius and a 24 pixel glyph
+
+  # S21
+  Scenario: Variant tokens customize the hover and pressed paint
+    Given a themed FAB with custom state fills and layers
+    When the user interacts with the FAB
+    Then the visible state uses the fill and layer for that variant
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1–S6, S15 | |
+| Core behavior | S1–S6, S15, S17, S18 | |
 | Keyboard path | S7, S8 | |
 | Assistive-tech outcome | S9, S10 | |
 | Form participation | N/A | The action has no form value. Its native button is type="button" and its link navigates. |
-| Theming | S11–S14, S16 | |
+| Theming | S11–S14, S16, S19–S21 | |
 
 ## Requirements
 
 - Render a native button or an anchor with `href`. Require a descriptive `label`, which remains the accessible name throughout the FAB's life. Expose one native `click` to listeners and the catalog action binding.
 - Use the `icon` slot when supplied and `icon-name` otherwise. Treat the glyph as decorative. Show the visible label only in the extended, expanded state.
-- Support `md`, `lg` and `xl` (56, 80 and 96 pixels at the default root size), `primary`, `secondary` and `surface` variants, and `static` or `fixed` placement. Use semantic aliases for fill, text, elevation, geometry, typography and motion. Include optional background-image and backdrop-filter tokens with `none` defaults.
+- Support `md`, `lg` and `xl` (48, 80 and 96 pixels in onmars at the default root size, with 56 pixels for Material 3 md), `primary`, `secondary` and `surface` variants, and `static` or `fixed` placement. Use semantic aliases for fill, text, elevation, geometry, typography and motion. Include optional background-image and backdrop-filter tokens with `none` defaults.
 - Opt into document scroll collapse only when both `extended` and `collapse-on-scroll` are set. Collapse on downward movement, expand on upward movement and preserve the control and its focus.
 - For fixed placement, keep document order and clear the reserved mobile navigation height and safe-area inset. The page reserves clearance after the last item and uses its own scroll container or viewport scroll padding as appropriate.
 - Publish the types, slot and native activation event in the generated API and catalog and generate React, Vue and Angular wrappers. Cover the theme and scheme matrix in discovery-driven visual galleries.
@@ -155,7 +188,7 @@ Each item is an agent's choice, pending founder confirmation.
 2. Fixed positioning uses a 16px logical edge offset and an inherited `--ki-fab-mobile-nav-block-size` reservation, which excludes the bottom safe area and defaults to zero. A page with mobile navigation supplies its visible height. The page controls content clearance.
 3. A provided decorative icon slot overrides the name fallback. The application registers named Lucide glyphs via the existing per-icon imports. The public CSS parts are `control`, `icon` and `label`.
 4. Reduced motion makes the change immediate. Regular motion transitions the label and spacing without replacing the focused native element.
-5. Use the current `surface.s1` alias for the raised variant. The sizes remain constant under coarse pointer and compact density.
-6. Hover follows the issue's elevation step. Optional background imagery stays theme-controlled.
+5. Use the current `surface.s1` alias for the raised variant. A coarse pointer retains a 56 px minimum target, including at compact density.
+6. Hover raises the control and paints a state layer over its fill and optional imagery. The pressed layer replaces the hover layer and only dips when motion is allowed.
 7. A blank `href` uses the button behavior. A nonempty destination uses native link resolution.
 8. The MCP server's aggregate raw allowance adds the measured 16,862 bytes. With the same dependencies, commit `f3ce33f` built to 2,622,614 raw bytes and the FAB branch built to 2,639,476 raw bytes. The compressed budgets have headroom.

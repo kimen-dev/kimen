@@ -1863,6 +1863,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Stable selection identifier. When omitted, the menu reports the trimmed visible label.";
         };
+        readonly variant: {
+          readonly type: "enum";
+          readonly values: readonly ["primary", "secondary", "surface"];
+          readonly description: "Color variant of this action. The default uses the theme's menu action palette.";
+          readonly default: "secondary";
+        };
       };
       readonly slots: {
         readonly "": "The visible action label.";

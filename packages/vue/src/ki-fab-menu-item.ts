@@ -13,6 +13,7 @@ export const KiFabMenuItem: StencilVueComponent<JSX.KiFabMenuItem> = /*@__PURE__
   'iconName',
   'href',
   'value',
+  'variant',
   'ki-select'
 ], [
   'ki-select'

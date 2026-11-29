@@ -17,7 +17,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > generated manually and is not verified by a CI gate.
 
 Every custom property in the public styling contract: 564 semantic
-and 2464 component tokens. Values are the resolved **onmars light**
+and 2503 component tokens. Values are the resolved **onmars light**
 values; dark mode and the material3 theme reassign the same custom properties,
 so the names and descriptions on this page apply to every theme (see
 *Docs → Tokens & theming* for the model). Primitive tokens are internal and
@@ -1851,34 +1851,53 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-fab-active-bg` | `#ffebe5` | Fill when pressed. |
+| `--ki-fab-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
 | `--ki-fab-backdrop-filter` | `none` | Complete optional filter behind the FAB. |
 | `--ki-fab-bg` | `#ffebe5` | Tinted secondary FAB fill. |
 | `--ki-fab-bg-image` | `none` | Optional layer painted over the FAB fill. |
+| `--ki-fab-coarse-min-size` | `3.5rem` | Minimum FAB and action target with a coarse pointer. |
 | `--ki-fab-collapse-duration` | `150ms` | Duration of the extended FAB footprint change. |
 | `--ki-fab-collapse-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the extended FAB footprint change. |
 | `--ki-fab-fg` | `#9a3715` | Ink on the tinted secondary FAB. |
 | `--ki-fab-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface for FAB labels. |
 | `--ki-fab-font-size` | `0.9375rem` | Text size for extended FAB labels. |
-| `--ki-fab-font-weight` | `700` | Text weight for extended FAB labels. |
+| `--ki-fab-font-weight` | `600` | Text weight for extended FAB labels. |
 | `--ki-fab-forced-colors-border-width` | `1px` | Boundary width for the FAB in forced colors. |
-| `--ki-fab-gap` | `0.5rem` | Space between icon and label in an extended FAB. |
+| `--ki-fab-gap` | `0.375rem` | Space between icon and label in an extended FAB. |
+| `--ki-fab-hover-bg` | `#ffebe5` | Fill when hovered. |
+| `--ki-fab-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
 | `--ki-fab-hover-shadow` | `0 4px 12px 0 rgba(24, 22, 19, 0.07), 0 20px 44px 0 rgba(24, 22, 19, 0.12), 0 18px 40px 0 transparent` | FAB elevation for a pointer that can hover. |
-| `--ki-fab-icon-size` | `1.5rem` | Glyph size of the default FAB. |
+| `--ki-fab-icon-size` | `1.25rem` | Glyph size of the default FAB. |
+| `--ki-fab-lg-font-weight` | `700` | Text weight for extended lg and xl FAB labels. |
+| `--ki-fab-lg-gap` | `0.5rem` | Space between icon and label in an extended lg and xl FAB. |
 | `--ki-fab-lg-icon-size` | `1.75rem` | Glyph size of the medium FAB. |
+| `--ki-fab-lg-padding-block` | `0.5rem` | Block padding of an extended lg or xl FAB. |
+| `--ki-fab-lg-padding-inline-end` | `1.125rem` | Inline end padding of an extended lg and xl FAB. |
+| `--ki-fab-lg-padding-inline-start` | `1rem` | Inline start padding of an extended lg and xl FAB. |
 | `--ki-fab-lg-radius` | `20px` | Corner radius of the medium FAB. |
 | `--ki-fab-lg-size` | `5rem` | Minimum footprint of the medium FAB. |
 | `--ki-fab-line-height` | `1.5rem` | Line height for extended FAB labels. |
 | `--ki-fab-mobile-nav-block-size` | `0rem` | Height to reserve for mobile navigation, excluding the safe-area inset. |
 | `--ki-fab-offset` | `1rem` | Fixed FAB gap to the viewport edge or mobile navigation. |
-| `--ki-fab-padding-inline-end` | `1.125rem` | Inline end padding of an extended FAB. |
-| `--ki-fab-padding-inline-start` | `1rem` | Inline start padding of an extended FAB. |
+| `--ki-fab-padding-block` | `0.25rem` | Block padding of an extended FAB. |
+| `--ki-fab-padding-inline-end` | `0.75rem` | Inline end padding of an extended FAB. |
+| `--ki-fab-padding-inline-start` | `0.75rem` | Inline start padding of an extended FAB. |
+| `--ki-fab-primary-active-bg` | `#1d1a16` | Fill when pressed. |
+| `--ki-fab-primary-active-overlay` | `rgba(255, 255, 255, 0.08)` | Layer when pressed. |
 | `--ki-fab-primary-bg` | `#1d1a16` | Strong primary FAB fill. |
 | `--ki-fab-primary-fg` | `#ffffff` | Ink on the strong primary FAB. |
-| `--ki-fab-radius` | `16px` | Corner radius of the default FAB size. |
+| `--ki-fab-primary-hover-bg` | `#1d1a16` | Fill when hovered. |
+| `--ki-fab-primary-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
+| `--ki-fab-radius` | `12px` | Corner radius of the default FAB size. |
 | `--ki-fab-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Resting FAB elevation. |
-| `--ki-fab-size` | `3.5rem` | Minimum FAB footprint in the default size. |
+| `--ki-fab-size` | `3rem` | Minimum FAB footprint in the default size. |
+| `--ki-fab-surface-active-bg` | `#f9f7f4` | Fill when pressed. |
+| `--ki-fab-surface-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
 | `--ki-fab-surface-bg` | `#f9f7f4` | Raised surface FAB fill. |
 | `--ki-fab-surface-fg` | `#ad411c` | Ink on the raised surface FAB. |
+| `--ki-fab-surface-hover-bg` | `#f9f7f4` | Fill when hovered. |
+| `--ki-fab-surface-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
 | `--ki-fab-xl-icon-size` | `2.25rem` | Glyph size of the large FAB. |
 | `--ki-fab-xl-radius` | `28px` | Corner radius of the large FAB. |
 | `--ki-fab-xl-size` | `6rem` | Minimum footprint of the large FAB. |
@@ -1891,14 +1910,20 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-menu-scrim-backdrop-filter` | `none` | Complete optional filter behind the scrim. |
 | `--ki-fab-menu-scrim-bg` | `rgba(24, 22, 19, 0.38)` | Dimming fill behind the open menu and its trigger. |
 | `--ki-fab-menu-scrim-bg-image` | `none` | Optional image painted above the scrim fill. |
+| `--ki-fab-menu-trigger-active-bg` | `#1d1a16` | Fill when pressed. |
+| `--ki-fab-menu-trigger-active-overlay` | `rgba(255, 255, 255, 0.08)` | Layer when pressed. |
 | `--ki-fab-menu-trigger-bg` | `#1d1a16` | Fill of the closed trigger in the default secondary variant: the secondary FAB's tonal fill, or in onmars v2 the primary FAB ink, so the accent stays on selection, links and focus. |
 | `--ki-fab-menu-trigger-fg` | `#ffffff` | Glyph ink on the closed secondary trigger. |
 | `--ki-fab-menu-trigger-gap` | `0.5rem` | Gap between the last action and the FAB. |
+| `--ki-fab-menu-trigger-hover-bg` | `#1d1a16` | Fill when hovered. |
+| `--ki-fab-menu-trigger-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
 
 ### `ki-fab-menu-item`
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-fab-menu-item-active-bg` | `#ffffff` | Fill when pressed. |
+| `--ki-fab-menu-item-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
 | `--ki-fab-menu-item-backdrop-filter` | `none` | Complete optional filter behind the action. |
 | `--ki-fab-menu-item-bg` | `#ffffff` | Surface of a floating action: a tonal fill, or in onmars v2 the raised surface with a hairline, so the accent stays on selection. |
 | `--ki-fab-menu-item-bg-image` | `none` | Optional image painted above the action fill. |
@@ -1909,15 +1934,29 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-menu-item-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface for action labels. |
 | `--ki-fab-menu-item-font-size` | `0.9375rem` | Text size for action labels. |
 | `--ki-fab-menu-item-font-weight` | `600` | Text weight of an action label. |
-| `--ki-fab-menu-item-height` | `3.5rem` | Minimum block size and inline target of an action. |
+| `--ki-fab-menu-item-height` | `3rem` | Minimum block size and inline target of an action. |
+| `--ki-fab-menu-item-hover-bg` | `#ffffff` | Fill when hovered. |
+| `--ki-fab-menu-item-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
 | `--ki-fab-menu-item-hover-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of a hovered action. |
 | `--ki-fab-menu-item-icon-size` | `1.25rem` | Size of the glyph preceding an action label. |
 | `--ki-fab-menu-item-line-height` | `1.5rem` | Line height of an action label. |
 | `--ki-fab-menu-item-padding-block` | `0.5rem` | Block padding for a wrapping action label. |
 | `--ki-fab-menu-item-padding-end` | `1rem` | Inline-end padding of an action. |
 | `--ki-fab-menu-item-padding-start` | `0.75rem` | Inline-start padding of an action. |
+| `--ki-fab-menu-item-primary-active-bg` | `#1d1a16` | Fill when pressed. |
+| `--ki-fab-menu-item-primary-active-overlay` | `rgba(255, 255, 255, 0.08)` | Layer when pressed. |
+| `--ki-fab-menu-item-primary-bg` | `#1d1a16` | Fill of a primary action. |
+| `--ki-fab-menu-item-primary-fg` | `#ffffff` | Ink of a primary action. |
+| `--ki-fab-menu-item-primary-hover-bg` | `#1d1a16` | Fill when hovered. |
+| `--ki-fab-menu-item-primary-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Layer when hovered. |
 | `--ki-fab-menu-item-radius` | `1000px` | Pill radius of an action. |
 | `--ki-fab-menu-item-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Elevation of a resting action. |
+| `--ki-fab-menu-item-surface-active-bg` | `#f9f7f4` | Fill when pressed. |
+| `--ki-fab-menu-item-surface-active-overlay` | `rgba(0, 0, 0, 0.05)` | Layer when pressed. |
+| `--ki-fab-menu-item-surface-bg` | `#f9f7f4` | Fill of a surface action. |
+| `--ki-fab-menu-item-surface-fg` | `#ad411c` | Ink of a surface action. |
+| `--ki-fab-menu-item-surface-hover-bg` | `#f9f7f4` | Fill when hovered. |
+| `--ki-fab-menu-item-surface-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Layer when hovered. |
 
 ### `ki-feature-icon`
 
