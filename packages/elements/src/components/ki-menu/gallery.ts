@@ -65,25 +65,21 @@ export default {
       .querySelector('ki-menu[anchor="gallery-actions"]')
       ?.shadowRoot?.querySelector('[part="popup"]')
       ?.getBoundingClientRect();
-    const account = wrapper.querySelector('#gallery-account')?.getBoundingClientRect();
+    if (!actions) return Promise.resolve();
     const viewport = wrapper.ownerDocument.documentElement.clientWidth;
     // The pointer and contracts harnesses can have a narrower viewport than
-    // their fixture. Open the second popup only when both panels fit.
-    if (
-      actions &&
-      account &&
-      account.left >= actions.right &&
-      account.left + actions.width <= viewport
-    ) {
-      wrapper.querySelector('ki-menu[anchor="gallery-account"]')?.setAttribute('open', '');
-    }
-    for (const id of ['gallery-filled', 'gallery-focused']) {
+    // their fixture, where the columns wrap under the open panel. Open each
+    // further popup only when it fits beside every panel already open, so no
+    // panel covers another one's actions or trigger.
+    let openEnd = actions.right;
+    for (const id of ['gallery-filled', 'gallery-focused', 'gallery-account']) {
       const trigger = wrapper.querySelector(`#${id}`)?.getBoundingClientRect();
-      if (!actions || !trigger || trigger.left + actions.width > viewport) continue;
+      if (!trigger || trigger.left < openEnd || trigger.left + actions.width > viewport) continue;
       const menu = wrapper.querySelector(`ki-menu[anchor="${id}"]`);
+      menu?.setAttribute('open', '');
+      openEnd = trigger.left + actions.width;
       const field = menu?.shadowRoot?.querySelector<HTMLInputElement>('[part="filter"]');
       if (!field) continue;
-      menu?.setAttribute('open', '');
       field.value = 'Re';
       field.dispatchEvent(new Event('input'));
       if (id === 'gallery-focused') field.focus();
