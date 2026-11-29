@@ -15,6 +15,12 @@ Material 3 keeps the ring inside the edge. The 44px clear target of S25 comes
 from touch density: a coarse pointer alone keeps the density floor of the
 small icon button, as spec 094 S12 requires.
 
+**2026-11-29 amendment (Lot X2b).** In both color schemes, onmars search
+actions take the small icon-button corners. The bar follows the medium input
+for hover fill and edge, focus fill, query typography, height and padding
+across densities. The docked view follows menu-item sizing, spacing and
+typography across densities (S27–S32). Material 3 retains its existing values.
+
 **Issue** #378 · **Branch** `feat/378-ki-search`
 
 Search composes a pill-shaped query field with a view for suggestions, recent
@@ -51,7 +57,7 @@ the visual anatomy. The issue defines the responsive and accessibility contract.
 | Keyboard path | S6, S7, S8, S9, S10, S11 | |
 | Assistive-tech outcome | S12, S13, S14 | |
 | Form participation | S15, S16 | |
-| Theming | S17, S18, S19, S20, S21, S23, S24, S25, S26 | |
+| Theming | S17, S18, S19, S20, S21, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32 | |
 
 ## Gherkin
 
@@ -230,4 +236,42 @@ Feature: Search
     Given an onmars search bar beside a medium input
     When each field receives focus in turn
     Then the bar shows the same focus ring, offset and halo as the input
+
+  # S27
+  Scenario: Onmars search actions follow the small icon button corner
+    Given an onmars search with clear, back and a slotted voice action
+    When the search actions are displayed
+    Then their corners match the small icon button
+
+  # S28
+  Scenario: The hovered onmars bar follows the medium input
+    Given an onmars search bar beside a medium input
+    When the pointer hovers over each field in turn
+    Then both fields show the same hover fill and edge
+
+  # S29
+  Scenario: The focused onmars bar follows the medium input fill
+    Given an onmars search bar beside a medium input
+    When each field receives focus in turn
+    Then both fields show the same focused fill
+
+  # S30
+  Scenario: Onmars query typography follows the medium input
+    Given an onmars search bar beside a medium input
+    When both fields display entered text
+    Then the text has the same size, weight and line height in both fields
+
+  # S31
+  Scenario: The onmars bar follows medium input density
+    Given an onmars search bar with a clear action beside a medium input
+    When both fields render at default, compact or touch density
+    Then their heights and inline padding match
+    And the clear action meets the density's minimum target
+
+  # S32
+  Scenario: Onmars docked rows follow menu items at each density
+    Given an onmars docked search with a suggestion and a recent query beside a menu
+    When both views open at default, compact or touch density
+    Then their single-line options have the same height, padding and corners
+    And their option text has the same size, weight and line height
 ```

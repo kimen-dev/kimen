@@ -110,43 +110,59 @@ None.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-search-bar-backdrop-filter`: Complete backdrop filter for the bar. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-search-bar-bg`: Fill of the collapsed and docked bar. Default: onmars `var(--ki-input-rest-bg)`, material3 `var(--ki-surface-s2)`.
+- `--ki-search-bar-bg`: Fill of the collapsed and docked bar. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s2)`.
 - `--ki-search-bar-bg-image`: Optional image painted over the bar fill. Default: `var(--ki-surface-image-none)`.
-- `--ki-search-bar-border`: Resting edge of the search bar. Default: onmars `var(--ki-input-outlined-border)`, material3 `var(--ki-surface-transparent)`.
-- `--ki-search-bar-border-width`: Edge width of the search bar. Default: onmars `var(--ki-input-appearance-border-width)`, material3 `var(--ki-space-zero)`.
+- `--ki-search-bar-border`: Resting edge of the search bar. Default: onmars `var(--ki-outline-control)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-search-bar-border-width`: Edge width of the search bar. Default: onmars `var(--ki-control-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-search-bar-fg`: Query ink over the search bar. Default: `var(--ki-text-high-em)`.
+- `--ki-search-bar-focus-bg`: Focused search bar fill. Default: onmars `var(--ki-surface-s0)`, material3 `initial`.
 - `--ki-search-bar-focus-ring-inset`: Distance the focus ring of the search bar moves inside its edge. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-focus-ring-width)`.
-- `--ki-search-bar-focus-ring-offset`: Gap from the edge of the search bar to its focus ring. Default: onmars `var(--ki-input-focus-ring-offset)`, material3 `var(--ki-space-zero)`.
-- `--ki-search-bar-focus-shadow`: Halo around the focused search bar. Default: onmars `var(--ki-input-focus-ring-shadow)`, material3 `var(--ki-elevation-none)`.
-- `--ki-search-bar-height`: Minimum height of the search bar. Default: onmars `var(--ki-input-height)`, material3 `var(--ki-layout-spacing-16xl)`.
-- `--ki-search-bar-hover-border`: Hovered edge of the search bar. Default: onmars `var(--ki-input-hover-border)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-search-bar-focus-ring-offset`: Gap from the edge of the search bar to its focus ring. Default: onmars `var(--ki-focus-ring-offset)`, material3 `var(--ki-space-zero)`.
+- `--ki-search-bar-focus-shadow`: Halo around the focused search bar. Default: onmars `var(--ki-focus-primary)`, material3 `var(--ki-elevation-none)`.
+- `--ki-search-bar-height`: Minimum height of the search bar. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-layout-spacing-16xl)`.
+- `--ki-search-bar-hover-bg`: Hovered search bar fill. Default: onmars `var(--ki-surface-s3)`, material3 `initial`.
+- `--ki-search-bar-hover-border`: Hovered edge of the search bar. Default: onmars `var(--ki-outline-control-hover)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-search-bar-padding-inline-end`: Search bar end inset. Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-layout-spacing-md)`.
+- `--ki-search-bar-padding-inline-start`: Search bar start inset. Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-layout-spacing-xs)`.
 - `--ki-search-bar-placeholder`: Placeholder ink exposed by the Search API. Default: `var(--ki-text-supporting)`.
 - `--ki-search-bar-placeholder-fg`: Default contrast pair for placeholder text over the search bar. Default: `var(--ki-text-supporting)`.
-- `--ki-search-bar-radius`: Corner of the collapsed and docked bar. Default: onmars `var(--ki-input-radius)`, material3 `var(--ki-corner-search-bar)`.
-- `--ki-search-control-size`: Base size of a search bar action. Default: onmars `var(--ki-icon-button-sm-size)`, material3 `var(--ki-layout-spacing-13xl)`.
+- `--ki-search-bar-radius`: Corner of the collapsed and docked bar. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-corner-search-bar)`.
+- `--ki-search-control-radius`: Corner of a search bar action. Default: onmars `var(--ki-radius-component-sm)`, material3 `initial`.
+- `--ki-search-control-size`: Base size of a search bar action. Default: onmars `var(--ki-space-10xl)`, material3 `var(--ki-layout-spacing-13xl)`.
+- `--ki-search-density-scale`: Density offset multiplier for the bar and docked rows. Default: onmars `var(--ki-scale-unit)`, material3 `var(--ki-scale-zero)`.
 - `--ki-search-group-heading-family`: Font family for the recent-query group heading. Default: `var(--ki-typography-family-heading)`.
-- `--ki-search-input-size`: Query font size in the search bar. Default: onmars `var(--ki-input-font-size)`, material3 `var(--ki-typography-size-body-2)`.
-- `--ki-search-input-touch-size`: Minimum input font size on coarse pointers to avoid focus zoom. Default: `var(--ki-layout-spacing-3xl)`.
+- `--ki-search-input-line-height`: Line height of the search bar query. Default: onmars `var(--ki-typography-line-height-body-1)`, material3 `initial`.
+- `--ki-search-input-padding-inline`: Inline inset of the search bar query. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-zero)`.
+- `--ki-search-input-size`: Query font size in the search bar. Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-search-input-touch-size`: Minimum input font size on coarse pointers to avoid focus zoom. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-layout-spacing-3xl)`.
+- `--ki-search-input-weight`: Weight of the search bar query. Default: onmars `var(--ki-typography-weight-body-normal)`, material3 `initial`.
 - `--ki-search-modal-bar-height`: Minimum height of the fullscreen bar. Default: `var(--ki-layout-spacing-16xl)`.
 - `--ki-search-modal-bg`: Fill of the fullscreen dialog. Default: `var(--ki-surface-s1)`.
 - `--ki-search-modal-option-active-bg`: Fill of a hovered or active fullscreen option. Default: `var(--ki-surface-s2)`.
-- `--ki-search-option-active-bg`: Fill of a hovered or active docked option. Default: onmars `var(--ki-menu-item-hover-bg)`, material3 `var(--ki-surface-s2)`.
+- `--ki-search-option-active-bg`: Fill of a hovered or active docked option. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)`.
 - `--ki-search-option-active-fg`: Ink of the focused or hovered suggestion. Default: `var(--ki-text-high-em)`.
 - `--ki-search-option-active-supporting-fg`: Description ink on the focused or hovered suggestion. Default: `var(--ki-text-supporting)`.
-- `--ki-search-option-radius`: Corner of a docked option. Default: onmars `var(--ki-menu-item-radius)`, material3 `var(--ki-space-zero)`.
+- `--ki-search-option-gap`: Gap between a docked row label and its icon. Default: onmars `var(--ki-menu-layout-inline-space)`, material3 `var(--ki-layout-spacing-xl)`.
+- `--ki-search-option-height`: Minimum height of a docked row. Default: onmars `var(--ki-menu-layout-row-min)`, material3 `initial`.
+- `--ki-search-option-line-height`: Line height of docked row text. Default: onmars `var(--ki-typography-line-height-body-1)`, material3 `initial`.
+- `--ki-search-option-padding-block`: Block inset of a docked row. Default: onmars `var(--ki-menu-layout-row-block-padding)`, material3 `var(--ki-layout-spacing-sm)`.
+- `--ki-search-option-padding-inline`: Inline inset of a docked row. Default: onmars `var(--ki-menu-layout-inline-space)`, material3 `var(--ki-layout-spacing-3xl)`.
+- `--ki-search-option-radius`: Corner of a docked option. Default: onmars `var(--ki-menu-layout-row-radius)`, material3 `var(--ki-space-zero)`.
+- `--ki-search-option-size`: Title text size of a docked row. Default: onmars `var(--ki-typography-size-body-1)`, material3 `initial`.
+- `--ki-search-option-touch-height`: Docked row and removal target on coarse pointers. Default: onmars `var(--ki-menu-layout-touch-row-min)`, material3 `initial`.
 - `--ki-search-view-backdrop-filter`: Complete backdrop filter for the search view. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-search-view-bg`: Fill of the docked view. Default: onmars `var(--ki-menu-bg)`, material3 `var(--ki-surface-s1)`.
+- `--ki-search-view-bg`: Fill of the docked view. Default: onmars `var(--ki-surface-raised)`, material3 `var(--ki-surface-s1)`.
 - `--ki-search-view-bg-image`: Optional image painted over the view fill. Default: `var(--ki-surface-image-none)`.
-- `--ki-search-view-border`: Edge of the docked view. Default: onmars `var(--ki-menu-border)`, material3 `var(--ki-surface-transparent)`.
-- `--ki-search-view-border-width`: Edge width of the docked view. Default: onmars `var(--ki-menu-border-width)`, material3 `var(--ki-space-zero)`.
-- `--ki-search-view-control-radius`: Corner of a view action. Default: `var(--ki-corner-search-bar)`.
+- `--ki-search-view-border`: Edge of the docked view. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-search-view-border-width`: Edge width of the docked view. Default: onmars `var(--ki-menu-layout-edge-width)`, material3 `var(--ki-space-zero)`.
+- `--ki-search-view-control-radius`: Corner of a view action. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-corner-search-bar)`.
 - `--ki-search-view-control-size`: Base size of dialog actions and result rows. Default: `var(--ki-layout-spacing-13xl)`.
 - `--ki-search-view-divider`: Divider separating the active field and full-screen results. Default: `var(--ki-outline-low-em)`.
 - `--ki-search-view-fg`: Ink over the search view. Default: `var(--ki-text-high-em)`.
 - `--ki-search-view-gap`: Gap from the bar to the docked view. Default: onmars `var(--ki-layout-spacing-xs)`, material3 `var(--ki-space-zero)`.
-- `--ki-search-view-padding-inline`: Inline inset of the docked view. Default: onmars `var(--ki-menu-padding)`, material3 `var(--ki-space-zero)`.
-- `--ki-search-view-radius`: Corner of the docked view. Default: onmars `var(--ki-menu-radius)`, material3 `var(--ki-corner-search-view)`.
-- `--ki-search-view-shadow`: Resting elevation of the docked view. Default: onmars `var(--ki-menu-shadow)`, material3 `var(--ki-elevation-e3)`.
+- `--ki-search-view-padding-inline`: Inline inset of the docked view. Default: onmars `var(--ki-menu-layout-surface-padding)`, material3 `var(--ki-space-zero)`.
+- `--ki-search-view-radius`: Corner of the docked view. Default: onmars `var(--ki-menu-layout-surface-radius)`, material3 `var(--ki-corner-search-view)`.
+- `--ki-search-view-shadow`: Resting elevation of the docked view. Default: `var(--ki-elevation-e3)`.
 - `--ki-search-view-supporting-fg`: Ink for descriptions and the recent-search group label. Default: `var(--ki-text-supporting)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.

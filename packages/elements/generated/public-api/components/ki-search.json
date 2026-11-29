@@ -259,6 +259,14 @@
         "required": false,
         "type": null
       },
+      "--ki-search-bar-focus-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Focused search bar fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-bar-focus-ring-inset": {
         "default": null,
         "deprecatedSince": null,
@@ -291,10 +299,34 @@
         "required": false,
         "type": null
       },
+      "--ki-search-bar-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered search bar fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-bar-hover-border": {
         "default": null,
         "deprecatedSince": null,
         "description": "Hovered edge of the search bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-bar-padding-inline-end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Search bar end inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-bar-padding-inline-start": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Search bar start inset.",
         "replacement": null,
         "required": false,
         "type": null
@@ -323,6 +355,14 @@
         "required": false,
         "type": null
       },
+      "--ki-search-control-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of a search bar action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-control-size": {
         "default": null,
         "deprecatedSince": null,
@@ -331,10 +371,34 @@
         "required": false,
         "type": null
       },
+      "--ki-search-density-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Density offset multiplier for the bar and docked rows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-group-heading-family": {
         "default": null,
         "deprecatedSince": null,
         "description": "Font family for the recent-query group heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-input-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height of the search bar query.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-input-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline inset of the search bar query.",
         "replacement": null,
         "required": false,
         "type": null
@@ -351,6 +415,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum input font size on coarse pointers to avoid focus zoom.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-input-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Weight of the search bar query.",
         "replacement": null,
         "required": false,
         "type": null
@@ -403,10 +475,66 @@
         "required": false,
         "type": null
       },
+      "--ki-search-option-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a docked row label and its icon.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-option-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum height of a docked row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-option-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height of docked row text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-option-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block inset of a docked row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-option-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline inset of a docked row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-option-radius": {
         "default": null,
         "deprecatedSince": null,
         "description": "Corner of a docked option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-option-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Title text size of a docked row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-option-touch-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Docked row and removal target on coarse pointers.",
         "replacement": null,
         "required": false,
         "type": null

@@ -172,3 +172,41 @@ Feature: Search
     Given an onmars search bar beside a medium input
     When each field receives focus in turn
     Then the bar shows the same focus ring, offset and halo as the input
+
+  # S27
+  Scenario: Onmars search actions follow the small icon button corner
+    Given an onmars search with clear, back and a slotted voice action
+    When the search actions are displayed
+    Then their corners match the small icon button
+
+  # S28
+  Scenario: The hovered onmars bar follows the medium input
+    Given an onmars search bar beside a medium input
+    When the pointer hovers over each field in turn
+    Then both fields show the same hover fill and edge
+
+  # S29
+  Scenario: The focused onmars bar follows the medium input fill
+    Given an onmars search bar beside a medium input
+    When each field receives focus in turn
+    Then both fields show the same focused fill
+
+  # S30
+  Scenario: Onmars query typography follows the medium input
+    Given an onmars search bar beside a medium input
+    When both fields display entered text
+    Then the text has the same size, weight and line height in both fields
+
+  # S31
+  Scenario: The onmars bar follows medium input density
+    Given an onmars search bar with a clear action beside a medium input
+    When both fields render at default, compact or touch density
+    Then their heights and inline padding match
+    And the clear action meets the density's minimum target
+
+  # S32
+  Scenario: Onmars docked rows follow menu items at each density
+    Given an onmars docked search with a suggestion and a recent query beside a menu
+    When both views open at default, compact or touch density
+    Then their single-line options have the same height, padding and corners
+    And their option text has the same size, weight and line height

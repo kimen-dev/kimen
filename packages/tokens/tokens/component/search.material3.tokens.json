@@ -80,6 +80,78 @@
       "input-size": {
         "$value": "{ki.typography.size.body-2}",
         "$description": "Query font size in the search bar."
+      },
+      "view-control-radius": {
+        "$value": "{ki.corner.search-bar}",
+        "$description": "Corner of a view action."
+      },
+      "bar-hover-bg": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Hovered search bar fill."
+      },
+      "bar-focus-bg": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Focused search bar fill."
+      },
+      "bar-padding-inline-start": {
+        "$value": "{ki.layout.spacing.xs}",
+        "$description": "Search bar start inset."
+      },
+      "bar-padding-inline-end": {
+        "$value": "{ki.layout.spacing.md}",
+        "$description": "Search bar end inset."
+      },
+      "density-scale": {
+        "$value": "{ki.scale.zero}",
+        "$description": "Density offset multiplier for the bar and docked rows."
+      },
+      "control-radius": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Corner of a search bar action."
+      },
+      "input-padding-inline": {
+        "$value": "{ki.space.zero}",
+        "$description": "Inline inset of the search bar query."
+      },
+      "input-weight": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Weight of the search bar query."
+      },
+      "input-line-height": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Line height of the search bar query."
+      },
+      "option-height": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Minimum height of a docked row."
+      },
+      "option-touch-height": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Docked row and removal target on coarse pointers."
+      },
+      "option-padding-block": {
+        "$value": "{ki.layout.spacing.sm}",
+        "$description": "Block inset of a docked row."
+      },
+      "option-padding-inline": {
+        "$value": "{ki.layout.spacing.3xl}",
+        "$description": "Inline inset of a docked row."
+      },
+      "option-gap": {
+        "$value": "{ki.layout.spacing.xl}",
+        "$description": "Gap between a docked row label and its icon."
+      },
+      "option-size": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Title text size of a docked row."
+      },
+      "option-line-height": {
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Line height of docked row text."
+      },
+      "input-touch-size": {
+        "$value": "{ki.layout.spacing.3xl}",
+        "$description": "Minimum input font size on coarse pointers to avoid focus zoom."
       }
     }
   }
