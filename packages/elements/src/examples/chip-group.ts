@@ -33,7 +33,7 @@ function updateSortSummary(event: Event): void {
   const group = event.currentTarget as HTMLKiChipGroupElement;
   const summary = group.nextElementSibling;
   if (summary) {
-    const order = Array.from(group.children, (chip) => chip.textContent.trim());
+    const order = Array.from(group.children, (chip) => (chip.textContent || '').trim());
     summary.textContent = `Sorted by ${order.join(', then ')}.`;
   }
 }
