@@ -8,6 +8,7 @@
   --_ki-alert-icon-fg: var(--ki-alert-neutral-icon-fg);
   --_ki-alert-icon-size: var(--ki-alert-inline-icon-size);
   --_ki-alert-icon-glyph-size: var(--ki-alert-inline-icon-glyph-size);
+  --_ki-alert-shift: 0px;
   --_ki-alert-shell-padding: calc(var(--ki-alert-shell-padding) * var(--ki-density-space-scale));
   --_ki-alert-actions-gap: calc(var(--ki-alert-actions-gap) * var(--ki-density-space-scale));
   --_ki-alert-padding-inline: calc(var(--ki-alert-padding-inline) * var(--ki-density-space-scale));
@@ -106,9 +107,24 @@
   line-height: var(--ki-alert-line-height);
 }
 
+/* Inline layout (A3): the icon leads the text, centred on its first line,
+ * the heading's or, without one, the message's. The shift is half the frame
+ * minus half that line: the text moves down by it, or the frame by its
+ * opposite, so the frame, the first line and the dismiss control share one
+ * row. The stacked layout keeps the host's zero. */
 :host(:not([layout="stacked"])) .has-icon {
+  --_ki-alert-shift: calc((var(--_ki-alert-icon-size) - var(--ki-alert-message-line-height)) / 2);
+
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: calc(var(--ki-alert-icon-gap) * var(--ki-density-space-scale));
+}
+
+:host(:not([layout="stacked"])) .has-icon:has([part="heading"]) {
+  --_ki-alert-shift: calc((var(--_ki-alert-icon-size) - var(--ki-alert-line-height)) / 2);
+}
+
+.content {
+  margin-block-start: max(0px, var(--_ki-alert-shift));
 }
 
 /* The icon carries the tone (FR-022, A2): a round frame in the tone's tint,
@@ -122,6 +138,7 @@
   box-sizing: border-box;
   inline-size: var(--_ki-alert-icon-size);
   block-size: var(--_ki-alert-icon-size);
+  margin-block-start: max(0px, -1 * var(--_ki-alert-shift));
   border-radius: var(--ki-alert-icon-radius);
   background: var(--_ki-alert-icon-bg);
   color: var(--_ki-alert-icon-fg);

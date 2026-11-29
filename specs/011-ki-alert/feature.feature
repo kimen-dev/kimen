@@ -148,7 +148,7 @@ Feature: Alert
   Scenario Outline: A slotted icon leads the heading in a round 24px frame
     Given a <theme> page with an alert holding an icon, the heading "Backup completed" and a message
     When the page renders
-    Then the round 24px icon frame aligns with the start of the heading's first line
+    Then the round 24px icon frame sits at the inline start, centred on the heading's first line
     And the text starts 12px after the icon in the writing direction
 
     Examples:
@@ -297,6 +297,6 @@ Feature: Alert
   Scenario: The icon leads the message when an alert has no heading
     Given a dismissible alert with an icon, a message and the action "Retry", without a heading
     When the page renders
-    Then the icon aligns with the start of the message's first line
+    Then the icon is centred on the message's first line
     And "Retry" appears below the message in the text column
     And the message leaves room for the dismiss control at the top inline end

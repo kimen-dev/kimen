@@ -247,9 +247,11 @@ retired.
 
 The founder chose to move the icon from above the text in Figma master
 `Alert 12074:6202` (A1) to the inline start of the text in both onmars and
-Material 3. The card uses two columns when an icon is present. The icon's
-top aligns with the first line of the heading, or of the message when the
-heading is absent. Actions sit below the message in the text column. The
+Material 3. The card uses two columns when an icon is present. The icon
+frame is centred on the first line of the heading, or of the message when
+the heading is absent: the shorter of the frame and that line box moves down
+by half the difference, so the frame, the first line and the dismiss control
+share one row. Actions sit below the message in the text column. The
 dismiss control stays in the top inline-end corner, with room left for it
 by the text. Without an icon, the text takes the card's available width.
 
@@ -569,7 +571,7 @@ Feature: Alert
   Scenario Outline: A slotted icon leads the heading in a round 24px frame
     Given a <theme> page with an alert holding an icon, the heading "Backup completed" and a message
     When the page renders
-    Then the round 24px icon frame aligns with the start of the heading's first line
+    Then the round 24px icon frame sits at the inline start, centred on the heading's first line
     And the text starts 12px after the icon in the writing direction
 
     Examples:
@@ -718,7 +720,7 @@ Feature: Alert
   Scenario: The icon leads the message when an alert has no heading
     Given a dismissible alert with an icon, a message and the action "Retry", without a heading
     When the page renders
-    Then the icon aligns with the start of the message's first line
+    Then the icon is centred on the message's first line
     And "Retry" appears below the message in the text column
     And the message leaves room for the dismiss control at the top inline end
 ```

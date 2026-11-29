@@ -219,6 +219,22 @@ function inner(element: Element): DOMRect {
   );
 }
 
+/** The vertical centre of a text block's first line box. */
+function firstLineCenter(element: Element): number {
+  return box(element).top + Number.parseFloat(getComputedStyle(element).lineHeight) / 2;
+}
+
+/** The vertical centre of a box. */
+function middle(rect: DOMRect): number {
+  return rect.top + rect.height / 2;
+}
+
+/** A frame reads as a circle when its corner radius reaches half its side. */
+function isRound(element: Element): boolean {
+  const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius);
+  return radius >= Math.min(box(element).width, box(element).height) / 2;
+}
+
 /** What a part paints: fill and ink, for telling tones apart. */
 function paint(element: Element): string {
   const style = getComputedStyle(element);
@@ -844,13 +860,18 @@ describe('ki-alert card, icon and actions', () => {
       try {
         const el = await mountComposed({ heading: 'Backup completed', icon: ICON });
         const icon = part(el, 'icon');
+        const card = inner(part(el, 'card'));
         const heading = box(part(el, 'heading'));
 
         expect(el.layout).toBe('inline');
         expect(el.getAttribute('layout')).toBe('inline');
         expect(box(icon)).toMatchObject({ width: 24, height: 24 });
-        expect(getComputedStyle(icon).borderTopLeftRadius).toBe('1000px');
-        expect(heading.top).toBeCloseTo(box(icon).top, 0);
+        expect(isRound(icon)).toBe(true);
+        // The frame sits at the card's inline-start inset, centred on the
+        // heading's first line box (24px in onmars, 20px in Material 3).
+        expect(box(icon).left - card.left).toBeCloseTo(12, 0);
+        expect(box(icon).top - card.top).toBeCloseTo(12, 0);
+        expect(middle(box(icon))).toBeCloseTo(firstLineCenter(part(el, 'heading')), 0);
         expect(heading.left - box(icon).right).toBeCloseTo(12, 0);
         expect(box(part(el, 'message')).left).toBeCloseTo(heading.left, 0);
       } finally {
@@ -870,6 +891,13 @@ describe('ki-alert card, icon and actions', () => {
 
       expect(icon).toMatchObject({ width: 28, height: 28 });
       expect(box(part(el, 'heading')).left - icon.right).toBeCloseTo(20, 0);
+      // A frame taller than the 24px heading line keeps that line centred on it ...
+      expect(middle(icon)).toBeCloseTo(firstLineCenter(part(el, 'heading')), 0);
+
+      // ... and a frame shorter than it moves down to the line's centre.
+      el.style.setProperty('--ki-alert-inline-icon-size', '16px');
+      expect(box(part(el, 'icon'))).toMatchObject({ width: 16, height: 16 });
+      expect(middle(box(part(el, 'icon')))).toBeCloseTo(firstLineCenter(part(el, 'heading')), 0);
     } finally {
       await browserCommands.emulateReducedMotion(null);
     }
@@ -883,13 +911,44 @@ describe('ki-alert card, icon and actions', () => {
 
     expect(el.layout).toBe('stacked');
     expect(box(icon)).toMatchObject({ width: 32, height: 32 });
-    expect(getComputedStyle(icon).borderTopLeftRadius).toBe('1000px');
+    expect(isRound(icon)).toBe(true);
+    expect(box(icon).top - inner(part(el, 'card')).top).toBeCloseTo(12, 0);
     expect(heading.top - box(icon).bottom).toBeCloseTo(12, 0);
     expect(heading.left).toBeCloseTo(box(icon).left, 0);
 
     el.layout = 'inline';
     await expect.poll(() => el.getAttribute('layout')).toBe('inline');
     expect(box(part(el, 'heading')).left - box(icon).right).toBeCloseTo(12, 0);
+  });
+
+  it('S38 the stacked layout keeps the A1 rows: icon beside the dismiss control, full-width text, then actions', async () => {
+    cleanup();
+    const el = await mountComposed({
+      heading: 'Backup completed',
+      icon: ICON,
+      layout: 'stacked',
+      dismissible: true,
+      actions: ['Undo'],
+    });
+    const card = inner(part(el, 'card'));
+    const icon = box(part(el, 'icon'));
+    const dismiss = box(part(el, 'dismiss'));
+    const heading = box(part(el, 'heading'));
+    const message = box(part(el, 'message'));
+    const actions = box(part(el, 'actions'));
+
+    // The icon row holds the frame at inline start and the dismiss control at
+    // inline end, so the text below it reserves no room for the control.
+    expect(icon.left - card.left).toBeCloseTo(12, 0);
+    expect(dismiss.top).toBeCloseTo(icon.top, 0);
+    expect(card.right - dismiss.right).toBeCloseTo(12, 0);
+    for (const text of [heading, message, actions]) {
+      expect(text.left - card.left).toBeCloseTo(12, 0);
+      expect(card.right - text.right).toBeCloseTo(12, 0);
+    }
+    expect(heading.top - icon.bottom).toBeCloseTo(12, 0);
+    expect(actions.top - message.bottom).toBeCloseTo(12, 0);
+    expect(card.bottom - actions.bottom).toBeCloseTo(12, 0);
   });
 
   it('S22 an alert without an icon reserves no space for one', async () => {
@@ -916,7 +975,10 @@ describe('ki-alert card, icon and actions', () => {
     const actions = box(part(el, 'actions'));
     const dismiss = box(part(el, 'dismiss'));
 
-    expect(message.top).toBeCloseTo(icon.top, 0);
+    // The 24px frame shares the dismiss control's row, centred on the
+    // message's 20px first line.
+    expect(icon.top).toBeCloseTo(dismiss.top, 0);
+    expect(middle(icon)).toBeCloseTo(firstLineCenter(part(el, 'message')), 0);
     expect(message.left - icon.right).toBeCloseTo(12, 0);
     expect(actions.left).toBeCloseTo(message.left, 0);
     expect(actions.top - message.bottom).toBeCloseTo(12, 0);
