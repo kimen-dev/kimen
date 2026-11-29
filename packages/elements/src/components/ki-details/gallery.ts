@@ -1,7 +1,7 @@
 import { userEvent } from 'vitest/browser';
 import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 
-export default {
+const gallery = {
   width: 400,
   html: `
     <div style="display:grid;gap:var(--ki-space-xl)">
@@ -14,6 +14,12 @@ export default {
       <ki-details dir="rtl" open summary="Export data">Download a CSV of your data.</ki-details>
     </div>
   `,
+} satisfies VisualGallery;
+
+export default gallery;
+
+export const detailsVisualGallery = {
+  ...gallery,
   prepare: async (wrapper) => {
     const summary = wrapper.querySelector('#hovered-details')?.shadowRoot?.querySelector('summary');
     if (!summary) throw new Error('Missing details summary in visual gallery');
