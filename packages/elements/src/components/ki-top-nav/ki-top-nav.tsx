@@ -20,11 +20,6 @@ const TRIGGER_ID = 'top-nav-trigger';
 export type TopNavVariant = 'header' | 'app-bar';
 export type TopNavTitleAlign = 'start' | 'center';
 export type TopNavScrollBehavior = 'none' | 'elevate' | 'collapse';
-interface LinkAttributes {
-  role: string | null;
-  tabindex: string | null;
-}
-
 interface Action {
   element: HTMLElement;
   label: string;
@@ -41,7 +36,11 @@ interface Action {
  * sidebar), or switches between in-page views (use ki-tabs).
  *
  * @slot - Header mode: up to five direct native anchors; mark the current one with
- * aria-current="page". They stay the page's own anchors, so the page's link
+ * aria-current="page". Below the collapse point, a disclosure button reveals
+ * these links in the named navigation landmark. Opening leaves focus on the
+ * button. Tab follows the links in authored order, and Escape closes the panel
+ * and returns focus to the button. The component preserves the links' authored
+ * attributes in every state. They stay the page's own anchors, so the page's link
  * rules reach them and outrank the bar's link styles (CSS Scoping gives the
  * page's styles precedence over a component's `::slotted()` rules, whatever
  * their specificity). `a { color: inherit }` is safe: the links then take the
@@ -57,14 +56,14 @@ interface Action {
  * @part bar - Painted header or app-bar surface.
  * @part navigation - The named primary navigation landmark.
  * @part brand - Wrapper for the header brand.
- * @part links - Wrapper for the primary links, including when displayed as a menu.
+ * @part links - Wrapper for the primary links, including inside the collapsed header's disclosure.
  * @part actions - Wrapper for the trailing actions.
  * @part leading - Wrapper for the app-bar leading control.
  * @part heading - The native screen heading.
  * @part subtitle - Supporting text below the screen heading.
  * @part search - Wrapper for the app-bar search control.
  * @part menu-trigger - Native button opening collapsed navigation or overflow.
- * @part menu - Anchored navigation or overflow menu surface.
+ * @part menu - Anchored surface for the header disclosure or the app-bar overflow menu.
  * @part menu-item - Generated screen action in the overflow menu.
  */
 @Component({ tag: 'ki-top-nav', styleUrl: 'ki-top-nav.css', shadow: true })
@@ -90,7 +89,7 @@ export class KiTopNav {
   /** Keep the bar at the block start of the scroll container and draw a bottom border. */
   @Prop({ reflect: true }) sticky = false;
 
-  /** Accessible name for the compact navigation button and menu. Override for localization. */
+  /** Accessible name for the compact header's disclosure button. Override for localization. */
   @Prop() navigationLabel = DEFAULT_NAVIGATION_LABEL;
 
   /** Accessible name for the app-bar overflow button and menu. Override for localization. */
@@ -127,7 +126,6 @@ export class KiTopNav {
   private actionSlot: HTMLSlotElement | undefined;
   private searchSlot: HTMLSlotElement | undefined;
   private links: HTMLAnchorElement[] = [];
-  private readonly linkAttributes = new Map<HTMLAnchorElement, LinkAttributes>();
   private readonly overlay = new AnchoredOverlay();
   private resizeObserver: ResizeObserver | undefined;
   private observedHeader: HTMLElement | undefined;
@@ -164,13 +162,11 @@ export class KiTopNav {
     this.scrollRoot?.removeEventListener('scroll', this.syncScroll);
     this.scrollRoot = undefined;
     this.closeMenu();
-    this.restoreLinks();
   }
 
   @Watch('variant')
   protected changeVariant(): void {
     this.closeMenu();
-    this.restoreLinks();
     this.updateScrollRoot();
   }
 
@@ -221,7 +217,6 @@ export class KiTopNav {
       this.closeMenu();
     }
     this.compact = compact;
-    this.syncLinkAttributes();
   };
 
   private observeHeader(): void {
@@ -306,7 +301,6 @@ export class KiTopNav {
           element instanceof HTMLAnchorElement && element.hasAttribute('href'),
       );
       this.linkCount = this.links.length;
-      this.syncLinkAttributes();
       if (this.linkCount === 0) this.closeMenu();
       return;
     }
@@ -350,32 +344,6 @@ export class KiTopNav {
     );
   }
 
-  private syncLinkAttributes(): void {
-    this.restoreLinks(this.compact && !this.appBar ? this.links : []);
-    if (!this.compact || this.appBar) return;
-    for (const link of this.links) {
-      if (this.linkAttributes.has(link)) continue;
-      this.linkAttributes.set(link, {
-        role: link.getAttribute('role'),
-        tabindex: link.getAttribute('tabindex'),
-      });
-      link.setAttribute('role', 'menuitem');
-      link.tabIndex = -1;
-    }
-  }
-
-  private restoreLinks(keep: readonly HTMLAnchorElement[] = []): void {
-    for (const [link, attributes] of this.linkAttributes) {
-      if (keep.includes(link)) continue;
-      for (const name of ['role', 'tabindex'] as const) {
-        const value = attributes[name];
-        if (value === null) link.removeAttribute(name);
-        else link.setAttribute(name, value);
-      }
-      this.linkAttributes.delete(link);
-    }
-  }
-
   private focusedLink(): HTMLAnchorElement | undefined {
     const root = this.host.getRootNode();
     const focused =
@@ -402,7 +370,8 @@ export class KiTopNav {
       })
     ) {
       this.open = true;
-      (last ? items.at(-1) : items[0])?.focus();
+      if (this.appBar) (last ? items.at(-1) : items[0])?.focus();
+      else trigger.focus();
     }
   }
 
@@ -418,24 +387,26 @@ export class KiTopNav {
   };
 
   private readonly onTriggerKey = (event: KeyboardEvent): void => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    if (!this.appBar || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
     event.preventDefault();
     this.openMenu(event.key === 'ArrowUp');
   };
 
   private readonly onMenuKey = (event: KeyboardEvent): void => {
     if (!this.open) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeMenu(true);
+      return;
+    }
+    if (!this.appBar) return;
     const items = this.menuItems();
     if (items.length === 0) return;
     const current = items.findIndex((item) => event.composedPath().includes(item));
     let target: number;
 
     switch (event.key) {
-      case 'Escape':
-        event.preventDefault();
-        event.stopPropagation();
-        this.closeMenu(true);
-        return;
       case 'Home':
         target = 0;
         break;
@@ -449,10 +420,6 @@ export class KiTopNav {
         target = current > 0 ? current - 1 : items.length - 1;
         break;
       case ' ':
-        if (!this.appBar && current >= 0) {
-          event.preventDefault();
-          items[current]?.click();
-        }
         return;
       default: {
         if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -471,8 +438,8 @@ export class KiTopNav {
   };
 
   private readonly onMenuFocusOut = (event: FocusEvent): void => {
-    if (!this.open) return;
     const next = event.relatedTarget;
+    if (!this.open || (!this.appBar && next === this.trigger)) return;
     if (!(next instanceof Node) || !this.menuItems().some((item) => item.contains(next))) {
       this.closeMenu();
     }
@@ -491,8 +458,9 @@ export class KiTopNav {
   }
 
   private renderMenuTrigger(label: string, icon: 'menu' | 'ellipsis') {
-    // Announce the menu before opening and reference the rendered menu once
-    // expanded. Axe treats aria-controls paired with aria-haspopup as unresolved.
+    const overflow = this.appBar;
+    // The action menu announces its popup type before opening and references
+    // the menu once expanded. The disclosure always references its panel.
     return (
       <button
         id={TRIGGER_ID}
@@ -501,8 +469,8 @@ export class KiTopNav {
         type="button"
         tabindex="0"
         aria-label={label}
-        aria-haspopup={this.open ? undefined : 'menu'}
-        aria-controls={this.open ? MENU_ID : undefined}
+        aria-haspopup={overflow && !this.open ? 'menu' : undefined}
+        aria-controls={!overflow || this.open ? MENU_ID : undefined}
         aria-expanded={this.open ? 'true' : 'false'}
         ref={(element) => {
           if (element) this.trigger = element;
@@ -510,8 +478,8 @@ export class KiTopNav {
         onClick={this.toggleMenu}
         onKeyDown={this.onTriggerKey}
         onPointerDown={(event: PointerEvent) => {
-          // Keep focus in an open menu until the trigger's click closes it.
-          if (this.open) event.preventDefault();
+          // Keep focus in an open action menu until the trigger's click closes it.
+          if (overflow && this.open) event.preventDefault();
         }}
       >
         <ki-icon name={icon} size="md" />
@@ -520,16 +488,8 @@ export class KiTopNav {
   }
 
   private renderHeader(wrap: boolean) {
-    const menu = this.compact && this.linkCount > 0;
-    const popup = menu
-      ? {
-          id: MENU_ID,
-          popover: 'manual' as const,
-          role: 'menu',
-          tabindex: '-1',
-          'aria-labelledby': TRIGGER_ID,
-        }
-      : {};
+    const disclosure = this.compact && this.linkCount > 0;
+    const popup = disclosure ? { id: MENU_ID, popover: 'manual' as const } : {};
     return (
       <header
         key="header"
@@ -545,20 +505,23 @@ export class KiTopNav {
         <div class="brand" part="brand">
           <slot name="brand" />
         </div>
-        <nav part="navigation" aria-label={this.label || DEFAULT_LABEL}>
-          {menu && this.renderMenuTrigger(this.navigationLabel || DEFAULT_NAVIGATION_LABEL, 'menu')}
-          {/* Keyboard handlers apply only while this surface has the menu role. */}
-          {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Handle dismissal for the trigger and links without changing their native interaction. */}
+        <nav
+          part="navigation"
+          aria-label={this.label || DEFAULT_LABEL}
+          onKeyDown={this.onMenuKey}
+          onFocusout={this.onMenuFocusOut}
+          onClick={this.onLinkClick}
+        >
+          {disclosure &&
+            this.renderMenuTrigger(this.navigationLabel || DEFAULT_NAVIGATION_LABEL, 'menu')}
           <div
-            part={menu ? 'links menu' : 'links'}
-            class={{ links: true, 'nav-menu': this.compact, popup: menu }}
+            part={disclosure ? 'links menu' : 'links'}
+            class={{ links: true, 'nav-disclosure': this.compact, popup: disclosure }}
             {...popup}
             ref={(element) => {
               if (element) this.menu = element;
             }}
-            onClick={this.onLinkClick}
-            onKeyDown={this.onMenuKey}
-            onFocusout={this.onMenuFocusOut}
           >
             <slot
               ref={(element) => {

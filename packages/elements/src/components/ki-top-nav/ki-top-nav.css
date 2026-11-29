@@ -171,14 +171,14 @@ nav {
   justify-content: var(--ki-top-nav-links-justify);
 }
 
-.links:not(.nav-menu) {
+.links:not(.nav-disclosure) {
   display: flex;
   align-self: stretch;
   min-inline-size: 0;
   column-gap: var(--ki-top-nav-links-gap);
 }
 
-.nav-menu:not(:popover-open) {
+.nav-disclosure:not(:popover-open) {
   display: none;
 }
 
@@ -468,7 +468,7 @@ nav {
   .overflow-item:hover,
   .popup ::slotted(a[href]:hover),
   .menu-trigger:hover,
-  .links:not(.nav-menu) ::slotted(a[href]:hover) {
+  .links:not(.nav-disclosure) ::slotted(a[href]:hover) {
     background-color: var(--ki-top-nav-item-hover-bg);
     color: var(--ki-top-nav-item-hover-fg);
   }

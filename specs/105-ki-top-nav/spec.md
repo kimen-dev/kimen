@@ -14,7 +14,8 @@ Link and action destinations belong to the consuming app.
   scrolling ancestor or the document for scroll behavior. Both scrolling
   modes tint the surface. Tall bars collapse after scrolling past the extra
   title-row height. Their reserved layout space keeps the scroll range stable.
-- Agent's choice, pending founder confirmation. Expose localized menu labels
+- Original interpretation, superseded for the header by W13.
+  Agent's choice, pending founder confirmation. Expose localized menu labels
   as props. Use TopNav-owned anchored menus with Menu keyboard behavior
   because the shared Menu element is absent from the assigned branch.
   Position them with scoped CSS anchors and viewport flip fallbacks.
@@ -64,13 +65,60 @@ Expanded large and extra-large app bars with a subtitle leave at least
 grows when the heading and subtitle need more room. Scroll collapse still
 animates to the one-row bar and reserves the expanded height in the layout.
 
+## Founder amendment (2026-11-29, W13)
+
+A collapsed header uses disclosure navigation. The localized button controls
+a panel inside the named navigation landmark and exposes its expanded state.
+The primary links retain their authored attributes and current-page state.
+Opening keeps focus on the button. Tab follows the authored link order,
+leaving the navigation landmark closes the panel, and Escape closes it and
+returns focus to the button. The app-bar action overflow continues to use the
+menu pattern.
+
+S2 and S8 retain their intent with disclosure wording. S32 and S30 replace
+the menu-specific S9 and S13, and S31 covers authored attributes.
+
+<details>
+<summary>Previous wording for S2, S8, S9 and S13</summary>
+
+```text
+  # S2
+  Scenario: A narrow header moves the primary links into a menu
+    Given a header narrower than its configured collapse point
+    When the user opens navigation
+    Then the menu presents the primary links in their authored order
+    And the brand and global actions remain visible
+
+  # S8
+  Scenario: Escape returns focus from collapsed navigation
+    Given the user opened collapsed navigation with the keyboard
+    When the user presses Escape
+    Then the menu closes and focus returns to Open navigation
+
+  # S9
+  Scenario: Arrow and boundary keys move among collapsed links
+    Given collapsed navigation is open and Overview has focus
+    When the user moves through the menu with the keyboard
+    Then the arrows wrap and Home and End reach its boundaries
+    And a letter key reaches a link with a matching name
+
+  # S13
+  Scenario: The collapsed menu is named by its trigger
+    Given a collapsed header with a localized navigation trigger
+    When the trigger opens the menu
+    Then the trigger exposes its expanded state and controls the named menu
+    And the current page is still identified
+```
+
+</details>
+
 ## Scenario Family Coverage
 
 | Family                 | Scenario IDs                            | N/A justification                                                        |
 | ---------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
-| Core behavior          | S1, S2, S3, S4, S5, S6, S7, S20, S23–S25, S29 |                                                                         |
-| Keyboard path          | S8, S9, S10, S11, S21                   |                                                                          |
-| Assistive-tech outcome | S12, S13, S14, S22                      |                                                                          |
+| Core behavior          | S1, S2, S3, S4, S5, S6, S7, S20, S23–S25, S29, S31 |                                                                    |
+| Keyboard path          | S8, S10, S11, S21, S32                  |                                                                          |
+| Assistive-tech outcome | S12, S14, S22, S30                      |                                                                          |
 | Form participation     | N/A                                     | TopNav owns no value. Slotted controls participate on their own terms.    |
 | Theming                | S15, S16, S17, S18, S19, S26, S27, S28       |                                                                          |
 
@@ -90,10 +138,10 @@ Feature: TopNav
     And Projects has a visible current-page indicator
 
   # S2
-  Scenario: A narrow header moves the primary links into a menu
+  Scenario: A narrow header discloses its primary links
     Given a header narrower than its configured collapse point
     When the user opens navigation
-    Then the menu presents the primary links in their authored order
+    Then the panel presents the primary links in their authored order
     And the brand and global actions remain visible
 
   # S3
@@ -139,16 +187,9 @@ Feature: TopNav
   # Family: keyboard path
   # S8
   Scenario: Escape returns focus from collapsed navigation
-    Given the user opened collapsed navigation with the keyboard
+    Given collapsed navigation is open and a primary link has focus
     When the user presses Escape
-    Then the menu closes and focus returns to Open navigation
-
-  # S9
-  Scenario: Arrow and boundary keys move among collapsed links
-    Given collapsed navigation is open and Overview has focus
-    When the user moves through the menu with the keyboard
-    Then the arrows wrap and Home and End reach its boundaries
-    And a letter key reaches a link with a matching name
+    Then the panel closes and focus returns to Open navigation
 
   # S10
   Scenario: An overflow action is operable from the keyboard
@@ -175,13 +216,6 @@ Feature: TopNav
     When the accessibility tree is queried
     Then the named navigation landmark exposes Projects as the current page
     And the notification button announces its unread count
-
-  # S13
-  Scenario: The collapsed menu is named by its trigger
-    Given a collapsed header with a localized navigation trigger
-    When the trigger opens the menu
-    Then the trigger exposes its expanded state and controls the named menu
-    And the current page is still identified
 
   # S14
   Scenario: The collapsed app bar exposes one heading and a named leading control
@@ -282,4 +316,27 @@ Feature: TopNav
       | size |
       | lg   |
       | xl   |
+
+  # Family: assistive-tech outcome
+  # S30
+  Scenario: The disclosure exposes primary links under the named navigation landmark
+    Given a collapsed header labeled Principal with a localized navigation button and Uno marked current
+    When the button opens navigation
+    Then the expanded button controls the panel without announcing a popup menu
+    And the Principal landmark exposes Uno and Dos as links with Uno marked as the current page
+
+  # Family: core behavior
+  # S31
+  Scenario: Collapsing the header preserves attributes on authored links
+    Given a wide header with both implicit and explicit link roles and tab stops
+    When the header becomes narrow enough to collapse
+    Then the authored role and tabindex attributes are untouched
+
+  # Family: keyboard path
+  # S32
+  Scenario: Tab follows the primary links in collapsed navigation
+    Given an open disclosure with its Open navigation button focused
+    When the user tabs through the navigation
+    Then focus visits every primary link in authored order before the global actions
+    And the panel closes when focus leaves navigation
 ```

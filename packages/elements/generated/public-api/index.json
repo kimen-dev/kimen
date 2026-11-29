@@ -78536,7 +78536,7 @@
           "--ki-app-bar-lg-height": {
             "default": "7rem",
             "deprecatedSince": null,
-            "description": "Minimum expanded height of a large app bar.",
+            "description": "Expanded height of a large app bar.",
             "replacement": null,
             "required": false,
             "type": null
@@ -78616,7 +78616,7 @@
           "--ki-app-bar-xl-height": {
             "default": "9.5rem",
             "deprecatedSince": null,
-            "description": "Minimum expanded height of an extra-large app bar.",
+            "description": "Expanded height of an extra-large app bar.",
             "replacement": null,
             "required": false,
             "type": null
@@ -102891,5 +102891,5 @@
       }
     }
   },
-  "surfaceSha256": "d9c83dcd1f198b7712ea065501aa3f34d663922e2415cfbe74820ff7e2f4dc96"
+  "surfaceSha256": "29daa2568af0e723a3cd407742fd16a67ed79aa5a3c87902a86a544011bdfbee"
 }

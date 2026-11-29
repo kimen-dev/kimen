@@ -5066,7 +5066,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "navigation-label": {
           readonly type: "string";
-          readonly description: "Accessible name for the compact navigation button and menu. Override for localization.";
+          readonly description: "Accessible name for the compact header's disclosure button. Override for localization.";
           readonly default: "Open navigation";
         };
         readonly "overflow-label": {
@@ -5093,7 +5093,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly subtitle: {
           readonly type: "string";
-          readonly description: "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.";
+          readonly description: "Supporting text displayed under the screen heading.";
           readonly default: "";
         };
         readonly title: {
@@ -5115,7 +5115,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.";
+        readonly "": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". Below the collapse point, a disclosure button reveals\nthese links in the named navigation landmark. Opening leaves focus on the\nbutton. Tab follows the links in authored order, and Escape closes the panel\nand returns focus to the button. The component preserves the links' authored\nattributes in every state. They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.";
         readonly actions: "Header: global actions. App bar: up to three inline; additional direct named buttons or links go into overflow.";
         readonly brand: "Header mode: the brand link or wordmark. Page link rules reach it\nas they reach the primary links.";
         readonly leading: "App bar: a named Back or Open navigation control.";
