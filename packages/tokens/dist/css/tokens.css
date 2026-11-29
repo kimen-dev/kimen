@@ -2597,6 +2597,8 @@
   --ki-search-bar-hover-border:var(--ki-input-hover-border);
   --ki-search-bar-border-width:var(--ki-input-appearance-border-width);
   --ki-search-bar-focus-shadow:var(--ki-input-focus-ring-shadow);
+  --ki-search-bar-focus-ring-offset:var(--ki-input-focus-ring-offset);
+  --ki-search-bar-focus-ring-inset:var(--ki-space-zero);
   --ki-search-bar-bg-image:var(--ki-surface-image-none);
   --ki-search-bar-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
   --ki-search-bar-fg:var(--ki-text-high-em);

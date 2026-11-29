@@ -9,6 +9,7 @@ const references = {
   'bar-height': 'input-height',
   'bar-radius': 'input-radius',
   'bar-bg': 'input-rest-bg',
+  'bar-focus-ring-offset': 'input-focus-ring-offset',
   'control-size': 'icon-button-sm-size',
   'view-radius': 'menu-radius',
   'view-bg': 'menu-bg',
@@ -27,6 +28,9 @@ const themes = buildPublicStylesheetSurface({
   publicTokenNames: [
     ...Object.keys(references).map((token) => name(`search-${token}`)),
     ...Object.values(references).map(name),
+    name('search-bar-focus-ring-inset'),
+    name('space-zero'),
+    name('focus-ring-width'),
   ],
   stylesheetSources: { './css': onmars, './css/material3': material3 },
 });
@@ -50,5 +54,8 @@ test('Material 3 keeps the pre-amendment search geometry in each scheme', () => 
     assert.equal(values[name('search-bar-radius')], '9999px');
     assert.equal(values[name('search-control-size')], '2.75rem');
     assert.equal(values[name('search-view-radius')], '16px');
+    // The focus ring stays inside the bar edge, as before the amendment.
+    assert.equal(values[name('search-bar-focus-ring-offset')], values[name('space-zero')]);
+    assert.equal(values[name('search-bar-focus-ring-inset')], values[name('focus-ring-width')]);
   }
 });

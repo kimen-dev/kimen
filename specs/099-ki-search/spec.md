@@ -9,6 +9,10 @@ the menu’s surface, outline, elevation and row corners, with a 4px inset and a
 4px gap. The fullscreen dialog keeps its existing appearance. Material 3
 keeps its pre-amendment values.
 
+**2026-11-29 verification (Lot X2).** The focused onmars bar shows the medium
+input’s focus ring outside its edge, with the same offset and halo (S26);
+Material 3 keeps the ring inside the edge.
+
 **Issue** #378 · **Branch** `feat/378-ki-search`
 
 Search composes a pill-shaped query field with a view for suggestions, recent
@@ -45,7 +49,7 @@ the visual anatomy. The issue defines the responsive and accessibility contract.
 | Keyboard path | S6, S7, S8, S9, S10, S11 | |
 | Assistive-tech outcome | S12, S13, S14 | |
 | Form participation | S15, S16 | |
-| Theming | S17, S18, S19, S20, S21, S23, S24, S25 | |
+| Theming | S17, S18, S19, S20, S21, S23, S24, S25, S26 | |
 
 ## Gherkin
 
@@ -218,4 +222,10 @@ Feature: Search
     When the bar is displayed
     Then the query text is at least 16 pixels
     And the clear action offers a target of at least 44 by 44 pixels
+
+  # S26
+  Scenario: The onmars search bar shows the medium input’s focus ring
+    Given an onmars search bar beside a medium input
+    When each field receives focus in turn
+    Then the bar shows the same focus ring, offset and halo as the input
 ```

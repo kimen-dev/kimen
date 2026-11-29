@@ -38,10 +38,6 @@
   border: var(--ki-search-bar-border-width) solid var(--ki-search-bar-border);
 }
 
-[part="bar"]:has(input:focus-visible) {
-  box-shadow: var(--ki-search-bar-focus-shadow);
-}
-
 @media (hover: hover) and (pointer: fine) {
   [part="bar"]:hover:not(:focus-within) {
     border-color: var(--ki-search-bar-hover-border);
@@ -193,6 +189,15 @@ ki-icon {
 button:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
+}
+
+/* After the shared ring so the bar's own offset wins at equal specificity. */
+[part="bar"]:has(input:focus-visible) {
+  outline-offset: calc(
+    var(--ki-search-bar-focus-ring-offset) -
+    var(--ki-search-bar-focus-ring-inset)
+  );
+  box-shadow: var(--ki-search-bar-focus-shadow);
 }
 
 .row {

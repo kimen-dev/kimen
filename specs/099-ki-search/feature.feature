@@ -166,3 +166,9 @@ Feature: Search
     When the bar is displayed
     Then the query text is at least 16 pixels
     And the clear action offers a target of at least 44 by 44 pixels
+
+  # S26
+  Scenario: The onmars search bar shows the medium input’s focus ring
+    Given an onmars search bar beside a medium input
+    When each field receives focus in turn
+    Then the bar shows the same focus ring, offset and halo as the input

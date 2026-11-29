@@ -29,6 +29,14 @@
         "$value": "{ki.elevation.none}",
         "$description": "Halo around the focused search bar."
       },
+      "bar-focus-ring-offset": {
+        "$value": "{ki.space.zero}",
+        "$description": "Gap from the edge of the search bar to its focus ring."
+      },
+      "bar-focus-ring-inset": {
+        "$value": "{ki.focus.ring-width}",
+        "$description": "Distance the focus ring of the search bar moves inside its edge."
+      },
       "view-bg": {
         "$value": "{ki.surface.s1}",
         "$description": "Fill of the Material 3 docked view."

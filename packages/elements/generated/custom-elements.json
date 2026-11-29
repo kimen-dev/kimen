@@ -32799,6 +32799,18 @@
               "default": "var(--ki-text-high-em)"
             },
             {
+              "name": "--ki-search-bar-focus-ring-inset",
+              "description": "Distance the focus ring of the search bar moves inside its edge.",
+              "default": "var(--ki-space-zero)",
+              "material3Default": "var(--ki-focus-ring-width)"
+            },
+            {
+              "name": "--ki-search-bar-focus-ring-offset",
+              "description": "Gap from the edge of the search bar to its focus ring.",
+              "default": "var(--ki-input-focus-ring-offset)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
               "name": "--ki-search-bar-focus-shadow",
               "description": "Halo around the focused search bar.",
               "default": "var(--ki-input-focus-ring-shadow)",

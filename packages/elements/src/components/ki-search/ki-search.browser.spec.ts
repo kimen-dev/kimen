@@ -436,3 +436,35 @@ it('S24 paints a raised dock with a four-pixel gap and inset, and rounded option
   const recent = page.getByRole('button', { name: 'button tokens', exact: true });
   expect(getComputedStyle(recent.element()).borderStartStartRadius).toBe('8px');
 });
+
+it('S26 rings the focused onmars field like the medium input', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const reference = document.createElement('ki-input');
+    reference.setAttribute('label', 'Reference field');
+    fixture.append(reference);
+    const search = await mount('mode="docked" value="dialog"');
+    const field = page.getByRole('textbox', { name: 'Reference field' });
+    await expect.element(field).toBeVisible();
+    const ring = (element: Element) => {
+      const paint = getComputedStyle(element);
+      return {
+        style: paint.outlineStyle,
+        width: paint.outlineWidth,
+        color: paint.outlineColor,
+        offset: paint.outlineOffset,
+        halo: paint.boxShadow,
+      };
+    };
+    field.element().focus();
+    const frame = reference.shadowRoot?.querySelector('[part="field"]');
+    if (!frame) throw new Error('Reference field part is missing');
+    const expected = ring(frame);
+    expect(expected.style).toBe('solid');
+    query(search).focus();
+    await expectShadowFocus(search, searchbox());
+    expect(ring(part(search, 'bar'))).toEqual(expected);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});

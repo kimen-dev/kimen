@@ -635,6 +635,8 @@
   --ki-search-bar-hover-border:var(--ki-surface-transparent);
   --ki-search-bar-border-width:var(--ki-space-zero);
   --ki-search-bar-focus-shadow:var(--ki-elevation-none);
+  --ki-search-bar-focus-ring-offset:var(--ki-space-zero);
+  --ki-search-bar-focus-ring-inset:var(--ki-focus-ring-width);
   --ki-search-view-bg:var(--ki-surface-s1);
   --ki-search-view-radius:var(--ki-corner-search-view);
   --ki-search-view-shadow:var(--ki-elevation-e3);

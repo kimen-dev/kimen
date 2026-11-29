@@ -8388,6 +8388,8 @@ CSS custom properties:
 - `--ki-search-bar-border`: Resting edge of the search bar. Default: onmars `var(--ki-input-outlined-border)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-search-bar-border-width`: Edge width of the search bar. Default: onmars `var(--ki-input-appearance-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-search-bar-fg`: Query ink over the search bar. Default: `var(--ki-text-high-em)`.
+- `--ki-search-bar-focus-ring-inset`: Distance the focus ring of the search bar moves inside its edge. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-focus-ring-width)`.
+- `--ki-search-bar-focus-ring-offset`: Gap from the edge of the search bar to its focus ring. Default: onmars `var(--ki-input-focus-ring-offset)`, material3 `var(--ki-space-zero)`.
 - `--ki-search-bar-focus-shadow`: Halo around the focused search bar. Default: onmars `var(--ki-input-focus-ring-shadow)`, material3 `var(--ki-elevation-none)`.
 - `--ki-search-bar-height`: Minimum height of the search bar. Default: onmars `var(--ki-input-height)`, material3 `var(--ki-layout-spacing-16xl)`.
 - `--ki-search-bar-hover-border`: Hovered edge of the search bar. Default: onmars `var(--ki-input-hover-border)`, material3 `var(--ki-surface-transparent)`.

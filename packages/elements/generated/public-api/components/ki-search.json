@@ -259,6 +259,22 @@
         "required": false,
         "type": null
       },
+      "--ki-search-bar-focus-ring-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Distance the focus ring of the search bar moves inside its edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-search-bar-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap from the edge of the search bar to its focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-bar-focus-shadow": {
         "default": null,
         "deprecatedSince": null,

@@ -2297,6 +2297,8 @@
     ["search-bar-border",1],
     ["search-bar-border-width",2],
     ["search-bar-fg",1],
+    ["search-bar-focus-ring-inset",2],
+    ["search-bar-focus-ring-offset",2],
     ["search-bar-focus-shadow",0],
     ["search-bar-height",2],
     ["search-bar-hover-border",1],
