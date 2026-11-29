@@ -35843,25 +35843,25 @@
             {
               "name": "--ki-sources-summary-bg",
               "description": "Background of the source-count control.",
-              "default": "var(--ki-button-secondary-neutral-rest-bg)",
+              "default": "var(--ki-surface-special-secondary-alpha-base)",
               "material3Default": "var(--ki-surface-s0)"
             },
             {
               "name": "--ki-sources-summary-border",
               "description": "Edge color of the source-count control.",
-              "default": "var(--ki-button-secondary-neutral-rest-border)",
+              "default": "var(--ki-outline-secondary-button-top)",
               "material3Default": "var(--ki-outline-none)"
             },
             {
               "name": "--ki-sources-summary-border-width",
               "description": "Edge width of the source-count control.",
-              "default": "var(--ki-button-border-width)",
+              "default": "var(--ki-size-border-hairline)",
               "material3Default": "var(--ki-space-zero)"
             },
             {
               "name": "--ki-sources-summary-chevron-size",
               "description": "Size of the source-count chevron.",
-              "default": "var(--ki-button-sm-icon-size)"
+              "default": "var(--ki-space-3xl)"
             },
             {
               "name": "--ki-sources-summary-fg",
@@ -35871,42 +35871,41 @@
             {
               "name": "--ki-sources-summary-font-size",
               "description": "Label size of the source-count control.",
-              "default": "var(--ki-button-sm-font-size)",
-              "material3Default": "var(--ki-typography-size-body-1)"
+              "default": "var(--ki-typography-size-body-1)"
             },
             {
               "name": "--ki-sources-summary-font-weight",
               "description": "Label weight of the source-count control.",
-              "default": "var(--ki-button-font-weight)",
+              "default": "var(--ki-typography-weight-body-medium)",
               "material3Default": "initial"
             },
             {
               "name": "--ki-sources-summary-gap",
               "description": "Gap between the source count and chevron.",
-              "default": "var(--ki-button-sm-gap)"
+              "default": "var(--ki-space-sm)"
             },
             {
               "name": "--ki-sources-summary-height",
               "description": "Minimum height of the source-count control.",
-              "default": "var(--ki-button-sm-height)",
+              "default": "var(--ki-space-10xl)",
               "material3Default": "var(--ki-space-zero)"
             },
             {
               "name": "--ki-sources-summary-hover-bg",
               "description": "Hovered and pressed background of the source-count control.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
               "material3Default": "initial"
             },
             {
               "name": "--ki-sources-summary-hover-overlay",
               "description": "Hover and press layer over the source-count control.",
-              "default": "var(--ki-button-secondary-hover-overlay)",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
               "material3Default": "initial"
             },
             {
               "name": "--ki-sources-summary-label-padding-inline",
               "description": "Extra inset before the count, as on a button label.",
-              "default": "var(--ki-button-label-padding-inline)",
+              "default": "var(--ki-space-xs)",
               "material3Default": "var(--ki-space-zero)"
             },
             {
@@ -35924,7 +35923,7 @@
             {
               "name": "--ki-sources-summary-padding-inline",
               "description": "Inline inset of the source-count control.",
-              "default": "var(--ki-button-sm-padding-inline)",
+              "default": "var(--ki-space-md)",
               "material3Default": "var(--ki-space-zero)"
             },
             {
@@ -35936,7 +35935,7 @@
             {
               "name": "--ki-sources-summary-radius",
               "description": "Corner radius of the source-count control.",
-              "default": "var(--ki-button-sm-radius)",
+              "default": "var(--ki-radius-component-sm)",
               "material3Default": "var(--ki-radius-0)"
             },
             {
