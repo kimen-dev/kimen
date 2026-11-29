@@ -7,5 +7,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 Try the side sheet for editing a list item, the bottom sheet for short
 actions, and the right-to-left story to see how the start edge changes.
 The non-modal story leaves its trigger and the rest of the page available.
+Modal drawers close on scrim clicks by default. Set `close-on-backdrop="false"`
+to turn this off, or cancel `ki-close` when its reason is `backdrop` to keep
+unsaved edits open.
 
 [Open the Drawer API and usage notes](?path=/docs/docs-components-ki-drawer--docs)

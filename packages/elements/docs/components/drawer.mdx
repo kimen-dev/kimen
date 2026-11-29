@@ -19,14 +19,16 @@ at the bottom of the screen. Side sheets follow the page direction. Use
 Call `show()` from the trigger or bind `open` to application state. The
 heading supplies the accessible name, focus enters the drawer and Tab stays
 inside while it is modal. Escape and the built-in Close button request
-dismissal. On an accepted dismissal, focus returns to the previously
-focused trigger. Use `modal="false"` when people should keep interacting
-with the page. Mount a non-modal drawer outside transformed containers so
-it can align to the viewport. Escape dismisses it while it contains focus.
+dismissal. A click that starts and ends on the scrim also requests dismissal
+by default. Set `close-on-backdrop="false"` to disable scrim dismissal. After a
+modal dismissal, focus returns to the previously focused trigger. Use
+`modal="false"` to keep the page interactive without a scrim. Mount a
+non-modal drawer outside transformed containers so it can align to the
+viewport. Escape dismisses it while it contains focus.
 
 Listen for `ki-close` and call `event.preventDefault()` to keep the drawer
 open, for example while the app has unsaved edits. `detail.reason` reports
-`button`, `escape`, `method`, or `swipe`. Wire footer actions to the app
+`button`, `escape`, `method`, `swipe`, or `backdrop`. Wire footer actions to the app
 and call `close()` when their work is complete. Translate the built-in
 button with `close-label`.
 

@@ -9,6 +9,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "close-on-backdrop": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
       "heading": {
         "default": null,
         "deprecatedSince": null,
@@ -238,7 +246,7 @@
       "--ki-motion-duration-medium-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms.",
+        "description": "M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base).",
         "replacement": null,
         "required": false,
         "type": null
@@ -313,7 +321,7 @@
       "ki-close": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason.",
+        "description": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'.",
         "replacement": null,
         "required": false,
         "type": "CustomEvent<KiDrawerCloseDetail>"
@@ -408,6 +416,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "closeOnBackdrop": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
       "heading": {
         "default": null,
         "deprecatedSince": null,
@@ -501,7 +517,7 @@
         "kinds": [
           "type"
         ],
-        "signature": "export type KiDrawerCloseReason = 'button' | 'escape' | 'method' | 'swipe';"
+        "signature": "export type KiDrawerCloseReason = 'button' | 'escape' | 'method' | 'swipe' | 'backdrop';"
       },
       "KiDrawerPlacement": {
         "kinds": [

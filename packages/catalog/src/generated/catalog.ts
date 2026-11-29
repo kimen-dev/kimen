@@ -1647,13 +1647,18 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-drawer": {
       readonly description: "An edge-aligned sheet for a focused task that keeps the current page in context.";
       readonly events: {
-        readonly "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason.";
+        readonly "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'.";
       };
       readonly props: {
         readonly "close-label": {
           readonly type: "string";
           readonly description: "Accessible name for the built-in Close button. Translate this for localized interfaces.";
           readonly default: "Close";
+        };
+        readonly "close-on-backdrop": {
+          readonly type: "boolean";
+          readonly description: "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.";
+          readonly default: true;
         };
         readonly heading: {
           readonly type: "string";
@@ -4234,7 +4239,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly ring: {
           readonly type: "boolean";
-          readonly description: "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.";
+          readonly description: "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.";
           readonly default: false;
         };
         readonly tone: {

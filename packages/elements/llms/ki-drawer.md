@@ -18,7 +18,9 @@ full page. For a short interrupting decision in the center, use ki-dialog.
 ## Edit details beside a list
 
 Use `heading` to name the sheet. Open it from a focused trigger so focus can
-return there. The app wires its own footer actions.
+return there. A scrim click dismisses a modal drawer by default. This example
+vetoes scrim dismissal while edits are unsaved. Use `close-on-backdrop="false"`
+to disable all scrim dismissal for a drawer.
 
 ```html
 <ki-button id="edit-incident" type="button">Edit incident</ki-button>
@@ -31,13 +33,19 @@ return there. The app wires its own footer actions.
 
 <script type="module">
   const editor = document.querySelector('#incident-editor');
+  editor.querySelector('ki-input').addEventListener('input', () => {
+    editor.setAttribute('data-unsaved', '');
+  });
   document.querySelector('#edit-incident').addEventListener('click', () => editor.show());
   document.querySelector('#save-incident').addEventListener('click', () => {
     // Save the app's changes first.
+    editor.removeAttribute('data-unsaved');
     editor.close();
   });
   editor.addEventListener('ki-close', (event) => {
-    if (editor.hasAttribute('data-unsaved')) event.preventDefault();
+    if (event.detail.reason === 'backdrop' && editor.hasAttribute('data-unsaved')) {
+      event.preventDefault();
+    }
   });
 </script>
 ```
@@ -68,6 +76,7 @@ Use `modal="false"` when the page behind the drawer should stay interactive.
 ## Attributes
 
 - `close-label` (string | undefined, default 'Close'): Accessible name for the built-in Close button. Translate this for localized interfaces.
+- `close-on-backdrop` (boolean, default true): Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
 - `heading` (string, required): Title and accessible name. Provide a heading whenever the drawer opens.
 - `modal` (boolean, default true): Makes the page behind the sheet inert. Set modal="false" for continued page interaction.
 - `open` (boolean, default false): Reflected live state. Setting it to false requests dismissal and may be vetoed.
@@ -92,7 +101,7 @@ Use `modal="false"` when the page behind the drawer should stay interactive.
 
 ## Events
 
-- `ki-close` (CustomEvent<KiDrawerCloseDetail>): Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. The event carries the reason in detail.reason.
+- `ki-close` (CustomEvent<KiDrawerCloseDetail>): Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. A scrim click reports detail.reason as 'backdrop'.
 
 ## Methods
 
@@ -124,7 +133,7 @@ Use `modal="false"` when the page behind the drawer should stay interactive.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
-- `--ki-motion-duration-medium-1`: Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms. Default: onmars `var(--ki-duration-moderate)`, material3 `250ms`.
+- `--ki-motion-duration-medium-1`: M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base). Default: onmars `var(--ki-duration-moderate)`, material3 `250ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-outline-low-em`: semantic color for outline low em. Default: onmars `light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))`, material3 `light-dark(#e7e0ec,#36343b)`.
 - `--ki-surface-hover-overlay-inverse`: semantic color for surface hover overlay inverse. Default: onmars `light-dark(var(--ki-color-black-3),var(--ki-color-white-3))`, material3 `light-dark(var(--ki-color-white-8),var(--ki-color-black-8))`.

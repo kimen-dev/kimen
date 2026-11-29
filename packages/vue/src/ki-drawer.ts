@@ -15,6 +15,7 @@ export const KiDrawer: StencilVueComponent<JSX.KiDrawer> = /*@__PURE__*/ defineC
   'open',
   'size',
   'modal',
+  'closeOnBackdrop',
   'closeLabel',
   'ki-close'
 ], [

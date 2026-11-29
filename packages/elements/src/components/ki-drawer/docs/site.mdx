@@ -18,11 +18,13 @@ its handle.
 </ki-drawer>`} />
 
 Provide a heading to name the drawer. When a modal drawer closes, focus
-returns to the previously focused trigger. Use `modal="false"` to keep the
-rest of the page interactive, and `close-label` to translate the built-in
-button.
+returns to the previously focused trigger. A click that begins and ends on
+the scrim closes a modal drawer by default. Use `close-on-backdrop="false"`
+to disable scrim dismissal, or `modal="false"` to keep the page interactive
+without a scrim. Use `close-label` to translate the built-in button.
 
 The app can veto dismissal by calling `preventDefault()` on `ki-close`.
+Check `event.detail.reason === 'backdrop'` to handle scrim clicks specifically.
 Wire slotted actions to your app and call `close()` when their work is done.
 The `size` property overrides the themed 18rem side width or bottom height
 cap.

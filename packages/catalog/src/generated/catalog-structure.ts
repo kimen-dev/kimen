@@ -726,6 +726,7 @@ export const catalogStructure: Catalog = {
       },
       "props": {
         "close-label": {"type":"string","description":"","default":"Close"},
+        "close-on-backdrop": {"type":"boolean","description":"","default":true},
         "heading": {"type":"string","description":"","required":true},
         "modal": {"type":"boolean","description":"","default":true},
         "open": {"type":"boolean","description":"","default":false},

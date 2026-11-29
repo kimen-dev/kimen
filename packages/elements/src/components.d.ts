@@ -1592,6 +1592,11 @@ export namespace Components {
          */
         "closeLabel"?: string;
         /**
+          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
+          * @default true
+         */
+        "closeOnBackdrop": boolean;
+        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -3979,7 +3984,7 @@ export namespace Components {
          */
         "label"?: string;
         /**
-          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
+          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
           * @default false
          */
         "ring": boolean;
@@ -8860,6 +8865,11 @@ declare namespace LocalJSX {
          */
         "closeLabel"?: string;
         /**
+          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
+          * @default true
+         */
+        "closeOnBackdrop"?: boolean;
+        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -8869,7 +8879,7 @@ declare namespace LocalJSX {
          */
         "modal"?: boolean;
         /**
-          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. The event carries the reason in detail.reason.
+          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. A scrim click reports detail.reason as 'backdrop'.
          */
         "onKi-close"?: (event: KiDrawerCustomEvent<KiDrawerCloseDetail>) => void;
         /**
@@ -11409,7 +11419,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
+          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
           * @default false
          */
         "ring"?: boolean;
@@ -12705,6 +12715,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "size": string;
         "modal": boolean;
+        "closeOnBackdrop": boolean;
         "closeLabel": string;
     }
     interface KiEmptyStateAttributes {
