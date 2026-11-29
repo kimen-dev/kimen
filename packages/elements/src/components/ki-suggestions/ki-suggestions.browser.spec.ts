@@ -80,12 +80,18 @@ it.each(['light', 'dark'])('S14 styles the chip and card in %s onmars', async (s
   try {
     await media.emulateReducedMotion('reduce');
     fixture.innerHTML = `<ki-button size="sm">Reference</ki-button>${group()}${group('variant="cards"', 'Starter cards')}`;
-    const chip = page.getByRole('group', { name: 'Follow-up suggestions' }).getByRole('button', {
+    // The group role sits in each host's shadow tree and the slotted options
+    // are not its DOM descendants, so scope by host instead.
+    const [followUps, cards] = fixture.querySelectorAll('ki-suggestions');
+    if (!followUps || !cards) throw new Error('Missing suggestion groups');
+    const chip = page.elementLocator(followUps).getByRole('button', {
       name: firstText,
+      exact: true,
     });
-    const starters = page.getByRole('group', { name: 'Starter cards' });
+    const starters = page.elementLocator(cards);
     const card = starters.getByRole('button', {
       name: secondText,
+      exact: true,
     });
     const reference = button('Reference');
     await expect.element(chip).toBeVisible();
@@ -99,7 +105,9 @@ it.each(['light', 'dark'])('S14 styles the chip and card in %s onmars', async (s
     expect(rest).toBe(buttonStyle.backgroundColor);
     expect(chipStyle.color).toBe(buttonStyle.color);
     expect(chipStyle.borderBlockStartColor).toBe(buttonStyle.borderBlockStartColor);
+    expect(chipStyle.borderStartStartRadius).toBe(buttonStyle.borderStartStartRadius);
     expect(chipStyle.borderStartStartRadius).toBe('8px');
+    expect(chipStyle.fontWeight).toBe(buttonStyle.fontWeight);
     expect(chipStyle.fontWeight).toBe('600');
     expect(getComputedStyle(paintedSurface(card.element(), 'cards')).borderStartStartRadius).toBe(
       '14px',
@@ -108,8 +116,11 @@ it.each(['light', 'dark'])('S14 styles the chip and card in %s onmars', async (s
       getComputedStyle(starters.getByText(description, { exact: true }).element()).fontWeight,
     ).toBe('500');
     if (matchMedia('(hover: hover)').matches) {
+      await reference.hover();
+      const buttonHover = buttonStyle.backgroundColor;
       await chip.hover();
       expect(chipStyle.backgroundColor).not.toBe(rest);
+      expect(chipStyle.backgroundColor).toBe(buttonHover);
     }
   } finally {
     await media.emulateReducedMotion(null);
