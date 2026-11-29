@@ -3872,14 +3872,15 @@ export namespace Components {
         "variant": 'ring' | 'dots';
     }
     /**
-     * An invisible flex container for one row or column with Kimen spacing steps.
-     * @whenToUse keep the same spacing in hand-written and generated layouts.
-     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
+     * A passive flex layout for content on one axis.
+     * @whenToUse arrange content in a vertical sequence or a horizontal row with
+     * consistent token spacing.
+     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface KiStack {
         /**
-          * Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
+          * Cross-axis alignment, stretch by default.
           * @default 'stretch'
          */
         "align": KiStackAlign;
@@ -3894,12 +3895,12 @@ export namespace Components {
          */
         "gap": KiLayoutGap;
         /**
-          * Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
+          * Main-axis distribution, start by default. Use between to distribute spare space.
           * @default 'start'
          */
         "justify": KiStackJustify;
         /**
-          * Allows items to continue on a new flex line when space runs out. Defaults to false.
+          * Allow items to continue on a new line. Defaults to false.
           * @default false
          */
         "wrap": boolean;
@@ -4826,7 +4827,7 @@ export namespace Components {
          */
         "sticky": boolean;
         /**
-          * Supporting text displayed under the screen heading.
+          * Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
           * @default ''
          */
         "subtitle": string;
@@ -6683,9 +6684,10 @@ declare global {
         new (): HTMLKiSpinnerElement;
     };
     /**
-     * An invisible flex container for one row or column with Kimen spacing steps.
-     * @whenToUse keep the same spacing in hand-written and generated layouts.
-     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
+     * A passive flex layout for content on one axis.
+     * @whenToUse arrange content in a vertical sequence or a horizontal row with
+     * consistent token spacing.
+     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface HTMLKiStackElement extends Components.KiStack, HTMLStencilElement {
@@ -11300,14 +11302,15 @@ declare namespace LocalJSX {
         "variant"?: 'ring' | 'dots';
     }
     /**
-     * An invisible flex container for one row or column with Kimen spacing steps.
-     * @whenToUse keep the same spacing in hand-written and generated layouts.
-     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
+     * A passive flex layout for content on one axis.
+     * @whenToUse arrange content in a vertical sequence or a horizontal row with
+     * consistent token spacing.
+     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface KiStack {
         /**
-          * Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
+          * Cross-axis alignment, stretch by default.
           * @default 'stretch'
          */
         "align"?: KiStackAlign;
@@ -11322,12 +11325,12 @@ declare namespace LocalJSX {
          */
         "gap"?: KiLayoutGap;
         /**
-          * Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
+          * Main-axis distribution, start by default. Use between to distribute spare space.
           * @default 'start'
          */
         "justify"?: KiStackJustify;
         /**
-          * Allows items to continue on a new flex line when space runs out. Defaults to false.
+          * Allow items to continue on a new line. Defaults to false.
           * @default false
          */
         "wrap"?: boolean;
@@ -12294,7 +12297,7 @@ declare namespace LocalJSX {
          */
         "sticky"?: boolean;
         /**
-          * Supporting text displayed under the screen heading.
+          * Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
           * @default ''
          */
         "subtitle"?: string;
@@ -14255,9 +14258,10 @@ declare module "@stencil/core" {
              */
             "ki-spinner": LocalJSX.IntrinsicElements["ki-spinner"] & JSXBase.HTMLAttributes<HTMLKiSpinnerElement>;
             /**
-             * An invisible flex container for one row or column with Kimen spacing steps.
-             * @whenToUse keep the same spacing in hand-written and generated layouts.
-             * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
+             * A passive flex layout for content on one axis.
+             * @whenToUse arrange content in a vertical sequence or a horizontal row with
+             * consistent token spacing.
+             * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
              * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
              */
             "ki-stack": LocalJSX.IntrinsicElements["ki-stack"] & JSXBase.HTMLAttributes<HTMLKiStackElement>;

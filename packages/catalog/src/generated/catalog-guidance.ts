@@ -1587,20 +1587,20 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts."
   },
   "ki-stack": {
-    "description": "An invisible flex container for one row or column with Kimen spacing steps.",
+    "description": "A passive flex layout for content on one axis.",
     "events": {},
     "props": {
-      "align": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
+      "align": "Cross-axis alignment, stretch by default.",
       "direction": "Main axis, column by default.",
       "gap": "Kimen spacing step, md by default. Unsupported values keep the default gap.",
-      "justify": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
-      "wrap": "Allows items to continue on a new flex line when space runs out. Defaults to false."
+      "justify": "Main-axis distribution, start by default. Use between to distribute spare space.",
+      "wrap": "Allow items to continue on a new line. Defaults to false."
     },
     "slots": {
       "": "The content in reading order. A direct child with data-grow takes a share of free space."
     },
-    "whenNotToUse": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.",
-    "whenToUse": "keep the same spacing in hand-written and generated layouts."
+    "whenNotToUse": "for page shells, painted grouping (use ki-card), or tabular data.",
+    "whenToUse": "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing."
   },
   "ki-stat": {
     "description": "A key metric with an optional comparison against a reference period.",
@@ -1981,7 +1981,7 @@ export const catalogGuidance: CatalogGuidance = {
       "scroll-behavior": "Tint on scroll with elevate, also shrink tall bars with collapse, or opt out with none.",
       "size": "Bar size. Only app-bar mode has large and extra-large two-row sizes.",
       "sticky": "Keep the bar at the block start of the scroll container and draw a bottom border.",
-      "subtitle": "Supporting text displayed under the screen heading.",
+      "subtitle": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
       "title": "Screen heading, set with the HTML title attribute or the screenTitle property.",
       "title-align": "Center a compact single-row title when the app bar has at most one action.",
       "variant": "Header for primary navigation, or app-bar for the current screen. Defaults to header."

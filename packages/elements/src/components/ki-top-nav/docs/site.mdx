@@ -11,11 +11,20 @@ actions. Use a sidebar for deeper navigation and `ki-tabs` for in-page views.
 The navigation collapses into a menu when the header becomes narrower than
 `collapse-at`, which defaults to `48rem` of available width.
 
-<Demo layout="block" code={`<ki-top-nav label="Workspace" collapse-at="24rem">
-  <a slot="brand" href="#workspace">Kimen</a>
-  <a href="#overview" aria-current="page">Overview</a>
-  <a href="#projects">Projects</a>
-</ki-top-nav>`} />
+## Header that collapses to a menu
+
+The container below stays at or under `20rem`. Open the navigation button to
+see the primary links, even on a wide screen.
+
+<Demo layout="block" code={`<div style="max-inline-size: 20rem">
+  <ki-top-nav label="Workspace" collapse-at="24rem">
+    <a slot="brand" href="#workspace">Kimen</a>
+    <a href="#overview" aria-current="page">Overview</a>
+    <a href="#projects">Projects</a>
+  </ki-top-nav>
+</div>`} />
+
+## Header with wrapping links
 
 Set `collapse-at="none"` when the links must stay in the bar at every width.
 When they run out of room, the links wrap across the full width below the
@@ -27,16 +36,18 @@ Set `--ki-top-nav-links-gap` to add space between inline links. Set
 `--ki-top-nav-links-justify: flex-end` to align them next to the actions on
 a shared row or with the trailing edge of their own row.
 
-<Demo layout="block" code={`<ki-top-nav label="Documentation" collapse-at="none"
-  style="--ki-top-nav-links-gap: var(--ki-layout-spacing-xs); --ki-top-nav-links-justify: flex-end">
-  <a slot="brand" href="#docs">Kimen Design System</a>
-  <a href="#guide" aria-current="page">Guide</a>
-  <a href="#components">Components</a>
-  <a href="#tokens">Tokens</a>
-  <ki-icon-button slot="actions" label="Search" variant="ghost">
-    <ki-icon name="search"></ki-icon>
-  </ki-icon-button>
-</ki-top-nav>`} />
+<Demo layout="block" code={`<div style="max-inline-size: 20rem">
+  <ki-top-nav label="Documentation" collapse-at="none"
+    style="--ki-top-nav-links-gap: var(--ki-layout-spacing-xs); --ki-top-nav-links-justify: flex-end">
+    <a slot="brand" href="#docs">Kimen Design System</a>
+    <a href="#guide" aria-current="page">Guide</a>
+    <a href="#components">Components</a>
+    <a href="#tokens">Tokens</a>
+    <ki-icon-button slot="actions" label="Search" variant="ghost">
+      <ki-icon name="search"></ki-icon>
+    </ki-icon-button>
+  </ki-top-nav>
+</div>`} />
 
 Keep a page-owned skip link first in the Tab order. Mark the current section
 with `aria-current="page"`. Name each icon button and include unread counts
@@ -51,9 +62,31 @@ existing page outline. Use `lg` or `xl` for a separate title row, and
 `scroll-behavior="collapse"` to move the heading into the main row on scroll.
 Use `sticky` to keep the bar visible in its scroll container.
 
-<Demo layout="block" code={`<ki-top-nav variant="app-bar" title="Release notes" subtitle="Version 2.4" size="lg">
-  <ki-button slot="leading" variant="ghost" size="sm">Back</ki-button>
-  <ki-button slot="actions" variant="ghost" size="sm">Share</ki-button>
+### Default app bar
+
+The heading and controls share a row at the default size (`md`).
+
+<Demo layout="block" code={`<ki-top-nav variant="app-bar" title="Release notes" heading-level="4">
+  <ki-icon-button slot="leading" variant="ghost" label="Back">
+    <ki-icon name="arrow-left"></ki-icon>
+  </ki-icon-button>
+  <ki-icon-button slot="actions" variant="ghost" label="Share">
+    <ki-icon name="share-2"></ki-icon>
+  </ki-icon-button>
+</ki-top-nav>`} />
+
+### Large app bar with subtitle
+
+The heading and subtitle sit below the controls. The expanded bar grows
+when the text needs more room.
+
+<Demo layout="block" code={`<ki-top-nav variant="app-bar" title="Release notes" heading-level="4" subtitle="Version 2.4" size="lg">
+  <ki-icon-button slot="leading" variant="ghost" label="Back">
+    <ki-icon name="arrow-left"></ki-icon>
+  </ki-icon-button>
+  <ki-icon-button slot="actions" variant="ghost" label="Share">
+    <ki-icon name="share-2"></ki-icon>
+  </ki-icon-button>
 </ki-top-nav>`} />
 
 Use named, directly slotted buttons or links for actions that can overflow.

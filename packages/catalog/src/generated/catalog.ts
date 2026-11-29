@@ -4134,13 +4134,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts.";
     };
     readonly "ki-stack": {
-      readonly description: "An invisible flex container for one row or column with Kimen spacing steps.";
+      readonly description: "A passive flex layout for content on one axis.";
       readonly events: {};
       readonly props: {
         readonly align: {
           readonly type: "enum";
           readonly values: readonly ["baseline", "center", "end", "start", "stretch"];
-          readonly description: "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.";
+          readonly description: "Cross-axis alignment, stretch by default.";
           readonly default: "stretch";
         };
         readonly direction: {
@@ -4158,12 +4158,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly justify: {
           readonly type: "enum";
           readonly values: readonly ["between", "center", "end", "start"];
-          readonly description: "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.";
+          readonly description: "Main-axis distribution, start by default. Use between to distribute spare space.";
           readonly default: "start";
         };
         readonly wrap: {
           readonly type: "boolean";
-          readonly description: "Allows items to continue on a new flex line when space runs out. Defaults to false.";
+          readonly description: "Allow items to continue on a new line. Defaults to false.";
           readonly default: false;
         };
       };
@@ -4171,8 +4171,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "The content in reading order. A direct child with data-grow takes a share of free space.";
       };
       readonly tag: "ki-stack";
-      readonly whenNotToUse: "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.";
-      readonly whenToUse: "keep the same spacing in hand-written and generated layouts.";
+      readonly whenNotToUse: "for page shells, painted grouping (use ki-card), or tabular data.";
+      readonly whenToUse: "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing.";
     };
     readonly "ki-stat": {
       readonly description: "A key metric with an optional comparison against a reference period.";
@@ -5093,7 +5093,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly subtitle: {
           readonly type: "string";
-          readonly description: "Supporting text displayed under the screen heading.";
+          readonly description: "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.";
           readonly default: "";
         };
         readonly title: {

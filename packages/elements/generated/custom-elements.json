@@ -36159,9 +36159,9 @@
           "name": "KiStack",
           "customElement": true,
           "tagName": "ki-stack",
-          "description": "An invisible flex container for one row or column with Kimen spacing steps.",
-          "whenToUse": "keep the same spacing in hand-written and generated layouts.",
-          "whenNotToUse": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.",
+          "description": "A passive flex layout for content on one axis.",
+          "whenToUse": "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing.",
+          "whenNotToUse": "for page shells, painted grouping (use ki-card), or tabular data.",
           "attributes": [
             {
               "name": "align",
@@ -36170,7 +36170,7 @@
                 "text": "\"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\""
               },
               "default": "'stretch'",
-              "description": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment."
+              "description": "Cross-axis alignment, stretch by default."
             },
             {
               "name": "direction",
@@ -36197,7 +36197,7 @@
                 "text": "\"between\" | \"center\" | \"end\" | \"start\""
               },
               "default": "'start'",
-              "description": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items."
+              "description": "Main-axis distribution, start by default. Use between to distribute spare space."
             },
             {
               "name": "wrap",
@@ -36206,7 +36206,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allows items to continue on a new flex line when space runs out. Defaults to false."
+              "description": "Allow items to continue on a new line. Defaults to false."
             }
           ],
           "members": [
@@ -36218,7 +36218,7 @@
                 "text": "\"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\""
               },
               "default": "'stretch'",
-              "description": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
+              "description": "Cross-axis alignment, stretch by default.",
               "attribute": "align",
               "reflects": true
             },
@@ -36254,7 +36254,7 @@
                 "text": "\"between\" | \"center\" | \"end\" | \"start\""
               },
               "default": "'start'",
-              "description": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
+              "description": "Main-axis distribution, start by default. Use between to distribute spare space.",
               "attribute": "justify",
               "reflects": true
             },
@@ -36266,7 +36266,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allows items to continue on a new flex line when space runs out. Defaults to false.",
+              "description": "Allow items to continue on a new line. Defaults to false.",
               "attribute": "wrap",
               "reflects": true
             }
@@ -39888,11 +39888,6 @@
             }
           ],
           "cssProperties": [
-            {
-              "name": "--ki-motion-distance-xs",
-              "description": "Motion travel distance xs (2px): hover-lift offsets.",
-              "default": "var(--ki-space-xxs)"
-            },
             {
               "name": "--ki-tab-icon-stacked-gap",
               "description": "Gap from a stacked tab icon to its label.",
@@ -44376,7 +44371,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Supporting text displayed under the screen heading."
+              "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls."
             },
             {
               "name": "title-align",
@@ -44514,7 +44509,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Supporting text displayed under the screen heading.",
+              "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
               "attribute": "subtitle",
               "reflects": false
             },
@@ -44644,7 +44639,7 @@
             },
             {
               "name": "--ki-app-bar-lg-height",
-              "description": "Expanded height of a large app bar.",
+              "description": "Minimum expanded height of a large app bar.",
               "default": "var(--ki-layout-app-bar-lg-height)"
             },
             {
@@ -44694,7 +44689,7 @@
             },
             {
               "name": "--ki-app-bar-xl-height",
-              "description": "Expanded height of an extra-large app bar.",
+              "description": "Minimum expanded height of an extra-large app bar.",
               "default": "var(--ki-layout-app-bar-xl-height)"
             },
             {

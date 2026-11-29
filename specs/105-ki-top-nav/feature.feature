@@ -191,3 +191,15 @@ Feature: TopNav
     Given an app bar with custom rest and scrolled subtitle backgrounds
     When the user scrolls its content
     Then the subtitle switches to its scrolled background
+
+  # Family: core behavior
+  # S29
+  Scenario Outline: A tall app bar keeps a heading with a subtitle below the controls
+    Given a screen app bar of size <size> with a heading, a subtitle and named controls
+    When the app bar appears expanded
+    Then the heading starts at least one layout spacing XL below the controls row
+
+    Examples:
+      | size |
+      | lg   |
+      | xl   |

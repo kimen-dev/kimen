@@ -44518,15 +44518,15 @@
       "filePath": "src/components/ki-stack/ki-stack.tsx",
       "encapsulation": "shadow",
       "tag": "ki-stack",
-      "docs": "An invisible flex container for one row or column with Kimen spacing steps.",
+      "docs": "A passive flex layout for content on one axis.",
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "keep the same spacing in hand-written and generated layouts."
+          "text": "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing."
         },
         {
           "name": "whenNotToUse",
-          "text": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell."
+          "text": "for page shells, painted grouping (use ki-card), or tabular data."
         },
         {
           "name": "slot",
@@ -44542,7 +44542,7 @@
         }
       ],
       "usage": {
-        "examples": "# Stack examples\n\n`ki-stack` is an invisible flex container for a single column or row. Its\n`gap` accepts Kimen spacing steps, so a screen written by hand or generated\nfrom the catalog can use the same spacing without writing layout CSS.\n\nUse a stack for form fields, toolbars or any other one-dimensional group. Use\n`ki-card` for a visible surface, `ki-grid` for rows and columns, and navigation\nor a sidebar for the page shell. The stack keeps its children's reading and\nfocus order, including in right-to-left layouts.\n\nThe default gap is `md` (8px in onmars at a 16px root font size). See the\n[gap table in the component guide](https://kimen.dev/docs/components/stack/#gap-steps)\nfor every step and its token.\n\n## Alignment\n\n| Property | Values | In a column | In a row |\n| --- | --- | --- | --- |\n| `align` | `start`, `center`, `end`, `stretch` (default), `baseline` | Cross axis (inline) | Cross axis (block) |\n| `justify` | `start` (default), `center`, `end`, `between` | Main axis (block) | Main axis (inline) |\n\n`align` positions the items and their text continues to inherit its alignment\nfrom the page. `justify=\"between\"` distributes spare space between items.\n\n## Form fields\n\nThe default column arranges the fields from top to bottom with the large gap.\n\n```html\n<ki-stack gap=\"lg\">\n  <ki-input label=\"Name\" name=\"name\"></ki-input>\n  <ki-input label=\"Email\" name=\"email\" type=\"email\"></ki-input>\n</ki-stack>\n```\n\n## A growing toolbar label\n\nA direct child with `data-grow` takes a share of free space on the main\naxis. In this row the label grows and pushes both actions to the inline end.\n\n```html\n<ki-stack direction=\"row\" gap=\"sm\" align=\"center\">\n  <strong data-grow>Order summary</strong>\n  <ki-button type=\"button\" variant=\"secondary\">Cancel</ki-button>\n  <ki-button type=\"button\" variant=\"primary\">Save</ki-button>\n</ki-stack>\n```\n\n## A wrapping row\n\nWith `wrap`, items continue on a new flex line when they run out of room.\nIn a row that creates another row. In a height-constrained column it creates\nanother column.\n\n```html\n<ki-stack direction=\"row\" gap=\"sm\" wrap\n  style=\"max-inline-size: var(--ki-layout-spacing-26xl)\">\n  <ki-button type=\"button\" variant=\"secondary\">Standard</ki-button>\n  <ki-button type=\"button\" variant=\"secondary\">Express</ki-button>\n  <ki-button type=\"button\" variant=\"secondary\">Pickup</ki-button>\n</ki-stack>\n```\n\n## Space between items\n\nUse `justify=\"between\"` to put the subtotal label and amount at opposite\nedges of the row.\n\n```html\n<ki-stack direction=\"row\" gap=\"sm\" align=\"center\" justify=\"between\">\n  <span>Subtotal</span>\n  <strong>€42</strong>\n</ki-stack>\n```\n"
+        "examples": "# Stack examples\n\nA vertical sequence uses the default direction and the medium spacing step.\n\n```html\n<ki-stack>\n  <h2>Account</h2>\n  <p>Review the settings for your workspace.</p>\n  <ki-button variant=\"secondary\">Edit settings</ki-button>\n</ki-stack>\n```\n\nA toolbar keeps its source order with a horizontal axis, wrapping and a\ngrowing label. Place `data-grow` on a direct child to give it a share of the\navailable free space.\n\n```html\n<ki-stack direction=\"row\" gap=\"sm\" justify=\"between\" align=\"center\" wrap>\n  <strong data-grow>Order summary</strong>\n  <ki-button variant=\"secondary\">Cancel</ki-button>\n  <ki-button variant=\"primary\">Save</ki-button>\n</ki-stack>\n```\n"
       },
       "props": [
         {
@@ -44562,7 +44562,7 @@
           "mutable": false,
           "attr": "align",
           "reflectToAttr": true,
-          "docs": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
+          "docs": "Cross-axis alignment, stretch by default.",
           "docsTags": [
             {
               "name": "default",
@@ -44815,7 +44815,7 @@
           "mutable": false,
           "attr": "justify",
           "reflectToAttr": true,
-          "docs": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
+          "docs": "Main-axis distribution, start by default. Use between to distribute spare space.",
           "docsTags": [
             {
               "name": "default",
@@ -44857,7 +44857,7 @@
           "mutable": false,
           "attr": "wrap",
           "reflectToAttr": true,
-          "docs": "Allows items to continue on a new flex line when space runs out. Defaults to false.",
+          "docs": "Allow items to continue on a new line. Defaults to false.",
           "docsTags": [
             {
               "name": "default",
@@ -49347,11 +49347,6 @@
       "dependencies": [],
       "dependencyGraph": {},
       "cssProperties": [
-        {
-          "name": "--ki-motion-distance-xs",
-          "description": "Motion travel distance xs (2px): hover-lift offsets.",
-          "default": "var(--ki-space-xxs)"
-        },
         {
           "name": "--ki-tab-icon-stacked-gap",
           "description": "Gap from a stacked tab icon to its label.",
@@ -55173,7 +55168,7 @@
           "mutable": false,
           "attr": "subtitle",
           "reflectToAttr": false,
-          "docs": "Supporting text displayed under the screen heading.",
+          "docs": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
           "docsTags": [
             {
               "name": "default",
@@ -55386,7 +55381,7 @@
         },
         {
           "name": "--ki-app-bar-lg-height",
-          "description": "Expanded height of a large app bar.",
+          "description": "Minimum expanded height of a large app bar.",
           "default": "var(--ki-layout-app-bar-lg-height)"
         },
         {
@@ -55436,7 +55431,7 @@
         },
         {
           "name": "--ki-app-bar-xl-height",
-          "description": "Expanded height of an extra-large app bar.",
+          "description": "Minimum expanded height of an extra-large app bar.",
           "default": "var(--ki-layout-app-bar-xl-height)"
         },
         {
