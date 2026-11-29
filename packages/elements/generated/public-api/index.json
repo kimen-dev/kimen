@@ -2506,7 +2506,7 @@
             "target": "./dist/components/ki-tooltip.js"
           }
         },
-        "version": "0.7.0"
+        "version": "0.7.1"
       },
       "@kimen/tokens": {
         "exports": {
@@ -109882,9 +109882,9 @@
             "type": null
           }
         },
-        "version": "0.7.0"
+        "version": "0.7.1"
       }
     }
   },
-  "surfaceSha256": "832c5b36f16609d54945adc02f9d06c1013188955cd3b825a3e35d80657b98f7"
+  "surfaceSha256": "df8eda4acfc7d75a9d8c7cfc65824ccb9c2a93943eb3857179cbdfb4bf458e13"
 }
