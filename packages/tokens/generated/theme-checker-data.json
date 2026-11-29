@@ -1735,6 +1735,7 @@
     ["markdown-inline-code-bg",1],
     ["markdown-inline-code-bg-image",0],
     ["markdown-inline-code-fg",1],
+    ["markdown-list-indent",2],
     ["markdown-muted-backdrop-filter",0],
     ["markdown-muted-bg",1],
     ["markdown-muted-bg-image",0],

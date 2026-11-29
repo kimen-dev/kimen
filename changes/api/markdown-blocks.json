@@ -1,0 +1,49 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-border-width": "84d93b3c4d6add606f1f66c6d0ff768eba3ed70a980b6287f0adf8a15923d5f7",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-checked-rest-bg": "b0d84d5d7718c08eff43f7898f4f5cb6461af952f7682644c8f883ae1daa5cfa",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-checked-rest-border": "c15b7f4f009f6482af8de587bd9f61e203126845f026d99e4d3f2c4c332d756b",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-checked-rest-fg": "8d562e9088c94500e4c28a1c3a44469f5c551e46888c3959650c5178a251b4ba",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-control-size": "5bf8919e6190a5e5c0b85c3583b41fc0892658f7c2444f03efd959b48b80fec1",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-radius": "543278e9ed4985fd1f19bc6c5180befcc4711a4552c08354dac05cfcd17321d8",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-unchecked-rest-bg": "72d799b83658ee857a8a0e227b4eb2731b68ce09c16b89ecb1656c0fef4671d6",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-checkbox-unchecked-rest-border": "977c00633b7a87b4383857c7dd3be2290c19f9340c7dbe81af4f3e06794ee903",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-markdown-list-indent": "1426e0d58dbe7f546164d68df2177b9e5229045a853091e220331ec3fb44b19f",
+    "/packages/@kimen~1elements/components/ki-markdown/cssProperties/--ki-markdown-quote-border": "3620500eafdc57059467d5f6db5e6cd74822eb2ede70b21c22adbb6a39fa8bc6",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-markdown": "088f7b68f12d0c4109309b7a6237766d4123aa449a595fef16c553fea7677649",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-markdown-list-indent": "1cf8a9f13d96d8b5c8539f04a09af7bc3b6b607c1fb5aa00c200d86408834abd",
+    "/packages/@kimen~1tokens/tokens/--ki-markdown-list-indent": "7bb61b8de8625b793222a7f5f79e9c80f3002fc20fdb76817068634a182d9490",
+    "/packages/@kimen~1tokens/tokens/--ki-markdown-quote-border": "20752a3336a8455039bc094eba469f22856c30fb463919e9e3d94ba9024fbf84"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Markdown changes task list presentation and the rendering of alert markers and standalone divider lines, including three-hyphen Setext underlines. It adds a configurable list indent.",
+  "release": "major",
+  "schemaVersion": 2
+}

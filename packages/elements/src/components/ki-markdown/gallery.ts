@@ -21,10 +21,47 @@ export const validationExample = [
   '> Use the same wording in the label and the error.',
 ].join('\n');
 
+export const markdownBlocksExample = [
+  '- [x] Label each field',
+  '- [ ] Explain each error',
+  '',
+  '3. Check the label',
+  '4. Test the form',
+  '',
+  '- Review the result',
+  '',
+  '> [!NOTE]',
+  '> Keep labels short.',
+  '',
+  '> [!TIP]',
+  '> Use an example.',
+  '',
+  '> [!IMPORTANT]',
+  '> Keep the wording consistent.',
+  '',
+  '> [!WARNING]',
+  '> Check unsaved changes.',
+  '',
+  '> [!CAUTION]',
+  '> Deleting a field removes its data.',
+  '',
+  '> [!CUSTOM]',
+  '> Place the error near the field.',
+  '',
+  'Before the first break.',
+  '---',
+  'Between the first two breaks.',
+  '***',
+  'Before the final break.',
+  '___',
+  'After the final break.',
+].join('\n');
+
 export default {
   width: 400,
   html: [
     `<ki-markdown>${validationExample}</ki-markdown>`,
+    `<ki-markdown>${markdownBlocksExample}</ki-markdown>`,
     '<ki-markdown dir="rtl">> Place the error beside the field.</ki-markdown>',
   ].join(''),
 } satisfies VisualGallery;

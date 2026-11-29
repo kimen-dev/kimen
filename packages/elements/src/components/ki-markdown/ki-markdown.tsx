@@ -16,7 +16,7 @@ type Destination = ReturnType<typeof markdownDestination>;
 
 // Markdown composes Kimen elements by tag. The loader defines these
 // children when rendered. Direct-import hosts register them explicitly.
-function childTag(name: 'link' | 'note' | 'code-block'): string {
+function childTag(name: 'link' | 'note' | 'code-block' | 'divider'): string {
   return ['ki', name].join('-');
 }
 
@@ -126,12 +126,14 @@ export class KiMarkdown {
         );
       case 'paragraph':
         return <p>{this.inline(token.tokens, destination)}</p>;
+      case 'divider':
+        return h(childTag('divider'), { role: 'separator' });
       case 'blockquote':
       case 'note': {
         const note = token.type === 'note';
         return h(
           note ? childTag('note') : token.type,
-          note ? { tone: 'info' } : null,
+          note ? { tone: token.tone } : null,
           ...this.blocks(token.tokens, destination),
         );
       }
@@ -148,27 +150,55 @@ export class KiMarkdown {
     token: Extract<MarkdownBlock, { type: 'list' }>,
     destination: (url: string) => Destination,
   ): VNode {
-    const items = token.items.map((item) => {
+    const start = token.start;
+    const items = token.items.map((item, index) => {
       const first = item.tokens[0];
-      const task = item.checked !== undefined;
+      const checked = item.checked;
       const label =
-        first?.type === 'paragraph' || first?.type === 'heading'
+        checked !== undefined && (first?.type === 'paragraph' || first?.type === 'heading')
           ? inlinePlainText(first.tokens)
           : '';
       return (
-        <li class={{ 'task-item': task }}>
-          {task && (
-            <input type="checkbox" aria-label={label} checked={item.checked === true} disabled />
-          )}
-          {item.tokens.map((block) =>
-            block.type === 'paragraph' && !token.loose
-              ? this.inline(block.tokens, destination)
-              : this.block(block, destination),
-          )}
+        <li>
+          <span
+            class="list-marker"
+            aria-hidden={checked === undefined && start === undefined ? 'true' : undefined}
+          >
+            {checked === undefined ? (
+              start === undefined ? (
+                '•'
+              ) : (
+                `${String(start + index)}.`
+              )
+            ) : (
+              <input type="checkbox" aria-label={label} checked={checked} disabled />
+            )}
+            {checked && (
+              <svg class="task-check" viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M4 9.5 7.5 13 14 5" stroke="currentColor" />
+              </svg>
+            )}
+          </span>
+          <div class="list-body">
+            {item.tokens.map((block) =>
+              block.type === 'paragraph' && !token.loose
+                ? this.inline(block.tokens, destination)
+                : this.block(block, destination),
+            )}
+          </div>
         </li>
       );
     });
-    return token.start === undefined ? <ul>{items}</ul> : <ol start={token.start}>{items}</ol>;
+    if (start === undefined) {
+      // eslint-disable-next-line jsx-a11y/no-redundant-roles -- WebKit omits list semantics when CSS hides markers.
+      return <ul role="list">{items}</ul>;
+    }
+    return (
+      // eslint-disable-next-line jsx-a11y/no-redundant-roles -- WebKit omits list semantics when CSS hides markers.
+      <ol role="list" start={start}>
+        {items}
+      </ol>
+    );
   }
 
   private table(

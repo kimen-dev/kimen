@@ -98,6 +98,37 @@ describe('Markdown source', () => {
     ]);
   });
 
+  it('S15 keeps the body of an unknown alert as a quote without its marker', () => {
+    expect(parseMarkdown('> [!CUSTOM]\n> Read **this** first.', false)).toMatchObject([
+      {
+        type: 'blockquote',
+        tokens: [
+          {
+            type: 'paragraph',
+            tokens: [{ text: 'Read ' }, { type: 'strong' }, { text: ' first.' }],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it.each(['---', '***', '___'])('S16 splits adjacent prose at the %s divider', (divider) => {
+    expect(parseMarkdown(`First\n${divider}\nSecond`, false)).toMatchObject([
+      { type: 'paragraph', tokens: [{ text: 'First' }] },
+      { type: 'divider' },
+      { type: 'paragraph', tokens: [{ text: 'Second' }] },
+    ]);
+  });
+
+  it('S16 ends an unordered list at a divider and keeps fenced markers as code', () => {
+    expect(parseMarkdown('- First\n***\n- Second\n\n~~~\n---\n~~~', false)).toMatchObject([
+      { type: 'list', items: [{ tokens: [{ tokens: [{ text: 'First' }] }] }] },
+      { type: 'divider' },
+      { type: 'list', items: [{ tokens: [{ tokens: [{ text: 'Second' }] }] }] },
+      { type: 'code', text: '---' },
+    ]);
+  });
+
   it('recognizes hard breaks, nested emphasis and balanced link destinations', () => {
     expect(parseMarkdown('Use ***both***.  \n[Guide](/manual(v2) "Upgrade")', false)).toMatchObject(
       [

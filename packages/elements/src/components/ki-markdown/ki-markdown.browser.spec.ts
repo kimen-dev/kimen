@@ -6,9 +6,11 @@ import { commands, page, server, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineCodeBlock } from '../../../dist/components/ki-code-block.js';
+import { defineCustomElement as defineDivider } from '../../../dist/components/ki-divider.js';
 import { defineCustomElement as defineLink } from '../../../dist/components/ki-link.js';
 import { defineCustomElement as defineMarkdown } from '../../../dist/components/ki-markdown.js';
 import { defineCustomElement as defineNote } from '../../../dist/components/ki-note.js';
+import { markdownBlocksExample } from './gallery';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -21,6 +23,7 @@ const imageUrl = new URL('../ki-image/fixtures/hills.svg?no-inline', import.meta
 
 beforeAll(() => {
   defineCodeBlock();
+  defineDivider();
   defineLink();
   defineNote();
   defineMarkdown();
@@ -341,3 +344,119 @@ it('S13 renders inline semantics and routes note text through Kimen Note', async
     .toBeInstanceOf(HTMLElement);
   expect(note.textContent.trim()).toBe('Check your settings.');
 });
+
+it('S14 paints read-only task checkboxes with the Checkbox rest tokens', async () => {
+  try {
+    await browser.emulateReducedMotion('reduce');
+    const { host } = mount(markdownBlocksExample);
+    host.style.setProperty('--ki-checkbox-control-size', '22px');
+    host.style.setProperty('--ki-checkbox-border-width', '3px');
+    host.style.setProperty('--ki-checkbox-radius', '4px');
+    host.style.setProperty('--ki-checkbox-checked-rest-bg', 'rgb(24, 75, 98)');
+    host.style.setProperty('--ki-checkbox-checked-rest-border', 'rgb(18, 56, 74)');
+    host.style.setProperty('--ki-checkbox-checked-rest-fg', 'rgb(230, 244, 250)');
+    host.style.setProperty('--ki-checkbox-unchecked-rest-bg', 'rgb(245, 249, 252)');
+    host.style.setProperty('--ki-checkbox-unchecked-rest-border', 'rgb(70, 103, 121)');
+
+    await expect
+      .element(page.getByRole('checkbox', { name: 'Label each field', checked: true }))
+      .toBeDisabled();
+    await expect
+      .element(page.getByRole('checkbox', { name: 'Explain each error', checked: false }))
+      .toBeDisabled();
+    const checked = required(
+      host.shadowRoot?.querySelector<HTMLInputElement>('input:checked'),
+      'completed task',
+    );
+    const pending = required(
+      host.shadowRoot?.querySelector<HTMLInputElement>('input:not(:checked)'),
+      'pending task',
+    );
+    const check = required(checked.parentElement?.querySelector('svg'), 'check glyph');
+    const completedPaint = getComputedStyle(checked);
+    const pendingPaint = getComputedStyle(pending);
+    expect(completedPaint.appearance).toBe('none');
+    expect(completedPaint.inlineSize).toBe('22px');
+    expect(completedPaint.blockSize).toBe('22px');
+    expect(completedPaint.borderBlockStartWidth).toBe('3px');
+    expect(completedPaint.borderStartStartRadius).toBe('4px');
+    expect(completedPaint.backgroundColor).toBe('rgb(24, 75, 98)');
+    expect(completedPaint.borderBlockStartColor).toBe('rgb(18, 56, 74)');
+    expect(getComputedStyle(check).color).toBe('rgb(230, 244, 250)');
+    expect(getComputedStyle(check).strokeWidth).toBe('3px');
+    expect(pendingPaint.backgroundColor).toBe('rgb(245, 249, 252)');
+    expect(pendingPaint.borderBlockStartColor).toBe('rgb(70, 103, 121)');
+    expect(pending.parentElement?.querySelector('svg')).toBeNull();
+    checked.click();
+    pending.click();
+    expect(checked.checked).toBe(true);
+    expect(pending.checked).toBe(false);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S15 presents known alert tones and strips the unknown marker from its quotation', async () => {
+  const { host } = mount(markdownBlocksExample);
+  await expect
+    .element(page.getByText('Place the error near the field.', { exact: true }))
+    .toBeVisible();
+  await expect
+    .poll(() => Array.from(host.shadowRoot?.querySelectorAll('ki-note') ?? [], (note) => note.tone))
+    .toEqual(['info', 'success', 'neutral', 'warning', 'danger']);
+  expect(host.shadowRoot?.querySelector('blockquote')?.textContent.trim()).toBe(
+    'Place the error near the field.',
+  );
+  expect(host.shadowRoot?.textContent).not.toContain('[!');
+});
+
+it('S16 presents all three thematic breaks as Kimen Dividers with separator semantics', async () => {
+  const { host } = mount(markdownBlocksExample);
+  await expect.element(page.getByText('After the final break.', { exact: true })).toBeVisible();
+  await expect
+    .poll(() => host.shadowRoot?.querySelectorAll('ki-divider[role="separator"]').length)
+    .toBe(3);
+  const dividers = Array.from(host.shadowRoot?.querySelectorAll('ki-divider') ?? []);
+  await expect
+    .poll(() => dividers.every((divider) => divider.shadowRoot?.querySelector('[part="divider"]')))
+    .toBe(true);
+});
+
+it.each(['ltr', 'rtl'])(
+  'S17 aligns the list text and markers at the same indent in %s',
+  async (dir) => {
+    try {
+      await browser.emulateReducedMotion('reduce');
+      fixture.dir = dir;
+      const { host } = mount(markdownBlocksExample);
+      host.style.setProperty('--ki-markdown-list-indent', '40px');
+      await expect.element(page.getByText('Review the result', { exact: true })).toBeVisible();
+      const lists = Array.from(host.shadowRoot?.querySelectorAll('ol, ul') ?? []);
+      const content = required(host.shadowRoot?.querySelector('[part="content"]'), 'content');
+      const view = content.getBoundingClientRect();
+      const starts = lists.map((list) => {
+        const rect = required(list.querySelector('li > div'), 'item text').getBoundingClientRect();
+        return dir === 'ltr' ? rect.left - view.left : view.right - rect.right;
+      });
+      expect(starts).toEqual([40, 40, 40]);
+
+      const centers = lists.map((list) => {
+        const marker = required(list.querySelector('li > .list-marker'), 'list marker');
+        const range = document.createRange();
+        range.selectNodeContents(marker);
+        const rect =
+          marker.querySelector('input')?.getBoundingClientRect() ?? range.getBoundingClientRect();
+        return rect.left + rect.width / 2;
+      });
+      expect(centers[0]).toBeCloseTo(centers[1] ?? Number.NaN, 0);
+      expect(centers[0]).toBeCloseTo(centers[2] ?? Number.NaN, 0);
+      const ordered = required(host.shadowRoot?.querySelector('ol'), 'ordered list');
+      expect(ordered.start).toBe(3);
+      expect(
+        Array.from(ordered.querySelectorAll('.list-marker'), (marker) => marker.textContent),
+      ).toEqual(['3.', '4.']);
+    } finally {
+      await browser.emulateReducedMotion(null);
+    }
+  },
+);

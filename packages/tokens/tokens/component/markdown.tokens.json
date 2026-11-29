@@ -64,12 +64,17 @@
       "quote-border": {
         "$type": "color",
         "$value": "{ki.outline.med-em}",
-        "$description": "Logical start rule of a quotation and the ink of a thematic divider."
+        "$description": "Logical start rule of a quotation."
       },
       "block-gap": {
         "$type": "dimension",
         "$value": "{ki.layout.spacing.xl}",
         "$description": "Spacing between Markdown blocks at standard density."
+      },
+      "list-indent": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.8xl}",
+        "$description": "Minimum inline space reserved for list markers."
       },
       "heading-family": {
         "$type": "fontFamily",

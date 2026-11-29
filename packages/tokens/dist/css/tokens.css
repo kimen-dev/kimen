@@ -2228,6 +2228,7 @@
   --ki-markdown-inline-code-fg:var(--ki-text-high-em);
   --ki-markdown-quote-border:var(--ki-outline-med-em);
   --ki-markdown-block-gap:var(--ki-layout-spacing-xl);
+  --ki-markdown-list-indent:var(--ki-layout-spacing-8xl);
   --ki-markdown-heading-family:var(--ki-typography-family-heading);
   --ki-menu-bg:var(--ki-surface-raised);
   --ki-menu-fg:var(--ki-text-high-em);

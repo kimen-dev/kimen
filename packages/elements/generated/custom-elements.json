@@ -24494,6 +24494,47 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-checkbox-border-width",
+              "description": "dimension used by the checkbox component for border width.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-bg",
+              "description": "color used by the checkbox component for checked rest background.",
+              "default": "var(--ki-surface-primary-med-em)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-border",
+              "description": "color used by the checkbox component for checked rest border.",
+              "default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-checkbox-checked-rest-fg",
+              "description": "color used by the checkbox component for checked rest foreground.",
+              "default": "var(--ki-text-primary-on-primary)"
+            },
+            {
+              "name": "--ki-checkbox-control-size",
+              "description": "dimension used by the checkbox component for control size.",
+              "default": "var(--ki-space-5xl)"
+            },
+            {
+              "name": "--ki-checkbox-radius",
+              "description": "6px corner radius of the checkbox.",
+              "default": "var(--ki-radius-sm)",
+              "material3Default": "var(--ki-radius-component-xxs)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-rest-bg",
+              "description": "color used by the checkbox component for unchecked rest background.",
+              "default": "var(--ki-surface-s0)"
+            },
+            {
+              "name": "--ki-checkbox-unchecked-rest-border",
+              "description": "color used by the checkbox component for unchecked rest border.",
+              "default": "var(--ki-outline-control)"
+            },
+            {
               "name": "--ki-corner-inline",
               "description": "Small radius for an outline around inline content.",
               "default": "var(--ki-radius-xxs)"
@@ -24575,6 +24616,11 @@
               "default": "var(--ki-text-high-em)"
             },
             {
+              "name": "--ki-markdown-list-indent",
+              "description": "Minimum inline space reserved for list markers.",
+              "default": "var(--ki-layout-spacing-8xl)"
+            },
+            {
               "name": "--ki-markdown-muted-backdrop-filter",
               "description": "Complete backdrop filter for quotes and table headings.",
               "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -24596,7 +24642,7 @@
             },
             {
               "name": "--ki-markdown-quote-border",
-              "description": "Logical start rule of a quotation and the ink of a thematic divider.",
+              "description": "Logical start rule of a quotation.",
               "default": "var(--ki-outline-med-em)"
             },
             {
