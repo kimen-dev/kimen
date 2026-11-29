@@ -1502,7 +1502,6 @@
   --ki-carousel-item-min-block-size:var(--ki-space-22xl);
   --ki-carousel-gap:var(--ki-space-xl);
   --ki-carousel-radius:var(--ki-radius-big-component-xs);
-  --ki-carousel-intrinsic-inline-size:var(--ki-size-surface-sm);
   --ki-carousel-preview-min-inline-size:var(--ki-control-size-sm);
   --ki-carousel-full-screen-block-size:var(--ki-size-surface-xs);
   --ki-carousel-control-bg:var(--ki-surface-s1);
@@ -1688,6 +1687,8 @@
   --ki-confirmation-inline-gap:var(--ki-space-md);
   --ki-conversation-max-width:var(--ki-layout-conversation-max-width);
   --ki-conversation-gap:var(--ki-layout-spacing-3xl);
+  --ki-conversation-jump-offset:var(--ki-layout-spacing-md);
+  --ki-conversation-jump-shadow:var(--ki-elevation-e2);
   --ki-message-user-bg:var(--ki-surface-s2);
   --ki-message-user-fg:var(--ki-text-high-em);
   --ki-message-user-bg-image:var(--ki-surface-image-none);

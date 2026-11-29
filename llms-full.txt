@@ -1816,7 +1816,6 @@ CSS custom properties:
 - `--ki-carousel-control-size`: Resting carousel control size before applying the density target floor. Default: `var(--ki-control-size-sm)`.
 - `--ki-carousel-full-screen-block-size`: Block size of the vertical carousel viewport. Default: `var(--ki-size-surface-xs)`.
 - `--ki-carousel-gap`: Gap between carousel slides and between the viewport and the controls. Default: `var(--ki-space-xl)`.
-- `--ki-carousel-intrinsic-inline-size`: Inline size contributed by the carousel viewport in shrink-to-fit layouts. Default: `var(--ki-size-surface-sm)`.
 - `--ki-carousel-preview-min-inline-size`: Minimum inline size of a decorative carousel preview when space permits. Default: `var(--ki-control-size-sm)`.
 - `--ki-carousel-radius`: Corner radius shared by the carousel viewport and slide surfaces. Default: `var(--ki-radius-big-component-xs)`.
 - `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.
@@ -3054,10 +3053,13 @@ Methods: none
 
 CSS custom properties:
 - `--ki-conversation-gap`: Space between messages in the transcript. Default: `var(--ki-layout-spacing-3xl)`.
+- `--ki-conversation-jump-offset`: Jump button inset from the log's block-end edge. Default: `var(--ki-layout-spacing-md)`.
+- `--ki-conversation-jump-shadow`: Resting elevation of the jump button. Default: `var(--ki-elevation-e2)`.
 - `--ki-conversation-max-width`: Maximum inline size of the transcript. Default: `var(--ki-layout-conversation-max-width)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
 ### ki-copy-button

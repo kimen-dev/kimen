@@ -56,14 +56,13 @@ export const MARGINAL_CEILING = 8_700;
 export const WORST_CASE_CEILING = 12_199;
 
 /**
- * The uniform worst-case ceiling, unless a member declares a reviewed exception in its
- * component.json (`sizeBudget.worstCase.brotli`, in bytes). A composite takes its largest.
+ * A composite uses the largest reviewed ceiling declared by its members.
  */
-function worstCaseLimit(members, metadataByTag) {
+function componentLimit(members, metadataByTag, metric, ceiling) {
   const exceptions = members
-    .map((tag) => metadataByTag.get(tag)?.sizeBudget?.worstCase?.brotli)
-    .filter((bytes) => Number.isSafeInteger(bytes) && bytes > WORST_CASE_CEILING);
-  return `${String(Math.max(WORST_CASE_CEILING, ...exceptions))} B`;
+    .map((tag) => metadataByTag.get(tag)?.sizeBudget?.[metric]?.brotli)
+    .filter((bytes) => Number.isSafeInteger(bytes) && bytes > ceiling);
+  return `${String(Math.max(ceiling, ...exceptions))} B`;
 }
 
 export function createSizeLimitConfig({
@@ -147,12 +146,12 @@ export function createSizeLimitConfig({
         name: `${subject.id} marginal cost (runtime excluded)`,
         path,
         ignore: [...RUNTIME],
-        limit: `${String(MARGINAL_CEILING)} B`,
+        limit: componentLimit(subject.members, metadataByTag, 'marginal', MARGINAL_CEILING),
       },
       {
         name: `${subject.id} worst case (full Stencil runtime)`,
         path,
-        limit: worstCaseLimit(subject.members, metadataByTag),
+        limit: componentLimit(subject.members, metadataByTag, 'worstCase', WORST_CASE_CEILING),
       },
     ];
   });

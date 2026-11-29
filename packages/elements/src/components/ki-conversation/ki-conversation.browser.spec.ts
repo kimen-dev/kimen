@@ -1,7 +1,7 @@
 // @spec:115-ki-conversation
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineConversation } from '../../../dist/components/ki-conversation.js';
 import { defineCustomElement as defineMessage } from '../../../dist/components/ki-message.js';
@@ -10,6 +10,9 @@ const style = document.createElement('style');
 const fixture = document.createElement('main');
 const jump = page.getByRole('button', { name: 'Jump to latest' });
 const log = page.getByRole('log', { name: 'Project chat' });
+const browserCommands = commands as unknown as {
+  emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+};
 
 beforeAll(() => {
   defineConversation();
@@ -151,6 +154,141 @@ it('S8 returns to the latest reply and restores log focus using the keyboard', a
   await expectAtEnd(viewport);
   await expect.element(jump).not.toBeInTheDocument();
   expect(conversation.shadowRoot?.activeElement).toBe(viewport);
+});
+
+it('S16 floats a small jump button with an arrow without changing the log height', async () => {
+  const { conversation, viewport } = await mount();
+  conversation.style.blockSize = '9rem';
+  await expectAtEnd(viewport);
+  const before = viewport.getBoundingClientRect();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    '<ki-button variant="secondary" size="sm">Reference button</ki-button>',
+  );
+  const reference = page.getByRole('button', { name: 'Reference button' });
+  await expect.element(reference).toBeVisible();
+  await pause(viewport);
+
+  const after = viewport.getBoundingClientRect();
+  const bounds = jump.element().getBoundingClientRect();
+  expect(after.height).toBe(before.height);
+  expect(bounds.height).toBeCloseTo(reference.element().getBoundingClientRect().height);
+  expect(bounds.left + bounds.width / 2).toBeCloseTo(after.left + after.width / 2, 0);
+  expect(bounds.bottom).toBeLessThan(after.bottom);
+  expect(bounds.top).toBeGreaterThan(after.top);
+  const icon = conversation.shadowRoot?.querySelector<HTMLKiIconElement>(
+    '[part="jump"] ki-icon[slot="start"]',
+  );
+  expect(icon?.name).toBe('arrow-down');
+  await expect.poll(() => icon?.shadowRoot?.querySelector('svg')).toBeTruthy();
+});
+
+interface JumpFrame {
+  top: number;
+  shown: boolean;
+  focus: Element | null;
+}
+
+/** Records the log offset, the jump part and the shadow-aware focus on every frame until stopped. */
+function recordFrames(conversation: HTMLElement, viewport: HTMLElement) {
+  const frames: JumpFrame[] = [];
+  let recording = true;
+  const sample = (): void => {
+    if (!recording) return;
+    const root = conversation.shadowRoot;
+    frames.push({
+      top: viewport.scrollTop,
+      shown: root?.querySelector('[part="jump"]') != null,
+      focus: root?.activeElement ?? null,
+    });
+    requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+  return {
+    /** Keeps recording for a few more frames so a late scroll cannot hide a flash. */
+    stop: async (extraFrames = 12): Promise<JumpFrame[]> => {
+      for (let frame = 0; frame < extraFrames; frame += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      recording = false;
+      return frames;
+    },
+  };
+}
+
+it('S17 animates through scrollback before hiding the jump button and restoring focus', async () => {
+  try {
+    await browserCommands.emulateReducedMotion('no-preference');
+    await expect
+      .poll(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)
+      .toBe(true);
+    const { conversation, viewport } = await mount();
+    await pause(viewport);
+    const host = conversation.shadowRoot?.querySelector('[part="jump"]');
+    const button = jump.element() as HTMLButtonElement;
+    button.focus({ preventScroll: true });
+    const destination = viewport.scrollHeight - viewport.clientHeight;
+    const recording = recordFrames(conversation, viewport);
+
+    button.click();
+    await expectAtEnd(viewport);
+    await expect.element(jump).not.toBeInTheDocument();
+    const frames = await recording.stop();
+
+    const gliding = frames.filter(({ top }) => destination - top > 1);
+    // At least one painted frame sits strictly between the start and the end.
+    expect(gliding.some(({ top }) => top > 0)).toBe(true);
+    // While the log glides the button stays available and keeps focus.
+    expect(gliding.every(({ shown, focus }) => shown && focus === host)).toBe(true);
+    // Once hidden it never comes back: no frame marks the reader away from the end.
+    const hiddenAt = frames.findIndex(({ shown }) => !shown);
+    expect(hiddenAt).toBeGreaterThan(0);
+    expect(destination - (frames[hiddenAt]?.top ?? 0)).toBeLessThanOrEqual(1);
+    expect(frames.slice(hiddenAt).some(({ shown }) => shown)).toBe(false);
+    expect(frames.at(-1)?.focus).toBe(viewport);
+    expect(conversation.shadowRoot?.activeElement).toBe(viewport);
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it('S18 jumps instantly under reduced motion, then hides the jump button and restores focus', async () => {
+  try {
+    await browserCommands.emulateReducedMotion('reduce');
+    await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+    const { conversation, viewport } = await mount();
+    await pause(viewport);
+    const button = jump.element() as HTMLButtonElement;
+    button.focus({ preventScroll: true });
+
+    button.click();
+    expect(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop).toBeLessThanOrEqual(
+      1,
+    );
+    await expect.element(jump).not.toBeInTheDocument();
+    expect(conversation.shadowRoot?.activeElement).toBe(viewport);
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it('S19 applies the jump offset and shadow configured by the theme', async () => {
+  try {
+    await browserCommands.emulateReducedMotion('reduce');
+    const { conversation, viewport } = await mount();
+    const shadow = 'rgb(15, 20, 25) 0px 1px 3px 0px';
+    conversation.style.setProperty('--ki-conversation-jump-offset', '19px');
+    conversation.style.setProperty('--ki-conversation-jump-shadow', shadow);
+    await pause(viewport);
+
+    const button = jump.element();
+    expect(
+      viewport.getBoundingClientRect().bottom - button.getBoundingClientRect().bottom,
+    ).toBeCloseTo(19, 0);
+    expect(getComputedStyle(button).boxShadow).toBe(shadow);
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
 });
 
 it('S9 exposes a named polite log with named articles, separate from the composer', async () => {

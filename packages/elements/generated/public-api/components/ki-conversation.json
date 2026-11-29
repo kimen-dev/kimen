@@ -35,6 +35,22 @@
         "required": false,
         "type": null
       },
+      "--ki-conversation-jump-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Jump button inset from the log's block-end edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-conversation-jump-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting elevation of the jump button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-conversation-max-width": {
         "default": null,
         "deprecatedSince": null,
@@ -63,6 +79,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
         "replacement": null,
         "required": false,
         "type": null

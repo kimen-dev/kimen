@@ -7147,11 +7147,6 @@
               "default": "var(--ki-space-xl)"
             },
             {
-              "name": "--ki-carousel-intrinsic-inline-size",
-              "description": "Inline size contributed by the carousel viewport in shrink-to-fit layouts.",
-              "default": "var(--ki-size-surface-sm)"
-            },
-            {
               "name": "--ki-carousel-preview-min-inline-size",
               "description": "Minimum inline size of a decorative carousel preview when space permits.",
               "default": "var(--ki-control-size-sm)"
@@ -11716,6 +11711,16 @@
               "default": "var(--ki-layout-spacing-3xl)"
             },
             {
+              "name": "--ki-conversation-jump-offset",
+              "description": "Jump button inset from the log's block-end edge.",
+              "default": "var(--ki-layout-spacing-md)"
+            },
+            {
+              "name": "--ki-conversation-jump-shadow",
+              "description": "Resting elevation of the jump button.",
+              "default": "var(--ki-elevation-e2)"
+            },
+            {
               "name": "--ki-conversation-max-width",
               "description": "Maximum inline size of the transcript.",
               "default": "var(--ki-layout-conversation-max-width)"
@@ -11735,6 +11740,11 @@
               "name": "--ki-layout-spacing-md",
               "description": "The md spacing step for a stack or grid gap.",
               "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-touch-target",
+              "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+              "default": "var(--ki-size-target-touch)"
             },
             {
               "name": "--ki-typography-family-body",

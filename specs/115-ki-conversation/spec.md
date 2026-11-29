@@ -42,15 +42,27 @@ Each interpretation below is the **agent's choice, pending founder confirmation*
   over the branch base. The jump control is internal. Catalog entries declare no emitted actions,
   and authored actions can be supplied through the message's `actions` slot.
 
+## Founder amendment · 2026-11-29 (W8)
+
+- Jump to latest floats at the center of the log's block-end edge. It uses a
+  small secondary button with a decorative down arrow and the visible
+  `jumpLabel`. The touch target remains at least 44 CSS pixels in both axes.
+- `ki.conversation.jump-offset` sets the inset from the edge of the log.
+  `ki.conversation.jump-shadow` sets the control's elevation.
+- An explicit jump scrolls smoothly with no reduced-motion preference and
+  instantly with reduced motion. The control disappears at the end, moving
+  focus to the log if the control held it. Following incoming content remains
+  instant.
+
 ## Scenario Family Coverage
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7 | |
-| Keyboard path | S8 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S16, S17, S18 | |
+| Keyboard path | S8, S17, S18 | |
 | Assistive-tech outcome | S9, S10 | |
 | Form participation | N/A | The transcript and messages do not supply a form value. |
-| Theming | S11, S12, S13, S14, S15 | |
+| Theming | S11, S12, S13, S14, S15, S19 | |
 
 ## Gherkin contract
 
@@ -156,4 +168,33 @@ Feature: A conversation displays and follows a chat transcript
     Given a person reads earlier messages on a coarse-pointer device
     When Jump to latest becomes available
     Then it has a hit target of at least 44 by 44 CSS pixels
+
+  # Family: core behavior (2026-11-29 amendment)
+  # S16
+  Scenario: The jump control floats over the transcript
+    Given a bounded chat following the latest reply
+    When the reader scrolls back
+    Then a small Jump to latest button with a down arrow appears centered over the bottom of the log
+    And the log keeps its full height
+
+  # S17
+  Scenario: Jumping to the latest reply animates the scroll
+    Given a reader in scrollback who has no reduced-motion preference
+    When the reader activates Jump to latest
+    Then the transcript scrolls through intermediate positions with the button still available
+    And the button disappears on arrival and returns focus to the log if it held focus
+
+  # S18
+  Scenario: Jumping to the latest reply respects reduced motion
+    Given a reader in scrollback who prefers reduced motion
+    When the reader activates Jump to latest
+    Then the transcript reaches the latest reply immediately
+    And the button disappears and returns focus to the log if it held focus
+
+  # Family: theming (2026-11-29 amendment)
+  # S19
+  Scenario: A theme customizes the floating jump control
+    Given a theme assigning an offset and a shadow to the jump control
+    When Jump to latest becomes available
+    Then the control uses the configured distance from the bottom of the log and the configured shadow
 ```

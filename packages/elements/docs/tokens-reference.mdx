@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2465
+The value tables list 564 semantic and 2466
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1484,7 +1484,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-carousel-control-size` | `2rem` | Resting carousel control size before applying the density target floor. |
 | `--ki-carousel-full-screen-block-size` | `20rem` | Block size of the vertical carousel viewport. |
 | `--ki-carousel-gap` | `0.75rem` | Gap between carousel slides and between the viewport and the controls. |
-| `--ki-carousel-intrinsic-inline-size` | `24rem` | Inline size contributed by the carousel viewport in shrink-to-fit layouts. |
 | `--ki-carousel-preview-min-inline-size` | `2rem` | Minimum inline size of a decorative carousel preview when space permits. |
 | `--ki-carousel-radius` | `16px` | Corner radius shared by the carousel viewport and slide surfaces. |
 
@@ -1715,6 +1714,8 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-conversation-gap` | `1rem` | Space between messages in the transcript. |
+| `--ki-conversation-jump-offset` | `0.5rem` | Jump button inset from the log's block-end edge. |
+| `--ki-conversation-jump-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Resting elevation of the jump button. |
 | `--ki-conversation-max-width` | `42rem` | Maximum inline size of the transcript. |
 | `--ki-message-assistant-fg` | `#181613` | Text ink of an assistant reply on the page surface. |
 | `--ki-message-avatar-backdrop-filter` | `none` | Complete filter behind the default assistant avatar. |

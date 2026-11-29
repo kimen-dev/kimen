@@ -10,6 +10,16 @@
         "$type": "dimension",
         "$value": "{ki.layout.spacing.3xl}",
         "$description": "Space between messages in the transcript."
+      },
+      "jump-offset": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.md}",
+        "$description": "Jump button inset from the log's block-end edge."
+      },
+      "jump-shadow": {
+        "$type": "shadow",
+        "$value": "{ki.elevation.e2}",
+        "$description": "Resting elevation of the jump button."
       }
     },
     "message": {

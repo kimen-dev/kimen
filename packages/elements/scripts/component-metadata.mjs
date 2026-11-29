@@ -21,8 +21,8 @@ const budgetFields = {
   // core and tag sheets (`pages`) and with the full sheet (`fullSheetPages`).
   pages: ['button', 'tenComponents'],
   fullSheetPages: ['button', 'tenComponents'],
-  // A reviewed exception to the uniform worst-case (full Stencil runtime)
-  // ceiling of run-size-limit.mjs, in brotli bytes.
+  // Reviewed per-component ceilings of run-size-limit.mjs, in Brotli bytes.
+  marginal: ['brotli'],
   worstCase: ['brotli'],
 };
 
