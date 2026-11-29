@@ -1,3 +1,4 @@
+import { page } from 'vitest/browser';
 import '../../../icons/circle-user.js';
 import '../../../icons/house.js';
 import '../../../icons/inbox.js';
@@ -14,6 +15,9 @@ const destinations = `
 
 export default {
   width: 384,
+  async hoverOnmars() {
+    await page.getByRole('link', { name: 'Search', exact: true }).first().hover();
+  },
   html: `
     <div style="${frame}">
       <ki-mobile-nav label="Fixed navigation">${destinations}</ki-mobile-nav>

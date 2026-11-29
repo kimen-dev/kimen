@@ -228,6 +228,19 @@ export default defineConfig({
         },
       },
       commands: {
+        pressAndReleasePointer: defineBrowserCommand(
+          async ({ page, iframe }, start: { x: number; y: number }, end = start) => {
+            const bounds = await iframe.owner().boundingBox();
+            if (!bounds) throw new Error('Tester frame is not visible');
+            await page.mouse.move(bounds.x + start.x, bounds.y + start.y);
+            await page.mouse.down();
+            try {
+              await page.mouse.move(bounds.x + end.x, bounds.y + end.y, { steps: 8 });
+            } finally {
+              await page.mouse.up();
+            }
+          },
+        ),
         bundleComponents: defineBrowserCommand(
           async (_context, tags: readonly string[], honourSideEffects: boolean) =>
             bundleComponents(tags, honourSideEffects),
@@ -583,6 +596,16 @@ export default defineConfig({
         // exactly — visual-baselines runs only visual specs, mouse untouched.
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
+        }),
+        setMousePressed: defineBrowserCommand(async ({ iframe, page }, selector: string | null) => {
+          if (selector === null) {
+            await page.mouse.up();
+            return;
+          }
+          const bounds = await iframe.locator(selector).boundingBox();
+          if (!bounds) throw new Error(`Mouse target is not visible: ${selector}`);
+          await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+          await page.mouse.down();
         }),
         resumeClock: defineBrowserCommand(async ({ page }) => {
           await page.clock.resume();

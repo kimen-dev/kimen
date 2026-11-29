@@ -222,14 +222,18 @@ console.log(
 
 // Spec 166: the core sheet and one sheet per tag, beside the full sheet. A
 // token belongs to a component source when its base definition lives in
-// tokens/component/; the core carries every other token but the foundations;
+// tokens/component/. A shared style can declare a separate sheet group so a
+// consumer loads just that style. The core carries the non-component tokens;
 // a tag's sheet carries every source the tag needs
 // (./scripts/component-sheets.mjs). Each split declaration is the full
 // sheet's own, compacted the same way.
 const sourceOf = new Map(
   sharedTokens
     .filter(({ filePath }) => componentSourceOf(filePath) !== null)
-    .map(({ name, filePath }) => [`--${name}`, componentSourceOf(filePath)]),
+    .map(({ name, filePath, $extensions }) => [
+      `--${name}`,
+      $extensions?.['dev.kimen.sheet-group'] ?? componentSourceOf(filePath),
+    ]),
 );
 // Build-only workspace tooling, outside the published package graph: resolved
 // from the workspace root at run time, as @kimen/elements' surface build does.
@@ -243,7 +247,7 @@ const sourcesByTag = tagSources({ usage, sourceOf, expressions: [onmars, materia
 const needed = new Set([...sourcesByTag.values()].flat());
 for (const source of new Set(sourceOf.values())) {
   if (!needed.has(source)) {
-    throw new Error(`no component reads the tokens of tokens/component/${source}.tokens.json`);
+    throw new Error(`no component reads the ${source} sheet group`);
   }
 }
 const isCoreToken = (name) => !sourceOf.has(name) && !isFoundation(name);
@@ -335,6 +339,21 @@ const pageContractCss = `:root {
 
 :where(${PRE_REGISTRATION_BLOCKS.join(', ')}):where(:not(:defined)) {
   display: block;
+}
+
+:where(ki-confirmation > dl:has(> dt)) {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  gap: var(--ki-confirmation-details-row-gap) var(--ki-confirmation-details-column-gap);
+}
+
+:where(ki-confirmation > dl > dt) {
+  color: var(--ki-confirmation-supporting-fg);
+}
+
+:where(ki-confirmation > dl > dd) {
+  margin: var(--ki-layout-spacing-zero);
+  color: var(--ki-confirmation-fg);
 }
 `;
 

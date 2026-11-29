@@ -154,6 +154,14 @@
   flex: none;
 }
 
+slot[name="end"]::slotted(ki-switch) {
+  --_ki-switch-track-end-offset: calc(
+    max(var(--_ki-switch-min-target), var(--_ki-switch-control-width)) -
+    (var(--_ki-switch-control-width) + var(--_ki-switch-track-width)) /
+    2
+  );
+}
+
 [part="content"] {
   display: flex;
   flex: auto;

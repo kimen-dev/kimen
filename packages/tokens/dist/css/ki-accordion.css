@@ -10,6 +10,7 @@
   --ki-details-radius:var(--ki-corner-panel);
   --ki-details-padding:var(--ki-spacing-standard-inset);
   --ki-details-summary-padding-block:var(--ki-spacing-compact-inset);
+  --ki-details-body-padding-block-start:var(--ki-layout-spacing-xs);
   --ki-details-summary-hover-bg:var(--ki-surface-s1);
   --ki-details-summary-hover-fg:var(--ki-text-high-em);
   --ki-details-body-bg:var(--ki-surface-s0);

@@ -75,6 +75,22 @@
         "required": false,
         "type": null
       },
+      "--ki-sidebar-group-label-padding-block-end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Padding below a group heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sidebar-group-label-padding-block-start": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Padding above a heading that follows another destination.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-sidebar-group-line-height": {
         "default": null,
         "deprecatedSince": null,
@@ -103,6 +119,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Weight of the navigation label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sidebar-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height of navigation labels.",
         "replacement": null,
         "required": false,
         "type": null

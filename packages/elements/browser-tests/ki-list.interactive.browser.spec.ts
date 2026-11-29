@@ -321,6 +321,32 @@ it('S13 applies selected row and indicator tokens with a centered check', async 
   expect(unselected.querySelector('ki-icon')).toBeNull();
 });
 
+it('S18 insets the selected row background and separates it from the next row', async () => {
+  await browserCommands.emulateReducedMotion('reduce');
+  try {
+    const main = await mount(list('single', options));
+    const host = main.querySelector('ki-list');
+    if (!host) throw new Error('Missing list');
+    const container = part(host, 'list');
+    const selected = part(await namedOption('Ana'), 'item');
+    const next = part(await namedOption('Luis'), 'item');
+    const listRect = container.getBoundingClientRect();
+    const selectedRect = selected.getBoundingClientRect();
+
+    expect(getComputedStyle(selected).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(selectedRect.top - listRect.top).toBeGreaterThan(0);
+    expect(selectedRect.left - listRect.left).toBeGreaterThan(0);
+    expect(listRect.right - selectedRect.right).toBeGreaterThan(0);
+    expect(listRect.bottom - selectedRect.bottom).toBeGreaterThan(0);
+    expect(next.getBoundingClientRect().top - selectedRect.bottom).toBeGreaterThan(0);
+    expect(Number.parseFloat(getComputedStyle(container).borderStartStartRadius)).toBeGreaterThan(
+      Number.parseFloat(getComputedStyle(selected).borderStartStartRadius),
+    );
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
 it('S14 retains the selection mark and focus ring in forced colors', async ({ skip }) => {
   const main = await mount(`<button tabindex="0">Before</button>${list('multiple')}`);
   const row = await namedOption('Ana');

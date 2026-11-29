@@ -4,6 +4,7 @@ const pencil = `<svg slot="start" viewBox="0 0 24 24" fill="none" stroke="curren
 const overflow = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>`;
 
 export default {
+  width: 1080,
   minHeight: 340,
   html: `
     <div style="display:flex;flex-wrap:wrap;gap:var(--ki-space-5xl);--ki-menu-max-inline-size:var(--ki-menu-min-inline-size)">
@@ -18,6 +19,24 @@ export default {
           </ki-menu-group>
           <ki-divider></ki-divider>
           <ki-menu-item value="delete" tone="danger">Delete</ki-menu-item>
+        </ki-menu>
+      </div>
+      <div style="flex:1 1 var(--ki-menu-min-inline-size);padding-block-end:var(--ki-size-surface-xs)">
+        <ki-button id="gallery-filled" type="button" variant="quaternary">Filtered actions</ki-button>
+        <ki-menu anchor="gallery-filled" filter-label="Filter actions">
+          <ki-menu-group label="Edit">
+            <ki-menu-item value="rename">Rename</ki-menu-item>
+            <ki-menu-item value="duplicate">Duplicate</ki-menu-item>
+          </ki-menu-group>
+        </ki-menu>
+      </div>
+      <div style="flex:1 1 var(--ki-menu-min-inline-size);padding-block-end:var(--ki-size-surface-xs)">
+        <ki-button id="gallery-focused" type="button" variant="quaternary">Focused filter</ki-button>
+        <ki-menu anchor="gallery-focused" filter-label="Filter actions">
+          <ki-menu-group label="Edit">
+            <ki-menu-item value="rename">Rename</ki-menu-item>
+            <ki-menu-item value="duplicate">Duplicate</ki-menu-item>
+          </ki-menu-group>
         </ki-menu>
       </div>
       <div style="flex:1 1 var(--ki-menu-min-inline-size);padding-block-end:var(--ki-size-surface-xs)">
@@ -46,17 +65,24 @@ export default {
       .querySelector('ki-menu[anchor="gallery-actions"]')
       ?.shadowRoot?.querySelector('[part="popup"]')
       ?.getBoundingClientRect();
-    const account = wrapper.querySelector('#gallery-account')?.getBoundingClientRect();
+    if (!actions) return Promise.resolve();
     const viewport = wrapper.ownerDocument.documentElement.clientWidth;
     // The pointer and contracts harnesses can have a narrower viewport than
-    // their fixture. Open the second popup only when both panels fit.
-    if (
-      actions &&
-      account &&
-      account.left >= actions.right &&
-      account.left + actions.width <= viewport
-    ) {
-      wrapper.querySelector('ki-menu[anchor="gallery-account"]')?.setAttribute('open', '');
+    // their fixture, where the columns wrap under the open panel. Open each
+    // further popup only when it fits beside every panel already open, so no
+    // panel covers another one's actions or trigger.
+    let openEnd = actions.right;
+    for (const id of ['gallery-filled', 'gallery-focused', 'gallery-account']) {
+      const trigger = wrapper.querySelector(`#${id}`)?.getBoundingClientRect();
+      if (!trigger || trigger.left < openEnd || trigger.left + actions.width > viewport) continue;
+      const menu = wrapper.querySelector(`ki-menu[anchor="${id}"]`);
+      menu?.setAttribute('open', '');
+      openEnd = trigger.left + actions.width;
+      const field = menu?.shadowRoot?.querySelector<HTMLInputElement>('[part="filter"]');
+      if (!field) continue;
+      field.value = 'Re';
+      field.dispatchEvent(new Event('input'));
+      if (id === 'gallery-focused') field.focus();
     }
     return Promise.resolve();
   },

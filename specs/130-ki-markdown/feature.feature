@@ -84,3 +84,32 @@ Feature: ki-markdown renders readable Markdown inside the Kimen trust boundary
     When the reader views the answer
     Then the emphasis and code retain their distinct formatting
     And the note text is presented in a Kimen Note
+
+  # S14
+  Scenario: Read completed and pending tasks
+    Given an answer names a completed task and a pending task
+    When the reader views the task list
+    Then each checkbox exposes its task name and checked state without allowing changes
+    And the checkboxes use the Kimen Checkbox rest-state tokens
+
+  # S15
+  Scenario: Read GitHub alerts
+    Given an answer uses NOTE, TIP, IMPORTANT, WARNING, CAUTION and an unknown alert type
+    When the reader views the answer
+    Then the known alerts use the info, success, neutral, warning and danger Note tones respectively
+    And the unknown alert is an ordinary quotation
+    And no alert marker is visible
+
+  # S16
+  Scenario: Find thematic breaks
+    Given an answer separates passages with "---", "***" and "___" lines and underlines a title with "---"
+    When the reader views the answer
+    Then each separating line is presented as a Kimen Divider with separator semantics
+    And the underlined title is a heading
+
+  # S17
+  Scenario: Read aligned lists
+    Given an answer contains task, ordered and unordered lists at the same depth
+    When the page assigns a shared Markdown list indent
+    Then all three lists start their text at that indent
+    And the bullets, numbers and checkboxes share a marker column

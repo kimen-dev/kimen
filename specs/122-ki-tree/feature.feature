@@ -172,3 +172,29 @@ Feature: Tree exposes an expandable hierarchy
     Given the Files tree is on a coarse-pointer device
     When the tree renders
     Then its rows are at least 44 CSS pixels tall
+
+  # Family: core behavior
+  # S20
+  Scenario: A double-click on a branch label leaves no text selected
+    Given a closed branch in a navigation tree
+    When the reader double-clicks its label
+    Then the branch is closed and no text is selected
+
+  # S21
+  Scenario: A row label can be copied by dragging
+    Given a tree item with a visible label
+    When the reader drags across its label
+    Then the dragged text is selected
+
+  # Family: theming
+  # S22
+  Scenario: Adjacent visible rows have a configurable gap
+    Given a tree with expanded, collapsed and hidden rows
+    When the row gap is customized
+    Then every pair of adjacent visible rows has the same configured gap
+
+  # S23
+  Scenario: The tree checkbox uses the standard checkbox label gap
+    Given a tree in multiple selection mode and a standalone checkbox
+    When both labels are displayed
+    Then the box-to-label gap is the same

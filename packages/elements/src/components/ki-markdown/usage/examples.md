@@ -2,26 +2,31 @@
 
 The supported Markdown subset includes headings, paragraphs, emphasis,
 strikethrough, inline and fenced code, links, opt-in images, ordered and
-unordered lists, task items, blockquotes, tables and hard breaks.
-Use `> [!NOTE]` to display a Kimen Note.
+unordered lists, read-only task items, blockquotes, alerts, tables, hard breaks
+and thematic breaks. Use `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
+`> [!WARNING]` or `> [!CAUTION]` to display a Kimen Note. Put `---`, `***`
+or `___` on its own line to display a Kimen Divider, with a blank line before
+`---` so it does not underline the text above as a heading.
 
-The loader defines Markdown and its Link, CodeBlock and Note children as they appear. Register the
-child elements your content uses when using direct imports or framework
-wrappers.
+The loader defines Markdown and its Link, CodeBlock, Note and Divider children
+as they appear. Register the child elements your content uses when using direct
+imports or framework wrappers.
 
 ```js
 import { defineCustomElement as defineCodeBlock } from '@kimen/elements/ki-code-block';
+import { defineCustomElement as defineDivider } from '@kimen/elements/ki-divider';
 import { defineCustomElement as defineLink } from '@kimen/elements/ki-link';
 import { defineCustomElement as defineNote } from '@kimen/elements/ki-note';
 import { defineCustomElement as defineMarkdown } from '@kimen/elements/ki-markdown';
 
 defineCodeBlock();
+defineDivider();
 defineLink();
 defineNote();
 defineMarkdown();
 ```
 
-With a framework wrapper, use the first three registrations. The wrapper
+With a framework wrapper, use the child registrations above. The wrapper
 registers Markdown.
 
 Render a short note as static text.

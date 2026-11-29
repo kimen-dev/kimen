@@ -102,10 +102,11 @@ None.
 
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-list-bg`: color used by the list component for background. Default: `var(--ki-surface-s0)`.
-- `--ki-list-gap`: Gap between list rows. Increase it to separate the contiguous rows. Default: `var(--ki-space-zero)`.
+- `--ki-list-gap`: Gap between list rows. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-list-item-divider-color`: color used by the list component for item divider color. Default: onmars `var(--ki-outline-base-em)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-list-item-divider-width`: Divider width between list items. Increase it from zero to show a separator. Default: onmars `var(--ki-space-zero)`, material3 `0.0625rem`.
-- `--ki-list-padding`: dimension used by the list component for padding. Default: `var(--ki-space-zero)`.
+- `--ki-list-padding`: List container padding. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-zero)`.
+- `--ki-list-radius`: List container corner radius. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-0)`.
 - `--ki-motion-distance-xs`: Motion travel distance xs (2px): hover-lift offsets. Default: `var(--ki-space-xxs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-duration-medium-1`: Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms. Default: onmars `var(--ki-duration-moderate)`, material3 `250ms`.

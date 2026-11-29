@@ -116,6 +116,7 @@ None.
 - `--ki-tree-fg`: Text on the base surface. Default: `var(--ki-text-high-em)`.
 - `--ki-tree-padding`: Interior padding of the hierarchy surface. Default: `var(--ki-spacing-action-inset)`.
 - `--ki-tree-radius`: Rounding of the hierarchy surface. Default: onmars `var(--ki-tree-layout-surface-radius)`, material3 `var(--ki-corner-action-frame)`.
+- `--ki-tree-row-gap`: Space between adjacent visible tree rows. Default: `var(--ki-space-xxs)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.

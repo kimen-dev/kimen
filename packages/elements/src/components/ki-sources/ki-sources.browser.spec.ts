@@ -1,5 +1,6 @@
 // @spec:110-ki-sources
 import { expect, it } from 'vitest';
+import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { page } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { definitions, sourcesFixture } from '../../../browser-tests/sources-fixture';
@@ -94,4 +95,15 @@ it('S11 mirrors the position of the source number in RTL', async () => {
   expect(marker?.getBoundingClientRect().left).toBeGreaterThan(
     title?.getBoundingClientRect().left ?? 0,
   );
+});
+
+it('S17 double-clicking the sources summary leaves it closed without selecting text', async () => {
+  fixture.innerHTML = `<ki-sources>${definitions}</ki-sources>`;
+  const summary = page.getByText('2 sources', { exact: true });
+  await expect.element(summary).toBeVisible();
+  await doubleClickText(summary.element());
+  const host = fixture.querySelector('ki-sources');
+  if (!host) throw new Error('Missing sources');
+  expect(host.shadowRoot?.querySelector('details')?.open).toBe(false);
+  expectNoTextSelection(host);
 });

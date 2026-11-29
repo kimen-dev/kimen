@@ -5,8 +5,9 @@
   --ki-icon-size-lg:var(--ki-glyph-size-lg);
   --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
   --ki-list-bg:var(--ki-surface-s0);
-  --ki-list-padding:var(--ki-space-zero);
-  --ki-list-gap:var(--ki-space-zero);
+  --ki-list-padding:var(--ki-space-xs);
+  --ki-list-gap:var(--ki-space-xxs);
+  --ki-list-radius:var(--ki-radius-component-lg);
   --ki-list-item-min-height:var(--ki-space-12xl);
   --ki-list-item-min-height-multiline:var(--ki-space-16xl);
   --ki-list-item-padding-inline:var(--ki-space-md);

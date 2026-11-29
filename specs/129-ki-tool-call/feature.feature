@@ -87,3 +87,10 @@ Feature: ki-tool-call lets people inspect an assistant tool call
     Given a running call with no expansion choice and an error message
     When its status changes to Failed
     Then the call opens and reveals the error message
+
+  # Family: core behavior
+  # S15
+  Scenario: A double-click on the tool call summary leaves no text selected
+    Given a closed tool call disclosure
+    When the reader double-clicks its summary text
+    Then the disclosure is closed and no text is selected

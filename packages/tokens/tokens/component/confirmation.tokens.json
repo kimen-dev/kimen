@@ -57,6 +57,26 @@
         "$type": "dimension",
         "$value": "{ki.space.md}",
         "$description": "Space between text and controls in a row."
+      },
+      "heading-gap": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.xs}",
+        "$description": "Gap between the question and tool identifier."
+      },
+      "supporting-fg": {
+        "$type": "color",
+        "$value": "{ki.text.supporting}",
+        "$description": "Ink of the tool identifier and detail labels."
+      },
+      "details-row-gap": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.xs}",
+        "$description": "Gap between rows of request details."
+      },
+      "details-column-gap": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.xl}",
+        "$description": "Gap between detail labels and values."
       }
     }
   }

@@ -10,6 +10,9 @@
     "material3Dark": true
   },
   "sizeBudget": {
+    "mcpApps": {
+      "raw": 690
+    },
     "tokenStylesheets": {
       "onmars": 65
     }

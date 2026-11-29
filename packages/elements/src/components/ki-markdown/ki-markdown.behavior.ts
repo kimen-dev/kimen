@@ -1,4 +1,5 @@
 import { absoluteHttpOrigin, offendingScheme } from '../../utils/url-scheme';
+import type { KiNoteTone } from '../ki-note/ki-note.icons';
 import {
   type MarkdownInline,
   type MarkdownReference,
@@ -27,6 +28,17 @@ const entities: Readonly<Record<string, string>> = {
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/u;
 const HEADING = /^ {0,3}(#{1,6})(?:[\t ]+|$)(.*)$/u;
 const QUOTE = /^ {0,3}>[\t ]?/u;
+const ALERT_MARKER = /^[\t ]*\[!([^\s\]]+)\][\t ]*$/u;
+const IMPORTANT_TONE: KiNoteTone = 'neutral';
+const ALERT_TONES = new Map<string, KiNoteTone>([
+  ['NOTE', 'info'],
+  ['TIP', 'success'],
+  ['IMPORTANT', IMPORTANT_TONE],
+  ['WARNING', 'warning'],
+  ['CAUTION', 'danger'],
+]);
+const DIVIDER = /^ {0,3}(?:---|\*\*\*|___)[\t ]*$/u;
+const SETEXT = /^ {0,3}(=+|-+)[\t ]*$/u;
 const LIST = /^ {0,3}([-+*]|\d{1,9}[.)])(?:[\t ]+|$)/u;
 const HTML = /^ {0,3}<(?:\/?[a-zA-Z][\w-]*(?=[\s/>])|[!?])/u;
 
@@ -41,7 +53,9 @@ export type MarkdownBlock =
   | { type: 'heading'; depth: number; tokens: MarkdownInline[] }
   | { type: 'code'; lang: string; text: string }
   | { type: 'literal'; raw: string }
-  | { type: 'blockquote' | 'note'; tokens: MarkdownBlock[] }
+  | { type: 'blockquote'; tokens: MarkdownBlock[] }
+  | { type: 'note'; tone: KiNoteTone; tokens: MarkdownBlock[] }
+  | { type: 'divider' }
   | { type: 'list'; start: number | undefined; loose: boolean; items: Item[] }
   | { type: 'table'; align: Alignment[]; header: MarkdownInline[][]; rows: MarkdownInline[][][] };
 
@@ -158,6 +172,7 @@ class Blocks {
       HTML.test(line) ||
       HEADING.test(line) ||
       QUOTE.test(line) ||
+      DIVIDER.test(line) ||
       LIST.test(line) ||
       parseDefinition(line) !== null
     );
@@ -201,9 +216,11 @@ class Blocks {
       body.push(this.line().replace(QUOTE, ''));
       this.at += 1;
     }
-    const note = body[0]?.trimEnd() === '[!NOTE]';
-    if (note) body.shift();
-    return { type: note ? 'note' : 'blockquote', tokens: this.collect(body) };
+    const alert = ALERT_MARKER.exec(body[0] ?? '')?.[1];
+    if (alert) body.shift();
+    const tone = alert && ALERT_TONES.get(alert.toUpperCase());
+    const tokens = this.collect(body);
+    return tone ? { type: 'note', tone, tokens } : { type: 'blockquote', tokens };
   }
 
   private list(first: string, initial: RegExpExecArray): MarkdownBlock {
@@ -295,6 +312,8 @@ class Blocks {
         blocks.push({ type: 'heading', depth: heading[1].length, tokens: this.inline(text) });
       } else if (QUOTE.test(line)) {
         blocks.push(this.quote(line));
+      } else if (DIVIDER.test(line)) {
+        blocks.push({ type: 'divider' });
       } else if (marker) {
         blocks.push(this.list(line, marker));
       } else {
@@ -322,20 +341,18 @@ class Blocks {
         return this.table(head, columns);
       }
     }
-    if (/^ {0,3}(?:=+|-+)[\t ]*$/u.test(this.line())) {
-      this.at += 1;
-      return {
-        type: 'heading',
-        depth: divider.startsWith('=') ? 1 : 2,
-        tokens: this.inline(first.trim()),
-      };
-    }
     const lines = [first.trimStart()];
-    while (!this.startsBlock(this.line())) {
+    while (!SETEXT.test(this.line()) && !this.startsBlock(this.line())) {
       lines.push(this.line().trimStart());
       this.at += 1;
     }
-    return { type: 'paragraph', tokens: this.inline(lines.join('\n').trimEnd()) };
+    const tokens = this.inline(lines.join('\n').trimEnd());
+    // CommonMark: a `=` or `-` line directly under paragraph text underlines
+    // it as a heading, so `---` there is never a thematic break.
+    const underline = SETEXT.exec(this.line())?.[1];
+    if (!underline) return { type: 'paragraph', tokens };
+    this.at += 1;
+    return { type: 'heading', depth: underline.startsWith('=') ? 1 : 2, tokens };
   }
 }
 

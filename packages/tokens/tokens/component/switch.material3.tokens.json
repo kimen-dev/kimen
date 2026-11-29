@@ -131,6 +131,10 @@
         "$value": "{ki.space.10xl}",
         "$description": "Material 3 switch has no well: the control footprint is the 32dp track itself."
       },
+      "min-target": {
+        "$value": "{ki.space.15xl}",
+        "$description": "Minimum inline size of the switch."
+      },
       "well-bg-start": {
         "$value": "{ki.color.transparent.black}",
         "$description": "Material 3 switch has no well."
@@ -181,8 +185,8 @@
           "$description": "dimension used by the switch component for sm thumb radius in material3. material3 renders the M3 switch at every size: the shared ramp would put lg under the M3 md switch (spec 050 D8)."
         },
         "min-target": {
-          "$value": "{ki.space.9xl}",
-          "$description": "dimension used by the switch component for sm min target in material3. material3 renders the M3 switch at every size: the shared ramp would put lg under the M3 md switch (spec 050 D8)."
+          "$value": "{ki.space.15xl}",
+          "$description": "Minimum inline size of the switch."
         }
       },
       "lg": {
@@ -227,8 +231,8 @@
           "$description": "dimension used by the switch component for lg thumb radius in material3. material3 renders the M3 switch at every size: the shared ramp would put lg under the M3 md switch (spec 050 D8)."
         },
         "min-target": {
-          "$value": "{ki.space.9xl}",
-          "$description": "dimension used by the switch component for lg min target in material3. material3 renders the M3 switch at every size: the shared ramp would put lg under the M3 md switch (spec 050 D8)."
+          "$value": "{ki.space.15xl}",
+          "$description": "Minimum inline size of the switch."
         }
       },
       "xl": {
@@ -273,8 +277,8 @@
           "$description": "dimension used by the switch component for xl thumb radius in material3. material3 renders the M3 switch at every size: the shared ramp would put lg under the M3 md switch (spec 050 D8)."
         },
         "min-target": {
-          "$value": "{ki.space.9xl}",
-          "$description": "dimension used by the switch component for xl min target in material3. material3 renders the M3 switch at every size: the shared ramp would put lg under the M3 md switch (spec 050 D8)."
+          "$value": "{ki.space.15xl}",
+          "$description": "Minimum inline size of the switch."
         }
       }
     }

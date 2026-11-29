@@ -9,7 +9,7 @@ import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 Use a carousel for related media, feature highlights or onboarding. Give the
 region a short, meaningful label and write each slide as a `ki-carousel-item`.
 
-<Demo code={`<ki-carousel label="Kimen highlights" layout="multi-browse" loop>
+<Demo layout="block" code={`<ki-carousel label="Kimen highlights" layout="multi-browse" loop>
   <ki-carousel-item><strong>Guarded catalog</strong><span>Build from approved components.</span></ki-carousel-item>
   <ki-carousel-item><strong>Themes</strong><span>onmars and Material 3.</span></ki-carousel-item>
   <ki-carousel-item><strong>Adapters</strong><span>Connect surfaces to your app.</span></ki-carousel-item>
@@ -20,17 +20,22 @@ region a short, meaningful label and write each slide as a `ki-carousel-item`.
 - `single` shows one item by default. Set `slides-per-view` to show multiple
   full items and `slides-per-move` to advance in steps. The final position
   keeps a full view.
-- `multi-browse` shows one large item with medium and small previews.
+- `multi-browse` shows one large item with medium and small previews. At the
+  final position, the large item keeps its width and the previews sit before it.
 - `hero` shows one large item with a small preview.
 - `uncontained` reveals the next item at the edge of the viewport.
 - `full-screen` snaps vertically. Set `--ki-carousel-full-screen-block-size`
   to the desired feed height.
 
+The carousel fills the available width. In a shrink-to-fit container, set
+`--ki-carousel-intrinsic-inline-size` to change its default width. Horizontal
+layouts make room for the tallest slide so the controls stay in place.
+
 For reduced-size previews, give the item decorative media in the `preview`
 slot and keep any links and text in its default slot.
 
 Call `next()`, `previous()`, or `goTo(index)`, or set `current`. The index
-starts at 1 and reports the leading item. Listen for `ki-slide-change` to
+starts at 1 and reports the active item. Listen for `ki-slide-change` to
 receive the new index in `event.detail.index`.
 
 ## Accessibility

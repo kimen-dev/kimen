@@ -12,6 +12,7 @@
 }
 
 .transcript {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -21,6 +22,7 @@
 
 [part="log"] {
   flex: 1 1 auto;
+  isolation: isolate;
   min-block-size: 0;
   overflow: auto;
 }
@@ -37,9 +39,23 @@
   min-inline-size: 0;
 }
 
-.jump-container {
+[part="jump"] {
+  /* The floating control keeps its own elevation in every pointer state. */
+  --ki-button-secondary-rest-shadow: var(--ki-conversation-jump-shadow);
+  --ki-button-secondary-hover-shadow: var(--ki-conversation-jump-shadow);
+  --ki-button-secondary-active-shadow: var(--ki-conversation-jump-shadow);
+
+  position: absolute;
+  inset-block-end: var(--ki-conversation-jump-offset, var(--ki-layout-spacing-md));
+  inset-inline: 0;
   display: flex;
-  flex: none;
-  justify-content: center;
-  padding-block: var(--ki-layout-spacing-md);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+
+@media (pointer: coarse) {
+  [part="jump"] {
+    --ki-density-target-min: var(--ki-layout-touch-target);
+  }
 }

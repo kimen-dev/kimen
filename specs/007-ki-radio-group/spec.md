@@ -287,6 +287,12 @@ Feature: Radio group
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S34
+  Scenario: An empty radio option label leaves no extra inline space
+    Given a radio option with an empty default slot
+    When default-slot content is inserted and later removed
+    Then label spacing is present only while the content is present
+
   # Family: keyboard path
   # S5
   Scenario: Tab reaches the group as a single stop on the selected option
@@ -432,13 +438,26 @@ Feature: Radio group
     Given a right-to-left document containing the "Contact preference" group
     When the page renders
     Then each option's control leads its label in the right-to-left direction
+
+  # Family: core behavior
+  # S32
+  Scenario: A double-click on an option label selects only the option
+    Given a group with another option selected
+    When the reader double-clicks an option label
+    Then that option is selected and no text is selected
+
+  # S33
+  Scenario: An option label can be copied by dragging
+    Given a radio option with a visible label
+    When the reader drags across its label
+    Then the dragged text is selected
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S19, S27, S31 | |
+| Core behavior | S1, S2, S3, S4, S19, S27, S31, S32, S33, S34 | |
 | Keyboard path | S5, S6, S7, S8, S9, S20, S21, S25 | |
 | Assistive-tech outcome | S10, S11, S22, S23, S28, S29, S30 | |
 | Form participation | S12, S13, S14, S15, S24 | |
@@ -623,3 +642,7 @@ Feature: Radio group
   standalone usage is unsupported.
 - Validation-message display UI is out of v1 scope batch-wide (003
   precedent); constraint validation itself participates natively.
+
+## Amendment (2026-11-29)
+
+An empty option label contributes no gap.

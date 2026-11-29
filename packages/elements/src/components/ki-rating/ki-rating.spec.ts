@@ -45,6 +45,16 @@ describe('rating glyph diagnostics', () => {
     );
   });
 
+  it('falls back to star for an empty icon name without a warning in development', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(resolveRatingIcon('', '{value} star', '{value} stars')).toBe('star');
+    expect(resolveRatingIcon('', null, null)).toBe('star');
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('accepts matching labels, including the default star labels', () => {
     vi.stubEnv('NODE_ENV', 'development');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

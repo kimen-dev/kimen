@@ -6,12 +6,17 @@
         "$description": "color used by the list component for background."
       },
       "padding": {
-        "$value": "{ki.space.zero}",
-        "$description": "dimension used by the list component for padding."
+        "$value": "{ki.space.xs}",
+        "$description": "List container padding."
       },
       "gap": {
-        "$value": "{ki.space.zero}",
-        "$description": "Gap between list rows. Increase it to separate the contiguous rows."
+        "$value": "{ki.space.xxs}",
+        "$description": "Gap between list rows."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ki.radius.component.lg}",
+        "$description": "List container corner radius."
       },
       "item": {
         "min-height": {

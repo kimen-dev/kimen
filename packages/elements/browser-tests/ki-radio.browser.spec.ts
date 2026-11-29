@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 // @spec:007-ki-radio-group
-// Option-anatomy browser assertions only; S-ID behavior is owned by the
-// ki-radio-group composite suite (research D9).
+// Option anatomy and label spacing within the radio-group contract.
 import tokensCss from '@kimen/tokens/css?raw';
 import { defineCustomElement } from '../dist/components/ki-radio.js';
 import { expectAccessible } from './axe';
 import { hasVisibleShadow } from './contracts';
+import { partDisplayAtFirstRender } from './first-render';
 
 type KiRadioElement = HTMLElement & { disabled: boolean; value: string };
 
@@ -59,6 +59,53 @@ describe('ki-radio in a real browser', () => {
     const rect = input?.getBoundingClientRect();
     expect(rect?.width).toBeGreaterThanOrEqual(24);
     expect(rect?.height).toBeGreaterThanOrEqual(24);
+    el.remove();
+  });
+
+  it('S34 collapses and restores spacing as the option label slot changes', async () => {
+    document.body.replaceChildren();
+    const el = await mount('   ');
+    const label = el.shadowRoot?.querySelector('[part="label"]');
+    const control = el.shadowRoot?.querySelector('[part="control"]');
+    if (!label || !control) throw new Error('Missing radio parts');
+
+    await expect.poll(() => getComputedStyle(label).display).toBe('none');
+    const bareWidth = el.getBoundingClientRect().width;
+    expect(bareWidth).toBeCloseTo(control.getBoundingClientRect().width);
+
+    el.textContent = 'Email';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+    el.replaceChildren();
+    await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+    el.remove();
+  });
+
+  it('S34 lays out a slotted option label from the first render', async () => {
+    document.body.replaceChildren();
+    ensureTokens();
+    const el = document.createElement('ki-radio');
+    el.textContent = 'Email';
+    const firstRender = partDisplayAtFirstRender(el, 'label');
+    document.body.append(el);
+
+    expect(await firstRender).not.toBe('none');
+    el.remove();
+  });
+
+  it('S34 follows text edits to the option label slot', async () => {
+    document.body.replaceChildren();
+    const el = await mount(' ');
+    const text = el.firstChild;
+    const label = el.shadowRoot?.querySelector('[part="label"]');
+    if (!(text instanceof Text) || !label) throw new Error('Missing radio label');
+    await expect.poll(() => getComputedStyle(label).display).toBe('none');
+    const bareWidth = el.getBoundingClientRect().width;
+
+    // An in-place text update fires no slotchange.
+    text.data = 'Email';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+    text.data = '';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
     el.remove();
   });
 

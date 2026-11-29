@@ -47,5 +47,5 @@ Give a glyph-only trigger an accessible name. Keep header content informational
 and put actions in `ki-menu-item`. A `start` slot can hold a decorative SVG or
 avatar. The application owns the shortcuts displayed by `shortcut`.
 
-With a filter, supply `filter-label` and optionally localize
+With a filter, supply `filter-label` and optionally localize `clear-label` and
 `filter-results-label`, retaining `{count}` where the number should appear.

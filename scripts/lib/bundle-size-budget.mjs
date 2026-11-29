@@ -169,12 +169,27 @@ const INTEGRATOR_060_SHARED_DELTAS = {
 // combination adds (compression is not additive), approved by the founder.
 // Gzip is the CI runner's (Linux Node's bundled zlib), which compresses these
 // documents a few hundred bytes larger than a macOS Homebrew build.
-const INTEGRATOR_PLANTA_SHARED_DELTAS = {
+const INTEGRATOR_LOTS_D_P_SHARED_DELTAS = {
   mcpApps: { raw: 1_076, gzip: 1_431, brotli: 327 },
   mcpAppsData: { raw: 119 },
   mcpAppsForm: { gzip: 341 },
   genuiHost: { raw: 262 },
   fullSheetPages: { button: 98, tenComponents: 155 },
+};
+
+// Shared byte deltas for the third integrator batch on 0.6.0 (lots W1–W13), measured
+// on the combined branch after merging main at b0403aab. As above, each lot's
+// component allowance covers its own growth and these cover what only the
+// combination adds; size raises for the batch were approved by the founder.
+// Gzip is measured with Node's bundled zlib, as on the CI runner, plus 2 %.
+const INTEGRATOR_LOTS_W_SHARED_DELTAS = {
+  mcpApps: { raw: 1_585, gzip: 2_625, brotli: 2_107 },
+  mcpAppsData: { raw: 979, brotli: 37 },
+  mcpAppsForm: { raw: 1_299, gzip: 412, brotli: 425 },
+  genuiHost: { raw: 131 },
+  tokenStylesheets: { onmars: 145 },
+  pages: { tenComponents: 353 },
+  fullSheetPages: { button: 293, tenComponents: 538 },
 };
 
 export function deriveBundleSizeBudgets(components) {
@@ -189,7 +204,11 @@ export function deriveBundleSizeBudgets(components) {
     pages: { ...BASE_BUDGETS.pages },
     fullSheetPages: { ...BASE_BUDGETS.fullSheetPages },
   };
-  for (const shared of [INTEGRATOR_060_SHARED_DELTAS, INTEGRATOR_PLANTA_SHARED_DELTAS]) {
+  for (const shared of [
+    INTEGRATOR_060_SHARED_DELTAS,
+    INTEGRATOR_LOTS_D_P_SHARED_DELTAS,
+    INTEGRATOR_LOTS_W_SHARED_DELTAS,
+  ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
         limits[target][metric] += bytes;
@@ -198,8 +217,8 @@ export function deriveBundleSizeBudgets(components) {
   }
   for (const { tag, metadata } of components) {
     for (const [target, allowances] of Object.entries(metadata.sizeBudget ?? {})) {
-      // worstCase is a per-component ceiling (run-size-limit.mjs), not an aggregate allowance.
-      if (target === 'worstCase') continue;
+      // run-size-limit.mjs and the token size gate apply these limits per component.
+      if (target === 'marginal' || target === 'worstCase' || target === 'tokenTagSheet') continue;
       for (const [metric, bytes] of Object.entries(allowances)) {
         const limit = limits[target][metric] + bytes;
         if (!Number.isSafeInteger(limit)) {

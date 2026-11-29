@@ -14,7 +14,9 @@ export function resolveRatingIcon(
   optionSingularLabel: string | null,
   optionLabel: string | null,
 ): string {
-  const name = iconName ?? 'star';
+  // An empty name asks for no particular glyph: it is the star, silently.
+  const requested = iconName ?? '';
+  const name = requested === '' ? 'star' : requested;
   const registered = getIcon(name) !== undefined;
   if (process.env.NODE_ENV === 'development' && name !== 'star') {
     if (!registered) {

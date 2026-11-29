@@ -1,6 +1,7 @@
 // @spec:129-ki-tool-call
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
@@ -317,4 +318,12 @@ it('S14 opens an automatic disclosure when the status becomes Failed', async () 
 
   await expect.element(page.getByText('Build interrupted')).toBeVisible();
   expect(disclosure().open).toBe(true);
+});
+
+it('S15 double-clicking the tool summary leaves it closed without selecting text', async () => {
+  const host = await mount('name="search_docs" title="Search docs" status="done" open="false"');
+  await doubleClickText(page.getByText('Search docs', { exact: true }).element());
+  expect(disclosure().open).toBe(false);
+  await expect.poll(() => host.open).toBe(false);
+  expectNoTextSelection(host);
 });

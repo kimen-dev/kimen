@@ -9,6 +9,10 @@
         "$value": "{ki.radius.big-component.xs}",
         "$description": "Corner radius shared by the carousel viewport and slide surfaces."
       },
+      "intrinsic-inline-size": {
+        "$value": "{ki.size.surface.sm}",
+        "$description": "Inline size contributed by the carousel viewport in shrink-to-fit layouts."
+      },
       "preview-min-inline-size": {
         "$value": "{ki.control.size.sm}",
         "$description": "Minimum inline size of a decorative carousel preview when space permits."

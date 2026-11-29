@@ -46,7 +46,7 @@ ki-tooltip {
   outline-offset: var(--ki-focus-ring-offset);
 }
 
-[part="item"].rail {
+:host([data-rail]) [part="item"] {
   justify-content: center;
   inline-size: min(100%, var(--_ki-sidebar-row-target));
   margin-inline: auto;
@@ -62,7 +62,7 @@ ki-tooltip {
   font-size: var(--ki-sidebar-icon-size);
 }
 
-[part="start"][hidden] {
+:host(:not([data-rail])) .no-start {
   display: none;
 }
 
@@ -71,12 +71,20 @@ ki-tooltip {
   max-block-size: 100%;
 }
 
+[part="start"] ::slotted(svg) {
+  inline-size: var(--ki-sidebar-icon-size);
+  block-size: var(--ki-sidebar-icon-size);
+}
+
 [part="label"] {
   flex: 1;
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
+:host([data-rail]) [part="label"],
 .sr-only {
   position: absolute;
   inline-size: var(--ki-typography-visually-hidden-size);
@@ -99,13 +107,13 @@ ki-tooltip {
   --ki-counter-backdrop-filter: var(--ki-sidebar-item-count-backdrop-filter);
 }
 
-.rail [part="count"] {
+:host([data-rail]) [part="count"] {
   position: absolute;
   inset-block-start: var(--ki-sidebar-item-dot-offset);
   inset-inline-end: var(--ki-sidebar-item-dot-offset);
 }
 
-.rail [part="count"] ki-counter {
+:host([data-rail]) [part="count"] ki-counter {
   --ki-counter-neutral-bg: var(--ki-sidebar-item-dot-bg);
   --ki-counter-ring: var(--ki-sidebar-item-dot-ring);
 }

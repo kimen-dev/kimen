@@ -115,6 +115,214 @@
       }
     },
     "cssProperties": {
+      "--ki-checkbox-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the checkbox component for border width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-checked-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checked disabled background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-checked-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for checked disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-checked-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checked disabled mark color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-checked-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for checked hover background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-checked-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for checked rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-checked-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for checked rest border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-checked-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for checked rest foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-control-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the checkbox component for control size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for focus ring color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the checkbox component for focus ring offset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-focus-ring-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the checkbox component for focus ring width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px gap between the medium checkbox and its label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-label-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "15px label text for the medium checkbox.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-label-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the checkbox component for label font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-label-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label line height (24px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-min-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the checkbox component for min target.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "6px corner radius of the checkbox.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-unchecked-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Unchecked disabled background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-unchecked-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for unchecked disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-unchecked-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Unchecked disabled mark color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-unchecked-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for unchecked hover background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-unchecked-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for unchecked hover border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-unchecked-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for unchecked rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkbox-unchecked-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the checkbox component for unchecked rest border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-confirmation-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
@@ -179,6 +387,14 @@
         "required": false,
         "type": null
       },
+      "--ki-confirmation-heading-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between the question and tool identifier.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-confirmation-inline-gap": {
         "default": null,
         "deprecatedSince": null,
@@ -203,6 +419,22 @@
         "required": false,
         "type": null
       },
+      "--ki-confirmation-supporting-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the tool identifier and detail labels.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Small radius for an outline around inline content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-space-scale": {
         "default": null,
         "deprecatedSince": null,
@@ -215,6 +447,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-effect-component-primary-default-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
         "replacement": null,
         "required": false,
         "type": null
@@ -243,10 +483,66 @@
         "required": false,
         "type": null
       },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-markdown-inline-code-backdrop-filter": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Complete backdrop filter for inline code.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-markdown-inline-code-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Solid backing of an inline code span.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-markdown-inline-code-bg-image": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional image over the inline code backing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-hairline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the frame and divider in an action surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-surface-primary-med-em": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic color for surface primary med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-special-dark-s0-light-s2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface special dark s0 light s2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-special-light-s0-dark-s4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface special light s0 dark s4.",
         "replacement": null,
         "required": false,
         "type": null
@@ -263,6 +559,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font family for typography family mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height caption 2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -287,6 +591,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic dimension for typography size body 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -491,7 +803,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list.",
+        "description": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns.",
         "replacement": null,
         "required": false,
         "type": null

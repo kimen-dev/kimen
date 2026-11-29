@@ -40,6 +40,10 @@
         "$value": "{ki.spacing.compact-inset}",
         "$description": "Block inset of the summary."
       },
+      "body-padding-block-start": {
+        "$value": "{ki.layout.spacing.xs}",
+        "$description": "Space between the summary and body content."
+      },
       "summary-hover-bg": {
         "$value": "{ki.surface.s1}",
         "$description": "Surface color of a hovered summary.",

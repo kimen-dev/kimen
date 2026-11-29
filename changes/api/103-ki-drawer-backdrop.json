@@ -1,0 +1,22 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-drawer/attributes/close-on-backdrop": "7735384c2d2b92a2a9a12e41cd711110d63e78c7cc82afe9f1ca2100171b8e96",
+    "/packages/@kimen~1elements/components/ki-drawer/events/ki-close": "56bf21d4d7d916c481106f83269e6daef9883bc5250cb92a094008cfe8960b81",
+    "/packages/@kimen~1elements/components/ki-drawer/properties/closeOnBackdrop": "7735384c2d2b92a2a9a12e41cd711110d63e78c7cc82afe9f1ca2100171b8e96",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "b70073d6a885ca0226cd1f4f88651ce907085cd9215d3aaef4b9a312e3ea031d",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "eb8f2381657e7dda232f1ab723995d050bc3826764b4a146fc4785a3230e93c7",
+    "/packages/@kimen~1elements/modules/.~1ki-drawer/symbols/KiDrawerCloseReason": "0f1831119fdbd8283c2111e77c4ebc19f58cf8ad932ca92cf60956466c43e0e0",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "be497d3776706397c9f5ff01f60eab284a3d02ecd62925b3a9854b4acdeb74c5",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "eb817d29b233f621954ce5555a9d8feea12bee242a3a0ab2f21868b88e32fbb2"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Modal drawers now dismiss on a scrim click by default and report a cancelable backdrop reason; close-on-backdrop can disable dismissal.",
+  "release": "major",
+  "schemaVersion": 2
+}

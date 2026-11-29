@@ -40,7 +40,7 @@
   --_ki-switch-thumb-anchor: 0%;
 
   display: inline-block;
-  min-block-size: var(--_ki-switch-min-target);
+  min-block-size: var(--_ki-switch-control-height);
   min-inline-size: var(--_ki-switch-min-target);
   font-family: var(--ki-typography-family-body);
 }
@@ -164,11 +164,15 @@ label {
   /* The well paints under the track (z-index -1): this keeps it above
      whatever surface the switch sits on. */
   isolation: isolate;
-  min-block-size: var(--_ki-switch-min-target);
+  min-block-size: var(--_ki-switch-control-height);
   min-inline-size: var(--_ki-switch-min-target);
   position: relative;
   touch-action: manipulation;
-  user-select: none;
+}
+
+/* The list end slot aligns the bare track and its native target together. */
+label:has(> [part="label"][hidden]) {
+  inset-inline-start: var(--_ki-switch-track-end-offset, auto);
 }
 
 :host(:disabled) label {

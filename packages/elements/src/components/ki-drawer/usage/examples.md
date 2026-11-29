@@ -1,7 +1,9 @@
 ## Edit details beside a list
 
 Use `heading` to name the sheet. Open it from a focused trigger so focus can
-return there. The app wires its own footer actions.
+return there. A scrim click dismisses a modal drawer by default. This example
+vetoes scrim dismissal while edits are unsaved. Use `close-on-backdrop="false"`
+to disable all scrim dismissal for a drawer.
 
 ```html
 <ki-button id="edit-incident" type="button">Edit incident</ki-button>
@@ -14,13 +16,19 @@ return there. The app wires its own footer actions.
 
 <script type="module">
   const editor = document.querySelector('#incident-editor');
+  editor.querySelector('ki-input').addEventListener('input', () => {
+    editor.setAttribute('data-unsaved', '');
+  });
   document.querySelector('#edit-incident').addEventListener('click', () => editor.show());
   document.querySelector('#save-incident').addEventListener('click', () => {
     // Save the app's changes first.
+    editor.removeAttribute('data-unsaved');
     editor.close();
   });
   editor.addEventListener('ki-close', (event) => {
-    if (editor.hasAttribute('data-unsaved')) event.preventDefault();
+    if (event.detail.reason === 'backdrop' && editor.hasAttribute('data-unsaved')) {
+      event.preventDefault();
+    }
   });
 </script>
 ```

@@ -93,6 +93,22 @@ it('aligns a row on the cross axis and distributes space on the main axis', asyn
   );
 });
 
+it.each(['center', 'end'])('inherits the page text alignment with align="%s"', async (align) => {
+  fixture.style.textAlign = 'right';
+  const stack = mount(
+    `<ki-stack direction="row"><strong data-grow>Order summary</strong></ki-stack>`,
+  );
+
+  const child = stack.querySelector('strong');
+  if (!child) throw new Error('Missing stack label');
+  stack.setAttribute('align', align);
+
+  await expect
+    .poll(() => stack.shadowRoot?.querySelector('[part="stack"]')?.checkVisibility())
+    .toBe(true);
+  expect(getComputedStyle(child).textAlign).toBe(getComputedStyle(fixture).textAlign);
+});
+
 it('S5 keeps the visual RTL sequence and keyboard focus sequence in source order', async () => {
   fixture.dir = 'rtl';
   const stack = mount(

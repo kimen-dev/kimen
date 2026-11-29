@@ -650,6 +650,8 @@ const APPROVED_LANDING = {
   guardPicks: [57.6, 429.3, 352, 382.8],
   guardOutput: [457.6, 429.3, 924.8, 382.8],
   // The wall frame, then its specimen cells from the wall's own top.
+  // The list's inset rows (container padding and row gap, 2026-11-29) make
+  // the row holding the List specimen 5px taller than the reference's.
   wall: { x: 57.6, width: 1324.8, column: 330.95, columns: 4 },
   wallCells: [
     [58.6, 1, 661.9, 208],
@@ -662,9 +664,9 @@ const APPROVED_LANDING = {
     [389.5, 417, 331, 208],
     [720.5, 417, 331, 208],
     [1051.5, 417, 331, 208],
-    [58.6, 625, 661.9, 208],
-    [720.5, 625, 331, 208],
-    [1051.5, 625, 331, 208],
+    [58.6, 625, 661.9, 213],
+    [720.5, 625, 331, 213],
+    [1051.5, 625, 331, 213],
   ],
   // From the top of #agents.
   llms: [752, 129.6, 630.4, 362.1],
@@ -687,18 +689,20 @@ const APPROVED_PLAYGROUND = {
   toolbar: [0, 60, 1440, 64],
   title: [32, 77.5, 169.2, 28],
   reset: [1316, 73.5, 92, 36],
-  main: [0, 60, 1440, 1126],
-  canvas: [0, 124, 1440, 704],
-  relay: [208, 172, 1024, 608],
+  // The list's inset rows (container padding and row gap, 2026-11-29) make
+  // the relay grid, and everything that holds it, 11px taller.
+  main: [0, 60, 1440, 1137],
+  canvas: [0, 124, 1440, 715],
+  relay: [208, 172, 1024, 619],
   relayHead: [233, 197, 974, 73],
-  relayGrid: [233, 294, 974, 461],
+  relayGrid: [233, 294, 974, 472],
   // The token drawer docks to the bottom of the 1000px viewport.
   drawer: [0, 642, 1440, 358],
   drawerHead: [0, 643, 1440, 53],
   tableWrap: [0, 696, 1440, 304],
   tokenRow: { y: 736.5, height: 38 },
-  footer: [0, 1186, 1440, 89],
-  documentHeight: 1275,
+  footer: [0, 1197, 1440, 89],
+  documentHeight: 1286,
 } as const;
 
 describe('Kimen public site experience in a real browser', () => {

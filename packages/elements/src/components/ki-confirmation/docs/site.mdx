@@ -5,10 +5,12 @@ description: Ask someone to approve or refuse a specific assistant action.
 
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+import '@kimen/tokens/css/base';
 
 Show the request where the person can review it. Use action-specific verbs
-on both buttons and place the details in the default slot. Explain cost or
-irreversibility in `consequence`, which appears as a warning note.
+on both buttons. Put a `<dl>` directly in the default slot and load
+`@kimen/tokens/css/base` to align its labels and values in two columns.
+Explain cost or irreversibility in `consequence`, which appears as a warning note.
 
 <Demo code={`<ki-confirmation
   heading="Send this email?"
@@ -24,6 +26,11 @@ irreversibility in `consequence`, which appears as a warning note.
     <dt>Subject</dt><dd>Weekly report</dd>
   </dl>
 </ki-confirmation>`} />
+
+Set `--ki-confirmation-gap` for the space between sections and
+`--ki-confirmation-heading-gap` for the space below the question.
+`--ki-confirmation-details-row-gap` and `--ki-confirmation-details-column-gap`
+control the list spacing. The remember option uses the `ki-checkbox` tokens.
 
 ## Handle a decision
 

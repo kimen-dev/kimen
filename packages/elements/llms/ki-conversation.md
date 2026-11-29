@@ -95,8 +95,11 @@ None.
 ## CSS custom properties
 
 - `--ki-conversation-gap`: Space between messages in the transcript. Default: `var(--ki-layout-spacing-3xl)`.
+- `--ki-conversation-jump-offset`: Jump button inset from the log's block-end edge. Default: `var(--ki-layout-spacing-md)`.
+- `--ki-conversation-jump-shadow`: Resting elevation of the jump button. Default: `var(--ki-elevation-e2)`.
 - `--ki-conversation-max-width`: Maximum inline size of the transcript. Default: `var(--ki-layout-conversation-max-width)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

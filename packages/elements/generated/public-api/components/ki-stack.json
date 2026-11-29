@@ -4,7 +4,7 @@
       "align": {
         "default": "'stretch'",
         "deprecatedSince": null,
-        "description": "Cross-axis alignment, stretch by default.",
+        "description": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
         "replacement": null,
         "required": false,
         "type": "\"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\""
@@ -28,7 +28,7 @@
       "justify": {
         "default": "'start'",
         "deprecatedSince": null,
-        "description": "Main-axis distribution, start by default. Use between to distribute spare space.",
+        "description": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
         "replacement": null,
         "required": false,
         "type": "\"between\" | \"center\" | \"end\" | \"start\""
@@ -36,7 +36,7 @@
       "wrap": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Allow items to continue on a new line. Defaults to false.",
+        "description": "Allows items to continue on a new flex line when space runs out. Defaults to false.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -68,7 +68,7 @@
         "type": null
       }
     },
-    "description": "A passive flex layout for content on one axis.",
+    "description": "An invisible flex container for one row or column with Kimen spacing steps.",
     "events": {},
     "methods": {},
     "parts": {
@@ -85,7 +85,7 @@
       "align": {
         "default": "'stretch'",
         "deprecatedSince": null,
-        "description": "Cross-axis alignment, stretch by default.",
+        "description": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
         "replacement": null,
         "required": false,
         "type": "\"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\""
@@ -109,7 +109,7 @@
       "justify": {
         "default": "'start'",
         "deprecatedSince": null,
-        "description": "Main-axis distribution, start by default. Use between to distribute spare space.",
+        "description": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
         "replacement": null,
         "required": false,
         "type": "\"between\" | \"center\" | \"end\" | \"start\""
@@ -117,7 +117,7 @@
       "wrap": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Allow items to continue on a new line. Defaults to false.",
+        "description": "Allows items to continue on a new flex line when space runs out. Defaults to false.",
         "replacement": null,
         "required": false,
         "type": "boolean"

@@ -2,10 +2,12 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:006-ki-checkbox
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { doubleClickText, expectDragSelectsText, expectNoTextSelection } from './text-selection';
 import { page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-checkbox.js';
 import { expectAccessible, parkPointer } from './axe';
 import { hasVisibleShadow, paintContrast } from './contracts';
+import { partDisplayAtFirstRender } from './first-render';
 import { moveToNewParent } from './reconnect';
 
 type KiCheckboxElement = HTMLElement & {
@@ -275,6 +277,53 @@ describe('ki-checkbox in a real browser', () => {
     expect(el.checked).toBe(false);
     expect(changes).toBe(0);
     expect(el.shadowRoot?.activeElement).not.toBe(inputOf(el));
+  });
+
+  it('S27 collapses spacing for an empty label and restores it for label content or a hint', async () => {
+    cleanup();
+    const el = await mount('   ');
+    el.setAttribute('aria-label', 'Email notifications');
+    const label = labelPartOf(el);
+    await expect.poll(() => getComputedStyle(label).display).toBe('none');
+    const bareWidth = el.getBoundingClientRect().width;
+    expect(bareWidth).toBeCloseTo(controlOf(el).getBoundingClientRect().width);
+
+    el.textContent = 'Email notifications';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+
+    el.replaceChildren();
+    await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
+
+    el.setAttribute('label-hint', '(optional)');
+    await expect.element(page.getByText('(optional)')).toBeVisible();
+    expect(el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+  });
+
+  it('S27 lays out a slotted label from the first render', async () => {
+    cleanup();
+    ensureTokens();
+    const el = document.createElement('ki-checkbox') as KiCheckboxElement;
+    el.textContent = 'Email notifications';
+    const firstRender = partDisplayAtFirstRender(el, 'label');
+    document.body.append(el);
+
+    expect(await firstRender).not.toBe('none');
+  });
+
+  it('S27 follows text edits to the label slot', async () => {
+    cleanup();
+    const el = await mount(' ');
+    const text = el.firstChild;
+    if (!(text instanceof Text)) throw new Error('Missing label text node');
+    const label = labelPartOf(el);
+    await expect.poll(() => getComputedStyle(label).display).toBe('none');
+    const bareWidth = el.getBoundingClientRect().width;
+
+    // An in-place text update fires no slotchange.
+    text.data = 'Email notifications';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeGreaterThan(bareWidth);
+    text.data = '';
+    await expect.poll(() => el.getBoundingClientRect().width).toBeCloseTo(bareWidth);
   });
 
   it('S20 activating the slotted label toggles the checkbox', async () => {
@@ -629,4 +678,26 @@ describe('ki-checkbox boolean attributes', () => {
     expect(el.hasAttribute('checked')).toBe(false);
     expect(el.required).toBe(true);
   });
+});
+
+it('S25 double-clicking a checkbox label toggles it twice without selecting text', async () => {
+  cleanup();
+  const checkbox = await mount();
+  const changes: boolean[] = [];
+  checkbox.addEventListener('change', () => changes.push(checkbox.checked));
+  checkbox.innerHTML = '<span>Email notifications</span>';
+  await doubleClickText(page.getByText('Email notifications', { exact: true }).element());
+  expect(changes).toEqual([true, false]);
+  expect(checkbox.checked).toBe(false);
+  expectNoTextSelection(checkbox);
+  checkbox.remove();
+});
+
+it('S26 dragging across a checkbox label still selects its text', async () => {
+  cleanup();
+  const checkbox = await mount();
+  checkbox.innerHTML = '<span>Email notifications</span>';
+  const text = page.getByText('Email notifications', { exact: true }).element();
+  await expectDragSelectsText(checkbox, text, 'notification');
+  checkbox.remove();
 });

@@ -69,6 +69,7 @@ None.
 - `--ki-details-bg-image`: Optional image painted over the disclosure surface. Default: `var(--ki-surface-image-none)`.
 - `--ki-details-body-bg`: Surface color of the disclosure body. Default: `var(--ki-surface-s0)`.
 - `--ki-details-body-fg`: Supporting text color of the disclosure body. Default: `var(--ki-text-supporting)`.
+- `--ki-details-body-padding-block-start`: Space between the summary and body content. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-details-border`: Color of the disclosure frame and accordion separators. Default: `var(--ki-outline-low-em)`.
 - `--ki-details-border-width`: Width of the disclosure or accordion frame. Default: `var(--ki-outline-hairline-width)`.
 - `--ki-details-disabled-fg`: Text and icon color of a disabled summary. Default: `var(--ki-text-med-em)`.

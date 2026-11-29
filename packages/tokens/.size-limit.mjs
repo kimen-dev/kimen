@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const budgetScript = fileURLToPath(
@@ -10,12 +9,12 @@ const { tokenStylesheets, tokenSheets } = JSON.parse(
 );
 
 // Spec 166: one sheet per component directory, as the token build writes them.
-const tags = readdirSync(new URL('../elements/src/components/', import.meta.url), {
-  withFileTypes: true,
-})
-  .filter((entry) => entry.isDirectory() && entry.name.startsWith('ki-'))
-  .map((entry) => entry.name)
-  .sort();
+const { readComponentMetadataByTag } = await import(
+  new URL('../elements/scripts/component-metadata.mjs', import.meta.url).href
+);
+const components = readComponentMetadataByTag(
+  fileURLToPath(new URL('../elements/src/components/', import.meta.url)),
+);
 const sheet = (tag) => `dist/css/${tag}.css`;
 
 export default [
@@ -52,9 +51,9 @@ export default [
     path: 'size-limit/ten-component-page.css',
     limit: `${tokenSheets.tenComponentPage} B`,
   },
-  ...tags.map((tag) => ({
+  ...Array.from(components, ([tag, metadata]) => ({
     name: `tag sheet ${tag}`,
     path: sheet(tag),
-    limit: `${tokenSheets.tagSheet} B`,
+    limit: `${tokenSheets.tagSheet + (metadata.sizeBudget?.tokenTagSheet?.brotli ?? 0)} B`,
   })),
 ];

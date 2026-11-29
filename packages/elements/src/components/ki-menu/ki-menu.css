@@ -39,30 +39,41 @@
   max-inline-size: 100%;
 }
 
-.filter-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+.filter-section {
+  padding-block-end: var(--ki-menu-padding);
+  border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
+  margin-block-end: var(--ki-menu-padding);
+}
+
+[part="filter-row"] {
+  display: flex;
   align-items: center;
   gap: var(--ki-menu-gap);
   padding-inline: var(--ki-menu-inline-padding);
-  border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
-  margin-block-end: var(--ki-menu-padding);
+  border-radius: var(--ki-menu-item-radius);
   color: var(--ki-menu-meta-fg);
 }
 
-.filter-row svg {
+[part="filter-row"] ki-icon {
+  flex: none;
   inline-size: var(--ki-menu-filter-icon-size);
   block-size: var(--ki-menu-filter-icon-size);
 }
 
 [part="filter"] {
+  appearance: none;
+  flex: 1;
+
+  /* Fill the panel without sizing it, so the clear control never widens it. */
+  inline-size: 0;
   min-inline-size: 0;
   min-block-size: max(
     var(--ki-density-target-min),
     calc(var(--ki-menu-item-height) + var(--ki-density-control-offset))
   );
   box-sizing: border-box;
-  padding: 0;
+  padding-block: 0;
+  padding-inline: var(--ki-menu-inline-padding);
   border: 0;
   border-radius: var(--ki-menu-item-radius);
   background-color: var(--ki-menu-meta-bg);
@@ -70,15 +81,43 @@
   font: inherit;
 }
 
+[part="filter"]::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 [part="filter"]::placeholder {
   color: var(--ki-menu-meta-fg);
   opacity: 1;
 }
 
-[part="filter"]:focus-visible,
+[part="filter"]:focus {
+  outline: none;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-inline-size: var(--ki-density-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ki-menu-item-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+[part="filter-row"]:focus-within,
+.clear:focus-visible,
 [part="menu"]:focus-visible {
   outline: var(--ki-menu-focus-width) solid var(--ki-menu-focus-color);
   outline-offset: calc(-1 * var(--ki-menu-focus-width));
+}
+
+/* The placeholder shows exactly while the field is empty. */
+[part="filter"]:placeholder-shown + .clear {
+  display: none;
 }
 
 .status {
@@ -103,6 +142,10 @@
   [part="filter"] {
     min-block-size: max(var(--ki-menu-touch-target), var(--ki-density-target-min));
   }
+
+  .clear {
+    min-inline-size: max(var(--ki-menu-touch-target), var(--ki-density-target-min));
+  }
 }
 
 @media (forced-colors: active) {
@@ -113,7 +156,8 @@
     border-color: CanvasText;
   }
 
-  [part="filter"]:focus-visible,
+  [part="filter-row"]:focus-within,
+  .clear:focus-visible,
   [part="menu"]:focus-visible {
     outline-color: Highlight;
   }

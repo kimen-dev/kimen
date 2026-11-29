@@ -419,6 +419,38 @@
         "required": false,
         "type": null
       },
+      "--ki-prompt-input-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline color of the focused composer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline offset of the focused composer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-focus-ring-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glow behind the focused composer outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline width of the focused composer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-prompt-input-max-height": {
         "default": null,
         "deprecatedSince": null,

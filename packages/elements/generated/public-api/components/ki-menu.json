@@ -9,6 +9,14 @@
         "required": false,
         "type": "string"
       },
+      "clear-label": {
+        "default": "'Clear filter'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the button that clears a nonempty filter.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "filter-label": {
         "default": "''",
         "deprecatedSince": null,
@@ -110,7 +118,7 @@
       "--ki-menu-filter-icon-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Size of the search icon.",
+        "description": "Size of the filter icons.",
         "replacement": null,
         "required": false,
         "type": null
@@ -281,6 +289,14 @@
         "required": false,
         "type": null
       },
+      "filter-row": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The filter's search icon, field and clear control, outlined while one of them has focus.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "header": {
         "default": null,
         "deprecatedSince": null,
@@ -311,6 +327,14 @@
         "default": "''",
         "deprecatedSince": null,
         "description": "Literal ID of the menu button in the same document or containing shadow root.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "clearLabel": {
+        "default": "'Clear filter'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the button that clears a nonempty filter.",
         "replacement": null,
         "required": false,
         "type": "string"

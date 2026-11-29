@@ -8,11 +8,11 @@
 
 | Family | Scenarios | Notes |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S13 | Source precedence, Markdown structure, URL policy, streaming and A2UI |
+| Core behavior | S1, S2, S3, S4, S5, S6, S13, S15, S16 | Source precedence, Markdown structure, alerts, dividers, URL policy, streaming and A2UI |
 | Keyboard path | S7 | Native Link and CodeBlock controls |
-| Assistive-tech outcome | S8 | Native semantics and delegated names |
+| Assistive-tech outcome | S8, S14, S16 | Native semantics, read-only task states, separators and delegated names |
 | Form participation | N/A | Markdown renders readable content. Task indicators are disabled and supply no form value. |
-| Theming | S9, S10, S11, S12 | Token overrides, system preferences, direction and touch density |
+| Theming | S9, S10, S11, S12, S14, S17 | Token overrides, system preferences, direction, touch density and list alignment |
 
 ## Interpretations
 
@@ -24,6 +24,12 @@
 - **Contrast** (agent's choice, pending founder confirmation). Keep prose backgrounds transparent. Use supporting ink for quotes and table headers so both themes reach the contrast-more target.
 - **API declaration** (agent's choice, pending founder confirmation). Use a major declaration for the regenerated loader type namespaces, following the stacked CodeBlock change.
 - **Guardrail review**. The founder confirms S2, S3 and S6 in review. The component renders those cases through the existing URL rules and does not expose a surface action.
+
+## Amendment (2026-11-29, Lot W10)
+
+- Use the Checkbox rest-state tokens for read-only task markers, with the Checkbox control's unchecked gradient and resting shadow, so a task box matches a Kimen Checkbox in the same state. Task and ordinary lists share a logical marker column and list indent.
+- Map NOTE, TIP, IMPORTANT, WARNING and CAUTION to info, success, neutral, warning and danger. Neutral adds emphasis without implying a status. An unknown leading alert marker is stripped and its text stays in an ordinary quotation.
+- Render `---`, `***` and `___` lines as semantic separators using Divider. `***` and `___` are dividers even directly after prose. A `---` line is a divider at the start of the source or after a blank line or another block. Directly under paragraph text it stays a Setext heading underline, as in CommonMark and the earlier renderer. A Setext underline now also turns a paragraph of several lines into one heading, as CommonMark specifies. Table delimiters retain their interpretation. Direct imports and individual wrappers also register Divider when their content uses thematic breaks.
 
 ## Component size
 
@@ -124,4 +130,33 @@ Feature: ki-markdown renders readable Markdown inside the Kimen trust boundary
     When the reader views the answer
     Then the emphasis and code retain their distinct formatting
     And the note text is presented in a Kimen Note
+
+  # S14
+  Scenario: Read completed and pending tasks
+    Given an answer names a completed task and a pending task
+    When the reader views the task list
+    Then each checkbox exposes its task name and checked state without allowing changes
+    And the checkboxes use the Kimen Checkbox rest-state tokens
+
+  # S15
+  Scenario: Read GitHub alerts
+    Given an answer uses NOTE, TIP, IMPORTANT, WARNING, CAUTION and an unknown alert type
+    When the reader views the answer
+    Then the known alerts use the info, success, neutral, warning and danger Note tones respectively
+    And the unknown alert is an ordinary quotation
+    And no alert marker is visible
+
+  # S16
+  Scenario: Find thematic breaks
+    Given an answer separates passages with "---", "***" and "___" lines and underlines a title with "---"
+    When the reader views the answer
+    Then each separating line is presented as a Kimen Divider with separator semantics
+    And the underlined title is a heading
+
+  # S17
+  Scenario: Read aligned lists
+    Given an answer contains task, ordered and unordered lists at the same depth
+    When the page assigns a shared Markdown list indent
+    Then all three lists start their text at that indent
+    And the bullets, numbers and checkboxes share a marker column
 ```

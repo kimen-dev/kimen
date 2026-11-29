@@ -21,6 +21,9 @@ details {
 }
 
 summary {
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
+  user-select: none;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) fit-content(50%) auto;
   align-items: center;

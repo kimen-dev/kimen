@@ -23,8 +23,10 @@ button ID goes in `anchor`. Use `type="button"` when the trigger is in a form.
 Enter, Space and Down open at the first item. Up opens at the last. A
 filterable menu starts in the filter, and Down enters the results. Use Up,
 Down, Home, End, and type-ahead to move between actions. Disabled actions can
-receive focus. Escape returns to the trigger. Tab continues from the trigger
-in the page's tab order.
+receive focus. Escape returns to the trigger. When the filter contains text,
+Tab moves to the clear button and Shift+Tab returns to the field. Tab out of
+the menu continues from the trigger in the page's tab order. Use `clear-label`
+to localize the button's accessible name.
 
 Listen for `ki-select` on the menu to receive `{ value, checked? }`. Checkboxes
 keep the menu open. Plain and radio actions dismiss it. The radio group is

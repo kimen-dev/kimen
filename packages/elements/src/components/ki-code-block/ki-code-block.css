@@ -93,6 +93,8 @@ code[data-wrap] .line-text {
   padding-inline-end: var(--ki-code-padding);
   color: var(--ki-code-line-number);
   text-align: end;
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
   user-select: none;
 }
 

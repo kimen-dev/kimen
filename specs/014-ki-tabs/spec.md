@@ -330,13 +330,21 @@ Feature: Tabs
     Given a page where the user prefers reduced motion and the "Email" tab is selected
     When the user selects the "Notifications" tab
     Then the "Notifications" panel is shown without transition or animation
+
+  # Family: core behavior
+  # S21
+  Scenario: A double-click selects the tab without selecting its label
+    Given a tab group with another tab selected
+    When the reader double-clicks the tab label
+    Then the tab is selected and its panel is shown
+    And no text is selected
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S12, S18, S20 | |
+| Core behavior | S1, S2, S3, S12, S18, S20, S21 | |
 | Keyboard path | S4, S5, S6, S13, S14, S15, S16 | |
 | Assistive-tech outcome | S7, S8 | |
 | Form participation | | Tabs switch content views and never contribute form data; ki-tabs is not form-associated (the charter's form-associated set is input, textarea, select, checkbox, radio-group, switch) |

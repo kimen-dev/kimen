@@ -1,5 +1,9 @@
+import '../../../icons/arrow-down.js';
+
 import { Component, h, Prop, State, Watch } from '@stencil/core';
 import { isAtConversationEnd } from './ki-conversation.scroll';
+
+const SCROLL_SETTLE_MS = 150;
 
 /**
  * An accessible chat transcript with optional following as messages arrive.
@@ -36,6 +40,8 @@ export class KiConversation {
   private jump: HTMLElement | undefined;
   private resizeObserver?: ResizeObserver;
   private followedOffset: number | undefined;
+  private jumpTarget: number | undefined;
+  private jumpTimer: number | undefined;
 
   connectedCallback(): void {
     this.observeTranscript();
@@ -47,10 +53,12 @@ export class KiConversation {
 
   disconnectedCallback(): void {
     this.resizeObserver?.disconnect();
+    this.stopTrackingJump();
   }
 
   @Watch('stickToBottom')
   protected followingChanged(): void {
+    this.stopTrackingJump();
     this.setAwayFromEnd(false);
     this.observeTranscript();
   }
@@ -81,7 +89,7 @@ export class KiConversation {
 
   private followTranscript = (): void => {
     const viewport = this.viewport;
-    if (!this.stickToBottom || !viewport) return;
+    if (!this.stickToBottom || !viewport || this.jumpTarget !== undefined) return;
     if (this.awayFromEnd && !this.atEnd(viewport)) return;
 
     this.goToEnd();
@@ -90,6 +98,15 @@ export class KiConversation {
   private onScroll = (): void => {
     const viewport = this.viewport;
     if (!this.stickToBottom || !viewport) return;
+    if (this.jumpTarget !== undefined) {
+      // Finish at the latest message even if the transcript grew during the glide.
+      if (this.atEnd(viewport) || viewport.scrollTop >= this.jumpTarget - 1) this.goToEnd();
+      else if (!('onscrollend' in viewport)) {
+        window.clearTimeout(this.jumpTimer);
+        this.jumpTimer = window.setTimeout(this.stopTrackingJump, SCROLL_SETTLE_MS);
+      }
+      return;
+    }
     // A queued scroll can arrive after more text changes the scroll height.
     // Accept the reader's return offset just like an automatic scroll.
     if (!this.awayFromEnd && viewport.scrollTop === this.followedOffset) return;
@@ -98,13 +115,31 @@ export class KiConversation {
     this.setAwayFromEnd(!atEnd);
   };
 
-  private goToEnd = (): void => {
+  private stopTrackingJump = (): void => {
+    this.jumpTarget = undefined;
+    window.clearTimeout(this.jumpTimer);
+  };
+
+  private goToEnd(): void {
     const viewport = this.viewport;
     if (!viewport) return;
 
+    this.stopTrackingJump();
     viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'instant' });
     this.followedOffset = viewport.scrollTop;
     this.setAwayFromEnd(false);
+  }
+
+  private jumpToEnd = (): void => {
+    const viewport = this.viewport;
+    if (!viewport) return;
+    if (this.atEnd(viewport) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.goToEnd();
+      return;
+    }
+    this.stopTrackingJump();
+    this.jumpTarget = viewport.scrollHeight - viewport.clientHeight;
+    viewport.scrollTo({ top: this.jumpTarget, behavior: 'smooth' });
   };
 
   render() {
@@ -123,6 +158,7 @@ export class KiConversation {
           onScroll={this.onScroll}
           ref={(element) => {
             this.viewport = element;
+            element?.addEventListener('scrollend', this.stopTrackingJump);
           }}
         >
           <div
@@ -136,21 +172,20 @@ export class KiConversation {
           </div>
         </div>
         {this.stickToBottom && this.awayFromEnd && (
-          <div key="jump-container" class="jump-container">
-            <ki-button
-              key="jump"
-              part="jump"
-              type="button"
-              variant="secondary"
-              size="lg"
-              onClick={this.goToEnd}
-              ref={(element) => {
-                this.jump = element;
-              }}
-            >
-              {this.jumpLabel}
-            </ki-button>
-          </div>
+          <ki-button
+            key="jump"
+            part="jump"
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={this.jumpToEnd}
+            ref={(element) => {
+              this.jump = element;
+            }}
+          >
+            <ki-icon key="jump-icon" name="arrow-down" slot="start" />
+            {this.jumpLabel}
+          </ki-button>
         )}
       </div>
     );

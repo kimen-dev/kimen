@@ -11,7 +11,12 @@ const styles = document.createElement('style');
 const fixture = document.createElement('main');
 const browser = commands as unknown as {
   emulateForcedColors: (mode: 'active' | null) => Promise<void>;
+  pressAndReleasePointer: (start: Point, end?: Point) => Promise<void>;
 };
+interface Point {
+  x: number;
+  y: number;
+}
 type Drawer = HTMLElement & {
   close(): Promise<void>;
   show(): Promise<void>;
@@ -68,6 +73,14 @@ function dialog() {
 
 function closeButton() {
   return page.getByRole('button', { name: 'Close', exact: true });
+}
+
+async function scrimPoint(drawer: Drawer): Promise<Point> {
+  await settleEntryMotion();
+  const { left, top } = part(drawer, 'dialog').getBoundingClientRect();
+  return drawer.placement === 'bottom'
+    ? { x: window.innerWidth / 2, y: top / 2 }
+    : { x: left / 2, y: window.innerHeight / 2 };
 }
 
 async function open(drawer: Drawer): Promise<void> {
@@ -154,7 +167,7 @@ it.each([
   },
 );
 
-it('S3 leaves a page action usable and no backdrop in non-modal mode', async () => {
+it('S3 S18 leaves a page action usable without a scrim or a close request', async () => {
   const action = document.createElement('button');
   action.textContent = 'Refresh incident list';
   fixture.append(action);
@@ -163,6 +176,7 @@ it('S3 leaves a page action usable and no backdrop in non-modal mode', async () 
     clicked = true;
   });
   const drawer = mount({ modal: 'false' });
+  const seen = reasons(drawer);
 
   await open(drawer);
   await userEvent.click(action);
@@ -171,6 +185,7 @@ it('S3 leaves a page action usable and no backdrop in non-modal mode', async () 
   action.focus();
   await expect.element(action).toHaveFocus();
   expect(drawer.open).toBe(true);
+  expect(seen).toEqual([]);
   const surface = part(drawer, 'dialog');
   expect(surface.matches(':modal')).toBe(false);
   expect(getComputedStyle(surface, '::backdrop').backgroundColor).toBe('rgba(0, 0, 0, 0)');
@@ -179,6 +194,69 @@ it('S3 leaves a page action usable and no backdrop in non-modal mode', async () 
   part(drawer, 'close').focus();
   await userEvent.keyboard('{Escape}');
   await expect.element(dialog()).not.toBeInTheDocument();
+});
+
+it.each(['end', 'bottom'])(
+  'S14 closes a %s drawer on a scrim click and restores the opener focus',
+  async (placement) => {
+    const trigger = document.createElement('button');
+    trigger.textContent = 'Edit incident';
+    fixture.append(trigger);
+    const drawer = mount({ placement });
+    const seen = reasons(drawer);
+    trigger.addEventListener('click', () => void drawer.show());
+    trigger.focus();
+
+    await userEvent.keyboard('{Enter}');
+    await expect.element(dialog()).toBeVisible();
+    await browser.pressAndReleasePointer(await scrimPoint(drawer));
+
+    expect(seen).toEqual(['backdrop']);
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.element(drawer).not.toHaveAttribute('open');
+    await expect.element(trigger).toHaveFocus();
+  },
+);
+
+it('S15 keeps a modal drawer open when the app vetoes a scrim close request', async () => {
+  const drawer = mount();
+  const seen = reasons(drawer, true);
+  await open(drawer);
+
+  await browser.pressAndReleasePointer(await scrimPoint(drawer));
+
+  expect(seen).toEqual(['backdrop']);
+  await expect.element(dialog()).toBeVisible();
+  await expect.element(drawer).toHaveAttribute('open');
+});
+
+it.each(['inside', 'outside'])('S16 ignores a drag starting %s the sheet', async (origin) => {
+  const drawer = mount({}, '<p>Selectable incident details</p>');
+  const seen = reasons(drawer);
+  await open(drawer);
+  const outside = await scrimPoint(drawer);
+  const text = page.getByText('Selectable incident details').element();
+  const { left, top, height } = text.getBoundingClientRect();
+  const inside = { x: left + 5, y: top + height / 2 };
+
+  const [start, end] = origin === 'inside' ? [inside, outside] : [outside, inside];
+  await browser.pressAndReleasePointer(start, end);
+
+  expect(seen).toEqual([]);
+  await expect.element(dialog()).toBeVisible();
+  await expect.element(drawer).toHaveAttribute('open');
+});
+
+it('S17 leaves a modal drawer open on a scrim click when close-on-backdrop is false', async () => {
+  const drawer = mount({ 'close-on-backdrop': 'false' });
+  const seen = reasons(drawer);
+  await open(drawer);
+
+  await browser.pressAndReleasePointer(await scrimPoint(drawer));
+
+  expect(seen).toEqual([]);
+  await expect.element(dialog()).toBeVisible();
+  await expect.element(drawer).toHaveAttribute('open');
 });
 
 it('S3 restores modal behavior when the non-modal attribute is removed', async () => {

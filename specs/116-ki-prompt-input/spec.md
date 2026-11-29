@@ -22,12 +22,16 @@ Each entry is an agent's choice, pending founder confirmation, except I-5, which
 - **I-5 Catalog.** Both declared events can activate a bound surface action, using the composer status to choose the applicable event. Submit forwards the scalar text and Stop forwards the current scalar props through the guarded renderer. Local `File` objects stay in the DOM event.
 - **I-6 Theme and documentation.** Both themes use the raised semantic surface `--ki-surface-s1`, the repository's current name for the preview's `--ki-surface-raised`, with theme-specific geometry inherited from those aliases. The three toolbar buttons use native controls and the existing ghost, primary, and secondary button palette to keep the standalone bundle within its limit. Touch density expands the actual targets. The attachment chip shows its filename and removal control. The co-located site and Storybook docs are the canonical component pages. A flat MDX entry links to the same documentation for compatibility with the issue's path. The API declaration follows the gate's major classification for additions to generated loader namespaces.
 
+## Amendment — 2026-11-29
+
+Lot W9 adds a single enclosure ring when the draft has focus, with individual keyboard focus for the toolbar buttons. Draft text cannot contribute to the composer’s intrinsic width. The editor grows as text wraps, including trailing spaces, and scrolls once it exceeds the existing height cap.
+
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7 | |
-| Keyboard path | S8, S9, S10, S11 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S22, S23 | |
+| Keyboard path | S8, S9, S10, S11, S21, S24 | |
 | Assistive-tech outcome | S12 | |
 | Form participation | S13, S14, S15 | |
 | Theming | S16, S17, S18, S19, S20 | |
@@ -183,4 +187,40 @@ Feature: ki-prompt-input composes an assistant message
     Given a composer under a reduced-motion preference
     When the assistant starts streaming
     Then the Stop control and writing status appear without animation
+
+  # S21
+  Scenario Outline: Editing focus is visible on the composer enclosure
+    Given an unfocused message composer
+    When the person focuses the draft with <method>
+    Then a single focus indicator follows the outline of the composer enclosure
+
+    Examples:
+      | method       |
+      | a click      |
+      | the Tab key  |
+
+  # S22
+  Scenario: Draft growth keeps the composer's width steady in a row
+    Given a narrow row sized to fit its controls beside an empty composer
+    When the person types a draft wider than the initial composer
+    Then the composer keeps its initial width
+
+  # S23
+  Scenario: A wrapping draft grows without scrolling until its height limit
+    Given a narrow composer showing one line of text
+    When the person types words followed by spaces until the draft passes the height limit
+    Then each wrapping step fits in the visible draft through the height limit
+    And the draft scrolls once there is more text than fits at the limit
+
+  # S24
+  Scenario Outline: Composer actions retain individual keyboard focus indicators
+    Given a composer with an enabled <action> control
+    When the person tabs to <action>
+    Then the <action> control shows its own focus indicator
+
+    Examples:
+      | action       |
+      | Attach files |
+      | Send         |
+      | Stop         |
 ```

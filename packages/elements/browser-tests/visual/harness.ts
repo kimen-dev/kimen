@@ -268,6 +268,7 @@ export function runVisualSuite(options: VisualSuiteOptions): void {
           await nextFrame();
           await nextFrame();
         }
+        if (theme === 'onmars') await gallery.hoverOnmars?.();
 
         await expect(wrapper).toMatchScreenshot(screenshotName, {
           timeout: CAPTURE_TIMEOUT_MS,

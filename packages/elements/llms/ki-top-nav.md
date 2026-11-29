@@ -88,19 +88,19 @@ navigation destinations in the consuming app.
 - `collapse-at` (string, default '48rem'): CSS length below which navigation collapses and single-row app bars can center their title. `none` keeps links visible. If they do not fit beside the brand and actions, they wrap across the full width below them.
 - `heading-level` (number, default 1): Native heading level for the screen title. Use 1 through 6 to fit the page outline.
 - `label` (string, default 'Main'): Accessible name of the header's primary navigation landmark. Override for localization.
-- `navigation-label` (string, default 'Open navigation'): Accessible name for the compact navigation button and menu. Override for localization.
+- `navigation-label` (string, default 'Open navigation'): Accessible name for the compact header's disclosure button. Override for localization.
 - `overflow-label` (string, default 'More actions'): Accessible name for the app-bar overflow button and menu. Override for localization.
 - `title` (string, default ''): Screen heading, set with the HTML title attribute or the screenTitle property.
 - `scroll-behavior` ("collapse" | "elevate" | "none", default 'elevate'): Tint on scroll with elevate, also shrink tall bars with collapse, or opt out with none.
 - `size` ("lg" | "md" | "sm" | "xl", default 'md'): Bar size. Only app-bar mode has large and extra-large two-row sizes.
 - `sticky` (boolean, default false): Keep the bar at the block start of the scroll container and draw a bottom border.
-- `subtitle` (string, default ''): Supporting text displayed under the screen heading.
+- `subtitle` (string, default ''): Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
 - `title-align` ("center" | "start", default 'start'): Center a compact single-row title when the app bar has at most one action.
 - `variant` ("app-bar" | "header", default 'header'): Header for primary navigation, or app-bar for the current screen. Defaults to header.
 
 ## Slots
 
-- (default): Header mode: up to five direct native anchors; mark the current one with aria-current="page". They stay the page's own anchors, so the page's link rules reach them and outrank the bar's link styles (CSS Scoping gives the page's styles precedence over a component's `::slotted()` rules, whatever their specificity). `a { color: inherit }` is safe: the links then take the bar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or `padding` on every `a` restyles them too: scope it away from the bar, for example `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the bar's links with the `--ki-top-nav-item-*` tokens.
+- (default): Header mode: up to five direct native anchors; mark the current one with aria-current="page". Below the collapse point, a disclosure button reveals these links in the named navigation landmark. Opening leaves focus on the button. Tab follows the links in authored order, and Escape closes the panel and returns focus to the button. The component preserves the links' authored attributes in every state. They stay the page's own anchors, so the page's link rules reach them and outrank the bar's link styles (CSS Scoping gives the page's styles precedence over a component's `::slotted()` rules, whatever their specificity). `a { color: inherit }` is safe: the links then take the bar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or `padding` on every `a` restyles them too: scope it away from the bar, for example `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the bar's links with the `--ki-top-nav-item-*` tokens.
 - `actions`: Header: global actions. App bar: up to three inline; additional direct named buttons or links go into overflow.
 - `brand`: Header mode: the brand link or wordmark. Page link rules reach it as they reach the primary links.
 - `leading`: App bar: a named Back or Open navigation control.
@@ -113,8 +113,8 @@ navigation destinations in the consuming app.
 - `brand`: Wrapper for the header brand.
 - `heading`: The native screen heading.
 - `leading`: Wrapper for the app-bar leading control.
-- `links`: Wrapper for the primary links, including when displayed as a menu.
-- `menu`: Anchored navigation or overflow menu surface.
+- `links`: Wrapper for the primary links, including inside the collapsed header's disclosure.
+- `menu`: Anchored surface for the header disclosure or the app-bar overflow menu.
 - `menu-item`: Generated screen action in the overflow menu.
 - `menu-trigger`: Native button opening collapsed navigation or overflow.
 - `navigation`: The named primary navigation landmark.
@@ -136,7 +136,7 @@ None.
 - `--ki-app-bar-bg-image`: Optional image above the app-bar fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-app-bar-fg`: Resting app-bar title and control ink. Default: `var(--ki-text-high-em)`.
 - `--ki-app-bar-height`: Height of a normal or collapsed app bar. Default: `var(--ki-layout-spacing-18xl)`.
-- `--ki-app-bar-lg-height`: Expanded height of a large app bar. Default: `var(--ki-layout-app-bar-lg-height)`.
+- `--ki-app-bar-lg-height`: Minimum expanded height of a large app bar. Default: `var(--ki-layout-app-bar-lg-height)`.
 - `--ki-app-bar-lg-title-size`: Expanded two-row app-bar title size. Default: `var(--ki-typography-size-heading-2)`.
 - `--ki-app-bar-scrolled-bg`: App-bar fill when its container scrolls. Default: `var(--ki-surface-s2)`.
 - `--ki-app-bar-scrolled-fg`: App-bar title and control ink when its container scrolls. Default: `var(--ki-text-high-em)`.
@@ -146,7 +146,7 @@ None.
 - `--ki-app-bar-subtitle-fg`: Resting app-bar subtitle ink. Default: `var(--ki-text-supporting)`.
 - `--ki-app-bar-title-font-family`: Screen heading typeface. Default: `var(--ki-typography-family-heading)`.
 - `--ki-app-bar-title-size`: One-row app-bar title size. Default: `var(--ki-typography-size-title-2)`.
-- `--ki-app-bar-xl-height`: Expanded height of an extra-large app bar. Default: `var(--ki-layout-app-bar-xl-height)`.
+- `--ki-app-bar-xl-height`: Minimum expanded height of an extra-large app bar. Default: `var(--ki-layout-app-bar-xl-height)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-elevation-e3`: Elevation e3 shadow for floating surfaces such as menus. Default: onmars `0 2px 6px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 12px 28px 0 light-dark(rgba(24,22,19,0.09),transparent),0 10px 24px 0 light-dark(transparent,rgba(0,0,0,0.45))`, material3 `0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.

@@ -60,6 +60,13 @@ Feature: Checkbox
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S27
+  Scenario: An empty checkbox label leaves no extra inline space
+    Given a checkbox named by an accessible label with no visible label or hint
+    When default-slot content is inserted and later removed
+    Then label spacing is present only while the content is present
+    And a visible label hint on its own retains the label spacing
+
   # Family: keyboard path
   # S5
   Scenario: The keyboard reaches the checkbox with visible focus
@@ -154,3 +161,16 @@ Feature: Checkbox
     Given an unchecked checkbox and a user preference for reduced motion
     When the user selects the checkbox
     Then the checkbox is checked with no state-change animation
+
+  # Family: core behavior
+  # S25
+  Scenario: A double-click on the label leaves it unselected as text
+    Given an unchecked checkbox with a visible label
+    When the reader double-clicks its label
+    Then the checkbox is unchecked and no text is selected
+
+  # S26
+  Scenario: The label can be copied by dragging
+    Given a checkbox with a visible label
+    When the reader drags across its label
+    Then the dragged text is selected

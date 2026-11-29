@@ -10,6 +10,7 @@ const style = document.createElement('style');
 const countedInboxName = /^Inbox\s*,\s*12 new$/u;
 const media = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
+  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
 };
 
 beforeAll(() => {
@@ -112,6 +113,29 @@ it('S8 mirrors the rail dot and keeps the icon centered in RTL', async () => {
     fixture.removeAttribute('dir');
   }
 });
+
+it.each(['expanded', 'rail'])(
+  'S14 sizes a slotted SVG without dimensions in %s mode',
+  async (mode) => {
+    try {
+      await media.emulateReducedMotion('reduce');
+      const item = mount(mode === 'rail' ? 'collapsed' : '');
+      const iconSize = 23;
+      item.style.setProperty('--ki-sidebar-icon-size', `${String(iconSize)}px`);
+      const svg = item.querySelector('svg');
+      if (!svg) throw new Error('Missing slotted SVG');
+      svg.removeAttribute('width');
+      svg.removeAttribute('height');
+      await expect.element(page.getByRole('link', { name: countedInboxName })).toBeVisible();
+      const iconBounds = svg.getBoundingClientRect();
+      expect(iconBounds.width).toBeCloseTo(iconSize);
+      expect(iconBounds.height).toBeCloseTo(iconSize);
+      expect(part(item, 'start').getBoundingClientRect().width).toBeCloseTo(iconSize);
+    } finally {
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
 
 it('S10 updates the count in the accessible name and removes the empty dot', async () => {
   const item = mount('collapsed');

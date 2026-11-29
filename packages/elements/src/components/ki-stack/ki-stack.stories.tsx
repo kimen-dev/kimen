@@ -12,16 +12,60 @@ const meta = {
 
 export default meta;
 
+const outline = 'var(--ki-outline-hairline-width) dashed var(--ki-outline-strong)';
+
 export const Playground: StoryObj<Args> = {
-  render: (args) =>
-    h('ki-stack', args, [
-      h('div', { 'data-grow': '' }, 'Order summary'),
-      h('button', { type: 'button' }, 'Cancel'),
-      h('button', { type: 'button' }, 'Save'),
-    ]),
+  render: (args) => (
+    <ki-stack {...args} style={{ outline }}>
+      <ki-input label="Name" name="name" />
+      <ki-input label="Email" name="email" type="email" />
+    </ki-stack>
+  ),
+};
+
+export const FormFields: StoryObj<Args> = {
+  ...Playground,
+  args: { gap: 'lg' },
 };
 
 export const Toolbar: StoryObj<Args> = {
-  ...Playground,
-  args: { direction: 'row', align: 'center', justify: 'between', wrap: true },
+  args: { direction: 'row', gap: 'sm', align: 'center' },
+  render: (args) => (
+    <ki-stack {...args} style={{ outline }}>
+      <strong data-grow="">Order summary</strong>
+      <ki-button type="button" variant="secondary">
+        Cancel
+      </ki-button>
+      <ki-button type="button" variant="primary">
+        Save
+      </ki-button>
+    </ki-stack>
+  ),
+};
+
+export const WrappingRow: StoryObj<Args> = {
+  args: { direction: 'row', gap: 'sm', wrap: true },
+  render: (args) => (
+    <ki-stack {...args} style={{ outline, maxInlineSize: 'var(--ki-layout-spacing-26xl)' }}>
+      <ki-button type="button" variant="secondary">
+        Standard
+      </ki-button>
+      <ki-button type="button" variant="secondary">
+        Express
+      </ki-button>
+      <ki-button type="button" variant="secondary">
+        Pickup
+      </ki-button>
+    </ki-stack>
+  ),
+};
+
+export const SpaceBetween: StoryObj<Args> = {
+  args: { direction: 'row', gap: 'sm', align: 'center', justify: 'between' },
+  render: (args) => (
+    <ki-stack {...args} style={{ outline }}>
+      <span>Subtotal</span>
+      <strong>€42</strong>
+    </ki-stack>
+  ),
 };

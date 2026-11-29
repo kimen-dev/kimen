@@ -210,6 +210,16 @@
         "line-height": {
           "$value": "{ki.typography.line-height.caption-2}",
           "$description": "Group heading line height."
+        },
+        "label-padding-block-start": {
+          "$type": "dimension",
+          "$value": "{ki.space.xl}",
+          "$description": "Padding above a heading that follows another destination."
+        },
+        "label-padding-block-end": {
+          "$type": "dimension",
+          "$value": "{ki.space.md}",
+          "$description": "Padding below a group heading."
         }
       }
     }

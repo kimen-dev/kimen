@@ -1,0 +1,22 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-top-nav/attributes/subtitle": "7fce9f926a8e3bd002f9197f349f6d94080d6960ba3977419759e135d6c0b88f",
+    "/packages/@kimen~1elements/components/ki-top-nav/cssProperties/--ki-app-bar-lg-height": "0fd83b188da65abe8539cd1edfcdf08868aa24ae3e37126dc004d99bc003e94e",
+    "/packages/@kimen~1elements/components/ki-top-nav/cssProperties/--ki-app-bar-xl-height": "b02673b30a1fe985ed03e327031045266c29deea7936ec2e250c75fdd52e27c5",
+    "/packages/@kimen~1elements/components/ki-top-nav/properties/subtitle": "7fce9f926a8e3bd002f9197f349f6d94080d6960ba3977419759e135d6c0b88f",
+    "/packages/@kimen~1tokens/tokens/--ki-app-bar-lg-height": "d2789edc6904125574ff5eb409a6c338b8be67bb924abe8a2822b891e6cdfd64",
+    "/packages/@kimen~1tokens/tokens/--ki-app-bar-xl-height": "10f4c8141018551e0a596d0c2cd9494f05f4cee1a3ce05a8430c099d5da7f7f2"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Expanded large and extra-large ki-top-nav app bars with subtitles can grow beyond their height tokens to clear the controls row.",
+  "release": "major",
+  "schemaVersion": 2
+}

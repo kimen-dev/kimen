@@ -8,7 +8,7 @@ import { formatCount } from '../ki-counter/ki-counter.count';
  * @whenNotToUse For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.
  * @slot - Visible destination text. Use plain text or noninteractive phrasing content.
  * @part link - The native anchor and focus target.
- * @part indicator - The icon well painted on the current destination.
+ * @part indicator - The icon holder and optional current destination pill.
  * @part label - The always-visible destination label.
  */
 @Component({

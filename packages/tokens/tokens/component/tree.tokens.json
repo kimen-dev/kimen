@@ -45,6 +45,10 @@
         "$value": "{ki.tree-layout.row-min}",
         "$description": "Minimum block size before density adjustment."
       },
+      "row-gap": {
+        "$value": "{ki.space.xxs}",
+        "$description": "Space between adjacent visible tree rows."
+      },
       "touch-row-min": {
         "$value": "{ki.tree-layout.touch-row-min}",
         "$description": "Minimum row block size on a coarse pointer."
@@ -89,6 +93,10 @@
         "gap": {
           "$value": "{ki.spacing.action-inset}",
           "$description": "Space between an optional item icon and its label."
+        },
+        "checkbox-gap": {
+          "$value": "{ki.layout.spacing.xl}",
+          "$description": "Space between the checkbox and the label."
         },
         "padding": {
           "$value": "{ki.spacing.action-gap}",

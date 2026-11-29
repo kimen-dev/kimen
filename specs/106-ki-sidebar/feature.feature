@@ -79,3 +79,28 @@ Feature: Sidebar navigation for grouped application sections
     Given a visitor who prefers reduced motion
     When the visitor collapses the sidebar
     Then the navigation changes to rail width without an animation
+
+  # S13
+  Scenario: Changing sidebar mode keeps each row at its configured height
+    Given an expanded sidebar with long destination names
+    When the visitor collapses the sidebar
+    Then every destination stays within its configured row height throughout the change
+
+  # S14
+  Scenario Outline: An unsized SVG fills the sidebar icon box
+    Given a sidebar item with a decorative SVG and a custom icon size
+    When the sidebar is displayed in <mode> mode
+    Then the SVG uses the configured size on both axes
+
+    Examples:
+      | mode     |
+      | expanded |
+      | rail     |
+
+  # S15
+  Scenario: Group headings leave room for the current destination
+    Given the sidebar has a group following another destination
+    When the sidebar is shown expanded
+    Then the title is closer to its first destination than to the preceding destination
+    And the title is separated from the current row's background
+    And the title uses the configured group insets

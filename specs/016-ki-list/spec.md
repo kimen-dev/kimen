@@ -294,6 +294,12 @@ Feature: List
     When a list of three contacts enters the page
     Then every row renders fully opaque immediately
     And row hover feedback applies without transitions
+
+  # S13
+  Scenario: Trailing content aligns at the end of each row
+    Given an onmars list with a badge, metadata text and a switch without a visible label in separate trailing slots
+    When the list is displayed
+    Then those three visible elements have the same inset from the inline end of their rows
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -304,7 +310,7 @@ Feature: List
 | Keyboard path | S5, S11 | |
 | Assistive-tech outcome | S6 | |
 | Form participation | | Default-mode lists contribute no form data. Controls slotted in a default-mode row participate independently. See #377 for selection-mode form participation. |
-| Theming | S7, S8, S9 | |
+| Theming | S7, S8, S9, S13 | |
 
 ## Requirements *(mandatory)*
 
@@ -495,3 +501,7 @@ Feature: List
   animation), so `prefers-reduced-motion` is not applicable.
 - An empty `<ki-list>` and a `ki-list-item` outside a `ki-list` are treated
   as authoring mistakes in catalog guidance, not error states to handle.
+
+## Amendment (2026-11-29)
+
+In onmars the list uses the small surface inset, spacing between rows and rounded corners. A bare switch in the trailing slot aligns its visible track with trailing metadata and badges. Material 3 keeps its existing container geometry.

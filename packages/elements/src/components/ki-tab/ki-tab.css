@@ -82,6 +82,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
+  user-select: none;
   min-block-size: max(
     var(--ki-density-target-min),
     calc(var(--_ki-tab-min-block-size) + var(--ki-density-control-offset))

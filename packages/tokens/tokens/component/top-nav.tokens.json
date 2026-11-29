@@ -91,11 +91,11 @@
       },
       "lg-height": {
         "$value": "{ki.layout.app-bar.lg-height}",
-        "$description": "Expanded height of a large app bar."
+        "$description": "Minimum expanded height of a large app bar."
       },
       "xl-height": {
         "$value": "{ki.layout.app-bar.xl-height}",
-        "$description": "Expanded height of an extra-large app bar."
+        "$description": "Minimum expanded height of an extra-large app bar."
       },
       "bg": {
         "$type": "color",

@@ -1,6 +1,7 @@
 // @spec:118-ki-reasoning
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { doubleClickText, expectNoTextSelection } from './text-selection';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { defineCustomElement } from '../dist/components/ki-reasoning.js';
@@ -286,4 +287,12 @@ it('S11 places the rule on the right edge of open steps in RTL', async () => {
   const style = getComputedStyle(body);
   expect(Number.parseFloat(style.borderRightWidth)).toBeGreaterThan(0);
   expect(Number.parseFloat(style.borderLeftWidth)).toBe(0);
+});
+
+it('S13 double-clicking the reasoning summary leaves it closed without selecting text', async () => {
+  const { host, panel, summary } = await mount(`<ki-reasoning>${stepList}</ki-reasoning>`);
+  await doubleClickText(thinkingLabel(summary));
+  expect(panel.open).toBe(false);
+  await expect.poll(() => host.open).toBe(false);
+  expectNoTextSelection(host);
 });

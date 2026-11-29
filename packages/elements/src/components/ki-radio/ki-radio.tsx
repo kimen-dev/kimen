@@ -1,7 +1,7 @@
-import { Component, Element, h, Prop } from '@stencil/core';
+import { Component, Element, h, Prop, State } from '@stencil/core';
+import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { forwardHostClick } from '../../utils/host-click';
-
-/* eslint-disable jsx-a11y/label-has-associated-control -- The slotted option label is the accessible text for the native input inside the shadow label. */
+import { watchDefaultSlot } from '../../utils/slot-content';
 
 /**
  * One option in a token-styled radio group.
@@ -45,6 +45,11 @@ export class KiRadio {
 
   private releaseHostClick: (() => void) | undefined;
 
+  /** Whether the default slot holds label content (spec 007 S34). */
+  @State() private hasLabel = false;
+
+  private releaseLabel: (() => void) | undefined;
+
   connectedCallback(): void {
     // `radio.click()` selects the option, as on a native radio (S27 of
     // ki-radio-group, which owns the selection and its events).
@@ -52,16 +57,26 @@ export class KiRadio {
     this.releaseHostClick = forwardHostClick(this.host, () =>
       this.host.shadowRoot?.querySelector('input'),
     );
+    this.releaseLabel?.();
+    this.releaseLabel = watchDefaultSlot(this.host, (filled) => {
+      this.hasLabel = filled;
+    });
   }
 
   disconnectedCallback(): void {
     this.releaseHostClick?.();
     this.releaseHostClick = undefined;
+    this.releaseLabel?.();
+    this.releaseLabel = undefined;
   }
 
   render() {
     return (
-      <label>
+      // The label text ignores the pointer (`[part="label"]` sets
+      // pointer-events: none), so the second press of a double click lands
+      // on this label: the selection guard has to sit here.
+      // eslint-disable-next-line jsx-a11y/label-has-associated-control, jsx-a11y/no-noninteractive-element-interactions -- The slotted option label is the accessible text for the native input inside this label. The native input owns activation; this handler controls selection.
+      <label onMouseDown={preventMultiClickSelection}>
         <input
           type="radio"
           tabIndex={this.disabled ? -1 : 0}
@@ -69,7 +84,7 @@ export class KiRadio {
           value={this.value}
         />
         <span part="control" aria-hidden="true"></span>
-        <span part="label">
+        <span part="label" hidden={!this.hasLabel}>
           <slot />
         </span>
       </label>

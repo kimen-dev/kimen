@@ -7,3 +7,18 @@
 :where(ki-segment, ki-radio, ki-checkbox, ki-option, ki-menu-item, ki-list-item, ki-tab, ki-tree-item, ki-step, ki-timeline-item, ki-sidebar-item, ki-mobile-nav-item):where(:not(:defined)) {
   display: block;
 }
+
+:where(ki-confirmation > dl:has(> dt)) {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  gap: var(--ki-confirmation-details-row-gap) var(--ki-confirmation-details-column-gap);
+}
+
+:where(ki-confirmation > dl > dt) {
+  color: var(--ki-confirmation-supporting-fg);
+}
+
+:where(ki-confirmation > dl > dd) {
+  margin: var(--ki-layout-spacing-zero);
+  color: var(--ki-confirmation-fg);
+}

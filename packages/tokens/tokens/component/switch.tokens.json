@@ -71,8 +71,8 @@
         "$description": "1px track border. Keep the outline at 3:1 against adjacent colors."
       },
       "min-target": {
-        "$value": "{ki.space.9xl}",
-        "$description": "dimension used by the switch component for min target at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes."
+        "$value": "{ki.space.14xl}",
+        "$description": "Minimum inline size of the switch."
       },
       "glyph-width": {
         "$value": "{ki.space.md}",
@@ -275,8 +275,8 @@
           "$description": "dimension used by the switch component for thumb radius at size sm."
         },
         "min-target": {
-          "$value": "{ki.space.9xl}",
-          "$description": "dimension used by the switch component for min target at size sm."
+          "$value": "{ki.space.12xl}",
+          "$description": "Minimum inline size of the switch."
         },
         "gap": {
           "$value": "{ki.space.md}",
@@ -341,8 +341,8 @@
           "$description": "dimension used by the switch component for thumb radius at size lg."
         },
         "min-target": {
-          "$value": "{ki.space.10xl}",
-          "$description": "dimension used by the switch component for min target at size lg."
+          "$value": "{ki.space.16xl}",
+          "$description": "Minimum inline size of the switch."
         }
       },
       "xl": {
@@ -395,8 +395,8 @@
           "$description": "dimension used by the switch component for thumb radius at size xl."
         },
         "min-target": {
-          "$value": "{ki.space.12xl}",
-          "$description": "dimension used by the switch component for min target at size xl."
+          "$value": "{ki.space.18xl}",
+          "$description": "Minimum inline size of the switch."
         }
       }
     }

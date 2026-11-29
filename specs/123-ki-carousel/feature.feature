@@ -179,3 +179,27 @@ Feature: ki-carousel presents a sequence of slides
     Given a carousel with navigation or pagination set to "false"
     When the application removes the attribute
     Then the corresponding property reads true
+
+  # Amendment A2 (decided 2026-11-29): stable carousel sizing and final previews
+
+  # S26
+  Scenario: Navigation keeps the carousel and its controls in place
+    Given a carousel in a flex row with slides of different content sizes
+    When the reader activates Next slide
+    Then the carousel still fills the space available to it
+    And its viewport still fits the tallest slide
+    And both navigation controls remain in the same place
+
+  # S27
+  Scenario: The final multi-browse slide keeps its large size
+    Given a multi-browse carousel showing a large slide followed by medium and small previews
+    When the reader moves to the last slide
+    Then the last slide is as wide as the first slide was
+    And the preceding slides appear as small and medium previews in reading order
+
+  # S28
+  Scenario: A themed multi-browse carousel keeps its size while navigating
+    Given a shrink-to-fit multi-browse carousel with a custom intrinsic width and slides of different heights
+    When the reader navigates to a taller slide
+    Then its viewport keeps the themed width
+    And the tallest slide still fits in the viewport

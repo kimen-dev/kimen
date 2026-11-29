@@ -44,32 +44,49 @@
       "inline-code-bg": {
         "$type": "color",
         "$value": "{ki.surface.s2}",
-        "$description": "Solid backing of an inline code span."
+        "$description": "Solid backing of an inline code span.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "markdown-inline-code"
+        }
       },
       "inline-code-bg-image": {
         "$type": "other",
         "$value": "{ki.surface-image.none}",
-        "$description": "Optional image over the inline code backing."
+        "$description": "Optional image over the inline code backing.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "markdown-inline-code"
+        }
       },
       "inline-code-backdrop-filter": {
         "$type": "other",
         "$value": "{ki.effect.component.no-backdrop-filter}",
-        "$description": "Complete backdrop filter for inline code."
+        "$description": "Complete backdrop filter for inline code.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "markdown-inline-code"
+        }
       },
       "inline-code-fg": {
         "$type": "color",
         "$value": "{ki.text.high-em}",
-        "$description": "Ink for source within an inline code span."
+        "$description": "Ink for source within an inline code span.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "markdown-inline-code"
+        }
       },
       "quote-border": {
         "$type": "color",
         "$value": "{ki.outline.med-em}",
-        "$description": "Logical start rule of a quotation and the ink of a thematic divider."
+        "$description": "Logical start rule of a quotation."
       },
       "block-gap": {
         "$type": "dimension",
         "$value": "{ki.layout.spacing.xl}",
         "$description": "Spacing between Markdown blocks at standard density."
+      },
+      "list-indent": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.8xl}",
+        "$description": "Minimum inline space reserved for list markers."
       },
       "heading-family": {
         "$type": "fontFamily",

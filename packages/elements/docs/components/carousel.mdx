@@ -17,14 +17,19 @@ slide.
 ```
 
 The default `single` layout uses `slides-per-view` and `slides-per-move`.
-`multi-browse` shows large, medium and small items. `hero` keeps one large
+`multi-browse` shows large, medium and small items, with the previews before
+the large item at the final position. `hero` keeps one large
 item and a small preview. `uncontained` clips the next preview at the
 viewport edge. `full-screen` gives each slide the viewport height and scrolls
 vertically. In the preview slot, use decorative media. Keep headings, links
 and other content in the item's default slot.
 
+The carousel fills the available width and reserves room for the tallest slide
+in horizontal layouts. Set `--ki-carousel-intrinsic-inline-size` to change
+the width it contributes in shrink-to-fit containers.
+
 Set `current` or use `next()`, `previous()` and `goTo(index)`. Positions
-are one-based. `ki-slide-change` bubbles with `{ index }` when the leading
+are one-based. `ki-slide-change` bubbles with `{ index }` when the active
 position changes. The noninteractive indicator follows it. The neutral
 catalog exposes the event so a surface can bind a declared action.
 

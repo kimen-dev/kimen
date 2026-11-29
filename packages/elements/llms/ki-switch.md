@@ -4,8 +4,8 @@
 
 ## When to use
 
-binary settings whose change takes effect immediately, always
-with a slotted label.
+binary settings whose change takes effect immediately. Give the
+switch a visible label or an accessible name from its context.
 
 ## When not to use
 
@@ -79,7 +79,7 @@ the value sits at the inline end. Update the value when the switch changes.
 
 ## Slots
 
-- (default): Label content. This is the accessible name source.
+- (default): Visible label and accessible name. The label collapses when empty.
 - `end`: Trailing value outside the label.
 
 ## Parts
@@ -120,7 +120,7 @@ None.
 - `--ki-switch-lg-control-width`: dimension used by the switch component for the control footprint width at size lg. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-lg-label-font-size`: Label font size. Default: `var(--ki-typography-size-body-2)`.
 - `--ki-switch-lg-label-line-height`: Label line height. Default: `var(--ki-typography-line-height-body-2)`.
-- `--ki-switch-lg-min-target`: dimension used by the switch component for min target at size lg. Default: onmars `var(--ki-space-10xl)`, material3 `var(--ki-space-9xl)`.
+- `--ki-switch-lg-min-target`: Minimum inline size of the switch. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-lg-thumb-inset`: dimension used by the switch component for thumb inset at size lg. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-xs)`.
 - `--ki-switch-lg-thumb-radius`: dimension used by the switch component for thumb radius at size lg. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-switch-lg-thumb-size`: dimension used by the switch component for thumb block size at size lg. Default: onmars `var(--ki-space-5xl)`, material3 `var(--ki-space-7xl)`.
@@ -129,13 +129,13 @@ None.
 - `--ki-switch-lg-track-radius`: dimension used by the switch component for track radius at size lg. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-switch-lg-track-width`: dimension used by the switch component for track width at size lg. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-lg-well-radius`: dimension used by the switch component for the well radius at size lg. Default: `var(--ki-radius-component-md)`.
-- `--ki-switch-min-target`: dimension used by the switch component for min target at the default md size (unprefixed); sm-, lg- and xl- tokens set the other sizes. Default: `var(--ki-space-9xl)`.
+- `--ki-switch-min-target`: Minimum inline size of the switch. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-sm-control-height`: dimension used by the switch component for the control footprint height at size sm. Default: onmars `var(--ki-space-9xl)`, material3 `var(--ki-space-10xl)`.
 - `--ki-switch-sm-control-width`: dimension used by the switch component for the control footprint width at size sm. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-sm-gap`: dimension used by the switch component for the gap between the control and its label at size sm. Default: `var(--ki-space-md)`.
 - `--ki-switch-sm-label-font-size`: dimension used by the switch component for the label font size at size sm. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-switch-sm-label-line-height`: dimension used by the switch component for the label line height at size sm. Default: `var(--ki-typography-line-height-para)`.
-- `--ki-switch-sm-min-target`: dimension used by the switch component for min target at size sm. Default: `var(--ki-space-9xl)`.
+- `--ki-switch-sm-min-target`: Minimum inline size of the switch. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-sm-thumb-inset`: dimension used by the switch component for thumb inset at size sm. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-xs)`.
 - `--ki-switch-sm-thumb-radius`: dimension used by the switch component for thumb radius at size sm. Default: onmars `var(--ki-radius-component-xxs)`, material3 `var(--ki-radius-round)`.
 - `--ki-switch-sm-thumb-size`: dimension used by the switch component for thumb block size at size sm. Default: onmars `var(--ki-space-2xl)`, material3 `var(--ki-space-7xl)`.
@@ -159,7 +159,7 @@ None.
 - `--ki-switch-xl-control-width`: dimension used by the switch component for the control footprint width at size xl. Default: onmars `var(--ki-space-18xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-xl-label-font-size`: Label font size. Default: `var(--ki-typography-size-body-2)`.
 - `--ki-switch-xl-label-line-height`: Label line height. Default: `var(--ki-typography-line-height-body-2)`.
-- `--ki-switch-xl-min-target`: dimension used by the switch component for min target at size xl. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-9xl)`.
+- `--ki-switch-xl-min-target`: Minimum inline size of the switch. Default: onmars `var(--ki-space-18xl)`, material3 `var(--ki-space-15xl)`.
 - `--ki-switch-xl-thumb-inset`: dimension used by the switch component for thumb inset at size xl. Default: `var(--ki-space-xs)`.
 - `--ki-switch-xl-thumb-radius`: dimension used by the switch component for thumb radius at size xl. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-switch-xl-thumb-size`: dimension used by the switch component for thumb block size at size xl. Default: `var(--ki-space-7xl)`.

@@ -17,12 +17,14 @@ const budgetFields = {
   mcpAppsForm: ['raw', 'gzip', 'brotli'],
   mcpServer: ['raw', 'gzip', 'brotli'],
   tokenStylesheets: ['onmars', 'material3'],
+  // Measured Brotli bytes added to this component's split token sheet.
+  tokenTagSheet: ['brotli'],
   // Brotli bytes a component adds to a page of the page-weight gate, with the
   // core and tag sheets (`pages`) and with the full sheet (`fullSheetPages`).
   pages: ['button', 'tenComponents'],
   fullSheetPages: ['button', 'tenComponents'],
-  // A reviewed exception to the uniform worst-case (full Stencil runtime)
-  // ceiling of run-size-limit.mjs, in brotli bytes.
+  // Reviewed per-component ceilings of run-size-limit.mjs, in Brotli bytes.
+  marginal: ['brotli'],
   worstCase: ['brotli'],
 };
 
