@@ -1330,7 +1330,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns.";
+        readonly "": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list.";
       };
       readonly tag: "ki-confirmation";
       readonly whenNotToUse: "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.";
@@ -1664,18 +1664,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-drawer": {
       readonly description: "An edge-aligned sheet for a focused task that keeps the current page in context.";
       readonly events: {
-        readonly "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'.";
+        readonly "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason.";
       };
       readonly props: {
         readonly "close-label": {
           readonly type: "string";
           readonly description: "Accessible name for the built-in Close button. Translate this for localized interfaces.";
           readonly default: "Close";
-        };
-        readonly "close-on-backdrop": {
-          readonly type: "boolean";
-          readonly description: "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.";
-          readonly default: true;
         };
         readonly heading: {
           readonly type: "string";
@@ -2633,11 +2628,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "";
           readonly format: "idref";
         };
-        readonly "clear-label": {
-          readonly type: "string";
-          readonly description: "Accessible name of the button that clears a nonempty filter.";
-          readonly default: "Clear filter";
-        };
         readonly "filter-label": {
           readonly type: "string";
           readonly description: "Accessible name and placeholder of the filter. Omit to hide the field.";
@@ -2812,7 +2802,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly variant: {
           readonly type: "enum";
           readonly values: readonly ["fixed", "floating"];
-          readonly description: "Place the bar edge to edge or inset it as a raised surface.";
+          readonly description: "Place the bar edge to edge or inset it as a raised pill.";
           readonly default: "fixed";
         };
       };
@@ -3939,7 +3929,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "The destination name as text or static inline content.";
-        readonly start: "One decorative icon that overrides icon-name. SVGs use the sidebar icon size.";
+        readonly start: "One decorative icon that overrides icon-name.";
       };
       readonly tag: "ki-sidebar-item";
       readonly whenNotToUse: "for commands, nested controls, or standalone links outside the sidebar.";
@@ -4167,13 +4157,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts.";
     };
     readonly "ki-stack": {
-      readonly description: "An invisible flex container for one row or column with Kimen spacing steps.";
+      readonly description: "A passive flex layout for content on one axis.";
       readonly events: {};
       readonly props: {
         readonly align: {
           readonly type: "enum";
           readonly values: readonly ["baseline", "center", "end", "start", "stretch"];
-          readonly description: "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.";
+          readonly description: "Cross-axis alignment, stretch by default.";
           readonly default: "stretch";
         };
         readonly direction: {
@@ -4191,12 +4181,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly justify: {
           readonly type: "enum";
           readonly values: readonly ["between", "center", "end", "start"];
-          readonly description: "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.";
+          readonly description: "Main-axis distribution, start by default. Use between to distribute spare space.";
           readonly default: "start";
         };
         readonly wrap: {
           readonly type: "boolean";
-          readonly description: "Allows items to continue on a new flex line when space runs out. Defaults to false.";
+          readonly description: "Allow items to continue on a new line. Defaults to false.";
           readonly default: false;
         };
       };
@@ -4204,8 +4194,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "The content in reading order. A direct child with data-grow takes a share of free space.";
       };
       readonly tag: "ki-stack";
-      readonly whenNotToUse: "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.";
-      readonly whenToUse: "keep the same spacing in hand-written and generated layouts.";
+      readonly whenNotToUse: "for page shells, painted grouping (use ki-card), or tabular data.";
+      readonly whenToUse: "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing.";
     };
     readonly "ki-stat": {
       readonly description: "A key metric with an optional comparison against a reference period.";
@@ -4449,12 +4439,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Visible label and accessible name. The label collapses when empty.";
+        readonly "": "Label content. This is the accessible name source.";
         readonly end: "Trailing value outside the label.";
       };
       readonly tag: "ki-switch";
       readonly whenNotToUse: "selections collected for later form submission; use\nki-checkbox for recorded choices, ki-radio-group for mutually exclusive\nchoices, and ki-button for actions.";
-      readonly whenToUse: "binary settings whose change takes effect immediately. Give the\nswitch a visible label or an accessible name from its context.";
+      readonly whenToUse: "binary settings whose change takes effect immediately, always\nwith a slotted label.";
     };
     readonly "ki-tab": {
       readonly description: "One selectable tab inside a `ki-tabs` view switcher.";
@@ -5006,7 +4996,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "show which tool ran, its state and duration, and let the reader\ninspect the supplied input, output or error. Use a conversation log for status updates.";
     };
     readonly "ki-toolbar": {
-      readonly description: "Brings frequent page actions together in a floating pill or docked surface.";
+      readonly description: "Groups frequent page actions in a floating, docked, or inline toolbar.";
       readonly events: {};
       readonly props: {
         readonly "hide-on-scroll": {
@@ -5022,7 +5012,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly orientation: {
           readonly type: "enum";
           readonly values: readonly ["horizontal", "vertical"];
-          readonly description: "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.";
+          readonly description: "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.";
           readonly default: "horizontal";
         };
         readonly tone: {
@@ -5033,8 +5023,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly variant: {
           readonly type: "enum";
-          readonly values: readonly ["docked", "floating"];
-          readonly description: "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking.";
+          readonly values: readonly ["docked", "floating", "inline"];
+          readonly description: "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge.";
           readonly default: "floating";
         };
       };
@@ -5099,7 +5089,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "navigation-label": {
           readonly type: "string";
-          readonly description: "Accessible name for the compact header's disclosure button. Override for localization.";
+          readonly description: "Accessible name for the compact navigation button and menu. Override for localization.";
           readonly default: "Open navigation";
         };
         readonly "overflow-label": {
@@ -5126,7 +5116,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly subtitle: {
           readonly type: "string";
-          readonly description: "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.";
+          readonly description: "Supporting text displayed under the screen heading.";
           readonly default: "";
         };
         readonly title: {
@@ -5148,7 +5138,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". Below the collapse point, a disclosure button reveals\nthese links in the named navigation landmark. Opening leaves focus on the\nbutton. Tab follows the links in authored order, and Escape closes the panel\nand returns focus to the button. The component preserves the links' authored\nattributes in every state. They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.";
+        readonly "": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.";
         readonly actions: "Header: global actions. App bar: up to three inline; additional direct named buttons or links go into overflow.";
         readonly brand: "Header mode: the brand link or wordmark. Page link rules reach it\nas they reach the primary links.";
         readonly leading: "App bar: a named Back or Open navigation control.";

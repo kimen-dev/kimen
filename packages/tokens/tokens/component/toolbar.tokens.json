@@ -3,8 +3,13 @@
     "toolbar": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.card.bg}",
         "$description": "Background of the standard toolbar."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{ki.card.border-color}",
+        "$description": "Hairline edge color."
       },
       "fg": {
         "$type": "color",
@@ -33,33 +38,38 @@
       },
       "radius": {
         "$type": "dimension",
-        "$value": "{ki.radius.round}",
-        "$description": "Radius of the floating pill."
+        "$value": "{ki.radius.component.lg}",
+        "$description": "Floating and inline corner radius."
       },
       "shadow": {
         "$type": "shadow",
         "$value": "{ki.elevation.e3}",
-        "$description": "Resting elevation of the floating pill."
+        "$description": "Floating toolbar shadow."
       },
       "height": {
         "$type": "dimension",
-        "$value": "{ki.layout.spacing.18xl}",
-        "$description": "Minimum height of the docked toolbar before its safe area."
+        "$value": "{ki.button.lg.height}",
+        "$description": "Minimum height derived from ki-button lg."
+      },
+      "undocked-min-height": {
+        "$type": "dimension",
+        "$value": "{ki.toolbar.height}",
+        "$description": "Floating and inline minimum height."
       },
       "padding": {
         "$type": "dimension",
-        "$value": "{ki.layout.spacing.md}",
+        "$value": "{ki.space.md}",
         "$description": "Toolbar surface padding."
       },
       "gap": {
         "$type": "dimension",
-        "$value": "{ki.layout.spacing.xs}",
+        "$value": "{ki.space.xs}",
         "$description": "Gap between toolbar actions."
       },
       "fab-gap": {
         "$type": "dimension",
         "$value": "{ki.layout.spacing.md}",
-        "$description": "Gap between a floating pill and its companion FAB."
+        "$description": "Gap between a floating toolbar and its companion FAB."
       },
       "docked-radius": {
         "$type": "dimension",

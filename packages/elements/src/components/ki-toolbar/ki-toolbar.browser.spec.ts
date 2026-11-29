@@ -1,5 +1,6 @@
 // @spec:111-ki-toolbar
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
@@ -21,7 +22,7 @@ beforeAll(() => {
   defineIconButton();
   defineDivider();
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = `${tokensCss}\n${material3Css}`;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -72,7 +73,7 @@ async function expectOpacity(toolbar: HTMLElement, opacity: string) {
   await expect.poll(() => getComputedStyle(toolbar).opacity).toBe(opacity);
 }
 
-it('S1: lays out a floating toolbar as a pill', async () => {
+it('S1: lays out a floating toolbar on a rounded surface', async () => {
   const { surface } = await mount();
   const bold = rendered('Bold').getBoundingClientRect();
   const link = rendered('Insert link').getBoundingClientRect();
@@ -92,7 +93,7 @@ it('S2: docks horizontally across the bottom edge with safe-area padding', async
   expect(rect.left).toBeCloseTo(0, 0);
   expect(rect.right).toBeCloseTo(document.documentElement.clientWidth, 0);
   expect(rect.bottom).toBeCloseTo(document.documentElement.clientHeight, 0);
-  expect(rect.height).toBeGreaterThanOrEqual(64 + safeArea);
+  expect(rect.height).toBeGreaterThanOrEqual(48 + safeArea);
   expect(Number.parseFloat(css.paddingBlockEnd)).toBeCloseTo(
     Number.parseFloat(css.paddingBlockStart) + safeArea,
   );
@@ -103,6 +104,69 @@ it('S2: docks horizontally across the bottom edge with safe-area padding', async
     rendered('Insert link').getBoundingClientRect().top,
   );
 });
+
+it('S19: groups inline actions between sections without exposing a companion', async () => {
+  const { toolbar, surface } = await mount(
+    'variant="inline" orientation="vertical"',
+    `<button type="button">Zoom in</button>
+     <button type="button">Zoom out</button>
+     <button type="button" slot="fab">Reset zoom</button>`,
+    '<p>Viewer controls</p>',
+    '<p>Viewer content</p>',
+  );
+  const rect = toolbar.getBoundingClientRect();
+  const previous = toolbar.previousElementSibling?.getBoundingClientRect();
+  const next = toolbar.nextElementSibling?.getBoundingClientRect();
+  expect(rect.top).toBeGreaterThanOrEqual(previous?.bottom ?? Infinity);
+  expect(rect.bottom).toBeLessThanOrEqual(next?.top ?? -Infinity);
+  expect(surface.getAttribute('aria-orientation')).toBe('vertical');
+  expect(rendered('Zoom in').getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    rendered('Zoom out').getBoundingClientRect().top,
+  );
+  await expect.element(action('Reset zoom')).not.toBeInTheDocument();
+  rendered('Zoom in').focus();
+  await userEvent.keyboard('{ArrowDown}');
+  expect(document.activeElement).toBe(rendered('Zoom out'));
+});
+
+it.each(['onmars', 'material3'])(
+  'S20: shows the same corner and edge on inline and floating toolbars in %s',
+  async (theme) => {
+    await browser.emulateReducedMotion('reduce');
+    try {
+      const { surface: inline } = await mount(
+        `variant="inline" data-ki-theme="${theme}"`,
+        nativeActions,
+        `<ki-toolbar label="Floating" data-ki-theme="${theme}">${nativeActions}</ki-toolbar>`,
+      );
+      const floatingRole = page.getByRole('toolbar', { name: 'Floating' });
+      await expect.element(floatingRole).toBeVisible();
+      const floating = floatingRole.element() as HTMLElement;
+      const inlineCss = getComputedStyle(inline);
+      const floatingCss = getComputedStyle(floating);
+      const probe = document.createElement('span');
+      probe.hidden = true;
+      probe.style.color =
+        theme === 'onmars' ? 'var(--ki-card-border-color)' : 'var(--ki-outline-none)';
+      inline.append(probe);
+      expect(inlineCss.outlineColor).toBe(getComputedStyle(probe).color);
+      expect(inlineCss.outlineColor).toBe(floatingCss.outlineColor);
+      expect(inlineCss.borderStartStartRadius).toBe(floatingCss.borderStartStartRadius);
+      expect(inlineCss.minBlockSize).toBe(floatingCss.minBlockSize);
+      expect(inlineCss.boxShadow).toBe('none');
+      expect(floatingCss.boxShadow).not.toBe('none');
+      if (theme === 'onmars') {
+        expect(inlineCss.minBlockSize).toBe('48px');
+        expect(inlineCss.borderStartStartRadius).toBe('12px');
+        expect(inlineCss.outlineWidth).toBe('1px');
+      } else {
+        expect(inlineCss.minBlockSize).toBe('0px');
+      }
+    } finally {
+      await browser.emulateReducedMotion(null);
+    }
+  },
+);
 
 it('S3: gives a floating companion action its own Tab stop after the toolbar', async () => {
   const { surface } = await mount(

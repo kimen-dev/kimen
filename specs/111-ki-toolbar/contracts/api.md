@@ -3,7 +3,7 @@
 | Property | Type | Default | Behavior |
 | --- | --- | --- | --- |
 | `label` | string | Required | Gives the toolbar its accessible name. |
-| `variant` | `floating\|docked` | `floating` | Docked spans the viewport's bottom edge. Use a different screen for MobileNav. |
+| `variant` | `floating\|docked\|inline` | `floating` | Floating has elevation. Inline sits in page flow without elevation. Docked spans the viewport's bottom edge. |
 | `orientation` | `horizontal\|vertical` | `horizontal` | Docked always presents a horizontal toolbar. |
 | `tone` | `standard\|vibrant` | `standard` | Vibrant uses the accent container palette. |
 | `hide-on-scroll` | boolean | false | Scroll down to hide. Scroll up or focus an action to reveal. |

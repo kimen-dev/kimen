@@ -40462,8 +40462,7 @@
         {
           "name": "--ki-search-bar-bg",
           "description": "Fill of the collapsed and docked bar.",
-          "default": "var(--ki-input-rest-bg)",
-          "material3Default": "var(--ki-surface-s2)"
+          "default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-search-bar-bg-image",
@@ -40471,51 +40470,14 @@
           "default": "var(--ki-surface-image-none)"
         },
         {
-          "name": "--ki-search-bar-border",
-          "description": "Resting edge of the search bar.",
-          "default": "var(--ki-input-outlined-border)",
-          "material3Default": "var(--ki-surface-transparent)"
-        },
-        {
-          "name": "--ki-search-bar-border-width",
-          "description": "Edge width of the search bar.",
-          "default": "var(--ki-input-appearance-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-search-bar-fg",
           "description": "Query ink over the search bar.",
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-search-bar-focus-ring-inset",
-          "description": "Distance the focus ring of the search bar moves inside its edge.",
-          "default": "var(--ki-space-zero)",
-          "material3Default": "var(--ki-focus-ring-width)"
-        },
-        {
-          "name": "--ki-search-bar-focus-ring-offset",
-          "description": "Gap from the edge of the search bar to its focus ring.",
-          "default": "var(--ki-input-focus-ring-offset)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-search-bar-focus-shadow",
-          "description": "Halo around the focused search bar.",
-          "default": "var(--ki-input-focus-ring-shadow)",
-          "material3Default": "var(--ki-elevation-none)"
-        },
-        {
           "name": "--ki-search-bar-height",
-          "description": "Minimum height of the search bar.",
-          "default": "var(--ki-input-height)",
-          "material3Default": "var(--ki-layout-spacing-16xl)"
-        },
-        {
-          "name": "--ki-search-bar-hover-border",
-          "description": "Hovered edge of the search bar.",
-          "default": "var(--ki-input-hover-border)",
-          "material3Default": "var(--ki-surface-transparent)"
+          "description": "Minimum height of the search bar, 56px at the default root size.",
+          "default": "var(--ki-layout-spacing-16xl)"
         },
         {
           "name": "--ki-search-bar-placeholder",
@@ -40529,15 +40491,13 @@
         },
         {
           "name": "--ki-search-bar-radius",
-          "description": "Corner of the collapsed and docked bar.",
-          "default": "var(--ki-input-radius)",
-          "material3Default": "var(--ki-corner-search-bar)"
+          "description": "Pill corner of the collapsed and docked bar.",
+          "default": "var(--ki-corner-search-bar)"
         },
         {
           "name": "--ki-search-control-size",
-          "description": "Base size of a search bar action.",
-          "default": "var(--ki-icon-button-sm-size)",
-          "material3Default": "var(--ki-layout-spacing-13xl)"
+          "description": "Base size of actions and minimum height of search rows.",
+          "default": "var(--ki-layout-spacing-13xl)"
         },
         {
           "name": "--ki-search-group-heading-family",
@@ -40545,36 +40505,14 @@
           "default": "var(--ki-typography-family-heading)"
         },
         {
-          "name": "--ki-search-input-size",
-          "description": "Query font size in the search bar.",
-          "default": "var(--ki-input-font-size)",
-          "material3Default": "var(--ki-typography-size-body-2)"
-        },
-        {
           "name": "--ki-search-input-touch-size",
           "description": "Minimum input font size on coarse pointers to avoid focus zoom.",
           "default": "var(--ki-layout-spacing-3xl)"
         },
         {
-          "name": "--ki-search-modal-bar-height",
-          "description": "Minimum height of the fullscreen bar.",
-          "default": "var(--ki-layout-spacing-16xl)"
-        },
-        {
-          "name": "--ki-search-modal-bg",
-          "description": "Fill of the fullscreen dialog.",
-          "default": "var(--ki-surface-s1)"
-        },
-        {
-          "name": "--ki-search-modal-option-active-bg",
-          "description": "Fill of a hovered or active fullscreen option.",
-          "default": "var(--ki-surface-s2)"
-        },
-        {
           "name": "--ki-search-option-active-bg",
-          "description": "Fill of a hovered or active docked option.",
-          "default": "var(--ki-menu-item-hover-bg)",
-          "material3Default": "var(--ki-surface-s2)"
+          "description": "Fill of the focused or hovered suggestion.",
+          "default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-search-option-active-fg",
@@ -40587,48 +40525,19 @@
           "default": "var(--ki-text-supporting)"
         },
         {
-          "name": "--ki-search-option-radius",
-          "description": "Corner of a docked option.",
-          "default": "var(--ki-menu-item-radius)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-search-view-backdrop-filter",
           "description": "Complete backdrop filter for the search view.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
         },
         {
           "name": "--ki-search-view-bg",
-          "description": "Fill of the docked view.",
-          "default": "var(--ki-menu-bg)",
-          "material3Default": "var(--ki-surface-s1)"
+          "description": "Raised fill of the docked and full-screen view.",
+          "default": "var(--ki-surface-s1)"
         },
         {
           "name": "--ki-search-view-bg-image",
           "description": "Optional image painted over the view fill.",
           "default": "var(--ki-surface-image-none)"
-        },
-        {
-          "name": "--ki-search-view-border",
-          "description": "Edge of the docked view.",
-          "default": "var(--ki-menu-border)",
-          "material3Default": "var(--ki-surface-transparent)"
-        },
-        {
-          "name": "--ki-search-view-border-width",
-          "description": "Edge width of the docked view.",
-          "default": "var(--ki-menu-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-search-view-control-radius",
-          "description": "Corner of a view action.",
-          "default": "var(--ki-corner-search-bar)"
-        },
-        {
-          "name": "--ki-search-view-control-size",
-          "description": "Base size of dialog actions and result rows.",
-          "default": "var(--ki-layout-spacing-13xl)"
         },
         {
           "name": "--ki-search-view-divider",
@@ -40641,28 +40550,14 @@
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-search-view-gap",
-          "description": "Gap from the bar to the docked view.",
-          "default": "var(--ki-layout-spacing-xs)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-search-view-padding-inline",
-          "description": "Inline inset of the docked view.",
-          "default": "var(--ki-menu-padding)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-search-view-radius",
-          "description": "Corner of the docked view.",
-          "default": "var(--ki-menu-radius)",
-          "material3Default": "var(--ki-corner-search-view)"
+          "description": "Corner for the docked view.",
+          "default": "var(--ki-corner-search-view)"
         },
         {
           "name": "--ki-search-view-shadow",
           "description": "Resting elevation of the docked view.",
-          "default": "var(--ki-menu-shadow)",
-          "material3Default": "var(--ki-elevation-e3)"
+          "default": "var(--ki-elevation-e3)"
         },
         {
           "name": "--ki-search-view-supporting-fg",
@@ -54954,7 +54849,7 @@
       "filePath": "src/components/ki-toolbar/ki-toolbar.tsx",
       "encapsulation": "shadow",
       "tag": "ki-toolbar",
-      "docs": "Brings frequent page actions together in a floating pill or docked surface.",
+      "docs": "Groups frequent page actions in a floating, docked, or inline toolbar.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -54978,7 +54873,7 @@
         }
       ],
       "usage": {
-        "examples": "# Toolbar examples\n\n## Formatting controls\n\n```html\n<ki-toolbar label=\"Formatting\">\n  <ki-button variant=\"ghost\">Bold</ki-button>\n  <ki-divider orientation=\"vertical\"></ki-divider>\n  <ki-button variant=\"ghost\">Insert link</ki-button>\n</ki-toolbar>\n```\n\nGive icon-only actions their own label. With ToggleIconButton available, a\n`ki-icon-button` with `toggle`, `selected` and `label=\"Bold\"` owns the\npressed state and activation of the Bold command.\n\n## Docked message actions\n\n```html\n<ki-toolbar label=\"Message actions\" variant=\"docked\" tone=\"vibrant\" hide-on-scroll>\n  <ki-button variant=\"ghost\">Archive</ki-button>\n  <ki-button variant=\"ghost\">Mark unread</ki-button>\n</ki-toolbar>\n```\n\nReserve the bottom edge for the toolbar and leave space for its minimum\nheight plus `env(safe-area-inset-bottom, 0px)` below page content. Use this\nvariant on compact pages without MobileNav.\n\n## Floating with a FAB\n\nWhen `ki-fab` is available, register it alongside the toolbar and buttons\nwhen using direct imports. Give the FAB a label and use its named slot.\n\n```html\n<ki-toolbar label=\"Message actions\" tone=\"vibrant\">\n  <ki-button variant=\"ghost\">Archive</ki-button>\n  <ki-fab slot=\"fab\" label=\"Reply\"></ki-fab>\n</ki-toolbar>\n```\n\nThis companion action follows the pill in the Tab sequence. Handle actions\non the slotted controls. The toolbar coordinates navigation and placement.\n"
+        "examples": "# Toolbar examples\n\nUse `variant=\"quaternary\"` for toolbar commands. Reserve `variant=\"ghost\"`\nfor actions presented as links.\n\n## Floating formatting controls\n\n```html\n<ki-toolbar label=\"Formatting\">\n  <ki-button variant=\"quaternary\" size=\"sm\">Bold</ki-button>\n  <ki-divider orientation=\"vertical\"></ki-divider>\n  <ki-button variant=\"quaternary\" size=\"sm\">Insert link</ki-button>\n</ki-toolbar>\n```\n\nGive icon-only actions their own label. With ToggleIconButton available, a\n`ki-icon-button` with `toggle`, `selected` and `label=\"Bold\"` owns the\npressed state and activation of the Bold command.\n\n## Inline view options\n\n```html\n<ki-toolbar variant=\"inline\" label=\"View options\">\n  <ki-button variant=\"quaternary\" size=\"sm\">Zoom in</ki-button>\n  <ki-button variant=\"quaternary\" size=\"sm\">Zoom out</ki-button>\n</ki-toolbar>\n```\n\nPlace the toolbar next to the content it controls. The inline surface sits\nin the page flow without a shadow.\n\n## Docked message actions\n\n```html\n<ki-toolbar label=\"Message actions\" variant=\"docked\" tone=\"vibrant\" hide-on-scroll>\n  <ki-button variant=\"quaternary\" size=\"sm\">Archive</ki-button>\n  <ki-button variant=\"quaternary\" size=\"sm\">Mark unread</ki-button>\n</ki-toolbar>\n```\n\nReserve the bottom edge for the toolbar and leave space for its minimum\nheight plus `env(safe-area-inset-bottom, 0px)` below page content. Use this\nvariant on compact pages without MobileNav.\n\n## Floating with a FAB\n\nWhen `ki-fab` is available, register it alongside the toolbar and buttons\nwhen using direct imports. Give the FAB a label and use its named slot.\n\n```html\n<ki-toolbar label=\"Message actions\" tone=\"vibrant\">\n  <ki-button variant=\"quaternary\" size=\"sm\">Archive</ki-button>\n  <ki-fab slot=\"fab\" label=\"Reply\"></ki-fab>\n</ki-toolbar>\n```\n\nThis companion action follows the toolbar in the Tab sequence. Handle actions\non the slotted controls. The toolbar coordinates navigation and placement.\n"
       },
       "props": [
         {
@@ -55050,7 +54945,7 @@
           "mutable": false,
           "attr": "orientation",
           "reflectToAttr": true,
-          "docs": "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.",
+          "docs": "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.",
           "docsTags": [
             {
               "name": "default",
@@ -55115,10 +55010,10 @@
         },
         {
           "name": "variant",
-          "type": "\"docked\" | \"floating\"",
+          "type": "\"docked\" | \"floating\" | \"inline\"",
           "complexType": {
             "original": "KiToolbarVariant",
-            "resolved": "\"docked\" | \"floating\"",
+            "resolved": "\"docked\" | \"floating\" | \"inline\"",
             "references": {
               "KiToolbarVariant": {
                 "location": "local",
@@ -55130,7 +55025,7 @@
           "mutable": false,
           "attr": "variant",
           "reflectToAttr": true,
-          "docs": "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking.",
+          "docs": "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge.",
           "docsTags": [
             {
               "name": "default",
@@ -55145,6 +55040,10 @@
             },
             {
               "value": "floating",
+              "type": "string"
+            },
+            {
+              "value": "inline",
               "type": "string"
             }
           ],
@@ -55196,6 +55095,11 @@
           "default": "var(--ki-space-xxs)"
         },
         {
+          "name": "--ki-outline-hairline-width",
+          "description": "Width of a hairline component surface edge.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
           "name": "--ki-toolbar-backdrop-filter",
           "description": "Complete backdrop filter behind the surface.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -55203,12 +55107,19 @@
         {
           "name": "--ki-toolbar-bg",
           "description": "Background of the standard toolbar.",
-          "default": "var(--ki-surface-s2)"
+          "default": "var(--ki-card-bg)",
+          "material3Default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-toolbar-bg-image",
           "description": "Optional image above the solid surface color.",
           "default": "var(--ki-surface-image-none)"
+        },
+        {
+          "name": "--ki-toolbar-border",
+          "description": "Hairline edge color.",
+          "default": "var(--ki-card-border-color)",
+          "material3Default": "var(--ki-outline-none)"
         },
         {
           "name": "--ki-toolbar-docked-padding-inline",
@@ -55222,7 +55133,7 @@
         },
         {
           "name": "--ki-toolbar-fab-gap",
-          "description": "Gap between a floating pill and its companion FAB.",
+          "description": "Gap between a floating toolbar and its companion FAB.",
           "default": "var(--ki-layout-spacing-md)"
         },
         {
@@ -55233,22 +55144,26 @@
         {
           "name": "--ki-toolbar-gap",
           "description": "Gap between toolbar actions.",
-          "default": "var(--ki-layout-spacing-xs)"
+          "default": "var(--ki-space-xs)",
+          "material3Default": "var(--ki-layout-spacing-xs)"
         },
         {
           "name": "--ki-toolbar-height",
-          "description": "Minimum height of the docked toolbar before its safe area.",
-          "default": "var(--ki-layout-spacing-18xl)"
+          "description": "Minimum height derived from ki-button lg.",
+          "default": "var(--ki-button-lg-height)",
+          "material3Default": "var(--ki-layout-spacing-18xl)"
         },
         {
           "name": "--ki-toolbar-padding",
           "description": "Toolbar surface padding.",
-          "default": "var(--ki-layout-spacing-md)"
+          "default": "var(--ki-space-md)",
+          "material3Default": "var(--ki-layout-spacing-md)"
         },
         {
           "name": "--ki-toolbar-radius",
-          "description": "Radius of the floating pill.",
-          "default": "var(--ki-radius-round)"
+          "description": "Floating and inline corner radius.",
+          "default": "var(--ki-radius-component-lg)",
+          "material3Default": "var(--ki-radius-round)"
         },
         {
           "name": "--ki-toolbar-scroll-duration",
@@ -55262,8 +55177,14 @@
         },
         {
           "name": "--ki-toolbar-shadow",
-          "description": "Resting elevation of the floating pill.",
+          "description": "Floating toolbar shadow.",
           "default": "var(--ki-elevation-e3)"
+        },
+        {
+          "name": "--ki-toolbar-undocked-min-height",
+          "description": "Floating and inline minimum height.",
+          "default": "var(--ki-toolbar-height)",
+          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-toolbar-vibrant-bg",
@@ -58025,7 +57946,7 @@
       "path": "src/components/ki-timeline-item/ki-timeline-item.tsx"
     },
     "src/components/ki-toolbar/ki-toolbar.tsx::KiToolbarVariant": {
-      "declaration": "export type KiToolbarVariant = 'floating' | 'docked';",
+      "declaration": "export type KiToolbarVariant = 'floating' | 'docked' | 'inline';",
       "docstring": "",
       "path": "src/components/ki-toolbar/ki-toolbar.tsx"
     },

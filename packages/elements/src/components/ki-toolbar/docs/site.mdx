@@ -1,27 +1,54 @@
 ---
 title: ki-toolbar
-description: Keep frequent page actions within reach with a floating or docked toolbar.
+description: Group frequent page actions in a floating, inline, or docked toolbar.
 ---
 
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
-Use a toolbar for a few related page actions. A floating toolbar is a pill
-that you place in your layout or over your content. Set
-`orientation="vertical"` when the actions run down the side of the content.
+Use a toolbar for a few related page actions. Use `variant="quaternary"`
+on buttons and icon buttons that run toolbar commands. Reserve
+`variant="ghost"` for actions presented as links.
+
+## Floating
+
+A floating toolbar has a raised surface. Place it where users need it, such
+as next to an editor. Set `orientation="vertical"` to stack the actions.
 
 <Demo code={`<ki-toolbar label="Formatting">
-  <ki-button variant="ghost" size="sm">Bold</ki-button>
+  <ki-button variant="quaternary" size="sm">Bold</ki-button>
   <ki-divider orientation="vertical"></ki-divider>
-  <ki-button variant="ghost" size="sm">Insert link</ki-button>
+  <ki-button variant="quaternary" size="sm">Insert link</ki-button>
 </ki-toolbar>`} />
 
 For a separate primary action, put a companion FAB in `slot="fab"`. It
-appears after the floating pill in reading order and has its own Tab stop.
+appears after the floating toolbar in reading order and has its own Tab stop.
+
+## Inline
+
+Use `variant="inline"` within the page flow. It uses the floating corner and
+edge without a shadow, and supports horizontal and vertical layouts.
+
+<Demo code={`<ki-toolbar variant="inline" label="View options">
+  <ki-button variant="quaternary" size="sm">Zoom in</ki-button>
+  <ki-button variant="quaternary" size="sm">Zoom out</ki-button>
+</ki-toolbar>`} />
+
+## Docked
+
 A docked toolbar uses the full bottom edge and includes the device's bottom
 safe area. Reserve that edge for its horizontal action group on compact
 screens and leave enough space below content for the bar. Use MobileNav
 on screens that need navigation at that edge.
+
+<Demo layout="block" code={`<div style="transform: translateZ(0); min-block-size: var(--ki-toolbar-height)">
+  <ki-toolbar variant="docked" label="Message actions">
+    <ki-button variant="quaternary" size="sm">Archive</ki-button>
+    <ki-button variant="quaternary" size="sm">Mark unread</ki-button>
+  </ki-toolbar>
+</div>`} />
+
+## Keyboard and scroll
 
 Supply a toolbar label, slot actions directly, and give every icon-only
 action a name. Tab enters on the most recently focused action. Arrow keys

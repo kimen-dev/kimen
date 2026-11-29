@@ -24,7 +24,7 @@ const meta = {
     hideOnScroll: false,
   },
   argTypes: {
-    variant: { control: 'select', options: ['floating', 'docked'] },
+    variant: { control: 'select', options: ['floating', 'docked', 'inline'] },
     orientation: { control: 'select', options: ['horizontal', 'vertical'] },
     tone: { control: 'select', options: ['standard', 'vibrant'] },
   },
@@ -34,7 +34,7 @@ export default meta;
 type Story = StoryObj<Args>;
 
 function iconAction(label: string, name: string) {
-  return h('ki-icon-button', { label, variant: 'ghost', size: 'sm' }, h('ki-icon', { name }));
+  return h('ki-icon-button', { label, variant: 'quaternary', size: 'sm' }, h('ki-icon', { name }));
 }
 
 export const Playground: Story = {
@@ -46,9 +46,7 @@ export const Playground: Story = {
       iconAction('Italic', 'italic'),
       h('ki-divider', {
         orientation:
-          args.orientation === 'vertical' && args.variant === 'floating'
-            ? 'horizontal'
-            : 'vertical',
+          args.orientation === 'vertical' && args.variant !== 'docked' ? 'horizontal' : 'vertical',
       }),
       iconAction('Insert link', 'link'),
     ),
@@ -58,6 +56,12 @@ export const Vertical: Story = {
   args: { label: 'Zoom', orientation: 'vertical' },
   render: (args) =>
     h('ki-toolbar', args, iconAction('Zoom in', 'zoom-in'), iconAction('Zoom out', 'zoom-out')),
+};
+
+export const Inline: Story = {
+  args: { label: 'Formatting', variant: 'inline' },
+  render: (args) =>
+    h('ki-toolbar', args, iconAction('Bold', 'bold'), iconAction('Italic', 'italic')),
 };
 
 export const FloatingWithCompanion: Story = {
@@ -85,7 +89,7 @@ export const Docked: Story = {
       {
         style: {
           transform: 'translateZ(0)',
-          minBlockSize: 'var(--ki-layout-spacing-18xl)',
+          minBlockSize: 'var(--ki-toolbar-height)',
         },
       },
       h(

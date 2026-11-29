@@ -1,10 +1,10 @@
 Feature: ki-toolbar groups the frequent actions of a page
 
   # S1
-  Scenario: A floating toolbar arranges actions in a pill
+  Scenario: A floating toolbar arranges actions on a rounded surface
     Given a toolbar labeled "Formatting" with Bold and Insert link
     When the toolbar is displayed
-    Then both actions appear side by side in a pill
+    Then both actions appear side by side on a rounded surface
 
   # S2
   Scenario: A docked toolbar spans the bottom of the screen
@@ -115,3 +115,17 @@ Feature: ki-toolbar groups the frequent actions of a page
     Given a toolbar where Bold is the current action and Insert link is available
     When Bold becomes disabled
     Then Insert link becomes the toolbar's tab stop
+
+  # S19
+  Scenario: An inline toolbar groups actions within the content
+    Given a vertical inline toolbar with Zoom in and Zoom out between two sections
+    When the page is displayed
+    Then the actions appear in a column between the sections
+    And only actions in the named group are displayed
+
+  # S20
+  Scenario: An inline toolbar shares the floating toolbar shape and edge
+    Given a page with inline and floating toolbars
+    When the page is displayed
+    Then both toolbars share the same corner radius and edge
+    And only the floating toolbar is elevated

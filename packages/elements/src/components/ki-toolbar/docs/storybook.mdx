@@ -5,13 +5,15 @@ import * as Stories from '../ki-toolbar.stories';
 
 # ki-toolbar
 
-Group frequent commands in a named toolbar. A floating pill fits where you
-place it and can run horizontally or vertically. A docked toolbar uses the
-bottom edge with safe-area padding.
+Group frequent commands in a named toolbar. Floating toolbars are elevated.
+Inline toolbars sit in page flow. Both can run horizontally or vertically.
+Docked toolbars use the bottom edge with safe-area padding. Use `quaternary`
+buttons for commands and reserve `ghost` for actions presented as links.
 
 <Canvas of={Stories.Playground} />
 <Canvas of={Stories.Vertical} />
 <Canvas of={Stories.FloatingWithCompanion} />
+<Canvas of={Stories.Inline} />
 <Canvas of={Stories.Docked} />
 
 Tab enters the action group once, then reaches the companion in the floating

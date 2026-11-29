@@ -1,12 +1,15 @@
 # Toolbar examples
 
-## Formatting controls
+Use `variant="quaternary"` for toolbar commands. Reserve `variant="ghost"`
+for actions presented as links.
+
+## Floating formatting controls
 
 ```html
 <ki-toolbar label="Formatting">
-  <ki-button variant="ghost">Bold</ki-button>
+  <ki-button variant="quaternary" size="sm">Bold</ki-button>
   <ki-divider orientation="vertical"></ki-divider>
-  <ki-button variant="ghost">Insert link</ki-button>
+  <ki-button variant="quaternary" size="sm">Insert link</ki-button>
 </ki-toolbar>
 ```
 
@@ -14,12 +17,24 @@ Give icon-only actions their own label. With ToggleIconButton available, a
 `ki-icon-button` with `toggle`, `selected` and `label="Bold"` owns the
 pressed state and activation of the Bold command.
 
+## Inline view options
+
+```html
+<ki-toolbar variant="inline" label="View options">
+  <ki-button variant="quaternary" size="sm">Zoom in</ki-button>
+  <ki-button variant="quaternary" size="sm">Zoom out</ki-button>
+</ki-toolbar>
+```
+
+Place the toolbar next to the content it controls. The inline surface sits
+in the page flow without a shadow.
+
 ## Docked message actions
 
 ```html
 <ki-toolbar label="Message actions" variant="docked" tone="vibrant" hide-on-scroll>
-  <ki-button variant="ghost">Archive</ki-button>
-  <ki-button variant="ghost">Mark unread</ki-button>
+  <ki-button variant="quaternary" size="sm">Archive</ki-button>
+  <ki-button variant="quaternary" size="sm">Mark unread</ki-button>
 </ki-toolbar>
 ```
 
@@ -34,10 +49,10 @@ when using direct imports. Give the FAB a label and use its named slot.
 
 ```html
 <ki-toolbar label="Message actions" tone="vibrant">
-  <ki-button variant="ghost">Archive</ki-button>
+  <ki-button variant="quaternary" size="sm">Archive</ki-button>
   <ki-fab slot="fab" label="Reply"></ki-fab>
 </ki-toolbar>
 ```
 
-This companion action follows the pill in the Tab sequence. Handle actions
+This companion action follows the toolbar in the Tab sequence. Handle actions
 on the slotted controls. The toolbar coordinates navigation and placement.

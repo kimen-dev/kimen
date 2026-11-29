@@ -1,10 +1,28 @@
 {
   "ki": {
     "toolbar": {
+      "bg": {
+        "$value": "{ki.surface.s2}"
+      },
+      "border": {
+        "$value": "{ki.outline.none}"
+      },
       "radius": {
         "$type": "dimension",
         "$value": "{ki.radius.round}",
-        "$description": "Radius of the floating pill on the Material 3 shape scale."
+        "$description": "Floating and inline corner radius on the Material 3 shape scale."
+      },
+      "height": {
+        "$value": "{ki.layout.spacing.18xl}"
+      },
+      "undocked-min-height": {
+        "$value": "{ki.space.zero}"
+      },
+      "padding": {
+        "$value": "{ki.layout.spacing.md}"
+      },
+      "gap": {
+        "$value": "{ki.layout.spacing.xs}"
       }
     }
   }
