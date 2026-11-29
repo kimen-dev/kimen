@@ -462,7 +462,7 @@ export const catalogGuidance: CatalogGuidance = {
       "tone": "Use danger when approval is destructive. Unknown values use neutral."
     },
     "slots": {
-      "": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list."
+      "": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns."
     },
     "whenNotToUse": "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.",
     "whenToUse": "Show the exact action and the details a person needs before\ngranting permission. A trusted host maps the two decision events to its\ndeclared actions and records the outcome in state."
@@ -600,10 +600,11 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-drawer": {
     "description": "An edge-aligned sheet for a focused task that keeps the current page in context.",
     "events": {
-      "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason."
+      "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'."
     },
     "props": {
       "close-label": "Accessible name for the built-in Close button. Translate this for localized interfaces.",
+      "close-on-backdrop": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.",
       "heading": "Title and accessible name. Provide a heading whenever the drawer opens.",
       "modal": "Makes the page behind the sheet inert. Set modal=\"false\" for continued page interaction.",
       "open": "Reflected live state. Setting it to false requests dismissal and may be vetoed.",
@@ -1052,7 +1053,7 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "label": "Accessible name of the landmark. Supply a distinct name when the page\nhas more than one navigation landmark.",
-      "variant": "Place the bar edge to edge or inset it as a raised pill."
+      "variant": "Place the bar edge to edge or inset it as a raised surface."
     },
     "slots": {
       "": "Three to five direct ki-mobile-nav-item destinations."
@@ -1588,20 +1589,20 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts."
   },
   "ki-stack": {
-    "description": "A passive flex layout for content on one axis.",
+    "description": "An invisible flex container for one row or column with Kimen spacing steps.",
     "events": {},
     "props": {
-      "align": "Cross-axis alignment, stretch by default.",
+      "align": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
       "direction": "Main axis, column by default.",
       "gap": "Kimen spacing step, md by default. Unsupported values keep the default gap.",
-      "justify": "Main-axis distribution, start by default. Use between to distribute spare space.",
-      "wrap": "Allow items to continue on a new line. Defaults to false."
+      "justify": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
+      "wrap": "Allows items to continue on a new flex line when space runs out. Defaults to false."
     },
     "slots": {
       "": "The content in reading order. A direct child with data-grow takes a share of free space."
     },
-    "whenNotToUse": "for page shells, painted grouping (use ki-card), or tabular data.",
-    "whenToUse": "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing."
+    "whenNotToUse": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.",
+    "whenToUse": "keep the same spacing in hand-written and generated layouts."
   },
   "ki-stat": {
     "description": "A key metric with an optional comparison against a reference period.",
@@ -1627,7 +1628,7 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "label": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text (FR-003, FR-008). The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region, FR-005).",
-      "ring": "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.",
+      "ring": "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.",
       "tone": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007)."
     },
     "slots": {},
@@ -1710,11 +1711,11 @@ export const catalogGuidance: CatalogGuidance = {
       "value": "Form-data value submitted while on. Omit for native checkbox parity: the\nsubmitted value defaults to `on`.\nWhen to use: submit a domain-specific value instead of the default `on`.\nWhen NOT to use: do not set a value to represent off; off contributes\nnothing."
     },
     "slots": {
-      "": "Label content. This is the accessible name source.",
+      "": "Visible label and accessible name. The label collapses when empty.",
       "end": "Trailing value outside the label."
     },
     "whenNotToUse": "selections collected for later form submission; use\nki-checkbox for recorded choices, ki-radio-group for mutually exclusive\nchoices, and ki-button for actions.",
-    "whenToUse": "binary settings whose change takes effect immediately, always\nwith a slotted label."
+    "whenToUse": "binary settings whose change takes effect immediately. Give the\nswitch a visible label or an accessible name from its context."
   },
   "ki-tab": {
     "description": "One selectable tab inside a `ki-tabs` view switcher.",
@@ -1977,18 +1978,18 @@ export const catalogGuidance: CatalogGuidance = {
       "collapse-at": "CSS length below which navigation collapses and single-row app bars can center their title.\n`none` keeps links visible. If they do not fit beside the brand and actions,\nthey wrap across the full width below them.",
       "heading-level": "Native heading level for the screen title. Use 1 through 6 to fit the page outline.",
       "label": "Accessible name of the header's primary navigation landmark. Override for localization.",
-      "navigation-label": "Accessible name for the compact navigation button and menu. Override for localization.",
+      "navigation-label": "Accessible name for the compact header's disclosure button. Override for localization.",
       "overflow-label": "Accessible name for the app-bar overflow button and menu. Override for localization.",
       "scroll-behavior": "Tint on scroll with elevate, also shrink tall bars with collapse, or opt out with none.",
       "size": "Bar size. Only app-bar mode has large and extra-large two-row sizes.",
       "sticky": "Keep the bar at the block start of the scroll container and draw a bottom border.",
-      "subtitle": "Supporting text displayed under the screen heading.",
+      "subtitle": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
       "title": "Screen heading, set with the HTML title attribute or the screenTitle property.",
       "title-align": "Center a compact single-row title when the app bar has at most one action.",
       "variant": "Header for primary navigation, or app-bar for the current screen. Defaults to header."
     },
     "slots": {
-      "": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.",
+      "": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". Below the collapse point, a disclosure button reveals\nthese links in the named navigation landmark. Opening leaves focus on the\nbutton. Tab follows the links in authored order, and Escape closes the panel\nand returns focus to the button. The component preserves the links' authored\nattributes in every state. They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.",
       "actions": "Header: global actions. App bar: up to three inline; additional direct named buttons or links go into overflow.",
       "brand": "Header mode: the brand link or wordmark. Page link rules reach it\nas they reach the primary links.",
       "leading": "App bar: a named Back or Open navigation control.",

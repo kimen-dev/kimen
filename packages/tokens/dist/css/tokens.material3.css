@@ -538,6 +538,9 @@
   --ki-input-sm-radius:var(--ki-radius-component-xs);
   --ki-input-lg-radius:var(--ki-radius-component-xs);
   --ki-input-xl-radius:var(--ki-radius-component-xs);
+  --ki-list-padding:var(--ki-space-zero);
+  --ki-list-gap:var(--ki-space-zero);
+  --ki-list-radius:var(--ki-radius-0);
   --ki-list-item-min-height:var(--ki-space-14xl);
   --ki-list-item-min-height-multiline:var(--ki-space-18xl);
   --ki-list-item-padding-inline:var(--ki-space-3xl);
@@ -658,6 +661,7 @@
   --ki-switch-well-bg-end:var(--ki-color-transparent-black);
   --ki-switch-thumb-radius:var(--ki-radius-round);
   --ki-switch-border-width:var(--ki-space-xxs);
+  --ki-switch-min-target:var(--ki-space-15xl);
   --ki-switch-unchecked-rest-track:var(--ki-surface-s3);
   --ki-switch-unchecked-rest-thumb:var(--ki-outline-high-em);
   --ki-switch-unchecked-hover-track:var(--ki-surface-s4);
@@ -676,6 +680,7 @@
   --ki-switch-sm-thumb-inset:var(--ki-space-xs);
   --ki-switch-sm-track-radius:var(--ki-radius-round);
   --ki-switch-sm-thumb-radius:var(--ki-radius-round);
+  --ki-switch-sm-min-target:var(--ki-space-15xl);
   --ki-switch-lg-track-width:var(--ki-space-15xl);
   --ki-switch-lg-track-height:var(--ki-space-10xl);
   --ki-switch-lg-control-width:var(--ki-space-15xl);
@@ -684,7 +689,7 @@
   --ki-switch-lg-thumb-inset:var(--ki-space-xs);
   --ki-switch-lg-track-radius:var(--ki-radius-round);
   --ki-switch-lg-thumb-radius:var(--ki-radius-round);
-  --ki-switch-lg-min-target:var(--ki-space-9xl);
+  --ki-switch-lg-min-target:var(--ki-space-15xl);
   --ki-switch-xl-track-width:var(--ki-space-15xl);
   --ki-switch-xl-control-width:var(--ki-space-15xl);
   --ki-switch-xl-control-height:var(--ki-space-10xl);
@@ -692,7 +697,7 @@
   --ki-switch-xl-track-radius:var(--ki-radius-round);
   --ki-switch-xl-well-radius:var(--ki-radius-component-md);
   --ki-switch-xl-thumb-radius:var(--ki-radius-round);
-  --ki-switch-xl-min-target:var(--ki-space-9xl);
+  --ki-switch-xl-min-target:var(--ki-space-15xl);
   --ki-tab-panel-padding-block:var(--ki-space-7xl);
   --ki-tab-panel-padding-inline:var(--ki-space-7xl);
   --ki-tab-min-block-size:var(--ki-space-7xl);

@@ -68,7 +68,7 @@
       "subtitle": {
         "default": "''",
         "deprecatedSince": null,
-        "description": "Supporting text displayed under the screen heading.",
+        "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -142,7 +142,7 @@
       "--ki-app-bar-lg-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Expanded height of a large app bar.",
+        "description": "Minimum expanded height of a large app bar.",
         "replacement": null,
         "required": false,
         "type": null
@@ -222,7 +222,7 @@
       "--ki-app-bar-xl-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Expanded height of an extra-large app bar.",
+        "description": "Minimum expanded height of an extra-large app bar.",
         "replacement": null,
         "required": false,
         "type": null
@@ -238,7 +238,7 @@
       "--ki-elevation-e3": {
         "default": null,
         "deprecatedSince": null,
-        "description": "MarsUI Elevation/e3 (cumulative: e2 layers plus 0/20/20/-12).",
+        "description": "Elevation e3 shadow for floating surfaces such as menus.",
         "replacement": null,
         "required": false,
         "type": null
@@ -334,7 +334,7 @@
       "--ki-motion-duration-medium-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base).",
+        "description": "Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms.",
         "replacement": null,
         "required": false,
         "type": null
@@ -757,7 +757,7 @@
       "subtitle": {
         "default": "''",
         "deprecatedSince": null,
-        "description": "Supporting text displayed under the screen heading.",
+        "description": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
         "replacement": null,
         "required": false,
         "type": "string"

@@ -1592,6 +1592,11 @@ export namespace Components {
          */
         "closeLabel"?: string;
         /**
+          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
+          * @default true
+         */
+        "closeOnBackdrop": boolean;
+        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -2619,7 +2624,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Place the bar edge to edge or inset it as a raised pill.
+          * Place the bar edge to edge or inset it as a raised surface.
           * @default 'fixed'
          */
         "variant": KiMobileNavVariant;
@@ -3877,15 +3882,14 @@ export namespace Components {
         "variant": 'ring' | 'dots';
     }
     /**
-     * A passive flex layout for content on one axis.
-     * @whenToUse arrange content in a vertical sequence or a horizontal row with
-     * consistent token spacing.
-     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
+     * An invisible flex container for one row or column with Kimen spacing steps.
+     * @whenToUse keep the same spacing in hand-written and generated layouts.
+     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface KiStack {
         /**
-          * Cross-axis alignment, stretch by default.
+          * Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
           * @default 'stretch'
          */
         "align": KiStackAlign;
@@ -3900,12 +3904,12 @@ export namespace Components {
          */
         "gap": KiLayoutGap;
         /**
-          * Main-axis distribution, start by default. Use between to distribute spare space.
+          * Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
           * @default 'start'
          */
         "justify": KiStackJustify;
         /**
-          * Allow items to continue on a new line. Defaults to false.
+          * Allows items to continue on a new flex line when space runs out. Defaults to false.
           * @default false
          */
         "wrap": boolean;
@@ -3984,7 +3988,7 @@ export namespace Components {
          */
         "label"?: string;
         /**
-          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
+          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
           * @default false
          */
         "ring": boolean;
@@ -4128,8 +4132,8 @@ export namespace Components {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -4802,7 +4806,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Accessible name for the compact navigation button and menu. Override for localization.
+          * Accessible name for the compact header's disclosure button. Override for localization.
           * @default 'Open navigation'
          */
         "navigationLabel": string;
@@ -4832,7 +4836,7 @@ export namespace Components {
          */
         "sticky": boolean;
         /**
-          * Supporting text displayed under the screen heading.
+          * Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
           * @default ''
          */
         "subtitle": string;
@@ -6689,10 +6693,9 @@ declare global {
         new (): HTMLKiSpinnerElement;
     };
     /**
-     * A passive flex layout for content on one axis.
-     * @whenToUse arrange content in a vertical sequence or a horizontal row with
-     * consistent token spacing.
-     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
+     * An invisible flex container for one row or column with Kimen spacing steps.
+     * @whenToUse keep the same spacing in hand-written and generated layouts.
+     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface HTMLKiStackElement extends Components.KiStack, HTMLStencilElement {
@@ -6821,8 +6824,8 @@ declare global {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -8865,6 +8868,11 @@ declare namespace LocalJSX {
          */
         "closeLabel"?: string;
         /**
+          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
+          * @default true
+         */
+        "closeOnBackdrop"?: boolean;
+        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -8874,7 +8882,7 @@ declare namespace LocalJSX {
          */
         "modal"?: boolean;
         /**
-          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. The event carries the reason in detail.reason.
+          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. A scrim click reports detail.reason as 'backdrop'.
          */
         "onKi-close"?: (event: KiDrawerCustomEvent<KiDrawerCloseDetail>) => void;
         /**
@@ -9964,7 +9972,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Place the bar edge to edge or inset it as a raised pill.
+          * Place the bar edge to edge or inset it as a raised surface.
           * @default 'fixed'
          */
         "variant"?: KiMobileNavVariant;
@@ -11312,15 +11320,14 @@ declare namespace LocalJSX {
         "variant"?: 'ring' | 'dots';
     }
     /**
-     * A passive flex layout for content on one axis.
-     * @whenToUse arrange content in a vertical sequence or a horizontal row with
-     * consistent token spacing.
-     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
+     * An invisible flex container for one row or column with Kimen spacing steps.
+     * @whenToUse keep the same spacing in hand-written and generated layouts.
+     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface KiStack {
         /**
-          * Cross-axis alignment, stretch by default.
+          * Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
           * @default 'stretch'
          */
         "align"?: KiStackAlign;
@@ -11335,12 +11342,12 @@ declare namespace LocalJSX {
          */
         "gap"?: KiLayoutGap;
         /**
-          * Main-axis distribution, start by default. Use between to distribute spare space.
+          * Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
           * @default 'start'
          */
         "justify"?: KiStackJustify;
         /**
-          * Allow items to continue on a new line. Defaults to false.
+          * Allows items to continue on a new flex line when space runs out. Defaults to false.
           * @default false
          */
         "wrap"?: boolean;
@@ -11419,7 +11426,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
+          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
           * @default false
          */
         "ring"?: boolean;
@@ -11567,8 +11574,8 @@ declare namespace LocalJSX {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
-     * @whenToUse binary settings whose change takes effect immediately, always
-     * with a slotted label.
+     * @whenToUse binary settings whose change takes effect immediately. Give the
+     * switch a visible label or an accessible name from its context.
      * @whenNotToUse selections collected for later form submission; use
      * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
      * choices, and ki-button for actions.
@@ -12277,7 +12284,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Accessible name for the compact navigation button and menu. Override for localization.
+          * Accessible name for the compact header's disclosure button. Override for localization.
           * @default 'Open navigation'
          */
         "navigationLabel"?: string;
@@ -12307,7 +12314,7 @@ declare namespace LocalJSX {
          */
         "sticky"?: boolean;
         /**
-          * Supporting text displayed under the screen heading.
+          * Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
           * @default ''
          */
         "subtitle"?: string;
@@ -12715,6 +12722,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "size": string;
         "modal": boolean;
+        "closeOnBackdrop": boolean;
         "closeLabel": string;
     }
     interface KiEmptyStateAttributes {
@@ -14269,10 +14277,9 @@ declare module "@stencil/core" {
              */
             "ki-spinner": LocalJSX.IntrinsicElements["ki-spinner"] & JSXBase.HTMLAttributes<HTMLKiSpinnerElement>;
             /**
-             * A passive flex layout for content on one axis.
-             * @whenToUse arrange content in a vertical sequence or a horizontal row with
-             * consistent token spacing.
-             * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
+             * An invisible flex container for one row or column with Kimen spacing steps.
+             * @whenToUse keep the same spacing in hand-written and generated layouts.
+             * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
              * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
              */
             "ki-stack": LocalJSX.IntrinsicElements["ki-stack"] & JSXBase.HTMLAttributes<HTMLKiStackElement>;
@@ -14355,8 +14362,8 @@ declare module "@stencil/core" {
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
              * `willValidate` synchronously on a defined custom element.
-             * @whenToUse binary settings whose change takes effect immediately, always
-             * with a slotted label.
+             * @whenToUse binary settings whose change takes effect immediately. Give the
+             * switch a visible label or an accessible name from its context.
              * @whenNotToUse selections collected for later form submission; use
              * ki-checkbox for recorded choices, ki-radio-group for mutually exclusive
              * choices, and ki-button for actions.

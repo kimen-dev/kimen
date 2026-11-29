@@ -70,7 +70,7 @@
       "--ki-list-item-divider-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the list component for item divider width (no divider renders in any master variant; the color hook ki.list.item.divider-color stays so consumers can opt hairlines back in).",
+        "description": "Divider width between list items. Increase it from zero to show a separator.",
         "replacement": null,
         "required": false,
         "type": null
@@ -110,7 +110,7 @@
       "--ki-motion-duration-medium-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "M3 md.sys.motion.duration.medium1 (250ms). onmars: MarsUI moderate step (240ms, 2x the 120ms base).",
+        "description": "Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms.",
         "replacement": null,
         "required": false,
         "type": null

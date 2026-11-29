@@ -841,7 +841,7 @@ export declare interface KiDivider extends Components.KiDivider {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiDrawer,
-  inputs: ['closeLabel', 'heading', 'modal', 'open', 'placement', 'size'],
+  inputs: ['closeLabel', 'closeOnBackdrop', 'heading', 'modal', 'open', 'placement', 'size'],
   methods: ['show', 'close']
 })
 @Component({
@@ -849,7 +849,7 @@ export declare interface KiDivider extends Components.KiDivider {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['closeLabel', { name: 'heading', required: true }, 'modal', 'open', 'placement', 'size'],
+  inputs: ['closeLabel', 'closeOnBackdrop', { name: 'heading', required: true }, 'modal', 'open', 'placement', 'size'],
 })
 export class KiDrawer {
   protected el: HTMLKiDrawerElement;
