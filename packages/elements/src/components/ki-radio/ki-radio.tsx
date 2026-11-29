@@ -1,7 +1,6 @@
 import { Component, Element, h, Prop } from '@stencil/core';
+import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { forwardHostClick } from '../../utils/host-click';
-
-/* eslint-disable jsx-a11y/label-has-associated-control -- The slotted option label is the accessible text for the native input inside the shadow label. */
 
 /**
  * One option in a token-styled radio group.
@@ -69,7 +68,8 @@ export class KiRadio {
           value={this.value}
         />
         <span part="control" aria-hidden="true"></span>
-        <span part="label">
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The native input owns activation. This handler controls selection. */}
+        <span part="label" onMouseDown={preventMultiClickSelection}>
           <slot />
         </span>
       </label>

@@ -2,6 +2,7 @@ import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
 import '../../../icons/minus.js';
 import { Component, Element, Event, Prop, State, Watch, h } from '@stencil/core';
+import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { CHILDREN_SLOT, itemChildren, rowReady } from '../ki-tree/ki-tree.dom';
 
 interface EventEmitter<T> {
@@ -129,12 +130,19 @@ export class KiTreeItem {
           </span>
         </span>
         {this.href && !this.disabled ? (
-          <a id="label" part="label" href={this.href} tabIndex={-1}>
+          <a
+            id="label"
+            part="label"
+            onMouseDown={preventMultiClickSelection}
+            href={this.href}
+            tabIndex={-1}
+          >
             {icon}
             <slot />
           </a>
         ) : (
-          <span id="label" part="label">
+          // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The tree owns activation. This handler controls selection.
+          <span id="label" part="label" onMouseDown={preventMultiClickSelection}>
             {icon}
             <slot />
           </span>

@@ -9,6 +9,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { FieldMessage, fieldDescribedBy, fieldInvalid, fieldText } from '../../utils/field-message';
 import { forwardHostClick } from '../../utils/host-click';
 import { resolveSubmittedValue } from './ki-switch.form';
@@ -409,7 +410,8 @@ export class KiSwitch {
               </svg>
             </span>
           </span>
-          <span part="label">
+          {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The native input owns activation. This handler controls selection. */}
+          <span part="label" onMouseDown={preventMultiClickSelection}>
             <slot />
           </span>
         </label>

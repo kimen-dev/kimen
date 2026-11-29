@@ -154,3 +154,16 @@ Feature: Checkbox
     Given an unchecked checkbox and a user preference for reduced motion
     When the user selects the checkbox
     Then the checkbox is checked with no state-change animation
+
+  # Family: core behavior
+  # S25
+  Scenario: A double-click on the label leaves it unselected as text
+    Given an unchecked checkbox with a visible label
+    When the reader double-clicks its label
+    Then the checkbox is unchecked and no text is selected
+
+  # S26
+  Scenario: The label can be copied by dragging
+    Given a checkbox with a visible label
+    When the reader drags across its label
+    Then the dragged text is selected

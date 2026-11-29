@@ -1,5 +1,9 @@
 # Feature specification — Details and accordion
 
+## Amendment — 2026-11-29
+
+Disclosure bodies use a density-scaled start inset, including in an accordion. Slotted headings share the summary typography and spacing by default. Double-clicking the summary leaves no text selected.
+
 **Issue** #364. **Branch** `feat/364-ki-details`.
 
 A disclosure keeps secondary content available without taking up room until the
@@ -57,11 +61,11 @@ reader needs it. An accordion presents related disclosures as one visual group.
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S16 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S16, S17, S18 | |
 | Keyboard path | S7, S8 | |
 | Assistive-tech outcome | S9, S10 | |
 | Form participation | N/A | Neither element owns a form value or validation state. |
-| Theming | S11, S12, S13, S14, S15 | |
+| Theming | S11, S12, S13, S14, S15, S19, S20, S21 | |
 
 ## Gherkin
 
@@ -183,4 +187,37 @@ Feature: Details and accordion
     Given a touch-density page with a coarse pointer
     When the disclosure is displayed
     Then its summary offers a target at least 44 CSS pixels high
+
+  # Family: core behavior
+  # S17
+  Scenario: A double-click leaves a disclosure in its initial state
+    Given a closed disclosure with a visible summary
+    When the reader double-clicks its summary or chevron
+    Then the disclosure is closed and no text is selected
+
+  # S18
+  Scenario: Accordion summaries follow the same double-click behavior
+    Given an accordion with its panels closed
+    When the reader double-clicks a panel heading
+    Then that panel is closed and no text is selected
+
+  # Family: theming
+  # S19
+  Scenario: The answer has adjustable space below the header
+    Given an open disclosure with a custom body start inset and density
+    When the reader points at the summary
+    Then the space from the summary to the answer follows that inset and density
+
+  # S20
+  Scenario: A slotted heading uses the same summary height as plain text
+    Given disclosures with plain text and heading summaries
+    When the headers are displayed
+    Then both headers have the same height
+
+  # S21
+  Scenario: Accordion panels share disclosure spacing and heading sizing
+    Given an accordion with open panels and plain text and heading summaries
+    When the panels are displayed
+    Then both headers have the same height
+    And each answer has the disclosure body inset below the header
 ```

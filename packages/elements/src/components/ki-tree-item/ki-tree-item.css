@@ -8,6 +8,16 @@
   font-family: var(--ki-typography-family-body);
 }
 
+[part="group"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.loading,
+[part="group"] ::slotted(ki-tree-item) {
+  margin-block-start: var(--ki-tree-row-gap);
+}
+
 :host([hidden]),
 [part="group"][hidden] {
   display: none;
@@ -21,6 +31,7 @@
   min-block-size: var(--_ki-tree-row-size);
   padding-inline: calc(var(--_ki-tree-depth, 0) * var(--ki-tree-indent)) var(--ki-tree-item-padding);
   border-radius: var(--ki-tree-item-radius);
+  user-select: none;
 }
 
 .loading {
@@ -41,6 +52,7 @@
   min-inline-size: 0;
   gap: var(--ki-tree-item-gap);
   overflow-wrap: anywhere;
+  user-select: text;
 }
 
 [part="disclosure"],
@@ -48,6 +60,11 @@
   flex: none;
   justify-content: center;
   min-inline-size: var(--ki-tree-item-target);
+}
+
+[part="checkbox"] {
+  justify-content: flex-end;
+  padding-inline-end: var(--ki-tree-item-checkbox-gap);
 }
 
 [part="disclosure"],

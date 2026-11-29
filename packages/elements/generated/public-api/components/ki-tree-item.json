@@ -163,6 +163,14 @@
         "required": false,
         "type": null
       },
+      "--ki-tree-item-checkbox-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between the checkbox and the label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-tree-item-gap": {
         "default": null,
         "deprecatedSince": null,
@@ -191,6 +199,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum inline target of a disclosure or checkbox.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tree-row-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between adjacent visible tree rows.",
         "replacement": null,
         "required": false,
         "type": null

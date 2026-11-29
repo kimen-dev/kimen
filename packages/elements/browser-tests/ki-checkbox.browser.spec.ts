@@ -2,6 +2,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:006-ki-checkbox
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { doubleClickText, expectDragSelectsText, expectNoTextSelection } from './text-selection';
 import { page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-checkbox.js';
 import { expectAccessible, parkPointer } from './axe';
@@ -629,4 +630,24 @@ describe('ki-checkbox boolean attributes', () => {
     expect(el.hasAttribute('checked')).toBe(false);
     expect(el.required).toBe(true);
   });
+});
+
+it('S25 double-clicking a checkbox label toggles it twice without selecting text', async () => {
+  const checkbox = await mount();
+  const changes: boolean[] = [];
+  checkbox.addEventListener('change', () => changes.push(checkbox.checked));
+  checkbox.innerHTML = '<span>Email notifications</span>';
+  await doubleClickText(page.getByText('Email notifications', { exact: true }).element());
+  expect(changes).toEqual([true, false]);
+  expect(checkbox.checked).toBe(false);
+  expectNoTextSelection(checkbox);
+  checkbox.remove();
+});
+
+it('S26 dragging across a checkbox label still selects its text', async () => {
+  const checkbox = await mount();
+  checkbox.innerHTML = '<span>Email notifications</span>';
+  const text = page.getByText('Email notifications', { exact: true }).element();
+  await expectDragSelectsText(checkbox, text, 'notification');
+  checkbox.remove();
 });

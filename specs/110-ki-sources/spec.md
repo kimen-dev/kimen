@@ -16,7 +16,7 @@ title, domain, and optional snippet.
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1–S6, S15, S16 | Citation order, disclosure, previews, URL policy, streaming and isolated lists. |
+| Core behavior | S1–S6, S15, S16, S17 | Citation order, disclosure, previews, URL policy, streaming and isolated lists. |
 | Keyboard path | S7, S8 | Focus opens the preview, Escape dismisses it, Enter opens the list and focuses the source. |
 | Assistive-tech outcome | S9 | Link names, ordered list and axe. |
 | Form participation | N/A | The elements display and navigate references. They have no value to submit, validate or reset. |
@@ -193,4 +193,11 @@ Feature: Sources
     When the person taps the citation
     Then the preview stays hidden and the linked source is shown
     And the disclosure and source link provide touch-sized targets
+
+  # Family: core behavior
+  # S17
+  Scenario: A double-click on the sources summary leaves no text selected
+    Given a closed list of sources
+    When the reader double-clicks the summary text
+    Then the list is closed and no text is selected
 ```

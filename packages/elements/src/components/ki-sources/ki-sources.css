@@ -14,6 +14,7 @@ slot {
 }
 
 [part="summary"] {
+  user-select: none;
   align-content: center;
   inline-size: fit-content;
   min-block-size: var(--ki-density-target-min);

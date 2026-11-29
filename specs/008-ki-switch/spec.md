@@ -414,13 +414,26 @@ Feature: Switch
       | md   |
       | lg   |
       | xl   |
+
+  # Family: core behavior
+  # S31
+  Scenario: A double-click on the label preserves the switch state
+    Given an off switch with a visible label
+    When the reader double-clicks its label
+    Then the switch is off and no text is selected
+
+  # S32
+  Scenario: The label can be copied by dragging
+    Given a switch with a visible label
+    When the reader drags across its label
+    Then the dragged text is selected
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S17, S25, S27, S28 | |
+| Core behavior | S1, S2, S3, S4, S17, S25, S27, S28, S31, S32 | |
 | Keyboard path | S5, S6, S20 | |
 | Assistive-tech outcome | S7, S8, S9, S29 | |
 | Form participation | S10, S11, S12, S13, S18, S21 | |

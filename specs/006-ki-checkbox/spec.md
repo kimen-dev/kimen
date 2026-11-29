@@ -379,13 +379,26 @@ Feature: Checkbox
     Given an unchecked checkbox and a user preference for reduced motion
     When the user selects the checkbox
     Then the checkbox is checked with no state-change animation
+
+  # Family: core behavior
+  # S25
+  Scenario: A double-click on the label leaves it unselected as text
+    Given an unchecked checkbox with a visible label
+    When the reader double-clicks its label
+    Then the checkbox is unchecked and no text is selected
+
+  # S26
+  Scenario: The label can be copied by dragging
+    Given a checkbox with a visible label
+    When the reader drags across its label
+    Then the dragged text is selected
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S19, S20, S23, S24 | |
+| Core behavior | S1, S2, S3, S19, S20, S23, S24, S25, S26 | |
 | Keyboard path | S5, S6 | |
 | Assistive-tech outcome | S7, S8, S9 | |
 | Form participation | S10, S11, S12, S13, S14, S15 | |

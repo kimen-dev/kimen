@@ -38,6 +38,12 @@
   cursor: pointer;
   list-style: none;
   font-weight: var(--ki-typography-weight-body-medium);
+  user-select: none;
+}
+
+::slotted(:is(h1, h2, h3, h4, h5, h6)) {
+  margin: 0;
+  font-size: inherit;
 }
 
 .summary::-webkit-details-marker {
@@ -76,7 +82,8 @@
 }
 
 .body {
-  padding-block-end: calc(var(--ki-details-padding) * var(--ki-density-space-scale));
+  padding-block: calc(var(--ki-details-body-padding-block-start) * var(--ki-density-space-scale))
+    calc(var(--ki-details-padding) * var(--ki-density-space-scale));
   padding-inline: calc(var(--ki-details-padding) * var(--ki-density-space-scale));
   background-color: var(--ki-details-body-bg);
   color: var(--ki-details-body-fg);

@@ -136,3 +136,11 @@ Feature: Tabs
     Given a page where the user prefers reduced motion and the "Email" tab is selected
     When the user selects the "Notifications" tab
     Then the "Notifications" panel is shown without transition or animation
+
+  # Family: core behavior
+  # S21
+  Scenario: A double-click selects the tab without selecting its label
+    Given a tab group with another tab selected
+    When the reader double-clicks the tab label
+    Then the tab is selected and its panel is shown
+    And no text is selected

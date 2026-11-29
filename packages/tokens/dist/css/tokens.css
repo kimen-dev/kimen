@@ -1754,6 +1754,7 @@
   --ki-details-radius:var(--ki-corner-panel);
   --ki-details-padding:var(--ki-spacing-standard-inset);
   --ki-details-summary-padding-block:var(--ki-spacing-compact-inset);
+  --ki-details-body-padding-block-start:var(--ki-layout-spacing-xs);
   --ki-details-summary-hover-bg:var(--ki-surface-s1);
   --ki-details-summary-hover-fg:var(--ki-text-high-em);
   --ki-details-body-bg:var(--ki-surface-s0);
@@ -3364,6 +3365,7 @@
   --ki-tree-icon-fg:var(--ki-text-med-em);
   --ki-tree-indent:var(--ki-tree-layout-indent);
   --ki-tree-row-height:var(--ki-tree-layout-row-min);
+  --ki-tree-row-gap:var(--ki-space-xxs);
   --ki-tree-touch-row-min:var(--ki-tree-layout-touch-row-min);
   --ki-tree-padding:var(--ki-spacing-action-inset);
   --ki-tree-radius:var(--ki-tree-layout-surface-radius);
@@ -3375,6 +3377,7 @@
   --ki-tree-disclosure-easing:var(--ki-motion-easing-standard);
   --ki-tree-item-radius:var(--ki-tree-layout-row-radius);
   --ki-tree-item-gap:var(--ki-spacing-action-inset);
+  --ki-tree-item-checkbox-gap:var(--ki-layout-spacing-xl);
   --ki-tree-item-padding:var(--ki-spacing-action-gap);
   --ki-tree-item-target:var(--ki-tree-layout-item-target);
   --ki-tree-item-box-size:var(--ki-glyph-size-sm);

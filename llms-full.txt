@@ -3646,6 +3646,7 @@ CSS custom properties:
 - `--ki-details-bg-image`: Optional image painted over the disclosure surface. Default: `var(--ki-surface-image-none)`.
 - `--ki-details-body-bg`: Surface color of the disclosure body. Default: `var(--ki-surface-s0)`.
 - `--ki-details-body-fg`: Supporting text color of the disclosure body. Default: `var(--ki-text-supporting)`.
+- `--ki-details-body-padding-block-start`: Space between the summary and body content. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-details-border`: Color of the disclosure frame and accordion separators. Default: `var(--ki-outline-low-em)`.
 - `--ki-details-border-width`: Width of the disclosure or accordion frame. Default: `var(--ki-outline-hairline-width)`.
 - `--ki-details-disabled-fg`: Text and icon color of a disabled summary. Default: `var(--ki-text-med-em)`.
@@ -11946,6 +11947,7 @@ CSS custom properties:
 - `--ki-tree-fg`: Text on the base surface. Default: `var(--ki-text-high-em)`.
 - `--ki-tree-padding`: Interior padding of the hierarchy surface. Default: `var(--ki-spacing-action-inset)`.
 - `--ki-tree-radius`: Rounding of the hierarchy surface. Default: onmars `var(--ki-tree-layout-surface-radius)`, material3 `var(--ki-corner-action-frame)`.
+- `--ki-tree-row-gap`: Space between adjacent visible tree rows. Default: `var(--ki-space-xxs)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
@@ -12029,10 +12031,12 @@ CSS custom properties:
 - `--ki-tree-indent`: Inline indentation per hierarchy level. Default: `var(--ki-tree-layout-indent)`.
 - `--ki-tree-item-box-radius`: Rounding of the visual checkbox indicator. Default: `var(--ki-corner-inline)`.
 - `--ki-tree-item-box-size`: Size of the visual checkbox indicator. Default: `var(--ki-glyph-size-sm)`.
+- `--ki-tree-item-checkbox-gap`: Space between the checkbox and the label. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-tree-item-gap`: Space between an optional item icon and its label. Default: `var(--ki-spacing-action-inset)`.
 - `--ki-tree-item-padding`: Inline-end inset of an item row. Default: `var(--ki-spacing-action-gap)`.
 - `--ki-tree-item-radius`: Rounding of a highlighted item row. Default: `var(--ki-tree-layout-row-radius)`.
 - `--ki-tree-item-target`: Minimum inline target of a disclosure or checkbox. Default: `var(--ki-tree-layout-item-target)`.
+- `--ki-tree-row-gap`: Space between adjacent visible tree rows. Default: `var(--ki-space-xxs)`.
 - `--ki-tree-row-height`: Minimum block size before density adjustment. Default: `var(--ki-tree-layout-row-min)`.
 - `--ki-tree-selected-bg`: Fill of a selected or checked row. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-tree-selected-fg`: Text and glyph ink on a selected row. Default: `var(--ki-text-primary-on-primary-light)`.

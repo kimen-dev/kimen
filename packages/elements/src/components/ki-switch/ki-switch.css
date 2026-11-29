@@ -178,7 +178,6 @@ label {
   min-inline-size: var(--_ki-switch-min-target);
   position: relative;
   touch-action: manipulation;
-  user-select: none;
 }
 
 :host(:disabled) label {

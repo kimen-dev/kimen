@@ -72,3 +72,10 @@ Feature: Reasoning keeps the assistant's plan available on demand
     Given a touch-density region is viewed with a coarse pointer
     When a reasoning disclosure is displayed
     Then the summary target is at least 44 by 44 CSS pixels
+
+  # Family: core behavior
+  # S13
+  Scenario: A double-click on the reasoning summary leaves no text selected
+    Given a closed reasoning disclosure
+    When the reader double-clicks its summary text
+    Then the disclosure is closed and no text is selected

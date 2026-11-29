@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { cdp, commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { defineCustomElement } from '../../../dist/components/ki-details.js';
 
 const styles = document.createElement('style');
@@ -286,4 +287,58 @@ it('S13 rotates the chevron without a transition under reduced motion', async ()
   } finally {
     await browserCommands.emulateReducedMotion(null);
   }
+});
+
+it.each(['text', 'chevron'])(
+  'S17 double-clicking the summary %s leaves the disclosure closed without selecting text',
+  async (target) => {
+    const { host, panel, summary } = await mount(
+      '<ki-details summary="Workspace permissions">Invite members.</ki-details>',
+    );
+    if (target === 'text') {
+      await doubleClickText(page.getByText('Workspace permissions', { exact: true }).element());
+    } else {
+      const chevron = summary.querySelector('.chevron');
+      if (!chevron) throw new Error('Missing summary chevron');
+      await userEvent.dblClick(chevron);
+    }
+    await expectCollapsed(panel, summary);
+    await expect.poll(() => host.open).toBe(false);
+    expectNoTextSelection(host);
+  },
+);
+
+it('S19 leaves token- and density-controlled space below the hovered summary', async () => {
+  const { host, summary } = await mount(
+    '<ki-details open summary="Workspace permissions"><div>Invite members.</div></ki-details>',
+  );
+  const answer = page.getByText('Invite members.', { exact: true }).element();
+  const gap = () => answer.getBoundingClientRect().top - summary.getBoundingClientRect().bottom;
+
+  await browserCommands.emulateReducedMotion('reduce');
+  try {
+    await userEvent.hover(summary);
+    expect(summary.matches(':hover')).toBe(true);
+    expect(gap()).toBeCloseTo(4);
+    host.style.setProperty('--ki-details-body-padding-block-start', '16px');
+    host.style.setProperty('--ki-density-space-scale', '0.5');
+    expect(gap()).toBeCloseTo(8);
+  } finally {
+    host.style.removeProperty('--ki-details-body-padding-block-start');
+    host.style.removeProperty('--ki-density-space-scale');
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it('S20 sizes an unstyled slotted heading like plain summary text', async () => {
+  const heading = await mount('<ki-details><h2 slot="summary">Workspace</h2></ki-details>');
+  const title = heading.host.querySelector('h2');
+  if (!title) throw new Error('Missing slotted heading');
+  const height = () => heading.summary.getBoundingClientRect().height;
+  const defaultHeight = height();
+  title.style.fontSize = '40px';
+  expect(getComputedStyle(title).fontSize).toBe('40px');
+
+  const plain = await mount('<ki-details summary="Workspace"></ki-details>');
+  expect(defaultHeight).toBeCloseTo(plain.summary.getBoundingClientRect().height);
 });

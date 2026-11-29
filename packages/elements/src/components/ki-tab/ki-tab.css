@@ -85,6 +85,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  user-select: none;
   min-block-size: max(
     var(--ki-density-target-min),
     calc(var(--_ki-tab-min-block-size) + var(--ki-density-control-offset))

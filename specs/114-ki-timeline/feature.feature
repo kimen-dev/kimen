@@ -93,3 +93,10 @@ Feature: Timeline presents a chronological activity history
       | success |
       | warning |
       | danger  |
+
+  # Family: core behavior
+  # S14
+  Scenario: A double-click on an event summary leaves no text selected
+    Given a timeline event with closed details
+    When the reader double-clicks the disclosure summary text
+    Then the event details are closed and no text is selected

@@ -75,6 +75,7 @@ time {
 }
 
 summary {
+  user-select: none;
   box-sizing: border-box;
   inline-size: fit-content;
   min-inline-size: var(--ki-density-target-min);

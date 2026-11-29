@@ -22,6 +22,7 @@ details {
 }
 
 summary {
+  user-select: none;
   display: inline-flex;
   box-sizing: border-box;
   min-inline-size: var(--ki-density-target-min);

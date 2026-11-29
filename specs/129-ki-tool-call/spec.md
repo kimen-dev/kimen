@@ -8,7 +8,7 @@
 
 | Family | Scenarios | Notes |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S7, S13, S14 | Payload visibility, failure, approval and guarded retry |
+| Core behavior | S1, S2, S3, S7, S13, S14, S15 | Payload visibility, failure, approval and guarded retry |
 | Keyboard path | S4 | Native disclosure activation with either key |
 | Assistive-tech outcome | S5, S6 | Native summary state, visible status text and one conversation log entry |
 | Form participation | N/A | ToolCall has no submitted value or validation. Its retry control is a non-submit action. |
@@ -116,4 +116,11 @@ Feature: ki-tool-call lets people inspect an assistant tool call
     Given a running call with no expansion choice and an error message
     When its status changes to Failed
     Then the call opens and reveals the error message
+
+  # Family: core behavior
+  # S15
+  Scenario: A double-click on the tool call summary leaves no text selected
+    Given a closed tool call disclosure
+    When the reader double-clicks its summary text
+    Then the disclosure is closed and no text is selected
 ```

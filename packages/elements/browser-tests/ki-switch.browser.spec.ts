@@ -1,6 +1,7 @@
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { doubleClickText, expectDragSelectsText, expectNoTextSelection } from './text-selection';
 import { commands, page, userEvent } from 'vitest/browser';
 
 // @spec:008-ki-switch
@@ -880,4 +881,20 @@ it.each([
   } finally {
     await switchBrowser.emulateReducedMotion(null);
   }
+});
+
+it('S31 double-clicking a switch label toggles it twice without selecting text', async () => {
+  const control = await mount();
+  const changes: boolean[] = [];
+  control.addEventListener('change', () => changes.push(control.checked));
+  await doubleClickText(page.getByText('Email notifications', { exact: true }).element());
+  expect(changes).toEqual([true, false]);
+  expect(control.checked).toBe(false);
+  expectNoTextSelection(control);
+});
+
+it('S32 dragging across a switch label still selects its text', async () => {
+  const control = await mount();
+  const text = page.getByText('Email notifications', { exact: true }).element();
+  await expectDragSelectsText(control, text, 'notification');
 });
