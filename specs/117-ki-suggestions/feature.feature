@@ -97,3 +97,9 @@ Feature: Conversation suggestions offer a prompt to send or edit
     Given a suggestion displayed in onmars with motion allowed
     When the user holds down the suggestion action
     Then the painted surface scales down to 98 percent
+
+  # S16
+  Scenario: A hovered onmars follow-up chip matches a hovered secondary button
+    Given a follow-up chip in onmars
+    When the pointer rests on the chip
+    Then the chip shows the hover fill and hover layer of a small secondary button

@@ -168,6 +168,39 @@ it.each([
   },
 );
 
+it.each(['light', 'dark'])(
+  'S16 hovers the follow-up chip like a small secondary button in %s onmars',
+  async (scheme) => {
+    defineButton();
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    try {
+      await media.emulateReducedMotion('reduce');
+      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+      expect(matchMedia('(hover: hover)').matches).toBe(true);
+      fixture.innerHTML = `<ki-button size="sm" variant="secondary">Reference</ki-button>${group()}`;
+      const chip = button(firstText);
+      const reference = button('Reference');
+      await expect.element(chip).toBeVisible();
+      await expect.element(reference).toBeVisible();
+      const chipStyle = getComputedStyle(chip.element());
+      const buttonStyle = getComputedStyle(reference.element());
+
+      await reference.hover();
+      const hoverFill = buttonStyle.backgroundColor;
+      const hoverLayer = buttonStyle.backgroundImage;
+      expect(hoverLayer).not.toBe('none');
+      expect(chipStyle.backgroundImage).toBe('none');
+
+      await chip.hover();
+
+      expect(chipStyle.backgroundColor).toBe(hoverFill);
+      expect(chipStyle.backgroundImage).toBe(hoverLayer);
+    } finally {
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
+
 it('S1 emits the chosen text in send mode and returns focus to the composer', async () => {
   fixture.innerHTML = group() + composerMarkup;
   const composer = bindComposer();

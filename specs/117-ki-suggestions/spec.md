@@ -2,6 +2,8 @@
 
 **2026-11-29 founder decision (X4).** In onmars, chips use the small neutral secondary button shape and styling and starter cards use the Card radius. Holding either type scales its surface to 98% when motion is allowed. Card description weight and the Material 3 presentation retain their prior defaults.
 
+**2026-11-29 founder decision (X4, hover).** A hovered onmars chip takes the hover fill and the hover layer of a small secondary button. Held suggestions and Material 3 keep their prior presentation.
+
 **Branch** `feat/399-ki-suggestions` · **Created** 2026-11-20 · **Issue** #399
 
 Offer recommended prompts to start a conversation or continue one after an answer. Each suggestion is an independent button. The application decides how to send the chosen prompt.
@@ -108,6 +110,12 @@ Feature: Conversation suggestions offer a prompt to send or edit
     Given a suggestion displayed in onmars with motion allowed
     When the user holds down the suggestion action
     Then the painted surface scales down to 98 percent
+
+  # S16
+  Scenario: A hovered onmars follow-up chip matches a hovered secondary button
+    Given a follow-up chip in onmars
+    When the pointer rests on the chip
+    Then the chip shows the hover fill and hover layer of a small secondary button
 ```
 
 | Family | Scenarios |
@@ -116,7 +124,7 @@ Feature: Conversation suggestions offer a prompt to send or edit
 | Keyboard path | S3 |
 | Assistive-tech outcome | S4 |
 | Form participation | S5 |
-| Theming | S6, S7, S8, S9, S10, S13, S14, S15 |
+| Theming | S6, S7, S8, S9, S10, S13, S14, S15, S16 |
 
 ## Requirements
 
