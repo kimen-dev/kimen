@@ -64,66 +64,10 @@
     "reason": "The existing top bar uses a 64px height."
   },
   {
-    "code": "onmars-round",
-    "token": "--ki-carousel-control-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "pending-lot",
-    "reason": "pending lot Carousel (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-chip-radius",
-    "value": "var(--ki-control-compact-pill-radius)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "pending-lot",
-    "reason": "pending lot Chip (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-fab-lg-size",
-    "value": "var(--ki-layout-floating-action-lg)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 80px).",
-    "status": "pending-lot",
-    "reason": "pending lot FAB (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-fab-menu-item-radius",
-    "value": "var(--ki-control-compact-pill-radius)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "pending-lot",
-    "reason": "pending lot FabMenu (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-fab-xl-size",
-    "value": "var(--ki-layout-floating-action-xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 96px).",
-    "status": "pending-lot",
-    "reason": "pending lot FAB (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-mobile-nav-floating-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "pending-lot",
-    "reason": "pending lot MobileNav (founder review 2026-11-29)"
-  },
-  {
     "code": "onmars-control-height",
     "token": "--ki-mobile-nav-height",
     "value": "var(--ki-navigation-bar-bar-height)",
     "fix": "Use a 24, 32, 40, 48 or 56px control height (found 64px).",
-    "status": "pending-lot",
-    "reason": "pending lot MobileNav (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-mobile-nav-indicator-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
     "status": "pending-lot",
     "reason": "pending lot MobileNav (founder review 2026-11-29)"
   },
@@ -136,68 +80,12 @@
     "reason": "pending lot Pagination (founder review 2026-11-29)"
   },
   {
-    "code": "onmars-status-tone",
-    "token": "--ki-rating-on-fg",
-    "value": "var(--ki-text-warning-high-em)",
-    "fix": "Use --ki-text-warning-high-em only for status feedback.",
-    "status": "pending-lot",
-    "reason": "pending lot Rating (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-search-bar-radius",
-    "value": "var(--ki-corner-search-bar)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "pending-lot",
-    "reason": "pending lot Search (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-search-control-size",
-    "value": "var(--ki-layout-spacing-13xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 44px).",
-    "status": "pending-lot",
-    "reason": "pending lot Search (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-shadow",
-    "token": "--ki-segmented-selected-shadow",
-    "value": "var(--ki-elevation-e1)",
-    "fix": "Use no shadow on a surface that sits on the page.",
-    "status": "pending-lot",
-    "reason": "pending lot SegmentedControl (founder review 2026-11-29)"
-  },
-  {
     "code": "onmars-shadow",
     "token": "--ki-slider-thumb-shadow",
     "value": "var(--ki-elevation-e2)",
     "fix": "Use no shadow on a surface that sits on the page.",
     "status": "pending-lot",
     "reason": "pending lot Slider (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-suggestion-radius",
-    "value": "var(--ki-control-compact-pill-radius)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "pending-lot",
-    "reason": "pending lot Suggestions (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-control-height",
-    "token": "--ki-toolbar-height",
-    "value": "var(--ki-layout-spacing-18xl)",
-    "fix": "Use a 24, 32, 40, 48 or 56px control height (found 64px).",
-    "status": "pending-lot",
-    "reason": "pending lot Toolbar (founder review 2026-11-29)"
-  },
-  {
-    "code": "onmars-round",
-    "token": "--ki-toolbar-radius",
-    "value": "var(--ki-radius-round)",
-    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
-    "status": "pending-lot",
-    "reason": "pending lot Toolbar (founder review 2026-11-29)"
   },
   {
     "code": "onmars-shadow",
