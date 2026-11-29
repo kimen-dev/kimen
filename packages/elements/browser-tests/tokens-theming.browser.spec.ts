@@ -22,6 +22,17 @@ const inheritedDefaults = [
   '--ki-link-neutral-hover-fg',
 ] as const;
 
+// Material 3 sets these to the CSS-wide keyword initial, so ki-sources falls
+// back to the native summary (spec 110 S21): they read empty under Material 3.
+const material3DeferredDefaults = [
+  '--ki-sources-summary-font-weight',
+  '--ki-sources-summary-hover-bg',
+  '--ki-sources-summary-hover-overlay',
+  '--ki-sources-summary-layout',
+  '--ki-sources-summary-marker',
+  '--ki-sources-summary-pressed-scale',
+] as const;
+
 function injectStylesheet(_css: string, _id = STYLE_ID): void {
   const style = document.createElement('style');
   style.id = _id;
@@ -197,7 +208,7 @@ describe('material3 theme and fallback', () => {
     const contract = extractTokenNames(onmarsCss);
 
     expect(contract.length).toBeGreaterThan(0);
-    expectEveryTokenResolved(contract, inheritedDefaults);
+    expectEveryTokenResolved(contract, [...inheritedDefaults, ...material3DeferredDefaults]);
   });
 
   it('S6 reassigns no token name outside the onmars contract', () => {
