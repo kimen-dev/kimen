@@ -990,6 +990,8 @@
     ["control-size-xs",2],
     ["control-track-inset",2],
     ["conversation-gap",2],
+    ["conversation-jump-offset",2],
+    ["conversation-jump-shadow",0],
     ["conversation-max-width",2],
     ["copy-button-error-bg",1],
     ["copy-button-error-fg",1],

@@ -99,3 +99,32 @@ Feature: A conversation displays and follows a chat transcript
     Given a person reads earlier messages on a coarse-pointer device
     When Jump to latest becomes available
     Then it has a hit target of at least 44 by 44 CSS pixels
+
+  # Family: core behavior (2026-11-29 amendment)
+  # S16
+  Scenario: The jump control floats over the transcript
+    Given a bounded chat following the latest reply
+    When the reader scrolls back
+    Then a small Jump to latest button with a down arrow appears centered over the bottom of the log
+    And the log keeps its full height
+
+  # S17
+  Scenario: Jumping to the latest reply animates the scroll
+    Given a reader in scrollback who has no reduced-motion preference
+    When the reader activates Jump to latest
+    Then the transcript scrolls through intermediate positions with the button still available
+    And the button disappears on arrival and returns focus to the log if it held focus
+
+  # S18
+  Scenario: Jumping to the latest reply respects reduced motion
+    Given a reader in scrollback who prefers reduced motion
+    When the reader activates Jump to latest
+    Then the transcript reaches the latest reply immediately
+    And the button disappears and returns focus to the log if it held focus
+
+  # Family: theming (2026-11-29 amendment)
+  # S19
+  Scenario: A theme customizes the floating jump control
+    Given a theme assigning an offset and a shadow to the jump control
+    When Jump to latest becomes available
+    Then the control uses the configured distance from the bottom of the log and the configured shadow
