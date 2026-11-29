@@ -9,7 +9,7 @@ import { defineCustomElement as defineIconButton } from '../../../dist/component
 import { defineCustomElement } from '../../../dist/components/ki-top-nav.js';
 
 const { ariaSnapshotByRole } = commands as unknown as {
-  ariaSnapshotByRole: (role: 'navigation', name: string) => Promise<string>;
+  ariaSnapshotByRole: (role: 'navigation' | 'menu', name: string) => Promise<string>;
 };
 const media = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
@@ -107,6 +107,10 @@ function nativeButton(host: HTMLElement, label: string): HTMLButtonElement {
 const navigation = () => page.getByRole('button', { name: 'Open navigation' });
 const overflow = () => page.getByRole('button', { name: 'More actions' });
 const heading = () => page.getByRole('heading', { name: 'Release notes' });
+// Reads Playwright's snapshot of the Main landmark. In WebKit, page.getByRole
+// skips checkVisibility and still finds links slotted into the closed panel.
+const mainExposesLinks = async () =>
+  /- link\b/.test(await ariaSnapshotByRole('navigation', 'Main'));
 
 it('S1: shows five primary links and a current-page indicator on a wide bar', async () => {
   const host = wideHeader();
@@ -155,6 +159,7 @@ it('S2: responds to the authored CSS breakpoint and preserves the actual links',
   await expect.element(navigation()).toBeVisible();
   const panel = part(host, 'links');
   await expect.element(panel).not.toBeVisible();
+  expect(await mainExposesLinks()).toBe(false);
   await navigation().click();
   const items = page.getByRole('link', { name: /^(Overview|Projects|Reports|Teams|Settings)$/ });
   await expect.element(items).toHaveLength(5);
@@ -189,6 +194,7 @@ it('S2: folds at the default 48rem breakpoint on a 375px page with no collapse-a
   await expect.element(navigation()).toBeVisible();
   expect(host.hasAttribute('collapse-at')).toBe(false);
   await expect.element(part(host, 'links')).not.toBeVisible();
+  expect(await mainExposesLinks()).toBe(false);
 });
 
 // The breakpoint is the width the bar lays out in. A page-wide
@@ -235,6 +241,10 @@ it('S3: keeps three direct actions and exposes the remaining two in order', asyn
   const items = page.getByRole('menu').getByRole('menuitem');
   await expect.element(items).toHaveLength(2);
   expect(items.elements().map((item) => item.textContent)).toEqual(['Archive', 'Export']);
+  // The action overflow keeps the menu pattern that the header disclosure dropped.
+  expect(await ariaSnapshotByRole('menu', 'More actions')).toMatch(
+    /- menu "More actions":\s+- menuitem "Archive"\s+- menuitem "Export"/,
+  );
 });
 
 it('S4: collapses XL to the medium bar while sticking to a nested scroller', async () => {
@@ -315,6 +325,8 @@ it('S8: closes collapsed navigation with Escape and restores trigger focus', asy
   await userEvent.keyboard('[Space]');
   const overview = page.getByRole('link', { name: 'Overview' });
   await expect.element(overview).toBeVisible();
+  // Vitest's toHaveFocus reads document.activeElement, which stops at the host.
+  expect(host.shadowRoot?.activeElement).toBe(trigger);
   await userEvent.tab();
   await expect.element(overview).toHaveFocus();
   await userEvent.keyboard('{Escape}');
@@ -432,38 +444,75 @@ it('S30: exposes disclosure links inside the named landmark and passes axe open 
   await expectAccessible(fixture);
 });
 
-it('S31: never rewrites authored role or tabindex across disclosure states and resizing', async () => {
+it('S31: never writes an attribute on the authored links across disclosure states and resizing', async () => {
   const host = mountHeader(
     'collapse-at="30rem" style="inline-size: 40rem"',
-    '<a href="#uno">Uno</a><a href="#dos" role="link" tabindex="-1">Dos</a>',
+    '<a href="#uno" aria-current="page">Uno</a><a href="#dos" role="link" tabindex="-1">Dos</a>',
   );
   const uno = page.getByRole('link', { name: 'Uno' });
   await expect.element(uno).toBeVisible();
   const authored = [...host.querySelectorAll('a')];
   const attributes = () =>
-    authored.map((link) => [link.getAttribute('role'), link.getAttribute('tabindex')]);
-  const mutations: MutationRecord[] = [];
-  const observer = new MutationObserver((records) => {
-    mutations.push(...records);
+    authored.map((link) => link.getAttributeNames().map((name) => [name, link.getAttribute(name)]));
+  expect(attributes()).toEqual([
+    [
+      ['href', '#uno'],
+      ['aria-current', 'page'],
+    ],
+    [
+      ['href', '#dos'],
+      ['role', 'link'],
+      ['tabindex', '-1'],
+    ],
+  ]);
+  const before = attributes();
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((delivered) => {
+    records.push(...delivered);
   });
-  observer.observe(host, { subtree: true, attributeFilter: ['role', 'tabindex'] });
+  for (const link of authored) observer.observe(link, { attributes: true });
+  // Name every write the observer saw, so a failure says which link and attribute.
+  const expectNoWrites = (): void => {
+    const writes = [...records, ...observer.takeRecords()].map(
+      (record) => `${(record.target as Element).textContent} ${record.attributeName ?? ''}`,
+    );
+    expect(writes).toEqual([]);
+    expect(attributes()).toEqual(before);
+  };
 
   try {
     host.style.inlineSize = '21rem';
     await expect.element(navigation()).toHaveAttribute('aria-expanded', 'false');
+    expectNoWrites();
     await navigation().click();
     await expect.element(navigation()).toHaveAttribute('aria-expanded', 'true');
+    expectNoWrites();
     await navigation().click();
     await expect.element(navigation()).toHaveAttribute('aria-expanded', 'false');
+    expectNoWrites();
+
+    // S29 covers the Tab order. WebKit leaves a link with no tabindex out of
+    // it, and this link must keep no tabindex.
+    await navigation().click();
+    required(authored[0]).focus();
+    expect(document.activeElement).toBe(authored[0]);
+    await userEvent.keyboard('{Escape}');
+    await expect.element(navigation()).toHaveAttribute('aria-expanded', 'false');
+    expect(host.shadowRoot?.activeElement).toBe(nativeButton(host, 'Open navigation'));
+    expectNoWrites();
+
+    // Widen across collapse-at while open, then collapse and widen again.
+    await navigation().click();
+    await expect.element(navigation()).toHaveAttribute('aria-expanded', 'true');
     host.style.inlineSize = '40rem';
     await expect.element(navigation()).not.toBeInTheDocument();
     await expect.element(uno).toBeVisible();
-
-    expect(attributes()).toEqual([
-      [null, null],
-      ['link', '-1'],
-    ]);
-    expect([...mutations, ...observer.takeRecords()]).toEqual([]);
+    expectNoWrites();
+    host.style.inlineSize = '21rem';
+    await expect.element(navigation()).toHaveAttribute('aria-expanded', 'false');
+    host.style.inlineSize = '40rem';
+    await expect.element(navigation()).not.toBeInTheDocument();
+    expectNoWrites();
   } finally {
     observer.disconnect();
   }
