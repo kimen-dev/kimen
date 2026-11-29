@@ -17,6 +17,7 @@ type KiAlertElement = HTMLElement & {
   dismissible: boolean;
   dismissLabel: string;
   heading: string;
+  layout: 'inline' | 'stacked';
   tone: string;
 };
 
@@ -125,6 +126,7 @@ function dismissButton(el: KiAlertElement): HTMLButtonElement | null {
 
 const browserCommands = commands as unknown as {
   emulateForcedColors: (forcedColors: 'active' | 'none' | null) => Promise<boolean | undefined>;
+  emulateReducedMotion: (motion: 'reduce' | null) => Promise<void>;
   emulateReducedTransparency: (transparency: 'reduce' | 'no-preference' | null) => Promise<boolean>;
   accessibilityTree: () => Promise<
     { role: string; name: string; live: unknown; text: string }[] | null
@@ -143,6 +145,7 @@ async function mountComposed(
   options: {
     message?: string;
     heading?: string;
+    layout?: KiAlertElement['layout'];
     tone?: string;
     dismissible?: boolean;
     icon?: string;
@@ -157,6 +160,9 @@ async function mountComposed(
   }
   if (options.heading !== undefined) {
     el.setAttribute('heading', options.heading);
+  }
+  if (options.layout !== undefined) {
+    el.setAttribute('layout', options.layout);
   }
   el.toggleAttribute('dismissible', options.dismissible === true);
   el.innerHTML = `${options.icon ?? ''}${options.message ?? 'Something you might like to know.'}${(
@@ -804,8 +810,7 @@ describe('ki-alert in a real browser', () => {
   });
 });
 
-// Amendment A1: the Alert master anatomy (12074:6202, all five variants).
-describe('ki-alert Alert master anatomy, icon and actions', () => {
+describe('ki-alert card, icon and actions', () => {
   it('S20 paints its content as one flat card with a hairline edge', async () => {
     cleanup();
     const el = await mountComposed({ heading: 'Backup completed', tone: 'info' });
@@ -829,27 +834,93 @@ describe('ki-alert Alert master anatomy, icon and actions', () => {
     expect(hasVisibleShadow(card.boxShadow)).toBe(false);
   });
 
-  it('S21 a slotted icon heads the card in a round 32px frame, above the heading', async () => {
+  it.each(['onmars', 'material3'])(
+    'S21 a slotted icon leads the heading in a round 24px frame under %s',
+    async (theme) => {
+      cleanup();
+      ensureTokens();
+      ensureMaterial3Tokens();
+      document.documentElement.setAttribute('data-ki-theme', theme);
+      try {
+        const el = await mountComposed({ heading: 'Backup completed', icon: ICON });
+        const icon = part(el, 'icon');
+        const heading = box(part(el, 'heading'));
+
+        expect(el.layout).toBe('inline');
+        expect(el.getAttribute('layout')).toBe('inline');
+        expect(box(icon)).toMatchObject({ width: 24, height: 24 });
+        expect(getComputedStyle(icon).borderTopLeftRadius).toBe('1000px');
+        expect(heading.top).toBeCloseTo(box(icon).top, 0);
+        expect(heading.left - box(icon).right).toBeCloseTo(12, 0);
+        expect(box(part(el, 'message')).left).toBeCloseTo(heading.left, 0);
+      } finally {
+        cleanup();
+      }
+    },
+  );
+
+  it('S21 the inline frame size and gap can be customized through tokens', async () => {
     cleanup();
-    const el = await mountComposed({ heading: 'Backup completed', icon: ICON });
-    const card = inner(part(el, 'card'));
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
+      const el = await mountComposed({ heading: 'Backup completed', icon: ICON });
+      el.style.setProperty('--ki-alert-inline-icon-size', '28px');
+      el.style.setProperty('--ki-alert-icon-gap', '20px');
+      const icon = box(part(el, 'icon'));
+
+      expect(icon).toMatchObject({ width: 28, height: 28 });
+      expect(box(part(el, 'heading')).left - icon.right).toBeCloseTo(20, 0);
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+    }
+  });
+
+  it('S38 the reflected stacked layout puts a round 32px frame above the heading', async () => {
+    cleanup();
+    const el = await mountComposed({ heading: 'Backup completed', icon: ICON, layout: 'stacked' });
     const icon = part(el, 'icon');
     const heading = box(part(el, 'heading'));
 
-    expect(box(icon).width).toBeCloseTo(32, 0);
-    expect(box(icon).height).toBeCloseTo(32, 0);
+    expect(el.layout).toBe('stacked');
+    expect(box(icon)).toMatchObject({ width: 32, height: 32 });
     expect(getComputedStyle(icon).borderTopLeftRadius).toBe('1000px');
-    expect(box(icon).top - card.top).toBeCloseTo(12, 0);
     expect(heading.top - box(icon).bottom).toBeCloseTo(12, 0);
+    expect(heading.left).toBeCloseTo(box(icon).left, 0);
+
+    el.layout = 'inline';
+    await expect.poll(() => el.getAttribute('layout')).toBe('inline');
+    expect(box(part(el, 'heading')).left - box(icon).right).toBeCloseTo(12, 0);
   });
 
   it('S22 an alert without an icon reserves no space for one', async () => {
     cleanup();
     const el = await mountComposed({ heading: 'Backup completed' });
     const card = inner(part(el, 'card'));
+    const heading = box(part(el, 'heading'));
+    const message = box(part(el, 'message'));
 
-    expect(box(part(el, 'heading')).top - card.top).toBeCloseTo(12, 0);
-    expect(box(part(el, 'icon')).height).toBe(0);
+    expect(heading.top - card.top).toBeCloseTo(12, 0);
+    for (const text of [heading, message]) {
+      expect(text.left - card.left).toBeCloseTo(12, 0);
+      expect(card.right - text.right).toBeCloseTo(12, 0);
+    }
+    expect(box(part(el, 'icon')).width).toBe(0);
+  });
+
+  it('S39 the icon leads a headingless message, with actions below it and space for dismissal', async () => {
+    cleanup();
+    const el = await mountComposed({ dismissible: true, icon: ICON, actions: ['Retry'] });
+    el.style.inlineSize = '260px';
+    const icon = box(part(el, 'icon'));
+    const message = box(part(el, 'message'));
+    const actions = box(part(el, 'actions'));
+    const dismiss = box(part(el, 'dismiss'));
+
+    expect(message.top).toBeCloseTo(icon.top, 0);
+    expect(message.left - icon.right).toBeCloseTo(12, 0);
+    expect(actions.left).toBeCloseTo(message.left, 0);
+    expect(actions.top - message.bottom).toBeCloseTo(12, 0);
+    expect(dismiss.left - message.right).toBeCloseTo(12, 0);
   });
 
   it('S23 slotted actions sit in one row at the bottom of the card, 12px after the message', async () => {
@@ -1043,8 +1114,11 @@ describe('ki-alert Alert master anatomy, icon and actions', () => {
     }
 
     expect(card.right - box(part(el, 'icon')).right).toBeCloseTo(12, 0);
+    const message = box(part(el, 'message'));
+    expect(box(part(el, 'icon')).left - message.right).toBeCloseTo(12, 0);
     expect(box(dismiss).left - card.left).toBeCloseTo(12, 0);
     expect(box(dismiss).top - card.top).toBeCloseTo(12, 0);
+    expect(signOut.right).toBeCloseTo(message.right, 0);
     expect(signOut.left).toBeGreaterThan(stay.right);
   });
 
@@ -1103,6 +1177,7 @@ describe('ki-alert Alert master anatomy, icon and actions', () => {
       dismissible: true,
       heading: 'Your changes could not be saved because the server is not reachable right now',
     });
+    el.style.inlineSize = '260px';
     const heading = box(part(el, 'heading'));
     const dismiss = dismissButton(el);
     if (!dismiss) {
@@ -1149,10 +1224,9 @@ describe('ki-alert default tone glyph', () => {
       if (!glyph || !svg) {
         throw new Error('missing default glyph');
       }
-      // The frame shows the 20px glyph with the heading 12px below the frame.
-      expect(box(frame).width).toBeCloseTo(32, 0);
-      expect(box(part(el, 'heading')).top - box(frame).bottom).toBeCloseTo(12, 0);
-      expect(box(svg)).toMatchObject({ width: 20, height: 20 });
+      expect(box(frame).width).toBeCloseTo(24, 0);
+      expect(box(part(el, 'heading')).left - box(frame).right).toBeCloseTo(12, 0);
+      expect(box(svg)).toMatchObject({ width: 16, height: 16 });
       // The glyph is drawn in the frame's tone ink, and stays out of the announcement.
       expect(getComputedStyle(glyph).color).toBe(getComputedStyle(frame).color);
       expect(frame.getAttribute('aria-hidden')).toBe('true');
@@ -1211,11 +1285,11 @@ describe('ki-alert default tone glyph', () => {
     expect(defaultGlyph(el)).toBeNull();
     const slot = el.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="icon"]');
     expect(slot?.assignedElements().map((node) => node.localName)).toEqual(['svg']);
-    expect(box(part(el, 'icon')).width).toBeCloseTo(32, 0);
+    expect(box(part(el, 'icon')).width).toBeCloseTo(24, 0);
 
     el.querySelector('[slot="icon"]')?.remove();
 
     await expect.poll(() => defaultGlyph(el)?.name).toBe('octagon-alert');
-    expect(box(part(el, 'icon')).width).toBeCloseTo(32, 0);
+    expect(box(part(el, 'icon')).width).toBeCloseTo(24, 0);
   });
 });

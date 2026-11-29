@@ -145,17 +145,23 @@ Feature: Alert
     And the card has 12px of padding, 12px corners, a hairline edge and no elevation
 
   # S21
-  Scenario: A slotted icon heads the card in a round 32px frame
-    Given an onmars page with an alert holding an icon, the heading "Backup completed" and a message
+  Scenario Outline: A slotted icon leads the heading in a round 24px frame
+    Given a <theme> page with an alert holding an icon, the heading "Backup completed" and a message
     When the page renders
-    Then the icon sits at the top of the card in a round 32px frame, above the heading
-    And the heading starts 12px below the icon
+    Then the round 24px icon frame aligns with the start of the heading's first line
+    And the text starts 12px after the icon in the writing direction
+
+    Examples:
+      | theme     |
+      | onmars    |
+      | material3 |
 
   # S22
   Scenario: An alert without an icon reserves no space for one
     Given an onmars page with an alert holding the heading "Backup completed" and no icon
     When the page renders
     Then the heading starts at the top of the card, 12px from its edge
+    And the text takes the full width inside the card's padding
 
   # S23
   Scenario: Slotted actions sit in a row after the message
@@ -239,8 +245,8 @@ Feature: Alert
   Scenario: Icon, dismiss control and actions follow a right-to-left document
     Given a right-to-left document with a dismissible alert holding an icon and the actions "Sign out" and "Stay signed in"
     When the page renders
-    Then the icon sits at the top right of the card and the dismiss control in its top left corner
-    And "Sign out" is the rightmost action
+    Then the icon leads on the right, 12px from the text, and the dismiss control sits in the top left corner
+    And the rightmost action "Sign out" starts at the text's right edge
 
   # S33
   Scenario: Under forced colors the alert keeps its edge and a visible icon
@@ -277,3 +283,20 @@ Feature: Alert
     Given a danger alert holding its own icon and the heading "Payment failed"
     When the page renders
     Then the icon frame shows the slotted icon and no other glyph
+
+  # Amendment A3 (decided 2026-11-29): the icon leads the text by default
+  # Family: core behavior
+  # S38
+  Scenario: An alert can stack its icon above its text
+    Given an alert set to the stacked layout with an icon, a heading and a message
+    When the page renders
+    Then the round 32px icon frame sits above the heading
+    And the text starts 12px below the icon at the same inline edge
+
+  # S39
+  Scenario: The icon leads the message when an alert has no heading
+    Given a dismissible alert with an icon, a message and the action "Retry", without a heading
+    When the page renders
+    Then the icon aligns with the start of the message's first line
+    And "Retry" appears below the message in the text column
+    And the message leaves room for the dismiss control at the top inline end

@@ -733,11 +733,11 @@
         },
         {
           "name": "slot",
-          "text": "icon - Optional decorative glyph shown in a round frame at the top of\nthe card, in the tone's colors. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message."
+          "text": "icon - Decorative glyph in a round, tone-colored frame beside the text\nby default or above it with `layout=\"stacked\"`. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message."
         },
         {
           "name": "slot",
-          "text": "actions - Optional responses to this message, in a row at the bottom\nof the card, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`."
+          "text": "actions - Optional responses in a row below the message, aligned with\nthe text, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`."
         },
         {
           "name": "part",
@@ -769,7 +769,7 @@
         }
       ],
       "usage": {
-        "examples": "`tone` sets the token-backed colors and the live-region urgency — `danger` and `warning` expose `role=\"alert\"`, every other value `role=\"status\"`:\n\n```html\n<ki-alert tone=\"success\">Your changes were saved.</ki-alert>\n<ki-alert tone=\"danger\">Payment failed. Update your billing details.</ki-alert>\n```\n\nAn optional `heading` adds emphasized text inside the live region; it is a `strong` element, never a document heading:\n\n```html\n<ki-alert tone=\"warning\" heading=\"Storage almost full\">\n  You are using 92% of your plan.\n</ki-alert>\n```\n\n`dismissible` renders the alert's only tab stop; user dismissal reflects `dismissed` and fires a composed `ki-dismiss` (programmatic `dismissed` writes stay silent, and clearing the attribute re-shows the alert):\n\n```html\n<ki-alert tone=\"danger\" heading=\"Save failed\" dismissible>\n  Your changes could not be saved. Retry or copy your work elsewhere.\n</ki-alert>\n```\n\n`dismiss-label` overrides the dismiss button's accessible name — the default `Dismiss` is the component's only built-in user-visible string, so localize it whenever the document language is not English:\n\n```html\n<ki-alert lang=\"es\" tone=\"info\" dismissible dismiss-label=\"Descartar\">\n  Mantenimiento programado el sábado desde las 02:00 UTC.\n</ki-alert>\n```\n\nThe `icon` slot takes a decorative glyph, drawn in the tone's colors in a round frame at the top of the card. Without one, every non-neutral tone draws its own Lucide glyph there (`info`, `circle-check`, `triangle-alert`, `octagon-alert`); slot an icon to replace it, or to give a neutral alert one. The `actions` slot takes the responses to the message as `size=\"sm\"` buttons, in a row after the message and outside the live region. An action never dismisses the alert by itself: set `dismissed` when it should go, and focus moves on to the next control:\n\n```html\n<ki-alert tone=\"warning\" heading=\"Session ending\" dismissible>\n  <svg slot=\"icon\" viewBox=\"0 0 20 20\" aria-hidden=\"true\">\n    <path fill=\"currentColor\" d=\"M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm.75 4v4.5h-1.5V6h1.5Zm-.75 8.25a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z\" />\n  </svg>\n  Your session expires in one minute. Choose Stay signed in to keep working.\n  <ki-button slot=\"actions\" type=\"button\" variant=\"secondary\" size=\"sm\">Sign out</ki-button>\n  <ki-button slot=\"actions\" type=\"button\" variant=\"primary\" size=\"sm\">Stay signed in</ki-button>\n</ki-alert>\n```\n"
+        "examples": "`tone` sets the token-backed colors and the live-region urgency — `danger` and `warning` expose `role=\"alert\"`, every other value `role=\"status\"`:\n\n```html\n<ki-alert tone=\"success\">Your changes were saved.</ki-alert>\n<ki-alert tone=\"danger\">Payment failed. Update your billing details.</ki-alert>\n```\n\nAn optional `heading` adds emphasized text inside the live region; it is a `strong` element, never a document heading:\n\n```html\n<ki-alert tone=\"warning\" heading=\"Storage almost full\">\n  You are using 92% of your plan.\n</ki-alert>\n```\n\n`dismissible` renders the alert's only tab stop; user dismissal reflects `dismissed` and fires a composed `ki-dismiss` (programmatic `dismissed` writes stay silent, and clearing the attribute re-shows the alert):\n\n```html\n<ki-alert tone=\"danger\" heading=\"Save failed\" dismissible>\n  Your changes could not be saved. Retry or copy your work elsewhere.\n</ki-alert>\n```\n\n`dismiss-label` overrides the dismiss button's accessible name — the default `Dismiss` is the component's only built-in user-visible string, so localize it whenever the document language is not English:\n\n```html\n<ki-alert lang=\"es\" tone=\"info\" dismissible dismiss-label=\"Descartar\">\n  Mantenimiento programado el sábado desde las 02:00 UTC.\n</ki-alert>\n```\n\nThe `icon` slot takes a decorative glyph in a round, tone-colored frame beside the text. Every non-neutral tone provides a default Lucide glyph (`info`, `circle-check`, `triangle-alert`, `octagon-alert`). Slot an icon to replace that glyph or to give a neutral alert one. Slot `size=\"sm\"` buttons into `actions` to align them below the message, outside the live region. Set `dismissed` from an action to hide the alert and move focus to the next control.\n\n```html\n<ki-alert tone=\"warning\" heading=\"Session ending\" dismissible>\n  <svg slot=\"icon\" viewBox=\"0 0 20 20\" aria-hidden=\"true\">\n    <path fill=\"currentColor\" d=\"M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm.75 4v4.5h-1.5V6h1.5Zm-.75 8.25a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z\" />\n  </svg>\n  Your session expires in one minute. Choose Stay signed in to keep working.\n  <ki-button slot=\"actions\" type=\"button\" variant=\"secondary\" size=\"sm\">Sign out</ki-button>\n  <ki-button slot=\"actions\" type=\"button\" variant=\"primary\" size=\"sm\">Stay signed in</ki-button>\n</ki-alert>\n```\n\nUse `layout=\"stacked\"` to place the icon above the text.\n\n```html\n<ki-alert layout=\"stacked\" tone=\"info\" heading=\"Scheduled maintenance\">\n  Your dashboard will be unavailable on Sunday morning.\n</ki-alert>\n```\n"
       },
       "props": [
         {
@@ -886,6 +886,40 @@
           "setter": false
         },
         {
+          "name": "layout",
+          "type": "\"inline\" | \"stacked\"",
+          "complexType": {
+            "original": "'inline' | 'stacked'",
+            "resolved": "\"inline\" | \"stacked\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "layout",
+          "reflectToAttr": true,
+          "docs": "Layout of the icon relative to the text. Use `stacked` to place it above the text.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'inline'"
+            }
+          ],
+          "default": "'inline'",
+          "values": [
+            {
+              "value": "inline",
+              "type": "string"
+            },
+            {
+              "value": "stacked",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "tone",
           "type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string & {}",
           "complexType": {
@@ -968,11 +1002,11 @@
         },
         {
           "name": "actions",
-          "docs": "Optional responses to this message, in a row at the bottom\nof the card, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`."
+          "docs": "Optional responses in a row below the message, aligned with\nthe text, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`."
         },
         {
           "name": "icon",
-          "docs": "Optional decorative glyph shown in a round frame at the top of\nthe card, in the tone's colors. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message."
+          "docs": "Decorative glyph in a round, tone-colored frame beside the text\nby default or above it with `layout=\"stacked\"`. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message."
         }
       ],
       "parts": [
@@ -1133,7 +1167,7 @@
         },
         {
           "name": "--ki-alert-gap",
-          "description": "dimension used by the alert component for the card stack gap between icon, text and actions (MarsUI Alert master List_wrap gap Space/xl 12px).",
+          "description": "dimension used by the alert component for the gap between rows.",
           "default": "var(--ki-space-xl)"
         },
         {
@@ -1150,6 +1184,11 @@
           "name": "--ki-alert-heading-font-weight",
           "description": "font weight used by the alert component for heading font weight (MarsUI UI/Body 2/medium: weight 600 on the master heading).",
           "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-alert-icon-gap",
+          "description": "dimension used by the alert component between the inline icon and text.",
+          "default": "var(--ki-space-xl)"
         },
         {
           "name": "--ki-alert-icon-glyph-size",
@@ -1192,6 +1231,16 @@
           "name": "--ki-alert-info-icon-fg",
           "description": "color used by the alert component for the info icon glyph (MarsUI Alert master Feature-icon glyph Text/info-high-em).",
           "default": "var(--ki-text-info-high-em)"
+        },
+        {
+          "name": "--ki-alert-inline-icon-glyph-size",
+          "description": "dimension used by the alert component for the inline icon glyph.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-alert-inline-icon-size",
+          "description": "dimension used by the alert component for the inline icon frame.",
+          "default": "var(--ki-space-7xl)"
         },
         {
           "name": "--ki-alert-line-height",

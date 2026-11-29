@@ -3,6 +3,7 @@
   --ki-alert-padding-inline:var(--ki-space-xl);
   --ki-alert-padding-block:var(--ki-space-xl);
   --ki-alert-gap:var(--ki-space-xl);
+  --ki-alert-icon-gap:var(--ki-space-xl);
   --ki-alert-text-gap:var(--ki-space-xs);
   --ki-alert-radius:var(--ki-radius-component-lg);
   --ki-alert-border-width:var(--ki-size-border-hairline);
@@ -59,6 +60,8 @@
   --ki-alert-icon-size:var(--ki-space-10xl);
   --ki-alert-icon-radius:var(--ki-radius-round);
   --ki-alert-icon-glyph-size:var(--ki-space-5xl);
+  --ki-alert-inline-icon-size:var(--ki-space-7xl);
+  --ki-alert-inline-icon-glyph-size:var(--ki-space-3xl);
   --ki-alert-actions-gap:var(--ki-space-xl);
   --ki-icon-size-sm:var(--ki-glyph-size-sm);
   --ki-icon-size-md:var(--ki-glyph-size-md);

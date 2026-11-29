@@ -624,6 +624,15 @@
               "description": "Optional emphasized text rendered before the message inside the live\nregion. Empty strings render no heading. The heading is a `strong`\nelement, not a document heading, so it never changes page outline.\n\nWhen to use: add a short label when it helps identify the status message.\nWhen NOT to use: do not use heading for page structure; use a real heading\noutside the alert when the document needs one."
             },
             {
+              "name": "layout",
+              "fieldName": "layout",
+              "type": {
+                "text": "\"inline\" | \"stacked\""
+              },
+              "default": "'inline'",
+              "description": "Layout of the icon relative to the text. Use `stacked` to place it above the text."
+            },
+            {
               "name": "tone",
               "fieldName": "tone",
               "type": {
@@ -683,6 +692,18 @@
             },
             {
               "kind": "field",
+              "name": "layout",
+              "privacy": "public",
+              "type": {
+                "text": "\"inline\" | \"stacked\""
+              },
+              "default": "'inline'",
+              "description": "Layout of the icon relative to the text. Use `stacked` to place it above the text.",
+              "attribute": "layout",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "tone",
               "privacy": "public",
               "type": {
@@ -710,11 +731,11 @@
             },
             {
               "name": "actions",
-              "description": "Optional responses to this message, in a row at the bottom\nof the card, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`."
+              "description": "Optional responses in a row below the message, aligned with\nthe text, outside the live region. Slot `size=\"sm\"` buttons. The alert\nnever activates them and an action does not dismiss the alert; the\napplication does, by setting `dismissed`. When NOT to use: a response the\nperson cannot skip belongs in `ki-dialog`."
             },
             {
               "name": "icon",
-              "description": "Optional decorative glyph shown in a round frame at the top of\nthe card, in the tone's colors. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message."
+              "description": "Decorative glyph in a round, tone-colored frame beside the text\nby default or above it with `layout=\"stacked\"`. Hidden from assistive technology: it never\ncarries meaning the heading and message lack. Without one, a non-neutral\nalert draws its tone's default glyph. When to use: replace the default\nglyph, or give a neutral alert one. When NOT to use: never as the only cue\nfor the message."
             }
           ],
           "cssParts": [
@@ -865,7 +886,7 @@
             },
             {
               "name": "--ki-alert-gap",
-              "description": "dimension used by the alert component for the card stack gap between icon, text and actions (MarsUI Alert master List_wrap gap Space/xl 12px).",
+              "description": "dimension used by the alert component for the gap between rows.",
               "default": "var(--ki-space-xl)"
             },
             {
@@ -882,6 +903,11 @@
               "name": "--ki-alert-heading-font-weight",
               "description": "font weight used by the alert component for heading font weight (MarsUI UI/Body 2/medium: weight 600 on the master heading).",
               "default": "var(--ki-typography-weight-body-medium)"
+            },
+            {
+              "name": "--ki-alert-icon-gap",
+              "description": "dimension used by the alert component between the inline icon and text.",
+              "default": "var(--ki-space-xl)"
             },
             {
               "name": "--ki-alert-icon-glyph-size",
@@ -924,6 +950,16 @@
               "name": "--ki-alert-info-icon-fg",
               "description": "color used by the alert component for the info icon glyph (MarsUI Alert master Feature-icon glyph Text/info-high-em).",
               "default": "var(--ki-text-info-high-em)"
+            },
+            {
+              "name": "--ki-alert-inline-icon-glyph-size",
+              "description": "dimension used by the alert component for the inline icon glyph.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-alert-inline-icon-size",
+              "description": "dimension used by the alert component for the inline icon frame.",
+              "default": "var(--ki-space-7xl)"
             },
             {
               "name": "--ki-alert-line-height",

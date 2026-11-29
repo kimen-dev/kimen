@@ -163,14 +163,14 @@ export declare interface KiAiLabel extends Components.KiAiLabel {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiAlert,
-  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'tone']
+  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'layout', 'tone']
 })
 @Component({
   selector: 'ki-alert',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'tone'],
+  inputs: ['dismissLabel', 'dismissed', 'dismissible', 'heading', 'layout', 'tone'],
 })
 export class KiAlert {
   protected el: HTMLKiAlertElement;

@@ -272,6 +272,11 @@ export namespace Components {
          */
         "heading"?: string;
         /**
+          * Layout of the icon relative to the text. Use `stacked` to place it above the text.
+          * @default 'inline'
+         */
+        "layout": 'inline' | 'stacked';
+        /**
           * Semantic intent for visual styling and live-region urgency. `danger` and `warning` expose `role="alert"`; `neutral`, `success`, `info`, absent, and unrecognized values expose `role="status"`. Unknown values keep rendering and fall back to the neutral token matrix by CSS construction.  When to use: choose the tone that describes the page or section state. When NOT to use: do not use tone for layout, density, or filled-vs-outlined styling; those are token/theme decisions.
           * @default 'neutral'
          */
@@ -7436,6 +7441,11 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
+          * Layout of the icon relative to the text. Use `stacked` to place it above the text.
+          * @default 'inline'
+         */
+        "layout"?: 'inline' | 'stacked';
+        /**
           * Fired once after the user dismisses the alert — emitted after the alert is hidden and focus has been handed to the next control. `detail` is `null` and the event is not cancelable (the alert is already gone when it runs). When to use: record acknowledgement, or advance an application flow after a user closes the alert. When NOT to use: do not treat it as a veto point, and do not expect it for programmatic `dismissed` changes — it fires only for user activation.
          */
         "onKi-dismiss"?: (event: KiAlertCustomEvent<null>) => void;
@@ -12436,6 +12446,7 @@ declare namespace LocalJSX {
     }
     interface KiAlertAttributes {
         "tone": KiAlertTone | (string & {});
+        "layout": 'inline' | 'stacked';
         "heading": string;
         "dismissible": boolean;
         "dismissLabel": string;

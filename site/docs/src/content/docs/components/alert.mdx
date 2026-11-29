@@ -20,8 +20,8 @@ A persistent inline status message with token-backed tone semantics.
 ### Tones
 
 Severity is expressed with `tone`, never custom styling. Every tone but
-`neutral` tints the card and draws its own glyph at the top of it; slot an
-`icon` to replace the glyph.
+`neutral` tints the card and draws its own glyph beside the text. Use the
+`icon` slot to replace the glyph or add one to a neutral alert.
 
 <Demo
   layout="block"
@@ -42,6 +42,19 @@ dispatches `ki-dismiss` and sets `dismissed`. Re-show an alert by clearing
   layout="block"
   code={`<ki-alert tone="warning" dismissible dismiss-label="Dismiss warning">
   Your session expires in five minutes.
+</ki-alert>`}
+/>
+
+### Layout
+
+The default `layout="inline"` puts the icon at the start of the text and
+aligns actions below the message. Use `layout="stacked"` to put the icon
+above the text.
+
+<Demo
+  layout="block"
+  code={`<ki-alert layout="stacked" tone="info" heading="Scheduled maintenance">
+  Your dashboard will be unavailable on Sunday morning.
 </ki-alert>`}
 />
 

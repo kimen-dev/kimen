@@ -11,7 +11,11 @@
       },
       "gap": {
         "$value": "{ki.space.xl}",
-        "$description": "dimension used by the alert component for the card stack gap between icon, text and actions (MarsUI Alert master List_wrap gap Space/xl 12px)."
+        "$description": "dimension used by the alert component for the gap between rows."
+      },
+      "icon-gap": {
+        "$value": "{ki.space.xl}",
+        "$description": "dimension used by the alert component between the inline icon and text."
       },
       "text-gap": {
         "$value": "{ki.space.xs}",
@@ -274,6 +278,16 @@
         "glyph-size": {
           "$value": "{ki.space.5xl}",
           "$description": "dimension used by the alert component for the icon glyph inside the frame (MarsUI Alert master Feature-icon glyph 20px)."
+        }
+      },
+      "inline": {
+        "icon-size": {
+          "$value": "{ki.space.7xl}",
+          "$description": "dimension used by the alert component for the inline icon frame."
+        },
+        "icon-glyph-size": {
+          "$value": "{ki.space.3xl}",
+          "$description": "dimension used by the alert component for the inline icon glyph."
         }
       },
       "actions": {

@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2464
+The value tables list 564 semantic and 2467
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -925,10 +925,11 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-alert-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | shadow used by the alert dismiss control for the focus ring glow (MarsUI Focus/primary: 3px spread ring at 20% — see ki.focus.primary. specs/002-ki-button/design-extraction.md §2.5 recorded 40%, having read the alpha off the Dark canvas mode, same double mechanism as ki-button: glow plus the opaque indicator). |
 | `--ki-alert-focus-ring-width` | `0.125rem` | dimension used by the alert component for focus ring width. |
 | `--ki-alert-font-size` | `0.8125rem` | dimension used by the alert component for font size. |
-| `--ki-alert-gap` | `0.75rem` | dimension used by the alert component for the card stack gap between icon, text and actions (MarsUI Alert master List_wrap gap Space/xl 12px). |
+| `--ki-alert-gap` | `0.75rem` | dimension used by the alert component for the gap between rows. |
 | `--ki-alert-heading-font-family` | `'Instrument Sans', system-ui, sans-serif` | Font family for the alert heading. Override it to give alerts their own heading typeface. |
 | `--ki-alert-heading-font-size` | `0.9375rem` | dimension used by the alert component for heading font size. |
 | `--ki-alert-heading-font-weight` | `600` | font weight used by the alert component for heading font weight (MarsUI UI/Body 2/medium: weight 600 on the master heading). |
+| `--ki-alert-icon-gap` | `0.75rem` | dimension used by the alert component between the inline icon and text. |
 | `--ki-alert-icon-glyph-size` | `1.25rem` | dimension used by the alert component for the icon glyph inside the frame (MarsUI Alert master Feature-icon glyph 20px). |
 | `--ki-alert-icon-radius` | `1000px` | dimension used by the alert component for the icon frame radius (MarsUI Alert master Feature-icon: a circle). |
 | `--ki-alert-icon-size` | `2rem` | dimension used by the alert component for the icon frame (MarsUI Alert master Feature-icon size xs: 32px). |
@@ -937,6 +938,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-alert-info-fg` | `#181613` | color used by the alert component for the info card foreground: heading and message ink (MarsUI Alert master Text/high-em in every tone; the message keeps this 4.5:1 ink instead of the master Text/low-em, spec 011 A1-D8). |
 | `--ki-alert-info-icon-bg` | `#e6f1fb` | color used by the alert component for the info icon frame (MarsUI Alert master Feature-icon Surface/info-base-em-alpha at 12%). |
 | `--ki-alert-info-icon-fg` | `#085268` | color used by the alert component for the info icon glyph (MarsUI Alert master Feature-icon glyph Text/info-high-em). |
+| `--ki-alert-inline-icon-glyph-size` | `1rem` | dimension used by the alert component for the inline icon glyph. |
+| `--ki-alert-inline-icon-size` | `1.5rem` | dimension used by the alert component for the inline icon frame. |
 | `--ki-alert-line-height` | `1.5rem` | dimension used by the alert component for line height. |
 | `--ki-alert-message-line-height` | `1.25rem` | dimension used by the alert component for message line height (MarsUI description is 13/20 line_height/para; the heading keeps 15/24). |
 | `--ki-alert-neutral-bg` | `#ffffff` | color used by the alert component for the neutral card background (MarsUI Alert master: the List_wrap card is Surface/special/light-s0-dark-s2 in every tone). onmars v2 keeps that card for the neutral tone and edges it with a hairline (spec 011 A2). |

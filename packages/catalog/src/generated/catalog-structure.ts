@@ -143,6 +143,7 @@ export const catalogStructure: Catalog = {
         "dismissed": {"type":"boolean","description":"","default":false},
         "dismissible": {"type":"boolean","description":"","default":false},
         "heading": {"type":"string","description":""},
+        "layout": {"type":"enum","values":["inline","stacked"],"description":"","default":"inline"},
         "tone": {"type":"enum","values":["danger","info","neutral","success","warning"],"description":"","default":"neutral"}
       },
       "slots": {
