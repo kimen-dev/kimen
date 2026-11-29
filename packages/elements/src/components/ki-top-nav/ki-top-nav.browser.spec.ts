@@ -843,6 +843,13 @@ it.each([375, 260, 110])(
   },
 );
 
+// Decimal digits for edges that must meet exactly. Firefox stores a DOMRect's
+// x and width in single precision, so the right edge of a box laid flush
+// against another reads up to 2^-16 px off its neighbour's left edge. Three
+// digits stay far finer than any engine's layout unit (1/60 px in Gecko,
+// 1/64 px in Blink and WebKit): a real one-unit offset still fails.
+const edgeDigits = 3;
+
 function inlineGeometry(host: HTMLElement) {
   const bar = part(host, 'bar').getBoundingClientRect();
   return [...host.children].map((child) => {
@@ -881,9 +888,9 @@ it.each(['1px', 'none'])(
           required(first).getBoundingClientRect().right
         );
       };
-      expect(gap()).toBe(0);
+      expect(gap()).toBeCloseTo(0, edgeDigits);
       host.style.setProperty('--ki-top-nav-links-gap', '16px');
-      await expect.poll(gap).toBe(16);
+      await expect.poll(gap).toBeCloseTo(16, edgeDigits);
     } finally {
       await media.emulateReducedMotion(null);
     }
@@ -929,11 +936,11 @@ it.each([
       expect(trailingSpace()).toBeGreaterThan(0);
 
       host.style.setProperty('--ki-top-nav-links-justify', 'flex-end');
-      await expect.poll(trailingSpace).toBe(0);
+      await expect.poll(trailingSpace).toBeCloseTo(0, edgeDigits);
       const nav = part(host, 'navigation').getBoundingClientRect();
       const action = part(host, 'actions').getBoundingClientRect();
       if (width === '375px') {
-        expect(nav.right).toBe(action.right);
+        expect(nav.right).toBeCloseTo(action.right, edgeDigits);
         expect(nav.top).toBeGreaterThanOrEqual(action.bottom);
       } else {
         expect(nav.right).toBeLessThan(action.left);
