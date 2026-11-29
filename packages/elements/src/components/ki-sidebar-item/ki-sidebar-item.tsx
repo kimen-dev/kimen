@@ -18,7 +18,7 @@ const tooltipTag = ['ki', 'tooltip'].join('-');
  * Register ki-tooltip once when using direct component imports for a rail.
  * @whenNotToUse for commands, nested controls, or standalone links outside the sidebar.
  * @slot - The destination name as text or static inline content.
- * @slot start - One decorative icon that overrides icon-name.
+ * @slot start - One decorative icon that overrides icon-name. SVGs use the sidebar icon size.
  * @part item - Navigation link or static row.
  * @part start - Leading icon holder.
  * @part label - Destination text.
@@ -60,7 +60,10 @@ export class KiSidebarItem {
     const sidebar = this.host.closest(sidebarTag);
     this.readContent();
     const readMode = () => {
-      this.rail = sidebar?.hasAttribute('collapsed') ?? false;
+      this.rail = this.host.toggleAttribute(
+        'data-rail',
+        sidebar?.hasAttribute('collapsed') ?? false,
+      );
     };
     readMode();
     this.observer = new MutationObserver(() => {
@@ -113,18 +116,14 @@ export class KiSidebarItem {
 
     const start = h(
       'span',
-      { part: 'start', 'aria-hidden': 'true', hidden: !this.hasStart && !icon && !this.rail },
+      { part: 'start', 'aria-hidden': 'true', class: { 'no-start': !this.hasStart && !icon } },
       h('slot', { name: 'start' }, glyph),
     );
     // Keep the live slot in the link's name in both modes. Counter only paints
     // the pill or dot, so the localized full count comes from adjacent text.
     const countText = (text: string) =>
       isLink && text ? h('span', { class: { 'sr-only': true } }, text) : null;
-    const text = h('span', { part: 'label', class: { 'sr-only': this.rail } }, [
-      countText(before),
-      h('slot'),
-      countText(after),
-    ]);
+    const text = h('span', { part: 'label' }, [countText(before), h('slot'), countText(after)]);
     const marker =
       count === undefined
         ? null
@@ -138,7 +137,6 @@ export class KiSidebarItem {
       isLink ? 'a' : 'span',
       {
         part: 'item',
-        class: { rail: this.rail },
         href: this.href,
         tabIndex: isLink ? 0 : undefined,
         'aria-current': isLink && this.current ? 'page' : undefined,

@@ -1500,7 +1500,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "": "The destination name as text or static inline content.",
-      "start": "One decorative icon that overrides icon-name."
+      "start": "One decorative icon that overrides icon-name. SVGs use the sidebar icon size."
     },
     "whenNotToUse": "for commands, nested controls, or standalone links outside the sidebar.",
     "whenToUse": "link to a named destination in ki-sidebar or ki-sidebar-group.\nRegister ki-tooltip once when using direct component imports for a rail."

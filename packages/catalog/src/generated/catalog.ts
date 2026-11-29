@@ -3911,7 +3911,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "The destination name as text or static inline content.";
-        readonly start: "One decorative icon that overrides icon-name.";
+        readonly start: "One decorative icon that overrides icon-name. SVGs use the sidebar icon size.";
       };
       readonly tag: "ki-sidebar-item";
       readonly whenNotToUse: "for commands, nested controls, or standalone links outside the sidebar.";

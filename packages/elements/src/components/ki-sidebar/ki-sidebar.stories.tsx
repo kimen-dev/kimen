@@ -18,17 +18,18 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Playground: Story = {
+  name: 'Expanded sidebar',
   render: (args) =>
     h(
       'ki-sidebar',
       args,
       h('span', { slot: 'brand' }, 'Kimen'),
-      h('ki-sidebar-item', { href: '#home', iconName: 'house', current: true }, 'Home'),
+      h('ki-sidebar-item', { href: '#home', iconName: 'house' }, 'Home'),
       h('ki-sidebar-item', { href: '#inbox', iconName: 'inbox', count: 12 }, 'Inbox'),
       h(
         'ki-sidebar-group',
         { label: 'Workspace' },
-        h('ki-sidebar-item', { href: '#members', iconName: 'users' }, 'Members'),
+        h('ki-sidebar-item', { href: '#members', iconName: 'users', current: true }, 'Members'),
       ),
       h(
         'ki-icon-button',
@@ -38,5 +39,5 @@ export const Playground: Story = {
     ),
 };
 
-export const Rail: Story = { ...Playground, args: { collapsed: true } };
-export const RightToLeft: Story = { ...Playground, args: { dir: 'rtl' } };
+export const Rail: Story = { ...Playground, name: 'Icon rail', args: { collapsed: true } };
+export const RightToLeft: Story = { ...Playground, name: 'Right to left', args: { dir: 'rtl' } };

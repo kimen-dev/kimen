@@ -41,7 +41,7 @@ Load `@kimen/elements/icons/inbox` to use the named icon.
 ## Slots
 
 - (default): The destination name as text or static inline content.
-- `start`: One decorative icon that overrides icon-name.
+- `start`: One decorative icon that overrides icon-name. SVGs use the sidebar icon size.
 
 ## Parts
 

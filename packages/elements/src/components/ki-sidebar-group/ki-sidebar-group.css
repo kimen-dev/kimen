@@ -19,7 +19,10 @@
   overflow-wrap: anywhere;
   margin: 0;
   padding-inline: var(--ki-sidebar-item-padding);
-  padding-block-end: var(--ki-sidebar-item-gap);
+  padding-block-end: var(--ki-sidebar-group-label-padding-block-end);
+
+  /* Match the half-row of leading a destination label would have here. */
+  margin-block-end: max(0px, calc((var(--_ki-sidebar-target) - var(--ki-sidebar-line-height)) / 2));
   background-color: var(--ki-sidebar-group-bg);
   background-image: var(--ki-sidebar-group-bg-image);
   backdrop-filter: var(--ki-sidebar-group-backdrop-filter);
@@ -28,6 +31,11 @@
   font-size: var(--ki-sidebar-group-font-size);
   font-weight: var(--ki-sidebar-item-weight);
   line-height: var(--ki-sidebar-group-line-height);
+}
+
+:host(:is(:is(ki-sidebar-item, ki-sidebar-group):not([hidden], [slot]:not([slot=""])) ~ *))
+  [part="heading"] {
+  padding-block-start: var(--ki-sidebar-group-label-padding-block-start);
 }
 
 [part="list"] {

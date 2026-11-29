@@ -2408,6 +2408,8 @@
     ["sidebar-group-font-family",0],
     ["sidebar-group-font-size",2],
     ["sidebar-group-gap",2],
+    ["sidebar-group-label-padding-block-end",2],
+    ["sidebar-group-label-padding-block-start",2],
     ["sidebar-group-line-height",2],
     ["sidebar-icon-size",2],
     ["sidebar-item-backdrop-filter",0],

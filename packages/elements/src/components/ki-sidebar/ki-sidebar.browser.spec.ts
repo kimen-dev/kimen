@@ -104,3 +104,60 @@ it('S12 changes to rail width without animations under reduced motion', async ()
     await motion.emulateReducedMotion(null);
   }
 });
+
+it('S13 keeps the configured row height in the first rail layout and every sampled frame', async () => {
+  try {
+    await motion.emulateReducedMotion('reduce');
+    const sidebar = mount();
+    const rowHeight = 48;
+    sidebar.style.setProperty('--ki-sidebar-item-height', `${String(rowHeight)}px`);
+    sidebar.style.setProperty('--ki-sidebar-collapsed-width', '44px');
+    const items = [...sidebar.querySelectorAll('ki-sidebar-item')];
+    for (const item of items) {
+      item.textContent = 'Project settings and access';
+    }
+    const collapse = page.getByRole('button', { name: 'Collapse sidebar' });
+    await expect.element(collapse).toBeVisible();
+    await expect
+      .poll(() => items.every((item) => Boolean(item.shadowRoot?.querySelector('[part="item"]'))))
+      .toBe(true);
+    const measure = () => ({
+      width: sidebar.getBoundingClientRect().width,
+      heights: items.map((item) => item.getBoundingClientRect().height),
+      labelsAreClipped: items.every((item) => {
+        const label = item.shadowRoot?.querySelector('[part="label"]');
+        return label && getComputedStyle(label).clipPath !== 'none';
+      }),
+    });
+    const expanded = measure();
+    expect(expanded.heights).toEqual([rowHeight, rowHeight]);
+    // Sample at the reflected width change, before a child re-render can
+    // correct the layout, and then sample each of the next four frames.
+    const firstRailLayout = await new Promise<ReturnType<typeof measure>>((resolve) => {
+      const observer = new MutationObserver(() => {
+        observer.disconnect();
+        resolve(measure());
+      });
+      observer.observe(sidebar, { attributes: true, attributeFilter: ['collapsed'] });
+      (collapse.element() as HTMLButtonElement).click();
+    });
+    const samples = [firstRailLayout];
+    for (let frame = 0; frame < 4; frame++) {
+      samples.push(
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => {
+            resolve(measure());
+          }),
+        ),
+      );
+    }
+    for (const sample of samples) {
+      expect(sample.width).toBeLessThan(expanded.width);
+      expect(sample.heights).toEqual([rowHeight, rowHeight]);
+      expect(sample.labelsAreClipped).toBe(true);
+    }
+    await expect.element(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+  } finally {
+    await motion.emulateReducedMotion(null);
+  }
+});

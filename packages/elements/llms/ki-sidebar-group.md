@@ -61,7 +61,10 @@ None.
 - `--ki-sidebar-group-font-family`: Group heading typeface. Default: `var(--ki-typography-family-heading)`.
 - `--ki-sidebar-group-font-size`: Group heading font size. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-sidebar-group-gap`: Space before a group of routes. Default: `var(--ki-space-sm)`.
+- `--ki-sidebar-group-label-padding-block-end`: Padding below a group heading. Default: `var(--ki-space-md)`.
+- `--ki-sidebar-group-label-padding-block-start`: Padding above a heading that follows another destination. Default: `var(--ki-space-xl)`.
 - `--ki-sidebar-group-line-height`: Group heading line height. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-sidebar-item-gap`: Gap between rows. Default: `var(--ki-space-xxs)`.
 - `--ki-sidebar-item-padding`: Inline inset of an expanded row. Default: `var(--ki-space-md)`.
 - `--ki-sidebar-item-weight`: Weight of the navigation label. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-sidebar-line-height`: Line height of navigation labels. Default: `var(--ki-typography-line-height-body-1)`.

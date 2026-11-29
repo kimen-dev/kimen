@@ -42286,6 +42286,16 @@
           "default": "var(--ki-space-sm)"
         },
         {
+          "name": "--ki-sidebar-group-label-padding-block-end",
+          "description": "Padding below a group heading.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-sidebar-group-label-padding-block-start",
+          "description": "Padding above a heading that follows another destination.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
           "name": "--ki-sidebar-group-line-height",
           "description": "Group heading line height.",
           "default": "var(--ki-typography-line-height-caption-2)"
@@ -42304,6 +42314,11 @@
           "name": "--ki-sidebar-item-weight",
           "description": "Weight of the navigation label.",
           "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-sidebar-line-height",
+          "description": "Line height of navigation labels.",
+          "default": "var(--ki-typography-line-height-body-1)"
         }
       ]
     },
@@ -42327,7 +42342,7 @@
         },
         {
           "name": "slot",
-          "text": "start - One decorative icon that overrides icon-name."
+          "text": "start - One decorative icon that overrides icon-name. SVGs use the sidebar icon size."
         },
         {
           "name": "part",
@@ -42503,7 +42518,7 @@
         },
         {
           "name": "start",
-          "docs": "One decorative icon that overrides icon-name."
+          "docs": "One decorative icon that overrides icon-name. SVGs use the sidebar icon size."
         }
       ],
       "parts": [
