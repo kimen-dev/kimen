@@ -19,7 +19,9 @@
   gap: var(--ki-input-label-gap);
 }
 
+/* The count keeps the width of its own text; the message beside it wraps. */
 [part="count"] {
+  flex: none;
   margin-inline-start: auto;
   padding-inline: var(--_ki-field-count-inset);
   color: var(--ki-input-count-fg);
