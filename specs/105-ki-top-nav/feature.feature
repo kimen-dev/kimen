@@ -11,10 +11,10 @@ Feature: TopNav
     And Projects has a visible current-page indicator
 
   # S2
-  Scenario: A narrow header moves the primary links into a menu
+  Scenario: A narrow header discloses its primary links
     Given a header narrower than its configured collapse point
     When the user opens navigation
-    Then the menu presents the primary links in their authored order
+    Then the panel presents the primary links in their authored order
     And the brand and global actions remain visible
 
   # S3
@@ -60,16 +60,9 @@ Feature: TopNav
   # Family: keyboard path
   # S8
   Scenario: Escape returns focus from collapsed navigation
-    Given the user opened collapsed navigation with the keyboard
+    Given collapsed navigation is open and a primary link has focus
     When the user presses Escape
-    Then the menu closes and focus returns to Open navigation
-
-  # S9
-  Scenario: Arrow and boundary keys move among collapsed links
-    Given collapsed navigation is open and Overview has focus
-    When the user moves through the menu with the keyboard
-    Then the arrows wrap and Home and End reach its boundaries
-    And a letter key reaches a link with a matching name
+    Then the panel closes and focus returns to Open navigation
 
   # S10
   Scenario: An overflow action is operable from the keyboard
@@ -96,13 +89,6 @@ Feature: TopNav
     When the accessibility tree is queried
     Then the named navigation landmark exposes Projects as the current page
     And the notification button announces its unread count
-
-  # S13
-  Scenario: The collapsed menu is named by its trigger
-    Given a collapsed header with a localized navigation trigger
-    When the trigger opens the menu
-    Then the trigger exposes its expanded state and controls the named menu
-    And the current page is still identified
 
   # S14
   Scenario: The collapsed app bar exposes one heading and a named leading control
@@ -191,3 +177,26 @@ Feature: TopNav
     Given an app bar with custom rest and scrolled subtitle backgrounds
     When the user scrolls its content
     Then the subtitle switches to its scrolled background
+
+  # Family: keyboard path
+  # S29
+  Scenario: Tab follows the primary links in collapsed navigation
+    Given an open disclosure with its Open navigation button focused
+    When the user tabs through the navigation
+    Then focus visits every primary link in authored order before the global actions
+    And the panel closes when focus leaves navigation
+
+  # Family: assistive-tech outcome
+  # S30
+  Scenario: The disclosure exposes primary links under the named navigation landmark
+    Given a collapsed header labeled Principal with a localized navigation button and Uno marked current
+    When the button opens navigation
+    Then the expanded button controls the panel without announcing a popup menu
+    And the Principal landmark exposes Uno and Dos as links with Uno marked as the current page
+
+  # Family: core behavior
+  # S31
+  Scenario: Collapsing the header preserves attributes on authored links
+    Given a wide header with both implicit and explicit link roles and tab stops
+    When the header becomes narrow enough to collapse
+    Then the authored role and tabindex attributes are untouched

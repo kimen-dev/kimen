@@ -88,7 +88,7 @@ navigation destinations in the consuming app.
 - `collapse-at` (string, default '48rem'): CSS length below which navigation collapses and single-row app bars can center their title. `none` keeps links visible. If they do not fit beside the brand and actions, they wrap across the full width below them.
 - `heading-level` (number, default 1): Native heading level for the screen title. Use 1 through 6 to fit the page outline.
 - `label` (string, default 'Main'): Accessible name of the header's primary navigation landmark. Override for localization.
-- `navigation-label` (string, default 'Open navigation'): Accessible name for the compact navigation button and menu. Override for localization.
+- `navigation-label` (string, default 'Open navigation'): Accessible name for the compact header's disclosure button. Override for localization.
 - `overflow-label` (string, default 'More actions'): Accessible name for the app-bar overflow button and menu. Override for localization.
 - `title` (string, default ''): Screen heading, set with the HTML title attribute or the screenTitle property.
 - `scroll-behavior` ("collapse" | "elevate" | "none", default 'elevate'): Tint on scroll with elevate, also shrink tall bars with collapse, or opt out with none.
@@ -100,7 +100,7 @@ navigation destinations in the consuming app.
 
 ## Slots
 
-- (default): Header mode: up to five direct native anchors; mark the current one with aria-current="page". They stay the page's own anchors, so the page's link rules reach them and outrank the bar's link styles (CSS Scoping gives the page's styles precedence over a component's `::slotted()` rules, whatever their specificity). `a { color: inherit }` is safe: the links then take the bar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or `padding` on every `a` restyles them too: scope it away from the bar, for example `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the bar's links with the `--ki-top-nav-item-*` tokens.
+- (default): Header mode: up to five direct native anchors; mark the current one with aria-current="page". Below the collapse point, a disclosure button reveals these links in the named navigation landmark. Opening leaves focus on the button. Tab follows the links in authored order, and Escape closes the panel and returns focus to the button. The component preserves the links' authored attributes in every state. They stay the page's own anchors, so the page's link rules reach them and outrank the bar's link styles (CSS Scoping gives the page's styles precedence over a component's `::slotted()` rules, whatever their specificity). `a { color: inherit }` is safe: the links then take the bar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or `padding` on every `a` restyles them too: scope it away from the bar, for example `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the bar's links with the `--ki-top-nav-item-*` tokens.
 - `actions`: Header: global actions. App bar: up to three inline; additional direct named buttons or links go into overflow.
 - `brand`: Header mode: the brand link or wordmark. Page link rules reach it as they reach the primary links.
 - `leading`: App bar: a named Back or Open navigation control.
@@ -113,8 +113,8 @@ navigation destinations in the consuming app.
 - `brand`: Wrapper for the header brand.
 - `heading`: The native screen heading.
 - `leading`: Wrapper for the app-bar leading control.
-- `links`: Wrapper for the primary links, including when displayed as a menu.
-- `menu`: Anchored navigation or overflow menu surface.
+- `links`: Wrapper for the primary links, including inside the collapsed header's disclosure.
+- `menu`: Anchored surface for the header disclosure or the app-bar overflow menu.
 - `menu-item`: Generated screen action in the overflow menu.
 - `menu-trigger`: Native button opening collapsed navigation or overflow.
 - `navigation`: The named primary navigation landmark.

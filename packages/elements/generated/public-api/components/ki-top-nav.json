@@ -28,7 +28,7 @@
       "navigation-label": {
         "default": "'Open navigation'",
         "deprecatedSince": null,
-        "description": "Accessible name for the compact navigation button and menu. Override for localization.",
+        "description": "Accessible name for the compact header's disclosure button. Override for localization.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -627,7 +627,7 @@
       "links": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Wrapper for the primary links, including when displayed as a menu.",
+        "description": "Wrapper for the primary links, including inside the collapsed header's disclosure.",
         "replacement": null,
         "required": false,
         "type": null
@@ -635,7 +635,7 @@
       "menu": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Anchored navigation or overflow menu surface.",
+        "description": "Anchored surface for the header disclosure or the app-bar overflow menu.",
         "replacement": null,
         "required": false,
         "type": null
@@ -709,7 +709,7 @@
       "navigationLabel": {
         "default": "'Open navigation'",
         "deprecatedSince": null,
-        "description": "Accessible name for the compact navigation button and menu. Override for localization.",
+        "description": "Accessible name for the compact header's disclosure button. Override for localization.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -783,7 +783,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.",
+        "description": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". Below the collapse point, a disclosure button reveals\nthese links in the named navigation landmark. Opening leaves focus on the\nbutton. Tab follows the links in authored order, and Escape closes the panel\nand returns focus to the button. The component preserves the links' authored\nattributes in every state. They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.",
         "replacement": null,
         "required": false,
         "type": null

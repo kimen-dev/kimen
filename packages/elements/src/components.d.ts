@@ -4797,7 +4797,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Accessible name for the compact navigation button and menu. Override for localization.
+          * Accessible name for the compact header's disclosure button. Override for localization.
           * @default 'Open navigation'
          */
         "navigationLabel": string;
@@ -12267,7 +12267,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Accessible name for the compact navigation button and menu. Override for localization.
+          * Accessible name for the compact header's disclosure button. Override for localization.
           * @default 'Open navigation'
          */
         "navigationLabel"?: string;
