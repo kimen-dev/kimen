@@ -183,35 +183,69 @@ it('S16 floats a small jump button with an arrow without changing the log height
   await expect.poll(() => icon?.shadowRoot?.querySelector('svg')).toBeTruthy();
 });
 
+interface JumpFrame {
+  top: number;
+  shown: boolean;
+  focus: Element | null;
+}
+
+/** Records the log offset, the jump part and the shadow-aware focus on every frame until stopped. */
+function recordFrames(conversation: HTMLElement, viewport: HTMLElement) {
+  const frames: JumpFrame[] = [];
+  let recording = true;
+  const sample = (): void => {
+    if (!recording) return;
+    const root = conversation.shadowRoot;
+    frames.push({
+      top: viewport.scrollTop,
+      shown: root?.querySelector('[part="jump"]') != null,
+      focus: root?.activeElement ?? null,
+    });
+    requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+  return {
+    /** Keeps recording for a few more frames so a late scroll cannot hide a flash. */
+    stop: async (extraFrames = 12): Promise<JumpFrame[]> => {
+      for (let frame = 0; frame < extraFrames; frame += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      recording = false;
+      return frames;
+    },
+  };
+}
+
 it('S17 animates through scrollback before hiding the jump button and restoring focus', async () => {
   try {
     await browserCommands.emulateReducedMotion('no-preference');
+    await expect
+      .poll(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)
+      .toBe(true);
     const { conversation, viewport } = await mount();
     await pause(viewport);
+    const host = conversation.shadowRoot?.querySelector('[part="jump"]');
     const button = jump.element() as HTMLButtonElement;
     button.focus({ preventScroll: true });
     const destination = viewport.scrollHeight - viewport.clientHeight;
+    const recording = recordFrames(conversation, viewport);
 
     button.click();
-    await expect
-      .poll(
-        () =>
-          new Promise<boolean>((resolve) => {
-            requestAnimationFrame(() => {
-              resolve(
-                viewport.scrollTop > 0 &&
-                  viewport.scrollTop < destination - 1 &&
-                  button.isConnected &&
-                  button.matches(':focus'),
-              );
-            });
-          }),
-        { interval: 10 },
-      )
-      .toBe(true);
-
     await expectAtEnd(viewport);
     await expect.element(jump).not.toBeInTheDocument();
+    const frames = await recording.stop();
+
+    const gliding = frames.filter(({ top }) => destination - top > 1);
+    // At least one painted frame sits strictly between the start and the end.
+    expect(gliding.some(({ top }) => top > 0)).toBe(true);
+    // While the log glides the button stays available and keeps focus.
+    expect(gliding.every(({ shown, focus }) => shown && focus === host)).toBe(true);
+    // Once hidden it never comes back: no frame marks the reader away from the end.
+    const hiddenAt = frames.findIndex(({ shown }) => !shown);
+    expect(hiddenAt).toBeGreaterThan(0);
+    expect(destination - (frames[hiddenAt]?.top ?? 0)).toBeLessThanOrEqual(1);
+    expect(frames.slice(hiddenAt).some(({ shown }) => shown)).toBe(false);
+    expect(frames.at(-1)?.focus).toBe(viewport);
     expect(conversation.shadowRoot?.activeElement).toBe(viewport);
   } finally {
     await browserCommands.emulateReducedMotion(null);
@@ -221,6 +255,7 @@ it('S17 animates through scrollback before hiding the jump button and restoring 
 it('S18 jumps instantly under reduced motion, then hides the jump button and restores focus', async () => {
   try {
     await browserCommands.emulateReducedMotion('reduce');
+    await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
     const { conversation, viewport } = await mount();
     await pause(viewport);
     const button = jump.element() as HTMLButtonElement;

@@ -42,26 +42,35 @@ it('S15 gives the jump control a touch-sized hit target', async (test) => {
     </ki-conversation>
   `;
     await expect.element(page.getByRole('log')).toBeVisible();
-    const viewport = fixture
-      .querySelector('ki-conversation')
-      ?.shadowRoot?.querySelector<HTMLElement>('[part="log"]');
-    if (!viewport) throw new Error('The conversation log part is missing');
+    const root = fixture.querySelector('ki-conversation')?.shadowRoot;
+    const viewport = root?.querySelector<HTMLElement>('[part="log"]');
+    if (!root || !viewport) throw new Error('The conversation log part is missing');
     await expect.poll(() => viewport.scrollTop).toBeGreaterThan(0);
     viewport.scrollTop = 0;
 
     const jump = page.getByRole('button', { name: 'Jump to latest' });
     await expect.element(jump).toBeVisible();
-    const button = jump.element();
-    const root = button.getRootNode();
-    if (!(root instanceof ShadowRoot)) throw new Error('The jump button shadow root is missing');
-    const { left, top, width, height } = button.getBoundingClientRect();
+    const control = root.querySelector('[part="jump"]');
+    if (!control) throw new Error('The jump part is missing');
+    const { left, top, width, height } = jump.element().getBoundingClientRect();
     const x = left + width / 2;
     const y = top + height / 2;
+    // Sample just inside a 44 px target's edges. Hits on the slotted label and
+    // arrow resolve to light-DOM nodes of the jump part, so test containment
+    // there rather than inside the button's own shadow tree.
     const edge = 21.5;
-    expect(button.contains(root.elementFromPoint(x - edge, y))).toBe(true);
-    expect(button.contains(root.elementFromPoint(x + edge, y))).toBe(true);
-    expect(button.contains(root.elementFromPoint(x, y - edge))).toBe(true);
-    expect(button.contains(root.elementFromPoint(x, y + edge))).toBe(true);
+    const hits = [
+      root.elementFromPoint(x - edge, y),
+      root.elementFromPoint(x + edge, y),
+      root.elementFromPoint(x, y - edge),
+      root.elementFromPoint(x, y + edge),
+    ];
+    expect(hits.map((hit) => hit !== null && control.contains(hit))).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
   } finally {
     await browserCommands.emulateHoverCapability(null);
     await browserCommands.emulateReducedMotion(null);
