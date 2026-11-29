@@ -5,18 +5,19 @@
     "@kimen/tokens": "0.0.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9909709cc8da09ef5ccabd78ec8f23f7379633cbc3dc32ce7555f6ea465748dc",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "ab1f9e94c34067262f7bdc6c4fd5aa89d915b67653359b72d8482c64e2defcbf",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "d3813f1cc15306f9cd30c83607a35e6709be3f556aaaaff1e816438a20211946",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "906bd6b270327d8364040da807ac03e15062f18cdb58a8b54683859c6940cb0c",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "8fd15dff866445568e37811b57615abc0dae13c1c2805f58af74a67dc2cce14f",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "426d1950d635e2cee2a90eb234112aa110f9b002b4965d46ded797b5b147ea6b",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "16cb375426b390943721fbfabd0d1073bcae9d4c3ea836571b909449bba82f5f",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "e4fce3a4592b098705bba27cfc8f068c532ac12f4d40eda3d4cd397668fc70f8",
     "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-mobile-nav": "ebd95c2f592a3f8ad53c4eec186b9c61a9132787585465932b3213da60401fb0",
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-mobile-nav-item": "94023613c4ccb70a8864637668eb6da49380eae454a6a33436470dd20584b073"
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-mobile-nav-item": "94023613c4ccb70a8864637668eb6da49380eae454a6a33436470dd20584b073",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-prompt-input": "f51bc39c9a109ccf318adcafa4699b976b455856434790c4df71703217a65677"
   },
   "packages": [
     "@kimen/elements",
     "@kimen/tokens"
   ],
-  "reason": "Integrate the second planta batch: lots W1-W13 change the shared Stencil component typings and the onmars ki-mobile-nav and ki-mobile-nav-item tag sheets",
+  "reason": "Integrate the planta-w lots (W1-W13) with lots D-P: the shared Stencil component typings and the ki-mobile-nav, ki-mobile-nav-item and ki-prompt-input tag sheets change together",
   "release": "major",
   "schemaVersion": 2
 }
