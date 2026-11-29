@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { checkTheme } from '../theme-checker/check-theme.mjs';
+import { checkOnmars } from '../theme-checker/onmars.mjs';
 import { packThemeCheckerData } from './generate-theme-checker-data.mjs';
 import { onmarsInventory } from './onmars-inventory.mjs';
 
@@ -361,6 +362,45 @@ test('S12: onmars accepts proper pairings, round state and part roles, and eleva
 });
 
 test('S13: only a component with its own button and neither feedback token warns', () => {
+  const shipped = new Map([
+    ['--ki-example-bg', 'red'],
+    ['--ki-landmark-bg', 'red'],
+  ]);
+  const sources = new Map([
+    ['--ki-example-bg', 'example'],
+    ['--ki-landmark-bg', 'landmark'],
+  ]);
+  const usage = new Map([
+    ['ki-example', { primaryButton: true, tokens: new Set(['--ki-example-bg']) }],
+    ['ki-landmark', { primaryButton: false, tokens: new Set(['--ki-landmark-bg']) }],
+  ]);
+  const { actions } = onmarsInventory(shipped, sources, usage);
+  assert.deepEqual(actions, [['example', ['example-bg']]]);
+
+  const rule = new Map([...shipped.keys()].map((name, offset) => [name, { text: 'red', offset }]));
+  const found = [];
+  checkOnmars(
+    rule,
+    {
+      tokens: new Map([...shipped.keys()].map((name) => [name, 8])),
+      controls: new Map(),
+      defaults: new Map(),
+      actions: new Map([['--ki-example-bg', 'example']]),
+    },
+    new Set(),
+    (token, _offset, code, fix) => found.push([code, token, fix]),
+  );
+  assert.deepEqual(found, [
+    [
+      'onmars-action-states',
+      '--ki-example-bg',
+      'Provide hover and active feedback tokens for ki-example.',
+    ],
+  ]);
+});
+
+test('S13: shipped links, landmarks and controls with feedback tokens do not warn', () => {
+  // ki-ai-label gained hover and pressed tokens, so no shipped component lacks them.
   assert.deepEqual(
     onmarsCodes(`:root {
     --ki-ai-label-bg: red;
@@ -373,7 +413,7 @@ test('S13: only a component with its own button and neither feedback token warns
     --ki-carousel-gap: 8px;
     --ki-stepper-dot-size: 16px;
   }`),
-    [['onmars-action-states', '--ki-ai-label-bg']],
+    [],
   );
 });
 
