@@ -1,7 +1,7 @@
 // @spec:075-ki-chip
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { commands, type Locator, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { connectChipGroupDemos, recipientsDemo, sortByDemo } from '../../examples/chip-group';
@@ -55,6 +55,19 @@ function chipButton(value: string): HTMLButtonElement {
 function hasShadowFocus(control: HTMLButtonElement): boolean {
   const root = control.getRootNode();
   return root instanceof ShadowRoot && root.activeElement === control;
+}
+
+// toHaveFocus compares document.activeElement, which is the shadow host for a
+// control inside a shadow root, so it never passes for the grip or the
+// ki-input field. Follow the open shadow roots down to the focused control.
+function activeElementDeep(root: Document | ShadowRoot = document): Element | null {
+  const active = root.activeElement;
+  return active?.shadowRoot?.activeElement ? activeElementDeep(active.shadowRoot) : active;
+}
+
+async function expectFocus(locator: Locator): Promise<void> {
+  await expect.element(locator).toBeInTheDocument();
+  await expect.poll(() => activeElementDeep()).toBe(locator.element());
 }
 
 async function chipHandle(value: string) {
@@ -119,7 +132,7 @@ it.each(['Backspace', 'Delete'])(
     await userEvent.keyboard(`{${key}}`);
     expect(removed).toHaveBeenCalledTimes(1);
     await expect.element(remove).not.toBeInTheDocument();
-    await expect.element(page.getByRole('textbox', { name: 'Add recipient' })).toHaveFocus();
+    await expectFocus(page.getByRole('textbox', { name: 'Add recipient' }));
   },
 );
 
@@ -268,7 +281,7 @@ it('S17 names the leading grip and shows reordering help on focus', async () => 
   expect(gripBounds.right).toBeLessThan(pillBounds.left + pillBounds.width / 2);
 
   handle.focus();
-  await expect.element(grip).toHaveFocus();
+  await expectFocus(grip);
   const help = 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.';
   await expect.element(grip).toHaveAccessibleDescription(help);
   await expect.element(page.getByRole('tooltip')).toHaveTextContent(help);
@@ -284,7 +297,7 @@ it('adds a removable recipient on Enter and clears and refocuses the field', asy
   await userEvent.keyboard('{Enter}');
   await expect.element(input).toHaveValue('');
   await page.getByRole('button', { name: 'Remove Mara' }).click();
-  await expect.element(input).toHaveFocus();
+  await expectFocus(input);
 });
 
 it('updates the sort summary from the new chip order', async () => {
@@ -293,7 +306,7 @@ it('updates the sort summary from the new chip order', async () => {
   const grip = page.getByRole('button', { name: 'Move Priority' });
   await expect.element(grip).toBeVisible();
   grip.element().focus();
-  await expect.element(grip).toHaveFocus();
+  await expectFocus(grip);
   await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}');
   await expect
     .element(page.getByText('Sorted by Due date, then Priority, then Owner.', { exact: true }))
