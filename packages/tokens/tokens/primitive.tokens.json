@@ -538,8 +538,12 @@
         "$description": "No visual transform."
       },
       "control-press": {
-        "$value": "scale(0.98)",
-        "$description": "Small dip on press."
+        "$value": "scale(0.96)",
+        "$description": "Dip of a small control on press."
+      },
+      "control-icon-press": {
+        "$value": "scale(0.92)",
+        "$description": "Deeper dip of the glyph inside a pressed small control."
       }
     },
     "radius": {

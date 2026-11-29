@@ -11,9 +11,6 @@
       "control-bg": {
         "$value": "{ki.surface.s1}"
       },
-      "control-fg": {
-        "$value": "{ki.text.high-em}"
-      },
       "control-shadow": {
         "$value": "{ki.elevation.e2}"
       },
@@ -23,16 +20,25 @@
       "control-border": {
         "$value": "{ki.outline.control}"
       },
-      "control-size": {
-        "$value": "{ki.control.size.sm}"
-      },
       "control-icon-size": {
         "$value": "{ki.space.5xl}"
       },
-      "control-state-overlay": {
-        "$value": "{ki.surface.transparent}"
+      "control-hover-bg": {
+        "$value": "{ki.carousel.control-bg}"
+      },
+      "control-hover-fg": {
+        "$value": "{ki.carousel.control-fg}"
+      },
+      "control-hover-border": {
+        "$value": "{ki.carousel.control-fg}"
+      },
+      "control-active-border": {
+        "$value": "{ki.carousel.control-fg}"
       },
       "control-press-transform": {
+        "$value": "{ki.motion.transform.none}"
+      },
+      "control-icon-press-transform": {
         "$value": "{ki.motion.transform.none}"
       }
     }

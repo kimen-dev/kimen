@@ -2066,7 +2066,11 @@
         },
         "control-press": {
           "$value": "{ki.transform.control-press}",
-          "$description": "Transform of a control that dips on press."
+          "$description": "Transform of a small control that dips on press."
+        },
+        "control-icon-press": {
+          "$value": "{ki.transform.control-icon-press}",
+          "$description": "Transform of the glyph inside a small control that dips on press."
         }
       }
     },

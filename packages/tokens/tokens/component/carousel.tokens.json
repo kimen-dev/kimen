@@ -26,11 +26,11 @@
         "$description": "Corner radius of the vertical viewport and its slides."
       },
       "control-bg": {
-        "$value": "{ki.icon-button.outline.rest.bg}",
+        "$value": "{ki.surface.transparent}",
         "$description": "Surface of the carousel navigation and rotation controls."
       },
       "control-fg": {
-        "$value": "{ki.icon-button.outline.rest.fg}",
+        "$value": "{ki.text.high-em}",
         "$description": "Text and glyph ink against the carousel control surface."
       },
       "control-bg-image": {
@@ -50,24 +50,40 @@
         "$description": "Corner radius of the carousel controls."
       },
       "control-border": {
-        "$value": "{ki.icon-button.outline.rest.border}",
+        "$value": "{ki.outline.control}",
         "$description": "Visible control boundary against the surrounding surface."
       },
       "control-size": {
-        "$value": "{ki.icon-button.sm.size}",
+        "$value": "{ki.control.size.sm}",
         "$description": "Resting carousel control size before applying the density target floor."
       },
       "control-icon-size": {
-        "$value": "{ki.icon-button.sm.icon-size}",
+        "$value": "{ki.space.4xl}",
         "$description": "Glyph size in the carousel navigation controls."
       },
-      "control-state-overlay": {
-        "$value": "{ki.surface.hover-overlay}",
-        "$description": "Overlay on hovered or pressed navigation arrows."
+      "control-hover-bg": {
+        "$value": "{ki.surface.s1}",
+        "$description": "Surface of a hovered navigation arrow."
+      },
+      "control-hover-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Glyph ink of a hovered navigation arrow."
+      },
+      "control-hover-border": {
+        "$value": "{ki.outline.control-hover}",
+        "$description": "Boundary of a hovered navigation arrow."
+      },
+      "control-active-border": {
+        "$value": "{ki.outline.control}",
+        "$description": "Boundary of a navigation arrow pressed under the pointer."
       },
       "control-press-transform": {
         "$value": "{ki.motion.transform.control-press}",
         "$description": "Transform of a pressed navigation arrow when motion is allowed."
+      },
+      "control-icon-press-transform": {
+        "$value": "{ki.motion.transform.control-icon-press}",
+        "$description": "Transform of the glyph in a pressed navigation arrow when motion is allowed."
       },
       "control-gap": {
         "$value": "{ki.space.xs}",

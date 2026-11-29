@@ -187,30 +187,34 @@ button[aria-disabled="true"] {
   cursor: default;
 }
 
-.navigation button {
-  --_ki-carousel-control-overlay: linear-gradient(
-    var(--ki-carousel-control-state-overlay),
-    var(--ki-carousel-control-state-overlay)
-  );
-}
-
-.navigation button:not([aria-disabled="true"]):active {
-  background-image: var(--_ki-carousel-control-overlay), var(--ki-carousel-control-bg-image);
-}
-
 @media (hover: hover) {
   button:not([aria-disabled="true"]):hover {
     border-color: var(--ki-carousel-control-fg);
   }
 
+  /* The arrows take the hover palette of a small outline control, and a
+     press under the pointer returns them to their resting paint. */
   .navigation button:not([aria-disabled="true"]):hover {
-    background-image: var(--_ki-carousel-control-overlay), var(--ki-carousel-control-bg-image);
+    border-color: var(--ki-carousel-control-hover-border);
+    color: var(--ki-carousel-control-hover-fg);
+    background-color: var(--ki-carousel-control-hover-bg);
+  }
+
+  .navigation button:not([aria-disabled="true"]):hover:active {
+    border-color: var(--ki-carousel-control-active-border);
+    color: var(--ki-carousel-control-fg);
+    background-color: var(--ki-carousel-control-bg);
   }
 }
 
+/* The pressed dip of the arrow, with its glyph dipping further. */
 @media (prefers-reduced-motion: no-preference) {
   .navigation button:not([aria-disabled="true"]):active {
     transform: var(--ki-carousel-control-press-transform);
+  }
+
+  .navigation button:not([aria-disabled="true"]):active ki-icon {
+    transform: var(--ki-carousel-control-icon-press-transform);
   }
 }
 

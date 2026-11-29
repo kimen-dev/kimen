@@ -8439,6 +8439,12 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-carousel-control-active-border",
+          "description": "Boundary of a navigation arrow pressed under the pointer.",
+          "default": "var(--ki-outline-control)",
+          "material3Default": "var(--ki-carousel-control-fg)"
+        },
+        {
           "name": "--ki-carousel-control-backdrop-filter",
           "description": "Complete optional backdrop filter for the carousel controls.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -8446,7 +8452,7 @@
         {
           "name": "--ki-carousel-control-bg",
           "description": "Surface of the carousel navigation and rotation controls.",
-          "default": "var(--ki-icon-button-outline-rest-bg)",
+          "default": "var(--ki-surface-transparent)",
           "material3Default": "var(--ki-surface-s1)"
         },
         {
@@ -8457,14 +8463,12 @@
         {
           "name": "--ki-carousel-control-border",
           "description": "Visible control boundary against the surrounding surface.",
-          "default": "var(--ki-icon-button-outline-rest-border)",
-          "material3Default": "var(--ki-outline-control)"
+          "default": "var(--ki-outline-control)"
         },
         {
           "name": "--ki-carousel-control-fg",
           "description": "Text and glyph ink against the carousel control surface.",
-          "default": "var(--ki-icon-button-outline-rest-fg)",
-          "material3Default": "var(--ki-text-high-em)"
+          "default": "var(--ki-text-high-em)"
         },
         {
           "name": "--ki-carousel-control-gap",
@@ -8472,9 +8476,33 @@
           "default": "var(--ki-space-xs)"
         },
         {
+          "name": "--ki-carousel-control-hover-bg",
+          "description": "Surface of a hovered navigation arrow.",
+          "default": "var(--ki-surface-s1)",
+          "material3Default": "var(--ki-carousel-control-bg)"
+        },
+        {
+          "name": "--ki-carousel-control-hover-border",
+          "description": "Boundary of a hovered navigation arrow.",
+          "default": "var(--ki-outline-control-hover)",
+          "material3Default": "var(--ki-carousel-control-fg)"
+        },
+        {
+          "name": "--ki-carousel-control-hover-fg",
+          "description": "Glyph ink of a hovered navigation arrow.",
+          "default": "var(--ki-text-high-em)",
+          "material3Default": "var(--ki-carousel-control-fg)"
+        },
+        {
+          "name": "--ki-carousel-control-icon-press-transform",
+          "description": "Transform of the glyph in a pressed navigation arrow when motion is allowed.",
+          "default": "var(--ki-motion-transform-control-icon-press)",
+          "material3Default": "var(--ki-motion-transform-none)"
+        },
+        {
           "name": "--ki-carousel-control-icon-size",
           "description": "Glyph size in the carousel navigation controls.",
-          "default": "var(--ki-icon-button-sm-icon-size)",
+          "default": "var(--ki-space-4xl)",
           "material3Default": "var(--ki-space-5xl)"
         },
         {
@@ -8498,14 +8526,7 @@
         {
           "name": "--ki-carousel-control-size",
           "description": "Resting carousel control size before applying the density target floor.",
-          "default": "var(--ki-icon-button-sm-size)",
-          "material3Default": "var(--ki-control-size-sm)"
-        },
-        {
-          "name": "--ki-carousel-control-state-overlay",
-          "description": "Overlay on hovered or pressed navigation arrows.",
-          "default": "var(--ki-surface-hover-overlay)",
-          "material3Default": "var(--ki-surface-transparent)"
+          "default": "var(--ki-control-size-sm)"
         },
         {
           "name": "--ki-carousel-full-screen-block-size",

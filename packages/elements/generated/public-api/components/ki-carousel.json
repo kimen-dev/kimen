@@ -139,6 +139,14 @@
       }
     },
     "cssProperties": {
+      "--ki-carousel-control-active-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Boundary of a navigation arrow pressed under the pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-carousel-control-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
@@ -187,6 +195,38 @@
         "required": false,
         "type": null
       },
+      "--ki-carousel-control-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Surface of a hovered navigation arrow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-carousel-control-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Boundary of a hovered navigation arrow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-carousel-control-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glyph ink of a hovered navigation arrow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-carousel-control-icon-press-transform": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transform of the glyph in a pressed navigation arrow when motion is allowed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-carousel-control-icon-size": {
         "default": null,
         "deprecatedSince": null,
@@ -223,14 +263,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Resting carousel control size before applying the density target floor.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-carousel-control-state-overlay": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Overlay on hovered or pressed navigation arrows.",
         "replacement": null,
         "required": false,
         "type": null

@@ -203,7 +203,8 @@
   --ki-scale-compact:0.75;
   --ki-scale-activity-pulse-min:0.7;
   --ki-transform-none:none;
-  --ki-transform-control-press:scale(0.98);
+  --ki-transform-control-press:scale(0.96);
+  --ki-transform-control-icon-press:scale(0.92);
   --ki-radius-0:0px;
   --ki-radius-xxs:2px;
   --ki-radius-xs:4px;
@@ -784,6 +785,7 @@
   --ki-motion-scale-activity-pulse-min:var(--ki-scale-activity-pulse-min);
   --ki-motion-transform-none:var(--ki-transform-none);
   --ki-motion-transform-control-press:var(--ki-transform-control-press);
+  --ki-motion-transform-control-icon-press:var(--ki-transform-control-icon-press);
   --ki-activity-size-ring-sm:var(--ki-space-3xl);
   --ki-activity-size-ring-md:var(--ki-space-5xl);
   --ki-activity-size-ring-lg:var(--ki-space-10xl);
