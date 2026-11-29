@@ -291,6 +291,22 @@
         "required": false,
         "type": null
       },
+      "--ki-sources-summary-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hover and press layer over the source-count control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sources-summary-label-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Extra inset before the count, as on a button label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-sources-summary-layout": {
         "default": null,
         "deprecatedSince": null,

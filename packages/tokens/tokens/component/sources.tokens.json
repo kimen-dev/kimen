@@ -2,7 +2,7 @@
   "ki": {
     "sources": {
       "summary-bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.button.secondary.neutral.rest.bg}",
         "$description": "Background of the source-count control."
       },
       "summary-fg": {
@@ -29,6 +29,10 @@
         "$value": "{ki.button.sm.padding-inline}",
         "$description": "Inline inset of the source-count control."
       },
+      "summary-label-padding-inline": {
+        "$value": "{ki.button.label-padding-inline}",
+        "$description": "Extra inset before the count, as on a button label."
+      },
       "summary-font-size": {
         "$value": "{ki.button.sm.font-size}",
         "$description": "Label size of the source-count control."
@@ -40,6 +44,10 @@
       "summary-hover-bg": {
         "$value": "{ki.button.secondary.neutral.hover.bg}",
         "$description": "Hovered and pressed background of the source-count control."
+      },
+      "summary-hover-overlay": {
+        "$value": "{ki.button.secondary.hover.overlay}",
+        "$description": "Hover and press layer over the source-count control."
       },
       "summary-pressed-scale": {
         "$value": "{ki.scale.pressed}",

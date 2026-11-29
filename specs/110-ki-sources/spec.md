@@ -6,7 +6,7 @@
 
 **Branch** `feat/396-ki-sources`
 
-**2026-11-29 founder decision (X8).** In onmars, the source count uses the small secondary button shape, pointer feedback, and a chevron. Material 3 retains the existing native summary appearance. Both themes use the native disclosure interaction.
+**2026-11-29 founder decision (X8).** In onmars, the source count uses the small secondary button's shape, surface and hover layer, a dip when pressed, and a chevron. Material 3 retains the existing native summary appearance. Both themes use the native disclosure interaction.
 
 ## User outcome
 

@@ -108,7 +108,7 @@ None.
 - `--ki-source-number-size`: Minimum size of the number in a source card. Default: `var(--ki-glyph-size-lg)`.
 - `--ki-sources-list-gap`: Gap between source cards. Default: `var(--ki-source-reference-list-gap)`.
 - `--ki-sources-max-inline-size`: Maximum line length of the source disclosure. Default: `var(--ki-source-reference-list-width)`.
-- `--ki-sources-summary-bg`: Background of the source-count control. Default: `var(--ki-surface-s0)`.
+- `--ki-sources-summary-bg`: Background of the source-count control. Default: onmars `var(--ki-button-secondary-neutral-rest-bg)`, material3 `var(--ki-surface-s0)`.
 - `--ki-sources-summary-border`: Edge color of the source-count control. Default: onmars `var(--ki-button-secondary-neutral-rest-border)`, material3 `var(--ki-outline-none)`.
 - `--ki-sources-summary-border-width`: Edge width of the source-count control. Default: onmars `var(--ki-button-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-sources-summary-chevron-size`: Size of the source-count chevron. Default: `var(--ki-button-sm-icon-size)`.
@@ -118,6 +118,8 @@ None.
 - `--ki-sources-summary-gap`: Gap between the source count and chevron. Default: `var(--ki-button-sm-gap)`.
 - `--ki-sources-summary-height`: Minimum height of the source-count control. Default: onmars `var(--ki-button-sm-height)`, material3 `var(--ki-space-zero)`.
 - `--ki-sources-summary-hover-bg`: Hovered and pressed background of the source-count control. Default: onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `initial`.
+- `--ki-sources-summary-hover-overlay`: Hover and press layer over the source-count control. Default: onmars `var(--ki-button-secondary-hover-overlay)`, material3 `initial`.
+- `--ki-sources-summary-label-padding-inline`: Extra inset before the count, as on a button label. Default: onmars `var(--ki-button-label-padding-inline)`, material3 `var(--ki-space-zero)`.
 - `--ki-sources-summary-layout`: Source-count layout with a custom chevron. Default: onmars `flex`, material3 `initial`.
 - `--ki-sources-summary-marker`: Native marker of the source-count control. Default: onmars `none`, material3 `initial`.
 - `--ki-sources-summary-padding-inline`: Inline inset of the source-count control. Default: onmars `var(--ki-button-sm-padding-inline)`, material3 `var(--ki-space-zero)`.

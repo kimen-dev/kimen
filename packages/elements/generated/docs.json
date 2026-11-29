@@ -44176,7 +44176,8 @@
         {
           "name": "--ki-sources-summary-bg",
           "description": "Background of the source-count control.",
-          "default": "var(--ki-surface-s0)"
+          "default": "var(--ki-button-secondary-neutral-rest-bg)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-sources-summary-border",
@@ -44228,6 +44229,18 @@
           "description": "Hovered and pressed background of the source-count control.",
           "default": "var(--ki-button-secondary-neutral-hover-bg)",
           "material3Default": "initial"
+        },
+        {
+          "name": "--ki-sources-summary-hover-overlay",
+          "description": "Hover and press layer over the source-count control.",
+          "default": "var(--ki-button-secondary-hover-overlay)",
+          "material3Default": "initial"
+        },
+        {
+          "name": "--ki-sources-summary-label-padding-inline",
+          "description": "Extra inset before the count, as on a button label.",
+          "default": "var(--ki-button-label-padding-inline)",
+          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-sources-summary-layout",

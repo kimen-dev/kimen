@@ -1,6 +1,9 @@
 {
   "ki": {
     "sources": {
+      "summary-bg": {
+        "$value": "{ki.surface.s0}"
+      },
       "summary-height": {
         "$value": "{ki.space.zero}"
       },
@@ -16,6 +19,9 @@
       "summary-padding-inline": {
         "$value": "{ki.space.zero}"
       },
+      "summary-label-padding-inline": {
+        "$value": "{ki.space.zero}"
+      },
       "summary-font-size": {
         "$value": "{ki.typography.size.body-1}"
       },
@@ -23,6 +29,9 @@
         "$value": "{ki.foundation.keyword.initial}"
       },
       "summary-hover-bg": {
+        "$value": "{ki.foundation.keyword.initial}"
+      },
+      "summary-hover-overlay": {
         "$value": "{ki.foundation.keyword.initial}"
       },
       "summary-pressed-scale": {

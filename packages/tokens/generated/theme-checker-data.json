@@ -2547,6 +2547,8 @@
     ["sources-summary-gap",2],
     ["sources-summary-height",2],
     ["sources-summary-hover-bg",1],
+    ["sources-summary-hover-overlay",1],
+    ["sources-summary-label-padding-inline",2],
     ["sources-summary-layout",0],
     ["sources-summary-marker",0],
     ["sources-summary-padding-inline",2],

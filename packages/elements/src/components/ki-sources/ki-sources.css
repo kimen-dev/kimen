@@ -25,7 +25,15 @@ slot {
   inline-size: fit-content;
   min-block-size: max(var(--ki-density-target-min), var(--ki-sources-summary-height));
   min-inline-size: var(--ki-density-target-min);
-  padding-inline: var(--ki-sources-summary-padding-inline);
+
+  /* As on ki-button, the inset contains the edge and the count keeps a
+     label's extra inset before it; the gap alone separates the chevron. */
+  padding-inline: calc(
+      var(--ki-sources-summary-padding-inline) -
+      var(--ki-sources-summary-border-width) +
+      var(--ki-sources-summary-label-padding-inline)
+    )
+    calc(var(--ki-sources-summary-padding-inline) - var(--ki-sources-summary-border-width));
   border: var(--ki-sources-summary-border-width) solid var(--ki-sources-summary-border);
   border-radius: var(--ki-sources-summary-radius);
   background-color: var(--ki-sources-summary-bg);
@@ -62,10 +70,6 @@ slot {
   [part="summary"]:active {
     scale: var(--ki-sources-summary-pressed-scale, none);
   }
-}
-
-[part="summary"]:active {
-  background-color: var(--ki-sources-summary-hover-bg, var(--ki-sources-summary-bg));
 }
 
 [part="list"] {
@@ -142,12 +146,25 @@ slot {
 @media (hover: hover) {
   [part="summary"]:hover {
     background-color: var(--ki-sources-summary-hover-bg, var(--ki-sources-summary-bg));
+    background-image: linear-gradient(
+      var(--ki-sources-summary-hover-overlay),
+      var(--ki-sources-summary-hover-overlay)
+    );
   }
 
   [part="source"]:hover {
     background-color: var(--ki-source-card-hover-bg);
     color: var(--ki-source-card-hover-fg);
   }
+}
+
+/* A press keeps the hover layer, also where nothing can hover. */
+[part="summary"]:active {
+  background-color: var(--ki-sources-summary-hover-bg, var(--ki-sources-summary-bg));
+  background-image: linear-gradient(
+    var(--ki-sources-summary-hover-overlay),
+    var(--ki-sources-summary-hover-overlay)
+  );
 }
 
 @media (forced-colors: active) {
