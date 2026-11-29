@@ -2149,7 +2149,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly size: {
           readonly type: "enum";
           readonly values: readonly ["inherit", "lg", "md", "sm"];
-          readonly description: "Glyph size. Inherit follows the surrounding text at 1em.";
+          readonly description: "Glyph size. Inherit follows the surrounding text at 1em. A width and height\nset on the element itself, by the page or a component's slot, size the glyph\ninstead: it fills the element's box.";
           readonly default: "inherit";
         };
       };

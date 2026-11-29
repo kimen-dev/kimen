@@ -132,6 +132,38 @@ it('S5 resolves all preset sizes and inherits 1em by default', async () => {
   }
 });
 
+it('S15 fills the box a container gives the icon and keeps it in a crowded row', async () => {
+  const toolbar = document.createElement('div');
+  toolbar.style.cssText = 'display: flex; inline-size: 40px; font-size: 13px;';
+  fixture.appendChild(toolbar);
+  const sized = document.createElement('style');
+  sized.textContent = '.sized { inline-size: 24px; block-size: 24px; }';
+  fixture.appendChild(sized);
+  const icons = [icon('circle-check', toolbar), icon('circle-check', toolbar)];
+  const label = document.createElement('span');
+  label.textContent = 'A label far wider than the toolbar';
+  toolbar.appendChild(label);
+  for (const element of icons) element.className = 'sized';
+
+  for (const element of icons) {
+    const svg = (await glyph(element)).getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([24, 24]);
+    expect([svg.width, svg.height, svg.left, svg.top]).toEqual([24, 24, box.left, box.top]);
+  }
+
+  // Without a container size, the glyph still follows the size presets.
+  const [first] = icons;
+  if (!first) throw new Error('Expected an icon');
+  first.className = '';
+  first.setAttribute('size', 'lg');
+  const svg = await glyph(first);
+  await expect.poll(() => svg.getBoundingClientRect().width).toBe(24);
+  first.setAttribute('size', 'inherit');
+  await expect.poll(() => svg.getBoundingClientRect().width).toBe(13);
+  expect(first.getBoundingClientRect().width).toBe(13);
+});
+
 it.each(['abacus', 'made-up', 'https://example.test/payload.svg'])(
   'S7 renders an empty inaccessible glyph for %s without fetching',
   async (name) => {
