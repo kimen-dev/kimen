@@ -81,9 +81,21 @@
         "$value": "{ki.typography.size.body-2}",
         "$description": "Query font size in the search bar."
       },
+      "view-control-size": {
+        "$value": "{ki.layout.spacing.13xl}",
+        "$description": "Base size of a fullscreen view action."
+      },
       "view-control-radius": {
         "$value": "{ki.corner.search-bar}",
-        "$description": "Corner of a view action."
+        "$description": "Corner of a fullscreen view action."
+      },
+      "view-control-icon-size": {
+        "$value": "{ki.glyph.size.md}",
+        "$description": "Glyph size of a fullscreen view action."
+      },
+      "modal-row-height": {
+        "$value": "{ki.layout.spacing.13xl}",
+        "$description": "Minimum height of a fullscreen row."
       },
       "bar-hover-bg": {
         "$value": "{ki.foundation.keyword.initial}",

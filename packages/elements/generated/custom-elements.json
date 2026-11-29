@@ -32937,6 +32937,11 @@
               "default": "var(--ki-surface-s2)"
             },
             {
+              "name": "--ki-search-modal-row-height",
+              "description": "Minimum height of a fullscreen row.",
+              "default": "var(--ki-layout-spacing-13xl)"
+            },
+            {
               "name": "--ki-search-option-active-bg",
               "description": "Fill of a hovered or active docked option.",
               "default": "var(--ki-surface-s3)",
@@ -33029,15 +33034,22 @@
               "material3Default": "var(--ki-space-zero)"
             },
             {
+              "name": "--ki-search-view-control-icon-size",
+              "description": "Glyph size of a fullscreen view action.",
+              "default": "var(--ki-space-7xl)",
+              "material3Default": "var(--ki-glyph-size-md)"
+            },
+            {
               "name": "--ki-search-view-control-radius",
-              "description": "Corner of a view action.",
-              "default": "var(--ki-radius-component-sm)",
+              "description": "Corner of a fullscreen view action.",
+              "default": "var(--ki-radius-component-lg)",
               "material3Default": "var(--ki-corner-search-bar)"
             },
             {
               "name": "--ki-search-view-control-size",
-              "description": "Base size of dialog actions and result rows.",
-              "default": "var(--ki-layout-spacing-13xl)"
+              "description": "Base size of a fullscreen view action.",
+              "default": "var(--ki-space-14xl)",
+              "material3Default": "var(--ki-layout-spacing-13xl)"
             },
             {
               "name": "--ki-search-view-divider",

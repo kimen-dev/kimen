@@ -102,12 +102,20 @@
         "$description": "Gap from the bar to the docked view."
       },
       "view-control-size": {
-        "$value": "{ki.layout.spacing.13xl}",
-        "$description": "Base size of dialog actions and result rows."
+        "$value": "{ki.space.14xl}",
+        "$description": "Base size of a fullscreen view action."
       },
       "view-control-radius": {
-        "$value": "{ki.radius.component.sm}",
-        "$description": "Corner of a view action."
+        "$value": "{ki.radius.component.lg}",
+        "$description": "Corner of a fullscreen view action."
+      },
+      "view-control-icon-size": {
+        "$value": "{ki.space.7xl}",
+        "$description": "Glyph size of a fullscreen view action."
+      },
+      "modal-row-height": {
+        "$value": "{ki.layout.spacing.13xl}",
+        "$description": "Minimum height of a fullscreen row."
       },
       "view-divider": {
         "$value": "{ki.outline.low-em}",

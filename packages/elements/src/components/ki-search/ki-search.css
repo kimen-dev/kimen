@@ -197,6 +197,10 @@ ki-icon {
   backdrop-filter: none;
 }
 
+.modal .icon-action ki-icon {
+  font-size: var(--ki-search-view-control-icon-size);
+}
+
 :host(:dir(rtl)) .back ki-icon {
   transform: scaleX(-1);
 }
@@ -236,6 +240,10 @@ button:focus-visible {
   cursor: pointer;
 }
 
+.modal .row {
+  min-block-size: max(var(--ki-density-target-min), var(--ki-search-modal-row-height));
+}
+
 .dock .row {
   min-block-size: max(
     var(--ki-density-target-min),
@@ -255,6 +263,10 @@ button:focus-visible {
 
 .dock .icon-action {
   --_ki-search-control-size: var(--ki-search-option-height, var(--ki-search-view-control-size));
+  --_ki-search-control-radius: var(
+    --ki-search-control-radius,
+    var(--ki-search-view-control-radius)
+  );
 }
 
 @media (pointer: coarse) {

@@ -139,6 +139,7 @@ None.
 - `--ki-search-modal-bar-height`: Minimum height of the fullscreen bar. Default: `var(--ki-layout-spacing-16xl)`.
 - `--ki-search-modal-bg`: Fill of the fullscreen dialog. Default: `var(--ki-surface-s1)`.
 - `--ki-search-modal-option-active-bg`: Fill of a hovered or active fullscreen option. Default: `var(--ki-surface-s2)`.
+- `--ki-search-modal-row-height`: Minimum height of a fullscreen row. Default: `var(--ki-layout-spacing-13xl)`.
 - `--ki-search-option-active-bg`: Fill of a hovered or active docked option. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-surface-s2)`.
 - `--ki-search-option-active-fg`: Ink of the focused or hovered suggestion. Default: `var(--ki-text-high-em)`.
 - `--ki-search-option-active-supporting-fg`: Description ink on the focused or hovered suggestion. Default: `var(--ki-text-supporting)`.
@@ -155,8 +156,9 @@ None.
 - `--ki-search-view-bg-image`: Optional image painted over the view fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-search-view-border`: Edge of the docked view. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-search-view-border-width`: Edge width of the docked view. Default: onmars `var(--ki-menu-layout-edge-width)`, material3 `var(--ki-space-zero)`.
-- `--ki-search-view-control-radius`: Corner of a view action. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-corner-search-bar)`.
-- `--ki-search-view-control-size`: Base size of dialog actions and result rows. Default: `var(--ki-layout-spacing-13xl)`.
+- `--ki-search-view-control-icon-size`: Glyph size of a fullscreen view action. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-glyph-size-md)`.
+- `--ki-search-view-control-radius`: Corner of a fullscreen view action. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-corner-search-bar)`.
+- `--ki-search-view-control-size`: Base size of a fullscreen view action. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-layout-spacing-13xl)`.
 - `--ki-search-view-divider`: Divider separating the active field and full-screen results. Default: `var(--ki-outline-low-em)`.
 - `--ki-search-view-fg`: Ink over the search view. Default: `var(--ki-text-high-em)`.
 - `--ki-search-view-gap`: Gap from the bar to the docked view. Default: onmars `var(--ki-layout-spacing-xs)`, material3 `var(--ki-space-zero)`.

@@ -24,6 +24,13 @@ It leaves nine of the new tokens unset (the bar's hover and focus fills, the
 action corner, the query weight and line height, and the row height, touch
 height, text size and line height), so its search keeps its earlier defaults.
 
+**2026-11-29 founder decision (fullscreen actions).** In onmars, the Back and
+Clear actions of the fullscreen view take the large icon button’s 48px size,
+12px corner and 24px glyph, in both color schemes, and keep a target of at
+least 44px (S33). S27 now covers the actions of the docked bar only. The same
+view control size sets the minimum height of the fullscreen rows, which moves
+from 44px to 48px. Material 3 keeps its values.
+
 **Issue** #378 · **Branch** `feat/378-ki-search`
 
 Search composes a pill-shaped query field with a view for suggestions, recent
@@ -60,7 +67,7 @@ the visual anatomy. The issue defines the responsive and accessibility contract.
 | Keyboard path | S6, S7, S8, S9, S10, S11 | |
 | Assistive-tech outcome | S12, S13, S14 | |
 | Form participation | S15, S16 | |
-| Theming | S17, S18, S19, S20, S21, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32 | |
+| Theming | S17, S18, S19, S20, S21, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33 | |
 
 ## Gherkin
 
@@ -242,7 +249,7 @@ Feature: Search
 
   # S27
   Scenario: Onmars search actions follow the small icon button corner
-    Given an onmars search with clear, back and a slotted voice action
+    Given an onmars docked search with clear and a slotted voice action
     When the search actions are displayed
     Then their corners match the small icon button
 
@@ -277,4 +284,11 @@ Feature: Search
     When both views open at default, compact or touch density
     Then their single-line options have the same height, padding and corners
     And their option text has the same size, weight and line height
+
+  # S33
+  Scenario: Onmars fullscreen actions follow the large icon button
+    Given an onmars fullscreen search with a query beside a large icon button
+    When the fullscreen view opens
+    Then its back and clear actions have the large icon button’s size, corner and glyph size
+    And each action offers a target of at least 44 by 44 pixels
 ```

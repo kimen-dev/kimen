@@ -508,7 +508,7 @@ it.each(schemes)('S27 matches the small icon-button corner in %s', async (scheme
     scheme,
     '<ki-icon-button size="sm" label="Reference action" icon="x"></ki-icon-button>',
   );
-  const search = await mount(
+  await mount(
     'mode="docked" value="dialog"',
     '<button type="button" slot="trailing">Voice search</button>',
     region,
@@ -523,16 +523,15 @@ it.each(schemes)('S27 matches the small icon-button corner in %s', async (scheme
     expected,
   );
 
-  search.remove();
-  await mount('mode="fullscreen" value="dialog" open', '', region);
-  // The collapsed bar stays in the tree behind the modal, so name the dialog's own actions.
-  const dialog = page.getByRole('dialog', { name: 'Search Kimen' });
-  const back = dialog.getByRole('button', { name: 'Back' });
-  await expect.element(back).toBeVisible();
-  expect(paintOf(back.element(), radius)).toEqual(expected);
-  expect(paintOf(dialog.getByRole('button', { name: 'Clear search' }).element(), radius)).toEqual(
-    expected,
+  // The docked view's own action keeps the small corner too.
+  await mount(
+    'mode="docked" open',
+    '<ki-search-suggestion recent>Tokens</ki-search-suggestion>',
+    region,
   );
+  const remove = page.getByRole('button', { name: 'Remove Tokens' });
+  await expect.element(remove).toBeVisible();
+  expect(paintOf(remove.element(), radius)).toEqual(expected);
 });
 
 it.each(schemes)('S28 matches the medium input hover fill and edge in %s', async (scheme) => {
@@ -571,6 +570,46 @@ it.each(schemes)('S30 matches the medium input value typography in %s', async (s
     paintOf(reference.element(), ...typography),
   );
 });
+
+it.each(schemes)(
+  'S33 matches the large icon button in the onmars fullscreen view in %s',
+  async (scheme) => {
+    const region = comparison(
+      scheme,
+      '<ki-icon-button size="lg" label="Reference action" icon="x"></ki-icon-button>',
+    );
+    await mount('mode="fullscreen" value="dialog" open', '', region);
+    const reference = page.getByRole('button', { name: 'Reference action' });
+    await expect.element(reference).toBeVisible();
+    const referenceGlyph = reference.element().querySelector('[part="icon"]');
+    if (!referenceGlyph) throw new Error('Reference icon part is missing');
+    const box = (element: Element): number[] => {
+      const bounds = element.getBoundingClientRect();
+      return [bounds.width, bounds.height];
+    };
+    const expected = {
+      box: box(reference.element()),
+      corner: paintOf(reference.element(), radius),
+      glyph: box(referenceGlyph),
+    };
+    expect(expected.box).toEqual([48, 48]);
+    // The collapsed bar stays in the tree behind the modal, so name the dialog's own actions.
+    const dialog = page.getByRole('dialog', { name: 'Search Kimen' });
+    for (const name of ['Back', 'Clear search']) {
+      const action = dialog.getByRole('button', { name });
+      await expect.element(action).toBeVisible();
+      const glyph = action.element().querySelector('ki-icon');
+      if (!glyph) throw new Error(`${name} glyph is missing`);
+      expect({
+        box: box(action.element()),
+        corner: paintOf(action.element(), radius),
+        glyph: box(glyph),
+      }).toEqual(expected);
+      const [width = 0, height = 0] = box(action.element());
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+    }
+  },
+);
 
 describe.each(schemes)('onmars search in %s', (scheme) => {
   it.each(densities)(

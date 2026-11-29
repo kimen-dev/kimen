@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 564 semantic and 2558
+The value tables list 564 semantic and 2560
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -2853,6 +2853,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-search-modal-bar-height` | `3.5rem` | Minimum height of the fullscreen bar. |
 | `--ki-search-modal-bg` | `#f9f7f4` | Fill of the fullscreen dialog. |
 | `--ki-search-modal-option-active-bg` | `#f3f0eb` | Fill of a hovered or active fullscreen option. |
+| `--ki-search-modal-row-height` | `2.75rem` | Minimum height of a fullscreen row. |
 | `--ki-search-option-active-bg` | `#ebe7e1` | Fill of a hovered or active docked option. |
 | `--ki-search-option-active-fg` | `#181613` | Ink of the focused or hovered suggestion. |
 | `--ki-search-option-active-supporting-fg` | `#5e5953` | Description ink on the focused or hovered suggestion. |
@@ -2869,8 +2870,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-search-view-bg-image` | `none` | Optional image painted over the view fill. |
 | `--ki-search-view-border` | `rgba(24, 22, 19, 0.1)` | Edge of the docked view. |
 | `--ki-search-view-border-width` | `1px` | Edge width of the docked view. |
-| `--ki-search-view-control-radius` | `8px` | Corner of a view action. |
-| `--ki-search-view-control-size` | `2.75rem` | Base size of dialog actions and result rows. |
+| `--ki-search-view-control-icon-size` | `1.5rem` | Glyph size of a fullscreen view action. |
+| `--ki-search-view-control-radius` | `12px` | Corner of a fullscreen view action. |
+| `--ki-search-view-control-size` | `3rem` | Base size of a fullscreen view action. |
 | `--ki-search-view-divider` | `rgba(24, 22, 19, 0.1)` | Divider separating the active field and full-screen results. |
 | `--ki-search-view-fg` | `#181613` | Ink over the search view. |
 | `--ki-search-view-gap` | `0.25rem` | Gap from the bar to the docked view. |

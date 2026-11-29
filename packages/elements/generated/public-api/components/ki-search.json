@@ -451,6 +451,14 @@
         "required": false,
         "type": null
       },
+      "--ki-search-modal-row-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum height of a fullscreen row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-option-active-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -579,10 +587,18 @@
         "required": false,
         "type": null
       },
+      "--ki-search-view-control-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glyph size of a fullscreen view action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-search-view-control-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corner of a view action.",
+        "description": "Corner of a fullscreen view action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -590,7 +606,7 @@
       "--ki-search-view-control-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Base size of dialog actions and result rows.",
+        "description": "Base size of a fullscreen view action.",
         "replacement": null,
         "required": false,
         "type": null

@@ -29,8 +29,10 @@
   --ki-search-view-border-width:var(--ki-menu-layout-edge-width);
   --ki-search-view-padding-inline:var(--ki-menu-layout-surface-padding);
   --ki-search-view-gap:var(--ki-layout-spacing-xs);
-  --ki-search-view-control-size:var(--ki-layout-spacing-13xl);
-  --ki-search-view-control-radius:var(--ki-radius-component-sm);
+  --ki-search-view-control-size:var(--ki-space-14xl);
+  --ki-search-view-control-radius:var(--ki-radius-component-lg);
+  --ki-search-view-control-icon-size:var(--ki-space-7xl);
+  --ki-search-modal-row-height:var(--ki-layout-spacing-13xl);
   --ki-search-view-divider:var(--ki-outline-low-em);
   --ki-search-modal-bg:var(--ki-surface-s1);
   --ki-search-modal-bar-height:var(--ki-layout-spacing-16xl);

@@ -175,7 +175,7 @@ Feature: Search
 
   # S27
   Scenario: Onmars search actions follow the small icon button corner
-    Given an onmars search with clear, back and a slotted voice action
+    Given an onmars docked search with clear and a slotted voice action
     When the search actions are displayed
     Then their corners match the small icon button
 
@@ -210,3 +210,10 @@ Feature: Search
     When both views open at default, compact or touch density
     Then their single-line options have the same height, padding and corners
     And their option text has the same size, weight and line height
+
+  # S33
+  Scenario: Onmars fullscreen actions follow the large icon button
+    Given an onmars fullscreen search with a query beside a large icon button
+    When the fullscreen view opens
+    Then its back and clear actions have the large icon button’s size, corner and glyph size
+    And each action offers a target of at least 44 by 44 pixels
