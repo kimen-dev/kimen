@@ -14,6 +14,16 @@ are generated through [the release pull request](./docs/releasing.md).
 - **tokens:** Check a theme before shipping it with `npx @kimen/tokens check-theme theme.css`, the `kimen-tokens` bin, `checkTheme` from `@kimen/tokens/check-theme`, or the `check_theme` tool of `kimen-mcp`. It reports unknown token names, values a token can never take (including bare zeros used in CSS math), mode overrides and component tokens Kimen never reads (spec 171).
 - **elements:** Theme what integrators had to override by hand: outline and toggle hover, `--ki-button-inline-size` for choice cards, top-nav links gap and alignment, `ki-switch` label size and an `end` slot for settings rows, `ki-code-block` `header-hidden` and `--ki-code-keyword-weight`, `ki-link` hover ink, weight and an `end` slot. 96 component tokens that themes could set but no component read now take effect, among them the pressed palettes of every button variant.
 - **docs:** Component contracts list each token's Onmars and Material 3 default and group state tokens by variant, tone and state.
+- **elements:** `ki-icon` gives its own box the glyph size and the glyph fills it, so any container that sizes the icon sizes the glyph.
+- **tokens:** The stylesheet exports are typed for TypeScript 6 strict side-effect imports, with `.css` aliases (`@kimen/tokens/css/core.css`, `@kimen/tokens/css/ki-*.css`…); `?raw` and `?inline` imports stay typed as text.
+- **tokens:** The theme checker warns when a floating panel has a translucent fill and its backdrop filter is off (scrims are exempt).
+- **elements:** `ki-fab`, the `ki-fab-menu` trigger and `ki-fab-menu-item` get hover and pressed layers per variant (`--ki-fab-hover-*`, `--ki-fab-active-*`) and press scaling when motion is allowed; menu items accept `primary`, `secondary` and `surface`.
+- **elements:** Reorderable `ki-chip-group` chips drag from the whole pill, show where they will land between chips or after the last one, and explain the keyboard and pick-and-place modes on the leading grip.
+- **elements:** `ki-alert` puts its icon beside the text; `layout="stacked"` keeps the previous layout. `--ki-alert-icon-gap`, `--ki-alert-inline-icon-size` and `--ki-alert-inline-icon-glyph-size` theme it.
+- **elements:** `ki-avatar` has a `status` slot that places a `ki-status` on the avatar edge with its own accessible name.
+- **elements:** `--ki-select-min-inline-size` sets a select's minimum width (10rem by default), and `--ki-date-picker-nav-disabled-fg` the disabled month arrows.
+- **elements:** In development, `ki-rating` warns about an unregistered `icon-name` and about choice labels that still say "star". The docs show a hearts rating and its glyph colour tokens.
+- **docs:** The theming guide explains how to build a theme outside the repository, and the install guides show one module that registers components and loads their token sheets.
 
 ### Changed
 
@@ -26,10 +36,27 @@ are generated through [the release pull request](./docs/releasing.md).
 - **Onmars toast dismiss** uses neutral ink: set `--ki-toast-dismiss-fg: var(--ki-text-primary-high-em)` to keep the primary ink. **Onmars display weights** resolve to 500, the weight Newsreader ships.
 - **`ki-confirmation`** needs explicit `approve-label` and `deny-label` (`approveLabel` and `denyLabel` in generated specs); development builds warn when one is missing.
 - **Removed tokens:** replace `--ki-input-focus-border` with `--ki-input-focus-ring-color`, `--ki-textarea-focus-border` with `--ki-textarea-focus-ring-color`, and `--ki-select-listbox-elevation` with `--ki-select-listbox-shadow`.
+- **Onmars outlined and filled fields** (`ki-input`, `ki-textarea`) take each size's corner radius; filled fields use a neutral tint with a visible hairline on all four sides and show focus with the field ring alone, no bottom indicator. Material 3 keeps its geometry.
+- **Onmars FAB:** the md `ki-fab` and the `ki-fab-menu` trigger take `ki-button` lg's footprint (48 px, 12 px radius, 20 px icon, 600 label weight), and menu items are 48 px tall. Material 3 keeps its geometry.
+- **Onmars `ki-select` listbox** is opaque (`--ki-surface-raised`, like `ki-combobox`).
+- **`ki-alert`** places its icon beside the text by default; set `layout="stacked"` for the previous look.
+- **`ki-avatar`** moves `role="img"` and `aria-label` from the host to its inner box, so a slotted `ki-status` keeps its own name; scripts that read them on the host must read the component's `label` instead.
+- **`ki-counter`** paints its separator ring outside the dot, 1 px in onmars and in the page colour (`--ki-surface-base`): the coloured dot keeps its full size, so a count measures 4 px taller. Set `--ki-counter-ring` on a container whose surface differs from the page.
+- **`ki-date-picker`** opens its calendar below the field whenever it fits there, and centres it in the window when it fits neither above nor below.
+- **Onmars `ki-dialog` footer** padding is 16 px above and below; set `--ki-dialog-footer-padding-block-start` and `--ki-dialog-footer-padding-block-end` to `var(--ki-space-7xl)` for the previous 24 px.
+- **Field messages** (help, error, count) no longer give a field its width in a content-sized container.
+- **`ki-icon`** sized by its container scales its glyph to that box instead of keeping 1em.
 
 ### Fixed
 
 - **elements:** `ki-dialog` stays open when it is reopened before the browser reports the previous close.
+- **elements:** A field's width no longer jumps when validation replaces its help with an error; `ki-code-input` cells keep their size on a centred OTP screen and still shrink to fit narrow containers.
+- **elements:** A focused outlined or filled field keeps its focused paint under the pointer.
+- **elements:** The `ki-date-picker` month arrows look disabled when `min` or `max` block them, and the calendar no longer shrinks into a scrolling strip in short windows.
+- **elements:** The `ki-alert` icon is centred on the first line of its heading or message.
+- **elements:** Presence dots sit on the edge of a round `ki-avatar` at every size, and a `ki-counter` with `for` and `dot` is anchored to its trigger again.
+- **elements:** The `ki-tooltip` arrow joins its bubble without a hairline seam at fractional positions (zoom, 125 % scaling).
+- **docs:** The input "native form submission" demo puts Subscribe in the field's `action` slot, the popover filters demo groups its checkboxes, and the skeleton demo gives its region a width.
 
 ## [0.6.0] - 2026-11-27
 
