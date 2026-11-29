@@ -221,19 +221,28 @@ Feature: ki-carousel presents a sequence of slides
       | uncontained  |
       | full-screen  |
 
-  # S30
-  Scenario: Hover adds a surface overlay to an onmars arrow
-    Given an enabled onmars navigation arrow
-    When the reader hovers over it
-    Then the onmars hover overlay appears over its resting surface
+  # Amendment A4 (decided 2026-11-29): onmars arrows hover and press as the small outline icon button
 
-  # S31
-  Scenario Outline: An onmars arrow respects the reader's motion preference while pressed
-    Given an enabled onmars navigation arrow and a reader who <motion>
-    When the reader presses the arrow
-    Then the arrow <response>
+  # S30
+  Scenario Outline: An onmars arrow hovers like the small outline icon button
+    Given an enabled onmars navigation arrow in the <scheme> color scheme
+    When the reader hovers over the arrow
+    Then its fill, border and ink match a hovered small outline icon button
 
     Examples:
-      | motion                  | response                  |
-      | allows motion           | shrinks to 98% of its size |
-      | requests reduced motion | keeps its resting size    |
+      | scheme |
+      | light  |
+      | dark   |
+
+  # S31
+  Scenario Outline: An onmars arrow presses like the small outline icon button
+    Given an enabled onmars navigation arrow in the <scheme> color scheme and a reader who <motion>
+    When the reader presses the arrow
+    Then the arrow <response>, as a pressed small outline icon button does
+
+    Examples:
+      | scheme | motion                  | response                                                    |
+      | light  | allows motion           | keeps its resting paint and dips to 96% with its glyph at 92% |
+      | dark   | allows motion           | keeps its resting paint and dips to 96% with its glyph at 92% |
+      | light  | requests reduced motion | keeps its resting paint and size                            |
+      | dark   | requests reduced motion | keeps its resting paint and size                            |

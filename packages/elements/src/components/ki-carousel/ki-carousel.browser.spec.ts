@@ -19,6 +19,7 @@ type Carousel = HTMLElement & {
 
 const browser = commands as unknown as {
   ariaSnapshot(selector: string): Promise<string>;
+  emulateColorScheme(value: 'dark' | 'light' | null): Promise<void>;
   emulateForcedColors(value: 'active' | null): Promise<void>;
   emulateReducedMotion(value: 'reduce' | 'no-preference' | null): Promise<void>;
   installClock(): Promise<void>;
@@ -545,31 +546,93 @@ function restingControl(control: HTMLElement, glyph: Element): RestingControl {
   };
 }
 
+interface ReferenceOutline {
+  host: HTMLElement;
+  control: HTMLElement;
+  /** The wrapper the icon button scales while pressed. */
+  iconPart: HTMLElement;
+  glyph: HTMLElement;
+}
+
+/** A real `ki-icon-button size="sm" variant="outline"`, the onmars arrows' reference. */
+async function referenceOutline(): Promise<ReferenceOutline> {
+  const host = document.createElement('ki-icon-button');
+  host.setAttribute('size', 'sm');
+  host.setAttribute('variant', 'outline');
+  host.setAttribute('label', 'Reference');
+  const glyph = document.createElement('ki-icon');
+  glyph.setAttribute('name', 'chevron-right');
+  host.append(glyph);
+  fixture.append(host);
+  await expect.poll(() => host.shadowRoot?.querySelector('[part~="icon"]')).toBeTruthy();
+  await frames();
+  const control = host.shadowRoot?.querySelector<HTMLElement>('button');
+  const iconPart = host.shadowRoot?.querySelector<HTMLElement>('[part~="icon"]');
+  if (!control || !iconPart) throw new Error('Missing reference icon button parts');
+  return { host, control, iconPart, glyph };
+}
+
+/** The paint of a control in a state: fill, overlay image, border, ink and shadow. */
+function statePaint(control: HTMLElement): Record<string, string> {
+  const style = getComputedStyle(control);
+  return {
+    backgroundColor: style.backgroundColor,
+    backgroundImage: style.backgroundImage,
+    border: ['top', 'right', 'bottom', 'left']
+      .map((side) =>
+        ['width', 'style', 'color']
+          .map((facet) => style.getPropertyValue(`border-${side}-${facet}`))
+          .join(' '),
+      )
+      .join(' | '),
+    color: style.color,
+    boxShadow: style.boxShadow,
+  };
+}
+
+async function settle(milliseconds: number): Promise<void> {
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
+  await frames();
+}
+
+/**
+ * Hold a pointer press on `target` and read `read()` while the press lasts,
+ * once any press transition has finished.
+ */
+async function whilePressed<T>(target: HTMLElement, read: () => T): Promise<T> {
+  const down = new Promise<void>((resolve) => {
+    target.addEventListener(
+      'pointerdown',
+      () => {
+        resolve();
+      },
+      { capture: true, once: true },
+    );
+  });
+  const release = userEvent.click(target, { delay: 1000 }).then(() => undefined);
+  try {
+    await Promise.race([down, release]);
+    await settle(400);
+    return read();
+  } finally {
+    await release;
+    await parkPointer();
+  }
+}
+
 it.each(['single', 'multi-browse', 'hero', 'uncontained', 'full-screen'])(
   'S29 gives onmars %s card corners and small flat outline arrows',
   async (layout) => {
     const host = await mount({ layout, current: '2' });
     const card = document.createElement('ki-card');
     card.textContent = 'Reference card';
-    const outline = document.createElement('ki-icon-button');
-    outline.setAttribute('size', 'sm');
-    outline.setAttribute('variant', 'outline');
-    outline.setAttribute('label', 'Reference');
-    const outlineGlyph = document.createElement('ki-icon');
-    outlineGlyph.setAttribute('name', 'chevron-right');
-    outline.append(outlineGlyph);
-    fixture.append(card, outline);
-    await expect
-      .poll(
-        () =>
-          card.shadowRoot?.querySelector('[part~="card"]') &&
-          outline.shadowRoot?.querySelector('button'),
-      )
-      .toBeTruthy();
-    await frames();
+    fixture.append(card);
+    const { control: outlineControl, glyph: outlineGlyph } = await referenceOutline();
+    await expect.poll(() => card.shadowRoot?.querySelector('[part~="card"]')).toBeTruthy();
     const cardSurface = card.shadowRoot?.querySelector<HTMLElement>('[part~="card"]');
-    const outlineControl = outline.shadowRoot?.querySelector<HTMLElement>('button');
-    if (!cardSurface || !outlineControl) throw new Error('Missing reference parts');
+    if (!cardSurface) throw new Error('Missing reference card part');
     const cardRadius = getComputedStyle(cardSurface).borderRadius;
     const reference = restingControl(outlineControl, outlineGlyph);
 
@@ -597,56 +660,80 @@ it.each(['single', 'multi-browse', 'hero', 'uncontained', 'full-screen'])(
   },
 );
 
-it('S30 paints the onmars hover overlay over the arrow background', async (test) => {
-  if (!matchMedia('(hover: hover)').matches) test.skip('hover unavailable');
-  await browser.emulateReducedMotion('reduce');
-  try {
-    const host = await mount();
-    const arrow = part(host, 'next');
-    host.style.setProperty('--ki-carousel-control-bg', 'rgb(255, 255, 255)');
-    host.style.setProperty('--ki-carousel-control-state-overlay', 'rgba(0, 0, 0, 0.25)');
-
-    await page.getByRole('button', { name: 'Next slide' }).hover();
-
-    const style = getComputedStyle(arrow);
-    expect(style.backgroundColor).toBe('rgb(255, 255, 255)');
-    expect(style.backgroundImage).toContain('rgba(0, 0, 0, 0.25)');
-  } finally {
-    await browser.emulateReducedMotion(null);
-  }
-});
-
-it.each(['no-preference', 'reduce'] as const)(
-  'S31 respects %s motion while an onmars arrow is pressed',
-  async (motion) => {
-    await browser.emulateReducedMotion(motion);
+it.for(['light', 'dark'] as const)(
+  'S30 hovers an onmars arrow like a small outline icon button in the %s scheme',
+  async (scheme, { skip }) => {
+    if (!matchMedia('(hover: hover)').matches) skip('hover unavailable');
+    // The icon button eases its fill: read both once they rest.
+    await browser.emulateReducedMotion('reduce');
+    await browser.emulateColorScheme(scheme);
     try {
       const host = await mount();
       const arrow = part(host, 'next');
-      const down = new Promise<void>((resolve) => {
-        arrow.addEventListener(
-          'pointerdown',
-          () => {
-            resolve();
-          },
-          { once: true },
-        );
-      });
-      const release = userEvent.click(arrow, { delay: 500 }).then(() => undefined);
-      try {
-        await Promise.race([down, release]);
-        await frames();
-        expect(arrow.matches(':active')).toBe(true);
-        const transform = getComputedStyle(arrow).transform;
-        if (motion === 'reduce') {
-          expect(transform).toBe('none');
-        } else {
-          expect(new DOMMatrixReadOnly(transform).a).toBeCloseTo(0.98);
-        }
-      } finally {
-        await release;
-      }
+      const reference = await referenceOutline();
+      const resting = statePaint(reference.control);
+
+      await userEvent.hover(reference.host);
+      await frames();
+      const expected = statePaint(reference.control);
+      await parkPointer();
+      await userEvent.hover(arrow);
+      await frames();
+
+      expect(expected, 'the reference hover changes its paint').not.toEqual(resting);
+      expect(statePaint(arrow)).toEqual(expected);
     } finally {
+      await browser.emulateColorScheme(null);
+      await browser.emulateReducedMotion(null);
+    }
+  },
+);
+
+it.each([
+  ['light', 'no-preference'],
+  ['dark', 'no-preference'],
+  ['light', 'reduce'],
+  ['dark', 'reduce'],
+] as const)(
+  'S31 presses an onmars arrow like a small outline icon button in the %s scheme with %s motion',
+  async (scheme, motion) => {
+    await browser.emulateReducedMotion(motion);
+    await browser.emulateColorScheme(scheme);
+    try {
+      const host = await mount();
+      const arrow = part(host, 'next');
+      const glyph = arrow.querySelector<HTMLElement>('ki-icon');
+      if (!glyph) throw new Error('Missing arrow glyph');
+      const reference = await referenceOutline();
+      const resting = statePaint(reference.control);
+
+      const expected = await whilePressed(reference.host, () => ({
+        active: reference.control.matches(':active'),
+        paint: statePaint(reference.control),
+        transform: getComputedStyle(reference.control).transform,
+        glyphTransform: getComputedStyle(reference.iconPart).transform,
+      }));
+      const pressed = await whilePressed(arrow, () => ({
+        active: arrow.matches(':active'),
+        paint: statePaint(arrow),
+        transform: getComputedStyle(arrow).transform,
+        glyphTransform: getComputedStyle(glyph).transform,
+      }));
+
+      // A pressed outline icon button returns to its resting paint.
+      expect(expected.paint).toEqual(resting);
+      expect(expected).toMatchObject(
+        motion === 'reduce'
+          ? { active: true, transform: 'none', glyphTransform: 'none' }
+          : {
+              active: true,
+              transform: 'matrix(0.96, 0, 0, 0.96, 0, 0)',
+              glyphTransform: 'matrix(0.92, 0, 0, 0.92, 0, 0)',
+            },
+      );
+      expect(pressed).toEqual(expected);
+    } finally {
+      await browser.emulateColorScheme(null);
       await browser.emulateReducedMotion(null);
     }
   },
