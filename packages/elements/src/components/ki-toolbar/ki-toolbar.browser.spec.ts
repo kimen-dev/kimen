@@ -168,6 +168,27 @@ it.each(['onmars', 'material3'])(
   },
 );
 
+it.each(
+  ['floating', 'inline'].flatMap((variant) =>
+    ['onmars', 'material3'].map((theme) => ({ variant, theme })),
+  ),
+)(
+  'keeps a vertical $variant toolbar in one column in $theme when its host is shorter than its actions',
+  async ({ variant, theme }) => {
+    const { surface } = await mount(
+      `variant="${variant}" orientation="vertical" data-ki-theme="${theme}" style="max-block-size: 60px"`,
+      nativeActions,
+    );
+    const actions = ['Bold', 'Italic', 'Insert link'].map((label) =>
+      rendered(label).getBoundingClientRect(),
+    );
+    const rect = surface.getBoundingClientRect();
+    const centre = (box: DOMRect) => box.left + box.width / 2;
+    for (const box of actions) expect(centre(box)).toBeCloseTo(centre(rect), 0);
+    expect(rect.bottom).toBeGreaterThanOrEqual(actions.at(-1)?.bottom ?? Infinity);
+  },
+);
+
 it('S3: gives a floating companion action its own Tab stop after the toolbar', async () => {
   const { surface } = await mount(
     '',

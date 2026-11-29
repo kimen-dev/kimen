@@ -25,7 +25,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--ki-toolbar-gap);
-  min-block-size: var(--ki-toolbar-undocked-min-height);
   min-inline-size: 0;
   outline: var(--ki-outline-hairline-width) solid var(--ki-toolbar-border);
   outline-offset: calc(-1 * var(--ki-outline-hairline-width));
@@ -39,6 +38,11 @@
 :host([tone="vibrant"]) [part="toolbar"] {
   background-color: var(--ki-toolbar-vibrant-bg);
   color: var(--ki-toolbar-vibrant-fg);
+}
+
+/* A vertical column keeps the automatic minimum, so a short host cannot wrap its actions. */
+[aria-orientation="horizontal"] {
+  min-block-size: var(--ki-toolbar-undocked-min-height);
 }
 
 [aria-orientation="vertical"] {
