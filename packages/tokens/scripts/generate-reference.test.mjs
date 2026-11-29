@@ -64,6 +64,23 @@ test('a reference without deprecated tokens has no deprecated-tokens section', (
   assert.doesNotMatch(renderReference([tokens[0], tokens[2]]), /Deprecated tokens/u);
 });
 
+test('the palette alias table lists semantic readers from both schemes', () => {
+  const mdx = renderReference(tokens, {
+    expressions: new Map([
+      ['--ki-surface-s0', 'light-dark(var(--ki-color-gray-50), var(--ki-color-dark-950))'],
+      ['--ki-input-focus-ring-color', 'var(--ki-color-danger-500-alpha-1)'],
+    ]),
+  });
+  const table = mdx.slice(
+    mdx.indexOf('## Palette ramp aliases'),
+    mdx.indexOf('## Semantic tokens'),
+  );
+
+  assert.match(table, /\| `--ki-color-gray-50` \| `--ki-surface-s0` \|/u);
+  assert.match(table, /\| `--ki-color-dark-950` \| `--ki-surface-s0` \|/u);
+  assert.doesNotMatch(table, /--ki-input-focus-ring-color|--ki-color-danger-500-alpha-1/u);
+});
+
 // What each mode reassigns and the token a theme sets to choose its value
 // (specs 043/044): generated from the modes the stylesheet emits, so it
 // cannot drift from them.
@@ -82,7 +99,7 @@ test('the token reference lists every token each preference mode reassigns, with
         ]),
       },
     ],
-    modeValues: new Map([
+    expressions: new Map([
       ['--ki-contrast-more-outline-control', 'var(--ki-inverse-white-alpha-64)'],
       ['--ki-contrast-more-focus-ring-width', 'var(--ki-shadow-ring)'],
     ]),

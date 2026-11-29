@@ -47,20 +47,36 @@ expect breaking changes between minor versions. Only to try a change that is
 not released yet, link it from a repository build; see
 `references/install-from-source.md`.
 
-Then, once per page or app entry point:
+With a bundler that handles CSS imports, put the token imports and direct
+registrations for the tags you use in one module:
 
 ```ts
-import '@kimen/tokens/css/core';       // required: the theme, light + dark
-import '@kimen/tokens/css/ki-button';  // required: one sheet per ki-* tag the page uses
+// src/kimen.ts
+import '@kimen/tokens/css/core';
+import '@kimen/tokens/css/base';
+import '@kimen/tokens/css/ki-button';
 import '@kimen/tokens/css/ki-input';
-import '@kimen/tokens/css/base';       // page background, text colour, body font, layout before registration
-
-// Register only what you use (tree-shakable)…
 import { defineCustomElement as defineKiButton } from '@kimen/elements/ki-button';
-defineKiButton();
+import { defineCustomElement as defineKiInput } from '@kimen/elements/ki-input';
 
-// …or start the loader to define each tag when it first appears.
+defineKiButton();
+defineKiInput();
+```
+
+Import that module once from the app's client entry point:
+
+```ts
+// src/main.ts
+import './kimen';
+```
+
+For tags discovered at runtime, use the full sheet and replace direct
+registrations with the lazy loader, which defines each tag when it first
+appears:
+
+```ts
 import { defineCustomElements } from '@kimen/elements/loader';
+
 defineCustomElements();
 ```
 
@@ -75,9 +91,9 @@ defineCustomElements();
   add one for every `ki-*` tag your own markup uses, slotted ones included
   (`ki-tab` and `ki-tab-panel` inside `ki-tabs`). A tag without its sheet
   paints silently wrong.
-- Reserve the full `@kimen/tokens/css` sheet for pages that use most of the
-  catalog or discover tags at runtime. Load root or theme-root overrides
-  after the core.
+- `import '@kimen/tokens/css'` replaces the core and tag sheets with one
+  stylesheet for every tag, at the cost of downloading CSS for unused tags.
+  Load root or theme-root overrides after the token stylesheets.
 - Registration is client-side. In server-rendered pages the tags arrive as
   markup and upgrade when the registration code runs. Until then an
   unregistered tag is an inline box, so the labels of group items run
@@ -165,9 +181,16 @@ Customise in this order and stop at the first that works:
 2. **Parts.** `ki-button::part(…)` for the parts a contract lists.
 3. **Slots.** Put your own markup in the slots a contract lists.
 
-Theme authors can reassign palette ramps such as `--ki-color-brand-500` on
-`:root` or `[data-ki-theme='name']`. Translucent variants follow their ramp
-step. Use semantic and component overrides for routine app styling.
+A theme is a complete restyle. It may redefine palette ramps (`gray`,
+`dark`, `brand`, `danger`, `success`, `warning` and `info`) and semantic
+tokens on `:root` or `[data-ki-theme='name']`. The theme author is responsible
+for contrast. An application using an existing theme reassigns semantic and
+component tokens and leaves the palette alone. Kimen's shipped themes share
+one set of primitives and Kimen checks their contrast in CI. Your theme can
+choose its own primitive values. Translucent variants defined as mixes follow
+their ramp step. See
+[Build your own theme](https://kimen.dev/docs/guides/theming/#build-your-own-theme).
+
 Preference modes (more contrast, reduced transparency) apply to every theme. A
 theme that wants its own value under a mode sets the mode token,
 `--ki-<mode>-<token>` such as `--ki-contrast-more-outline-control` (the
@@ -201,9 +224,8 @@ for both patterns, a switch settings row and headerless Gherkin.
 Run `npx @kimen/tokens check-theme theme.css` with the version your app uses.
 If the package is installed, you can also run `kimen-tokens check-theme theme.css`.
 Add `--json` for structured findings or send the CSS text to the MCP tool
-`check_theme`. Review `unread-token` warnings on component tokens that Kimen
-neither reads nor aliases. You can override semantic, palette and primitive
-tokens in application CSS without unread warnings.
+`check_theme`. The checker reserves `unread-token` warnings for component
+tokens that Kimen neither reads nor aliases. Measure contrast in the browser.
 
 ## Testing
 
@@ -216,8 +238,8 @@ to render or checks a `ki-alert`, read `references/testing.md`.
 
 - [ ] Every `ki-*` tag you used is registered (subpath or loader) and every
       icon name is imported.
-- [ ] `@kimen/tokens/css/core` loads once, before first paint, with the
-      sheet of every `ki-*` tag the page's markup uses.
+- [ ] Before first paint, load the core once and the sheet of every `ki-*`
+      tag your markup uses, or load the full sheet once.
 - [ ] Every attribute, slot and event name was read from the contract, not
       guessed; enum values are spelled as listed.
 - [ ] Every control has an accessible name; one primary action per view.

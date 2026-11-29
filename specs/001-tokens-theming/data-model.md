@@ -21,7 +21,7 @@ A named design decision with a typed value.
 
 | Layer | Contents | May reference | Forked per theme? |
 |---|---|---|---|
-| primitive | Color ramps (gray, dark, info, success, warning, danger, white/black alphas, transparent), spacing scale, radius scale | nothing (literals only) | **Never** (shared) |
+| primitive | Color ramps (gray, dark, info, success, warning, danger, white/black alphas, transparent), spacing scale, radius scale | nothing (literals only) | Shared by Kimen's Onmars and Material 3 builds (FR-005). Consumer themes may redefine palette ramps. |
 | theme | Brand ramp + em aliases, font families, type scale, weights, letter-spacing | primitive | Yes — one file per theme |
 | semantic | surface, text, outline, inverse-white/black, overlay, elevation, typography aliases, deprecated compat aliases | primitive, theme, semantic (same layer allowed for special aliases) | Base file shared; per-theme override file allowed (FR-005) |
 

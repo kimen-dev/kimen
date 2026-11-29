@@ -300,6 +300,11 @@ Feature: Tokens and theming with onmars as the default theme
 - **FR-005**: material3 MUST be built exclusively by reassigning values in the
   theme and semantic layers, exposing a token contract name-identical to
   onmars.
+
+  FR-005 describes how Kimen builds its Material 3 reference theme from the
+  shared primitives. Consumer themes may redefine palette ramps and semantic
+  tokens and are responsible for their own contrast.
+
 - **FR-006**: Contract equality between themes MUST be verified automatically
   on every change; a divergence blocks the merge.
 - **FR-007**: An unknown theme declaration MUST degrade to the onmars

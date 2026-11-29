@@ -34,16 +34,28 @@ tokens and lays out group items until their tags register (see
 
 ## Register components
 
-Preferred: import each component from its direct subpath. This registers only
-what you use and lets bundlers tree-shake the rest:
+With a bundler that handles CSS imports, put the token imports and direct
+registrations for the tags you use in one module. The bundler can tree-shake
+unused components.
 
 ```ts
-import { defineCustomElement as defineKiButton } from '@kimen/elements/ki-button';
+// src/kimen.ts
 import '@kimen/tokens/css/core';
-import '@kimen/tokens/css/ki-button';
 import '@kimen/tokens/css/base';
+import '@kimen/tokens/css/ki-button';
+import '@kimen/tokens/css/ki-input';
+import { defineCustomElement as defineKiButton } from '@kimen/elements/ki-button';
+import { defineCustomElement as defineKiInput } from '@kimen/elements/ki-input';
 
 defineKiButton();
+defineKiInput();
+```
+
+Import the module once from your app's client entry point:
+
+```ts
+// src/main.ts
+import './kimen';
 ```
 
 Each `@kimen/elements/ki-*` subpath is a single-export module: importing it
@@ -76,17 +88,12 @@ With any bundler that resolves package exports and CSS imports (Vite shown):
 ```html
 <!-- index.html -->
 <ki-button variant="primary">Save</ki-button>
-<script type="module" src="/main.ts"></script>
+<script type="module" src="/src/main.ts"></script>
 ```
 
 ```ts
-// main.ts
-import { defineCustomElement as defineKiButton } from '@kimen/elements/ki-button';
-import '@kimen/tokens/css/core';
-import '@kimen/tokens/css/ki-button';
-import '@kimen/tokens/css/base';
-
-defineKiButton();
+// src/main.ts
+import './kimen';
 
 document.querySelector('ki-button')?.addEventListener('click', () => {
   console.log('saved');
@@ -119,11 +126,8 @@ page background, text color and body font from the semantic tokens, declares
 no color scheme, and lays out the items of Kimen groups one per line until
 their tags register, so their labels do not run together.
 
-The simple alternative is `@kimen/tokens/css` in place of the core and the
-tag sheets: every token in one stylesheet (20.7 KB brotli, against 8.1 KB
-for a page with one `ki-button`). Use it when a page uses most of the
-catalog, or renders tags it cannot list in advance, as with the lazy loader
-above.
+`import '@kimen/tokens/css'` replaces the core and tag sheets with one
+stylesheet for every tag, at the cost of downloading CSS for unused tags.
 
 Every visual value is a `--ki-*` custom property; themes reassign tokens, not
 component CSS. Details in the
