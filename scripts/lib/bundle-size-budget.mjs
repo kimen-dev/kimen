@@ -192,6 +192,23 @@ const INTEGRATOR_LOTS_W_SHARED_DELTAS = {
   fullSheetPages: { button: 293, tenComponents: 538 },
 };
 
+// Shared byte deltas for the onmars essence batch (lots X0–X6), measured on the
+// combined branch on top of main at 688970fe. Each lot's component allowance
+// covers its own growth; these cover what only the combination adds, including
+// the theme checker data kimen-mcp bundles. Size raises for the batch were
+// approved by the founder. Gzip is Node's bundled zlib, as on the CI runner,
+// plus 2 %.
+const ONMARS_ESSENCE_SHARED_DELTAS = {
+  mcpApps: { gzip: 415 },
+  mcpAppsData: { gzip: 410, brotli: 171 },
+  mcpAppsForm: { raw: 18, gzip: 370 },
+  mcpServer: { gzip: 2_930, brotli: 2_749 },
+  genuiHost: { raw: 9 },
+  tokenStylesheets: { onmars: 105, material3: 38 },
+  pages: { button: 6, tenComponents: 58 },
+  fullSheetPages: { button: 127, tenComponents: 127 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -208,6 +225,7 @@ export function deriveBundleSizeBudgets(components) {
     INTEGRATOR_060_SHARED_DELTAS,
     INTEGRATOR_LOTS_D_P_SHARED_DELTAS,
     INTEGRATOR_LOTS_W_SHARED_DELTAS,
+    ONMARS_ESSENCE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
