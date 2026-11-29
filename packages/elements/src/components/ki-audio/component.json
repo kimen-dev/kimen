@@ -33,9 +33,6 @@
       "raw": 296,
       "gzip": 45
     },
-    "tokenTagSheet": {
-      "brotli": 276
-    },
     "fullSheetPages": {
       "button": 26,
       "tenComponents": 26
