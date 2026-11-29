@@ -160,9 +160,9 @@ None.
 - `--ki-pagination-item-fg`: Resting ink for page labels and status text. Default: `var(--ki-text-supporting)`.
 - `--ki-pagination-item-hover-bg`: Background of a hovered page control. Default: `var(--ki-surface-s2)`.
 - `--ki-pagination-item-hover-fg`: Ink for a hovered page control. Default: `var(--ki-text-high-em)`.
-- `--ki-pagination-item-radius`: Corner radius of numbered page controls and direction links. Default: onmars `var(--ki-button-md-radius)`, material3 `var(--ki-radius-component-sm)`.
+- `--ki-pagination-item-radius`: Corner radius of numbered page controls and direction links. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-sm)`.
 - `--ki-pagination-item-size`: Minimum size of a numbered page control at standard density. Default: `var(--ki-layout-spacing-12xl)`.
-- `--ki-pagination-link-arrow-icon-size`: Size of the chevron in a page direction link. Default: onmars `var(--ki-icon-button-md-icon-size)`, material3 `var(--ki-typography-size-body-1)`.
+- `--ki-pagination-link-arrow-icon-size`: Size of the chevron in a page direction link. Default: onmars `var(--ki-space-5xl)`, material3 `var(--ki-typography-size-body-1)`.
 - `--ki-pagination-more-gap`: Gap between the load-more button and the count. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.

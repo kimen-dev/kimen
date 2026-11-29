@@ -126,16 +126,16 @@ None.
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
 - `--ki-fab-gap`: Space between icon and label in an extended FAB. Default: onmars `var(--ki-button-lg-gap)`, material3 `var(--ki-layout-spacing-md)`.
 - `--ki-fab-icon-size`: Glyph size of the default FAB. Default: onmars `var(--ki-button-lg-icon-size)`, material3 `var(--ki-glyph-size-lg)`.
-- `--ki-fab-lg-font-size`: Text size for extended lg and xl FAB labels. Default: onmars `var(--ki-button-xl-font-size)`, material3 `var(--ki-typography-size-body-2)`.
-- `--ki-fab-lg-font-weight`: Text weight for extended lg and xl FAB labels. Default: onmars `var(--ki-button-font-weight)`, material3 `var(--ki-typography-weight-body-semibold)`.
+- `--ki-fab-lg-font-size`: Text size for extended lg and xl FAB labels. Default: onmars `var(--ki-typography-size-title-2)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-fab-lg-font-weight`: Text weight for extended lg and xl FAB labels. Default: onmars `var(--ki-typography-weight-body-medium)`, material3 `var(--ki-typography-weight-body-semibold)`.
 - `--ki-fab-lg-gap`: Space between icon and label in an extended lg and xl FAB. Default: `var(--ki-layout-spacing-md)`.
-- `--ki-fab-lg-icon-size`: Glyph size of the medium FAB. Default: onmars `var(--ki-button-xl-icon-size)`, material3 `var(--ki-layout-floating-action-lg-icon)`.
-- `--ki-fab-lg-line-height`: Line height for extended lg and xl FAB labels. Default: onmars `var(--ki-button-xl-line-height)`, material3 `var(--ki-typography-line-height-body-2)`.
+- `--ki-fab-lg-icon-size`: Glyph size of the medium FAB. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-layout-floating-action-lg-icon)`.
+- `--ki-fab-lg-line-height`: Line height for extended lg and xl FAB labels. Default: onmars `var(--ki-typography-line-height-title-2)`, material3 `var(--ki-typography-line-height-body-2)`.
 - `--ki-fab-lg-padding-block`: Block padding of an extended lg or xl FAB. Default: `var(--ki-fab-lg-gap)`.
 - `--ki-fab-lg-padding-inline-end`: Inline end padding of an extended lg and xl FAB. Default: `var(--ki-layout-spacing-4xl)`.
 - `--ki-fab-lg-padding-inline-start`: Inline start padding of an extended lg and xl FAB. Default: `var(--ki-layout-spacing-3xl)`.
-- `--ki-fab-lg-radius`: Corner radius of the medium FAB. Default: onmars `var(--ki-button-xl-radius)`, material3 `var(--ki-radius-component-4xl)`.
-- `--ki-fab-lg-size`: Minimum footprint of the medium FAB. Default: onmars `var(--ki-button-xl-height)`, material3 `var(--ki-layout-floating-action-lg)`.
+- `--ki-fab-lg-radius`: Corner radius of the medium FAB. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-4xl)`.
+- `--ki-fab-lg-size`: Minimum footprint of the medium FAB. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-floating-action-lg)`.
 - `--ki-fab-line-height`: Line height for extended FAB labels. Default: onmars `var(--ki-button-lg-line-height)`, material3 `var(--ki-typography-line-height-body-2)`.
 - `--ki-fab-mobile-nav-block-size`: Height to reserve for mobile navigation, excluding the safe-area inset. Default: `var(--ki-layout-spacing-zero)`.
 - `--ki-fab-offset`: Fixed FAB gap to the viewport edge or mobile navigation. Default: `var(--ki-layout-spacing-3xl)`.
@@ -150,9 +150,9 @@ None.
 - `--ki-fab-state-easing`: Easing for hover and press transitions. Default: onmars `var(--ki-motion-easing-standard)`, material3 `var(--ki-motion-easing-out)`.
 - `--ki-fab-surface-bg`: Raised surface FAB fill. Default: `var(--ki-surface-s1)`.
 - `--ki-fab-surface-fg`: Ink on the raised surface FAB. Default: `var(--ki-text-primary-high-em)`.
-- `--ki-fab-xl-icon-size`: Glyph size of the large FAB. Default: onmars `var(--ki-button-xl-icon-size)`, material3 `var(--ki-layout-floating-action-xl-icon)`.
-- `--ki-fab-xl-radius`: Corner radius of the large FAB. Default: onmars `var(--ki-button-xl-radius)`, material3 `var(--ki-radius-component-6xl)`.
-- `--ki-fab-xl-size`: Minimum footprint of the large FAB. Default: onmars `var(--ki-button-xl-height)`, material3 `var(--ki-layout-floating-action-xl)`.
+- `--ki-fab-xl-icon-size`: Glyph size of the large FAB. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-layout-floating-action-xl-icon)`.
+- `--ki-fab-xl-radius`: Corner radius of the large FAB. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-6xl)`.
+- `--ki-fab-xl-size`: Minimum footprint of the large FAB. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-floating-action-xl)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
@@ -166,7 +166,7 @@ None.
 | — | — | hover | `--ki-fab-hover-shadow` | onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)` | FAB elevation for a pointer that can hover. |
 | primary | — | active | `--ki-fab-primary-active-bg` | `var(--ki-fab-primary-bg)` | Fill when pressed. |
 | primary | — | active | `--ki-fab-primary-active-overlay` | `var(--ki-button-primary-active-overlay)` | Layer when pressed. |
-| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-button-primary-neutral-hover-bg)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
+| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-surface-primary-med-em-hover)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
 | primary | — | hover | `--ki-fab-primary-hover-overlay` | `var(--ki-button-primary-hover-overlay)` | Layer when hovered. |
 | secondary | — | active | `--ki-fab-active-bg` | `var(--ki-fab-bg)` | Fill when pressed. |
 | secondary | — | active | `--ki-fab-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
@@ -174,5 +174,5 @@ None.
 | secondary | — | hover | `--ki-fab-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |
 | surface | — | active | `--ki-fab-surface-active-bg` | `var(--ki-fab-surface-bg)` | Fill when pressed. |
 | surface | — | active | `--ki-fab-surface-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
-| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
+| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
 | surface | — | hover | `--ki-fab-surface-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |

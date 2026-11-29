@@ -127,7 +127,7 @@ None.
 - `--ki-chip-inset-sm`: Small inline padding of a compact pill. Default: `var(--ki-control-compact-pill-inset-sm)`.
 - `--ki-chip-line-height`: Default line height of the chip label. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-chip-line-height-sm`: Small line height of the chip label. Default: `var(--ki-typography-line-height-caption-2)`.
-- `--ki-chip-radius`: Corners of an unselected, input or assist chip. Default: onmars `var(--ki-button-sm-radius)`, material3 `var(--ki-control-compact-pill-radius)`.
+- `--ki-chip-radius`: Corners of an unselected, input or assist chip. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.
 - `--ki-chip-remove-bg`: Remove button surface inside an input chip. Default: `var(--ki-surface-s2)`.
 - `--ki-chip-remove-fg`: Resting remove glyph. Default: `var(--ki-text-supporting)`.
 - `--ki-chip-remove-hover-bg`: Remove button hover surface. Default: `var(--ki-surface-s4)`.
@@ -149,7 +149,7 @@ None.
 | — | — | hover | `--ki-chip-hover-fg` | `var(--ki-text-high-em)` | Label over the hover surface. |
 | — | — | pressed | `--ki-chip-pressed-bg` | `var(--ki-surface-s3)` | Surface while the activation is held. |
 | — | — | pressed | `--ki-chip-pressed-fg` | `var(--ki-text-high-em)` | Label while the activation is held. |
-| — | — | selected | `--ki-chip-selected-bg` | onmars `var(--ki-button-secondary-selected-bg)`, material3 `var(--ki-surface-primary-low-em)` | Selected filter surface. |
+| — | — | selected | `--ki-chip-selected-bg` | onmars `var(--ki-surface-secondary-med-em)`, material3 `var(--ki-surface-primary-low-em)` | Selected filter surface. |
 | — | — | selected | `--ki-chip-selected-border` | onmars `var(--ki-chip-selected-bg)`, material3 `var(--ki-outline-primary-high-em)` | Outline of a selected filter. |
-| — | — | selected | `--ki-chip-selected-fg` | onmars `var(--ki-button-secondary-selected-fg)`, material3 `var(--ki-text-primary-on-primary-light)` | Selected filter label and check. |
-| — | — | selected | `--ki-chip-selected-radius` | onmars `var(--ki-button-toggle-selected-radius)`, material3 `var(--ki-chip-radius)` | Corners of a selected filter chip. |
+| — | — | selected | `--ki-chip-selected-fg` | onmars `var(--ki-text-primary-on-secondary)`, material3 `var(--ki-text-primary-on-primary-light)` | Selected filter label and check. |
+| — | — | selected | `--ki-chip-selected-radius` | onmars `var(--ki-radius-round)`, material3 `var(--ki-chip-radius)` | Corners of a selected filter chip. |

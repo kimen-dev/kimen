@@ -128,9 +128,9 @@ None.
 | --- | --- | --- | --- | --- | --- |
 | primary | — | active | `--ki-fab-primary-active-bg` | `var(--ki-fab-primary-bg)` | Fill when pressed. |
 | primary | — | active | `--ki-fab-primary-active-overlay` | `var(--ki-button-primary-active-overlay)` | Layer when pressed. |
-| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-button-primary-neutral-hover-bg)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
+| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-surface-primary-med-em-hover)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
 | primary | — | hover | `--ki-fab-primary-hover-overlay` | `var(--ki-button-primary-hover-overlay)` | Layer when hovered. |
 | surface | — | active | `--ki-fab-surface-active-bg` | `var(--ki-fab-surface-bg)` | Fill when pressed. |
 | surface | — | active | `--ki-fab-surface-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
-| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
+| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
 | surface | — | hover | `--ki-fab-surface-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |

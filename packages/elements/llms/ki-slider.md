@@ -129,13 +129,13 @@ None.
 - `--ki-slider-thumb-bg-image`: Optional image painted on the grip. Default: `var(--ki-surface-image-none)`.
 - `--ki-slider-thumb-border`: Outline colour of the visible grip. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-slider-thumb-border-width`: Outline thickness of the visible grip. Default: `var(--ki-scale-control-thumb-border-width)`.
-- `--ki-slider-thumb-disabled-bg`: Grip surface of a disabled slider. Default: onmars `var(--ki-switch-unchecked-disabled-thumb)`, material3 `var(--ki-slider-thumb-bg)`.
-- `--ki-slider-thumb-disabled-border`: Grip outline of a disabled slider. Default: onmars `var(--ki-switch-unchecked-disabled-border)`, material3 `var(--ki-outline-strong)`.
-- `--ki-slider-thumb-radius`: Corner radius of the visible grip. Default: onmars `var(--ki-switch-thumb-radius)`, material3 `var(--ki-radius-round)`.
+- `--ki-slider-thumb-disabled-bg`: Grip surface of a disabled slider. Default: onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-slider-thumb-bg)`.
+- `--ki-slider-thumb-disabled-border`: Grip outline of a disabled slider. Default: onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-slider-thumb-radius`: Corner radius of the visible grip. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-slider-thumb-shadow`: Optional grip elevation. Default: onmars `var(--ki-elevation-e1)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-slider-thumb-size`: Diameter of the visible grip within the pointer target. Default: `var(--ki-glyph-size-md)`.
 - `--ki-slider-track-backdrop-filter`: Optional effect behind the inactive rail. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-slider-track-bg`: Inactive rail colour against the surrounding surface. Default: onmars `var(--ki-progress-track-color)`, material3 `var(--ki-outline-control)`.
+- `--ki-slider-track-bg`: Inactive rail colour against the surrounding surface. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-outline-control)`.
 - `--ki-slider-track-bg-image`: Optional image painted on the inactive rail. Default: `var(--ki-surface-image-none)`.
 - `--ki-slider-track-height`: Inactive rail thickness. Default: `var(--ki-scale-control-track-height)`.
 - `--ki-slider-vertical-length`: Length of the vertical rail. Default: `var(--ki-scale-control-vertical-length)`.

@@ -82,11 +82,11 @@ None.
 - `--ki-segmented-item-hover-fg`: Hover ink of an unselected segment. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-segmented-selected-fg)`.
 - `--ki-segmented-item-radius`: Corner radius of each segment. Default: `var(--ki-control-radius-item)`.
 - `--ki-segmented-selected-backdrop-filter`: Complete CSS backdrop filter behind the selected segment. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-segmented-selected-bg`: Fill of the selected segment. Default: onmars `var(--ki-button-secondary-selected-bg)`, material3 `var(--ki-surface-special-light-s0-dark-s4)`.
+- `--ki-segmented-selected-bg`: Fill of the selected segment. Default: onmars `var(--ki-surface-secondary-med-em)`, material3 `var(--ki-surface-special-light-s0-dark-s4)`.
 - `--ki-segmented-selected-bg-image`: Optional image layered over the selected segment. Default: `var(--ki-surface-image-none)`.
 - `--ki-segmented-selected-border-color`: Outline of the selected segment. Default: onmars `var(--ki-segmented-selected-bg)`, material3 `var(--ki-outline-strong)`.
 - `--ki-segmented-selected-border-width`: Width of the selection boundary. Default: `var(--ki-control-border-width)`.
-- `--ki-segmented-selected-fg`: Ink of the selected segment. Default: onmars `var(--ki-button-secondary-selected-fg)`, material3 `var(--ki-text-high-em)`.
+- `--ki-segmented-selected-fg`: Ink of the selected segment. Default: onmars `var(--ki-text-primary-on-secondary)`, material3 `var(--ki-text-high-em)`.
 - `--ki-segmented-selected-shadow`: Shadow of the selected segment. Default: onmars `var(--ki-elevation-none)`, material3 `var(--ki-elevation-e1)`.
 - `--ki-segmented-track-padding`: Inset between the track and its segments. Default: `var(--ki-control-track-inset)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

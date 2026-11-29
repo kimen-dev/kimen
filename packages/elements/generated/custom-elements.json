@@ -1637,43 +1637,43 @@
             {
               "name": "--ki-audio-speed-bg",
               "description": "Background of the playback speed selector.",
-              "default": "var(--ki-select-rest-bg)",
-              "material3Default": "var(--ki-button-quaternary-neutral-rest-bg)"
+              "default": "var(--ki-surface-special-light-s0-dark-s1)",
+              "material3Default": "var(--ki-transparent-inverse)"
             },
             {
               "name": "--ki-audio-speed-border",
               "description": "Edge colour of the playback speed selector.",
-              "default": "var(--ki-select-rest-border)",
-              "material3Default": "var(--ki-button-ghost-neutral-rest-border)"
+              "default": "var(--ki-outline-control)",
+              "material3Default": "var(--ki-outline-none)"
             },
             {
               "name": "--ki-audio-speed-fg",
               "description": "Ink of the playback speed selector at rest.",
               "default": "var(--ki-text-high-em)",
-              "material3Default": "var(--ki-button-quaternary-neutral-rest-fg)"
+              "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-audio-speed-hover-bg",
               "description": "Background of the hovered speed selector.",
-              "default": "var(--ki-select-hover-bg)",
-              "material3Default": "var(--ki-button-quaternary-neutral-hover-bg)"
+              "default": "var(--ki-surface-special-light-s0-dark-s1)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
             },
             {
               "name": "--ki-audio-speed-hover-border",
               "description": "Edge colour of the hovered speed selector.",
-              "default": "var(--ki-select-hover-border)",
-              "material3Default": "var(--ki-button-ghost-neutral-hover-border)"
+              "default": "var(--ki-outline-control-hover)",
+              "material3Default": "var(--ki-outline-none)"
             },
             {
               "name": "--ki-audio-speed-hover-fg",
               "description": "Ink of the hovered speed selector.",
-              "default": "var(--ki-select-hover-fg)",
-              "material3Default": "var(--ki-button-quaternary-neutral-hover-fg)"
+              "default": "var(--ki-text-high-em)",
+              "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-audio-speed-radius",
               "description": "Corner radius of the playback speed button.",
-              "default": "var(--ki-select-sm-radius)",
+              "default": "var(--ki-radius-component-sm)",
               "material3Default": "var(--ki-control-compact-pill-radius)"
             },
             {
@@ -1684,7 +1684,7 @@
             {
               "name": "--ki-audio-track-bg",
               "description": "Colour of the inactive timeline.",
-              "default": "var(--ki-progress-track-color)",
+              "default": "var(--ki-surface-s3)",
               "material3Default": "var(--ki-outline-control)"
             },
             {
@@ -9097,7 +9097,7 @@
             {
               "name": "--ki-chip-radius",
               "description": "Corners of an unselected, input or assist chip.",
-              "default": "var(--ki-button-sm-radius)",
+              "default": "var(--ki-radius-component-sm)",
               "material3Default": "var(--ki-control-compact-pill-radius)"
             },
             {
@@ -9123,7 +9123,7 @@
             {
               "name": "--ki-chip-selected-bg",
               "description": "Selected filter surface.",
-              "default": "var(--ki-button-secondary-selected-bg)",
+              "default": "var(--ki-surface-secondary-med-em)",
               "material3Default": "var(--ki-surface-primary-low-em)"
             },
             {
@@ -9135,13 +9135,13 @@
             {
               "name": "--ki-chip-selected-fg",
               "description": "Selected filter label and check.",
-              "default": "var(--ki-button-secondary-selected-fg)",
+              "default": "var(--ki-text-primary-on-secondary)",
               "material3Default": "var(--ki-text-primary-on-primary-light)"
             },
             {
               "name": "--ki-chip-selected-radius",
               "description": "Corners of a selected filter chip.",
-              "default": "var(--ki-button-toggle-selected-radius)",
+              "default": "var(--ki-radius-round)",
               "material3Default": "var(--ki-chip-radius)"
             },
             {
@@ -17115,13 +17115,13 @@
             {
               "name": "--ki-fab-lg-font-size",
               "description": "Text size for extended lg and xl FAB labels.",
-              "default": "var(--ki-button-xl-font-size)",
+              "default": "var(--ki-typography-size-title-2)",
               "material3Default": "var(--ki-typography-size-body-2)"
             },
             {
               "name": "--ki-fab-lg-font-weight",
               "description": "Text weight for extended lg and xl FAB labels.",
-              "default": "var(--ki-button-font-weight)",
+              "default": "var(--ki-typography-weight-body-medium)",
               "material3Default": "var(--ki-typography-weight-body-semibold)"
             },
             {
@@ -17132,13 +17132,13 @@
             {
               "name": "--ki-fab-lg-icon-size",
               "description": "Glyph size of the medium FAB.",
-              "default": "var(--ki-button-xl-icon-size)",
+              "default": "var(--ki-space-7xl)",
               "material3Default": "var(--ki-layout-floating-action-lg-icon)"
             },
             {
               "name": "--ki-fab-lg-line-height",
               "description": "Line height for extended lg and xl FAB labels.",
-              "default": "var(--ki-button-xl-line-height)",
+              "default": "var(--ki-typography-line-height-title-2)",
               "material3Default": "var(--ki-typography-line-height-body-2)"
             },
             {
@@ -17159,13 +17159,13 @@
             {
               "name": "--ki-fab-lg-radius",
               "description": "Corner radius of the medium FAB.",
-              "default": "var(--ki-button-xl-radius)",
+              "default": "var(--ki-radius-component-xl)",
               "material3Default": "var(--ki-radius-component-4xl)"
             },
             {
               "name": "--ki-fab-lg-size",
               "description": "Minimum footprint of the medium FAB.",
-              "default": "var(--ki-button-xl-height)",
+              "default": "var(--ki-space-16xl)",
               "material3Default": "var(--ki-layout-floating-action-lg)"
             },
             {
@@ -17225,7 +17225,7 @@
             {
               "name": "--ki-fab-primary-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-primary-neutral-hover-bg)",
+              "default": "var(--ki-surface-primary-med-em-hover)",
               "material3Default": "var(--ki-fab-primary-bg)"
             },
             {
@@ -17280,7 +17280,7 @@
             {
               "name": "--ki-fab-surface-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
               "material3Default": "var(--ki-fab-surface-bg)"
             },
             {
@@ -17291,19 +17291,19 @@
             {
               "name": "--ki-fab-xl-icon-size",
               "description": "Glyph size of the large FAB.",
-              "default": "var(--ki-button-xl-icon-size)",
+              "default": "var(--ki-space-7xl)",
               "material3Default": "var(--ki-layout-floating-action-xl-icon)"
             },
             {
               "name": "--ki-fab-xl-radius",
               "description": "Corner radius of the large FAB.",
-              "default": "var(--ki-button-xl-radius)",
+              "default": "var(--ki-radius-component-xl)",
               "material3Default": "var(--ki-radius-component-6xl)"
             },
             {
               "name": "--ki-fab-xl-size",
               "description": "Minimum footprint of the large FAB.",
-              "default": "var(--ki-button-xl-height)",
+              "default": "var(--ki-space-16xl)",
               "material3Default": "var(--ki-layout-floating-action-xl)"
             },
             {
@@ -17790,7 +17790,7 @@
             {
               "name": "--ki-fab-primary-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-primary-neutral-hover-bg)",
+              "default": "var(--ki-surface-primary-med-em-hover)",
               "material3Default": "var(--ki-fab-primary-bg)"
             },
             {
@@ -17845,7 +17845,7 @@
             {
               "name": "--ki-fab-surface-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
               "material3Default": "var(--ki-fab-surface-bg)"
             },
             {
@@ -18096,7 +18096,7 @@
             {
               "name": "--ki-fab-menu-item-bg",
               "description": "Resting fill of the default action.",
-              "default": "var(--ki-button-secondary-neutral-rest-bg)",
+              "default": "var(--ki-surface-special-secondary-alpha-base)",
               "material3Default": "var(--ki-surface-primary-low-em)"
             },
             {
@@ -18107,7 +18107,7 @@
             {
               "name": "--ki-fab-menu-item-border-color",
               "description": "Color of the action edge, drawn at border-width.",
-              "default": "var(--ki-button-secondary-neutral-rest-border)",
+              "default": "var(--ki-outline-secondary-button-top)",
               "material3Default": "var(--ki-outline-none)"
             },
             {
@@ -18124,7 +18124,7 @@
             {
               "name": "--ki-fab-menu-item-fg",
               "description": "Label and icon ink on the action surface.",
-              "default": "var(--ki-button-secondary-neutral-rest-fg)",
+              "default": "var(--ki-text-high-em)",
               "material3Default": "var(--ki-text-primary-on-primary-light)"
             },
             {
@@ -18135,7 +18135,7 @@
             {
               "name": "--ki-fab-menu-item-font-size",
               "description": "Text size for action labels.",
-              "default": "var(--ki-button-md-font-size)",
+              "default": "var(--ki-typography-size-body-1)",
               "material3Default": "var(--ki-typography-size-body-2)"
             },
             {
@@ -18147,13 +18147,13 @@
             {
               "name": "--ki-fab-menu-item-height",
               "description": "Minimum block size and inline target of an action.",
-              "default": "var(--ki-button-md-height)",
+              "default": "var(--ki-space-12xl)",
               "material3Default": "var(--ki-layout-floating-action-md)"
             },
             {
               "name": "--ki-fab-menu-item-hover-bg",
               "description": "Fill when hovered.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
               "material3Default": "var(--ki-fab-menu-item-bg)"
             },
             {
@@ -18170,19 +18170,19 @@
             {
               "name": "--ki-fab-menu-item-icon-size",
               "description": "Size of the glyph preceding an action label.",
-              "default": "var(--ki-button-md-icon-size)",
+              "default": "var(--ki-space-4xl)",
               "material3Default": "var(--ki-glyph-size-md)"
             },
             {
               "name": "--ki-fab-menu-item-line-height",
               "description": "Line height of an action label.",
-              "default": "var(--ki-button-md-line-height)",
+              "default": "var(--ki-typography-line-height-body-1)",
               "material3Default": "var(--ki-typography-line-height-body-2)"
             },
             {
               "name": "--ki-fab-menu-item-padding-block",
               "description": "Block padding for a wrapping action label.",
-              "default": "var(--ki-button-padding-block)",
+              "default": "var(--ki-space-xs)",
               "material3Default": "var(--ki-layout-spacing-md)"
             },
             {
@@ -18228,7 +18228,7 @@
             {
               "name": "--ki-fab-menu-item-radius",
               "description": "Corner radius of an action.",
-              "default": "var(--ki-button-md-radius)",
+              "default": "var(--ki-radius-component-md)",
               "material3Default": "var(--ki-control-compact-pill-radius)"
             },
             {
@@ -29502,7 +29502,7 @@
             {
               "name": "--ki-pagination-item-radius",
               "description": "Corner radius of numbered page controls and direction links.",
-              "default": "var(--ki-button-md-radius)",
+              "default": "var(--ki-radius-component-md)",
               "material3Default": "var(--ki-radius-component-sm)"
             },
             {
@@ -29513,7 +29513,7 @@
             {
               "name": "--ki-pagination-link-arrow-icon-size",
               "description": "Size of the chevron in a page direction link.",
-              "default": "var(--ki-icon-button-md-icon-size)",
+              "default": "var(--ki-space-5xl)",
               "material3Default": "var(--ki-typography-size-body-1)"
             },
             {
@@ -34276,7 +34276,7 @@
             {
               "name": "--ki-segmented-selected-bg",
               "description": "Fill of the selected segment.",
-              "default": "var(--ki-button-secondary-selected-bg)",
+              "default": "var(--ki-surface-secondary-med-em)",
               "material3Default": "var(--ki-surface-special-light-s0-dark-s4)"
             },
             {
@@ -34298,7 +34298,7 @@
             {
               "name": "--ki-segmented-selected-fg",
               "description": "Ink of the selected segment.",
-              "default": "var(--ki-button-secondary-selected-fg)",
+              "default": "var(--ki-text-primary-on-secondary)",
               "material3Default": "var(--ki-text-high-em)"
             },
             {
@@ -37154,19 +37154,19 @@
             {
               "name": "--ki-slider-thumb-disabled-bg",
               "description": "Grip surface of a disabled slider.",
-              "default": "var(--ki-switch-unchecked-disabled-thumb)",
+              "default": "var(--ki-surface-special-light-s0-dark-s4)",
               "material3Default": "var(--ki-slider-thumb-bg)"
             },
             {
               "name": "--ki-slider-thumb-disabled-border",
               "description": "Grip outline of a disabled slider.",
-              "default": "var(--ki-switch-unchecked-disabled-border)",
+              "default": "var(--ki-surface-disabled-med-em)",
               "material3Default": "var(--ki-outline-strong)"
             },
             {
               "name": "--ki-slider-thumb-radius",
               "description": "Corner radius of the visible grip.",
-              "default": "var(--ki-switch-thumb-radius)",
+              "default": "var(--ki-radius-component-xs)",
               "material3Default": "var(--ki-radius-round)"
             },
             {
@@ -37188,7 +37188,7 @@
             {
               "name": "--ki-slider-track-bg",
               "description": "Inactive rail colour against the surrounding surface.",
-              "default": "var(--ki-progress-track-color)",
+              "default": "var(--ki-surface-s3)",
               "material3Default": "var(--ki-outline-control)"
             },
             {
@@ -39420,7 +39420,7 @@
             {
               "name": "--ki-suggestion-bg",
               "description": "Resting chip surface.",
-              "default": "var(--ki-button-secondary-neutral-rest-bg)",
+              "default": "var(--ki-surface-special-secondary-alpha-base)",
               "material3Default": "var(--ki-surface-transparent)"
             },
             {
@@ -39431,7 +39431,7 @@
             {
               "name": "--ki-suggestion-border",
               "description": "Resting chip boundary.",
-              "default": "var(--ki-button-secondary-neutral-rest-border)",
+              "default": "var(--ki-outline-secondary-button-top)",
               "material3Default": "var(--ki-outline-control)"
             },
             {
@@ -39492,8 +39492,7 @@
             {
               "name": "--ki-suggestion-fg",
               "description": "Resting chip title.",
-              "default": "var(--ki-button-secondary-neutral-rest-fg)",
-              "material3Default": "var(--ki-text-high-em)"
+              "default": "var(--ki-text-high-em)"
             },
             {
               "name": "--ki-suggestion-font-family",
@@ -39513,7 +39512,7 @@
             {
               "name": "--ki-suggestion-hover-bg",
               "description": "Chip surface on a hovering device.",
-              "default": "var(--ki-button-secondary-neutral-hover-bg)",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
               "material3Default": "var(--ki-surface-s2)"
             },
             {
@@ -39556,13 +39555,13 @@
             {
               "name": "--ki-suggestion-radius",
               "description": "Corners of a follow-up chip.",
-              "default": "var(--ki-button-sm-radius)",
+              "default": "var(--ki-radius-component-sm)",
               "material3Default": "var(--ki-control-compact-pill-radius)"
             },
             {
               "name": "--ki-suggestion-weight",
               "description": "Weight of follow-up chip titles.",
-              "default": "var(--ki-button-font-weight)",
+              "default": "var(--ki-typography-weight-body-medium)",
               "material3Default": "var(--ki-typography-weight-body-normal)"
             }
           ]
@@ -39756,7 +39755,7 @@
             {
               "name": "--ki-suggestion-card-radius",
               "description": "Corners of a starter card.",
-              "default": "var(--ki-card-radius)",
+              "default": "var(--ki-radius-component-xl)",
               "material3Default": "var(--ki-radius-component-lg)"
             },
             {
@@ -45792,7 +45791,7 @@
             {
               "name": "--ki-toolbar-bg",
               "description": "Background of the standard toolbar.",
-              "default": "var(--ki-card-bg)",
+              "default": "var(--ki-surface-special-light-s0-dark-s1)",
               "material3Default": "var(--ki-surface-s2)"
             },
             {
@@ -45835,7 +45834,7 @@
             {
               "name": "--ki-toolbar-height",
               "description": "Minimum height derived from ki-button lg.",
-              "default": "var(--ki-button-lg-height)",
+              "default": "var(--ki-space-14xl)",
               "material3Default": "var(--ki-layout-spacing-18xl)"
             },
             {

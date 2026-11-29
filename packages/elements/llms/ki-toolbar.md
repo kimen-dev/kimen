@@ -111,7 +111,7 @@ None.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-toolbar-backdrop-filter`: Complete backdrop filter behind the surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-toolbar-bg`: Background of the standard toolbar. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s2)`.
+- `--ki-toolbar-bg`: Background of the standard toolbar. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s2)`.
 - `--ki-toolbar-bg-image`: Optional image above the solid surface color. Default: `var(--ki-surface-image-none)`.
 - `--ki-toolbar-border`: Hairline edge color. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-none)`.
 - `--ki-toolbar-docked-padding-inline`: Inline insets for docked actions. Default: `var(--ki-layout-spacing-xl)`.
@@ -119,7 +119,7 @@ None.
 - `--ki-toolbar-fab-gap`: Gap between a floating toolbar and its companion FAB. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-toolbar-fg`: Foreground of the standard toolbar. Default: `var(--ki-text-high-em)`.
 - `--ki-toolbar-gap`: Gap between toolbar actions. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-layout-spacing-xs)`.
-- `--ki-toolbar-height`: Minimum height derived from ki-button lg. Default: onmars `var(--ki-button-lg-height)`, material3 `var(--ki-layout-spacing-18xl)`.
+- `--ki-toolbar-height`: Minimum height derived from ki-button lg. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-layout-spacing-18xl)`.
 - `--ki-toolbar-padding`: Toolbar surface padding. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-layout-spacing-md)`.
 - `--ki-toolbar-radius`: Floating and inline corner radius. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-round)`.
 - `--ki-toolbar-scroll-duration`: Duration of the scroll visibility transition. Default: `var(--ki-motion-duration-medium-1)`.

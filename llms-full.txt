@@ -540,15 +540,15 @@ CSS custom properties:
 - `--ki-audio-fg`: Text on the player background. Default: `var(--ki-text-high-em)`.
 - `--ki-audio-progress-bg`: Colour of the elapsed timeline and seek thumb. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-audio-radius`: Corner radius of the player panel. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-corner-media-panel)`.
-- `--ki-audio-speed-bg`: Background of the playback speed selector. Default: onmars `var(--ki-select-rest-bg)`, material3 `var(--ki-button-quaternary-neutral-rest-bg)`.
-- `--ki-audio-speed-border`: Edge colour of the playback speed selector. Default: onmars `var(--ki-select-rest-border)`, material3 `var(--ki-button-ghost-neutral-rest-border)`.
-- `--ki-audio-speed-fg`: Ink of the playback speed selector at rest. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-button-quaternary-neutral-rest-fg)`.
-- `--ki-audio-speed-hover-bg`: Background of the hovered speed selector. Default: onmars `var(--ki-select-hover-bg)`, material3 `var(--ki-button-quaternary-neutral-hover-bg)`.
-- `--ki-audio-speed-hover-border`: Edge colour of the hovered speed selector. Default: onmars `var(--ki-select-hover-border)`, material3 `var(--ki-button-ghost-neutral-hover-border)`.
-- `--ki-audio-speed-hover-fg`: Ink of the hovered speed selector. Default: onmars `var(--ki-select-hover-fg)`, material3 `var(--ki-button-quaternary-neutral-hover-fg)`.
-- `--ki-audio-speed-radius`: Corner radius of the playback speed button. Default: onmars `var(--ki-select-sm-radius)`, material3 `var(--ki-control-compact-pill-radius)`.
+- `--ki-audio-speed-bg`: Background of the playback speed selector. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-transparent-inverse)`.
+- `--ki-audio-speed-border`: Edge colour of the playback speed selector. Default: onmars `var(--ki-outline-control)`, material3 `var(--ki-outline-none)`.
+- `--ki-audio-speed-fg`: Ink of the playback speed selector at rest. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-audio-speed-hover-bg`: Background of the hovered speed selector. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-audio-speed-hover-border`: Edge colour of the hovered speed selector. Default: onmars `var(--ki-outline-control-hover)`, material3 `var(--ki-outline-none)`.
+- `--ki-audio-speed-hover-fg`: Ink of the hovered speed selector. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-audio-speed-radius`: Corner radius of the playback speed button. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.
 - `--ki-audio-title-family`: Font family of the recording title. Default: `var(--ki-typography-family-heading)`.
-- `--ki-audio-track-bg`: Colour of the inactive timeline. Default: onmars `var(--ki-progress-track-color)`, material3 `var(--ki-outline-control)`.
+- `--ki-audio-track-bg`: Colour of the inactive timeline. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-outline-control)`.
 - `--ki-button-ghost-neutral-disabled-border`: color used by the button component for ghost neutral disabled border. Default: `var(--ki-outline-none)`.
 - `--ki-button-ghost-neutral-hover-border`: color used by the button component for ghost neutral hover border. Default: `var(--ki-outline-none)`.
 - `--ki-button-ghost-neutral-rest-border`: color used by the button component for ghost neutral rest border. Default: `var(--ki-outline-none)`.
@@ -2336,7 +2336,7 @@ Other CSS custom properties:
 - `--ki-chip-inset-sm`: Small inline padding of a compact pill. Default: `var(--ki-control-compact-pill-inset-sm)`.
 - `--ki-chip-line-height`: Default line height of the chip label. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-chip-line-height-sm`: Small line height of the chip label. Default: `var(--ki-typography-line-height-caption-2)`.
-- `--ki-chip-radius`: Corners of an unselected, input or assist chip. Default: onmars `var(--ki-button-sm-radius)`, material3 `var(--ki-control-compact-pill-radius)`.
+- `--ki-chip-radius`: Corners of an unselected, input or assist chip. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.
 - `--ki-chip-remove-bg`: Remove button surface inside an input chip. Default: `var(--ki-surface-s2)`.
 - `--ki-chip-remove-fg`: Resting remove glyph. Default: `var(--ki-text-supporting)`.
 - `--ki-chip-remove-hover-bg`: Remove button hover surface. Default: `var(--ki-surface-s4)`.
@@ -2357,10 +2357,10 @@ Other CSS custom properties:
 | — | — | hover | `--ki-chip-hover-fg` | `var(--ki-text-high-em)` | Label over the hover surface. |
 | — | — | pressed | `--ki-chip-pressed-bg` | `var(--ki-surface-s3)` | Surface while the activation is held. |
 | — | — | pressed | `--ki-chip-pressed-fg` | `var(--ki-text-high-em)` | Label while the activation is held. |
-| — | — | selected | `--ki-chip-selected-bg` | onmars `var(--ki-button-secondary-selected-bg)`, material3 `var(--ki-surface-primary-low-em)` | Selected filter surface. |
+| — | — | selected | `--ki-chip-selected-bg` | onmars `var(--ki-surface-secondary-med-em)`, material3 `var(--ki-surface-primary-low-em)` | Selected filter surface. |
 | — | — | selected | `--ki-chip-selected-border` | onmars `var(--ki-chip-selected-bg)`, material3 `var(--ki-outline-primary-high-em)` | Outline of a selected filter. |
-| — | — | selected | `--ki-chip-selected-fg` | onmars `var(--ki-button-secondary-selected-fg)`, material3 `var(--ki-text-primary-on-primary-light)` | Selected filter label and check. |
-| — | — | selected | `--ki-chip-selected-radius` | onmars `var(--ki-button-toggle-selected-radius)`, material3 `var(--ki-chip-radius)` | Corners of a selected filter chip. |
+| — | — | selected | `--ki-chip-selected-fg` | onmars `var(--ki-text-primary-on-secondary)`, material3 `var(--ki-text-primary-on-primary-light)` | Selected filter label and check. |
+| — | — | selected | `--ki-chip-selected-radius` | onmars `var(--ki-radius-round)`, material3 `var(--ki-chip-radius)` | Corners of a selected filter chip. |
 
 ### ki-chip-group
 
@@ -4364,16 +4364,16 @@ Other CSS custom properties:
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
 - `--ki-fab-gap`: Space between icon and label in an extended FAB. Default: onmars `var(--ki-button-lg-gap)`, material3 `var(--ki-layout-spacing-md)`.
 - `--ki-fab-icon-size`: Glyph size of the default FAB. Default: onmars `var(--ki-button-lg-icon-size)`, material3 `var(--ki-glyph-size-lg)`.
-- `--ki-fab-lg-font-size`: Text size for extended lg and xl FAB labels. Default: onmars `var(--ki-button-xl-font-size)`, material3 `var(--ki-typography-size-body-2)`.
-- `--ki-fab-lg-font-weight`: Text weight for extended lg and xl FAB labels. Default: onmars `var(--ki-button-font-weight)`, material3 `var(--ki-typography-weight-body-semibold)`.
+- `--ki-fab-lg-font-size`: Text size for extended lg and xl FAB labels. Default: onmars `var(--ki-typography-size-title-2)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-fab-lg-font-weight`: Text weight for extended lg and xl FAB labels. Default: onmars `var(--ki-typography-weight-body-medium)`, material3 `var(--ki-typography-weight-body-semibold)`.
 - `--ki-fab-lg-gap`: Space between icon and label in an extended lg and xl FAB. Default: `var(--ki-layout-spacing-md)`.
-- `--ki-fab-lg-icon-size`: Glyph size of the medium FAB. Default: onmars `var(--ki-button-xl-icon-size)`, material3 `var(--ki-layout-floating-action-lg-icon)`.
-- `--ki-fab-lg-line-height`: Line height for extended lg and xl FAB labels. Default: onmars `var(--ki-button-xl-line-height)`, material3 `var(--ki-typography-line-height-body-2)`.
+- `--ki-fab-lg-icon-size`: Glyph size of the medium FAB. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-layout-floating-action-lg-icon)`.
+- `--ki-fab-lg-line-height`: Line height for extended lg and xl FAB labels. Default: onmars `var(--ki-typography-line-height-title-2)`, material3 `var(--ki-typography-line-height-body-2)`.
 - `--ki-fab-lg-padding-block`: Block padding of an extended lg or xl FAB. Default: `var(--ki-fab-lg-gap)`.
 - `--ki-fab-lg-padding-inline-end`: Inline end padding of an extended lg and xl FAB. Default: `var(--ki-layout-spacing-4xl)`.
 - `--ki-fab-lg-padding-inline-start`: Inline start padding of an extended lg and xl FAB. Default: `var(--ki-layout-spacing-3xl)`.
-- `--ki-fab-lg-radius`: Corner radius of the medium FAB. Default: onmars `var(--ki-button-xl-radius)`, material3 `var(--ki-radius-component-4xl)`.
-- `--ki-fab-lg-size`: Minimum footprint of the medium FAB. Default: onmars `var(--ki-button-xl-height)`, material3 `var(--ki-layout-floating-action-lg)`.
+- `--ki-fab-lg-radius`: Corner radius of the medium FAB. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-4xl)`.
+- `--ki-fab-lg-size`: Minimum footprint of the medium FAB. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-floating-action-lg)`.
 - `--ki-fab-line-height`: Line height for extended FAB labels. Default: onmars `var(--ki-button-lg-line-height)`, material3 `var(--ki-typography-line-height-body-2)`.
 - `--ki-fab-mobile-nav-block-size`: Height to reserve for mobile navigation, excluding the safe-area inset. Default: `var(--ki-layout-spacing-zero)`.
 - `--ki-fab-offset`: Fixed FAB gap to the viewport edge or mobile navigation. Default: `var(--ki-layout-spacing-3xl)`.
@@ -4388,9 +4388,9 @@ Other CSS custom properties:
 - `--ki-fab-state-easing`: Easing for hover and press transitions. Default: onmars `var(--ki-motion-easing-standard)`, material3 `var(--ki-motion-easing-out)`.
 - `--ki-fab-surface-bg`: Raised surface FAB fill. Default: `var(--ki-surface-s1)`.
 - `--ki-fab-surface-fg`: Ink on the raised surface FAB. Default: `var(--ki-text-primary-high-em)`.
-- `--ki-fab-xl-icon-size`: Glyph size of the large FAB. Default: onmars `var(--ki-button-xl-icon-size)`, material3 `var(--ki-layout-floating-action-xl-icon)`.
-- `--ki-fab-xl-radius`: Corner radius of the large FAB. Default: onmars `var(--ki-button-xl-radius)`, material3 `var(--ki-radius-component-6xl)`.
-- `--ki-fab-xl-size`: Minimum footprint of the large FAB. Default: onmars `var(--ki-button-xl-height)`, material3 `var(--ki-layout-floating-action-xl)`.
+- `--ki-fab-xl-icon-size`: Glyph size of the large FAB. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-layout-floating-action-xl-icon)`.
+- `--ki-fab-xl-radius`: Corner radius of the large FAB. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-6xl)`.
+- `--ki-fab-xl-size`: Minimum footprint of the large FAB. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-floating-action-xl)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
@@ -4403,7 +4403,7 @@ Other CSS custom properties:
 | — | — | hover | `--ki-fab-hover-shadow` | onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)` | FAB elevation for a pointer that can hover. |
 | primary | — | active | `--ki-fab-primary-active-bg` | `var(--ki-fab-primary-bg)` | Fill when pressed. |
 | primary | — | active | `--ki-fab-primary-active-overlay` | `var(--ki-button-primary-active-overlay)` | Layer when pressed. |
-| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-button-primary-neutral-hover-bg)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
+| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-surface-primary-med-em-hover)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
 | primary | — | hover | `--ki-fab-primary-hover-overlay` | `var(--ki-button-primary-hover-overlay)` | Layer when hovered. |
 | secondary | — | active | `--ki-fab-active-bg` | `var(--ki-fab-bg)` | Fill when pressed. |
 | secondary | — | active | `--ki-fab-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
@@ -4411,7 +4411,7 @@ Other CSS custom properties:
 | secondary | — | hover | `--ki-fab-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |
 | surface | — | active | `--ki-fab-surface-active-bg` | `var(--ki-fab-surface-bg)` | Fill when pressed. |
 | surface | — | active | `--ki-fab-surface-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
-| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
+| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
 | surface | — | hover | `--ki-fab-surface-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |
 
 ### ki-fab-menu
@@ -4524,11 +4524,11 @@ Other CSS custom properties:
 | --- | --- | --- | --- | --- | --- |
 | primary | — | active | `--ki-fab-primary-active-bg` | `var(--ki-fab-primary-bg)` | Fill when pressed. |
 | primary | — | active | `--ki-fab-primary-active-overlay` | `var(--ki-button-primary-active-overlay)` | Layer when pressed. |
-| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-button-primary-neutral-hover-bg)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
+| primary | — | hover | `--ki-fab-primary-hover-bg` | onmars `var(--ki-surface-primary-med-em-hover)`, material3 `var(--ki-fab-primary-bg)` | Fill when hovered. |
 | primary | — | hover | `--ki-fab-primary-hover-overlay` | `var(--ki-button-primary-hover-overlay)` | Layer when hovered. |
 | surface | — | active | `--ki-fab-surface-active-bg` | `var(--ki-fab-surface-bg)` | Fill when pressed. |
 | surface | — | active | `--ki-fab-surface-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
-| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
+| surface | — | hover | `--ki-fab-surface-hover-bg` | onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-fab-surface-bg)` | Fill when hovered. |
 | surface | — | hover | `--ki-fab-surface-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |
 
 ### ki-fab-menu-item
@@ -4577,24 +4577,24 @@ Other CSS custom properties:
 - `--ki-fab-coarse-min-size`: Minimum FAB and action target with a coarse pointer. Default: `var(--ki-layout-floating-action-md)`.
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
 - `--ki-fab-menu-item-backdrop-filter`: Complete optional filter behind the action. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-fab-menu-item-bg`: Resting fill of the default action. Default: onmars `var(--ki-button-secondary-neutral-rest-bg)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-fab-menu-item-bg`: Resting fill of the default action. Default: onmars `var(--ki-surface-special-secondary-alpha-base)`, material3 `var(--ki-surface-primary-low-em)`.
 - `--ki-fab-menu-item-bg-image`: Optional image painted above the action fill. Default: `var(--ki-surface-image-none)`.
-- `--ki-fab-menu-item-border-color`: Color of the action edge, drawn at border-width. Default: onmars `var(--ki-button-secondary-neutral-rest-border)`, material3 `var(--ki-outline-none)`.
+- `--ki-fab-menu-item-border-color`: Color of the action edge, drawn at border-width. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-fab-menu-item-border-width`: Width of the action edge. A tonal action draws none; onmars v2 edges its surface actions with a hairline. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
 - `--ki-fab-menu-item-content-gap`: Space between the action glyph and label. Default: `var(--ki-layout-spacing-md)`.
-- `--ki-fab-menu-item-fg`: Label and icon ink on the action surface. Default: onmars `var(--ki-button-secondary-neutral-rest-fg)`, material3 `var(--ki-text-primary-on-primary-light)`.
+- `--ki-fab-menu-item-fg`: Label and icon ink on the action surface. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-text-primary-on-primary-light)`.
 - `--ki-fab-menu-item-font-family`: Typeface for action labels. Default: `var(--ki-typography-family-body)`.
-- `--ki-fab-menu-item-font-size`: Text size for action labels. Default: onmars `var(--ki-button-md-font-size)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-fab-menu-item-font-size`: Text size for action labels. Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-fab-menu-item-font-weight`: Text weight of an action label. Default: onmars `var(--ki-button-font-weight)`, material3 `var(--ki-typography-weight-body-medium)`.
-- `--ki-fab-menu-item-height`: Minimum block size and inline target of an action. Default: onmars `var(--ki-button-md-height)`, material3 `var(--ki-layout-floating-action-md)`.
-- `--ki-fab-menu-item-icon-size`: Size of the glyph preceding an action label. Default: onmars `var(--ki-button-md-icon-size)`, material3 `var(--ki-glyph-size-md)`.
-- `--ki-fab-menu-item-line-height`: Line height of an action label. Default: onmars `var(--ki-button-md-line-height)`, material3 `var(--ki-typography-line-height-body-2)`.
-- `--ki-fab-menu-item-padding-block`: Block padding for a wrapping action label. Default: onmars `var(--ki-button-padding-block)`, material3 `var(--ki-layout-spacing-md)`.
+- `--ki-fab-menu-item-height`: Minimum block size and inline target of an action. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-layout-floating-action-md)`.
+- `--ki-fab-menu-item-icon-size`: Size of the glyph preceding an action label. Default: onmars `var(--ki-space-4xl)`, material3 `var(--ki-glyph-size-md)`.
+- `--ki-fab-menu-item-line-height`: Line height of an action label. Default: onmars `var(--ki-typography-line-height-body-1)`, material3 `var(--ki-typography-line-height-body-2)`.
+- `--ki-fab-menu-item-padding-block`: Block padding for a wrapping action label. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-layout-spacing-md)`.
 - `--ki-fab-menu-item-padding-end`: Inline-end padding of an action. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-fab-menu-item-padding-start`: Inline-start padding of an action. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-fab-menu-item-primary-bg`: Fill of a primary action. Default: `var(--ki-fab-primary-bg)`.
 - `--ki-fab-menu-item-primary-fg`: Ink of a primary action. Default: `var(--ki-fab-primary-fg)`.
-- `--ki-fab-menu-item-radius`: Corner radius of an action. Default: onmars `var(--ki-button-md-radius)`, material3 `var(--ki-control-compact-pill-radius)`.
+- `--ki-fab-menu-item-radius`: Corner radius of an action. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-control-compact-pill-radius)`.
 - `--ki-fab-menu-item-shadow`: Elevation of a resting action. Default: `var(--ki-elevation-e2)`.
 - `--ki-fab-menu-item-surface-bg`: Fill of a surface action. Default: `var(--ki-fab-surface-bg)`.
 - `--ki-fab-menu-item-surface-fg`: Ink of a surface action. Default: `var(--ki-fab-surface-fg)`.
@@ -4615,7 +4615,7 @@ Other CSS custom properties:
 | primary | — | hover | `--ki-fab-menu-item-primary-hover-overlay` | `var(--ki-button-primary-hover-overlay)` | Layer when hovered. |
 | secondary | — | active | `--ki-fab-menu-item-active-bg` | `var(--ki-fab-menu-item-bg)` | Fill when pressed. |
 | secondary | — | active | `--ki-fab-menu-item-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
-| secondary | — | hover | `--ki-fab-menu-item-hover-bg` | onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-fab-menu-item-bg)` | Fill when hovered. |
+| secondary | — | hover | `--ki-fab-menu-item-hover-bg` | onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-fab-menu-item-bg)` | Fill when hovered. |
 | secondary | — | hover | `--ki-fab-menu-item-hover-overlay` | `var(--ki-button-secondary-hover-overlay)` | Layer when hovered. |
 | surface | — | active | `--ki-fab-menu-item-surface-active-bg` | `var(--ki-fab-menu-item-surface-bg)` | Fill when pressed. |
 | surface | — | active | `--ki-fab-menu-item-surface-active-overlay` | `var(--ki-button-secondary-active-overlay)` | Layer when pressed. |
@@ -7454,9 +7454,9 @@ CSS custom properties:
 - `--ki-pagination-item-fg`: Resting ink for page labels and status text. Default: `var(--ki-text-supporting)`.
 - `--ki-pagination-item-hover-bg`: Background of a hovered page control. Default: `var(--ki-surface-s2)`.
 - `--ki-pagination-item-hover-fg`: Ink for a hovered page control. Default: `var(--ki-text-high-em)`.
-- `--ki-pagination-item-radius`: Corner radius of numbered page controls and direction links. Default: onmars `var(--ki-button-md-radius)`, material3 `var(--ki-radius-component-sm)`.
+- `--ki-pagination-item-radius`: Corner radius of numbered page controls and direction links. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-sm)`.
 - `--ki-pagination-item-size`: Minimum size of a numbered page control at standard density. Default: `var(--ki-layout-spacing-12xl)`.
-- `--ki-pagination-link-arrow-icon-size`: Size of the chevron in a page direction link. Default: onmars `var(--ki-icon-button-md-icon-size)`, material3 `var(--ki-typography-size-body-1)`.
+- `--ki-pagination-link-arrow-icon-size`: Size of the chevron in a page direction link. Default: onmars `var(--ki-space-5xl)`, material3 `var(--ki-typography-size-body-1)`.
 - `--ki-pagination-more-gap`: Gap between the load-more button and the count. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
@@ -8701,11 +8701,11 @@ CSS custom properties:
 - `--ki-segmented-item-hover-fg`: Hover ink of an unselected segment. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-segmented-selected-fg)`.
 - `--ki-segmented-item-radius`: Corner radius of each segment. Default: `var(--ki-control-radius-item)`.
 - `--ki-segmented-selected-backdrop-filter`: Complete CSS backdrop filter behind the selected segment. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-segmented-selected-bg`: Fill of the selected segment. Default: onmars `var(--ki-button-secondary-selected-bg)`, material3 `var(--ki-surface-special-light-s0-dark-s4)`.
+- `--ki-segmented-selected-bg`: Fill of the selected segment. Default: onmars `var(--ki-surface-secondary-med-em)`, material3 `var(--ki-surface-special-light-s0-dark-s4)`.
 - `--ki-segmented-selected-bg-image`: Optional image layered over the selected segment. Default: `var(--ki-surface-image-none)`.
 - `--ki-segmented-selected-border-color`: Outline of the selected segment. Default: onmars `var(--ki-segmented-selected-bg)`, material3 `var(--ki-outline-strong)`.
 - `--ki-segmented-selected-border-width`: Width of the selection boundary. Default: `var(--ki-control-border-width)`.
-- `--ki-segmented-selected-fg`: Ink of the selected segment. Default: onmars `var(--ki-button-secondary-selected-fg)`, material3 `var(--ki-text-high-em)`.
+- `--ki-segmented-selected-fg`: Ink of the selected segment. Default: onmars `var(--ki-text-primary-on-secondary)`, material3 `var(--ki-text-high-em)`.
 - `--ki-segmented-selected-shadow`: Shadow of the selected segment. Default: onmars `var(--ki-elevation-none)`, material3 `var(--ki-elevation-e1)`.
 - `--ki-segmented-track-padding`: Inset between the track and its segments. Default: `var(--ki-control-track-inset)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
@@ -9469,13 +9469,13 @@ CSS custom properties:
 - `--ki-slider-thumb-bg-image`: Optional image painted on the grip. Default: `var(--ki-surface-image-none)`.
 - `--ki-slider-thumb-border`: Outline colour of the visible grip. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-slider-thumb-border-width`: Outline thickness of the visible grip. Default: `var(--ki-scale-control-thumb-border-width)`.
-- `--ki-slider-thumb-disabled-bg`: Grip surface of a disabled slider. Default: onmars `var(--ki-switch-unchecked-disabled-thumb)`, material3 `var(--ki-slider-thumb-bg)`.
-- `--ki-slider-thumb-disabled-border`: Grip outline of a disabled slider. Default: onmars `var(--ki-switch-unchecked-disabled-border)`, material3 `var(--ki-outline-strong)`.
-- `--ki-slider-thumb-radius`: Corner radius of the visible grip. Default: onmars `var(--ki-switch-thumb-radius)`, material3 `var(--ki-radius-round)`.
+- `--ki-slider-thumb-disabled-bg`: Grip surface of a disabled slider. Default: onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-slider-thumb-bg)`.
+- `--ki-slider-thumb-disabled-border`: Grip outline of a disabled slider. Default: onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-slider-thumb-radius`: Corner radius of the visible grip. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-slider-thumb-shadow`: Optional grip elevation. Default: onmars `var(--ki-elevation-e1)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-slider-thumb-size`: Diameter of the visible grip within the pointer target. Default: `var(--ki-glyph-size-md)`.
 - `--ki-slider-track-backdrop-filter`: Optional effect behind the inactive rail. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-slider-track-bg`: Inactive rail colour against the surrounding surface. Default: onmars `var(--ki-progress-track-color)`, material3 `var(--ki-outline-control)`.
+- `--ki-slider-track-bg`: Inactive rail colour against the surrounding surface. Default: onmars `var(--ki-surface-s3)`, material3 `var(--ki-outline-control)`.
 - `--ki-slider-track-bg-image`: Optional image painted on the inactive rail. Default: `var(--ki-surface-image-none)`.
 - `--ki-slider-track-height`: Inactive rail thickness. Default: `var(--ki-scale-control-track-height)`.
 - `--ki-slider-vertical-length`: Length of the vertical rail. Default: `var(--ki-scale-control-vertical-length)`.
@@ -10215,9 +10215,9 @@ CSS custom properties:
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-suggestion-backdrop-filter`: Filter behind the chip surface. Default: `var(--ki-effect-no-backdrop-filter)`.
-- `--ki-suggestion-bg`: Resting chip surface. Default: onmars `var(--ki-button-secondary-neutral-rest-bg)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-suggestion-bg`: Resting chip surface. Default: onmars `var(--ki-surface-special-secondary-alpha-base)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-suggestion-bg-image`: Image layered over the chip surface. Default: `var(--ki-surface-image-none)`.
-- `--ki-suggestion-border`: Resting chip boundary. Default: onmars `var(--ki-button-secondary-neutral-rest-border)`, material3 `var(--ki-outline-control)`.
+- `--ki-suggestion-border`: Resting chip boundary. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-control)`.
 - `--ki-suggestion-border-width`: Boundary width for either suggestion variant. Default: `var(--ki-control-border-width)`.
 - `--ki-suggestion-card-description-bg`: Resting card surface beneath the description. Default: `var(--ki-surface-s0)`.
 - `--ki-suggestion-card-description-fg`: Resting card description. Default: `var(--ki-text-supporting)`.
@@ -10229,11 +10229,11 @@ CSS custom properties:
 - `--ki-suggestion-description-line-height`: Line height of the card description. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-suggestion-description-size`: Type size of the card description. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-suggestion-description-weight`: Weight of the card description. Default: `var(--ki-typography-weight-body-normal)`.
-- `--ki-suggestion-fg`: Resting chip title. Default: onmars `var(--ki-button-secondary-neutral-rest-fg)`, material3 `var(--ki-text-high-em)`.
+- `--ki-suggestion-fg`: Resting chip title. Default: `var(--ki-text-high-em)`.
 - `--ki-suggestion-font-family`: Typeface of the suggestion text. Default: `var(--ki-typography-family-body)`.
 - `--ki-suggestion-font-size`: Type size of the prompt title. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-suggestion-height`: Minimum painted height of a chip. Default: `var(--ki-control-compact-pill-height)`.
-- `--ki-suggestion-hover-bg`: Chip surface on a hovering device. Default: onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-surface-s2)`.
+- `--ki-suggestion-hover-bg`: Chip surface on a hovering device. Default: onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-surface-s2)`.
 - `--ki-suggestion-hover-fg`: Title over the chip hover surface. Default: `var(--ki-text-high-em)`.
 - `--ki-suggestion-hover-overlay`: Layer over the chip surface on a hovering device. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-suggestion-inset`: Inline padding for either variant. Default: `var(--ki-control-compact-pill-inset)`.
@@ -10241,8 +10241,8 @@ CSS custom properties:
 - `--ki-suggestion-pressed-bg`: Chip surface while a pointer or key holds activation. Default: `var(--ki-surface-s3)`.
 - `--ki-suggestion-pressed-fg`: Title over the pressed chip surface. Default: `var(--ki-text-high-em)`.
 - `--ki-suggestion-pressed-scale`: Scale of a held suggestion. Default: onmars `var(--ki-motion-scale-pressed)`, material3 `var(--ki-motion-scale-none)`.
-- `--ki-suggestion-radius`: Corners of a follow-up chip. Default: onmars `var(--ki-button-sm-radius)`, material3 `var(--ki-control-compact-pill-radius)`.
-- `--ki-suggestion-weight`: Weight of follow-up chip titles. Default: onmars `var(--ki-button-font-weight)`, material3 `var(--ki-typography-weight-body-normal)`.
+- `--ki-suggestion-radius`: Corners of a follow-up chip. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.
+- `--ki-suggestion-weight`: Weight of follow-up chip titles. Default: onmars `var(--ki-typography-weight-body-medium)`, material3 `var(--ki-typography-weight-body-normal)`.
 
 ### ki-suggestions
 
@@ -10328,7 +10328,7 @@ CSS custom properties:
 - `--ki-suggestion-card-inset`: Block padding of each starter card. Default: `var(--ki-control-compact-pill-inset)`.
 - `--ki-suggestion-card-pressed-bg`: Card surface while a pointer or key holds activation. Default: `var(--ki-surface-s2)`.
 - `--ki-suggestion-card-pressed-fg`: Title over the pressed card surface. Default: `var(--ki-text-high-em)`.
-- `--ki-suggestion-card-radius`: Corners of a starter card. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-suggestion-card-radius`: Corners of a starter card. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-suggestion-card-weight`: Weight of the card title. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-suggestions-card-width`: Maximum inline size of each starter card. Default: `var(--ki-layout-grid-min)`.
 - `--ki-suggestions-font-family`: Typeface inherited by the suggestion group. Default: `var(--ki-typography-family-body)`.
@@ -11987,7 +11987,7 @@ CSS custom properties:
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-toolbar-backdrop-filter`: Complete backdrop filter behind the surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-toolbar-bg`: Background of the standard toolbar. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s2)`.
+- `--ki-toolbar-bg`: Background of the standard toolbar. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s2)`.
 - `--ki-toolbar-bg-image`: Optional image above the solid surface color. Default: `var(--ki-surface-image-none)`.
 - `--ki-toolbar-border`: Hairline edge color. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-none)`.
 - `--ki-toolbar-docked-padding-inline`: Inline insets for docked actions. Default: `var(--ki-layout-spacing-xl)`.
@@ -11995,7 +11995,7 @@ CSS custom properties:
 - `--ki-toolbar-fab-gap`: Gap between a floating toolbar and its companion FAB. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-toolbar-fg`: Foreground of the standard toolbar. Default: `var(--ki-text-high-em)`.
 - `--ki-toolbar-gap`: Gap between toolbar actions. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-layout-spacing-xs)`.
-- `--ki-toolbar-height`: Minimum height derived from ki-button lg. Default: onmars `var(--ki-button-lg-height)`, material3 `var(--ki-layout-spacing-18xl)`.
+- `--ki-toolbar-height`: Minimum height derived from ki-button lg. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-layout-spacing-18xl)`.
 - `--ki-toolbar-padding`: Toolbar surface padding. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-layout-spacing-md)`.
 - `--ki-toolbar-radius`: Floating and inline corner radius. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-round)`.
 - `--ki-toolbar-scroll-duration`: Duration of the scroll visibility transition. Default: `var(--ki-motion-duration-medium-1)`.
