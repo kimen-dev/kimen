@@ -76,6 +76,9 @@ are generated through [the release pull request](./docs/releasing.md).
 - **Onmars `ki-pagination`:** numbered page controls take the medium button corner, the previous and next arrows use the page numbers' ink and hover, and linked chevrons match the icon button glyph size.
 - **Onmars `ki-sources`:** the summary is a small secondary button (size, corner, edge, surface, label inset, hover layer and a slight dip when pressed) with a chevron that points up while the list is open and turns at once under reduced motion. Material 3 keeps its native summary.
 - **Onmars mobile navigation bar** is 56 px tall, like an extra-large button (`--ki-mobile-nav-height` is `3.5rem`, was `4rem`), and its current icon box is 24 px (`--ki-mobile-nav-indicator-block-size` is `1.5rem`, was `1.75rem`). Material 3 keeps its 64 px bar and 28 px pill.
+- **Onmars `ki-ai-label`:** the small disclosure takes the 24 px control step and its 6 px corner, and the interactive mark shows the filled secondary button's hover and pressed layers, dipping to 98 % when pressed if motion is allowed.
+- **Onmars top navigation and app bars** use a 56 px control row. Tall app bars fit their heading and optional subtitle below it (`--ki-app-bar-title-fit`: 1 fits the visible title rows, 0 keeps fixed theme heights) and collapse back to 56 px. Small top navigation and small app bars use the 48 px step, and their menu trigger takes a medium icon button's 10 px corner (`--ki-top-nav-trigger-radius`). The extra-large app bar sets its heading in the display typeface one heading step up (`--ki-app-bar-xl-title-font-family`, `--ki-app-bar-xl-title-size`, `--ki-app-bar-xl-title-line-height`). Material 3 keeps its heights.
+- **Onmars `ki-sidebar`** rows and their toggle use the 40 px step with 10 px corners, and mobile navigation destinations keep the sidebar row corner, now 10 px. **Onmars `ki-prompt-input`** uses a 12 px corner for its 48 px composer.
 
 ### Fixed
 
