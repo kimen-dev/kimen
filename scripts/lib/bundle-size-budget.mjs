@@ -197,12 +197,15 @@ const INTEGRATOR_LOTS_W_SHARED_DELTAS = {
 // Each lot's component allowance covers its own growth; these cover what only
 // the combination adds, including the theme checker data kimen-mcp bundles.
 // Size raises for the batch were approved by the founder. Gzip is Node's
-// bundled zlib, as on the CI runner, plus 2 %.
+// bundled zlib, as on the CI runner, plus 2 %. The form profile and kimen-mcp
+// Brotli figures also hold release headroom: the v0.7.0 release commit (version
+// and docs text the bundles embed) moved them by +31 and +97 B over a
+// zero-headroom limit, so they carry those bytes plus 128 and 512 B.
 const ONMARS_ESSENCE_SHARED_DELTAS = {
   mcpApps: { gzip: 986 },
   mcpAppsData: { gzip: 348, brotli: 410 },
-  mcpAppsForm: { gzip: 312, brotli: 28 },
-  mcpServer: { gzip: 6_116, brotli: 5_053 },
+  mcpAppsForm: { gzip: 312, brotli: 187 },
+  mcpServer: { gzip: 6_116, brotli: 5_662 },
   genuiHost: { raw: 9 },
   tokenStylesheets: { onmars: 49, material3: 30 },
   pages: { button: 41, tenComponents: 45 },
