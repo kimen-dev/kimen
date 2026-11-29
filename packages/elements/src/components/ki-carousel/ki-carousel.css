@@ -109,6 +109,11 @@ slot {
   --_ki-carousel-tail: var(--_ki-carousel-small);
 }
 
+/* The final multi-browse slide keeps room on both sides: before it to scroll
+   back, and after it because Chromium ends a fractional right-to-left scroll
+   range on the whole pixel before it, so a slide resting at the very end
+   would sit up to a pixel short of both edges. */
+[data-end-size="last"]::after,
 [data-end-size="last"]::before,
 [part="viewport"]:is(
   [data-layout="hero"],
