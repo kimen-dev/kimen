@@ -7,7 +7,9 @@
 //                 whole, project gates cover what Nx reports affected
 //                 (scripts/gates/select-affected.mjs)
 //   dependencies  dependency maintenance (pull requests only)
-//   workflows     workflow maintenance (pull requests only)
+//   workflows     workflow maintenance (pull requests only): the workflow
+//                 policy and the infrastructure tests that read a workflow
+//                 (scripts/run-infra-tests.mjs --workflows)
 //   sandbox       sandbox dependency maintenance (containment.yml owns it)
 //
 // The merge queue tests the tree that lands, so it never takes the dependency

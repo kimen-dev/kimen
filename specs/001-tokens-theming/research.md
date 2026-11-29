@@ -43,8 +43,10 @@ rejected for v1: adds a concept the cascade already solves.
 primary tonal palette, Roboto font stacks, M3-mapped type scale values) and
 `tokens/semantic/material3.tokens.json` (semantic overrides where M3's role
 mapping differs from onmars), plus a dark-mode override source
-`tokens/modes/material3.dark.tokens.json`. Primitives are shared and never
-forked.
+`tokens/modes/material3.dark.tokens.json`. Kimen's Material 3 build shares
+its primitives with Onmars. FR-005 scopes that choice to Kimen's reference
+theme. Consumer themes may redefine palette ramps and semantic tokens and
+are responsible for their own contrast.
 
 **Rationale**: FR-005 allows reassigning theme + semantic layers only; the
 M3 kit's Scheme roles map naturally onto the Kimen semantic contract:
@@ -73,9 +75,9 @@ Brand ramp (theme layer) fills from the M3 baseline primary tonal palette
 `data-model.md`/implementation; roles not covered by M3 (e.g. info/warning
 ramps) keep values derived per M3's extended-color guidance.
 
-**Alternatives considered**: forking primitives per theme — rejected:
-violates FR-005 and breaks the re-theming promise this feature exists to
-prove.
+**Alternatives considered**: giving Kimen's Material 3 build its own
+primitive set. Sharing the set proves that Kimen can build its reference
+theme through the theme and semantic layers as required by FR-005.
 
 ## D3 — material3 typography mapping
 

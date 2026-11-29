@@ -1,7 +1,7 @@
 // @spec:018-project-integrity-hardening
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -221,4 +221,31 @@ test('blocked-egress jobs that may download a tool allow the GitHub release-asse
     const assets = text.match(/^\s+release-assets\.githubusercontent\.com:443$/gmu) ?? [];
     assert.equal(assets.length, objects.length, `${name} allowlists without release-assets`);
   }
+});
+
+// Deliberately carries no scenario ID. This is supply-chain hygiene (Art. X),
+// like the rest of this file and scripts/gates/check-workflows.mjs, and it has
+// no user-visible effect that a behavior contract could describe. It once
+// borrowed S1 of 031-site-experience ("Primary site links reach their canonical
+// destination"), which made the traceability gate report coverage of S1 that
+// this test does not provide. An untagged test is honest; a mis-tagged one
+// corrupts the gate.
+test('the publish job pins its deploy tool and scopes its credential', async () => {
+  const workflow = await readFile(join(repositoryRoot, '.github/workflows/docs.yml'), 'utf8');
+
+  assert.match(
+    workflow,
+    /^ +wranglerVersion: '\d+\.\d+\.\d+'$/mu,
+    "the tool that holds the API token and performs the deploy must be pinned exactly; a semver range like '4' is resolved fresh from npm on every run",
+  );
+  assert.match(
+    workflow,
+    /^ +WRANGLER_SEND_METRICS: false$/mu,
+    'wrangler telemetry targets a host outside the allowlist, and a blocked-egress annotation on every run teaches reviewers to ignore harden-runner',
+  );
+  assert.match(
+    workflow,
+    /^ {4}environment:\n {6}name: \$\{\{ github\.event_name == 'pull_request' && 'site-preview' \|\| 'site-production' \}\}$/mu,
+    'the publish job must resolve pull requests to the preview environment and everything else to the branch-restricted production one',
+  );
 });

@@ -21,8 +21,8 @@ from the built stylesheet at every site build:
   tokens that component consumes, with their purpose.
 - **The full generated reference** — the
   [Tokens reference page in Storybook](/storybook/?path=/docs/docs-tokens-reference--docs)
-  is regenerated from the DTCG token sources and lists every token with its
-  resolved value in both schemes.
+  is regenerated from the DTCG token sources and lists the resolved Onmars
+  light values of semantic and component tokens.
 - **The stylesheets themselves** — `@kimen/tokens` ships plain CSS custom
   properties, so the built files are their own reference:
 
@@ -53,3 +53,11 @@ Token names encode their layer and scope:
 
 The [Design tokens guide](/docs/guides/tokens/) explains the model and
 how to customize safely.
+
+## Palette ramp aliases
+
+The *Palette ramp aliases* table in the
+[generated Tokens reference](/storybook/?path=/docs/docs-tokens-reference--docs)
+lists the semantic tokens that directly read each neutral or status ramp
+step or variant in either Onmars scheme. Use the built
+`@kimen/tokens/css/core` to trace additional links in an alias chain.

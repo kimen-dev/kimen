@@ -25,13 +25,54 @@
       "types": "./theme-checker/check-theme.d.mts",
       "default": "./theme-checker/check-theme.mjs"
     },
-    "./css": "./dist/css/tokens.css",
-    "./css/base": "./dist/css/base.css",
-    "./css/core": "./dist/css/core.css",
-    "./css/ki-*": "./dist/css/ki-*.css",
-    "./css/material3": "./dist/css/tokens.material3.css",
-    "./css/material3-fonts.css": "./css/material3-fonts.css",
-    "./css/onmars-fonts.css": "./css/onmars-fonts.css"
+    "./css": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/tokens.css"
+    },
+    "./css/tokens.css": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/tokens.css"
+    },
+    "./css/base": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/base.css"
+    },
+    "./css/base.css": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/base.css"
+    },
+    "./css/core": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/core.css"
+    },
+    "./css/core.css": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/core.css"
+    },
+    "./css/ki-*.css": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/ki-*.css"
+    },
+    "./css/ki-*": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/ki-*.css"
+    },
+    "./css/material3": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/tokens.material3.css"
+    },
+    "./css/material3.css": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/tokens.material3.css"
+    },
+    "./css/material3-fonts.css": {
+      "types": "./css/css.d.ts",
+      "default": "./css/material3-fonts.css"
+    },
+    "./css/onmars-fonts.css": {
+      "types": "./css/css.d.ts",
+      "default": "./css/onmars-fonts.css"
+    }
   },
   "sideEffects": [
     "./css/*.css",

@@ -6,6 +6,12 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { discoverMandatoryEvidenceIds } from '../gates/check-capabilities.mjs';
+import {
+  BROWSER_GATE_EVIDENCE_ID,
+  RELEASE_BROWSER_ENGINES,
+} from '../release/compose-gate-evidence.mjs';
+
 const releaseWorkflow = await readFile(
   new URL('../../.github/workflows/release.yml', import.meta.url),
   'utf8',
@@ -95,6 +101,29 @@ test('@spec:018-project-integrity-hardening S6 prerelease uses exactly Chromium,
 
   assert.ok(engineKey, 'browser matrix must name its engine dimension');
   assert.deepEqual(readYamlList(browserJob, engineKey), ['chromium', 'firefox', 'webkit']);
+});
+
+// The composer, the release matrix and the suite agree: the same engines, and
+// the evidence ID the suite gives its browser gate.
+test('@spec:018-project-integrity-hardening S6 the composer names the release matrix engines and the suite browser gate', async () => {
+  const suite = await readFile(
+    new URL('../../scripts/gates/gates-suite.sh', import.meta.url),
+    'utf8',
+  );
+  const engines = /^ {8}engine: \[([^\]]+)\]$/mu
+    .exec(releaseWorkflow)?.[1]
+    .split(',')
+    .map((engine) => engine.trim());
+
+  assert.deepEqual(engines, [...RELEASE_BROWSER_ENGINES]);
+  assert.match(
+    suite,
+    new RegExp(
+      `^run_gate ${BROWSER_GATE_EVIDENCE_ID} bash scripts/gates/gates-browser\\.sh `,
+      'mu',
+    ),
+  );
+  assert.ok((await discoverMandatoryEvidenceIds()).includes(BROWSER_GATE_EVIDENCE_ID));
 });
 
 test('@spec:018-project-integrity-hardening S6 prerelease keeps every engine outcome after one fails', () => {

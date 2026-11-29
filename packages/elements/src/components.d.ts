@@ -2039,7 +2039,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * Glyph size. Inherit follows the surrounding text at 1em.
+          * Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
           * @default 'inherit'
          */
         "size": KiIconSize;
@@ -3979,7 +3979,7 @@ export namespace Components {
          */
         "label"?: string;
         /**
-          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
+          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
           * @default false
          */
         "ring": boolean;
@@ -9339,7 +9339,7 @@ declare namespace LocalJSX {
          */
         "name": string;
         /**
-          * Glyph size. Inherit follows the surrounding text at 1em.
+          * Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
           * @default 'inherit'
          */
         "size"?: KiIconSize;
@@ -11409,7 +11409,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
+          * Draws a separating ring around the dot for placement over media (an avatar photo), keeping it distinguishable from the pixels beneath. A per-instance functional axis — MarsUI ships Outline=True|False as sibling variants under one theme (recorded deviation from the 002 token-only rule) — while ring width and color stay per-theme `--ki-status-ring-*` tokens. The ring paints outside the dot's box and never shifts layout.
           * @default false
          */
         "ring"?: boolean;

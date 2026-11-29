@@ -22,7 +22,11 @@ export class KiIcon {
   /** Lucide name made available by a per-icon import. An unavailable name draws no glyph. */
   @Prop() name!: string;
 
-  /** Glyph size. Inherit follows the surrounding text at 1em. */
+  /**
+   * Glyph size. Inherit follows the surrounding text at 1em. A width and height
+   * set on the element itself, by the page or a component's slot, size the glyph
+   * instead: it fills the element's box.
+   */
   @Prop({ reflect: true }) size: KiIconSize = 'inherit';
 
   /** Accessible name for a meaningful glyph. Omit it when nearby text already conveys the meaning. */

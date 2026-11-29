@@ -11,9 +11,6 @@
 // custom property is never compared: a split page declares fewer of them by
 // design, and that is exactly what S1 asserts on its own.
 import coreCss from '@kimen/tokens/css/core?raw';
-import kiButtonCss from '@kimen/tokens/css/ki-button?raw';
-import kiCardCss from '@kimen/tokens/css/ki-card?raw';
-import kiPaginationCss from '@kimen/tokens/css/ki-pagination?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import fullCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -28,8 +25,8 @@ const browserCommands = commands as unknown as {
   resetPointer: () => Promise<void>;
 };
 
-// Every published tag sheet, keyed by tag. The static imports above also prove
-// that the `./css/core` and `./css/ki-*` package exports resolve.
+// Read the built tag sheets as strings to compare their rendered output.
+// scripts/tests/token-css-exports.test.mjs verifies their public import paths.
 const tagSheets: Record<string, string> = Object.fromEntries(
   Object.entries(
     import.meta.glob<string>('../../tokens/dist/css/ki-*.css', {
@@ -52,6 +49,10 @@ function sheetFor(tag: string): string {
   if (css === undefined) throw new Error(`@kimen/tokens publishes no sheet for ${tag}`);
   return css;
 }
+
+const kiButtonCss = sheetFor('ki-button');
+const kiCardCss = sheetFor('ki-card');
+const kiPaginationCss = sheetFor('ki-pagination');
 
 /** Load exactly these stylesheets, in this order, and nothing else from Kimen. */
 function loadSheets(...sheets: string[]): void {

@@ -2149,7 +2149,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly size: {
           readonly type: "enum";
           readonly values: readonly ["inherit", "lg", "md", "sm"];
-          readonly description: "Glyph size. Inherit follows the surrounding text at 1em.";
+          readonly description: "Glyph size. Inherit follows the surrounding text at 1em. A width and height\nset on the element itself, by the page or a component's slot, size the glyph\ninstead: it fills the element's box.";
           readonly default: "inherit";
         };
       };
@@ -4234,7 +4234,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly ring: {
           readonly type: "boolean";
-          readonly description: "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.";
+          readonly description: "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.";
           readonly default: false;
         };
         readonly tone: {

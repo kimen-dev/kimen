@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { visualGalleryThemes } from '../../packages/elements/browser-tests/visual/theme-matrix.ts';
 import { discoverComponents } from '../lib/component-inventory.mjs';
+import { RELEASE_BROWSER_ENGINES } from '../release/compose-gate-evidence.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const browserTestsDirectory = join(repositoryRoot, 'packages/elements/browser-tests');
@@ -22,13 +23,14 @@ const armedMarkerPath = join(browserTestsDirectory, 'visual/ARMED');
 const harnessPath = join(browserTestsDirectory, 'visual/harness.ts');
 const readmePath = join(browserTestsDirectory, 'README.md');
 const screenshotsDirectory = join(browserTestsDirectory, '__screenshots__');
-const baselinesWorkflowPath = join(repositoryRoot, '.github/workflows/visual-baselines.yml');
 
 const VISUAL_SPEC = /^ki-[a-z0-9-]+\.visual(?:\.dark)?\.browser\.spec\.ts$/u;
 // The release matrix runs the whole browser suite, visual specs included, on
 // all three engines, and a capture compares only against the baseline of its
-// own engine: every engine needs its own committed set.
-const ENGINES = Object.freeze(['chromium', 'firefox', 'webkit']);
+// own engine: every engine needs its own committed set. The release workflow
+// and the baselines workflow name the same engines (release-workflow and
+// visual-baselines-workflow tests).
+const ENGINES = RELEASE_BROWSER_ENGINES;
 const DISARMED_NOTICE = 'visual gate DISARMED — bootstrap pending, see README';
 
 function parseArmedMarker(content) {
@@ -150,28 +152,6 @@ test('a baseline set complete for one engine is still incomplete for the others'
   ]);
 });
 
-// The engines the release matrix checks and the engines the baselines
-// workflow regenerates are one list: an engine in the first and not in the
-// second has nothing to compare its captures against.
-test('the baselines workflow regenerates every engine the release matrix checks', async () => {
-  const [baselines, release] = await Promise.all([
-    readFile(baselinesWorkflowPath, 'utf8'),
-    readFile(join(repositoryRoot, '.github/workflows/release.yml'), 'utf8'),
-  ]);
-  const matrixEngines = (workflow) =>
-    /^ {8}engine: \[([^\]]+)\]$/mu
-      .exec(workflow)?.[1]
-      .split(',')
-      .map((engine) => engine.trim());
-
-  assert.deepEqual(matrixEngines(release), [...ENGINES]);
-  assert.deepEqual(matrixEngines(baselines), [...ENGINES]);
-  // Each job captures with its own engine and uploads under its own name.
-  assert.match(baselines, /^ {10}KIMEN_BROWSER_ENGINE: \$\{\{ matrix\.engine \}\}$/mu);
-  assert.match(baselines, /playwright install --with-deps "\$\{\{ matrix\.engine \}\}"/u);
-  assert.match(baselines, /name: visual-baselines-linux-\$\{\{ matrix\.engine \}\}/u);
-});
-
 test('an armed visual gate keeps every committed linux baseline', async () => {
   const armed = parseArmedMarker(await readFile(armedMarkerPath, 'utf8'));
   const specs = await visualSpecFiles();
@@ -217,17 +197,4 @@ test('a disarmed visual gate is a documented bootstrap, not a silent hole', asyn
   assert.match(readme, /visual-baselines/, 'README must point at the baselines workflow');
   assert.match(readme, /`visual\/ARMED`\s+to\s+`true`/, 'README must document the arming flip');
   assert.ok(harness.includes(DISARMED_NOTICE), 'harness must emit the documented skip notice');
-});
-
-test('the baselines workflow binds the vitest update mode explicitly', async () => {
-  const workflow = await readFile(baselinesWorkflowPath, 'utf8');
-  const executableLines = workflow
-    .split('\n')
-    .filter((line) => !line.trimStart().startsWith('#'))
-    .join('\n');
-
-  // vitest declares `--update [type]`: a space-separated value would consume
-  // the `.visual.` file filter as the update type and update nothing.
-  assert.match(executableLines, /--update=all/);
-  assert.doesNotMatch(executableLines, /--update(?!=)[ \t]/);
 });

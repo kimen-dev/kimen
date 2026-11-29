@@ -1,15 +1,12 @@
 // Emits packages/elements/docs/tokens-reference.mdx from the DTCG sources.
 //
-// Manual tool, not a gate: run it after changing token sources and commit the
-// regenerated MDX alongside them.
+// Run the generator after changing token sources and commit the regenerated
+// MDX alongside them. The token generated-sync gate checks the result.
 //
 //   pnpm --filter @kimen/tokens run reference
 //
-// The reference documents the public styling contract only: the semantic and
-// component layers. Primitives (and the theme layer that feeds them) are
-// internal and deliberately excluded. Values are resolved against the onmars
-// light composition (lightConfig); dark mode and material3 reassign the same
-// custom properties, so names and descriptions apply to every theme.
+// The value tables document the semantic and component layers in onmars
+// light. The alias table reads the emitted expressions for both schemes.
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -87,6 +84,39 @@ function renderSections(groups, headingOf) {
   return groups.flatMap(([key, tokens]) => [`### ${headingOf(key)}`, '', renderTable(tokens)]);
 }
 
+const PALETTE_REFERENCE =
+  /var\((--ki-color-(?:gray|dark|danger|success|warning|info)-[0-9]+(?:-[a-z0-9-]+)?)\)/gu;
+
+function renderPaletteAliases(tokens, values) {
+  const aliases = new Map();
+  for (const token of tokens.toSorted((left, right) => compareText(left.name, right.name))) {
+    const name = `--${token.name}`;
+    const expression = values.get(name) ?? '';
+    const steps = new Set([...expression.matchAll(PALETTE_REFERENCE)].map((match) => match[1]));
+    for (const step of steps) {
+      const readers = aliases.get(step) ?? [];
+      readers.push(`\`${name}\``);
+      aliases.set(step, readers);
+    }
+  }
+  if (aliases.size === 0) return [];
+
+  return [
+    '## Palette ramp aliases',
+    '',
+    'Neutral and status steps and variants with direct semantic readers in either',
+    'Onmars scheme. Variants defined as mixes also follow their base step. See the',
+    'built `@kimen/tokens/css/core` for the full alias chains.',
+    '',
+    '| Ramp step or variant | Semantic tokens that reference it |',
+    '| --- | --- |',
+    ...[...aliases.keys()].toSorted(compareText).map((step) => {
+      return `| \`${step}\` | ${aliases.get(step).join(', ')} |`;
+    }),
+    '',
+  ];
+}
+
 function renderDeprecatedSection(tokens) {
   const rows = tokens
     .map((token) => ({ token, deprecation: readDeprecation(token).deprecation }))
@@ -154,7 +184,7 @@ function renderModesSection(modes, values) {
 }
 
 /** The reference MDX for Style Dictionary platform tokens of the onmars light composition. */
-export function renderReference(allTokens, { modes = [], modeValues = new Map() } = {}) {
+export function renderReference(allTokens, { modes = [], expressions = new Map() } = {}) {
   const semanticTokens = allTokens.filter((token) => token.filePath === SEMANTIC_FILE);
   const componentTokens = allTokens.filter((token) => token.filePath.startsWith(COMPONENT_DIR));
   const semanticGroups = groupBy(semanticTokens, (token) => token.path[1]);
@@ -178,17 +208,14 @@ export function renderReference(allTokens, { modes = [], modeValues = new Map() 
     '> **Generated reference — do not edit by hand.** This page is emitted by',
     '> `packages/tokens/scripts/generate-reference.mjs` from the DTCG sources in',
     '> `packages/tokens/tokens/`. Regenerate it after changing token sources with',
-    '> `pnpm --filter @kimen/tokens run reference` and commit the result. It is',
-    '> generated manually and is not verified by a CI gate.',
+    '> `pnpm --filter @kimen/tokens run reference` and commit the result.',
     '',
-    `Every custom property in the public styling contract: ${semanticTokens.length} semantic`,
-    `and ${componentTokens.length} component tokens. Values are the resolved **onmars light**`,
-    'values; dark mode and the material3 theme reassign the same custom properties,',
-    'so the names and descriptions on this page apply to every theme (see',
-    '*Docs → Tokens & theming* for the model). Primitive tokens are internal and',
-    'deliberately not listed: components never consume them, and reassigning the',
-    'two layers below is the whole re-theming surface.',
+    `The value tables list ${semanticTokens.length} semantic and ${componentTokens.length}`,
+    'component tokens with their resolved **onmars light** values. The names and',
+    'descriptions apply across schemes and themes. See *Docs → Tokens & theming*',
+    'for the rules on choosing palette, semantic and component overrides.',
     '',
+    ...renderPaletteAliases(semanticTokens, expressions),
     '## Semantic tokens',
     '',
     'Meaning, not appearance. This is the layer a brand reassigns to re-theme',
@@ -203,7 +230,7 @@ export function renderReference(allTokens, { modes = [], modeValues = new Map() 
     'aliases is recomputed only on the root and on theme roots.',
     '',
     ...renderSections(componentGroups, (key) => `\`ki-${key}\``),
-    ...renderModesSection(modes, modeValues),
+    ...renderModesSection(modes, expressions),
     ...renderDeprecatedSection(allTokens),
   ];
 
@@ -218,13 +245,13 @@ async function composition(config) {
   return compositionDeclarations(dictionary);
 }
 
-// The modes ../build.mjs emits, with the onmars expression of each mode token.
-async function defaultThemeModes() {
+// The expressions and preference modes ../build.mjs emits for onmars.
+async function defaultThemeDeclarations() {
   const onmars = combineSchemes({
     light: await composition(lightConfig),
     dark: await composition(darkConfig),
   });
-  return { modes: modeReassignments(onmars), modeValues: onmars };
+  return { modes: modeReassignments(onmars), expressions: onmars };
 }
 
 async function main() {
@@ -240,7 +267,7 @@ async function main() {
     ...token,
     $value: values.get(token.name),
   }));
-  await writeFile(OUTPUT_URL, renderReference(allTokens, await defaultThemeModes()));
+  await writeFile(OUTPUT_URL, renderReference(allTokens, await defaultThemeDeclarations()));
   const published = allTokens.filter(
     (token) => token.filePath === SEMANTIC_FILE || token.filePath.startsWith(COMPONENT_DIR),
   );

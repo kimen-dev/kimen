@@ -41,6 +41,9 @@ import '@kimen/tokens/css/base'; // page contract: paint the page, lay out items
 import '@kimen/tokens/css/material3'; // optional: a second theme
 ```
 
+Both extensionless imports and their `.css` aliases (including `css/tokens.css`
+for `css`) are typed and work with TypeScript 6's strict side-effect import checks.
+
 A theme stylesheet declares only the tokens it changes, so it does nothing on
 its own: the core and the tag sheets (or the full sheet) must be loaded too.
 
@@ -396,18 +399,14 @@ Give dimensions a unit, including zero (`0px`), and use keywords such as
 (`--ki-button-label-padding-inline: 0` drops the label-to-icon gap).
 Catch this with `npx @kimen/tokens check-theme theme.css`.
 
-Who reassigns which layer:
-
-- **A theme** — a complete restyle, such as material3 or a brand's own — may
-  redefine the palette (the primitive and theme `--ki-color-*` ramps) and the
-  semantic tokens that do not fit it. material3 does both. The translucent
-  variants `--ki-color-<ramp>-500-alpha-<n>` are
-  `color-mix(in srgb, var(--ki-color-<ramp>-500) N%, transparent)`, so a theme
-  that redefines the step gets matching variants without restating them.
-- **An application** that uses a theme reassigns semantic tokens, and
-  component tokens for one component. It leaves the palette to the theme:
-  every semantic pair is contrast-checked against the theme's palette, and a
-  palette step changed by an application is checked by nobody.
+A theme is a complete restyle. It may redefine palette ramps (`gray`,
+`dark`, `brand`, `danger`, `success`, `warning` and `info`) and semantic
+tokens. The theme author is responsible for contrast. An application using
+an existing theme reassigns semantic and component tokens and leaves the
+palette alone. Kimen's shipped themes share one set of primitives and Kimen
+checks their contrast in CI. Your theme can choose its own primitive values.
+Translucent variants defined as mixes follow their ramp step. See
+[Build your own theme](https://kimen.dev/docs/guides/theming/#build-your-own-theme).
 
 The public contract is the `--ki-*` custom-property name set: a theme
 reassigns names of that set and never adds one, and its stylesheet ships
@@ -446,9 +445,8 @@ If the package is installed, you can also run `kimen-tokens check-theme theme.cs
 Findings include the file, line, column and a suggested fix. For example,
 write `0px` for a dimension token used in CSS math. An `unread-token` warning
 applies only to a component-layer token that no Kimen component reads and no
-shipped token aliases. Applications can override semantic, palette and
-primitive tokens for their own CSS without unread warnings. Errors exit with
-status 1. Warnings alone exit with status 0.
+shipped token aliases. The checker does not measure contrast. Errors exit
+with status 1. Warnings alone exit with status 0.
 
 For Node tools, import `checkTheme` from `@kimen/tokens/check-theme`. Pass
 the CSS text and an optional `{ file }` label to get the findings array.
@@ -486,9 +484,8 @@ only after a later minor has shipped the deprecation. See the
 ## When not to use
 
 Do not import token source JSON from application code. Do not patch generated
-files under `dist/`. Do not create a theme by overriding component CSS first;
-reassign the palette and semantic token layers instead. In an application on
-a theme, do not reassign palette steps: reassign semantic tokens.
+files under `dist/`. Put your overrides in your own CSS and choose their
+layer using [Theme authoring](#theme-authoring).
 
 ## License
 

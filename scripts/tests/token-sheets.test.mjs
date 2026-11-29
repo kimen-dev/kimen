@@ -261,17 +261,15 @@ test('S8 the existing stylesheets keep the surface the public API records', () =
   const recorded = JSON.parse(read('packages/elements/generated/public-api/index.json')).surface
     .packages['@kimen/tokens'].stylesheets;
   const existing = ['./css', './css/base', './css/material3'];
+  const targetOf = (subpath) => tokensPackage.exports[subpath].default;
   const surface = buildPublicStylesheetSurface({
     packageExports: Object.fromEntries(
-      existing.map((subpath) => [subpath, { target: tokensPackage.exports[subpath] }]),
+      existing.map((subpath) => [subpath, { target: targetOf(subpath) }]),
     ),
     stylesheetSources: Object.fromEntries(
       existing.map((subpath) => [
         subpath,
-        readFileSync(
-          new URL(tokensPackage.exports[subpath], new URL('packages/tokens/', root)),
-          'utf8',
-        ),
+        readFileSync(new URL(targetOf(subpath), new URL('packages/tokens/', root)), 'utf8'),
       ]),
     ),
     publicTokenNames: Object.keys(recorded['./css'].contexts.light),
@@ -286,7 +284,7 @@ test('S8 every existing export keeps its key and target, beside the two new ones
     Object.fromEntries(
       ['./css', './css/base', './css/material3', './css/core', './css/ki-*'].map((key) => [
         key,
-        tokensPackage.exports[key],
+        tokensPackage.exports[key].default,
       ]),
     ),
     {
