@@ -130,8 +130,8 @@ test('S4: a component with no size allowance leaves every shipped limit unchange
     genuiHost: { raw: 126_056, gzip: 29_784, brotli: 26_228 },
     tokenStylesheets: { onmars: 11_960, material3: 5_243, base: 250 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_201, tenComponents: 48_052 },
-    fullSheetPages: { button: 30_689, tenComponents: 56_316 },
+    pages: { button: 19_201, tenComponents: 48_111 },
+    fullSheetPages: { button: 30_689, tenComponents: 56_375 },
   });
 });
 
@@ -166,8 +166,8 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
     genuiHost: { raw: 126_137, gzip: 29_784, brotli: 26_228 },
     tokenStylesheets: { onmars: 12_130, material3: 5_293, base: 250 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_201, tenComponents: 48_092 },
-    fullSheetPages: { button: 30_719, tenComponents: 56_316 },
+    pages: { button: 19_201, tenComponents: 48_151 },
+    fullSheetPages: { button: 30_719, tenComponents: 56_375 },
   });
 });
 

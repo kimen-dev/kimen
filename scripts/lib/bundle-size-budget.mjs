@@ -212,6 +212,15 @@ const ONMARS_ESSENCE_SHARED_DELTAS = {
   fullSheetPages: { button: 120, tenComponents: 120 },
 };
 
+// The Stencil runtime handing formDisabledCallback the element's own disabled
+// state (WebKit delivers a stale one on upgrade), measured on macOS against
+// main cc06a0ee, which left both ten-component pages at zero headroom: they
+// grow by 59 B brotli; the button pages measure 10 B smaller.
+const FORM_DISABLED_STATE_SHARED_DELTAS = {
+  pages: { tenComponents: 59 },
+  fullSheetPages: { tenComponents: 59 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -229,6 +238,7 @@ export function deriveBundleSizeBudgets(components) {
     INTEGRATOR_LOTS_D_P_SHARED_DELTAS,
     INTEGRATOR_LOTS_W_SHARED_DELTAS,
     ONMARS_ESSENCE_SHARED_DELTAS,
+    FORM_DISABLED_STATE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
