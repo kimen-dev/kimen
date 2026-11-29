@@ -22,8 +22,14 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements:** `ki-alert` puts its icon beside the text; `layout="stacked"` keeps the previous layout. `--ki-alert-icon-gap`, `--ki-alert-inline-icon-size` and `--ki-alert-inline-icon-glyph-size` theme it.
 - **elements:** `ki-avatar` has a `status` slot that places a `ki-status` on the avatar edge with its own accessible name.
 - **elements:** `--ki-select-min-inline-size` sets a select's minimum width (10rem by default), and `--ki-date-picker-nav-disabled-fg` the disabled month arrows.
-- **elements:** In development, `ki-rating` warns about an unregistered `icon-name` and about choice labels that still say "star". The docs show a hearts rating and its glyph colour tokens.
+- **elements:** In development, `ki-rating` warns about an unregistered `icon-name` and about choice labels that still say "star"; an empty `icon-name` uses the star without a warning. The docs show a hearts rating and its glyph colour tokens.
 - **docs:** The theming guide explains how to build a theme outside the repository, and the install guides show one module that registers components and loads their token sheets.
+- **elements:** A modal `ki-drawer` closes when a click starts and ends on its scrim. It emits a cancelable `ki-close` with `detail.reason === 'backdrop'`, so an application can keep unsaved edits; `close-on-backdrop="false"` turns it off.
+- **elements:** In `header` mode, `ki-top-nav` reveals collapsed primary navigation through a disclosure button that keeps the authored links and their `aria-current`.
+- **elements:** `ki-conversation` floats a small "Jump to latest" button over the transcript (`--ki-conversation-jump-offset`, `--ki-conversation-jump-shadow`). The jump animates unless reduced motion is on and gives focus back to the log.
+- **elements:** `ki-markdown` renders GitHub alerts through `ki-note`, standalone `---`, `***` and `___` lines as `ki-divider`, and task checkboxes like a resting `ki-checkbox`; `--ki-markdown-list-indent` aligns task, ordered and unordered markers.
+- **elements:** `ki-confirmation` lays out detail lists in two columns with tokenized spacing, matches its remember option to `ki-checkbox` and shows the tool identifier as inline code beside the question.
+- **elements:** `ki-menu` group titles have configurable spacing, including after dividers, and its filter has a themed clear button. `--ki-carousel-intrinsic-inline-size` sets the width a carousel contributes in shrink-to-fit containers. Onmars mobile navigation has tokens for destination states, spacing, motion and the icon indicator outline.
 
 ### Changed
 
@@ -46,6 +52,13 @@ are generated through [the release pull request](./docs/releasing.md).
 - **Onmars `ki-dialog` footer** padding is 16 px above and below; set `--ki-dialog-footer-padding-block-start` and `--ki-dialog-footer-padding-block-end` to `var(--ki-space-7xl)` for the previous 24 px.
 - **Field messages** (help, error, count) no longer give a field its width in a content-sized container.
 - **`ki-icon`** sized by its container scales its glyph to that box instead of keeping 1em.
+- **Modal `ki-drawer`** closes on a scrim click by default; set `close-on-backdrop="false"` for the previous behaviour.
+- **`ki-top-nav` in `header` mode:** collapsed links are no longer menu items. Query them by the link role and move between them with Tab and Shift+Tab; Escape closes the panel and returns focus to its button.
+- **Onmars lists** sit in a padded, rounded container with space between rows. Material 3 keeps its list geometry.
+- **Onmars mobile navigation** paints the whole current destination with sidebar colours and corners, other destinations take sidebar hover and press feedback, and the floating bar takes the card radius and level-three elevation. Material 3 keeps its icon pill and round bar.
+- **`ki-tree`** separates rows with a 2 px gap (`--ki-tree-row-gap`), and `ki-details` and `ki-accordion` headers get a density-scaled inset below.
+- **`ki-switch`, `ki-checkbox` and `ki-radio`** with an empty label no longer leave a trailing gap.
+- **`ki-markdown`:** a standalone `---` line becomes a divider. Directly under text it still makes a heading, as in CommonMark, so leave a blank line before it for a divider.
 
 ### Fixed
 
@@ -57,6 +70,13 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements:** Presence dots sit on the edge of a round `ki-avatar` at every size, and a `ki-counter` with `for` and `dot` is anchored to its trigger again.
 - **elements:** The `ki-tooltip` arrow joins its bubble without a hairline seam at fractional positions (zoom, 125 % scaling).
 - **docs:** The input "native form submission" demo puts Subscribe in the field's `action` slot, the popover filters demo groups its checkboxes, and the skeleton demo gives its region a width.
+- **elements:** Expanded `lg` and `xl` `ki-top-nav` app bars keep the heading and subtitle below the controls and grow with the text; the scroll collapse still animates.
+- **elements:** `ki-tabs` no longer shows a vertical scrollbar while a tab is pressed, and `ki-stack` no longer changes inherited text alignment.
+- **elements:** `ki-sidebar` rows stay still while the panel collapses, slotted SVGs size correctly in both modes, and group headings have room above the current destination. `ki-menu`'s filter insets the action text and rings its search icon, field and clear button on focus.
+- **elements:** Double-clicking a tree row, a disclosure summary or a tab no longer selects text (labels stay selectable by dragging), and `ki-button`, `ki-code-block` and `ki-slider` also block selection in WebKit.
+- **elements:** `ki-carousel` fills the available width and reserves room for its tallest slide, so its controls stay in place; the last `multi-browse` slide keeps its large width.
+- **elements:** `ki-prompt-input` shows one focus ring around the composer, keeps its width in shrink-to-fit layouts and grows through soft wraps.
+- **elements:** In list rows, the visible track of a bare `ki-switch` lines up with trailing text and badges.
 
 ## [0.6.0] - 2026-11-27
 
