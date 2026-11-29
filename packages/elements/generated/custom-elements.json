@@ -16046,6 +16046,15 @@
               "description": "Use small inside a table or narrow panel. Unrecognized sizes use the medium layout."
             },
             {
+              "name": "surface",
+              "fieldName": "surface",
+              "type": {
+                "text": "\"card\" | \"none\""
+              },
+              "default": "'none'",
+              "description": "Use card for a standalone view. Use none inside a list, table or panel."
+            },
+            {
               "name": "tone",
               "fieldName": "tone",
               "type": {
@@ -16119,6 +16128,18 @@
             },
             {
               "kind": "field",
+              "name": "surface",
+              "privacy": "public",
+              "type": {
+                "text": "\"card\" | \"none\""
+              },
+              "default": "'none'",
+              "description": "Use card for a standalone view. Use none inside a list, table or panel.",
+              "attribute": "surface",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "tone",
               "privacy": "public",
               "type": {
@@ -16169,6 +16190,30 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-card-bg",
+              "description": "Card background. Keep it distinct from the inset media surface.",
+              "default": "var(--ki-surface-special-light-s0-dark-s1)",
+              "material3Default": "var(--ki-surface-s1)"
+            },
+            {
+              "name": "--ki-card-border-color",
+              "description": "Card border color. Set the border width to show an edge.",
+              "default": "var(--ki-outline-low-em)",
+              "material3Default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-card-border-width",
+              "description": "dimension used by the card component for border width.",
+              "default": "var(--ki-size-border-hairline)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-card-radius",
+              "description": "16px card corner radius. Increase it for larger cards.",
+              "default": "var(--ki-radius-component-xl)",
+              "material3Default": "var(--ki-radius-component-lg)"
+            },
+            {
               "name": "--ki-empty-state-backdrop-filter",
               "description": "Complete filter applied behind the empty view.",
               "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -16176,7 +16221,8 @@
             {
               "name": "--ki-empty-state-bg",
               "description": "Background behind the empty view.",
-              "default": "var(--ki-surface-s0)"
+              "default": "var(--ki-surface-transparent)",
+              "material3Default": "var(--ki-surface-s0)"
             },
             {
               "name": "--ki-empty-state-bg-image",
@@ -16253,6 +16299,12 @@
               "name": "--ki-empty-state-max-width",
               "description": "Maximum inline size of the centered content.",
               "default": "var(--ki-empty-layout-max-width)"
+            },
+            {
+              "name": "--ki-empty-state-padding",
+              "description": "Inset around the empty view in both sizes.",
+              "default": "var(--ki-space-7xl)",
+              "material3Default": "var(--ki-space-zero)"
             },
             {
               "name": "--ki-empty-state-tile-danger-bg",

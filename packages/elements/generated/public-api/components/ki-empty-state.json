@@ -41,6 +41,14 @@
         "required": false,
         "type": "\"md\" | \"sm\""
       },
+      "surface": {
+        "default": "'none'",
+        "deprecatedSince": null,
+        "description": "Use card for a standalone view. Use none inside a list, table or panel.",
+        "replacement": null,
+        "required": false,
+        "type": "\"card\" | \"none\""
+      },
       "tone": {
         "default": "'neutral'",
         "deprecatedSince": null,
@@ -51,6 +59,38 @@
       }
     },
     "cssProperties": {
+      "--ki-card-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card background. Keep it distinct from the inset media surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card border color. Set the border width to show an edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for border width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px card corner radius. Increase it for larger cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-empty-state-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
@@ -183,6 +223,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Maximum inline size of the centered content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-empty-state-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset around the empty view in both sizes.",
         "replacement": null,
         "required": false,
         "type": null
@@ -425,6 +473,14 @@
         "replacement": null,
         "required": false,
         "type": "\"md\" | \"sm\""
+      },
+      "surface": {
+        "default": "'none'",
+        "deprecatedSince": null,
+        "description": "Use card for a standalone view. Use none inside a list, table or panel.",
+        "replacement": null,
+        "required": false,
+        "type": "\"card\" | \"none\""
       },
       "tone": {
         "default": "'neutral'",

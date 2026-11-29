@@ -19377,7 +19377,7 @@
         }
       ],
       "usage": {
-        "examples": "Use EmptyState when a list, table or first-run screen is empty. Name what is\nempty, explain why or what to do next, and offer at most one primary action.\n\n```ts\nimport '@kimen/elements/icons/folder-plus';\n```\n\n```html\n<ki-empty-state heading=\"No projects yet\" icon-name=\"folder-plus\" tone=\"primary-light\">\n  Projects hold your surfaces, catalogs and themes.\n  <ki-button slot=\"actions\" variant=\"primary\">New project</ki-button>\n</ki-empty-state>\n```\n\nUse `announce` for search or filter results. Insert the message when results\nbecome empty. If it remains visible for a subsequent search, update its heading\nand description.\n\n```html\n<ki-empty-state heading=\"No results for webhok\" heading-level=\"2\" size=\"sm\" announce>\n  Check the spelling or remove a filter.\n  <ki-button slot=\"actions\" variant=\"secondary\">Clear filters</ki-button>\n</ki-empty-state>\n```\n\nPut a decorative illustration in `media` to replace the icon.\n\n```html\n<ki-empty-state heading=\"Your inbox is clear\">\n  <img slot=\"media\" src=\"/images/empty-inbox.svg\" alt=\"\" width=\"120\" height=\"80\">\n  New messages will appear here.\n</ki-empty-state>\n```\n"
+        "examples": "Use EmptyState when a list, table or first-run screen is empty. Name what is\nempty, explain why or what to do next, and offer at most one primary action. Use `surface=\"card\"` for a standalone\nempty view.\n\n```ts\nimport '@kimen/elements/icons/folder-plus';\n```\n\n```html\n<ki-empty-state surface=\"card\" heading=\"No projects yet\" icon-name=\"folder-plus\" tone=\"primary-light\">\n  Projects hold your surfaces, catalogs and themes.\n  <ki-button slot=\"actions\" variant=\"primary\">New project</ki-button>\n</ki-empty-state>\n```\n\nUse the default `surface=\"none\"` inside a table, list or panel. Use\n`announce` for search or filter results. Insert the message when results\nbecome empty. If it remains visible for a subsequent search, update its heading\nand description.\n\n```html\n<ki-empty-state surface=\"none\" heading=\"No results for webhok\" heading-level=\"2\" size=\"sm\" announce>\n  Check the spelling or remove a filter.\n  <ki-button slot=\"actions\" variant=\"secondary\">Clear filters</ki-button>\n</ki-empty-state>\n```\n\nPut a decorative illustration in `media` to replace the icon.\n\n```html\n<ki-empty-state heading=\"Your inbox is clear\">\n  <img slot=\"media\" src=\"/images/empty-inbox.svg\" alt=\"\" width=\"120\" height=\"80\">\n  New messages will appear here.\n</ki-empty-state>\n```\n"
       },
       "props": [
         {
@@ -19530,6 +19530,40 @@
           "setter": false
         },
         {
+          "name": "surface",
+          "type": "\"card\" | \"none\"",
+          "complexType": {
+            "original": "'none' | 'card'",
+            "resolved": "\"card\" | \"none\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "surface",
+          "reflectToAttr": true,
+          "docs": "Use card for a standalone view. Use none inside a list, table or panel.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'none'"
+            }
+          ],
+          "default": "'none'",
+          "values": [
+            {
+              "value": "card",
+              "type": "string"
+            },
+            {
+              "value": "none",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "tone",
           "type": "\"danger\" | \"info\" | \"neutral\" | \"primary\" | \"primary-light\" | \"success\" | \"warning\"",
           "complexType": {
@@ -19638,6 +19672,30 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-card-bg",
+          "description": "Card background. Keep it distinct from the inset media surface.",
+          "default": "var(--ki-surface-special-light-s0-dark-s1)",
+          "material3Default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-card-border-color",
+          "description": "Card border color. Set the border width to show an edge.",
+          "default": "var(--ki-outline-low-em)",
+          "material3Default": "var(--ki-outline-none)"
+        },
+        {
+          "name": "--ki-card-border-width",
+          "description": "dimension used by the card component for border width.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-card-radius",
+          "description": "16px card corner radius. Increase it for larger cards.",
+          "default": "var(--ki-radius-component-xl)",
+          "material3Default": "var(--ki-radius-component-lg)"
+        },
+        {
           "name": "--ki-empty-state-backdrop-filter",
           "description": "Complete filter applied behind the empty view.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -19645,7 +19703,8 @@
         {
           "name": "--ki-empty-state-bg",
           "description": "Background behind the empty view.",
-          "default": "var(--ki-surface-s0)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-empty-state-bg-image",
@@ -19722,6 +19781,12 @@
           "name": "--ki-empty-state-max-width",
           "description": "Maximum inline size of the centered content.",
           "default": "var(--ki-empty-layout-max-width)"
+        },
+        {
+          "name": "--ki-empty-state-padding",
+          "description": "Inset around the empty view in both sizes.",
+          "default": "var(--ki-space-7xl)",
+          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-empty-state-tile-danger-bg",

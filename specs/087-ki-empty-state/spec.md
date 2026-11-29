@@ -53,7 +53,7 @@ without taking focus away from the search field.
 
 | Family | Scenarios | Justification when N/A |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3 | |
+| Core behavior | S1, S2, S3, S12, S13 | |
 | Keyboard path | S4 | |
 | Assistive-tech outcome | S5, S6 | |
 | Form participation | | N/A. The component describes an empty view. Slotted controls manage their own form behavior. |
@@ -149,4 +149,20 @@ Feature: ki-empty-state explains an empty view
     Given a coarse-pointer panel using touch density
     When a small empty state offers a "Clear filters" button
     Then the button has a touch-sized target and can be activated
+
+  # S12
+  Scenario: An embedded empty state leaves the region surface visible
+    Given an onmars results panel with an empty list
+    When the application displays the default empty state
+    Then the empty state has no background or border of its own
+
+  # S13
+  Scenario: A standalone empty state has its own card surface
+    Given an empty projects page
+    When the application selects the card surface for its empty state
+    Then the message appears on the theme’s card surface with the card edge and corners
 ```
+
+## Amendment · 2026-11-29
+
+The reflected `surface` property defaults to `none` for an empty state inside a region. Set `surface="card"` for a standalone empty view. Both onmars sizes use the same inset. Material 3 retains its existing default appearance.

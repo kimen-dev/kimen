@@ -14,7 +14,7 @@
         "$description": "Maximum inline size of the centered content."
       },
       "bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.surface.transparent}",
         "$description": "Background behind the empty view."
       },
       "bg-image": {
@@ -140,6 +140,10 @@
       "tile-danger-fg": {
         "$value": "{ki.text.danger-high-em}",
         "$description": "Glyph ink on the danger decorative tile."
+      },
+      "padding": {
+        "$value": "{ki.space.7xl}",
+        "$description": "Inset around the empty view in both sizes."
       }
     }
   }

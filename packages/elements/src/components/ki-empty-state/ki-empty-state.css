@@ -30,6 +30,7 @@
   max-inline-size: var(--ki-empty-state-max-width);
   justify-items: center;
   margin-inline: auto;
+  padding: var(--ki-empty-state-padding);
   gap: var(--_ki-empty-state-gap);
   background-color: var(--ki-empty-state-bg);
   background-image: var(--ki-empty-state-bg-image);
@@ -37,6 +38,12 @@
   text-align: center;
   overflow-wrap: anywhere;
   backdrop-filter: var(--ki-empty-state-backdrop-filter);
+}
+
+:host([surface="card"]) [part="container"] {
+  border: var(--ki-card-border-width) solid var(--ki-card-border-color);
+  border-radius: var(--ki-card-radius);
+  background-color: var(--ki-card-bg);
 }
 
 .message {

@@ -841,7 +841,7 @@ export declare interface KiDivider extends Components.KiDivider {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiDrawer,
-  inputs: ['closeLabel', 'closeOnBackdrop', 'heading', 'modal', 'open', 'placement', 'size'],
+  inputs: ['closeLabel', 'heading', 'modal', 'open', 'placement', 'size'],
   methods: ['show', 'close']
 })
 @Component({
@@ -849,7 +849,7 @@ export declare interface KiDivider extends Components.KiDivider {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['closeLabel', 'closeOnBackdrop', { name: 'heading', required: true }, 'modal', 'open', 'placement', 'size'],
+  inputs: ['closeLabel', { name: 'heading', required: true }, 'modal', 'open', 'placement', 'size'],
 })
 export class KiDrawer {
   protected el: HTMLKiDrawerElement;
@@ -867,14 +867,14 @@ export declare interface KiDrawer extends Components.KiDrawer {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiEmptyState,
-  inputs: ['announce', 'heading', 'headingLevel', 'iconName', 'size', 'tone']
+  inputs: ['announce', 'heading', 'headingLevel', 'iconName', 'size', 'surface', 'tone']
 })
 @Component({
   selector: 'ki-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['announce', { name: 'heading', required: true }, 'headingLevel', 'iconName', 'size', 'tone'],
+  inputs: ['announce', { name: 'heading', required: true }, 'headingLevel', 'iconName', 'size', 'surface', 'tone'],
 })
 export class KiEmptyState {
   protected el: HTMLKiEmptyStateElement;
@@ -1293,14 +1293,14 @@ export declare interface KiMarkdown extends Components.KiMarkdown {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiMenu,
-  inputs: ['anchor', 'clearLabel', 'filterLabel', 'filterResultsLabel', 'open', 'placement']
+  inputs: ['anchor', 'filterLabel', 'filterResultsLabel', 'open', 'placement']
 })
 @Component({
   selector: 'ki-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['anchor', 'clearLabel', 'filterLabel', 'filterResultsLabel', 'open', 'placement'],
+  inputs: ['anchor', 'filterLabel', 'filterResultsLabel', 'open', 'placement'],
 })
 export class KiMenu {
   protected el: HTMLKiMenuElement;
@@ -1671,14 +1671,14 @@ export declare interface KiRadioGroup extends Components.KiRadioGroup {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiRating,
-  inputs: ['disabled', 'iconName', 'label', 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'tone', 'value']
+  inputs: ['disabled', 'iconName', 'label', 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'value']
 })
 @Component({
   selector: 'ki-rating',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'iconName', { name: 'label', required: true }, 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'tone', 'value'],
+  inputs: ['disabled', 'iconName', { name: 'label', required: true }, 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'value'],
 })
 export class KiRating {
   protected el: HTMLKiRatingElement;

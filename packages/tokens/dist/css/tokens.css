@@ -1835,7 +1835,7 @@
   --ki-empty-state-gap:var(--ki-space-md);
   --ki-empty-state-gap-sm:var(--ki-space-xs);
   --ki-empty-state-max-width:var(--ki-empty-layout-max-width);
-  --ki-empty-state-bg:var(--ki-surface-s0);
+  --ki-empty-state-bg:var(--ki-surface-transparent);
   --ki-empty-state-bg-image:var(--ki-surface-image-none);
   --ki-empty-state-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
   --ki-empty-state-fg:var(--ki-text-high-em);
@@ -1867,6 +1867,7 @@
   --ki-empty-state-tile-warning-fg:var(--ki-text-warning-high-em);
   --ki-empty-state-tile-danger-bg:var(--ki-surface-danger-tint);
   --ki-empty-state-tile-danger-fg:var(--ki-text-danger-high-em);
+  --ki-empty-state-padding:var(--ki-space-7xl);
   --ki-fab-menu-item-height:var(--ki-fab-size);
   --ki-fab-menu-item-radius:var(--ki-control-compact-pill-radius);
   --ki-fab-menu-item-bg:var(--ki-surface-special-light-s0-dark-s2);

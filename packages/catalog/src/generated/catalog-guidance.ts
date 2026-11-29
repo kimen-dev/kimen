@@ -466,7 +466,7 @@ export const catalogGuidance: CatalogGuidance = {
       "tone": "Use danger when approval is destructive. Unknown values use neutral."
     },
     "slots": {
-      "": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns."
+      "": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list."
     },
     "whenNotToUse": "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.",
     "whenToUse": "Show the exact action and the details a person needs before\ngranting permission. A trusted host maps the two decision events to its\ndeclared actions and records the outcome in state."
@@ -604,11 +604,10 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-drawer": {
     "description": "An edge-aligned sheet for a focused task that keeps the current page in context.",
     "events": {
-      "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'."
+      "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason."
     },
     "props": {
       "close-label": "Accessible name for the built-in Close button. Translate this for localized interfaces.",
-      "close-on-backdrop": "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.",
       "heading": "Title and accessible name. Provide a heading whenever the drawer opens.",
       "modal": "Makes the page behind the sheet inert. Set modal=\"false\" for continued page interaction.",
       "open": "Reflected live state. Setting it to false requests dismissal and may be vetoed.",
@@ -632,6 +631,7 @@ export const catalogGuidance: CatalogGuidance = {
       "heading-level": "Native heading level for the surrounding document outline. Only integers\nfrom 2 through 6 are valid; unsupported values use level 3.",
       "icon-name": "Optional decorative Lucide glyph. Register it with a per-icon import before\nmounting. A supplied illustration takes precedence.",
       "size": "Use small inside a table or narrow panel. Unrecognized sizes use the medium layout.",
+      "surface": "Use card for a standalone view. Use none inside a list, table or panel.",
       "tone": "FeatureIcon tone. Unrecognized tones use the neutral tile."
     },
     "slots": {
@@ -982,7 +982,6 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "anchor": "Literal ID of the menu button in the same document or containing shadow root.",
-      "clear-label": "Accessible name of the button that clears a nonempty filter.",
       "filter-label": "Accessible name and placeholder of the filter. Omit to hide the field.",
       "filter-results-label": "Polite results message. The menu substitutes the number of matches for `{count}`.",
       "open": "Whether the popup is open. Reflected when the user opens or dismisses it.",
@@ -1058,7 +1057,7 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "label": "Accessible name of the landmark. Supply a distinct name when the page\nhas more than one navigation landmark.",
-      "variant": "Place the bar edge to edge or inset it as a raised surface."
+      "variant": "Place the bar edge to edge or inset it as a raised pill."
     },
     "slots": {
       "": "Three to five direct ki-mobile-nav-item destinations."
@@ -1305,7 +1304,6 @@ export const catalogGuidance: CatalogGuidance = {
       "required": "Requires an editable score before the form can be submitted.",
       "required-message": "Validation message for an unanswered required rating.",
       "score-label": "Visible score pattern in input mode. Use {value} and {max} for the scores.",
-      "tone": "Neutral by default. Use primary for a featured rating.",
       "value": "Current score. Zero means unanswered in input mode. Editable scores use\nthe nearest allowed step. Read-only scores retain their decimal precision."
     },
     "slots": {},
@@ -1507,7 +1505,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "": "The destination name as text or static inline content.",
-      "start": "One decorative icon that overrides icon-name. SVGs use the sidebar icon size."
+      "start": "One decorative icon that overrides icon-name."
     },
     "whenNotToUse": "for commands, nested controls, or standalone links outside the sidebar.",
     "whenToUse": "link to a named destination in ki-sidebar or ki-sidebar-group.\nRegister ki-tooltip once when using direct component imports for a rail."
@@ -1595,20 +1593,20 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts."
   },
   "ki-stack": {
-    "description": "An invisible flex container for one row or column with Kimen spacing steps.",
+    "description": "A passive flex layout for content on one axis.",
     "events": {},
     "props": {
-      "align": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
+      "align": "Cross-axis alignment, stretch by default.",
       "direction": "Main axis, column by default.",
       "gap": "Kimen spacing step, md by default. Unsupported values keep the default gap.",
-      "justify": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
-      "wrap": "Allows items to continue on a new flex line when space runs out. Defaults to false."
+      "justify": "Main-axis distribution, start by default. Use between to distribute spare space.",
+      "wrap": "Allow items to continue on a new line. Defaults to false."
     },
     "slots": {
       "": "The content in reading order. A direct child with data-grow takes a share of free space."
     },
-    "whenNotToUse": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.",
-    "whenToUse": "keep the same spacing in hand-written and generated layouts."
+    "whenNotToUse": "for page shells, painted grouping (use ki-card), or tabular data.",
+    "whenToUse": "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing."
   },
   "ki-stat": {
     "description": "A key metric with an optional comparison against a reference period.",
@@ -1717,11 +1715,11 @@ export const catalogGuidance: CatalogGuidance = {
       "value": "Form-data value submitted while on. Omit for native checkbox parity: the\nsubmitted value defaults to `on`.\nWhen to use: submit a domain-specific value instead of the default `on`.\nWhen NOT to use: do not set a value to represent off; off contributes\nnothing."
     },
     "slots": {
-      "": "Visible label and accessible name. The label collapses when empty.",
+      "": "Label content. This is the accessible name source.",
       "end": "Trailing value outside the label."
     },
     "whenNotToUse": "selections collected for later form submission; use\nki-checkbox for recorded choices, ki-radio-group for mutually exclusive\nchoices, and ki-button for actions.",
-    "whenToUse": "binary settings whose change takes effect immediately. Give the\nswitch a visible label or an accessible name from its context."
+    "whenToUse": "binary settings whose change takes effect immediately, always\nwith a slotted label."
   },
   "ki-tab": {
     "description": "One selectable tab inside a `ki-tabs` view switcher.",
@@ -1946,14 +1944,14 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "show which tool ran, its state and duration, and let the reader\ninspect the supplied input, output or error. Use a conversation log for status updates."
   },
   "ki-toolbar": {
-    "description": "Groups frequent page actions in a floating, docked, or inline toolbar.",
+    "description": "Brings frequent page actions together in a floating pill or docked surface.",
     "events": {},
     "props": {
       "hide-on-scroll": "Hides on downward page scroll and reveals on upward scroll or when an\naction receives focus. Use for secondary actions where content needs room.",
       "label": "Accessible name for the group, such as \"Formatting\". Supply it in the page's language.",
-      "orientation": "Layout and keyboard axis. Floating and inline support vertical. Docked is always horizontal.",
+      "orientation": "Layout and keyboard axis. Set vertical for a floating column. Docked is always horizontal.",
       "tone": "Surface palette. Use vibrant to emphasize the toolbar with an accent tint.",
-      "variant": "Floating has elevation and leaves placement to the page. Inline sits in\nthe page flow without elevation. Docked fixes the bar to the bottom edge."
+      "variant": "Floating leaves placement to the page. Docked fixes the surface to the\nviewport's bottom edge. Reserve space below the content when docking."
     },
     "slots": {
       "": "Direct ki-button, ki-icon-button (including toggles), native button\nand ki-divider children. Give every icon-only action an accessible name.",
@@ -1984,18 +1982,18 @@ export const catalogGuidance: CatalogGuidance = {
       "collapse-at": "CSS length below which navigation collapses and single-row app bars can center their title.\n`none` keeps links visible. If they do not fit beside the brand and actions,\nthey wrap across the full width below them.",
       "heading-level": "Native heading level for the screen title. Use 1 through 6 to fit the page outline.",
       "label": "Accessible name of the header's primary navigation landmark. Override for localization.",
-      "navigation-label": "Accessible name for the compact header's disclosure button. Override for localization.",
+      "navigation-label": "Accessible name for the compact navigation button and menu. Override for localization.",
       "overflow-label": "Accessible name for the app-bar overflow button and menu. Override for localization.",
       "scroll-behavior": "Tint on scroll with elevate, also shrink tall bars with collapse, or opt out with none.",
       "size": "Bar size. Only app-bar mode has large and extra-large two-row sizes.",
       "sticky": "Keep the bar at the block start of the scroll container and draw a bottom border.",
-      "subtitle": "Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.",
+      "subtitle": "Supporting text displayed under the screen heading.",
       "title": "Screen heading, set with the HTML title attribute or the screenTitle property.",
       "title-align": "Center a compact single-row title when the app bar has at most one action.",
       "variant": "Header for primary navigation, or app-bar for the current screen. Defaults to header."
     },
     "slots": {
-      "": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". Below the collapse point, a disclosure button reveals\nthese links in the named navigation landmark. Opening leaves focus on the\nbutton. Tab follows the links in authored order, and Escape closes the panel\nand returns focus to the button. The component preserves the links' authored\nattributes in every state. They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.",
+      "": "Header mode: up to five direct native anchors; mark the current one with\naria-current=\"page\". They stay the page's own anchors, so the page's link\nrules reach them and outrank the bar's link styles (CSS Scoping gives the\npage's styles precedence over a component's `::slotted()` rules, whatever\ntheir specificity). `a { color: inherit }` is safe: the links then take the\nbar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or\n`padding` on every `a` restyles them too: scope it away from the bar, for\nexample `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the\nbar's links with the `--ki-top-nav-item-*` tokens.",
       "actions": "Header: global actions. App bar: up to three inline; additional direct named buttons or links go into overflow.",
       "brand": "Header mode: the brand link or wordmark. Page link rules reach it\nas they reach the primary links.",
       "leading": "App bar: a named Back or Open navigation control.",

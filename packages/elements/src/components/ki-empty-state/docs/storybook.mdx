@@ -6,13 +6,19 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 Use EmptyState to tell people why a list or table is empty, then offer a next
 step. Set the heading level to match the page outline and use small size in a
-compact panel. Use `announce` for changing search results. The heading and
+compact panel. Use the default `surface="none"` inside a table, list or panel.
+Use `surface="card"` when the empty state stands alone. Use `announce` for changing search results. The heading and
 description are announced politely while focus stays with the current control.
 
 ```html
-<ki-empty-state heading="No results for webhok" size="sm" announce>
+<ki-empty-state surface="none" heading="No results for webhok" size="sm" announce>
   Check the spelling or remove a filter.
   <ki-button slot="actions" variant="secondary">Clear filters</ki-button>
+</ki-empty-state>
+
+<ki-empty-state surface="card" heading="No projects yet">
+  Create a project to start collecting your work.
+  <ki-button slot="actions" variant="primary">New project</ki-button>
 </ki-empty-state>
 ```
 

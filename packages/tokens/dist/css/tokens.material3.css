@@ -506,7 +506,9 @@
   --ki-divider-color:var(--ki-outline-med-em);
   --ki-divider-radius:var(--ki-radius-0);
   --ki-divider-spacing:var(--ki-space-zero);
+  --ki-empty-state-bg:var(--ki-surface-s0);
   --ki-empty-state-heading-weight:var(--ki-typography-weight-body-medium);
+  --ki-empty-state-padding:var(--ki-space-zero);
   --ki-fab-menu-item-height:var(--ki-layout-floating-action-md);
   --ki-fab-menu-item-bg:var(--ki-surface-primary-low-em);
   --ki-fab-menu-item-fg:var(--ki-text-primary-on-primary-light);

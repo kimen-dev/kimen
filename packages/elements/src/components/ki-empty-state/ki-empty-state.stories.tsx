@@ -7,7 +7,7 @@ import type { KiEmptyState } from './ki-empty-state.js';
 
 type Args = Pick<
   KiEmptyState,
-  'announce' | 'heading' | 'headingLevel' | 'iconName' | 'size' | 'tone'
+  'announce' | 'heading' | 'headingLevel' | 'iconName' | 'size' | 'surface' | 'tone'
 >;
 
 const meta = {
@@ -15,6 +15,7 @@ const meta = {
   component: 'ki-empty-state',
   args: { heading: 'No projects yet', iconName: 'folder-plus', tone: 'primary-light', size: 'md' },
   argTypes: {
+    surface: { control: 'radio', options: ['none', 'card'] },
     size: { control: 'radio', options: ['sm', 'md'] },
     headingLevel: { control: { type: 'number', min: 2, max: 6, step: 1 } },
   },
@@ -24,6 +25,7 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const FirstRun: Story = {
+  args: { surface: 'card' },
   render: (args) =>
     h(
       'ki-empty-state',

@@ -1210,6 +1210,7 @@
     ["empty-state-heading-size-sm",2],
     ["empty-state-heading-weight",0],
     ["empty-state-max-width",2],
+    ["empty-state-padding",2],
     ["empty-state-tile-danger-bg",1],
     ["empty-state-tile-danger-fg",1],
     ["empty-state-tile-info-bg",1],

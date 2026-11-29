@@ -4,10 +4,12 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
+import { alphaOf } from '../../../browser-tests/contracts';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-empty-state.js';
 
 const browser = commands as unknown as {
+  emulateReducedMotion: (value: 'reduce' | 'no-preference') => Promise<void>;
   accessibilityTree: () => Promise<{ role: string; live: unknown; text: string }[] | null>;
 };
 
@@ -253,4 +255,45 @@ it('S10 places the first action at the inline start of the RTL row', async () =>
   expect(first.element().getBoundingClientRect().left).toBeGreaterThan(
     second.element().getBoundingClientRect().right,
   );
+});
+
+it.each(['sm', 'md'])('S12 leaves the enclosing surface visible at size %s', async (size) => {
+  fixture.innerHTML = markup(`size="${size}"`);
+  const host = emptyState();
+  await expect.element(page.getByRole('heading', { name: heading })).toBeVisible();
+
+  expect(host).toHaveProperty('surface', 'none');
+  expect(host.getAttribute('surface')).toBe('none');
+  const container = getComputedStyle(part(host, 'container'));
+  expect(alphaOf(container.backgroundColor)).toBe(0);
+  expect(container.borderBlockStartWidth).toBe('0px');
+  expect(container.paddingBlockStart).toBe('24px');
+});
+
+it('S13 reflects the card surface and paints the configured card edge', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    fixture.setAttribute('data-ki-theme', 'onmars');
+    fixture.style.setProperty('--ki-card-bg', 'rgb(232, 238, 244)');
+    fixture.style.setProperty('--ki-card-border-color', 'rgb(24, 58, 82)');
+    fixture.style.setProperty('--ki-card-border-width', '2px');
+    fixture.style.setProperty('--ki-card-radius', '14px');
+    fixture.innerHTML = markup();
+    const host = fixture.querySelector('ki-empty-state');
+    if (!host) throw new Error('Expected the EmptyState host');
+    await expect.element(page.getByRole('heading', { name: heading })).toBeVisible();
+    host.surface = 'card';
+
+    await expect.poll(() => host.getAttribute('surface')).toBe('card');
+    const container = getComputedStyle(part(host, 'container'));
+    expect(container.backgroundColor).toBe('rgb(232, 238, 244)');
+    expect(container.borderBlockStartColor).toBe('rgb(24, 58, 82)');
+    expect(container.borderBlockStartWidth).toBe('2px');
+    expect(container.borderStartStartRadius).toBe('14px');
+    host.setAttribute('surface', 'none');
+    await expect.poll(() => host.surface).toBe('none');
+    expect(alphaOf(container.backgroundColor)).toBe(0);
+  } finally {
+    await browser.emulateReducedMotion('no-preference');
+  }
 });

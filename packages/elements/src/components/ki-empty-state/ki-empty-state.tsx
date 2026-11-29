@@ -54,6 +54,9 @@ export class KiEmptyState {
   /** Use small inside a table or narrow panel. Unrecognized sizes use the medium layout. */
   @Prop({ reflect: true }) size: 'sm' | 'md' = 'md';
 
+  /** Use card for a standalone view. Use none inside a list, table or panel. */
+  @Prop({ reflect: true }) surface: 'none' | 'card' = 'none';
+
   /**
    * Native heading level for the surrounding document outline. Only integers
    * from 2 through 6 are valid; unsupported values use level 3.
