@@ -69,6 +69,8 @@
   min-block-size: var(--_target);
   padding-inline: calc(var(--_target) / 2);
   cursor: pointer;
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
   user-select: none;
   touch-action: pan-y pinch-zoom;
 }
