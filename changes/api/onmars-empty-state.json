@@ -7,10 +7,13 @@
   "deltas": {
     "/packages/@kimen~1elements/components/ki-empty-state/attributes/surface": "991fe5ca75763106e79e547e31fc4a8d63580515b7224a2b6cded8d32de4bb1b",
     "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-card-bg": "8fc40b3d075f7540302c4afe590849c805cac0491820aa1dc24faa9ab649118b",
+    "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-card-body-padding": "c03fcb4c3ce8757ba1d21ae68a7848591afd894709cc92a1a81a6d70b0548a54",
     "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-card-border-color": "921a41a4a7da17d82f17ac41926f181494b71b1ccd15948a960d21cc1e450cef",
     "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-card-border-width": "3f1b429a67dfcef855ad505390882788ef02a41fdf050d240b054f7ec2a6ca5c",
+    "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-card-padding-block": "ce691857254ad0ce24fbd75a9207ba31ee853d7cd256f281d7c7732bf33bc660",
     "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-card-radius": "f7f9f2abd0f51cf9bc43ac307a61cf2566b75c6fb0ea00b06f998f7cc97bd945",
-    "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-empty-state-padding": "7c32c1dc2ca235b96f6a135de0c2499d125073c795807440cc33f8b30c61e45e",
+    "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-density-space-scale": "98c826d780a60e529c6fd239f020d23d932fa94f11c4d2ca987d2d832bf87274",
+    "/packages/@kimen~1elements/components/ki-empty-state/cssProperties/--ki-empty-state-padding": "b42f94e7685a293cae5b6e0cab82259aa48727b5c0526e0466de7abd409a96c3",
     "/packages/@kimen~1elements/components/ki-empty-state/properties/surface": "991fe5ca75763106e79e547e31fc4a8d63580515b7224a2b6cded8d32de4bb1b",
     "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "1adcb4fa64d1a69b1a2589b60948ca7cb6de0b4930b5417899422544159126f6",
     "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "299ea856c83b642d54bdbfb10ce9aa4f8e5158672a1a6117279cea4c5e2bd9c5",
@@ -47,7 +50,7 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-empty-state-padding": "64c44e39a25d9fe06c544d3c52bc18ad425fc0a9855cfacd78fbe7e959a1d386",
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-empty-state-padding": "64c44e39a25d9fe06c544d3c52bc18ad425fc0a9855cfacd78fbe7e959a1d386",
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-empty-state-padding": "64c44e39a25d9fe06c544d3c52bc18ad425fc0a9855cfacd78fbe7e959a1d386",
-    "/packages/@kimen~1tokens/tokens/--ki-empty-state-padding": "e8461bd61de63635decd02c748d84019a226040085fb31399d6f6a6d3ccf15ad"
+    "/packages/@kimen~1tokens/tokens/--ki-empty-state-padding": "4cdf16b4077c2aabec2468eecbdc121b0bf18e788305eec94ddfcd070935aaa0"
   },
   "packages": [
     "@kimen/elements",

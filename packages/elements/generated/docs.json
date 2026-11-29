@@ -19678,6 +19678,11 @@
           "material3Default": "var(--ki-surface-s1)"
         },
         {
+          "name": "--ki-card-body-padding",
+          "description": "dimension used by the card component for body padding.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
           "name": "--ki-card-border-color",
           "description": "Card border color. Set the border width to show an edge.",
           "default": "var(--ki-outline-low-em)",
@@ -19690,10 +19695,20 @@
           "material3Default": "var(--ki-space-zero)"
         },
         {
+          "name": "--ki-card-padding-block",
+          "description": "dimension used by the card component for the surface block padding (16px carried by the card surface itself so stacked region paddings no longer double to 32px; formalizes the fallback ki-card.css already consumes).",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
           "name": "--ki-card-radius",
           "description": "16px card corner radius. Increase it for larger cards.",
           "default": "var(--ki-radius-component-xl)",
           "material3Default": "var(--ki-radius-component-lg)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
         },
         {
           "name": "--ki-empty-state-backdrop-filter",
@@ -19784,7 +19799,7 @@
         },
         {
           "name": "--ki-empty-state-padding",
-          "description": "Inset around the empty view in both sizes.",
+          "description": "Inset around the empty view without a card surface, in both sizes.",
           "default": "var(--ki-space-7xl)",
           "material3Default": "var(--ki-space-zero)"
         },

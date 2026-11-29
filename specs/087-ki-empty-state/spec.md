@@ -57,7 +57,7 @@ without taking focus away from the search field.
 | Keyboard path | S4 | |
 | Assistive-tech outcome | S5, S6 | |
 | Form participation | | N/A. The component describes an empty view. Slotted controls manage their own form behavior. |
-| Theming | S7, S8, S9, S10, S11 | |
+| Theming | S7, S8, S9, S10, S11, S14 | |
 
 ## Gherkin scenarios
 
@@ -161,8 +161,14 @@ Feature: ki-empty-state explains an empty view
     Given an empty projects page
     When the application selects the card surface for its empty state
     Then the message appears on the theme’s card surface with the card edge and corners
+
+  # S14
+  Scenario: A card empty state has the card inset in every theme
+    Given an empty projects page in either theme
+    When the application selects the card surface for its empty state
+    Then the message keeps the same distance from the card edge as card content
 ```
 
 ## Amendment · 2026-11-29
 
-The reflected `surface` property defaults to `none` for an empty state inside a region. Set `surface="card"` for a standalone empty view. Both onmars sizes use the same inset. Material 3 retains its existing default appearance.
+The reflected `surface` property defaults to `none` for an empty state inside a region. Set `surface="card"` for a standalone empty view. Without a card surface, both onmars sizes use the same 24 px inset. Material 3 retains its existing default appearance. With `surface="card"`, the container takes the card inset in every theme (16 px at standard density).

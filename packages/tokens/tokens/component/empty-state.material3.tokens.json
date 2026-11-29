@@ -11,7 +11,7 @@
       },
       "padding": {
         "$value": "{ki.space.zero}",
-        "$description": "Inset around the empty view in both sizes."
+        "$description": "Inset around the empty view without a card surface, in both sizes."
       }
     }
   }

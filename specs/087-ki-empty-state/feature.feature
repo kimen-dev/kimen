@@ -97,3 +97,9 @@ Feature: ki-empty-state explains an empty view
     Given an empty projects page
     When the application selects the card surface for its empty state
     Then the message appears on the theme’s card surface with the card edge and corners
+
+  # S14
+  Scenario: A card empty state has the card inset in every theme
+    Given an empty projects page in either theme
+    When the application selects the card surface for its empty state
+    Then the message keeps the same distance from the card edge as card content

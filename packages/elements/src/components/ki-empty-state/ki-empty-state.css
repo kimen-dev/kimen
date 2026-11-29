@@ -40,7 +40,10 @@
   backdrop-filter: var(--ki-empty-state-backdrop-filter);
 }
 
+/* A card pads its surface in the block axis and its regions in the inline axis. */
 :host([surface="card"]) [part="container"] {
+  padding-block: calc(var(--ki-card-padding-block) * var(--ki-density-space-scale));
+  padding-inline: calc(var(--ki-card-body-padding) * var(--ki-density-space-scale));
   border: var(--ki-card-border-width) solid var(--ki-card-border-color);
   border-radius: var(--ki-card-radius);
   background-color: var(--ki-card-bg);

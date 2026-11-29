@@ -1,11 +1,13 @@
 // @spec:087-ki-empty-state
 import '../../../icons/folder-plus.js';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { alphaOf } from '../../../browser-tests/contracts';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { defineCustomElement as defineCard } from '../../../dist/components/ki-card.js';
 import { defineCustomElement } from '../../../dist/components/ki-empty-state.js';
 
 const browser = commands as unknown as {
@@ -36,7 +38,8 @@ function part(host: Element, name: string): HTMLElement {
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  defineCard();
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -296,4 +299,28 @@ it('S13 reflects the card surface and paints the configured card edge', async ()
   } finally {
     await browser.emulateReducedMotion('no-preference');
   }
+});
+
+it.each([
+  ['onmars', 'sm'],
+  ['onmars', 'md'],
+  ['material3', 'sm'],
+  ['material3', 'md'],
+] as const)('S14 insets the %s card surface like a card at size %s', async (theme, size) => {
+  fixture.setAttribute('data-ki-theme', theme);
+  fixture.innerHTML = `${markup(`surface="card" size="${size}"`)}<ki-card><span slot="header">Projects</span>Card body</ki-card>`;
+  await expect.element(page.getByRole('heading', { name: heading })).toBeVisible();
+  const card = fixture.querySelector('ki-card');
+  if (!card) throw new Error('Expected the reference card');
+  await expect.poll(() => card.shadowRoot?.querySelector('[part="body"]')).toBeTruthy();
+  // The card pads its surface in the block axis and each region in the inline axis.
+  const surface = getComputedStyle(part(emptyState(), 'container'));
+  const cardSurface = getComputedStyle(part(card, 'card'));
+  const cardBody = getComputedStyle(part(card, 'body'));
+
+  expect(surface.paddingBlockStart).toBe(cardSurface.paddingBlockStart);
+  expect(surface.paddingBlockEnd).toBe(cardSurface.paddingBlockEnd);
+  expect(surface.paddingInlineStart).toBe(cardBody.paddingInlineStart);
+  expect(surface.paddingInlineEnd).toBe(cardBody.paddingInlineEnd);
+  expect(surface.paddingBlockStart).not.toBe('0px');
 });

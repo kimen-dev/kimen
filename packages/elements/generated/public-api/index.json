@@ -89176,7 +89176,7 @@
           "--ki-empty-state-padding": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "Inset around the empty view in both sizes.",
+            "description": "Inset around the empty view without a card surface, in both sizes.",
             "replacement": null,
             "required": false,
             "type": null
@@ -106302,5 +106302,5 @@
       }
     }
   },
-  "surfaceSha256": "0824e232a0e0133600968827513e7a3cd76162a17068da36600142392899c0ed"
+  "surfaceSha256": "df24a16dbe44232d786c58862e26ece96305e25ed7bf33e0138d9f74c5e032c2"
 }
