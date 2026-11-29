@@ -305,14 +305,15 @@ test('each release package has its pinned tarball and unpacked size budget', () 
       Object.entries(packageContentRules).map(([name, { budget }]) => [name, { ...budget }]),
     ),
     {
-      '@kimen/elements': { packed: 1_963_041, unpacked: 8_528_310 },
-      '@kimen/tokens': { packed: 207_657, unpacked: 1_042_232 },
+      // Raised for the 0.7.0 batches (#680–#682): measured on main plus 2 %.
+      '@kimen/elements': { packed: 1_963_041, unpacked: 8_807_919 },
+      '@kimen/tokens': { packed: 226_320, unpacked: 1_220_660 },
       '@kimen/mcp-server': { packed: 658_816, unpacked: 3_164_631 },
       '@kimen/catalog': { packed: 320_603, unpacked: 1_376_868 },
       // Raised for specs 168–170, approved by the founder on 2026-11-27.
       '@kimen/emitter': { packed: 47_247, unpacked: 159_371 },
       '@kimen/adapter-a2ui': { packed: 102_400, unpacked: 413_696 },
-      '@kimen/adapter-mcp-apps': { packed: 500_223, unpacked: 2_216_821 },
+      '@kimen/adapter-mcp-apps': { packed: 508_902, unpacked: 2_344_014 },
       '@kimen/react': { packed: 46_952, unpacked: 345_886 },
       '@kimen/vue': { packed: 36_877, unpacked: 236_593 },
       '@kimen/angular': { packed: 56_366, unpacked: 649_429 },

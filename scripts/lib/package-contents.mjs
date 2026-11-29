@@ -41,7 +41,7 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
-    budget: Object.freeze({ packed: 1_963_041, unpacked: 8_528_310 }),
+    budget: Object.freeze({ packed: 1_963_041, unpacked: 8_807_919 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -51,7 +51,7 @@ export const packageContentRules = Object.freeze({
     // with 3 % packed and 0.1 % unpacked headroom.
     // The 0.6.0 batch measures +6,603 B packed and -63,740 B unpacked.
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
-    budget: Object.freeze({ packed: 207_657, unpacked: 1_042_232 }),
+    budget: Object.freeze({ packed: 226_320, unpacked: 1_220_660 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -98,7 +98,7 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    budget: Object.freeze({ packed: 500_223, unpacked: 2_216_821 }),
+    budget: Object.freeze({ packed: 508_902, unpacked: 2_344_014 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
