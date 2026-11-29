@@ -6,19 +6,109 @@ description: Arrange content on one axis using Kimen spacing steps.
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
-Use a stack for a vertical sequence or a horizontal toolbar. Set `align` on
-the cross axis, `justify` on the main axis and `wrap` to allow another line.
-A direct child with `data-grow` takes a share of the available space.
+`ki-stack` is an invisible flex container for a single column or row. Its
+`gap` accepts Kimen spacing steps, so a screen written by hand or generated
+from the catalog can use the same spacing without writing layout CSS.
 
-<Demo layout="block" code={`<ki-stack direction="row" gap="sm" align="center" wrap>
-  <strong data-grow>Order summary</strong>
-  <ki-button variant="secondary">Cancel</ki-button>
-  <ki-button variant="primary">Save</ki-button>
+Use a stack for form fields, toolbars or any other one-dimensional group. Use
+`ki-card` for a visible surface, `ki-grid` for rows and columns, and navigation
+or a sidebar for the page shell. The stack keeps its children's reading and
+focus order, including in right-to-left layouts.
+
+## Gap steps
+
+`md` is the default. An unsupported value keeps the default. The pixel
+equivalents below assume a 16px root font size in onmars.
+
+| `gap` | Token | onmars |
+| --- | --- | ---: |
+| `zero` | `--ki-layout-spacing-zero` | 0px |
+| `xxs` | `--ki-layout-spacing-xxs` | 2px |
+| `xs` | `--ki-layout-spacing-xs` | 4px |
+| `sm` | `--ki-layout-spacing-sm` | 6px |
+| `md` | `--ki-layout-spacing-md` | 8px |
+| `lg` | `--ki-layout-spacing-lg` | 10px |
+| `xl` | `--ki-layout-spacing-xl` | 12px |
+| `2xl` | `--ki-layout-spacing-2xl` | 14px |
+| `3xl` | `--ki-layout-spacing-3xl` | 16px |
+| `4xl` | `--ki-layout-spacing-4xl` | 18px |
+| `5xl` | `--ki-layout-spacing-5xl` | 20px |
+| `6xl` | `--ki-layout-spacing-6xl` | 22px |
+| `7xl` | `--ki-layout-spacing-7xl` | 24px |
+| `8xl` | `--ki-layout-spacing-8xl` | 26px |
+| `9xl` | `--ki-layout-spacing-9xl` | 28px |
+| `10xl` | `--ki-layout-spacing-10xl` | 32px |
+| `11xl` | `--ki-layout-spacing-11xl` | 36px |
+| `12xl` | `--ki-layout-spacing-12xl` | 40px |
+| `13xl` | `--ki-layout-spacing-13xl` | 44px |
+| `14xl` | `--ki-layout-spacing-14xl` | 48px |
+| `15xl` | `--ki-layout-spacing-15xl` | 52px |
+| `16xl` | `--ki-layout-spacing-16xl` | 56px |
+| `17xl` | `--ki-layout-spacing-17xl` | 60px |
+| `18xl` | `--ki-layout-spacing-18xl` | 64px |
+| `19xl` | `--ki-layout-spacing-19xl` | 72px |
+| `20xl` | `--ki-layout-spacing-20xl` | 80px |
+| `21xl` | `--ki-layout-spacing-21xl` | 88px |
+| `22xl` | `--ki-layout-spacing-22xl` | 96px |
+| `23xl` | `--ki-layout-spacing-23xl` | 104px |
+| `24xl` | `--ki-layout-spacing-24xl` | 120px |
+| `25xl` | `--ki-layout-spacing-25xl` | 144px |
+| `26xl` | `--ki-layout-spacing-26xl` | 160px |
+
+## Alignment
+
+| Property | Values | In a column | In a row |
+| --- | --- | --- | --- |
+| `align` | `start`, `center`, `end`, `stretch` (default), `baseline` | Cross axis (inline) | Cross axis (block) |
+| `justify` | `start` (default), `center`, `end`, `between` | Main axis (block) | Main axis (inline) |
+
+`align` positions the items and their text continues to inherit its alignment
+from the page. `justify="between"` distributes spare space between items.
+
+The dashed outline marks the stack’s bounds in these demos.
+
+## Form fields
+
+The default column arranges the fields from top to bottom with the large gap.
+
+<Demo layout="block" code={`<ki-stack gap="lg" style="outline: var(--ki-outline-hairline-width) dashed var(--ki-outline-strong)">
+  <ki-input label="Name" name="name"></ki-input>
+  <ki-input label="Email" name="email" type="email"></ki-input>
 </ki-stack>`} />
 
-The stack preserves the reading and focus order of its children, including in
-right-to-left layouts. Use a card for a grouping with a visible surface. Use
-navigation or a sidebar for a page shell.
+## A growing toolbar label
+
+A direct child with `data-grow` takes a share of free space on the main
+axis. In this row the label grows and pushes both actions to the inline end.
+
+<Demo layout="block" code={`<ki-stack direction="row" gap="sm" align="center" style="outline: var(--ki-outline-hairline-width) dashed var(--ki-outline-strong)">
+  <strong data-grow>Order summary</strong>
+  <ki-button type="button" variant="secondary">Cancel</ki-button>
+  <ki-button type="button" variant="primary">Save</ki-button>
+</ki-stack>`} />
+
+## A wrapping row
+
+With `wrap`, items continue on a new flex line when they run out of room.
+In a row that creates another row. In a height-constrained column it creates
+another column.
+
+<Demo layout="block" code={`<ki-stack direction="row" gap="sm" wrap
+  style="outline: var(--ki-outline-hairline-width) dashed var(--ki-outline-strong); max-inline-size: var(--ki-layout-spacing-26xl)">
+  <ki-button type="button" variant="secondary">Standard</ki-button>
+  <ki-button type="button" variant="secondary">Express</ki-button>
+  <ki-button type="button" variant="secondary">Pickup</ki-button>
+</ki-stack>`} />
+
+## Space between items
+
+Use `justify="between"` to put the subtotal label and amount at opposite
+edges of the row.
+
+<Demo layout="block" code={`<ki-stack direction="row" gap="sm" align="center" justify="between" style="outline: var(--ki-outline-hairline-width) dashed var(--ki-outline-strong)">
+  <span>Subtotal</span>
+  <strong>€42</strong>
+</ki-stack>`} />
 
 ## API reference
 

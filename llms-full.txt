@@ -3889,9 +3889,7 @@ Examples:
 ## Edit details beside a list
 
 Use `heading` to name the sheet. Open it from a focused trigger so focus can
-return there. A scrim click dismisses a modal drawer by default. This example
-vetoes scrim dismissal while edits are unsaved. Use `close-on-backdrop="false"`
-to disable all scrim dismissal for a drawer.
+return there. The app wires its own footer actions.
 
 ```html
 <ki-button id="edit-incident" type="button">Edit incident</ki-button>
@@ -3904,19 +3902,13 @@ to disable all scrim dismissal for a drawer.
 
 <script type="module">
   const editor = document.querySelector('#incident-editor');
-  editor.querySelector('ki-input').addEventListener('input', () => {
-    editor.setAttribute('data-unsaved', '');
-  });
   document.querySelector('#edit-incident').addEventListener('click', () => editor.show());
   document.querySelector('#save-incident').addEventListener('click', () => {
     // Save the app's changes first.
-    editor.removeAttribute('data-unsaved');
     editor.close();
   });
   editor.addEventListener('ki-close', (event) => {
-    if (event.detail.reason === 'backdrop' && editor.hasAttribute('data-unsaved')) {
-      event.preventDefault();
-    }
+    if (editor.hasAttribute('data-unsaved')) event.preventDefault();
   });
 </script>
 ```
@@ -3939,7 +3931,6 @@ Use `modal="false"` when the page behind the drawer should stay interactive.
 
 Attributes:
 - `close-label` (string | undefined, default 'Close'): Accessible name for the built-in Close button. Translate this for localized interfaces.
-- `close-on-backdrop` (boolean, default true): Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
 - `heading` (string, required): Title and accessible name. Provide a heading whenever the drawer opens.
 - `modal` (boolean, default true): Makes the page behind the sheet inert. Set modal="false" for continued page interaction.
 - `open` (boolean, default false): Reflected live state. Setting it to false requests dismissal and may be vetoed.
@@ -3961,7 +3952,7 @@ Parts:
 - `heading`: The visible title that names the sheet.
 
 Events:
-- `ki-close` (CustomEvent<KiDrawerCloseDetail>): Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. A scrim click reports detail.reason as 'backdrop'.
+- `ki-close` (CustomEvent<KiDrawerCloseDetail>): Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. The event carries the reason in detail.reason.
 
 Methods:
 - `close()` (Promise<void>): Requests dismissal. An application can veto it by canceling ki-close.
@@ -9366,44 +9357,95 @@ CSS custom properties:
 
 ### ki-stack
 
-A passive flex layout for content on one axis.
+An invisible flex container for one row or column with Kimen spacing steps.
 
-When to use: arrange content in a vertical sequence or a horizontal row with
-consistent token spacing.
-When NOT to use: for page shells, painted grouping (use ki-card), or tabular data.
+When to use: keep the same spacing in hand-written and generated layouts.
+When NOT to use: use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
 
 Examples:
 
 # Stack examples
 
-A vertical sequence uses the default direction and the medium spacing step.
+`ki-stack` is an invisible flex container for a single column or row. Its
+`gap` accepts Kimen spacing steps, so a screen written by hand or generated
+from the catalog can use the same spacing without writing layout CSS.
+
+Use a stack for form fields, toolbars or any other one-dimensional group. Use
+`ki-card` for a visible surface, `ki-grid` for rows and columns, and navigation
+or a sidebar for the page shell. The stack keeps its children's reading and
+focus order, including in right-to-left layouts.
+
+The default gap is `md` (8px in onmars at a 16px root font size). See the
+[gap table in the component guide](https://kimen.dev/docs/components/stack/#gap-steps)
+for every step and its token.
+
+## Alignment
+
+| Property | Values | In a column | In a row |
+| --- | --- | --- | --- |
+| `align` | `start`, `center`, `end`, `stretch` (default), `baseline` | Cross axis (inline) | Cross axis (block) |
+| `justify` | `start` (default), `center`, `end`, `between` | Main axis (block) | Main axis (inline) |
+
+`align` positions the items and their text continues to inherit its alignment
+from the page. `justify="between"` distributes spare space between items.
+
+## Form fields
+
+The default column arranges the fields from top to bottom with the large gap.
 
 ```html
-<ki-stack>
-  <h2>Account</h2>
-  <p>Review the settings for your workspace.</p>
-  <ki-button variant="secondary">Edit settings</ki-button>
+<ki-stack gap="lg">
+  <ki-input label="Name" name="name"></ki-input>
+  <ki-input label="Email" name="email" type="email"></ki-input>
 </ki-stack>
 ```
 
-A toolbar keeps its source order with a horizontal axis, wrapping and a
-growing label. Place `data-grow` on a direct child to give it a share of the
-available free space.
+## A growing toolbar label
+
+A direct child with `data-grow` takes a share of free space on the main
+axis. In this row the label grows and pushes both actions to the inline end.
 
 ```html
-<ki-stack direction="row" gap="sm" justify="between" align="center" wrap>
+<ki-stack direction="row" gap="sm" align="center">
   <strong data-grow>Order summary</strong>
-  <ki-button variant="secondary">Cancel</ki-button>
-  <ki-button variant="primary">Save</ki-button>
+  <ki-button type="button" variant="secondary">Cancel</ki-button>
+  <ki-button type="button" variant="primary">Save</ki-button>
+</ki-stack>
+```
+
+## A wrapping row
+
+With `wrap`, items continue on a new flex line when they run out of room.
+In a row that creates another row. In a height-constrained column it creates
+another column.
+
+```html
+<ki-stack direction="row" gap="sm" wrap
+  style="max-inline-size: var(--ki-layout-spacing-26xl)">
+  <ki-button type="button" variant="secondary">Standard</ki-button>
+  <ki-button type="button" variant="secondary">Express</ki-button>
+  <ki-button type="button" variant="secondary">Pickup</ki-button>
+</ki-stack>
+```
+
+## Space between items
+
+Use `justify="between"` to put the subtotal label and amount at opposite
+edges of the row.
+
+```html
+<ki-stack direction="row" gap="sm" align="center" justify="between">
+  <span>Subtotal</span>
+  <strong>€42</strong>
 </ki-stack>
 ```
 
 Attributes:
-- `align` ("baseline" | "center" | "end" | "start" | "stretch", default 'stretch'): Cross-axis alignment, stretch by default.
+- `align` ("baseline" | "center" | "end" | "start" | "stretch", default 'stretch'): Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
 - `direction` ("column" | "row", default 'column'): Main axis, column by default.
 - `gap` ("10xl" | "11xl" | "12xl" | "13xl" | "14xl" | "15xl" | "16xl" | "17xl" | "18xl" | "19xl" | "20xl" | "21xl" | "22xl" | "23xl" | "24xl" | "25xl" | "26xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "lg" | "md" | "sm" | "xl" | "xs" | "xxs" | "zero", default 'md'): Kimen spacing step, md by default. Unsupported values keep the default gap.
-- `justify` ("between" | "center" | "end" | "start", default 'start'): Main-axis distribution, start by default. Use between to distribute spare space.
-- `wrap` (boolean, default false): Allow items to continue on a new line. Defaults to false.
+- `justify` ("between" | "center" | "end" | "start", default 'start'): Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
+- `wrap` (boolean, default false): Allows items to continue on a new flex line when space runs out. Defaults to false.
 
 Slots:
 - (default): The content in reading order. A direct child with data-grow takes a share of free space.
@@ -10555,6 +10597,7 @@ Events:
 Methods: none
 
 Other CSS custom properties:
+- `--ki-motion-distance-xs`: Motion travel distance xs (2px): hover-lift offsets. Default: `var(--ki-space-xxs)`.
 - `--ki-tab-icon-stacked-gap`: Gap from a stacked tab icon to its label. Default: `var(--ki-layout-spacing-xxs)`.
 - `--ki-tab-icon-stacked-min-block-size`: Minimum block size for a tab with a stacked icon. Default: `var(--ki-layout-spacing-18xl)`.
 - `--ki-tab-lg-font-size`: dimension used by the tab component for lg font size (Tab-nav-item 10048:1068 lg: UI/body-2). Default: onmars `var(--ki-typography-size-body-2)`, material3 `var(--ki-typography-size-body-1)`.

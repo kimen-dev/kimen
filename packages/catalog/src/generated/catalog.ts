@@ -1647,18 +1647,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-drawer": {
       readonly description: "An edge-aligned sheet for a focused task that keeps the current page in context.";
       readonly events: {
-        readonly "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. A scrim click reports detail.reason as 'backdrop'.";
+        readonly "ki-close": "Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it\ncan fire without a gesture. Call preventDefault() to keep it open, for example when\nedits are unsaved. The event carries the reason in detail.reason.";
       };
       readonly props: {
         readonly "close-label": {
           readonly type: "string";
           readonly description: "Accessible name for the built-in Close button. Translate this for localized interfaces.";
           readonly default: "Close";
-        };
-        readonly "close-on-backdrop": {
-          readonly type: "boolean";
-          readonly description: "Closes a modal drawer on a scrim click. Set close-on-backdrop=\"false\" to disable.";
-          readonly default: true;
         };
         readonly heading: {
           readonly type: "string";
@@ -4139,13 +4134,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts.";
     };
     readonly "ki-stack": {
-      readonly description: "A passive flex layout for content on one axis.";
+      readonly description: "An invisible flex container for one row or column with Kimen spacing steps.";
       readonly events: {};
       readonly props: {
         readonly align: {
           readonly type: "enum";
           readonly values: readonly ["baseline", "center", "end", "start", "stretch"];
-          readonly description: "Cross-axis alignment, stretch by default.";
+          readonly description: "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.";
           readonly default: "stretch";
         };
         readonly direction: {
@@ -4163,12 +4158,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly justify: {
           readonly type: "enum";
           readonly values: readonly ["between", "center", "end", "start"];
-          readonly description: "Main-axis distribution, start by default. Use between to distribute spare space.";
+          readonly description: "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.";
           readonly default: "start";
         };
         readonly wrap: {
           readonly type: "boolean";
-          readonly description: "Allow items to continue on a new line. Defaults to false.";
+          readonly description: "Allows items to continue on a new flex line when space runs out. Defaults to false.";
           readonly default: false;
         };
       };
@@ -4176,8 +4171,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "The content in reading order. A direct child with data-grow takes a share of free space.";
       };
       readonly tag: "ki-stack";
-      readonly whenNotToUse: "for page shells, painted grouping (use ki-card), or tabular data.";
-      readonly whenToUse: "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing.";
+      readonly whenNotToUse: "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.";
+      readonly whenToUse: "keep the same spacing in hand-written and generated layouts.";
     };
     readonly "ki-stat": {
       readonly description: "A key metric with an optional comparison against a reference period.";

@@ -590,6 +590,16 @@ export default defineConfig({
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
         }),
+        setMousePressed: defineBrowserCommand(async ({ iframe, page }, selector: string | null) => {
+          if (selector === null) {
+            await page.mouse.up();
+            return;
+          }
+          const bounds = await iframe.locator(selector).boundingBox();
+          if (!bounds) throw new Error(`Mouse target is not visible: ${selector}`);
+          await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+          await page.mouse.down();
+        }),
         resumeClock: defineBrowserCommand(async ({ page }) => {
           await page.clock.resume();
         }),

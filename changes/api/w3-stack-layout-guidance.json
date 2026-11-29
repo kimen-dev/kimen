@@ -1,0 +1,21 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-stack/attributes/align": "6243ff88998af506f94ed9948911d41f8f308a9d24be8607c2a242d798b99a8b",
+    "/packages/@kimen~1elements/components/ki-stack/attributes/justify": "b2bc220ceeaee46929e4d8485f197fb897258aca5185ec0c3ffce28c0e784006",
+    "/packages/@kimen~1elements/components/ki-stack/attributes/wrap": "3264a59759f6298c038fdfe2a97e2157443b651c4c55a30eb727c8d9f125823c",
+    "/packages/@kimen~1elements/components/ki-stack/description": "f1e6d76cee2c3bc01a8ca5d00907eb4013fd1c28dedb77e7b8acea9f5db2ff04",
+    "/packages/@kimen~1elements/components/ki-stack/properties/align": "6243ff88998af506f94ed9948911d41f8f308a9d24be8607c2a242d798b99a8b",
+    "/packages/@kimen~1elements/components/ki-stack/properties/justify": "b2bc220ceeaee46929e4d8485f197fb897258aca5185ec0c3ffce28c0e784006",
+    "/packages/@kimen~1elements/components/ki-stack/properties/wrap": "3264a59759f6298c038fdfe2a97e2157443b651c4c55a30eb727c8d9f125823c"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Clarify stack layout terms and inherited text alignment in published component guidance.",
+  "release": "minor",
+  "schemaVersion": 2
+}

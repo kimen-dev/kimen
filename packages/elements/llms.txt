@@ -129,7 +129,7 @@ methods, CSS custom properties and examples.
 - [ki-source](llms/ki-source.md): As a direct child of `ki-sources`.
 - [ki-sources](llms/ki-sources.md): To show the evidence behind an answer.
 - [ki-spinner](llms/ki-spinner.md): show brief inline activity such as saving a change or running a tool.
-- [ki-stack](llms/ki-stack.md): arrange content in a vertical sequence or a horizontal row with consistent token spacing.
+- [ki-stack](llms/ki-stack.md): keep the same spacing in hand-written and generated layouts.
 - [ki-stat](llms/ki-stat.md): Summarize one numeric metric in a dashboard or report.
 - [ki-status](llms/ki-status.md): mark a state with minimal footprint adjacent to (or overlaid on) the item it describes: presence on an avatar, health of a service list entry, connection state in a toolbar.
 - [ki-step](llms/ki-step.md): Place directly inside ki-stepper in task order.

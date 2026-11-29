@@ -1592,11 +1592,6 @@ export namespace Components {
          */
         "closeLabel"?: string;
         /**
-          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
-          * @default true
-         */
-        "closeOnBackdrop": boolean;
-        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -3877,15 +3872,14 @@ export namespace Components {
         "variant": 'ring' | 'dots';
     }
     /**
-     * A passive flex layout for content on one axis.
-     * @whenToUse arrange content in a vertical sequence or a horizontal row with
-     * consistent token spacing.
-     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
+     * An invisible flex container for one row or column with Kimen spacing steps.
+     * @whenToUse keep the same spacing in hand-written and generated layouts.
+     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface KiStack {
         /**
-          * Cross-axis alignment, stretch by default.
+          * Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
           * @default 'stretch'
          */
         "align": KiStackAlign;
@@ -3900,12 +3894,12 @@ export namespace Components {
          */
         "gap": KiLayoutGap;
         /**
-          * Main-axis distribution, start by default. Use between to distribute spare space.
+          * Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
           * @default 'start'
          */
         "justify": KiStackJustify;
         /**
-          * Allow items to continue on a new line. Defaults to false.
+          * Allows items to continue on a new flex line when space runs out. Defaults to false.
           * @default false
          */
         "wrap": boolean;
@@ -6689,10 +6683,9 @@ declare global {
         new (): HTMLKiSpinnerElement;
     };
     /**
-     * A passive flex layout for content on one axis.
-     * @whenToUse arrange content in a vertical sequence or a horizontal row with
-     * consistent token spacing.
-     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
+     * An invisible flex container for one row or column with Kimen spacing steps.
+     * @whenToUse keep the same spacing in hand-written and generated layouts.
+     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface HTMLKiStackElement extends Components.KiStack, HTMLStencilElement {
@@ -8865,11 +8858,6 @@ declare namespace LocalJSX {
          */
         "closeLabel"?: string;
         /**
-          * Closes a modal drawer on a scrim click. Set close-on-backdrop="false" to disable.
-          * @default true
-         */
-        "closeOnBackdrop"?: boolean;
-        /**
           * Title and accessible name. Provide a heading whenever the drawer opens.
          */
         "heading": string;
@@ -8879,7 +8867,7 @@ declare namespace LocalJSX {
          */
         "modal"?: boolean;
         /**
-          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. A scrim click reports detail.reason as 'backdrop'.
+          * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it can fire without a gesture. Call preventDefault() to keep it open, for example when edits are unsaved. The event carries the reason in detail.reason.
          */
         "onKi-close"?: (event: KiDrawerCustomEvent<KiDrawerCloseDetail>) => void;
         /**
@@ -11312,15 +11300,14 @@ declare namespace LocalJSX {
         "variant"?: 'ring' | 'dots';
     }
     /**
-     * A passive flex layout for content on one axis.
-     * @whenToUse arrange content in a vertical sequence or a horizontal row with
-     * consistent token spacing.
-     * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
+     * An invisible flex container for one row or column with Kimen spacing steps.
+     * @whenToUse keep the same spacing in hand-written and generated layouts.
+     * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
      * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
      */
     interface KiStack {
         /**
-          * Cross-axis alignment, stretch by default.
+          * Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.
           * @default 'stretch'
          */
         "align"?: KiStackAlign;
@@ -11335,12 +11322,12 @@ declare namespace LocalJSX {
          */
         "gap"?: KiLayoutGap;
         /**
-          * Main-axis distribution, start by default. Use between to distribute spare space.
+          * Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
           * @default 'start'
          */
         "justify"?: KiStackJustify;
         /**
-          * Allow items to continue on a new line. Defaults to false.
+          * Allows items to continue on a new flex line when space runs out. Defaults to false.
           * @default false
          */
         "wrap"?: boolean;
@@ -12715,7 +12702,6 @@ declare namespace LocalJSX {
         "open": boolean;
         "size": string;
         "modal": boolean;
-        "closeOnBackdrop": boolean;
         "closeLabel": string;
     }
     interface KiEmptyStateAttributes {
@@ -14269,10 +14255,9 @@ declare module "@stencil/core" {
              */
             "ki-spinner": LocalJSX.IntrinsicElements["ki-spinner"] & JSXBase.HTMLAttributes<HTMLKiSpinnerElement>;
             /**
-             * A passive flex layout for content on one axis.
-             * @whenToUse arrange content in a vertical sequence or a horizontal row with
-             * consistent token spacing.
-             * @whenNotToUse for page shells, painted grouping (use ki-card), or tabular data.
+             * An invisible flex container for one row or column with Kimen spacing steps.
+             * @whenToUse keep the same spacing in hand-written and generated layouts.
+             * @whenNotToUse use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.
              * @cssprop --ki-stack-gap - The default gap on the host. An explicit non-default gap selects a semantic spacing step.
              */
             "ki-stack": LocalJSX.IntrinsicElements["ki-stack"] & JSXBase.HTMLAttributes<HTMLKiStackElement>;
