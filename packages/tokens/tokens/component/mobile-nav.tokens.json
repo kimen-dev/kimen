@@ -38,11 +38,11 @@
         "$description": "Inline padding inside the floating bar."
       },
       "floating-radius": {
-        "$value": "{ki.radius.round}",
-        "$description": "Floating bar pill shape."
+        "$value": "{ki.card.radius}",
+        "$description": "Floating bar corner radius."
       },
       "floating-shadow": {
-        "$value": "{ki.elevation.e4}",
+        "$value": "{ki.elevation.e3}",
         "$description": "Elevation of the floating bar."
       },
       "font-family": {
@@ -50,12 +50,12 @@
         "$description": "Typeface for the bar and its destination labels."
       },
       "indicator-bg": {
-        "$value": "{ki.surface.primary-low-em}",
+        "$value": "{ki.surface.transparent}",
         "$description": "Fill behind the current destination icon."
       },
       "indicator-fg": {
-        "$value": "{ki.text.primary-high-em}",
-        "$description": "Icon ink on the current destination fill."
+        "$value": "{ki.mobile-nav-item.current-fg}",
+        "$description": "Ink of the current destination icon."
       },
       "indicator-inline-size": {
         "$value": "{ki.navigation-bar.indicator-inline-size}",
@@ -66,8 +66,12 @@
         "$description": "Current icon pill height."
       },
       "indicator-radius": {
-        "$value": "{ki.radius.round}",
-        "$description": "Current icon pill corner radius."
+        "$value": "{ki.space.zero}",
+        "$description": "Corner radius of the current icon indicator."
+      },
+      "indicator-outline-width": {
+        "$value": "{ki.space.zero}",
+        "$description": "Outline width of the current icon indicator."
       }
     }
   }

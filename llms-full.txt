@@ -6609,7 +6609,7 @@ use one app breakpoint to hide this bar and show the wider navigation.
 
 Attributes:
 - `label` (string, default 'Main'): Accessible name of the landmark. Supply a distinct name when the page has more than one navigation landmark.
-- `variant` ("fixed" | "floating", default 'fixed'): Place the bar edge to edge or inset it as a raised pill.
+- `variant` ("fixed" | "floating", default 'fixed'): Place the bar edge to edge or inset it as a raised surface.
 
 Slots:
 - (default): Three to five direct ki-mobile-nav-item destinations.
@@ -6630,10 +6630,11 @@ CSS custom properties:
 - `--ki-mobile-nav-floating-bg`: Floating bar surface. Default: `var(--ki-surface-raised)`.
 - `--ki-mobile-nav-floating-inset`: Space beside and below the floating bar. Default: `var(--ki-navigation-bar-bar-inset)`.
 - `--ki-mobile-nav-floating-padding`: Inline padding inside the floating bar. Default: `var(--ki-navigation-bar-bar-padding)`.
-- `--ki-mobile-nav-floating-radius`: Floating bar pill shape. Default: `var(--ki-radius-round)`.
-- `--ki-mobile-nav-floating-shadow`: Elevation of the floating bar. Default: `var(--ki-elevation-e4)`.
+- `--ki-mobile-nav-floating-radius`: Floating bar corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-round)`.
+- `--ki-mobile-nav-floating-shadow`: Elevation of the floating bar. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-mobile-nav-height`: Minimum height before the safe area and border are added. Default: `var(--ki-navigation-bar-bar-height)`.
+- `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: `var(--ki-navigation-bar-destination-target)`.
 
 ### ki-mobile-nav-item
@@ -6671,7 +6672,7 @@ Slots:
 - (default): Visible destination text. Use plain text or noninteractive phrasing content.
 
 Parts:
-- `indicator`: The icon well painted on the current destination.
+- `indicator`: The icon holder and optional current destination pill.
 - `label`: The always-visible destination label.
 - `link`: The native anchor and focus target.
 
@@ -6679,26 +6680,40 @@ Events: none
 
 Methods: none
 
-CSS custom properties:
+Other CSS custom properties:
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-mobile-nav-border-width`: Bar border width. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
-- `--ki-mobile-nav-indicator-bg`: Fill behind the current destination icon. Default: `var(--ki-surface-primary-low-em)`.
+- `--ki-mobile-nav-indicator-bg`: Fill behind the current destination icon. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-primary-low-em)`.
 - `--ki-mobile-nav-indicator-block-size`: Current icon pill height. Default: `var(--ki-navigation-bar-indicator-block-size)`.
-- `--ki-mobile-nav-indicator-fg`: Icon ink on the current destination fill. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-mobile-nav-indicator-fg`: Ink of the current destination icon. Default: onmars `var(--ki-mobile-nav-item-current-fg)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-mobile-nav-indicator-inline-size`: Current icon pill width. Default: `var(--ki-navigation-bar-indicator-inline-size)`.
-- `--ki-mobile-nav-indicator-radius`: Current icon pill corner radius. Default: `var(--ki-radius-round)`.
-- `--ki-mobile-nav-item-current-fg`: Label ink of the current destination on the fixed or floating bar. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-mobile-nav-indicator-outline-width`: Outline width of the current icon indicator. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-mobile-nav-border-width)`.
+- `--ki-mobile-nav-indicator-radius`: Corner radius of the current icon indicator. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-radius-round)`.
+- `--ki-mobile-nav-item-current-bg`: Current destination background. Default: onmars `var(--ki-sidebar-item-current-bg)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-mobile-nav-item-current-fg`: Current destination ink. Default: onmars `var(--ki-sidebar-item-current-fg)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-mobile-nav-item-fg`: Foreground ink of an inactive destination on the fixed or floating bar. Default: `var(--ki-text-supporting)`.
-- `--ki-mobile-nav-item-focus-radius`: Corner radius of the keyboard focus indication. Default: `var(--ki-corner-control)`.
 - `--ki-mobile-nav-item-font-size`: Destination label font size. Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-mobile-nav-item-font-weight`: Destination label font weight. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-mobile-nav-item-gap`: Gap between the glyph and its label. Default: `var(--ki-navigation-bar-destination-gap)`.
 - `--ki-mobile-nav-item-icon-size`: Destination glyph size. Default: `var(--ki-glyph-size-md)`.
 - `--ki-mobile-nav-item-line-height`: Destination label line height. Default: `var(--ki-typography-line-height-caption-1)`.
+- `--ki-mobile-nav-item-margin-block`: Inset above and below a destination. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-zero)`.
+- `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
+- `--ki-mobile-nav-item-motion-duration`: Duration of destination colour transitions. Default: onmars `var(--ki-motion-duration-fast)`, material3 `var(--ki-motion-duration-instant)`.
+- `--ki-mobile-nav-item-radius`: Destination corner radius. Default: onmars `var(--ki-sidebar-item-radius)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: `var(--ki-navigation-bar-destination-target)`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
+#### CSS custom properties by variant and state
+
+| Variant | Tone | State | Token | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| — | — | active | `--ki-mobile-nav-item-active-bg` | onmars `var(--ki-sidebar-item-hover-bg)`, material3 `var(--ki-surface-transparent)` | Pressed destination background. |
+| — | — | focus | `--ki-mobile-nav-item-focus-radius` | onmars `var(--ki-mobile-nav-item-radius)`, material3 `var(--ki-corner-control)` | Corner radius of the keyboard focus indication. |
+| — | — | hover | `--ki-mobile-nav-item-hover-bg` | onmars `var(--ki-sidebar-item-hover-bg)`, material3 `var(--ki-surface-transparent)` | Hovered destination background. |
+| — | — | hover | `--ki-mobile-nav-item-hover-fg` | onmars `var(--ki-sidebar-item-hover-fg)`, material3 `var(--ki-mobile-nav-item-fg)` | Hovered or pressed destination ink. |
 
 ### ki-note
 

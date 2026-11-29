@@ -32043,7 +32043,7 @@
           "mutable": false,
           "attr": "variant",
           "reflectToAttr": true,
-          "docs": "Place the bar edge to edge or inset it as a raised pill.",
+          "docs": "Place the bar edge to edge or inset it as a raised surface.",
           "docsTags": [
             {
               "name": "default",
@@ -32130,13 +32130,15 @@
         },
         {
           "name": "--ki-mobile-nav-floating-radius",
-          "description": "Floating bar pill shape.",
-          "default": "var(--ki-radius-round)"
+          "description": "Floating bar corner radius.",
+          "default": "var(--ki-card-radius)",
+          "material3Default": "var(--ki-radius-round)"
         },
         {
           "name": "--ki-mobile-nav-floating-shadow",
           "description": "Elevation of the floating bar.",
-          "default": "var(--ki-elevation-e4)"
+          "default": "var(--ki-elevation-e3)",
+          "material3Default": "var(--ki-elevation-e4)"
         },
         {
           "name": "--ki-mobile-nav-font-family",
@@ -32147,6 +32149,12 @@
           "name": "--ki-mobile-nav-height",
           "description": "Minimum height before the safe area and border are added.",
           "default": "var(--ki-navigation-bar-bar-height)"
+        },
+        {
+          "name": "--ki-mobile-nav-item-margin-inline",
+          "description": "Inset beside a destination.",
+          "default": "var(--ki-space-xxs)",
+          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-mobile-nav-item-target-min",
@@ -32179,7 +32187,7 @@
         },
         {
           "name": "part",
-          "text": "indicator - The icon well painted on the current destination."
+          "text": "indicator - The icon holder and optional current destination pill."
         },
         {
           "name": "part",
@@ -32344,7 +32352,7 @@
       "parts": [
         {
           "name": "indicator",
-          "docs": "The icon well painted on the current destination."
+          "docs": "The icon holder and optional current destination pill."
         },
         {
           "name": "label",
@@ -32392,7 +32400,8 @@
         {
           "name": "--ki-mobile-nav-indicator-bg",
           "description": "Fill behind the current destination icon.",
-          "default": "var(--ki-surface-primary-low-em)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-primary-low-em)"
         },
         {
           "name": "--ki-mobile-nav-indicator-block-size",
@@ -32401,8 +32410,9 @@
         },
         {
           "name": "--ki-mobile-nav-indicator-fg",
-          "description": "Icon ink on the current destination fill.",
-          "default": "var(--ki-text-primary-high-em)"
+          "description": "Ink of the current destination icon.",
+          "default": "var(--ki-mobile-nav-item-current-fg)",
+          "material3Default": "var(--ki-text-primary-high-em)"
         },
         {
           "name": "--ki-mobile-nav-indicator-inline-size",
@@ -32410,14 +32420,34 @@
           "default": "var(--ki-navigation-bar-indicator-inline-size)"
         },
         {
+          "name": "--ki-mobile-nav-indicator-outline-width",
+          "description": "Outline width of the current icon indicator.",
+          "default": "var(--ki-space-zero)",
+          "material3Default": "var(--ki-mobile-nav-border-width)"
+        },
+        {
           "name": "--ki-mobile-nav-indicator-radius",
-          "description": "Current icon pill corner radius.",
-          "default": "var(--ki-radius-round)"
+          "description": "Corner radius of the current icon indicator.",
+          "default": "var(--ki-space-zero)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-mobile-nav-item-active-bg",
+          "description": "Pressed destination background.",
+          "default": "var(--ki-sidebar-item-hover-bg)",
+          "material3Default": "var(--ki-surface-transparent)"
+        },
+        {
+          "name": "--ki-mobile-nav-item-current-bg",
+          "description": "Current destination background.",
+          "default": "var(--ki-sidebar-item-current-bg)",
+          "material3Default": "var(--ki-surface-transparent)"
         },
         {
           "name": "--ki-mobile-nav-item-current-fg",
-          "description": "Label ink of the current destination on the fixed or floating bar.",
-          "default": "var(--ki-text-primary-high-em)"
+          "description": "Current destination ink.",
+          "default": "var(--ki-sidebar-item-current-fg)",
+          "material3Default": "var(--ki-text-primary-high-em)"
         },
         {
           "name": "--ki-mobile-nav-item-fg",
@@ -32427,7 +32457,8 @@
         {
           "name": "--ki-mobile-nav-item-focus-radius",
           "description": "Corner radius of the keyboard focus indication.",
-          "default": "var(--ki-corner-control)"
+          "default": "var(--ki-mobile-nav-item-radius)",
+          "material3Default": "var(--ki-corner-control)"
         },
         {
           "name": "--ki-mobile-nav-item-font-size",
@@ -32445,6 +32476,18 @@
           "default": "var(--ki-navigation-bar-destination-gap)"
         },
         {
+          "name": "--ki-mobile-nav-item-hover-bg",
+          "description": "Hovered destination background.",
+          "default": "var(--ki-sidebar-item-hover-bg)",
+          "material3Default": "var(--ki-surface-transparent)"
+        },
+        {
+          "name": "--ki-mobile-nav-item-hover-fg",
+          "description": "Hovered or pressed destination ink.",
+          "default": "var(--ki-sidebar-item-hover-fg)",
+          "material3Default": "var(--ki-mobile-nav-item-fg)"
+        },
+        {
           "name": "--ki-mobile-nav-item-icon-size",
           "description": "Destination glyph size.",
           "default": "var(--ki-glyph-size-md)"
@@ -32455,14 +32498,71 @@
           "default": "var(--ki-typography-line-height-caption-1)"
         },
         {
+          "name": "--ki-mobile-nav-item-margin-block",
+          "description": "Inset above and below a destination.",
+          "default": "var(--ki-space-xs)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-mobile-nav-item-margin-inline",
+          "description": "Inset beside a destination.",
+          "default": "var(--ki-space-xxs)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-mobile-nav-item-motion-duration",
+          "description": "Duration of destination colour transitions.",
+          "default": "var(--ki-motion-duration-fast)",
+          "material3Default": "var(--ki-motion-duration-instant)"
+        },
+        {
+          "name": "--ki-mobile-nav-item-radius",
+          "description": "Destination corner radius.",
+          "default": "var(--ki-sidebar-item-radius)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
           "name": "--ki-mobile-nav-item-target-min",
           "description": "Minimum block and inline link target size.",
           "default": "var(--ki-navigation-bar-destination-target)"
         },
         {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
           "name": "--ki-typography-visually-hidden-size",
           "description": "Nonzero edge for clipped text available to assistive technology.",
           "default": "var(--ki-size-border-hairline)"
+        }
+      ],
+      "tokenStates": [
+        {
+          "variant": null,
+          "tone": null,
+          "state": "active",
+          "tokens": [
+            "--ki-mobile-nav-item-active-bg"
+          ]
+        },
+        {
+          "variant": null,
+          "tone": null,
+          "state": "focus",
+          "tokens": [
+            "--ki-mobile-nav-item-focus-radius"
+          ]
+        },
+        {
+          "variant": null,
+          "tone": null,
+          "state": "hover",
+          "tokens": [
+            "--ki-mobile-nav-item-hover-bg",
+            "--ki-mobile-nav-item-hover-fg"
+          ]
         }
       ]
     },

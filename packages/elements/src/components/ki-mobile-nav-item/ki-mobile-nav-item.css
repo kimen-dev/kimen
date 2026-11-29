@@ -24,8 +24,11 @@ a {
   justify-content: center;
   min-inline-size: var(--ki-mobile-nav-item-target-min);
   min-block-size: var(--ki-mobile-nav-item-target-min);
+  margin-block: var(--ki-mobile-nav-item-margin-block);
+  margin-inline: var(--ki-mobile-nav-item-margin-inline);
   padding-block: var(--ki-mobile-nav-item-gap);
   box-sizing: border-box;
+  border-radius: var(--ki-mobile-nav-item-radius);
   color: inherit;
   text-align: center;
   text-decoration: none;
@@ -35,6 +38,30 @@ a:focus-visible {
   border-radius: var(--ki-mobile-nav-item-focus-radius);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
+}
+
+a[aria-current="page"] {
+  background-color: var(--ki-mobile-nav-item-current-bg);
+}
+
+@media (hover: hover) {
+  a:not([aria-current]):hover {
+    background-color: var(--ki-mobile-nav-item-hover-bg);
+    color: var(--_mobile-nav-hover-fg, var(--ki-mobile-nav-item-hover-fg));
+  }
+}
+
+a:not([aria-current]):active {
+  background-color: var(--ki-mobile-nav-item-active-bg);
+  color: var(--_mobile-nav-hover-fg, var(--ki-mobile-nav-item-hover-fg));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition:
+      background-color var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard),
+      color var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard);
+  }
 }
 
 [part="label"] {
@@ -63,10 +90,15 @@ a:focus-visible {
 }
 
 :host([current]) [part="indicator"] {
+  --_mobile-nav-indicator-outline-width: var(
+    --ki-mobile-nav-indicator-outline-width,
+    var(--ki-mobile-nav-border-width)
+  );
+
   background-color: var(--ki-mobile-nav-indicator-bg);
   color: var(--ki-mobile-nav-indicator-fg);
-  outline: var(--ki-mobile-nav-border-width) solid currentcolor;
-  outline-offset: calc(-1 * var(--ki-mobile-nav-border-width));
+  outline: var(--_mobile-nav-indicator-outline-width) solid currentcolor;
+  outline-offset: calc(-1 * var(--_mobile-nav-indicator-outline-width));
 }
 
 ki-counter {
@@ -77,6 +109,8 @@ ki-counter {
 
 @media (forced-colors: active) {
   a {
+    --_mobile-nav-hover-fg: LinkText;
+
     color: LinkText;
   }
 

@@ -6,8 +6,34 @@
         "$description": "Foreground ink of an inactive destination on the fixed or floating bar."
       },
       "current-fg": {
-        "$value": "{ki.text.primary-high-em}",
-        "$description": "Label ink of the current destination on the fixed or floating bar."
+        "$value": "{ki.text.primary-high-em}"
+      },
+      "hover-bg": {
+        "$value": "{ki.surface.transparent}"
+      },
+      "hover-fg": {
+        "$value": "{ki.mobile-nav-item.fg}"
+      },
+      "active-bg": {
+        "$value": "{ki.surface.transparent}"
+      },
+      "current-bg": {
+        "$value": "{ki.surface.transparent}"
+      },
+      "radius": {
+        "$value": "{ki.space.zero}"
+      },
+      "margin-block": {
+        "$value": "{ki.space.zero}"
+      },
+      "margin-inline": {
+        "$value": "{ki.space.zero}"
+      },
+      "motion-duration": {
+        "$value": "{ki.motion.duration.instant}"
+      },
+      "focus-radius": {
+        "$value": "{ki.corner.control}"
       }
     }
   }

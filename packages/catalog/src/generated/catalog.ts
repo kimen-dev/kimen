@@ -2779,7 +2779,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly variant: {
           readonly type: "enum";
           readonly values: readonly ["fixed", "floating"];
-          readonly description: "Place the bar edge to edge or inset it as a raised pill.";
+          readonly description: "Place the bar edge to edge or inset it as a raised surface.";
           readonly default: "fixed";
         };
       };

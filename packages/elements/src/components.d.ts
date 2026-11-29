@@ -2614,7 +2614,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Place the bar edge to edge or inset it as a raised pill.
+          * Place the bar edge to edge or inset it as a raised surface.
           * @default 'fixed'
          */
         "variant": KiMobileNavVariant;
@@ -9954,7 +9954,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Place the bar edge to edge or inset it as a raised pill.
+          * Place the bar edge to edge or inset it as a raised surface.
           * @default 'fixed'
          */
         "variant"?: KiMobileNavVariant;

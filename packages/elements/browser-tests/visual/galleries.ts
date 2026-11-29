@@ -1,8 +1,7 @@
 // Deterministic per-component state galleries for the visual-regression
 // suite (Art. X). One gallery composes every static state worth guarding
 // (variants, tones, sizes, disabled, slots, programmatic focus-visible) so
-// each component x theme costs exactly one PNG. Hover and animated states
-// stay out of v1: the capture mechanism cannot make them deterministic.
+// each component x theme costs exactly one PNG.
 // Keep gallery text within the vendored fonts' glyph coverage. Onmars uses
 // Instrument Sans and Newsreader, and Material 3 uses Roboto.
 
@@ -15,6 +14,8 @@ export interface VisualGallery {
    * caret-free (no text fields: a blinking caret never stabilizes).
    */
   focusFirst?: boolean;
+  /** Move the real pointer to one stable destination in the onmars capture. */
+  hoverOnmars?: () => Promise<void>;
   html: string;
   /** Extra block size so top-layer or popup content stays inside the capture. */
   minHeight?: number;

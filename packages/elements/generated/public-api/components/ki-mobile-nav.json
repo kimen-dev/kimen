@@ -12,7 +12,7 @@
       "variant": {
         "default": "'fixed'",
         "deprecatedSince": null,
-        "description": "Place the bar edge to edge or inset it as a raised pill.",
+        "description": "Place the bar edge to edge or inset it as a raised surface.",
         "replacement": null,
         "required": false,
         "type": "\"fixed\" | \"floating\""
@@ -86,7 +86,7 @@
       "--ki-mobile-nav-floating-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Floating bar pill shape.",
+        "description": "Floating bar corner radius.",
         "replacement": null,
         "required": false,
         "type": null
@@ -111,6 +111,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum height before the safe area and border are added.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-mobile-nav-item-margin-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset beside a destination.",
         "replacement": null,
         "required": false,
         "type": null
@@ -149,7 +157,7 @@
       "variant": {
         "default": "'fixed'",
         "deprecatedSince": null,
-        "description": "Place the bar edge to edge or inset it as a raised pill.",
+        "description": "Place the bar edge to edge or inset it as a raised surface.",
         "replacement": null,
         "required": false,
         "type": "\"fixed\" | \"floating\""

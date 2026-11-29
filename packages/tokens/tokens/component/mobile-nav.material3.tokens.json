@@ -14,8 +14,19 @@
         "$description": "Fill behind the current destination icon."
       },
       "indicator-fg": {
-        "$value": "{ki.text.primary-high-em}",
-        "$description": "Icon ink on the current destination fill."
+        "$value": "{ki.text.primary-high-em}"
+      },
+      "floating-radius": {
+        "$value": "{ki.radius.round}"
+      },
+      "floating-shadow": {
+        "$value": "{ki.elevation.e4}"
+      },
+      "indicator-radius": {
+        "$value": "{ki.radius.round}"
+      },
+      "indicator-outline-width": {
+        "$value": "{ki.mobile-nav.border-width}"
       }
     }
   }

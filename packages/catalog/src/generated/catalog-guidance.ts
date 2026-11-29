@@ -1051,7 +1051,7 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "label": "Accessible name of the landmark. Supply a distinct name when the page\nhas more than one navigation landmark.",
-      "variant": "Place the bar edge to edge or inset it as a raised pill."
+      "variant": "Place the bar edge to edge or inset it as a raised surface."
     },
     "slots": {
       "": "Three to five direct ki-mobile-nav-item destinations."

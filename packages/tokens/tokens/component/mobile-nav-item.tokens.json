@@ -5,9 +5,46 @@
         "$value": "{ki.text.supporting}",
         "$description": "Foreground ink of an inactive destination on the fixed or floating bar."
       },
+      "hover-bg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.hover.bg}",
+        "$description": "Hovered destination background."
+      },
+      "hover-fg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.hover.fg}",
+        "$description": "Hovered or pressed destination ink."
+      },
+      "active-bg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.hover.bg}",
+        "$description": "Pressed destination background."
+      },
+      "current-bg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.current.bg}",
+        "$description": "Current destination background."
+      },
       "current-fg": {
-        "$value": "{ki.text.primary-high-em}",
-        "$description": "Label ink of the current destination on the fixed or floating bar."
+        "$type": "color",
+        "$value": "{ki.sidebar.item.current.fg}",
+        "$description": "Current destination ink."
+      },
+      "radius": {
+        "$value": "{ki.sidebar.item.radius}",
+        "$description": "Destination corner radius."
+      },
+      "margin-block": {
+        "$value": "{ki.space.xs}",
+        "$description": "Inset above and below a destination."
+      },
+      "margin-inline": {
+        "$value": "{ki.space.xxs}",
+        "$description": "Inset beside a destination."
+      },
+      "motion-duration": {
+        "$value": "{ki.motion.duration.fast}",
+        "$description": "Duration of destination colour transitions."
       },
       "target-min": {
         "$value": "{ki.navigation-bar.destination-target}",
@@ -18,7 +55,7 @@
         "$description": "Gap between the glyph and its label."
       },
       "focus-radius": {
-        "$value": "{ki.corner.control}",
+        "$value": "{ki.mobile-nav-item.radius}",
         "$description": "Corner radius of the keyboard focus indication."
       },
       "icon-size": {

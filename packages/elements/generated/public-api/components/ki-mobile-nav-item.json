@@ -94,7 +94,7 @@
       "--ki-mobile-nav-indicator-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Icon ink on the current destination fill.",
+        "description": "Ink of the current destination icon.",
         "replacement": null,
         "required": false,
         "type": null
@@ -107,10 +107,34 @@
         "required": false,
         "type": null
       },
+      "--ki-mobile-nav-indicator-outline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline width of the current icon indicator.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-mobile-nav-indicator-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Current icon pill corner radius.",
+        "description": "Corner radius of the current icon indicator.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-mobile-nav-item-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed destination background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-mobile-nav-item-current-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current destination background.",
         "replacement": null,
         "required": false,
         "type": null
@@ -118,7 +142,7 @@
       "--ki-mobile-nav-item-current-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Label ink of the current destination on the fixed or floating bar.",
+        "description": "Current destination ink.",
         "replacement": null,
         "required": false,
         "type": null
@@ -163,6 +187,22 @@
         "required": false,
         "type": null
       },
+      "--ki-mobile-nav-item-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered destination background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-mobile-nav-item-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered or pressed destination ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-mobile-nav-item-icon-size": {
         "default": null,
         "deprecatedSince": null,
@@ -179,10 +219,50 @@
         "required": false,
         "type": null
       },
+      "--ki-mobile-nav-item-margin-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset above and below a destination.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-mobile-nav-item-margin-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset beside a destination.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-mobile-nav-item-motion-duration": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Duration of destination colour transitions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-mobile-nav-item-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Destination corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-mobile-nav-item-target-min": {
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum block and inline link target size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
         "replacement": null,
         "required": false,
         "type": null
@@ -203,7 +283,7 @@
       "indicator": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The icon well painted on the current destination.",
+        "description": "The icon holder and optional current destination pill.",
         "replacement": null,
         "required": false,
         "type": null
