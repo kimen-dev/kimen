@@ -28,9 +28,11 @@ import {
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { parseCandidateOptions, runCandidateCli } from '../release/candidate-cli.mjs';
 import {
+  parseInfrastructureArguments,
   runInfrastructureCli,
   runInfrastructureTests,
   selectInfrastructureTestFiles,
+  selectWorkflowTestFiles,
 } from '../run-infra-tests.mjs';
 
 const group = { id: 'ki-alert', members: ['ki-alert', 'ki-button'] };
@@ -868,4 +870,87 @@ it('discovers infrastructure entries and assigns their child status to the CLI',
   expect(exitCodes).toEqual([4]);
   expect(calls[0][0]).toBe('read');
   expect(calls[1][0]).toBe('execute');
+});
+
+it('selects the infrastructure tests that name the workflow directory unless marked data only', async () => {
+  const sources = new Map([
+    ['b.test.mjs', "read('.github/workflows/ci.yml');\n"],
+    ['a.test.mjs', "readdir('.github/workflows');\n"],
+    ['data.test.mjs', "// @workflows: data only\nconst path = '.github/workflows/release.yml';\n"],
+    ['inline.test.mjs', "const path = '.github/workflows/ci.yml'; // @workflows: data only\n"],
+    ['near.test.mjs', "read('.github/workflowsets/ci.yml');\n"],
+    ['plain.test.mjs', "read('package.json');\n"],
+    ['consumer-contract.test.mjs', "read('.github/workflows/ci.yml');\n"],
+    ['helper.mjs', "read('.github/workflows/ci.yml');\n"],
+  ]);
+  const reads = [];
+
+  expect(
+    await selectWorkflowTestFiles([...sources.keys()], async (file) => {
+      reads.push(file);
+      return sources.get(file);
+    }),
+  ).toEqual(['a.test.mjs', 'b.test.mjs', 'inline.test.mjs']);
+  expect(reads.toSorted()).toEqual([
+    'a.test.mjs',
+    'b.test.mjs',
+    'data.test.mjs',
+    'inline.test.mjs',
+    'near.test.mjs',
+    'plain.test.mjs',
+  ]);
+});
+
+it('accepts no argument or --workflows alone', () => {
+  expect(parseInfrastructureArguments([])).toEqual({ workflows: false });
+  expect(parseInfrastructureArguments(['--workflows'])).toEqual({ workflows: true });
+  for (const arguments_ of [['--workflow'], ['--workflows', '--workflows'], ['extra']]) {
+    expect(() => parseInfrastructureArguments(arguments_)).toThrowError(
+      'usage: run-infra-tests.mjs [--workflows]',
+    );
+  }
+});
+
+it('runs only the workflow tests under --workflows, read from the tests directory', async () => {
+  const testsDirectory = resolve(import.meta.dirname, '../tests');
+  const reads = [];
+  const calls = [];
+  const result = await runInfrastructureCli({
+    arguments_: ['--workflows'],
+    listDirectory: async () => ['plain.test.mjs', 'reads.test.mjs'],
+    readText: async (path) => {
+      reads.push(path);
+      return path.endsWith('reads.test.mjs') ? "read('.github/workflows/ci.yml');\n" : '';
+    },
+    execute: (_command, args) => {
+      calls.push(args);
+      return { status: 0 };
+    },
+    executable: '/node',
+  });
+
+  expect(result).toEqual({ files: ['reads.test.mjs'], status: 0 });
+  expect(reads.toSorted()).toEqual([
+    join(testsDirectory, 'plain.test.mjs'),
+    join(testsDirectory, 'reads.test.mjs'),
+  ]);
+  expect(calls).toEqual([['--test', join(testsDirectory, 'reads.test.mjs')]]);
+});
+
+it('rejects an unknown argument before it lists or runs anything', async () => {
+  const calls = [];
+  await expect(
+    runInfrastructureCli({
+      arguments_: ['--all'],
+      listDirectory: async () => {
+        calls.push('list');
+        return ['a.test.mjs'];
+      },
+      execute: () => {
+        calls.push('execute');
+        return { status: 0 };
+      },
+    }),
+  ).rejects.toThrowError('usage: run-infra-tests.mjs [--workflows]');
+  expect(calls).toEqual([]);
 });
