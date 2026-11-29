@@ -7,6 +7,9 @@
   },
   "catalog": true,
   "sizeBudget": {
+    "mcpApps": {
+      "raw": 25
+    },
     "mcpServer": {
       "raw": 13834
     },
