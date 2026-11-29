@@ -7,6 +7,30 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [Unreleased]
+
+### Added
+
+- **tokens:** Check a theme before shipping it with `npx @kimen/tokens check-theme theme.css`, the `kimen-tokens` bin, `checkTheme` from `@kimen/tokens/check-theme`, or the `check_theme` tool of `kimen-mcp`. It reports unknown token names, values a token can never take (including bare zeros used in CSS math), mode overrides and component tokens Kimen never reads (spec 171).
+- **elements:** Theme what integrators had to override by hand: outline and toggle hover, `--ki-button-inline-size` for choice cards, top-nav links gap and alignment, `ki-switch` label size and an `end` slot for settings rows, `ki-code-block` `header-hidden` and `--ki-code-keyword-weight`, `ki-link` hover ink, weight and an `end` slot. 96 component tokens that themes could set but no component read now take effect, among them the pressed palettes of every button variant.
+- **docs:** Component contracts list each token's Onmars and Material 3 default and group state tokens by variant, tone and state.
+
+### Changed
+
+**Migrating from 0.6.0**
+
+- **Boolean attributes:** the exact string `"false"` is false on every component, a bare or other present value is true, and removing the attribute restores the default. On most components `attr="false"` used to turn the property on; it now turns it off.
+- **Outline and toggle buttons** now respond to hover. Move hover overrides to `--ki-button-outline-hover-*` or `--ki-icon-button-outline-hover-*`; replace width overrides on a choice card's button part with `--ki-button-inline-size: 100%`.
+- **Slotted icons** draw at the containing component's icon-size token, which wins over the icon's `size` attribute in those slots.
+- **`ki-top-nav` with `collapse-at="none"`** moves its links to a full-width row below the brand and actions when they do not fit, so the header can grow taller.
+- **Onmars toast dismiss** uses neutral ink: set `--ki-toast-dismiss-fg: var(--ki-text-primary-high-em)` to keep the primary ink. **Onmars display weights** resolve to 500, the weight Newsreader ships.
+- **`ki-confirmation`** needs explicit `approve-label` and `deny-label` (`approveLabel` and `denyLabel` in generated specs); development builds warn when one is missing.
+- **Removed tokens:** replace `--ki-input-focus-border` with `--ki-input-focus-ring-color`, `--ki-textarea-focus-border` with `--ki-textarea-focus-ring-color`, and `--ki-select-listbox-elevation` with `--ki-select-listbox-shadow`.
+
+### Fixed
+
+- **elements:** `ki-dialog` stays open when it is reopened before the browser reports the previous close.
+
 ## [0.6.0] - 2026-11-27
 
 ### Added
