@@ -134,3 +134,52 @@ Feature: ki-date-picker selects a date or date range
     Given a touch-density calendar on a coarse-pointer device
     When the user opens the calendar
     Then the day targets are at least 44 CSS pixels in both dimensions
+
+  # S20
+  Scenario: Month arrows respect a single-month date range
+    Given the open calendar is limited to November 2026
+    When the user clicks either month arrow
+    Then both arrows are disabled and November 2026 stays visible
+
+  # S21
+  Scenario: Disabled month arrows remain discoverable by keyboard
+    Given the open calendar is limited to November 2026
+    When the user tabs to and activates either month arrow
+    Then focus stays on that arrow and November 2026 stays visible
+
+  # S22
+  Scenario: A short window leaves room to scroll the calendar
+    Given a date field at the top of a 200 CSS pixel tall window
+    When the user opens the calendar
+    Then the calendar fills the available window height between its margins
+    And all weeks and actions are reachable by scrolling the calendar
+
+  # S23
+  Scenario: The full calendar opens inside the window when neither side fits
+    Given a date field halfway down a window just tall enough for the full calendar
+    When the user opens the calendar
+    Then the full calendar appears inside the window without internal scrolling
+
+  # S24
+  Scenario: The calendar opens below the field when there is room
+    Given a date field at the top of an 800 CSS pixel tall window
+    When the user opens the calendar
+    Then the full calendar appears below the field with its usual gap
+
+  # S25
+  Scenario: Disabled month arrows follow the theme's disabled control color
+    Given the calendar is limited to November 2026
+    When the user opens the calendar
+    Then both arrows use the disabled control color without pointer feedback
+
+  # S26
+  Scenario: The disabled month arrow color can be customized
+    Given a single-month calendar with a custom disabled arrow color
+    When the user opens the calendar
+    Then both arrows use the custom color
+
+  # S27
+  Scenario: Forced colors use the system disabled ink for month arrows
+    Given a single-month calendar in a forced color palette
+    When the user opens the calendar
+    Then both arrows use the system disabled color

@@ -14288,6 +14288,11 @@
               "default": "var(--ki-typography-family-heading)"
             },
             {
+              "name": "--ki-date-picker-nav-disabled-fg",
+              "description": "Ink of unavailable month arrows.",
+              "default": "var(--ki-text-muted)"
+            },
+            {
               "name": "--ki-date-picker-outside-bg",
               "description": "Fill behind dates in neighboring months.",
               "default": "var(--ki-surface-raised)"

@@ -1052,6 +1052,7 @@
     ["date-picker-field-bg",1],
     ["date-picker-field-fg",1],
     ["date-picker-heading-family",0],
+    ["date-picker-nav-disabled-fg",1],
     ["date-picker-outside-bg",1],
     ["date-picker-outside-fg",1],
     ["date-picker-radius",2],

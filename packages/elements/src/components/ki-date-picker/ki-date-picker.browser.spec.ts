@@ -1,4 +1,5 @@
 // @spec:124-ki-date-picker
+import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -8,21 +9,26 @@ import { defineCustomElement } from '../../../dist/components/ki-date-picker.js'
 
 const browser = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<boolean | undefined>;
-  emulateReducedMotion: (value: 'reduce' | 'no-preference') => Promise<void>;
+  emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
 };
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
+const themeStyle = document.createElement('style');
 const trigger = () => page.getByRole('button', { name: /^(Choose date|Change date,)/ });
 const dialog = () => page.getByRole('dialog', { name: 'Choose date' });
 const field = () => page.getByRole('textbox', { name: 'Departure' });
 const day = (date: string) => page.getByRole('button', { name: date });
 const savedDate = 'value="2026-11-12"';
+const monthBounds = `${savedDate} min="2026-11-01" max="2026-11-30"`;
+const monthArrows = () =>
+  ['Previous month', 'Next month'].map((name) => dialog().getByRole('button', { name }));
 
 beforeAll(() => {
   defineCustomElement();
   style.textContent = tokensCss;
-  document.head.append(style);
+  themeStyle.textContent = material3Css;
+  document.head.append(style, themeStyle);
   document.body.append(fixture);
 });
 
@@ -30,12 +36,14 @@ afterEach(async () => {
   fixture.replaceChildren();
   fixture.removeAttribute('style');
   fixture.removeAttribute('dir');
+  fixture.removeAttribute('data-ki-theme');
   await parkPointer();
 });
 
 afterAll(() => {
   fixture.remove();
   style.remove();
+  themeStyle.remove();
 });
 
 function mount(attributes = savedDate, label = 'Departure') {
@@ -344,6 +352,161 @@ it('S18 opens and focuses without animation under reduced motion', async () => {
     expect(dialog().element().getAnimations({ subtree: true })).toEqual([]);
   } finally {
     await browser.emulateReducedMotion('no-preference');
+  }
+});
+
+it('S20 prevents pointer activation of either disabled month arrow', async () => {
+  mount(monthBounds);
+  await openCalendar();
+  for (const arrow of monthArrows()) {
+    await expect.element(arrow).toHaveAttribute('aria-disabled', 'true');
+    // Bypass Playwright's enabled check to exercise the handler on the real button.
+    await arrow.click({ force: true });
+    await expect.element(dialog().getByRole('heading')).toHaveTextContent('November 2026');
+  }
+});
+
+it('S21 keeps disabled month arrows in the tab order and ignores keyboard activation', async () => {
+  mount(monthBounds);
+  await openCalendar();
+  await expectFocused('12 November 2026');
+  for (const arrow of monthArrows().reverse()) {
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    await expect.poll(() => arrow.element().matches(':focus')).toBe(true);
+    await userEvent.keyboard('{Enter} ');
+    await expect.poll(() => arrow.element().matches(':focus')).toBe(true);
+    await expect.element(dialog().getByRole('heading')).toHaveTextContent('November 2026');
+  }
+});
+
+function dockField() {
+  fixture.style.cssText = 'position:fixed;inset-block-start:0;inset-inline-start:0';
+  const { picker } = mount(`${savedDate} confirm`);
+  const gap = document.createElement('div');
+  gap.style.cssText = 'position:absolute;block-size:var(--ki-layout-spacing-xs)';
+  fixture.append(gap);
+  return { picker, gap: gap.getBoundingClientRect().height };
+}
+
+it.each([
+  { title: 'S22 uses the full short window and scrolls to the calendar actions', short: true },
+  { title: 'S23 keeps the full calendar visible when neither anchored side fits', short: false },
+])('$title', async ({ short }) => {
+  const original = [window.innerWidth, window.innerHeight] as const;
+  try {
+    await page.viewport(600, 800);
+    const { gap } = dockField();
+    await openCalendar();
+    const naturalHeight = dialog().element().getBoundingClientRect().height;
+    expect(naturalHeight).toBeGreaterThan(200);
+    await userEvent.keyboard('{Escape}');
+    await expectClosed();
+
+    const height = short ? 200 : Math.ceil(naturalHeight + 2 * gap);
+    await page.viewport(600, height);
+    if (!short) fixture.style.insetBlockStart = '50%';
+    await openCalendar();
+
+    const popup = dialog().element();
+    const floor = Math.min(naturalHeight, height - 2 * gap);
+    await expect
+      .poll(() => {
+        const rect = popup.getBoundingClientRect();
+        return rect.height >= floor - 1 && rect.top >= 0 && rect.bottom <= height;
+      })
+      .toBe(true);
+    expect(popup.scrollHeight > popup.clientHeight).toBe(short);
+    if (short) {
+      const lastDay = dialog().getByRole('row').last().getByRole('button').last().element();
+      const apply = dialog().getByRole('button', { name: 'Apply' }).element();
+      apply.scrollIntoView({ block: 'end' });
+      const popupRect = popup.getBoundingClientRect();
+      expect(lastDay.getBoundingClientRect().top).toBeGreaterThanOrEqual(popupRect.top);
+      expect(apply.getBoundingClientRect().bottom).toBeLessThanOrEqual(popupRect.bottom);
+    }
+  } finally {
+    await page.viewport(...original);
+  }
+});
+
+it('S24 keeps the full calendar below the field when there is room', async () => {
+  const original = [window.innerWidth, window.innerHeight] as const;
+  try {
+    await page.viewport(600, 800);
+    const { picker, gap } = dockField();
+    await openCalendar();
+    const control = picker.shadowRoot?.querySelector<HTMLElement>('[part="field"]');
+    if (!control) throw new Error('Missing date control');
+    const popup = dialog().element();
+    await expect
+      .poll(() => popup.getBoundingClientRect().top - control.getBoundingClientRect().bottom)
+      .toBeCloseTo(gap, 0);
+    expect(popup.scrollHeight).toBe(popup.clientHeight);
+  } finally {
+    await page.viewport(...original);
+  }
+});
+
+it.each(['onmars', 'material3'])(
+  'S25 uses disabled control ink without hover feedback in %s',
+  async (theme) => {
+    try {
+      await browser.emulateReducedMotion('reduce');
+      fixture.dataset.kiTheme = theme;
+      mount(monthBounds);
+      const witness = document.createElement('span');
+      witness.style.color = 'var(--ki-button-ghost-neutral-disabled-fg)';
+      fixture.append(witness);
+      const color = getComputedStyle(witness).color;
+
+      await openCalendar();
+      for (const arrow of monthArrows()) {
+        const paint = getComputedStyle(arrow.element());
+        expect(paint.color).toBe(color);
+        expect(paint.cursor).toBe('default');
+        const { backgroundColor } = paint;
+        await arrow.hover();
+        expect(paint.color).toBe(color);
+        expect(paint.backgroundColor).toBe(backgroundColor);
+      }
+    } finally {
+      await browser.emulateReducedMotion(null);
+    }
+  },
+);
+
+it('S26 allows a date picker to override the disabled arrow color', async () => {
+  try {
+    await browser.emulateReducedMotion('reduce');
+    const { picker } = mount(monthBounds);
+    const color = 'rgb(51, 80, 119)';
+    picker.style.setProperty('--ki-date-picker-nav-disabled-fg', color);
+    await openCalendar();
+    for (const arrow of monthArrows()) {
+      expect(getComputedStyle(arrow.element()).color).toBe(color);
+    }
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
+
+it('S27 uses GrayText on both disabled month arrows in forced colors', async (context) => {
+  try {
+    await browser.emulateReducedMotion('reduce');
+    if ((await browser.emulateForcedColors('active')) === false) {
+      context.skip('This engine cannot emulate forced colors');
+    }
+    mount(monthBounds);
+    const witness = document.createElement('span');
+    witness.style.cssText = 'forced-color-adjust:none;color:GrayText';
+    fixture.append(witness);
+    await openCalendar();
+    for (const arrow of monthArrows()) {
+      expect(getComputedStyle(arrow.element()).color).toBe(getComputedStyle(witness).color);
+    }
+  } finally {
+    await browser.emulateForcedColors(null);
+    await browser.emulateReducedMotion(null);
   }
 });
 

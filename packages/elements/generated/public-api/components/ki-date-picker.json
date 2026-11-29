@@ -299,6 +299,14 @@
         "required": false,
         "type": null
       },
+      "--ki-date-picker-nav-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of unavailable month arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-date-picker-outside-bg": {
         "default": null,
         "deprecatedSince": null,

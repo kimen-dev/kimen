@@ -1731,6 +1731,7 @@
   --ki-date-picker-radius:var(--ki-corner-calendar-surface);
   --ki-date-picker-day-size:var(--ki-control-size-md);
   --ki-date-picker-day-radius:var(--ki-control-radius-item);
+  --ki-date-picker-nav-disabled-fg:var(--ki-text-muted);
   --ki-date-picker-selected-bg:var(--ki-surface-primary-med-em);
   --ki-date-picker-selected-fg:var(--ki-text-primary-on-primary);
   --ki-date-picker-range-bg:var(--ki-surface-primary-low-em);
