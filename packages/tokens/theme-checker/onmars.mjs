@@ -13,6 +13,8 @@ const LENGTH = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|rem)$/iu;
 const ELEVATION = /^--ki-elevation-e[1-9]\d*$/u;
 // A focus halo aliases a focus ring shadow or a focus token; it is not elevation.
 const FOCUS_HALO = /^--ki-(?:focus-[\w-]+|[\w-]+-focus-ring-shadow)$/u;
+// A height that aliases a target size is a touch target minimum, not a control height.
+const TARGET_SIZE = /^--ki-size-target-[\w-]+$/u;
 const TONE = /(?:^|-)(info|success|warning|danger|error|invalid)(?:-|$)/u;
 const STATUS_SOURCE =
   /^--ki-(?:surface|text|outline|focus|color)-(info|success|warning|danger)(?:-|$)/u;
@@ -131,7 +133,9 @@ export function checkOnmars(
     const heightDeclaration = rule.get(heightToken);
     const radiusDeclaration = rule.get(radiusToken);
     if (!heightDeclaration && !radiusDeclaration) continue;
-    const height = pixels(resolve(valueFor(heightToken), valueFor).value);
+    const resolvedHeight = resolve(valueFor(heightToken), valueFor);
+    if (resolvedHeight.aliases.some((name) => TARGET_SIZE.test(name))) continue;
+    const height = pixels(resolvedHeight.value);
     const corner = CONTROL_CORNERS.get(height);
     if (heightDeclaration && height !== undefined && corner === undefined) {
       report(

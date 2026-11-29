@@ -163,13 +163,19 @@ Feature: Check Kimen theme CSS
     Given an onmars stylesheet gives a focused control a halo that aliases a focus ring shadow
     When the author checks it as onmars
     Then the checker does not warn about that halo
+
+  # S19
+  Scenario: A touch target minimum is not an onmars control height
+    Given an onmars stylesheet sizes a touch row with a height that aliases a target size
+    When the author checks it as onmars
+    Then the checker does not warn about that height
 ```
 
 ### Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19 | |
 | Keyboard path | | This tool has no component interaction. |
 | Assistive-tech outcome | | This tool has no rendered surface. |
 | Form participation | | This tool has no form control. |
@@ -198,3 +204,8 @@ reports the advisory so authors can still see these deviations.
 A shadow that aliases a focus ring shadow (`--ki-*-focus-ring-shadow`) or a
 `--ki-focus-*` token is a focus halo, not elevation, so the onmars shadow rule
 ignores it (S18). A focus name alone does not exempt a shadow.
+
+A height that aliases a target size (`--ki-size-target-*`, such as the 44px
+touch row minimum) is a touch target, not a control height, so the onmars
+control height rule ignores it (S19). A 44px height that does not alias a
+target size is still reported.

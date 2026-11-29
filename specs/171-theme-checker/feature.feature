@@ -109,3 +109,9 @@ Feature: Check Kimen theme CSS
     Given an onmars stylesheet gives a focused control a halo that aliases a focus ring shadow
     When the author checks it as onmars
     Then the checker does not warn about that halo
+
+  # S19
+  Scenario: A touch target minimum is not an onmars control height
+    Given an onmars stylesheet sizes a touch row with a height that aliases a target size
+    When the author checks it as onmars
+    Then the checker does not warn about that height

@@ -436,6 +436,22 @@ test('S18: a focus name alone does not exempt a shadow from the onmars rule', ()
   ]);
 });
 
+test('S19: a height that aliases a touch target minimum is not an onmars control height', () => {
+  const css = `:root {
+    --ki-search-option-touch-height: var(--ki-menu-layout-touch-row-min);
+    --ki-search-modal-row-height: var(--ki-size-target-touch);
+  }`;
+  assert.deepEqual(onmarsCodes(css), []);
+});
+
+test('S19: a 44px control height that is not a touch target is still reported', () => {
+  for (const value of ['44px', 'var(--ki-layout-spacing-13xl)']) {
+    assert.deepEqual(onmarsCodes(`:root { --ki-search-modal-row-height: ${value}; }`), [
+      ['onmars-control-height', '--ki-search-modal-row-height'],
+    ]);
+  }
+});
+
 test('S17: a shared reference-design radius is outside the control-pair check', () => {
   const size = '--ki-example-control-sm-size';
   const radius = '--ki-button-sm-radius';
