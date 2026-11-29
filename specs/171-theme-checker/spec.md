@@ -157,13 +157,19 @@ Feature: Check Kimen theme CSS
     Given a stylesheet overrides tokens from families with and without a reference design
     When the author checks it as onmars
     Then only families without a reference design receive onmars component warnings
+
+  # S18
+  Scenario: A focus halo is not an onmars elevation
+    Given an onmars stylesheet gives a focused control a halo that aliases a focus ring shadow
+    When the author checks it as onmars
+    Then the checker does not warn about that halo
 ```
 
 ### Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18 | |
 | Keyboard path | | This tool has no component interaction. |
 | Assistive-tech outcome | | This tool has no rendered surface. |
 | Form participation | | This tool has no form control. |
@@ -188,3 +194,7 @@ The repository test compares the shipped theme to the
 [exceptions file](../../packages/tokens/scripts/onmars-approved-exceptions.json).
 Each entry records the finding, token, shipped value and reason. The checker
 reports the advisory so authors can still see these deviations.
+
+A shadow that aliases a focus ring shadow (`--ki-*-focus-ring-shadow`) or a
+`--ki-focus-*` token is a focus halo, not elevation, so the onmars shadow rule
+ignores it (S18). A focus name alone does not exempt a shadow.

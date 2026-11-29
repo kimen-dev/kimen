@@ -11,6 +11,8 @@ const ROUND = '--ki-radius-round';
 const VAR = /^var\((--[\w-]+)(?:,(.*))?\)$/iu;
 const LENGTH = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|rem)$/iu;
 const ELEVATION = /^--ki-elevation-e[1-9]\d*$/u;
+// A focus halo aliases a focus ring shadow or a focus token; it is not elevation.
+const FOCUS_HALO = /^--ki-(?:focus-[\w-]+|[\w-]+-focus-ring-shadow)$/u;
 const TONE = /(?:^|-)(info|success|warning|danger|error|invalid)(?:-|$)/u;
 const STATUS_SOURCE =
   /^--ki-(?:surface|text|outline|focus|color)-(info|success|warning|danger)(?:-|$)/u;
@@ -62,7 +64,7 @@ function isRoundAllowed(part) {
 
 function shadowProblem(part, { aliases, value }) {
   if (value?.toLowerCase() === 'none' || LEGACY_NO_SHADOW.test(value)) return;
-  if (part.endsWith('focus-ring-shadow') && aliases.includes('--ki-focus-primary')) return;
+  if (aliases.some((name) => FOCUS_HALO.test(name))) return;
   // Unresolved aliases and CSS-wide keywords depend on the cascade.
   if (value === undefined && aliases.every((name) => !ELEVATION.test(name))) return;
   if (/^(?:inherit|initial|revert(?:-layer|-rule)?|unset)$/iu.test(value)) return;

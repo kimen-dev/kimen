@@ -103,3 +103,9 @@ Feature: Check Kimen theme CSS
     Given a stylesheet overrides tokens from families with and without a reference design
     When the author checks it as onmars
     Then only families without a reference design receive onmars component warnings
+
+  # S18
+  Scenario: A focus halo is not an onmars elevation
+    Given an onmars stylesheet gives a focused control a halo that aliases a focus ring shadow
+    When the author checks it as onmars
+    Then the checker does not warn about that halo

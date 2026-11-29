@@ -416,6 +416,26 @@ test('S17: reference-family tokens are exempt from all component rules', () => {
   );
 });
 
+test('S18: a shadow that aliases a focus ring is a focus halo, not an onmars elevation', () => {
+  const css = `:root {
+    --halo: var(--ki-input-focus-ring-shadow);
+    --ki-search-bar-focus-shadow: var(--halo);
+    --ki-slider-thumb-shadow: light-dark(var(--ki-focus-primary), var(--ki-focus-primary));
+  }`;
+  assert.deepEqual(onmarsCodes(css), []);
+});
+
+test('S18: a focus name alone does not exempt a shadow from the onmars rule', () => {
+  const css = `:root {
+    --ki-search-bar-focus-shadow: 0 2px 5px #333;
+    --ki-toolbar-shadow: var(--ki-elevation-e3);
+  }`;
+  assert.deepEqual(onmarsCodes(css), [
+    ['onmars-shadow', '--ki-search-bar-focus-shadow'],
+    ['onmars-shadow', '--ki-toolbar-shadow'],
+  ]);
+});
+
 test('S17: a shared reference-design radius is outside the control-pair check', () => {
   const size = '--ki-example-control-sm-size';
   const radius = '--ki-button-sm-radius';
