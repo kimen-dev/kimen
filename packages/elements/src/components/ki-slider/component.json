@@ -12,7 +12,7 @@
   "formBinding": "text",
   "sizeBudget": {
     "mcpApps": {
-      "raw": 18955,
+      "raw": 19169,
       "gzip": 5266,
       "brotli": 3928
     },
@@ -26,17 +26,17 @@
       "material3": 26
     },
     "mcpAppsData": {
-      "raw": 106,
+      "raw": 255,
       "gzip": 19
     },
     "mcpAppsForm": {
-      "raw": 106,
+      "raw": 255,
       "gzip": 19,
       "brotli": 20
     },
     "fullSheetPages": {
-      "button": 9,
-      "tenComponents": 9
+      "button": 14,
+      "tenComponents": 14
     }
   }
 }

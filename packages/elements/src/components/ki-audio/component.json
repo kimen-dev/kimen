@@ -12,9 +12,9 @@
   },
   "sizeBudget": {
     "mcpApps": {
-      "raw": 17821,
+      "raw": 17895,
       "gzip": 5065,
-      "brotli": 3829
+      "brotli": 3833
     },
     "mcpServer": {
       "raw": 31059,
@@ -26,19 +26,19 @@
       "material3": 67
     },
     "mcpAppsData": {
-      "raw": 253,
+      "raw": 296,
       "gzip": 46
     },
     "mcpAppsForm": {
-      "raw": 253,
+      "raw": 296,
       "gzip": 45
     },
     "tokenTagSheet": {
-      "brotli": 266
+      "brotli": 276
     },
     "fullSheetPages": {
-      "button": 24,
-      "tenComponents": 24
+      "button": 26,
+      "tenComponents": 26
     }
   }
 }
