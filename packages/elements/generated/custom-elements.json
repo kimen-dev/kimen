@@ -36159,9 +36159,9 @@
           "name": "KiStack",
           "customElement": true,
           "tagName": "ki-stack",
-          "description": "A passive flex layout for content on one axis.",
-          "whenToUse": "arrange content in a vertical sequence or a horizontal row with\nconsistent token spacing.",
-          "whenNotToUse": "for page shells, painted grouping (use ki-card), or tabular data.",
+          "description": "An invisible flex container for one row or column with Kimen spacing steps.",
+          "whenToUse": "keep the same spacing in hand-written and generated layouts.",
+          "whenNotToUse": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.",
           "attributes": [
             {
               "name": "align",
@@ -36170,7 +36170,7 @@
                 "text": "\"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\""
               },
               "default": "'stretch'",
-              "description": "Cross-axis alignment, stretch by default."
+              "description": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment."
             },
             {
               "name": "direction",
@@ -36197,7 +36197,7 @@
                 "text": "\"between\" | \"center\" | \"end\" | \"start\""
               },
               "default": "'start'",
-              "description": "Main-axis distribution, start by default. Use between to distribute spare space."
+              "description": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items."
             },
             {
               "name": "wrap",
@@ -36206,7 +36206,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow items to continue on a new line. Defaults to false."
+              "description": "Allows items to continue on a new flex line when space runs out. Defaults to false."
             }
           ],
           "members": [
@@ -36218,7 +36218,7 @@
                 "text": "\"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\""
               },
               "default": "'stretch'",
-              "description": "Cross-axis alignment, stretch by default.",
+              "description": "Aligns items on the cross axis (column: inline, row: block), with stretch as the default. Text inherits the page alignment.",
               "attribute": "align",
               "reflects": true
             },
@@ -36254,7 +36254,7 @@
                 "text": "\"between\" | \"center\" | \"end\" | \"start\""
               },
               "default": "'start'",
-              "description": "Main-axis distribution, start by default. Use between to distribute spare space.",
+              "description": "Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.",
               "attribute": "justify",
               "reflects": true
             },
@@ -36266,7 +36266,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow items to continue on a new line. Defaults to false.",
+              "description": "Allows items to continue on a new flex line when space runs out. Defaults to false.",
               "attribute": "wrap",
               "reflects": true
             }
