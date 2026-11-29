@@ -43,6 +43,14 @@
       }
     },
     "cssProperties": {
+      "--ki-motion-distance-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Motion travel distance xs (2px): hover-lift offsets.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-tab-icon-stacked-gap": {
         "default": null,
         "deprecatedSince": null,

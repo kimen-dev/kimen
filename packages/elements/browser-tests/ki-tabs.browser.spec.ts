@@ -19,6 +19,7 @@ const browserCommands = commands as unknown as {
   ariaSnapshotByRole: (role: 'tablist' | 'tabpanel', name?: string) => Promise<string>;
   ariaSnapshot: (selector: string) => Promise<string>;
   emulateReducedMotion: (reducedMotion: 'reduce' | 'no-preference' | null) => Promise<void>;
+  setMousePressed: (selector: string | null) => Promise<void>;
 };
 
 const STYLE_ID = 'ki-tabs-browser-token-style';
@@ -758,12 +759,15 @@ describe('ki-tabs narrow viewport behavior in a real browser', () => {
       expect(tabs.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
       expect(inView(tabs, 'a')).toBe(true);
       expect(inView(tabs, 'f')).toBe(false);
+      const strip = scrollportOf(tabs);
+      expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
 
       tab(tabs, 'a').focus();
       await userEvent.keyboard('{End}');
       expect(document.activeElement).toBe(tab(tabs, 'f'));
       expect(tabs.value).toBe('f');
       await expect.poll(() => inView(tabs, 'f')).toBe(true);
+      expect(strip.scrollLeft).toBeGreaterThan(0);
       expect(inView(tabs, 'a')).toBe(false);
 
       await userEvent.keyboard('{Home}');
@@ -1101,6 +1105,70 @@ function indicatorOf(group: KiTabsElement): HTMLElement {
   if (!indicator) throw new Error('Missing inbox indicator');
   return indicator;
 }
+
+describe.each(['xs', 'sm', 'md', 'lg', 'xl'])('tab strip at size %s', (size) => {
+  it.each([
+    ['primary', 'stacked', false],
+    ['secondary', 'inline', false],
+    ['primary', 'stacked', true],
+    ['primary', 'inline', true],
+    ['secondary', 'stacked', true],
+    ['secondary', 'inline', true],
+  ])('keeps block-axis paint in view in %s / %s (icon: %s)', async (variant, layout, withIcon) => {
+    const markup = iconTabFixture(`size="${size}" variant="${variant}" icon-layout="${layout}"`);
+    const group = await mount(withIcon ? markup : markup.replace(inboxIcon, ''));
+    const selected = tab(group, 'inbox');
+    const strip = selected.assignedSlot?.parentElement;
+    const tabPart = selected.shadowRoot?.querySelector('[part="tab"]');
+    if (!strip || !tabPart) throw new Error('Missing tab strip or tab part');
+
+    const indicatorFits = () => {
+      const clip = strip.getBoundingClientRect();
+      const indicator = indicatorOf(group).getBoundingClientRect();
+      return indicator.height > 0 && indicator.top >= clip.top && indicator.bottom <= clip.bottom;
+    };
+
+    // The press displacement exists only when motion is enabled.
+    try {
+      await browserCommands.emulateReducedMotion('no-preference');
+      await expect.poll(indicatorFits).toBe(true);
+      await browserCommands.setMousePressed('ki-tab[value="inbox"]');
+      await expect.poll(() => selected.matches(':active')).toBe(true);
+      await expect
+        .poll(() => {
+          const { transform } = getComputedStyle(tabPart);
+          return transform !== 'none' && tabPart.getAnimations().length === 0;
+        })
+        .toBe(true);
+      expect(
+        strip.scrollHeight <= strip.clientHeight ||
+          getComputedStyle(strip).overflowBlock === 'hidden',
+      ).toBe(true);
+      expect(indicatorFits()).toBe(true);
+    } finally {
+      await browserCommands.setMousePressed(null);
+      await browserCommands.emulateReducedMotion(null);
+    }
+
+    const before = document.createElement('button');
+    before.textContent = 'Before tabs';
+    group.before(before);
+    before.focus();
+    await userEvent.tab();
+    await expect.element(page.getByRole('tab', { name: 'Inbox', exact: true })).toHaveFocus();
+    await expect.poll(() => selected.matches(':focus-visible')).toBe(true);
+
+    const style = getComputedStyle(selected);
+    const ring = Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
+    const tabBox = selected.getBoundingClientRect();
+    const clip = strip.getBoundingClientRect();
+    expect(style.outlineStyle).toBe('solid');
+    expect(ring).toBeGreaterThan(0);
+    expect(tabBox.top - ring).toBeGreaterThanOrEqual(clip.top);
+    expect(tabBox.bottom + ring).toBeLessThanOrEqual(clip.bottom);
+    await expect.poll(indicatorFits).toBe(true);
+  });
+});
 
 describe('tabs variants and decorative icons', () => {
   it.each([

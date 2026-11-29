@@ -90,19 +90,30 @@
  * and gives it back with negative margins, so no tab moves. The inline-end
  * side takes no negative margin. Its padding includes a scroll pixel of
  * slack for fractional tab widths without widening the scrollport.
- * At rest the strip is exactly the row and lies over nothing around it. */
+ * At the block end, also leave space for the indicator on a pressed icon tab
+ * to move with the tab content. The negative margin keeps the divider in place. */
 .strip {
+  --_ki-tabs-block-end-room: max(var(--_ki-tabs-focus-room, 0px), var(--_ki-tabs-press-room, 0px));
+
   display: flex;
   flex: 1 1 auto;
   gap: inherit;
   align-items: inherit;
   justify-content: inherit;
   padding: var(--_ki-tabs-focus-room, 0);
+  padding-block-end: var(--_ki-tabs-block-end-room);
   padding-inline-end: var(--_ki-tabs-focus-end-room, 0);
-  margin-block: calc(-1 * var(--_ki-tabs-focus-room, 0px));
+  margin-block: calc(-1 * var(--_ki-tabs-focus-room, 0px)) calc(-1 * var(--_ki-tabs-block-end-room));
   margin-inline-start: calc(-1 * var(--_ki-tabs-focus-room, 0px));
   overflow-inline: auto;
+  overflow-block: hidden;
   scroll-padding-inline: var(--_ki-tabs-focus-room, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip {
+    --_ki-tabs-press-room: calc(var(--ki-motion-distance-xs) / 4);
+  }
 }
 
 [part="tablist"] {

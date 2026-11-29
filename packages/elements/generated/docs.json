@@ -49348,6 +49348,11 @@
       "dependencyGraph": {},
       "cssProperties": [
         {
+          "name": "--ki-motion-distance-xs",
+          "description": "Motion travel distance xs (2px): hover-lift offsets.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
           "name": "--ki-tab-icon-stacked-gap",
           "description": "Gap from a stacked tab icon to its label.",
           "default": "var(--ki-layout-spacing-xxs)"

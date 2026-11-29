@@ -1,0 +1,15 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-tabs/cssProperties/--ki-motion-distance-xs": "2e83dd93b6e8567d1511ff3a8de9a2dc58475211db193c793c2d69679e7b31bf"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Reserve the block-end room for the existing tab press motion using the shared motion-distance token.",
+  "release": "minor",
+  "schemaVersion": 2
+}
