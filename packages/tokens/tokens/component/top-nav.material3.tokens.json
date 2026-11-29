@@ -27,7 +27,7 @@
       "title-fit": {
         "$type": "number",
         "$value": "{ki.layout.app-bar.fixed-title-fit}",
-        "$description": "Use 1 to fit visible title rows. Use 0 for legacy sizing."
+        "$description": "Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights."
       },
       "height": {
         "$value": "{ki.layout.spacing.18xl}",

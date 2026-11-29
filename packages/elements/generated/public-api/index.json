@@ -82096,7 +82096,7 @@
           "--ki-app-bar-title-fit": {
             "default": 1,
             "deprecatedSince": null,
-            "description": "Use 1 to fit visible title rows. Use 0 for legacy sizing.",
+            "description": "Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights.",
             "replacement": null,
             "required": false,
             "type": "number"
@@ -107175,5 +107175,5 @@
       }
     }
   },
-  "surfaceSha256": "432258a39837c0bebcecf215ecf102005639b1403bad23c23c7769d10f2bfa98"
+  "surfaceSha256": "4283951da8149966eab433daf04b112fa4c5190dc89fcdbbe85c1012f3a6d881"
 }

@@ -206,7 +206,7 @@
       "--ki-app-bar-title-fit": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Use 1 to fit visible title rows. Use 0 for legacy sizing.",
+        "description": "Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights.",
         "replacement": null,
         "required": false,
         "type": null

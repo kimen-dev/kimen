@@ -144,7 +144,7 @@ None.
 - `--ki-app-bar-scrolled-subtitle-fg`: App-bar subtitle ink when its container scrolls. Default: `var(--ki-text-supporting)`.
 - `--ki-app-bar-subtitle-bg`: Resting surface behind the app-bar subtitle. Default: `var(--ki-surface-s0)`.
 - `--ki-app-bar-subtitle-fg`: Resting app-bar subtitle ink. Default: `var(--ki-text-supporting)`.
-- `--ki-app-bar-title-fit`: Use 1 to fit visible title rows. Use 0 for legacy sizing. Default: onmars `var(--ki-layout-app-bar-title-fit)`, material3 `var(--ki-layout-app-bar-fixed-title-fit)`.
+- `--ki-app-bar-title-fit`: Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights. Default: onmars `var(--ki-layout-app-bar-title-fit)`, material3 `var(--ki-layout-app-bar-fixed-title-fit)`.
 - `--ki-app-bar-title-font-family`: Screen heading typeface. Default: `var(--ki-typography-family-heading)`.
 - `--ki-app-bar-title-size`: One-row app-bar title size. Default: `var(--ki-typography-size-title-2)`.
 - `--ki-app-bar-xl-height`: Minimum expanded height of an extra-large app bar before title rows are fitted. Default: onmars `var(--ki-app-bar-height)`, material3 `var(--ki-layout-app-bar-xl-height)`.
