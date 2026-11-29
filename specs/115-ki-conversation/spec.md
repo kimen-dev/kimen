@@ -46,9 +46,9 @@ Each interpretation below is the **agent's choice, pending founder confirmation*
 
 - Jump to latest floats at the center of the log's block-end edge. It uses a
   small secondary button with a decorative down arrow and the visible
-  \`jumpLabel\`. The touch target remains at least 44 CSS pixels in both axes.
-- \`ki.conversation.jump-offset\` sets the inset from the edge of the log.
-  \`ki.conversation.jump-shadow\` sets the control's elevation.
+  `jumpLabel`. The touch target remains at least 44 CSS pixels in both axes.
+- `ki.conversation.jump-offset` sets the inset from the edge of the log.
+  `ki.conversation.jump-shadow` sets the control's elevation.
 - An explicit jump scrolls smoothly with no reduced-motion preference and
   instantly with reduced motion. The control disappears at the end, moving
   focus to the log if the control held it. Following incoming content remains
