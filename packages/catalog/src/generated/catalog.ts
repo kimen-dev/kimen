@@ -2605,6 +2605,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "";
           readonly format: "idref";
         };
+        readonly "clear-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the button that clears a nonempty filter.";
+          readonly default: "Clear filter";
+        };
         readonly "filter-label": {
           readonly type: "string";
           readonly description: "Accessible name and placeholder of the filter. Omit to hide the field.";
@@ -2779,7 +2784,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly variant: {
           readonly type: "enum";
           readonly values: readonly ["fixed", "floating"];
-          readonly description: "Place the bar edge to edge or inset it as a raised surface.";
+          readonly description: "Place the bar edge to edge or inset it as a raised pill.";
           readonly default: "fixed";
         };
       };
@@ -3906,7 +3911,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "The destination name as text or static inline content.";
-        readonly start: "One decorative icon that overrides icon-name.";
+        readonly start: "One decorative icon that overrides icon-name. SVGs use the sidebar icon size.";
       };
       readonly tag: "ki-sidebar-item";
       readonly whenNotToUse: "for commands, nested controls, or standalone links outside the sidebar.";
@@ -4234,7 +4239,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly ring: {
           readonly type: "boolean";
-          readonly description: "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.";
+          readonly description: "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.";
           readonly default: false;
         };
         readonly tone: {

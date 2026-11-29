@@ -11,6 +11,22 @@
       }
     },
     "cssProperties": {
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-menu-font-family": {
         "default": null,
         "deprecatedSince": null,
@@ -35,6 +51,22 @@
         "required": false,
         "type": null
       },
+      "--ki-menu-group-label-padding-block-end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Padding below a group title.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-group-label-padding-block-start": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space above a group title.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-menu-group-label-weight": {
         "default": null,
         "deprecatedSince": null,
@@ -47,6 +79,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Start and end inset of an action, group label, or filter.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default action row minimum height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height for action labels and the filter.",
         "replacement": null,
         "required": false,
         "type": null
@@ -71,6 +119,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Space inside the popup.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum action and filter height for coarse pointers.",
         "replacement": null,
         "required": false,
         "type": null

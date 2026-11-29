@@ -383,7 +383,7 @@
       "start": {
         "default": null,
         "deprecatedSince": null,
-        "description": "One decorative icon that overrides icon-name.",
+        "description": "One decorative icon that overrides icon-name. SVGs use the sidebar icon size.",
         "replacement": null,
         "required": false,
         "type": null

@@ -14,7 +14,7 @@
   },
   "sizeBudget": {
     "mcpApps": {
-      "raw": 17469,
+      "raw": 18106,
       "gzip": 4592,
       "brotli": 3183
     },

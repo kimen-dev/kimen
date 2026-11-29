@@ -71,7 +71,7 @@
       },
       "filter-icon-size": {
         "$value": "{ki.glyph.size.md}",
-        "$description": "Size of the search icon."
+        "$description": "Size of the filter icons."
       },
       "focus-width": {
         "$value": "{ki.focus.ring-width}",
@@ -125,6 +125,14 @@
         "label-weight": {
           "$value": "{ki.typography.weight.body.medium}",
           "$description": "Weight of group labels."
+        },
+        "label-padding-block-start": {
+          "$value": "{ki.space.md}",
+          "$description": "Space above a group title."
+        },
+        "label-padding-block-end": {
+          "$value": "{ki.space.xs}",
+          "$description": "Padding below a group title."
         }
       },
       "item": {

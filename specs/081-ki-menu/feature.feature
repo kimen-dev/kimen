@@ -139,3 +139,31 @@ Feature: Menu runs actions from an anchored popup
     Given a menu with custom action, shortcut, filter and group label background tokens
     When the user navigates to a destructive action
     Then the menu paints each surface with the background for its part and state
+
+  # S19
+  Scenario: Clearing the filter restores the actions and focus
+    Given the Actions menu is filtered to Pin to sidebar
+    When the user activates Clear filter
+    Then all actions return and the empty filter receives focus
+    And a polite status reports the restored action count
+
+  # S20
+  Scenario: The clear control has a localizable name and keyboard access
+    Given focus is in a nonempty filter with the clear control named "Reset actions"
+    When the user presses Tab
+    Then focus moves to the "Reset actions" button
+
+  # S21
+  Scenario: The filter uses the actions' inset and a shared focus outline
+    Given a filterable Actions menu with a group after the filter
+    When the user opens the menu
+    Then the filter text uses the same inline inset as an action
+    And the focus outline surrounds the search icon and filter controls
+    And the divider has equal space above and below
+
+  # S22
+  Scenario: The menu group title leaves space for the first action
+    Given a menu with a titled group immediately after a divider
+    When the user opens the menu
+    Then the title and first action have at least the text spacing of adjacent actions
+    And the title uses the configured group insets

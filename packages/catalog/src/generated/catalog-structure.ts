@@ -726,7 +726,6 @@ export const catalogStructure: Catalog = {
       },
       "props": {
         "close-label": {"type":"string","description":"","default":"Close"},
-        "close-on-backdrop": {"type":"boolean","description":"","default":true},
         "heading": {"type":"string","description":"","required":true},
         "modal": {"type":"boolean","description":"","default":true},
         "open": {"type":"boolean","description":"","default":false},
@@ -1118,6 +1117,7 @@ export const catalogStructure: Catalog = {
       },
       "props": {
         "anchor": {"type":"string","description":"","default":"","format":"idref"},
+        "clear-label": {"type":"string","description":"","default":"Clear filter"},
         "filter-label": {"type":"string","description":"","default":""},
         "filter-results-label": {"type":"string","description":"","default":"Matching actions: {count}"},
         "open": {"type":"boolean","description":"","default":false},

@@ -976,6 +976,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "anchor": "Literal ID of the menu button in the same document or containing shadow root.",
+      "clear-label": "Accessible name of the button that clears a nonempty filter.",
       "filter-label": "Accessible name and placeholder of the filter. Omit to hide the field.",
       "filter-results-label": "Polite results message. The menu substitutes the number of matches for `{count}`.",
       "open": "Whether the popup is open. Reflected when the user opens or dismisses it.",
@@ -1051,7 +1052,7 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "label": "Accessible name of the landmark. Supply a distinct name when the page\nhas more than one navigation landmark.",
-      "variant": "Place the bar edge to edge or inset it as a raised surface."
+      "variant": "Place the bar edge to edge or inset it as a raised pill."
     },
     "slots": {
       "": "Three to five direct ki-mobile-nav-item destinations."
@@ -1499,7 +1500,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "": "The destination name as text or static inline content.",
-      "start": "One decorative icon that overrides icon-name."
+      "start": "One decorative icon that overrides icon-name. SVGs use the sidebar icon size."
     },
     "whenNotToUse": "for commands, nested controls, or standalone links outside the sidebar.",
     "whenToUse": "link to a named destination in ki-sidebar or ki-sidebar-group.\nRegister ki-tooltip once when using direct component imports for a rail."
@@ -1626,7 +1627,7 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "label": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text (FR-003, FR-008). The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region, FR-005).",
-      "ring": "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.",
+      "ring": "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.",
       "tone": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007)."
     },
     "slots": {},

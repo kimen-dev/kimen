@@ -14,6 +14,7 @@ export const KiMenu: StencilVueComponent<JSX.KiMenu> = /*@__PURE__*/ defineConta
   'open',
   'placement',
   'filterLabel',
+  'clearLabel',
   'filterResultsLabel',
   'ki-select'
 ], [

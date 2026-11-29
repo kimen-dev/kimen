@@ -90,17 +90,42 @@ Feature: Sidebar navigation for grouped application sections
     Given a visitor who prefers reduced motion
     When the visitor collapses the sidebar
     Then the navigation changes to rail width without an animation
+
+  # S13
+  Scenario: Changing sidebar mode keeps each row at its configured height
+    Given an expanded sidebar with long destination names
+    When the visitor collapses the sidebar
+    Then every destination stays within its configured row height throughout the change
+
+  # S14
+  Scenario Outline: An unsized SVG fills the sidebar icon box
+    Given a sidebar item with a decorative SVG and a custom icon size
+    When the sidebar is displayed in <mode> mode
+    Then the SVG uses the configured size on both axes
+
+    Examples:
+      | mode     |
+      | expanded |
+      | rail     |
+
+  # S15
+  Scenario: Group headings leave room for the current destination
+    Given the sidebar has a group following another destination
+    When the sidebar is shown expanded
+    Then the title is closer to its first destination than to the preceding destination
+    And the title is separated from the current row's background
+    And the title uses the configured group insets
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S10 | |
+| Core behavior | S1, S2, S10, S13, S14 | |
 | Keyboard path | S4, S5 | |
 | Assistive-tech outcome | S3, S5, S6 | |
 | Form participation | — | Sidebar navigation supplies no form value, and the collapse control is a non-submit button. |
-| Theming | S7, S8, S9, S11, S12 | |
+| Theming | S7, S8, S9, S11, S12, S14, S15 | |
 
 ## Requirements
 
@@ -139,3 +164,14 @@ Feature: Sidebar navigation for grouped application sections
 - Resting items and group headings use semantic supporting ink. It matches
   medium-emphasis text in standard mode and strengthens it in contrast-more.
   Larger touch targets follow Kimen's opt-in region density.
+
+## Founder amendment (2026-11-29)
+
+- The rail width and the item layout update together. Long names stay on one
+  line while the mode changes, and the navigation retains its row height.
+- A decorative SVG in `start` fills the icon size in both modes, including
+  SVGs without explicit dimensions.
+- Group headings use the menu's spacing criterion. The first row is separated
+  from the heading text and its current-state fill has a visible inset. A
+  heading after another destination has extra space above it, keeping the
+  title closer to the group it names.

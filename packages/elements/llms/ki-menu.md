@@ -61,7 +61,7 @@ Give a glyph-only trigger an accessible name. Keep header content informational
 and put actions in `ki-menu-item`. A `start` slot can hold a decorative SVG or
 avatar. The application owns the shortcuts displayed by `shortcut`.
 
-With a filter, supply `filter-label` and optionally localize
+With a filter, supply `filter-label` and optionally localize `clear-label` and
 `filter-results-label`, retaining `{count}` where the number should appear.
 
 # When to use Menu
@@ -86,6 +86,7 @@ the event detail.
 ## Attributes
 
 - `anchor` (string, default '', ID of another element of the same spec): Literal ID of the menu button in the same document or containing shadow root.
+- `clear-label` (string, default 'Clear filter'): Accessible name of the button that clears a nonempty filter.
 - `filter-label` (string, default ''): Accessible name and placeholder of the filter. Omit to hide the field.
 - `filter-results-label` (string, default 'Matching actions: {count}'): Polite results message. The menu substitutes the number of matches for `{count}`.
 - `open` (boolean, default false): Whether the popup is open. Reflected when the user opens or dismisses it.
@@ -99,6 +100,7 @@ the event detail.
 ## Parts
 
 - `filter`: The filter field.
+- `filter-row`: The filter's search icon, field and clear control, outlined while one of them has focus.
 - `header`: The informational header.
 - `menu`: The named menu containing the actions.
 - `popup`: The anchored surface.
@@ -121,7 +123,7 @@ None.
 - `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
 - `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
 - `--ki-menu-fg`: Text over the popup surface. Default: `var(--ki-text-high-em)`.
-- `--ki-menu-filter-icon-size`: Size of the search icon. Default: `var(--ki-glyph-size-md)`.
+- `--ki-menu-filter-icon-size`: Size of the filter icons. Default: `var(--ki-glyph-size-md)`.
 - `--ki-menu-focus-color`: Color of a visible keyboard focus outline. Default: `var(--ki-focus-ring-color)`.
 - `--ki-menu-focus-width`: Width of a visible keyboard focus outline. Default: `var(--ki-focus-ring-width)`.
 - `--ki-menu-font-family`: Family for action labels and the filter. Default: `var(--ki-typography-family-body)`.
