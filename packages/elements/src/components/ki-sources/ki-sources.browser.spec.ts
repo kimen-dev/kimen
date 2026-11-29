@@ -169,6 +169,7 @@ it('S20 toggles the native named summary from the keyboard and turns the chevron
     const chevron = control.querySelector('ki-icon');
     if (!chevron) throw new Error('Missing summary chevron');
     expect(chevron.getAttribute('aria-hidden')).toBe('true');
+    expect(getComputedStyle(chevron).transitionDuration).toBe('0s');
     fixture.querySelector('button')?.focus();
     await userEvent.tab();
     await expect.element(summary).toHaveFocus();
