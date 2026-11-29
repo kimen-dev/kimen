@@ -462,7 +462,7 @@ export const catalogGuidance: CatalogGuidance = {
       "tone": "Use danger when approval is destructive. Unknown values use neutral."
     },
     "slots": {
-      "": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list."
+      "": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns."
     },
     "whenNotToUse": "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.",
     "whenToUse": "Show the exact action and the details a person needs before\ngranting permission. A trusted host maps the two decision events to its\ndeclared actions and records the outcome in state."
@@ -1626,7 +1626,7 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "label": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text (FR-003, FR-008). The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region, FR-005).",
-      "ring": "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.",
+      "ring": "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.",
       "tone": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007)."
     },
     "slots": {},
@@ -1709,11 +1709,11 @@ export const catalogGuidance: CatalogGuidance = {
       "value": "Form-data value submitted while on. Omit for native checkbox parity: the\nsubmitted value defaults to `on`.\nWhen to use: submit a domain-specific value instead of the default `on`.\nWhen NOT to use: do not set a value to represent off; off contributes\nnothing."
     },
     "slots": {
-      "": "Visible label and accessible name. The label collapses when empty.",
+      "": "Label content. This is the accessible name source.",
       "end": "Trailing value outside the label."
     },
     "whenNotToUse": "selections collected for later form submission; use\nki-checkbox for recorded choices, ki-radio-group for mutually exclusive\nchoices, and ki-button for actions.",
-    "whenToUse": "binary settings whose change takes effect immediately. Give the\nswitch a visible label or an accessible name from its context."
+    "whenToUse": "binary settings whose change takes effect immediately, always\nwith a slotted label."
   },
   "ki-tab": {
     "description": "One selectable tab inside a `ki-tabs` view switcher.",

@@ -1313,7 +1313,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Details the person needs to make the decision. Use readable text or\nsemantic markup such as a description list.";
+        readonly "": "Details the person needs to make the decision. The Kimen page\nstylesheet aligns a direct description list in two columns.";
       };
       readonly tag: "ki-confirmation";
       readonly whenNotToUse: "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.";
@@ -4234,7 +4234,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly ring: {
           readonly type: "boolean";
-          readonly description: "Draws a separating ring around the dot for placement over media (an\navatar photo), keeping it distinguishable from the pixels beneath. A\nper-instance functional axis — MarsUI ships Outline=True|False as\nsibling variants under one theme (recorded deviation from the 002\ntoken-only rule) — while ring width and color stay per-theme\n`--ki-status-ring-*` tokens. The ring paints outside the dot's box and\nnever shifts layout.";
+          readonly description: "Enable to separate the dot from a photo or other media. The ring paints\noutside the dot without shifting layout. Set its width and color with\nthe `--ki-status-ring-*` tokens.";
           readonly default: false;
         };
         readonly tone: {
@@ -4416,12 +4416,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Visible label and accessible name. The label collapses when empty.";
+        readonly "": "Label content. This is the accessible name source.";
         readonly end: "Trailing value outside the label.";
       };
       readonly tag: "ki-switch";
       readonly whenNotToUse: "selections collected for later form submission; use\nki-checkbox for recorded choices, ki-radio-group for mutually exclusive\nchoices, and ki-button for actions.";
-      readonly whenToUse: "binary settings whose change takes effect immediately. Give the\nswitch a visible label or an accessible name from its context.";
+      readonly whenToUse: "binary settings whose change takes effect immediately, always\nwith a slotted label.";
     };
     readonly "ki-tab": {
       readonly description: "One selectable tab inside a `ki-tabs` view switcher.";

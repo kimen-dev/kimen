@@ -48,6 +48,18 @@ test('the built stylesheets declare no private foundation', async () => {
   }
 });
 
+test('S21 the page stylesheet lays out confirmation description lists with themed gaps', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const details = css.match(/:where\(ki-confirmation > dl:has\(> dt\)\)\s*\{([^}]+)\}/u)?.[1];
+  assert.ok(details, 'The page contract styles confirmation description lists');
+  assert.match(details, /display: grid;/u);
+  assert.match(
+    details,
+    /gap: var\(--ki-confirmation-details-row-gap\) var\(--ki-confirmation-details-column-gap\)/u,
+  );
+});
+
 /** A composition as the emitter sees it: name -> emitted expression + resolved value. */
 const composition = (entries) =>
   new Map(

@@ -382,6 +382,26 @@ test('[S10] the pre-registration rule declares display: block on unregistered Ki
   }
 });
 
+test('the page contract permits the confirmation details grid as scoped layout', () => {
+  const grid =
+    ':where(ki-confirmation > dl:has(> dt)) { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); }';
+  assert.deepEqual(buildPageContract(`${pageContract}${grid}`)['./css/base'], {
+    pageContract: true,
+    target: './dist/css/base.css',
+  });
+  assert.throws(
+    () => buildPageContract(`${pageContract}${grid.replace('ki-confirmation', 'ki-card')}`),
+    /display: grid/u,
+  );
+  assert.throws(
+    () =>
+      buildPageContract(
+        `${pageContract}${grid.replace('display: grid;', 'display: grid; color: red;')}`,
+      ),
+    /color: red/u,
+  );
+});
+
 // Modes (specs 043/044): each mode is a media-query block and a declaration
 // rule with the same declarations, after the token rule, in contract order.
 // Every declaration is important and re-points a token to its mode value, a
