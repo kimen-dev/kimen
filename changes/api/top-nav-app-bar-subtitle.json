@@ -16,7 +16,7 @@
     "@kimen/elements",
     "@kimen/tokens"
   ],
-  "reason": "Expanded large and extra-large ki-top-nav app bars with subtitles can grow beyond their height tokens to clear the controls row (Planta W4).",
+  "reason": "Expanded large and extra-large ki-top-nav app bars with subtitles can grow beyond their height tokens to clear the controls row.",
   "release": "major",
   "schemaVersion": 2
 }

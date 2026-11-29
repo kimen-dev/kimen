@@ -17,7 +17,7 @@
     "@kimen/elements",
     "@kimen/tokens"
   ],
-  "reason": "Integrate the planta-w lots (W1-W13) with lots D-P: the shared Stencil component typings and the ki-mobile-nav, ki-mobile-nav-item and ki-prompt-input tag sheets change together",
+  "reason": "Integrate lots W1-W13 with lots D-P: the shared Stencil component typings and the ki-mobile-nav, ki-mobile-nav-item and ki-prompt-input tag sheets change together",
   "release": "major",
   "schemaVersion": 2
 }
