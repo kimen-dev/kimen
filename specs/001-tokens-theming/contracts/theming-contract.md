@@ -48,15 +48,14 @@ Both are read on the document root (`<html>`) **and on any element**
 
 ## 2a. Who reassigns which layer
 
-- A **theme** — a complete restyle, such as material3 or a brand's own — may
-  redefine palette tokens (`--ki-color-*` ramps) and semantic tokens, on the
-  root or on a theme root. Translucent variants
-  (`--ki-color-<ramp>-500-alpha-<n>`) are mixes of their ramp step, so a
-  theme that redefines the step gets matching variants (S15).
-- An **application** that uses a theme reassigns semantic tokens, and
-  component tokens for one component, never palette steps. Every semantic
-  pair is contrast-checked against the theme's palette; a palette step
-  changed by an application is checked by nobody.
+- A **theme** is a complete restyle. It may redefine palette ramps (`gray`,
+  `dark`, `brand`, `danger`, `success`, `warning` and `info`) and semantic
+  tokens on the root or a theme root. The theme author is responsible for
+  contrast. Translucent variants defined as mixes follow their ramp step (S15).
+- An **application** using an existing theme reassigns semantic and component
+  tokens and leaves the palette alone. Kimen's shipped themes share one set
+  of primitives and Kimen checks their contrast in CI. Consumer themes may
+  choose their own primitive values.
 - A theme that sets a token a preference mode reassigns (the generated token
   reference lists them per mode) replaces the mode's value too, because the
   theme's rule and the mode's rule declare the same property on the same

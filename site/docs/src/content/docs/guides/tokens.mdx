@@ -14,13 +14,12 @@ gate hold every token pair to WCAG numbers in CI.
 1. **Palette** — the primitive and theme ramps, with no opinion about use:
    `--ki-color-brand-500`, `--ki-color-gray-900`, `--ki-space-md`,
    `--ki-font-size-heading-3`. Components never consume these directly.
-   A theme may redefine them; translucent variants such as
+   Translucent variants such as
    `--ki-color-brand-500-alpha-2` are mixes of their ramp step and follow it.
 2. **Semantic** — meaning, not appearance: `--ki-surface-s0…s5` (the surface
    elevation scale), `--ki-text-high-em` / `--ki-text-med-em` (text
    emphasis), `--ki-outline-low-em`. Reassign this layer and an entire
-   product restyles. The material3 reference theme redefines both this layer
-   and the palette.
+   product restyles.
 3. **Component** — the public styling contract of each element:
    `--ki-button-primary-neutral-rest-bg`, `--ki-dialog-backdrop-filter`,
    `--ki-alert-*`. Every component page lists its own tokens in its
@@ -109,14 +108,15 @@ regions in full.
 
 Three rules keep customization safe:
 
-1. **Prefer semantic over component tokens** — one semantic reassignment
-   restyles consistently; fifty component overrides drift. Leave the palette
-   to themes: an application that changes a ramp step changes every semantic
-   token built on it, with no contrast check behind it.
-2. **Re-check contrast when you re-theme.** Kimen's own token pairs hold
-   4.5:1 for text and 3:1 for non-text UI in both schemes, verified by a
-   blocking CI gate over the built stylesheets. Your overrides inherit the
-   obligation, not the proof.
+1. **Choose the layer by scope.** A theme is a complete restyle. It may
+   redefine palette ramps (`gray`, `dark`, `brand`, `danger`, `success`,
+   `warning` and `info`) and semantic tokens. An application using an
+   existing theme reassigns semantic and component tokens and leaves the
+   palette alone.
+2. **Check your theme's contrast.** Kimen's shipped themes share one set of
+   primitives and Kimen checks their contrast in CI. Your theme can choose
+   its own primitive values and you are responsible for its contrast. See
+   [Build your own theme](/docs/guides/theming/#build-your-own-theme).
 3. **If you would need `!important`, stop** — that is an API bug in Kimen;
    [report it](https://github.com/kimen-dev/kimen/issues).
 
