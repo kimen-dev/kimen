@@ -1,0 +1,30 @@
+---
+title: ki-meter
+description: Show a measured level within known limits.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use a meter for storage, quota or a score within a known range. Give it a
+visible `label` and provide `min`, `max`, `value` and any unit. Use
+`ki-progress` for the advancement of a task.
+
+<Demo code={`<ki-meter label="API quota" value="92" max="100" unit="%" tone="warning" status="Near the monthly limit"></ki-meter>`} />
+
+The default bar shows the current level. A bullet compares it with a
+`target` and up to two comma-separated band boundaries. A gauge shows the
+level on a half ring and can also mark a target.
+
+Set the `thresholds` property to records with `at`, `tone` and `status`.
+The highest reached threshold supplies the icon and the words. An explicit
+`status` overrides this result. The accessible meter announces its label,
+range, level, unit and active status.
+
+## API reference
+
+<CemApi tag="ki-meter" />
+
+## Workshop
+
+[Open ki-meter in Storybook](/storybook/?path=/docs/docs-components-ki-meter--docs)

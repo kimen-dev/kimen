@@ -52,6 +52,7 @@ function read(row: ChartDatum, field: string): ChartValue | undefined {
 export interface PreparedChartData {
   bands: Band[];
   series: Series[];
+  links?: Map<ChartValue, string | undefined>;
 }
 
 export function prepareData(

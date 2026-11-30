@@ -14,7 +14,7 @@ import { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
+import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartStatus, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -48,6 +48,8 @@ import { KiListItemSize } from "./components/ki-list-item/ki-list-item";
 import { KiMenuPlacement, KiMenuSelectDetail } from "./components/ki-menu/ki-menu";
 import { KiMenuItemTone, KiMenuItemType } from "./components/ki-menu-item/ki-menu-item";
 import { KiMessageFeedback, KiMessageRole } from "./components/ki-message/ki-message";
+import { KiMeterTone, KiMeterVariant } from "./components/ki-meter/ki-meter";
+import { MeterThreshold } from "./components/ki-meter/ki-meter.math";
 import { KiMobileNavVariant } from "./components/ki-mobile-nav/ki-mobile-nav";
 import { KiNoteTone } from "./components/ki-note/ki-note.icons";
 import { KiNoteSize } from "./components/ki-note/ki-note";
@@ -92,7 +94,7 @@ export { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
+export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartStatus, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -126,6 +128,8 @@ export { KiListItemSize } from "./components/ki-list-item/ki-list-item";
 export { KiMenuPlacement, KiMenuSelectDetail } from "./components/ki-menu/ki-menu";
 export { KiMenuItemTone, KiMenuItemType } from "./components/ki-menu-item/ki-menu-item";
 export { KiMessageFeedback, KiMessageRole } from "./components/ki-message/ki-message";
+export { KiMeterTone, KiMeterVariant } from "./components/ki-meter/ki-meter";
+export { MeterThreshold } from "./components/ki-meter/ki-meter.math";
 export { KiMobileNavVariant } from "./components/ki-mobile-nav/ki-mobile-nav";
 export { KiNoteTone } from "./components/ki-note/ki-note.icons";
 export { KiNoteSize } from "./components/ki-note/ki-note";
@@ -756,6 +760,10 @@ export namespace Components {
      */
     interface KiChart {
         /**
+          * Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy.
+         */
+        "allowedUrlOrigins"?: readonly string[];
+        /**
           * Optional caption underneath the donut total.
          */
         "centerLabel"?: string;
@@ -765,15 +773,20 @@ export namespace Components {
          */
         "chartRoleLabel": string;
         /**
-          * Field that identifies the series. Omit for a single series.
-          * @catalogStructured chart-field
+          * Series or tracker status field, or quantitative heatmap measure.
+          * @catalogStructured chart-color
          */
-        "color"?: ChartField;
+        "color"?: ChartField | MeasureChannel;
         /**
           * Inline rows or the name of a dataset supplied by the host.
           * @catalogStructured chart-data
          */
         "data"?: ChartData;
+        /**
+          * Message for a matrix too large to plot.
+          * @default 'This chart has too many cells to plot. Open View data to read the values.'
+         */
+        "denseLabel": string;
         /**
           * Finding the chart communicates.
           * @catalogRequired
@@ -800,9 +813,18 @@ export namespace Components {
          */
         "hideDataLabel": string;
         /**
-          * Bar category to emphasize in a single series.
+          * Heatmap scale caption at the highest value. Defaults to the formatted maximum.
+         */
+        "highLabel"?: string;
+        /**
+          * Bar or bar-list category to emphasize in a single series.
          */
         "highlight"?: string;
+        /**
+          * Bar-list field containing optional HTTP(S) or relative destinations.
+          * @catalogStructured chart-field
+         */
+        "hrefField"?: ChartField;
         /**
           * Screen reader instructions for value inspection.
           * @default 'Use the arrow keys to inspect values. Press Enter to select a value.'
@@ -819,10 +841,19 @@ export namespace Components {
          */
         "legendLabel": string;
         /**
+          * Heatmap scale caption at the lowest value. Defaults to the formatted minimum.
+         */
+        "lowLabel"?: string;
+        /**
           * Fallback for missing or unrepresentable values. Defaults to an em dash.
           * @default '—'
          */
         "missingValueLabel": string;
+        /**
+          * Words for an unreported matrix coordinate. Defaults to No data.
+          * @default 'No data'
+         */
+        "noDataLabel": string;
         /**
           * Bar direction. Use horizontal for long category labels. Defaults to vertical.
           * @default 'vertical'
@@ -853,6 +884,16 @@ export namespace Components {
          */
         "stacked": boolean;
         /**
+          * Tracker status keys, visible labels and semantic tones.
+          * @catalogStructured chart-statuses
+         */
+        "statuses"?: readonly ChartStatus[];
+        /**
+          * Tracker field containing a short summary for each row.
+          * @catalogStructured chart-field
+         */
+        "summary"?: ChartField;
+        /**
           * Combined stack value label. Defaults to Total.
           * @default 'Total'
          */
@@ -873,8 +914,8 @@ export namespace Components {
          */
         "x"?: ChartChannel;
         /**
-          * Measure channel. Use the same unit across every series.
-          * @catalogStructured chart-scale-measure
+          * Measure channel, or row category for a heatmap or tracker.
+          * @catalogStructured chart-channel
          */
         "y"?: ChartChannel;
     }
@@ -2796,6 +2837,72 @@ export namespace Components {
           * @default false
          */
         "streaming": boolean;
+    }
+    /**
+     * Displays a measured level within known limits.
+     * @whenToUse Show usage, quota, score or a measured level against a target.
+     * @whenNotToUse For task advancement, use ki-progress. For a value without limits, use ki-stat.
+     */
+    interface KiMeter {
+        /**
+          * Up to two distinct interior bullet band edges, separated by commas.
+          * @default ''
+         */
+        "bands": string;
+        /**
+          * Visible and accessible name of the measurement.
+          * @catalogRequired
+         */
+        "label": string;
+        /**
+          * Upper bound. Defaults to 100. An invalid range falls back to 0–100.
+          * @default 100
+         */
+        "max": number;
+        /**
+          * Lower bound. Defaults to zero.
+          * @default 0
+         */
+        "min": number;
+        /**
+          * Explicit state words. Overrides a computed threshold and displays with an icon.
+         */
+        "status"?: string;
+        /**
+          * Reference value for a bullet or gauge, clamped to the range.
+         */
+        "target"?: number;
+        /**
+          * Caption for a bullet or gauge target. Defaults to Target.
+          * @default 'Target'
+         */
+        "targetLabel": string;
+        /**
+          * Inclusive lower thresholds with a tone and visible status words.
+          * @catalogStructured meter-thresholds
+         */
+        "thresholds"?: readonly MeterThreshold[];
+        /**
+          * State tone for explicit status words. Defaults to primary.
+          * @default 'primary'
+         */
+        "tone": KiMeterTone;
+        /**
+          * Unit printed beside the current level and target.
+          * @default ''
+         */
+        "unit": string;
+        /**
+          * Current measurement, clamped to the range.
+          * @catalogRequired 
+          * @default 0
+         */
+        "value": number;
+        /**
+          * Presentation of the measurement. Defaults to bar.
+          * @default 'bar'
+         */
+        "variant": KiMeterVariant;
     }
     /**
      * A fixed or floating navigation bar for the main destinations of a phone layout.
@@ -6489,6 +6596,17 @@ declare global {
         new (): HTMLKiMessageElement;
     };
     /**
+     * Displays a measured level within known limits.
+     * @whenToUse Show usage, quota, score or a measured level against a target.
+     * @whenNotToUse For task advancement, use ki-progress. For a value without limits, use ki-stat.
+     */
+    interface HTMLKiMeterElement extends Components.KiMeter, HTMLStencilElement {
+    }
+    var HTMLKiMeterElement: {
+        prototype: HTMLKiMeterElement;
+        new (): HTMLKiMeterElement;
+    };
+    /**
      * A fixed or floating navigation bar for the main destinations of a phone layout.
      * @whenToUse Place after the main content of a narrow layout. Supply three to five direct ki-mobile-nav-item children and mark the current page on its item. The host reserves room for the bar in normal flow.
      * @whenNotToUse Use buttons for actions. Use TopNav or Sidebar on wide layouts or when there are more than five destinations.
@@ -7601,6 +7719,7 @@ declare global {
         "ki-menu-group": HTMLKiMenuGroupElement;
         "ki-menu-item": HTMLKiMenuItemElement;
         "ki-message": HTMLKiMessageElement;
+        "ki-meter": HTMLKiMeterElement;
         "ki-mobile-nav": HTMLKiMobileNavElement;
         "ki-mobile-nav-item": HTMLKiMobileNavItemElement;
         "ki-note": HTMLKiNoteElement;
@@ -8283,6 +8402,10 @@ declare namespace LocalJSX {
      */
     interface KiChart {
         /**
+          * Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy.
+         */
+        "allowedUrlOrigins"?: readonly string[];
+        /**
           * Optional caption underneath the donut total.
          */
         "centerLabel"?: string;
@@ -8292,15 +8415,20 @@ declare namespace LocalJSX {
          */
         "chartRoleLabel"?: string;
         /**
-          * Field that identifies the series. Omit for a single series.
-          * @catalogStructured chart-field
+          * Series or tracker status field, or quantitative heatmap measure.
+          * @catalogStructured chart-color
          */
-        "color"?: ChartField;
+        "color"?: ChartField | MeasureChannel;
         /**
           * Inline rows or the name of a dataset supplied by the host.
           * @catalogStructured chart-data
          */
         "data"?: ChartData;
+        /**
+          * Message for a matrix too large to plot.
+          * @default 'This chart has too many cells to plot. Open View data to read the values.'
+         */
+        "denseLabel"?: string;
         /**
           * Finding the chart communicates.
           * @catalogRequired
@@ -8327,9 +8455,18 @@ declare namespace LocalJSX {
          */
         "hideDataLabel"?: string;
         /**
-          * Bar category to emphasize in a single series.
+          * Heatmap scale caption at the highest value. Defaults to the formatted maximum.
+         */
+        "highLabel"?: string;
+        /**
+          * Bar or bar-list category to emphasize in a single series.
          */
         "highlight"?: string;
+        /**
+          * Bar-list field containing optional HTTP(S) or relative destinations.
+          * @catalogStructured chart-field
+         */
+        "hrefField"?: ChartField;
         /**
           * Screen reader instructions for value inspection.
           * @default 'Use the arrow keys to inspect values. Press Enter to select a value.'
@@ -8346,10 +8483,19 @@ declare namespace LocalJSX {
          */
         "legendLabel"?: string;
         /**
+          * Heatmap scale caption at the lowest value. Defaults to the formatted minimum.
+         */
+        "lowLabel"?: string;
+        /**
           * Fallback for missing or unrepresentable values. Defaults to an em dash.
           * @default '—'
          */
         "missingValueLabel"?: string;
+        /**
+          * Words for an unreported matrix coordinate. Defaults to No data.
+          * @default 'No data'
+         */
+        "noDataLabel"?: string;
         /**
           * Picks a datum using the mouse or Enter, with its scalar category, series and value.
          */
@@ -8389,6 +8535,16 @@ declare namespace LocalJSX {
          */
         "stacked"?: boolean;
         /**
+          * Tracker status keys, visible labels and semantic tones.
+          * @catalogStructured chart-statuses
+         */
+        "statuses"?: readonly ChartStatus[];
+        /**
+          * Tracker field containing a short summary for each row.
+          * @catalogStructured chart-field
+         */
+        "summary"?: ChartField;
+        /**
           * Combined stack value label. Defaults to Total.
           * @default 'Total'
          */
@@ -8409,8 +8565,8 @@ declare namespace LocalJSX {
          */
         "x"?: ChartChannel;
         /**
-          * Measure channel. Use the same unit across every series.
-          * @catalogStructured chart-scale-measure
+          * Measure channel, or row category for a heatmap or tracker.
+          * @catalogStructured chart-channel
          */
         "y"?: ChartChannel;
     }
@@ -10484,6 +10640,72 @@ declare namespace LocalJSX {
           * @default false
          */
         "streaming"?: boolean;
+    }
+    /**
+     * Displays a measured level within known limits.
+     * @whenToUse Show usage, quota, score or a measured level against a target.
+     * @whenNotToUse For task advancement, use ki-progress. For a value without limits, use ki-stat.
+     */
+    interface KiMeter {
+        /**
+          * Up to two distinct interior bullet band edges, separated by commas.
+          * @default ''
+         */
+        "bands"?: string;
+        /**
+          * Visible and accessible name of the measurement.
+          * @catalogRequired
+         */
+        "label": string;
+        /**
+          * Upper bound. Defaults to 100. An invalid range falls back to 0–100.
+          * @default 100
+         */
+        "max"?: number;
+        /**
+          * Lower bound. Defaults to zero.
+          * @default 0
+         */
+        "min"?: number;
+        /**
+          * Explicit state words. Overrides a computed threshold and displays with an icon.
+         */
+        "status"?: string;
+        /**
+          * Reference value for a bullet or gauge, clamped to the range.
+         */
+        "target"?: number;
+        /**
+          * Caption for a bullet or gauge target. Defaults to Target.
+          * @default 'Target'
+         */
+        "targetLabel"?: string;
+        /**
+          * Inclusive lower thresholds with a tone and visible status words.
+          * @catalogStructured meter-thresholds
+         */
+        "thresholds"?: readonly MeterThreshold[];
+        /**
+          * State tone for explicit status words. Defaults to primary.
+          * @default 'primary'
+         */
+        "tone"?: KiMeterTone;
+        /**
+          * Unit printed beside the current level and target.
+          * @default ''
+         */
+        "unit"?: string;
+        /**
+          * Current measurement, clamped to the range.
+          * @catalogRequired 
+          * @default 0
+         */
+        "value"?: number;
+        /**
+          * Presentation of the measurement. Defaults to bar.
+          * @default 'bar'
+         */
+        "variant"?: KiMeterVariant;
     }
     /**
      * A fixed or floating navigation bar for the main destinations of a phone layout.
@@ -13147,6 +13369,10 @@ declare namespace LocalJSX {
         "heading": string;
         "description": string;
         "headingLevel": number;
+        "lowLabel": string;
+        "highLabel": string;
+        "noDataLabel": string;
+        "denseLabel": string;
         "stacked": boolean;
         "highlight": string;
         "orientation": ChartOrientation;
@@ -13553,6 +13779,19 @@ declare namespace LocalJSX {
         "previousBranchLabel": string;
         "nextBranchLabel": string;
         "branchStatusLabel": string;
+    }
+    interface KiMeterAttributes {
+        "label": string;
+        "value": number;
+        "min": number;
+        "max": number;
+        "variant": KiMeterVariant;
+        "target": number;
+        "bands": string;
+        "tone": KiMeterTone;
+        "status": string;
+        "unit": string;
+        "targetLabel": string;
     }
     interface KiMobileNavAttributes {
         "label": string;
@@ -14080,6 +14319,7 @@ declare namespace LocalJSX {
         "ki-menu-group": Omit<KiMenuGroup, keyof KiMenuGroupAttributes> & { [K in keyof KiMenuGroup & keyof KiMenuGroupAttributes]?: KiMenuGroup[K] } & { [K in keyof KiMenuGroup & keyof KiMenuGroupAttributes as `attr:${K}`]?: KiMenuGroupAttributes[K] } & { [K in keyof KiMenuGroup & keyof KiMenuGroupAttributes as `prop:${K}`]?: KiMenuGroup[K] };
         "ki-menu-item": Omit<KiMenuItem, keyof KiMenuItemAttributes> & { [K in keyof KiMenuItem & keyof KiMenuItemAttributes]?: KiMenuItem[K] } & { [K in keyof KiMenuItem & keyof KiMenuItemAttributes as `attr:${K}`]?: KiMenuItemAttributes[K] } & { [K in keyof KiMenuItem & keyof KiMenuItemAttributes as `prop:${K}`]?: KiMenuItem[K] };
         "ki-message": Omit<KiMessage, keyof KiMessageAttributes> & { [K in keyof KiMessage & keyof KiMessageAttributes]?: KiMessage[K] } & { [K in keyof KiMessage & keyof KiMessageAttributes as `attr:${K}`]?: KiMessageAttributes[K] } & { [K in keyof KiMessage & keyof KiMessageAttributes as `prop:${K}`]?: KiMessage[K] };
+        "ki-meter": Omit<KiMeter, keyof KiMeterAttributes> & { [K in keyof KiMeter & keyof KiMeterAttributes]?: KiMeter[K] } & { [K in keyof KiMeter & keyof KiMeterAttributes as `attr:${K}`]?: KiMeterAttributes[K] } & { [K in keyof KiMeter & keyof KiMeterAttributes as `prop:${K}`]?: KiMeter[K] } & OneOf<"label", KiMeter["label"], KiMeterAttributes["label"]>;
         "ki-mobile-nav": Omit<KiMobileNav, keyof KiMobileNavAttributes> & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes]?: KiMobileNav[K] } & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes as `attr:${K}`]?: KiMobileNavAttributes[K] } & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes as `prop:${K}`]?: KiMobileNav[K] };
         "ki-mobile-nav-item": Omit<KiMobileNavItem, keyof KiMobileNavItemAttributes> & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes]?: KiMobileNavItem[K] } & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes as `attr:${K}`]?: KiMobileNavItemAttributes[K] } & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes as `prop:${K}`]?: KiMobileNavItem[K] } & OneOf<"iconName", KiMobileNavItem["iconName"], KiMobileNavItemAttributes["iconName"]>;
         "ki-note": Omit<KiNote, keyof KiNoteAttributes> & { [K in keyof KiNote & keyof KiNoteAttributes]?: KiNote[K] } & { [K in keyof KiNote & keyof KiNoteAttributes as `attr:${K}`]?: KiNoteAttributes[K] } & { [K in keyof KiNote & keyof KiNoteAttributes as `prop:${K}`]?: KiNote[K] };
@@ -14667,6 +14907,12 @@ declare module "@stencil/core" {
              * @whenNotToUse Prompt input, page alerts or tool execution.
              */
             "ki-message": LocalJSX.IntrinsicElements["ki-message"] & JSXBase.HTMLAttributes<HTMLKiMessageElement>;
+            /**
+             * Displays a measured level within known limits.
+             * @whenToUse Show usage, quota, score or a measured level against a target.
+             * @whenNotToUse For task advancement, use ki-progress. For a value without limits, use ki-stat.
+             */
+            "ki-meter": LocalJSX.IntrinsicElements["ki-meter"] & JSXBase.HTMLAttributes<HTMLKiMeterElement>;
             /**
              * A fixed or floating navigation bar for the main destinations of a phone layout.
              * @whenToUse Place after the main content of a narrow layout. Supply three to five direct ki-mobile-nav-item children and mark the current page on its item. The host reserves room for the bar in normal flow.

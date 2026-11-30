@@ -58,6 +58,7 @@ export { KiMenu } from './ki-menu.js';
 export { KiMenuGroup } from './ki-menu-group.js';
 export { KiMenuItem } from './ki-menu-item.js';
 export { KiMessage } from './ki-message.js';
+export { KiMeter } from './ki-meter.js';
 export { KiMobileNav } from './ki-mobile-nav.js';
 export { KiMobileNavItem } from './ki-mobile-nav-item.js';
 export { KiNote } from './ki-note.js';

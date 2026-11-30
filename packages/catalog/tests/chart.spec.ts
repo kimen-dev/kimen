@@ -163,3 +163,52 @@ it('S12 reserves the selected value fields for the chart action', () => {
   });
   expect(result.issues).toContainEqual(expect.objectContaining({ code: 'collect-key-conflict' }));
 });
+
+it('S21 renders the new structured chart forms and rejects incompatible channels and tones', () => {
+  const surface = document.createElement('div');
+  const grid = {
+    ...props,
+    x: { field: 'day', type: 'ordinal' },
+    y: { field: 'service', type: 'nominal' },
+    data: { rows: [{ day: 'Thu', service: 'API', status: 'down', runs: 15 }] },
+  };
+  const statuses = [{ key: 'down', label: 'Outage', tone: 'danger' }];
+  const tracker = { ...grid, type: 'tracker', color: { field: 'status' }, statuses };
+  const heat = { ...grid, type: 'heatmap', color: { field: 'runs', type: 'quantitative' } };
+  expect(renderUiSpec(spec(tracker), { surface }).ok).toBe(true);
+  expect(Reflect.get(surface.firstElementChild ?? {}, 'statuses')).toEqual(statuses);
+  expect(renderUiSpec(spec(heat), { surface }).ok).toBe(true);
+  expect(Reflect.get(surface.firstElementChild ?? {}, 'color')).toEqual(heat.color);
+  expect(
+    validateUiSpec(spec({ ...tracker, statuses: [{ ...statuses[0], tone: 'info' }] })).ok,
+  ).toBe(false);
+  expect(validateUiSpec(spec({ ...tracker, y: props.y })).ok).toBe(false);
+  expect(validateUiSpec(spec({ ...heat, color: tracker.color })).ok).toBe(false);
+});
+
+it('S22 checks every ranked destination against the standard URL policy', () => {
+  const ranking = (url: string) =>
+    spec({
+      ...props,
+      type: 'bar-list',
+      'href-field': { field: 'url' },
+      data: { rows: [{ day: 'Thu', runs: 2104, url }] },
+    });
+  const allowedUrlOrigins = ['https://docs.example'];
+  const surface = document.createElement('div');
+  expect(
+    renderUiSpec(ranking('https://docs.example/runs'), { surface, allowedUrlOrigins }).ok,
+  ).toBe(true);
+  expect(Reflect.get(surface.firstElementChild ?? {}, 'hrefField')).toEqual({ field: 'url' });
+  expect(Reflect.get(surface.firstElementChild ?? {}, 'allowedUrlOrigins')).toEqual(
+    allowedUrlOrigins,
+  );
+  expect(validateUiSpec(ranking('/runs')).ok).toBe(true);
+  expect(validateUiSpec(ranking('/runs'), { allowedUrlOrigins }).issues[0]?.code).toBe(
+    'url-origin',
+  );
+  expect(
+    validateUiSpec(ranking('https://outside.example'), { allowedUrlOrigins }).issues[0]?.code,
+  ).toBe('url-origin');
+  expect(validateUiSpec(ranking('javascript:void(0)')).issues[0]?.code).toBe('url-scheme');
+});

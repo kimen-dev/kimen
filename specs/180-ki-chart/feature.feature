@@ -83,3 +83,52 @@ Feature: Read and select chart values
     Given a valid inline chart specification
     When a plain MCP host renders the specification
     Then the response contains an SVG of the chart
+
+  # S15
+  Scenario: Compare magnitude across two categories
+    Given runs by hour and weekday with a zero and an unreported hour
+    When the reader opens the heatmap
+    Then the scale identifies the range and the unreported hour is distinct from zero
+
+  # S16
+  Scenario: Inspect a matrix with the keyboard
+    Given a focused heatmap of runs by hour and weekday
+    When the reader moves right and down
+    Then the reader hears the value at the next weekday and next hour
+
+  # S17
+  Scenario: Read a ranking with long category names
+    Given tools with long names and call counts in random order
+    When the reader opens the bar list
+    Then the list shows complete names and counts in descending order
+
+  # S18
+  Scenario: Open a destination in the ranking
+    Given the active tool row links to its documentation
+    When the reader presses Enter
+    Then the browser follows that row's destination
+
+  # S19
+  Scenario: Inspect a period with status words
+    Given two services with operational and outage periods
+    When the reader inspects an outage
+    Then the popup names the service and period and says "Outage"
+    And the legend and data table use the same status words
+
+  # S20
+  Scenario: Restyle a heatmap through the sequential scale
+    Given a heatmap of runs by hour and weekday
+    When the page reassigns the highest sequential color
+    Then the highest value repaints
+
+  # S21
+  Scenario: Guard the new plot channels and vocabulary
+    Given a chart specification using a tracker tone or channel outside its contract
+    When the guarded renderer validates the specification
+    Then it refuses the incompatible settings
+
+  # S22
+  Scenario: Enforce URL policy on ranked destinations
+    Given a chart specification with a destination outside the allowed URL policy
+    When the guarded renderer validates the ranking
+    Then it refuses the destination

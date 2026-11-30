@@ -76,6 +76,14 @@
       "description-gap": {
         "$value": "{ki.space.xxs}",
         "$description": "Chart description gap."
+      },
+      "ranked-radius": {
+        "$value": "{ki.button.sm.radius}",
+        "$description": "Ranked row corner."
+      },
+      "ranked-row-size": {
+        "$value": "{ki.button.sm.height}",
+        "$description": "Ranked row height."
       }
     },
     "contrast-more": {

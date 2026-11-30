@@ -1,4 +1,9 @@
-import type { chartContracts, chartOrientations, chartUnits } from './chart-contract';
+import type {
+  chartContracts,
+  chartOrientations,
+  chartUnits,
+  measurementTones,
+} from './chart-contract';
 
 export type ChartType = keyof typeof chartContracts;
 export type ChartValue = string | number | boolean | null;
@@ -52,17 +57,25 @@ type NumberChannel = ChartField & {
 };
 
 type PositionChannel = CategoryChannel | DateChannel | NumberChannel;
-type MeasureChannel = NumberChannel & { aggregate?: ChartAggregate };
+export type MeasureChannel = NumberChannel & { aggregate?: ChartAggregate };
 type ScaleMeasureChannel = MeasureChannel & { zero?: boolean };
 
 export type ChartChannel = CategoryChannel | DateChannel | ScaleMeasureChannel;
 export type ChartOrientation = (typeof chartOrientations)[number];
 export type ChartSourceResolver = (source: string) => readonly ChartDatum[] | undefined;
 
+export interface ChartStatus {
+  key: string;
+  label: string;
+  tone: (typeof measurementTones)[number] | 'none';
+}
+
 interface ChartProfiles {
   'chart-data': ChartData;
   'chart-category': CategoryChannel;
   'chart-position': PositionChannel;
+  'chart-period': CategoryChannel | DateChannel;
+  'chart-statuses': readonly ChartStatus[];
   'chart-measure': MeasureChannel;
   'chart-scale-measure': ScaleMeasureChannel;
   'chart-field': ChartField;

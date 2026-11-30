@@ -4,6 +4,7 @@ import { linear, ticks, type Point } from './chart-math';
 export interface PlotTarget {
   point: Point;
   title: string;
+  text?: string;
   values: Datum[];
   summary?: { value: number | undefined; share: number };
   box?: readonly [number, number, number, number];
@@ -17,7 +18,7 @@ export interface PlotContext {
   bands: Band[];
   series: Series[];
   xText: (value: Datum['category']) => string;
-  yText: (value: number) => string;
+  yText: (value: Datum['category']) => string;
   yTick: (value: number, interval?: number) => string;
   xTick: (value: Datum['category'], interval?: number) => string;
 }

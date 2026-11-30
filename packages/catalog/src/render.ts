@@ -758,7 +758,7 @@ export function writeProp(
   if (profile !== undefined && ownEntry(entry?.props, name)?.structured === profile) {
     Reflect.set(
       element,
-      name,
+      name.replace(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase()),
       typeof value === 'string' ? readChartProp(value, profile) : undefined,
     );
     return;
@@ -805,6 +805,11 @@ export function createNodeElement(
   pinNative(element, component);
   if (sourceTags.has(component)) {
     Object.defineProperty(element, sourceScopeKey, { value: sourceScope });
+  }
+  if (component === 'ki-chart' && allowedUrlOrigins !== undefined) {
+    Object.assign(element, {
+      allowedUrlOrigins: Array.isArray(allowedUrlOrigins) ? Array.from(allowedUrlOrigins) : [],
+    });
   }
   if (component === 'ki-markdown' && allowedUrlOrigins !== undefined) {
     const origins = Array.isArray(allowedUrlOrigins) ? Array.from<unknown>(allowedUrlOrigins) : [];

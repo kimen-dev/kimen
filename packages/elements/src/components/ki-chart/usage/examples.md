@@ -47,3 +47,30 @@ is available in the table.
 Strict tool schemas use JSON text for inline rows. Named sources and channel
 objects retain their declared fields. Normalize null option placeholders
 before validating a strict emission.
+
+For a heatmap, use a categorical row channel and a quantitative color
+channel. Include zero as a measured value and omit data for empty cells.
+
+```js
+Object.assign(chart, {
+  type: 'heatmap',
+  x: { field: 'day', type: 'ordinal' },
+  y: { field: 'team', type: 'nominal' },
+  color: { field: 'runs', type: 'quantitative' },
+  data: { rows: [
+    { day: 'Wed', team: 'API', runs: 0 },
+    { day: 'Thu', team: 'API', runs: 12 },
+    { day: 'Thu', team: 'Search', runs: 8 },
+  ] },
+});
+```
+
+For a tracker, use the same row and column channels with
+`color: { field: 'state' }`. Declare `statuses`, for example
+`[{ key: 'up', label: 'Operational', tone: 'success' }]`. A row can
+also carry a short summary selected by the `summary` field.
+
+For a bar list, use a category in `x` and a quantity in `y`. Add
+`hrefField: { field: 'url' }` to turn destinations in the dataset into
+links. In catalog specs use `'href-field'`. The host's URL policy
+applies to each destination.

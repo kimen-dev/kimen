@@ -74,3 +74,54 @@ it('S14 returns a static chart image for a plain MCP client', async () => {
     await server.close();
   }
 });
+
+it('renders the new charts in a plain MCP host with their values and colors', async () => {
+  const server = await connect();
+  try {
+    const x = { field: 'day', type: 'ordinal' };
+    const y = { field: 'team', type: 'nominal' };
+    const measure = { field: 'runs', type: 'quantitative' };
+    const data = {
+      rows: [
+        { day: 'Mon', team: 'API', state: 'up', runs: 18 },
+        { day: 'Tue', team: 'Search', state: 'down', runs: 22 },
+      ],
+    };
+    for (const [type, props, witness] of [
+      ['heatmap', { x, y, color: measure }, /fill="#8e2a01"/u],
+      ['bar-list', { x: y, y: measure }, />Search<\/text>/u],
+      [
+        'tracker',
+        {
+          x,
+          y,
+          color: { field: 'state' },
+          statuses: [
+            { key: 'up', tone: 'success', label: 'Operational' },
+            { key: 'down', tone: 'danger', label: 'Outage' },
+          ],
+        },
+        />Outage<\/text>/u,
+      ],
+    ] as const) {
+      const result = await server.client.callTool({
+        name: 'kimen_render_spec',
+        arguments: {
+          spec: {
+            version: 1,
+            root: {
+              component: 'ki-chart',
+              props: { type, heading: 'Activity', description: 'Search led.', data, ...props },
+            },
+          },
+        },
+      });
+      expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+      const blocks = result.content as { type: string; data?: string }[];
+      const image = blocks.find(({ type }) => type === 'image');
+      expect(Buffer.from(image?.data ?? '', 'base64').toString()).toMatch(witness);
+    }
+  } finally {
+    await server.close();
+  }
+});

@@ -5,7 +5,7 @@ description: Compare categories, inspect trends, relate measures or show parts o
 
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 
-Use `ki-chart` for bars, lines, areas, scatter points and donuts. Give it a
+Use `ki-chart` for comparisons, trends, relationships, shares, rankings and histories. Give it a
 heading that names the subject and a description that states the finding.
 
 ```js
@@ -31,6 +31,25 @@ inspect the values, Home and End jump to the ends, Escape dismisses the popup
 and Enter emits `ki-select` with the selected datum. A multi-series band
 reports its first series on activation. Gold, the fifth categorical color,
 measures 2.8:1 against white and 2.51:1 on the Material 3 light card. The data table carries its exact values.
+
+## Matrices and rankings
+
+- Use `heatmap` for a measure across two categories. Assign the column to
+  `x`, the row to `y` and a quantitative channel to `color`. The scale
+  shows the observed limits. Use `low-label` and `high-label` to supply
+  custom captions. Unreported cells have their own legend key.
+- Use `bar-list` for ranked categories with long names. The chart orders
+  values from highest to lowest. Set `hrefField = { field: 'url' }` to
+  render a native anchor for the row's destination. The catalog key is
+  `href-field`. Tab can reach each destination and Enter follows the
+  active linked row from the plot.
+- Use `tracker` for a state per period. Assign periods to `x`, row names
+  to `y` and the status key field to `color`. Each `statuses` object
+  has a `key`, `label` and one of `success`, `warning`, `danger` or
+  `none` as its `tone`. The legend, tooltip and table share the labels.
+
+Up and Down keep the current column in a heatmap or tracker. View data
+also provides a reading path when the matrix is too dense to plot.
 
 ## API reference
 
