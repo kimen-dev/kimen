@@ -9,7 +9,7 @@
   "catalogAction": "ki-copy",
   "sizeBudget": {
     "mcpApps": {
-      "raw": 25830,
+      "raw": 25799,
       "gzip": 4119,
       "brotli": 1733
     },
