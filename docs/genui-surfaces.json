@@ -111,11 +111,15 @@
         },
         {
           "name": "KIMEN_A2UI_CATALOG_ID",
-          "summary": "The catalog ID https://kimen.dev/a2ui/catalogs/kimen/v1.json. Select it on createSurface in either supported dialect, or with a component's @catalogId in 1.0. Use the generated catalog.json or catalog-v0.9.1.json export for authoring. Each extends A2UI with opted-in Kimen tags, props, slots and declared events. Stable model changes patch the surface through the guarded live renderer."
+          "summary": "The 1.0 extension catalog ID. Select it on createSurface or with a component's @catalogId. Use the catalog.json export for wire component names, props, slots and events."
+        },
+        {
+          "name": "KIMEN_A2UI_V091_CATALOG_ID",
+          "summary": "The separate extension catalog ID for v0.9.1 and v0.9 envelopes. Use the catalog-v0.9.1.json export for wire component names, props, slots and events."
         },
         {
           "name": "A2UI_RENDERER_CAPABILITIES",
-          "summary": "The renderer capabilities a host transport attaches for each supported A2UI version, preferred version (1.0) first: the metadata key (a2uiRendererCapabilities or a2uiClientCapabilities) and supportedCatalogIds containing the basic IDs for that version and KIMEN_A2UI_CATALOG_ID."
+          "summary": "The renderer capabilities a host transport attaches for each supported A2UI version, preferred version (1.0) first: the metadata key (a2uiRendererCapabilities or a2uiClientCapabilities) and supportedCatalogIds containing the basic IDs for that version and the matching Kimen catalog ID."
         }
       ]
     },

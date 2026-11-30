@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
@@ -19,6 +20,14 @@ if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
 // only): each spec defines the minimal native-backed element it needs.
 export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
+  resolve: {
+    alias: [
+      {
+        find: /^@kimen\/elements\/(ki-button|ki-confirmation)$/u,
+        replacement: fileURLToPath(new URL('../elements/dist/components/$1.js', import.meta.url)),
+      },
+    ],
+  },
   optimizeDeps: {
     // Pre-bundled up front so a cold cache never reloads a running spec.
     include: ['zod/mini', 'zod/v4/locales/en.js'],

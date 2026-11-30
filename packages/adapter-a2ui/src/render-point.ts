@@ -16,6 +16,8 @@ import type {
 } from '@kimen/catalog';
 import { createLiveSurface, DEFAULT_RENDER_BUDGETS, renderUiSpec } from '@kimen/catalog';
 
+import type { TemplateIdentity } from './translate.js';
+
 /** The guarded-renderer contract the adapter depends on (injection seam, S12). */
 export type GuardedRender = (input: unknown, options: RenderOptions) => RenderResult;
 
@@ -23,7 +25,8 @@ export interface RenderRequest {
   readonly element: Element;
   readonly spec: UiSpec;
   readonly incremental: boolean;
-  readonly modelOnly: boolean;
+  readonly modelPath: readonly string[] | undefined;
+  readonly templates: ReadonlyMap<string, TemplateIdentity> | undefined;
   readonly onAction: (event: ActionEvent) => void;
   /** What goes wrong after the render: the first action the action-rate budget holds (spec 162). */
   readonly onDiagnostic: (diagnostic: RenderDiagnostic) => void;
@@ -130,6 +133,21 @@ function diffNode(before: UiSpecNode, after: UiSpecNode, ops: LiveOp[]): boolean
   return true;
 }
 
+function reusesTemplateRows(previous: RenderRequest, next: RenderRequest): boolean {
+  const path = next.modelPath ?? [];
+  for (const [id, identity] of next.templates ?? []) {
+    if (
+      previous.templates?.get(id)?.key !== identity.key ||
+      identity.unkeyed.some(
+        (row) =>
+          path.length <= row.length && path.every((segment, index) => segment === row[index]),
+      )
+    )
+      return false;
+  }
+  return true;
+}
+
 /** Creates one renderer lifecycle for a single A2UI surface. */
 export function createSurfaceRenderer(render?: GuardedRender): SurfaceRenderer {
   let current:
@@ -147,30 +165,51 @@ export function createSurfaceRenderer(render?: GuardedRender): SurfaceRenderer {
       return result;
     }
 
+    const budgets = { ...DEFAULT_RENDER_BUDGETS, ...request.budgets };
+    const bytes = new TextEncoder().encode(JSON.stringify(request.spec)).length;
+    if (bytes > budgets.maxBytes) {
+      return {
+        ok: false,
+        diagnostics: [
+          {
+            message: `spec payload of ${String(bytes)} bytes exceeds the ${String(budgets.maxBytes)}-byte budget`,
+            path: 'spec',
+            rule: 'size-budget',
+            value: String(bytes),
+          },
+        ],
+      };
+    }
     const tree = identify(request.spec.root);
     if (
       current !== undefined &&
-      request.modelOnly &&
+      request.modelPath !== undefined &&
       JSON.stringify(current.request.spec.actions) === JSON.stringify(request.spec.actions)
     ) {
       const ops: LiveOp[] = [];
       const live = current.live;
       const result = live.apply({
-        ops: diffNode(current.tree.root, tree.root, ops)
-          ? ops
-          : [{ id: current.tree.root.id, node: tree.root, op: 'replace' }],
+        ops:
+          reusesTemplateRows(current.request, request) &&
+          diffNode(current.tree.root, tree.root, ops)
+            ? ops
+            : [{ id: current.tree.root.id, node: tree.root, op: 'replace' }],
       });
       if (result.ok) current = { live, request, tree };
       return result;
     }
 
-    const budgets = { ...DEFAULT_RENDER_BUDGETS, ...request.budgets };
     const live = createLiveSurface({
       ...renderOptions(request),
       actions: request.spec.actions ?? [],
       // One A2UI revision is atomic. The resulting state still has the
       // host's render budgets, independent of how many props it patches.
-      batchBudgets: { maxBytes: 8 * 1024 * 1024, maxOps: 2 * budgets.maxNodes },
+      batchBudgets: {
+        maxBytes: 8 * 1024 * 1024,
+        // At most one prop edit per node and one text edit per slot present
+        // in either revision. Every represented slot costs bytes in its spec.
+        maxOps: budgets.maxNodes + 2 * budgets.maxBytes,
+      },
       isLocalAction: (event) => {
         const owner = current?.live === live ? current : { request, tree };
         const path = owner.tree.paths.get(event.id ?? '');

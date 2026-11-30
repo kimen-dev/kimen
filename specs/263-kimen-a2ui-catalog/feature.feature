@@ -43,3 +43,9 @@ Feature: Kimen components on A2UI surfaces
     Given a surface using the upstream basic catalog
     When the agent sends a Kimen type under the basic catalog ID
     Then the basic-catalog fallback is shown
+
+  # S8
+  Scenario: An authored accessible name overrides a button label
+    Given a Kimen action with visible text and an explicit accessible name
+    When the action appears on the surface
+    Then assistive technology announces the explicit name

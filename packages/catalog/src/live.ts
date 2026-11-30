@@ -65,6 +65,7 @@ import type {
   ValidationIssue,
 } from './validate.js';
 import {
+  ariaProp,
   checkCommandTargets,
   collectedValueProp,
   createValidationScope,
@@ -867,7 +868,7 @@ function applySet(
   // Every prop name is checked against the OWN declared props here, before
   // any write, instead of trusting a later view of the state (035 S20).
   for (const name of Object.keys(op.props)) {
-    if (ownEntry(entry?.props, name) === undefined) {
+    if (ownEntry(entry?.props, name) === undefined && ariaProp(name) === undefined) {
       return fail(
         `${at}.props.${name}`,
         'unknown-prop',
@@ -913,7 +914,10 @@ function applySet(
     const current = ownEntry(node.props, name);
     // A native layout element's props are CSSOM layout (spec 037 D4): the
     // whole layout is re-derived and only changed style properties written.
-    if (previous !== current && !writeNativeLayout(element, node.component, node.props)) {
+    if (
+      previous !== current &&
+      (ariaProp(name) !== undefined || !writeNativeLayout(element, node.component, node.props))
+    ) {
       writeProp(element, node.component, name, current, ctx.dom.dialogIdFor, entry);
     }
     if (overriding) {

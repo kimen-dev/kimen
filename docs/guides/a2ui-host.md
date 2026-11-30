@@ -271,9 +271,9 @@ each entry names the transport metadata key (`a2uiRendererCapabilities` for
 
 ## Use the Kimen extension catalog
 
-When the host advertises `KIMEN_A2UI_CATALOG_ID`, the agent can use every
-component and native primitive in the neutral catalog. Set the surface
-default with `createSurface.catalogId` in either supported dialect. In 1.0
+The extension exposes every component and native primitive in the neutral
+catalog. Set `createSurface.catalogId` to `KIMEN_A2UI_CATALOG_ID` for 1.0 or
+`KIMEN_A2UI_V091_CATALOG_ID` for 0.9.1. In 1.0
 a component can instead name the extension in `@catalogId`, for example
 when adding a Kimen progress indicator to an upstream basic layout.
 
@@ -283,13 +283,13 @@ when adding a Kimen progress indicator to an upstream basic layout.
     "catalogId": "https://kimen.dev/a2ui/catalogs/kimen/v1.json",
     "dataModel": { "progress": 35 },
     "components": [
-      { "id": "root", "component": "ki-progress",
+      { "id": "root", "component": "KiProgress",
         "props": { "label": "Upload progress", "value": { "@path": "/progress" } } }
     ] } }
 ```
 
-With 0.9.1, send the same catalog ID at creation, then send the data and
-components separately. Write bindings as `{ "path": "/progress" }`.
+With 0.9.1, send `KIMEN_A2UI_V091_CATALOG_ID` at creation, then send the
+data and components separately. Write bindings as `{ "path": "/progress" }`.
 The generated schemas define closed props, required values, slots and events.
 Use the [1.0 schema](https://kimen.dev/a2ui/catalogs/kimen/v1.json) or
 [0.9.1 schema](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json).

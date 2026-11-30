@@ -171,7 +171,7 @@ receiving every intermediate event.
   The glyphs components draw themselves (close ×, chevrons, + and −) are
   always drawn, but a spec cannot name them.
 - **A2UI** supports the upstream basic catalogs and the generated Kimen
-  extension. Select `KIMEN_A2UI_CATALOG_ID` when the host advertises it.
+  extension. Select the Kimen catalog ID the host advertises for your protocol version.
   See `references/a2ui-host.md` for schemas, bindings, and which model
   updates preserve component state.
 - **MCP Apps** support is pinned to the `2026-01-26` revision; under a host

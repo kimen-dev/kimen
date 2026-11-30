@@ -24,7 +24,8 @@ import { A2UI_V1_RESERVED_TYPE, forbiddenReason, supportedCatalogIds } from './c
 import { isPlainObject, parsePointer, writeAt } from './data-model.js';
 import type { Dialect } from './dialect.js';
 import { dialectOf } from './dialect.js';
-import { checkKimenComponent, componentCatalog, KIMEN_A2UI_CATALOG_ID } from './kimen-catalog.js';
+import { checkKimenComponent, componentCatalog } from './kimen-catalog.js';
+import { kimenCatalogId } from './kimen-wire.js';
 import type { Classified } from './envelope.js';
 import { classify } from './envelope.js';
 import type {
@@ -235,8 +236,8 @@ function receive(
   for (const instance of components) {
     const selected = componentCatalog(instance, dialect, catalogId);
     const undeclared =
-      selected === KIMEN_A2UI_CATALOG_ID
-        ? checkKimenComponent(instance, dialect)
+      selected === kimenCatalogId(dialect)
+        ? checkKimenComponent(instance, dialect, catalogId)
         : undeclaredProperty(instance.id, instance, dialect);
     if (undeclared !== null) {
       return undeclared;
@@ -282,6 +283,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
     // Resolve the event context against the data model as it is NOW, in the
     // collection scope of the component instance that fired.
     const values = {
+      catalogId: state.catalogId,
       dialect: state.dialect,
       locale: options.locale,
       model: state.dataModel,
@@ -367,7 +369,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
     state: SurfaceState,
     components: ReadonlyMap<string, A2uiComponent>,
     dataModel: Record<string, unknown>,
-    modelOnly = false,
+    modelPath?: readonly string[],
   ): A2uiApplyResult => {
     const declared = options.actions ?? state.declaredActions;
     const translation = translateSurface({
@@ -407,7 +409,8 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
         catalogSchemaVersion: options.catalogSchemaVersion,
         element: state.element,
         incremental: translation.usesKimen === true,
-        modelOnly,
+        modelPath,
+        templates: translation.templates,
         // A write-back only updates this surface's data model and never
         // reaches the agent, so the action-rate budget must not hold it: a
         // held one would be lost if the agent updates the surface first.
@@ -553,7 +556,10 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
         rule: 'malformed-message',
       });
     }
-    const snapshot = snapshotUiData(message, 8 * 1024 * 1024);
+    const snapshot = snapshotUiData(message, 8 * 1024 * 1024, {
+      createSurface: 'dataModel',
+      updateDataModel: 'value',
+    });
     const [issue] = snapshot.issues;
     if (issue !== undefined || !isPlainObject(snapshot.data)) {
       return reject({
@@ -656,7 +662,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
         surfaceId,
       );
     }
-    return commit(surfaceId, state, state.components, written.model, true);
+    return commit(surfaceId, state, state.components, written.model, pointer.segments);
   };
 
   return { apply };

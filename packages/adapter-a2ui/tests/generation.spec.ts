@@ -9,9 +9,11 @@ import { fileURLToPath } from 'node:url';
 import { type Catalog, catalogData } from '@kimen/catalog';
 import { expect, it } from 'vitest';
 
+import { kimenWireField, kimenWireName } from '../src/kimen-wire.js';
+
 interface ComponentSchema {
   readonly required: readonly string[];
-  readonly unevaluatedProperties: boolean;
+  readonly unevaluatedProperties?: boolean;
   readonly properties: {
     readonly props: {
       readonly properties: Readonly<Record<string, { readonly anyOf?: readonly unknown[] }>>;
@@ -37,35 +39,46 @@ it('S1 regenerates both dialects byte for byte with every neutral component and 
       expect(output).toBe(initial[index]);
       expect(output).toBe(readFileSync(new URL(`generated/${name}`, root), 'utf8'));
       const document = JSON.parse(output) as {
-        components: Record<string, unknown>;
+        components?: Record<string, ComponentSchema>;
         $defs: Record<string, ComponentSchema>;
       };
       const catalog: Catalog = catalogData;
-      expect(Object.keys(document.components)).toEqual(Object.keys(catalog.components).sort());
+      const modern = name === 'v1.json';
+      const definitions = modern ? document.components : document.$defs;
+      const wire = Object.keys(catalog.components).map(kimenWireName);
+      expect(new Set(wire).size).toBe(wire.length);
+      expect(
+        Object.keys(definitions ?? {})
+          .filter((key) => wire.includes(key))
+          .sort(),
+      ).toEqual(wire.sort());
       for (const [tag, entry] of Object.entries(catalog.components)) {
-        const schema = document.$defs[tag];
+        const schema = definitions?.[kimenWireName(tag)];
         if (schema === undefined) throw new Error(`missing ${tag} schema`);
-        expect(schema.unevaluatedProperties).toBe(false);
+        expect(schema.unevaluatedProperties).toBe(modern ? undefined : false);
+        expect(schema.required.includes('id')).toBe(!modern);
         expect(Object.keys(schema.properties.props.properties)).toEqual(
-          Object.keys(entry.props).sort(),
+          Object.keys(entry.props).sort().map(kimenWireField),
         );
         const required = Object.keys(entry.props)
           .filter((key) => entry.props[key]?.required)
           .sort();
-        expect(schema.properties.props.required ?? []).toEqual(required);
+        expect(schema.properties.props.required ?? []).toEqual(required.map(kimenWireField));
         expect(schema.required.includes('props')).toBe(required.length !== 0);
         expect(Object.keys(schema.properties.slots.properties)).toEqual(
-          Object.keys(entry.slots).sort(),
+          Object.keys(entry.slots).sort().map(kimenWireField),
         );
         expect(Object.keys(schema.properties.events?.properties ?? {})).toEqual(
-          Object.keys(entry.events).sort(),
+          Object.keys(entry.events).sort().map(kimenWireField),
         );
         expect(schema.properties.action !== undefined).toBe(
           entry.activationEvent !== undefined || Object.keys(entry.events).length === 1,
         );
         for (const [prop, constraint] of Object.entries(entry.props)) {
           if (constraint.type === 'enum') {
-            expect(schema.properties.props.properties[prop]?.anyOf?.[0]).toMatchObject({
+            expect(
+              schema.properties.props.properties[kimenWireField(prop)]?.anyOf?.[0],
+            ).toMatchObject({
               enum: [...(constraint.values ?? []), ...(constraint.deprecatedValues ?? [])],
             });
           }

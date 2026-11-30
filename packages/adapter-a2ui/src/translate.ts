@@ -26,7 +26,15 @@ import {
 } from './coverage.js';
 import { isPlainObject, readAt, resolveScopedPointer } from './data-model.js';
 import type { Dialect } from './dialect.js';
-import { componentCatalog, KIMEN_A2UI_CATALOG_ID } from './kimen-catalog.js';
+import { componentCatalog } from './kimen-catalog.js';
+import {
+  ARIA_LIVE_VALUES,
+  KIMEN_ACCESSIBILITY_FIELDS,
+  kimenCatalogId,
+  kimenField,
+  kimenTag,
+  validComponentId,
+} from './kimen-wire.js';
 import type { A2uiComponent } from './protocol.js';
 import type { ValueContext, ValueOutcome } from './values.js';
 import { bindingPath, resolveDynamic, staticFailure, toText } from './values.js';
@@ -86,6 +94,12 @@ export interface WriteBackBinding {
  */
 const WRITE_BACK_ACTION = 'kimen-a2ui-write-back';
 
+export interface TemplateIdentity {
+  readonly key: string;
+  /** A replacement at or above an unkeyed row cannot reuse its editor. */
+  readonly unkeyed: readonly (readonly string[])[];
+}
+
 export interface TranslationResult {
   readonly ok: boolean;
   readonly diagnostics: readonly A2uiDiagnostic[];
@@ -96,6 +110,7 @@ export interface TranslationResult {
   /** Neutral node path (the guarded renderer's scheme) → the A2UI action behind it. */
   readonly bindings: ReadonlyMap<string, readonly ActionBinding[]>;
   readonly usesKimen?: boolean;
+  readonly templates?: ReadonlyMap<string, TemplateIdentity>;
   /** Neutral node path → the data-model path a bound input writes back to. */
   readonly writes: ReadonlyMap<string, WriteBackBinding>;
 }
@@ -139,6 +154,8 @@ interface WalkContext {
   readonly catalogId: string | undefined;
   readonly componentIds: ReadonlyMap<string, number>;
   readonly scopeIds: Map<string, number>;
+  readonly rowIdentities: Map<string, TemplateIdentity>;
+  readonly templates: Map<string, TemplateIdentity>;
   usesKimen: boolean;
   readonly writeNodes: WeakMap<UiSpecNode, WriteBackBinding>;
   /** Ids on the recursion stack — a repeat is a cycle (fail closed). */
@@ -201,6 +218,7 @@ class Instance {
 
   private get values(): ValueContext {
     return {
+      catalogId: this.context.catalogId,
       dialect: this.context.dialect,
       locale: this.context.locale,
       model: this.context.dataModel,
@@ -347,8 +365,26 @@ class Instance {
         return [];
       }
       const groups: Piece[][] = [];
+      const parentIdentity = this.context.rowIdentities.get(JSON.stringify(this.scope));
+      const keys = list.map((row: unknown) => {
+        if (!isPlainObject(row) || !Object.hasOwn(row, 'id')) return undefined;
+        const key = row['id'];
+        return (typeof key === 'string' && key !== '') || typeof key === 'number' ? key : undefined;
+      });
+      const keyed = keys.every((key) => key !== undefined) && new Set(keys).size === list.length;
+      const collection = raw['path'].startsWith('/') ? pointer.segments : raw['path'];
       for (let index = 0; index < list.length; index += 1) {
-        groups.push(this.resolve(raw['componentId'], [...pointer.segments, String(index)]));
+        const scope = [...pointer.segments, String(index)];
+        this.context.rowIdentities.set(JSON.stringify(scope), {
+          key: JSON.stringify([
+            parentIdentity?.key,
+            collection,
+            keyed ? keys[index] : index,
+            keyed,
+          ]),
+          unkeyed: [...(parentIdentity?.unkeyed ?? []), ...(keyed ? [] : [scope])],
+        });
+        groups.push(this.resolve(raw['componentId'], scope));
       }
       return groups;
     }
@@ -438,7 +474,7 @@ class Instance {
       );
     }
     const kimen =
-      componentCatalog(this.body, dialect, this.context.catalogId) === KIMEN_A2UI_CATALOG_ID;
+      componentCatalog(this.body, dialect, this.context.catalogId) === kimenCatalogId(dialect);
     if (dialect.reservedNamespace || kimen) {
       // 1.0 context and user message resolve only at dispatch: a reserved key,
       // a capability function or a foreign catalog in them rejects the
@@ -486,8 +522,9 @@ class Instance {
   kimen(): Piece[] {
     const entry = getCatalogEntry(this.type);
     const props: Record<string, string | number | boolean> = {};
-    for (const [name, raw] of Object.entries(this.body['props'] ?? {})) {
-      const property = `props/${name}`;
+    for (const [wire, raw] of Object.entries(this.body['props'] ?? {})) {
+      const name = kimenField(wire);
+      const property = `props/${wire}`;
       const value = this.settle(resolveDynamic(raw, this.values), property);
       if (value === undefined) {
         continue;
@@ -496,22 +533,54 @@ class Instance {
         throw this.malformed(property, 'Kimen props must resolve to scalars');
       }
       const reference = entry?.props[name]?.format === 'idref' || name === 'commandfor';
+      if (
+        reference &&
+        typeof value === 'string' &&
+        !validComponentId(value, this.context.dialect)
+      ) {
+        throw this.malformed(property, 'invalid A2UI component reference');
+      }
       props[name] = reference && typeof value === 'string' ? this.neutralId(value) : value;
     }
     const slots = Object.fromEntries(
       Object.entries(this.body['slots'] ?? {}).map(([name, raw]) => [
-        name,
+        kimenField(name),
         this.childGroups(`slots/${name}`, raw, true).flat(),
       ]),
     );
-    const target: UiSpecNode = { component: this.type, id: this.neutralId(this.id), props, slots };
+    const accessibility =
+      this.body[this.context.dialect.reservedNamespace ? '@accessibility' : 'accessibility'];
+    if (isPlainObject(accessibility)) {
+      for (const [field, attribute] of Object.entries(KIMEN_ACCESSIBILITY_FIELDS)) {
+        if (!Object.hasOwn(accessibility, field)) continue;
+        const property = `accessibility/${field}`;
+        const value = this.settle(resolveDynamic(accessibility[field], this.values), property);
+        if (value === undefined) continue;
+        if (typeof value === 'boolean' && field === 'hidden') {
+          props[attribute] = value ? 'true' : 'false';
+        } else if (
+          typeof value === 'string' &&
+          field !== 'hidden' &&
+          (field !== 'live' || ARIA_LIVE_VALUES.some((mode) => mode === value))
+        ) {
+          props[attribute] = value;
+        } else {
+          throw this.malformed(property, 'invalid resolved accessibility value');
+        }
+      }
+    }
+    const id = this.neutralId(this.id);
+    const identity = this.context.rowIdentities.get(JSON.stringify(this.scope));
+    if (identity !== undefined) this.context.templates.set(id, identity);
+    const target: UiSpecNode = { component: this.type, id, props, slots };
     const events = this.body['events'];
     if (!isPlainObject(events)) {
       return [this.action(target)];
     }
-    const bindings = Object.entries(events).map(
-      ([name, raw]) => [name, this.readAction(raw, name)] as const,
-    );
+    const bindings = Object.entries(events).map(([wire, raw]) => {
+      const name = kimenField(wire);
+      return [name, this.readAction(raw, name)] as const;
+    });
     const withEvents = {
       ...target,
       action: Object.fromEntries(bindings.map(([name, binding]) => [name, binding.route])),
@@ -1118,7 +1187,7 @@ function resolveComponent(
     return [fallbackNode()];
   };
   const extension =
-    componentCatalog(body, context.dialect, context.catalogId) === KIMEN_A2UI_CATALOG_ID;
+    componentCatalog(body, context.dialect, context.catalogId) === kimenCatalogId(context.dialect);
   const builder = Object.hasOwn(BUILDERS, type) ? BUILDERS[type] : undefined;
   if (!extension && (entry === undefined || entry.kind === 'unmapped' || builder === undefined)) {
     // Unmapped type: degrade per node to a fixed fallback carrying NO agent
@@ -1127,7 +1196,15 @@ function resolveComponent(
   }
   context.ancestors.add(id);
   try {
-    const instance = new Instance(id, type, body, scope, depth, context, textPresentation);
+    const instance = new Instance(
+      id,
+      extension ? (kimenTag(type) ?? type) : type,
+      body,
+      scope,
+      depth,
+      context,
+      textPresentation,
+    );
     if (extension) {
       context.usesKimen = true;
       return instance.kimen();
@@ -1212,8 +1289,10 @@ export function translateSurface(input: TranslateInput): TranslationResult {
     locale: input.locale,
     nodes: 0,
     scopeIds: new Map(),
+    rowIdentities: new Map(),
+    templates: new Map(),
     surfaceId: input.surfaceId,
-    usesKimen: input.catalogId === KIMEN_A2UI_CATALOG_ID,
+    usesKimen: input.catalogId === kimenCatalogId(input.dialect),
     writeNodes: new WeakMap(),
   };
   if (!input.components.has(ROOT_ID)) {
@@ -1265,6 +1344,7 @@ export function translateSurface(input: TranslateInput): TranslationResult {
     ok: true,
     spec,
     usesKimen: context.usesKimen,
+    templates: context.templates,
     writes,
   };
 }

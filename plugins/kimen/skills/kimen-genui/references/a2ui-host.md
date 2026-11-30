@@ -47,14 +47,11 @@ client metadata so the agent picks a supported version and catalog.
   TextField → `ki-input`/`ki-textarea`, ChoicePicker → radio, checkbox group
   or combobox, Modal → `ki-button` + `ki-dialog`, …). `Video` shows a fixed
   fallback; `html`, `RawHtml`, `script` and `iframe` reject the message.
-- Select `https://kimen.dev/a2ui/catalogs/kimen/v1.json` in
-  `createSurface.catalogId` for both dialects. In 1.0 a component may also
-  select it explicitly with `@catalogId`.
-- Use the generated schema for your dialect: [1.0](https://kimen.dev/a2ui/catalogs/kimen/v1.json)
+- Use the generated schema's URL as `createSurface.catalogId` for your dialect: [1.0](https://kimen.dev/a2ui/catalogs/kimen/v1.json)
   or [0.9.1](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json).
-  Use the catalog tag as `component`, with attribute-named `props`,
-  named `slots` (IDs, text entries or a template), and either `action`
-  or an `events` map for declared events.
+  In 1.0, a component can also select the catalog with `@catalogId`.
+  Use `KiProgress` for `ki-progress` and camelCase keys for `props`, `slots`
+  and `events`. The `default` slot accepts IDs, text entries or a template.
 
 ## Behaviour to plan around
 

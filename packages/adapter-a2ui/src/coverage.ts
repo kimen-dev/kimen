@@ -16,7 +16,7 @@
  * Every rendered surface is still a neutral catalog spec handed to the guarded
  * renderer; nothing here renders.
  */
-import { KIMEN_A2UI_CATALOG_ID } from './kimen-catalog.js';
+import { kimenCatalogId } from './kimen-wire.js';
 import type { A2uiEmittedVersion } from './protocol.js';
 
 /**
@@ -463,7 +463,7 @@ export function protocolFor(version: string): A2uiProtocol | undefined {
 
 /** Component catalog IDs a surface of this dialect can select. */
 export function supportedCatalogIds(protocol: A2uiProtocol): readonly string[] {
-  return [...protocol.basicCatalogIds, KIMEN_A2UI_CATALOG_ID];
+  return [...protocol.basicCatalogIds, kimenCatalogId(protocol.family)];
 }
 
 /**

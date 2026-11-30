@@ -6,7 +6,11 @@
     "noEmit": true,
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "moduleResolution": "bundler",
-    "module": "esnext"
+    "module": "esnext",
+    "paths": {
+      "@kimen/elements/ki-button": ["../../elements/dist/components/ki-button.d.ts"],
+      "@kimen/elements/ki-confirmation": ["../../elements/dist/components/ki-confirmation.d.ts"]
+    }
   },
   "include": ["."]
 }

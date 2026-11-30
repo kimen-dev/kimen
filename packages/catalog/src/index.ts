@@ -26,8 +26,13 @@ export function getCatalogEntry(tag: string): CatalogEntry | undefined {
 export function snapshotUiData(
   input: unknown,
   maxBytes?: number,
+  inertData?: Readonly<Record<string, string>>,
 ): { data: unknown; issues: readonly ValidationIssue[] } {
-  return toPlainData(input, maxBytes);
+  return toPlainData(input, maxBytes, {
+    root: 'spec',
+    surface: 'a UI spec',
+    ...(inertData === undefined ? {} : { inertData }),
+  });
 }
 
 export { catalogData } from './generated/catalog.js';
@@ -49,7 +54,7 @@ export {
   type LiveSurfaceOptions,
   type LiveTextOp,
 } from './live.js';
-export { NATIVE_PRIMITIVE_TAGS } from './primitives.js';
+export { contentModelViolation, NATIVE_PRIMITIVE_TAGS, textViolation } from './primitives.js';
 export {
   type CatalogCreationOptions,
   type CatalogCreationResult,
@@ -86,6 +91,7 @@ export {
   type ValidationContext,
   type ValidationIssue,
   type ValidationReport,
+  validateCatalogProp,
   validateUiSpec,
 } from './validate.js';
 

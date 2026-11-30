@@ -93,11 +93,11 @@ rendered controls in both protocol versions.
 ## Kimen extension catalog
 
 Advertise both entries of `A2UI_RENDERER_CAPABILITIES` in your transport
-metadata. An agent can select `KIMEN_A2UI_CATALOG_ID` in
-`createSurface.catalogId` in either dialect. A 1.0 component can also
+metadata. Set `createSurface.catalogId` to `KIMEN_A2UI_CATALOG_ID` for 1.0
+or `KIMEN_A2UI_V091_CATALOG_ID` for 0.9.1. A 1.0 component can also
 select it through `@catalogId` in a mixed-catalog surface. The extension
-exposes all cataloged components and native primitives with attribute-named
-`props`, named `slots`, and declared `action` or `events` bindings.
+exposes all cataloged components and native primitives using PascalCase component names, camelCase keys in `props`, `slots`
+and `events`, and `default` for the default slot.
 
 Use the generated [1.0 catalog schema](https://kimen.dev/a2ui/catalogs/kimen/v1.json) or the
 [0.9.1 catalog schema](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json). Stable model

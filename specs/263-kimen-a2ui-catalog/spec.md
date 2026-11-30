@@ -15,9 +15,9 @@ covers the extension's Art. VIII boundary.
 
 | Family | Scenarios | Justification if N/A |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8 | |
 | Keyboard path | S6 | |
-| Assistive-tech outcome | | N/A — the rendered components' contracts cover semantics. |
+| Assistive-tech outcome | S8 | |
 | Form participation | | N/A — the rendered form controls' contracts cover submission. |
 | Theming | | N/A — the rendered components take their theme from the host's tokens. |
 
@@ -69,4 +69,10 @@ Feature: Kimen components on A2UI surfaces
     Given a surface using the upstream basic catalog
     When the agent sends a Kimen type under the basic catalog ID
     Then the basic-catalog fallback is shown
+
+  # S8
+  Scenario: An authored accessible name overrides a button label
+    Given a Kimen action with visible text and an explicit accessible name
+    When the action appears on the surface
+    Then assistive technology announces the explicit name
 ```

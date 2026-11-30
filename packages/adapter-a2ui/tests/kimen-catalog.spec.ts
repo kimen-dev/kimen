@@ -20,7 +20,8 @@ beforeEach(() => {
   document.body.append(surface);
 });
 
-const create = (version: string, id = catalogId) => ({
+const legacyId = 'https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json';
+const create = (version: string, id = version === '1.0' ? catalogId : legacyId) => ({
   version,
   createSurface: { surfaceId, catalogId: id },
 });
@@ -32,29 +33,30 @@ const data = (version: string, path: string, value: unknown) => ({
   version,
   updateDataModel: { surfaceId, path, value },
 });
-const input = { id: 'editor', component: 'ki-input', props: { label: 'Destination' } };
+const input = { id: 'editor', component: 'KiInput', props: { label: 'Destination' } };
 const dialog = {
   id: 'terms',
-  component: 'ki-dialog',
+  component: 'KiDialog',
   props: { heading: 'Shipping terms' },
-  slots: { '': [{ text: 'Ships weekly' }], footer: ['footer-label'] },
+  slots: { default: [{ text: 'Ships weekly' }], footer: ['footer_label'] },
 };
-const footer = { id: 'footer-label', component: 'p', slots: { '': [{ text: 'Terms' }] } };
+const footer = { id: 'footer_label', component: 'P', slots: { default: [{ text: 'Terms' }] } };
 const progress = {
   id: 'status',
-  component: 'ki-progress',
+  component: 'KiProgress',
   props: { label: 'Uploads', value: 30, shape: 'circular' },
 };
 const root = {
   id: 'root',
-  component: 'ki-stack',
-  slots: { '': ['editor', 'terms', 'status'] },
+  component: 'KiStack',
+  slots: { default: ['editor', 'terms', 'status'] },
 };
 
 it.each(['1.0', 'v0.9.1', 'v0.9'])('S2 advertises and renders the extension in %s', (version) => {
-  for (const { value } of A2UI_RENDERER_CAPABILITIES) {
-    expect(Object.values(value)[0]?.supportedCatalogIds).toContain(catalogId);
-  }
+  const capability = A2UI_RENDERER_CAPABILITIES[version === '1.0' ? 0 : 1];
+  expect(Object.values(capability?.value ?? {})[0]?.supportedCatalogIds).toContain(
+    version === '1.0' ? catalogId : legacyId,
+  );
   const adapter = createA2uiAdapter({ surface });
   expect(adapter.apply(create(version)).ok).toBe(true);
   expect(adapter.apply(update(version, [root, input, dialog, footer, progress]))).toMatchObject({
@@ -93,7 +95,7 @@ it.each([
   [{ ...progress, props: { ...progress.props, shape: 'other' } }, 'invalid-prop-type'],
   [{ ...progress, props: {} }, 'missing-required-prop'],
   [
-    { id: 'status', component: 'ki-image', props: { src: 'javascript:example()', alt: 'Photo' } },
+    { id: 'status', component: 'KiImage', props: { src: 'javascript:example()', alt: 'Photo' } },
     'url-scheme',
   ],
 ])('S4 rejects invalid extension data atomically (%j)', (component, rule) => {
@@ -122,23 +124,27 @@ it('S4 does not evaluate accessor properties from the wire', () => {
 
 it('S5 routes bindings on distinct declared events back to the component', () => {
   const onAction = vi.fn<(event: A2uiActionMessage) => void>();
-  const adapter = createA2uiAdapter({ surface, onAction, actions: ['decide'] });
+  const adapter = createA2uiAdapter({
+    surface,
+    onAction,
+    actions: ['approve-shipment', 'deny-shipment'],
+  });
   expect(adapter.apply(create('1.0')).ok).toBe(true);
   expect(
     adapter.apply(
       update('1.0', [
         {
           id: 'root',
-          component: 'ki-confirmation',
+          component: 'KiConfirmation',
           props: {
             action: 'ship',
             heading: 'Ship now?',
-            'approve-label': 'Ship',
-            'deny-label': 'Wait',
+            approveLabel: 'Ship',
+            denyLabel: 'Wait',
           },
           events: {
-            'ki-approve': { event: { name: 'decide', context: { decision: 'ship' } } },
-            'ki-deny': { event: { name: 'decide', context: { decision: 'wait' } } },
+            kiApprove: { event: { name: 'approve-shipment', context: { decision: 'ship' } } },
+            kiDeny: { event: { name: 'deny-shipment', context: { decision: 'wait' } } },
           },
         },
       ]),
@@ -149,7 +155,7 @@ it('S5 routes bindings on distinct declared events back to the component', () =>
   expect(onAction).toHaveBeenCalledOnce();
   expect(onAction.mock.calls[0]?.[0]).toMatchObject({
     action: {
-      name: 'decide',
+      name: 'deny-shipment',
       sourceComponentId: 'root',
       context: { decision: 'wait' },
     },
@@ -202,9 +208,10 @@ it.each([
   expect(adapter.apply(create(version, basic)).ok).toBe(true);
   expect(adapter.apply(update(version, [{ ...progress, id: 'root' }]))).toMatchObject({
     ok: true,
-    degradations: [{ componentType: 'ki-progress', reason: 'unmapped-type' }],
+    degradations: [{ componentType: 'KiProgress', reason: 'unmapped-type' }],
   });
   expect(surface.querySelector('ki-progress')).toBeNull();
+  expect(surface.textContent).toBe('Unsupported component');
 });
 
 it('S2 resolves dialog command references within the extension surface', () => {
@@ -213,14 +220,14 @@ it('S2 resolves dialog command references within the extension surface', () => {
   expect(
     adapter.apply(
       update('1.0', [
-        { ...root, slots: { '': ['opener', dialog.id] } },
+        { ...root, slots: { default: ['opener', dialog.id] } },
         {
           id: 'opener',
-          component: 'ki-button',
+          component: 'KiButton',
           props: { command: 'show-modal', commandfor: dialog.id },
-          slots: { '': [{ text: 'Read terms' }] },
+          slots: { default: [{ text: 'Read terms' }] },
         },
-        { ...dialog, slots: { '': [{ text: 'Terms' }] } },
+        { ...dialog, slots: { default: [{ text: 'Terms' }] } },
       ]),
     ).ok,
   ).toBe(true);
@@ -239,9 +246,13 @@ it('S6 applies text-only slot changes and guards conflicting state writes', () =
   expect(
     adapter.apply(
       update('1.0', [
-        { ...root, slots: { '': [input.id, 'status-label'] } },
+        { ...root, slots: { default: [input.id, 'status_label'] } },
         { ...input, props: { ...input.props, value: { '@path': '/destination' } } },
-        { id: 'status-label', component: 'p', slots: { '': [{ text: { '@path': '/status' } }] } },
+        {
+          id: 'status_label',
+          component: 'P',
+          slots: { default: [{ text: { '@path': '/status' } }] },
+        },
       ]),
     ).ok,
   ).toBe(true);
@@ -265,13 +276,13 @@ it('S5 routes an action by component identity after a local chip reorder', () =>
   expect(adapter.apply(create('1.0')).ok).toBe(true);
   const chips = ['first', 'second'].map((id) => ({
     id,
-    component: 'ki-chip',
-    events: { 'ki-activate': { event: { name: 'choose' } } },
+    component: 'KiChip',
+    events: { kiActivate: { event: { name: 'choose' } } },
   }));
   expect(
     adapter.apply(
       update('1.0', [
-        { id: 'root', component: 'ki-chip-group', slots: { '': ['first', 'second'] } },
+        { id: 'root', component: 'KiChipGroup', slots: { default: ['first', 'second'] } },
         ...chips,
       ]),
     ).ok,
@@ -338,8 +349,8 @@ it('S2 resolves extension slot templates and relative values through the data mo
         catalogId,
         dataModel: { rows: [{ status: 'Packing' }, { status: 'Ready' }] },
         components: [
-          { ...root, slots: { '': { componentId: 'row', path: '/rows' } } },
-          { id: 'row', component: 'p', slots: { '': [{ text: { '@path': 'status' } }] } },
+          { ...root, slots: { default: { componentId: 'row', path: '/rows' } } },
+          { id: 'row', component: 'P', slots: { default: [{ text: { '@path': 'status' } }] } },
         ],
       },
     }).ok,
@@ -349,4 +360,241 @@ it('S2 resolves extension slot templates and relative values through the data mo
   expect(adapter.apply(data('1.0', '/rows/0/status', 'Shipped')).ok).toBe(true);
   expect([...surface.querySelectorAll('p')][0]).toBe(rows[0]);
   expect(rows.map((row) => row.textContent)).toEqual(['Shipped', 'Ready']);
+});
+
+it('S4 counts the complete spec including claimed actions against the live byte budget', () => {
+  const name = 'x'.repeat(250);
+  const adapter = createA2uiAdapter({ surface, budgets: { maxBytes: 400 } });
+  expect(adapter.apply(create('1.0')).ok).toBe(true);
+  expect(
+    adapter.apply(
+      update('1.0', [
+        {
+          id: 'root',
+          component: 'KiButton',
+          slots: { default: [{ text: 'Send' }] },
+          action: { event: { name } },
+        },
+      ]),
+    ),
+  ).toMatchObject({ ok: false, diagnostics: [{ rule: 'size-budget' }] });
+  expect(surface.firstElementChild).toBeNull();
+});
+
+it('S6 applies all changed text slots within a one-node budget', () => {
+  const adapter = createA2uiAdapter({ surface, budgets: { maxNodes: 1 } });
+  expect(adapter.apply(create('1.0')).ok).toBe(true);
+  expect(
+    adapter.apply(
+      data('1.0', '/', { heading: 'Old heading', body: 'Old body', footer: 'Old footer' }),
+    ).ok,
+  ).toBe(true);
+  expect(
+    adapter.apply(
+      update('1.0', [
+        {
+          id: 'root',
+          component: 'KiCard',
+          slots: {
+            header: [{ text: { '@path': '/heading' } }],
+            default: [{ text: { '@path': '/body' } }],
+            footer: [{ text: { '@path': '/footer' } }],
+          },
+        },
+      ]),
+    ).ok,
+  ).toBe(true);
+  const card = surface.firstElementChild;
+  expect(
+    adapter.apply(
+      data('1.0', '/', { heading: 'New heading', body: 'New body', footer: 'New footer' }),
+    ).ok,
+  ).toBe(true);
+  expect(surface.firstElementChild).toBe(card);
+  expect(card?.textContent).toBe('New headingNew bodyNew footer');
+});
+
+it.each([true, false])('S6 protects an edited template on reorder (stable IDs: %s)', (keyed) => {
+  const onAction = vi.fn<(event: A2uiActionMessage) => void>();
+  const adapter = createA2uiAdapter({ surface, onAction });
+  const a = { ...(keyed ? { id: 'depot-a' } : {}), label: 'Depot A' };
+  const b = { ...(keyed ? { id: 'depot-b' } : {}), label: 'Depot B' };
+  expect(adapter.apply(create('1.0')).ok).toBe(true);
+  expect(adapter.apply(data('1.0', '/rows', [a, b])).ok).toBe(true);
+  expect(
+    adapter.apply(
+      update('1.0', [
+        { ...root, slots: { default: { componentId: 'editor', path: '/rows' } } },
+        {
+          ...input,
+          props: { label: { '@path': 'label' } },
+          action: { event: { name: 'commit', context: { record: { '@path': 'label' } } } },
+        },
+      ]),
+    ).ok,
+  ).toBe(true);
+  const field = surface.querySelector<HTMLElement & { value: string }>('ki-input');
+  if (field === null) throw new Error('editor did not render');
+  field.value = 'Draft for A';
+  field.dispatchEvent(new Event('input'));
+  const reordered = adapter.apply(data('1.0', '/rows', [b, a]));
+  expect(reordered).toMatchObject({ ok: false, diagnostics: [{ rule: 'user-state-conflict' }] });
+  field.dispatchEvent(new Event('change'));
+  expect(onAction.mock.calls[0]?.[0].action.context).toMatchObject({
+    record: 'Depot A',
+    value: 'Draft for A',
+  });
+  field.value = '';
+  expect(adapter.apply(data('1.0', '/rows', [b, a])).ok).toBe(true);
+  expect(
+    [...surface.querySelectorAll('ki-input')].map((editor) => editor.getAttribute('label')),
+  ).toEqual(['Depot B', 'Depot A']);
+});
+
+it('S4 rejects a function absent from the default catalog before buffering it', () => {
+  const adapter = createA2uiAdapter({ surface });
+  expect(adapter.apply(create('1.0')).ok).toBe(true);
+  const button = {
+    id: 'unattached',
+    component: 'KiButton',
+    slots: { default: [{ text: { '@call': 'formatString', args: { value: 'Submit' } } }] },
+  };
+  expect(adapter.apply(update('1.0', [button]))).toMatchObject({ ok: false });
+  expect(
+    adapter.apply(
+      update('1.0', [
+        {
+          ...button,
+          id: 'root',
+          slots: {
+            default: [
+              {
+                text: {
+                  '@call': 'formatString',
+                  catalogId: A2UI_V1_BASIC_CATALOG_IDS[0],
+                  args: { value: 'Submit' },
+                },
+              },
+            ],
+          },
+        },
+      ]),
+    ).ok,
+  ).toBe(true);
+  expect(surface.textContent).toBe('Submit');
+});
+
+it.each(['1.0', 'v0.9.1'])('S4 rejects disconnected bad literals and syntax in %s', (version) => {
+  const adapter = createA2uiAdapter({ surface });
+  expect(adapter.apply(create(version)).ok).toBe(true);
+  const call = version === '1.0' ? '@call' : 'call';
+  const binding = version === '1.0' ? '@path' : 'path';
+  for (const component of [
+    { ...progress, props: { ...progress.props, shape: 'other' } },
+    { ...progress, props: { ...progress.props, value: '30' } },
+    { ...progress, props: { ...progress.props, value: { [call]: 'missing' } } },
+    { ...progress, props: { ...progress.props, value: { [binding]: 30 } } },
+    { ...input, action: { event: { name: '' } } },
+    { id: 'photo', component: 'KiImage', props: { src: 'javascript:example()', alt: 'Photo' } },
+  ]) {
+    expect(adapter.apply(update(version, [component])), JSON.stringify(component)).toMatchObject({
+      ok: false,
+    });
+  }
+  expect(
+    adapter.apply(
+      update(version, [
+        { ...progress, props: { ...progress.props, value: { [binding]: '/count' } } },
+      ]),
+    ).ok,
+  ).toBe(true);
+});
+
+it.each(['1.0', 'v0.9.1'])('S8 preserves guarded accessibility fields in %s', (version) => {
+  const adapter = createA2uiAdapter({ surface });
+  const key = version === '1.0' ? '@accessibility' : 'accessibility';
+  const button = { id: 'root', component: 'KiButton', slots: { default: [{ text: 'Submit' }] } };
+  expect(adapter.apply(create(version)).ok).toBe(true);
+  expect(adapter.apply(update(version, [{ ...button, [key]: { label: 17 } }])).ok).toBe(false);
+  expect(
+    adapter.apply(
+      update(version, [
+        { ...button, [key]: { label: 'Send form', description: 'Sends the draft' } },
+      ]),
+    ).ok,
+  ).toBe(true);
+  expect(surface.firstElementChild?.getAttribute('aria-label')).toBe('Send form');
+  expect(surface.firstElementChild?.getAttribute('aria-description')).toBe('Sends the draft');
+  expect(surface.textContent).toBe('Submit');
+});
+
+it('S7 leaves inert model keys alone while rejecting forbidden pointers', () => {
+  const adapter = createA2uiAdapter({ surface });
+  expect(adapter.apply(create('1.0', A2UI_V1_BASIC_CATALOG_IDS[0])).ok).toBe(true);
+  expect(
+    adapter.apply(
+      update('1.0', [{ id: 'root', component: 'Text', text: { '@path': '/shipment/status' } }]),
+    ).ok,
+  ).toBe(true);
+  expect(
+    adapter.apply(data('1.0', '/', { shipment: { status: 'Ready', constructor: 'unused' } })).ok,
+  ).toBe(true);
+  expect(surface.textContent).toBe('Ready');
+  expect(adapter.apply(data('1.0', '/shipment/constructor', 'other')).ok).toBe(false);
+});
+
+it('S2 advertises only the extension document matching each dialect', () => {
+  const preferred = 'https://kimen.dev/a2ui/catalogs/kimen/v1.json';
+  const legacy = 'https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json';
+  expect(A2UI_RENDERER_CAPABILITIES[0]?.value['1.0']?.supportedCatalogIds).toContain(preferred);
+  expect(A2UI_RENDERER_CAPABILITIES[0]?.value['1.0']?.supportedCatalogIds).not.toContain(legacy);
+  expect(A2UI_RENDERER_CAPABILITIES[1]?.value['v0.9']?.supportedCatalogIds).toContain(legacy);
+  expect(A2UI_RENDERER_CAPABILITIES[1]?.value['v0.9']?.supportedCatalogIds).not.toContain(
+    preferred,
+  );
+});
+
+it('S3 enforces 1.0 instance IDs and maps identifier-shaped properties to attributes', () => {
+  const adapter = createA2uiAdapter({ surface });
+  expect(adapter.apply(create('1.0')).ok).toBe(true);
+  expect(adapter.apply(update('1.0', [{ ...progress, id: 'invalid-id' }])).ok).toBe(false);
+  expect(adapter.apply(update('1.0', [{ ...root, slots: { default: ['invalid-id'] } }])).ok).toBe(
+    false,
+  );
+  expect(
+    adapter.apply(
+      update('1.0', [
+        { ...root, slots: { default: ['editor'] } },
+        { ...input, props: { ...input.props, helpText: 'Required' } },
+      ]),
+    ).ok,
+  ).toBe(true);
+  expect(surface.querySelector('ki-input')?.getAttribute('help-text')).toBe('Required');
+});
+
+it.each([
+  ['1.0', '@path'],
+  ['v0.9.1', 'path'],
+])('S4 rejects a bound URL on %s and keeps the accepted value', (version, pathKey) => {
+  const adapter = createA2uiAdapter({ surface });
+  expect(adapter.apply(create(version)).ok).toBe(true);
+  expect(adapter.apply(data(version, '/photo', '/photo.png')).ok).toBe(true);
+  expect(
+    adapter.apply(
+      update(version, [
+        {
+          id: 'root',
+          component: 'KiImage',
+          props: { src: { [pathKey]: '/photo' }, alt: 'Photo' },
+        },
+      ]),
+    ).ok,
+  ).toBe(true);
+  const image = surface.firstElementChild;
+  expect(adapter.apply(data(version, '/photo', 'javascript:example()'))).toMatchObject({
+    ok: false,
+    diagnostics: [{ rule: 'url-scheme' }],
+  });
+  expect(image?.getAttribute('src')).toBe('/photo.png');
+  expect(surface.firstElementChild).toBe(image);
 });

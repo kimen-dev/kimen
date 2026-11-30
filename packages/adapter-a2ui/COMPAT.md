@@ -72,33 +72,40 @@ The two 0.9.1 basic IDs designate the same upstream catalog:
 
 A foreign catalog ID is rejected (`unsupported-catalog`). A 1.0 component
 without either a default or an override is rejected (`unresolved-catalog`).
-The function-call vocabulary remains that of each dialect's basic catalog.
-Kimen declares no new client or renderer functions.
+In 1.0, an ordinary value function selects its explicit `catalogId` or
+inherits the surface catalog. The basic catalog implements the supported
+formatting functions. `@index` is catalogless and valid inside a list
+template. Legacy surfaces retain their basic formatting functions.
 
 **Renderer capabilities.** Attach both entries from
 `A2UI_RENDERER_CAPABILITIES` to the transport metadata. Under
 `a2uiRendererCapabilities["1.0"]` and
 `a2uiClientCapabilities["v0.9"]`, each `supportedCatalogIds` list contains
-that dialect's basic IDs plus `KIMEN_A2UI_CATALOG_ID`. Both use
+that dialect's basic IDs plus its Kimen catalog. Both use
 `application/a2ui+json`. Over A2A the extension URIs are
 `https://a2ui.org/a2a-extension/a2ui/v1.0` and
 `https://a2ui.org/a2a-extension/a2ui/v0.9.1`.
 
 ## Kimen extension catalog
 
-Use `https://kimen.dev/a2ui/catalogs/kimen/v1.json` as the catalog ID.
-Use the [1.0 schema](https://kimen.dev/a2ui/catalogs/kimen/v1.json) for 1.0
-and the [0.9.1 schema](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json) for
-`v0.9.1` or `v0.9`. The two documents share the negotiated ID. Local
-copies ship as `@kimen/adapter-a2ui/catalog.json` and
-`@kimen/adapter-a2ui/catalog-v0.9.1.json`.
+- **1.0** uses `KIMEN_A2UI_CATALOG_ID` and ships
+  `@kimen/adapter-a2ui/catalog.json`. [1.0 schema](https://kimen.dev/a2ui/catalogs/kimen/v1.json)
+- **0.9.1 and 0.9** use `KIMEN_A2UI_V091_CATALOG_ID` and ship
+  `@kimen/adapter-a2ui/catalog-v0.9.1.json`. [0.9.1 schema](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json)
 
-Each component uses the neutral catalog tag, such as `ki-input` or `p`,
-in its `component` field. Put attribute-named scalar props in `props`.
+Select the schema's URL as `createSurface.catalogId`. Each document uses
+its URL for both `$id` and `catalogId`. The legacy `theme` is optional and
+accepts an empty object. The host selects the Kimen theme through tokens.
+
+The wire names use PascalCase, such as `KiInput` for `ki-input` and `P`
+for `p`. Camel-case keys in `props`, `slots` and `events` map to neutral
+names such as `helpText` to `help-text` and `kiApprove` to `ki-approve`.
+`default` names the default slot. In 1.0, instance IDs and their references
+use Unicode identifiers such as `shipping_terms`.
 Bindings use `{ "@path": "/count" }` in 1.0 and `{ "path": "/count" }`
 in 0.9.1. Send initial data for required bound props before rendering,
 or include it in the 1.0 creation. A `slots` object keys children by slot
-name (`""` is the default): each value is a list of component IDs or
+name. Each value is a list of component IDs or
 `{ "text": … }` entries, or an A2UI child template
 `{ "componentId": "row", "path": "/rows" }`. References such as `anchor`
 and `commandfor` use the wire ID of an extension component in the same
@@ -113,13 +120,21 @@ An authored context entry of the same name takes precedence. Kimen props
 read from the model, so report edits by binding a declared change event.
 The basic types' automatic write-back is described below.
 
-Unknown extension types, props, slots and events reject the update. The
+Unknown extension types, props, slots and events reject the update.
+Literal values, bindings and function and action syntax are validated even
+for buffered components. Model values and cross-node constraints are
+checked when the component can render. `@accessibility` in 1.0 and
+`accessibility` in 0.9.1 accept `label`, `description`, `live` and
+`hidden` and map them to guarded ARIA attributes. The
 neutral guardrail also checks resolved types, closed enums, required props,
 URL policy, content models and declared actions. Model updates patch props
 and text-only slots on the existing elements when the tree shape and event
 bindings are stable. This preserves DOM identity, focus, selection, and
 component-local state of retained elements. A conflicting user-state write
-is rejected by the live renderer. A model change that alters the tree's shape
+is rejected by the live renderer. Give each editable template row a unique
+string or numeric `id`. When a row's identity changes, or an unkeyed row
+or collection is replaced, the live renderer rejects a replacement that
+would discard an edit. A model change that alters the tree's shape
 or text in a mixed slot can replace the root, subject to the live renderer's
 user-state checks. A component update or a model update that first introduces
 a new set of action bindings can rebuild the surface. The optional

@@ -22,6 +22,7 @@ import {
   A2UI_PROTOCOLS,
   A2UI_RENDERER_CAPABILITIES,
   KIMEN_A2UI_CATALOG_ID,
+  KIMEN_A2UI_V091_CATALOG_ID,
   A2UI_V1_BASIC_CATALOG_IDS,
   A2UI_V1_COVERAGE,
   A2UI_V1_EVALUATED_FUNCTIONS,
@@ -944,7 +945,7 @@ describe('the compatibility matrix declares coverage per version', () => {
       {
         metadataKey: 'a2uiClientCapabilities',
         value: {
-          'v0.9': { supportedCatalogIds: [...A2UI_BASIC_CATALOG_IDS, KIMEN_A2UI_CATALOG_ID] },
+          'v0.9': { supportedCatalogIds: [...A2UI_BASIC_CATALOG_IDS, KIMEN_A2UI_V091_CATALOG_ID] },
         },
       },
     ]);
