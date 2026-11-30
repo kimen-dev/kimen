@@ -9,45 +9,48 @@
   "catalogAction": "ki-select",
   "sizeBudget": {
     "mcpApps": {
-      "raw": 44077,
-      "gzip": 14503,
-      "brotli": 11750
+      "raw": 64669,
+      "gzip": 20695,
+      "brotli": 16573
     },
     "mcpAppsData": {
-      "raw": 10287,
-      "gzip": 2883,
-      "brotli": 2577
+      "raw": 12578,
+      "gzip": 3441,
+      "brotli": 3139
     },
     "mcpAppsForm": {
-      "raw": 10287,
-      "gzip": 2919,
-      "brotli": 2531
+      "raw": 12578,
+      "gzip": 3504,
+      "brotli": 2990
     },
     "mcpServer": {
-      "raw": 102205,
-      "gzip": 30063,
-      "brotli": 24116
+      "raw": 146524,
+      "gzip": 42964,
+      "brotli": 33457
     },
     "genuiHost": {
-      "raw": 8439,
-      "gzip": 2468,
-      "brotli": 2201
+      "raw": 11196,
+      "gzip": 3086,
+      "brotli": 2729
     },
     "tokenStylesheets": {
-      "onmars": 580
+      "onmars": 659
     },
     "marginal": {
-      "brotli": 11078
+      "brotli": 14847
     },
     "worstCase": {
-      "brotli": 17501
+      "brotli": 21140
     },
     "tokenTagSheet": {
-      "brotli": 703
+      "brotli": 846
     },
     "fullSheetPages": {
-      "button": 555,
-      "tenComponents": 555
+      "button": 679,
+      "tenComponents": 712
+    },
+    "pages": {
+      "tenComponents": 33
     }
   }
 }
