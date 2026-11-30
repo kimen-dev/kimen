@@ -183,14 +183,16 @@ function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
 function hasVerifiedChartTextContrast(element: Element | undefined): boolean {
   if (
     !(element instanceof SVGTextElement) ||
-    !element.matches('[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total)')
+    !element.matches(
+      '[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total, .cell-status, .cell-step)',
+    )
   ) {
     return false;
   }
   const root = element.getRootNode();
   if (!(root instanceof ShadowRoot) || root.host.localName !== 'ki-chart') return false;
   // Axe cannot infer the background of SVG text or judge single-character
-  // ticks. Measure the actual fill over the chart's painted surface.
+  // ticks. Cell labels use the chart surface as a halo over the cell fill.
   const { ratio, required } = svgTextMeasurement(element);
   return ratio >= required;
 }

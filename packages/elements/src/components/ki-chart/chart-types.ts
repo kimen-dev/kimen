@@ -69,7 +69,10 @@ export interface ChartStatus {
   tone: (typeof measurementTones)[number] | 'none';
 }
 
-export type ChartStatuses = Readonly<Record<string, ChartStatus>>;
+// eslint-disable-next-line @typescript-eslint/consistent-indexed-object-style -- Stencil flattens a Record alias to its type arguments in generated API docs.
+export interface ChartStatuses {
+  readonly [key: string]: ChartStatus;
+}
 
 interface ChartProfiles {
   'chart-data': ChartData;
