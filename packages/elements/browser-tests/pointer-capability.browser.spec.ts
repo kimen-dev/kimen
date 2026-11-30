@@ -46,6 +46,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 
 import { componentTags, defineAllComponents } from './all-components';
+import { isShadowRenderPending } from './rendered';
 import type { VisualComponent } from './visual/galleries';
 import { fixtureFor } from './visual/galleries';
 
@@ -116,11 +117,7 @@ function shadowHosts(root: ParentNode): HTMLElement[] {
 async function waitForShadowRender(root: ParentNode): Promise<void> {
   const pending = (): boolean =>
     [...root.querySelectorAll('*')].some(
-      (element) =>
-        element.tagName.startsWith('KI-') &&
-        element.shadowRoot !== null &&
-        !element.shadowRoot.hasChildNodes() &&
-        getComputedStyle(element).display !== 'none',
+      (element) => element.tagName.startsWith('KI-') && isShadowRenderPending(element),
     );
   const deadline = Date.now() + SHADOW_RENDER_DEADLINE_MS;
   while (pending() && Date.now() < deadline) {

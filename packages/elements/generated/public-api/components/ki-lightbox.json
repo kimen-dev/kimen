@@ -1,0 +1,500 @@
+{
+  "component": {
+    "attributes": {
+      "close-label": {
+        "default": "'Close viewer'",
+        "deprecatedSince": null,
+        "description": "Localized close action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "counter-label": {
+        "default": "'{index} of {count}'",
+        "deprecatedSince": null,
+        "description": "Localized counter. Supply {index} and {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "download-label": {
+        "default": "'Download image'",
+        "deprecatedSince": null,
+        "description": "Localized download action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "index": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Zero-based index of the active image.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "label": {
+        "default": "'Image viewer'",
+        "deprecatedSince": null,
+        "description": "Accessible fallback when the image has no description.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "next-label": {
+        "default": "'Next image'",
+        "deprecatedSince": null,
+        "description": "Localized next action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Show the modal viewer.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "previous-label": {
+        "default": "'Previous image'",
+        "deprecatedSince": null,
+        "description": "Localized previous action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "thumbnails-label": {
+        "default": "'Gallery images'",
+        "deprecatedSince": null,
+        "description": "Localized name of the image strip.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoom-in-label": {
+        "default": "'Zoom in'",
+        "deprecatedSince": null,
+        "description": "Localized zoom-in action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoom-out-label": {
+        "default": "'Zoom out'",
+        "deprecatedSince": null,
+        "description": "Localized zoom-out action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-md-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for md buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-icon-button-sm-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the icon button component for sm box (32px square).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-lightbox-max-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maximum viewer width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-lightbox-stage-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Image stage surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-lightbox-stage-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Image stage corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-lightbox-thumb-ring": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current thumbnail ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-lightbox-thumb-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thumbnail width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-supporting": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A modal viewer for a gallery of images.",
+    "events": {
+      "ki-image-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the active index when the person navigates.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ index: number }>"
+      }
+    },
+    "methods": {
+      "hide": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Dismiss the viewer and return focus.",
+        "parameters": [],
+        "replacement": null,
+        "required": false,
+        "signature": "hide() => Promise<void>",
+        "type": "Promise<void>"
+      },
+      "show": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Open a gallery image and optionally name the control that receives focus on close.",
+        "parameters": [
+          {
+            "default": null,
+            "name": "index",
+            "optional": false,
+            "rest": false,
+            "type": "number"
+          },
+          {
+            "default": null,
+            "name": "invoker",
+            "optional": false,
+            "rest": false,
+            "type": "HTMLElement | undefined"
+          }
+        ],
+        "replacement": null,
+        "required": false,
+        "signature": "show(index: number, invoker: HTMLElement | undefined) => Promise<void>",
+        "type": "Promise<void>"
+      }
+    },
+    "parts": {
+      "stage": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scrollable image viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "thumbnails": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Image navigation strip.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "toolbar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Caption, position and actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "closeLabel": {
+        "default": "'Close viewer'",
+        "deprecatedSince": null,
+        "description": "Localized close action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "counterLabel": {
+        "default": "'{index} of {count}'",
+        "deprecatedSince": null,
+        "description": "Localized counter. Supply {index} and {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "downloadLabel": {
+        "default": "'Download image'",
+        "deprecatedSince": null,
+        "description": "Localized download action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "index": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Zero-based index of the active image.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "items": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gallery images. Takes precedence over declarative children.",
+        "replacement": null,
+        "required": false,
+        "type": "KiLightboxImage[] | undefined"
+      },
+      "label": {
+        "default": "'Image viewer'",
+        "deprecatedSince": null,
+        "description": "Accessible fallback when the image has no description.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "nextLabel": {
+        "default": "'Next image'",
+        "deprecatedSince": null,
+        "description": "Localized next action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Show the modal viewer.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "previousLabel": {
+        "default": "'Previous image'",
+        "deprecatedSince": null,
+        "description": "Localized previous action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "thumbnailsLabel": {
+        "default": "'Gallery images'",
+        "deprecatedSince": null,
+        "description": "Localized name of the image strip.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoomInLabel": {
+        "default": "'Zoom in'",
+        "deprecatedSince": null,
+        "description": "Localized zoom-in action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoomOutLabel": {
+        "default": "'Zoom out'",
+        "deprecatedSince": null,
+        "description": "Localized zoom-out action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct ki-lightbox-item declarations, used when items is absent.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-lightbox.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-lightbox.d.ts",
+    "symbols": {
+      "KiLightbox": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiLightbox extends Components.KiLightbox, HTMLElement {\n}\nexport const KiLightbox: {\n    prototype: KiLightbox;\n    new (): KiLightbox;\n};"
+      },
+      "KiLightboxImage": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiLightboxImage {\n    id?: string;\n    src: string;\n    alt: string;\n    caption?: string | undefined;\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-lightbox.js"
+  }
+}

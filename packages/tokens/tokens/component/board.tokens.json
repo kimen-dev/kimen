@@ -1,0 +1,18 @@
+{
+  "ki": {
+    "board": {
+      "lane-min-inline": {
+        "$value": "{ki.size.surface.compact-list}",
+        "$description": "Minimum lane width."
+      },
+      "lane-gap": {
+        "$value": "{ki.card.gap}",
+        "$description": "Space between lanes."
+      },
+      "drop-color": {
+        "$value": "{ki.focus.ring-color}",
+        "$description": "Move destination marker."
+      }
+    }
+  }
+}

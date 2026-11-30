@@ -14,6 +14,7 @@
 
 [part="frame"] {
   position: relative;
+  display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--ki-image-radius);
@@ -90,5 +91,44 @@
 
   [part="fallback"] svg {
     stroke: CanvasText;
+  }
+}
+
+[part="invoker"] {
+  display: grid;
+  align-items: center;
+  inline-size: 100%;
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ki-image-radius);
+  background: transparent;
+  cursor: zoom-in;
+}
+
+[part="invoker"]:hover {
+  background: var(--ki-surface-hover-overlay-inverse);
+}
+
+[part="invoker"]:is(:active, [data-ki-pressed]) {
+  background: var(--ki-surface-pressed-overlay-inverse);
+}
+
+[part="invoker"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="invoker"] {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  [part="invoker"]:is(:active, [data-ki-pressed]) {
+    transform: scale(var(--ki-motion-scale-pressed));
   }
 }

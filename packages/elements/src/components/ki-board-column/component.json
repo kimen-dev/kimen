@@ -1,0 +1,15 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "catalogAction": "ki-card-add",
+  "sizeBudget": {
+    "tokenTagSheet": {
+      "brotli": 223
+    }
+  }
+}

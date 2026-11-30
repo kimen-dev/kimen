@@ -1,4 +1,5 @@
 // @spec:076-ki-image
+// @spec:235-ki-lightbox
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -302,4 +303,52 @@ it('is static with reduced motion and retains the frame in RTL touch density', a
     await browserCommands.emulateHoverCapability(null);
     await browserCommands.emulateReducedMotion(null);
   }
+});
+
+it('S11: only exposes an invoker for a valid explicit gallery reference', async () => {
+  const image = makeImage({
+    src: hills,
+    alt,
+    lightbox: 'missing-gallery',
+    'lightbox-item': 'hills',
+  });
+  fixture.append(image);
+  const opener = page.getByRole('button', { name: `Open image: ${alt}` });
+  await part(image, 'image');
+  expect(opener.query()).toBeNull();
+
+  const viewer = document.createElement('ki-lightbox');
+  viewer.id = 'missing-gallery';
+  viewer.items = [{ src: hills, alt, id: 'other' }];
+  fixture.append(viewer);
+  await part(image, 'image');
+  expect(opener.query()).toBeNull();
+
+  const item = { src: hills, alt, id: 'hills' };
+  viewer.items = [item];
+  await expect.element(opener).toBeVisible();
+  viewer.items = [item, item];
+  await expect.element(opener).not.toBeInTheDocument();
+});
+
+it('S12: uses the density target floor without changing a narrow frame ratio', async () => {
+  const image = makeImage({
+    src: hills,
+    alt,
+    ratio: '16:9',
+    lightbox: 'gallery',
+    'lightbox-item': 'hills',
+  });
+  image.style.inlineSize = '32px';
+  const viewer = document.createElement('ki-lightbox');
+  viewer.id = 'gallery';
+  viewer.innerHTML = `<ki-lightbox-item id="hills" src="${hills}" alt="${alt}"></ki-lightbox-item>`;
+  fixture.append(image, viewer);
+  const button = await part(image, 'invoker');
+  const frame = await part(image, 'frame');
+  expect(size(frame)).toEqual([32, 18]);
+  const min = parseFloat(getComputedStyle(button).minBlockSize);
+  expect(min).toBeGreaterThanOrEqual(24);
+  expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(min);
+  expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(min);
 });

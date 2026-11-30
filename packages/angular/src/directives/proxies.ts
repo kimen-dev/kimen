@@ -13,10 +13,15 @@ import { defineCustomElement as defineKiAudio } from '@kimen/elements/components
 import { defineCustomElement as defineKiAvatar } from '@kimen/elements/components/ki-avatar.js';
 import { defineCustomElement as defineKiAvatarGroup } from '@kimen/elements/components/ki-avatar-group.js';
 import { defineCustomElement as defineKiBadge } from '@kimen/elements/components/ki-badge.js';
+import { defineCustomElement as defineKiBoard } from '@kimen/elements/components/ki-board.js';
+import { defineCustomElement as defineKiBoardCard } from '@kimen/elements/components/ki-board-card.js';
+import { defineCustomElement as defineKiBoardColumn } from '@kimen/elements/components/ki-board-column.js';
 import { defineCustomElement as defineKiBreadcrumb } from '@kimen/elements/components/ki-breadcrumb.js';
 import { defineCustomElement as defineKiBreadcrumbItem } from '@kimen/elements/components/ki-breadcrumb-item.js';
 import { defineCustomElement as defineKiButton } from '@kimen/elements/components/ki-button.js';
 import { defineCustomElement as defineKiButtonGroup } from '@kimen/elements/components/ki-button-group.js';
+import { defineCustomElement as defineKiCalendar } from '@kimen/elements/components/ki-calendar.js';
+import { defineCustomElement as defineKiCalendarEvent } from '@kimen/elements/components/ki-calendar-event.js';
 import { defineCustomElement as defineKiCard } from '@kimen/elements/components/ki-card.js';
 import { defineCustomElement as defineKiCarousel } from '@kimen/elements/components/ki-carousel.js';
 import { defineCustomElement as defineKiCarouselItem } from '@kimen/elements/components/ki-carousel-item.js';
@@ -51,6 +56,8 @@ import { defineCustomElement as defineKiIconButton } from '@kimen/elements/compo
 import { defineCustomElement as defineKiImage } from '@kimen/elements/components/ki-image.js';
 import { defineCustomElement as defineKiIndicator } from '@kimen/elements/components/ki-indicator.js';
 import { defineCustomElement as defineKiInput } from '@kimen/elements/components/ki-input.js';
+import { defineCustomElement as defineKiLightbox } from '@kimen/elements/components/ki-lightbox.js';
+import { defineCustomElement as defineKiLightboxItem } from '@kimen/elements/components/ki-lightbox-item.js';
 import { defineCustomElement as defineKiLink } from '@kimen/elements/components/ki-link.js';
 import { defineCustomElement as defineKiList } from '@kimen/elements/components/ki-list.js';
 import { defineCustomElement as defineKiListItem } from '@kimen/elements/components/ki-list-item.js';
@@ -89,7 +96,6 @@ import { defineCustomElement as defineKiSource } from '@kimen/elements/component
 import { defineCustomElement as defineKiSources } from '@kimen/elements/components/ki-sources.js';
 import { defineCustomElement as defineKiSpinner } from '@kimen/elements/components/ki-spinner.js';
 import { defineCustomElement as defineKiStack } from '@kimen/elements/components/ki-stack.js';
-import { defineCustomElement as defineKiStackTrace } from '@kimen/elements/components/ki-stack-trace.js';
 import { defineCustomElement as defineKiStat } from '@kimen/elements/components/ki-stat.js';
 import { defineCustomElement as defineKiStatus } from '@kimen/elements/components/ki-status.js';
 import { defineCustomElement as defineKiStep } from '@kimen/elements/components/ki-step.js';
@@ -101,7 +107,6 @@ import { defineCustomElement as defineKiTab } from '@kimen/elements/components/k
 import { defineCustomElement as defineKiTabPanel } from '@kimen/elements/components/ki-tab-panel.js';
 import { defineCustomElement as defineKiTable } from '@kimen/elements/components/ki-table.js';
 import { defineCustomElement as defineKiTabs } from '@kimen/elements/components/ki-tabs.js';
-import { defineCustomElement as defineKiTestResults } from '@kimen/elements/components/ki-test-results.js';
 import { defineCustomElement as defineKiTextarea } from '@kimen/elements/components/ki-textarea.js';
 import { defineCustomElement as defineKiTimeInput } from '@kimen/elements/components/ki-time-input.js';
 import { defineCustomElement as defineKiTimeline } from '@kimen/elements/components/ki-timeline.js';
@@ -112,12 +117,9 @@ import { defineCustomElement as defineKiToolCall } from '@kimen/elements/compone
 import { defineCustomElement as defineKiToolbar } from '@kimen/elements/components/ki-toolbar.js';
 import { defineCustomElement as defineKiTooltip } from '@kimen/elements/components/ki-tooltip.js';
 import { defineCustomElement as defineKiTopNav } from '@kimen/elements/components/ki-top-nav.js';
-import { defineCustomElement as defineKiTranscript } from '@kimen/elements/components/ki-transcript.js';
 import { defineCustomElement as defineKiTree } from '@kimen/elements/components/ki-tree.js';
 import { defineCustomElement as defineKiTreeItem } from '@kimen/elements/components/ki-tree-item.js';
 import { defineCustomElement as defineKiVideo } from '@kimen/elements/components/ki-video.js';
-import { defineCustomElement as defineKiVoiceInput } from '@kimen/elements/components/ki-voice-input.js';
-import { defineCustomElement as defineKiWritingAssistant } from '@kimen/elements/components/ki-writing-assistant.js';
 @ProxyCmp({
   defineCustomElementFn: defineKiAccordion,
   inputs: ['exclusive']
@@ -193,8 +195,7 @@ export declare interface KiAlert extends Components.KiAlert {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiAudio,
-  inputs: ['audioTitle', 'errorLabel', 'muteLabel', 'pauseLabel', 'playLabel', 'rates', 'seekLabel', 'speedLabel', 'src', 'timeLabel', 'transcriptHref', 'transcriptLabel', 'unmuteLabel'],
-  methods: ['getCurrentTime', 'seek']
+  inputs: ['audioTitle', 'errorLabel', 'muteLabel', 'pauseLabel', 'playLabel', 'rates', 'seekLabel', 'speedLabel', 'src', 'timeLabel', 'transcriptHref', 'transcriptLabel', 'unmuteLabel']
 })
 @Component({
   selector: 'ki-audio',
@@ -284,6 +285,79 @@ export class KiBadge {
 
 
 export declare interface KiBadge extends Components.KiBadge {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiBoard,
+  inputs: ['cancelLabel', 'cards', 'columns', 'destinationLabel', 'label', 'pickupLabel', 'requestLabel']
+})
+@Component({
+  selector: 'ki-board',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['cancelLabel', 'cards', 'columns', 'destinationLabel', 'label', 'pickupLabel', 'requestLabel'],
+})
+export class KiBoard {
+  protected el: HTMLKiBoardElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiBoard extends Components.KiBoard {
+}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiBoardCard,
+  inputs: ['cardId', 'heading', 'instructionsLabel', 'menuLabel', 'moveLabel', 'noMovesLabel']
+})
+@Component({
+  selector: 'ki-board-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['cardId', 'heading', 'instructionsLabel', 'menuLabel', 'moveLabel', 'noMovesLabel'],
+})
+export class KiBoardCard {
+  protected el: HTMLKiBoardCardElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiBoardCard extends Components.KiBoardCard {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiBoardColumn,
+  inputs: ['addLabel', 'addable', 'columnId', 'countLabel', 'label', 'limitLabel', 'overLimitLabel', 'wipLimit']
+})
+@Component({
+  selector: 'ki-board-column',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['addLabel', 'addable', 'columnId', 'countLabel', 'label', 'limitLabel', 'overLimitLabel', 'wipLimit'],
+})
+export class KiBoardColumn {
+  protected el: HTMLKiBoardColumnElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiBoardColumn extends Components.KiBoardColumn {
+}
 
 
 @ProxyCmp({
@@ -378,6 +452,54 @@ export class KiButtonGroup {
 
 
 export declare interface KiButtonGroup extends Components.KiButtonGroup {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiCalendar,
+  inputs: ['allDayLabel', 'continuesLabel', 'continuesUntilLabel', 'date', 'dayLabel', 'events', 'firstDayOfWeek', 'locale', 'monthLabel', 'moreLabel', 'nextLabel', 'previousLabel', 'todayLabel', 'view', 'viewLabel', 'weekLabel']
+})
+@Component({
+  selector: 'ki-calendar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['allDayLabel', 'continuesLabel', 'continuesUntilLabel', 'date', 'dayLabel', 'events', 'firstDayOfWeek', 'locale', 'monthLabel', 'moreLabel', 'nextLabel', 'previousLabel', 'todayLabel', 'view', 'viewLabel', 'weekLabel'],
+})
+export class KiCalendar {
+  protected el: HTMLKiCalendarElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiCalendar extends Components.KiCalendar {
+}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiCalendarEvent,
+  inputs: ['calendar', 'end', 'eventId', 'heading', 'start']
+})
+@Component({
+  selector: 'ki-calendar-event',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['calendar', 'end', 'eventId', 'heading', 'start'],
+})
+export class KiCalendarEvent {
+  protected el: HTMLKiCalendarEventElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiCalendarEvent extends Components.KiCalendarEvent {}
 
 
 @ProxyCmp({
@@ -1134,14 +1256,14 @@ export declare interface KiIconButton extends Components.KiIconButton {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiImage,
-  inputs: ['alt', 'decorative', 'fallbackLabel', 'fit', 'loading', 'radius', 'ratio', 'src']
+  inputs: ['alt', 'decorative', 'fallbackLabel', 'fit', 'lightbox', 'lightboxItem', 'loading', 'openImageLabel', 'radius', 'ratio', 'src']
 })
 @Component({
   selector: 'ki-image',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['alt', 'decorative', 'fallbackLabel', 'fit', 'loading', 'radius', 'ratio', { name: 'src', required: true }],
+  inputs: ['alt', 'decorative', 'fallbackLabel', 'fit', 'lightbox', 'lightboxItem', 'loading', 'openImageLabel', 'radius', 'ratio', { name: 'src', required: true }],
 })
 export class KiImage {
   protected el: HTMLKiImageElement;
@@ -1201,6 +1323,55 @@ export class KiInput {
 
 
 export declare interface KiInput extends Components.KiInput {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiLightbox,
+  inputs: ['closeLabel', 'counterLabel', 'downloadLabel', 'index', 'items', 'label', 'nextLabel', 'open', 'previousLabel', 'thumbnailsLabel', 'zoomInLabel', 'zoomOutLabel'],
+  methods: ['show', 'hide']
+})
+@Component({
+  selector: 'ki-lightbox',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['closeLabel', 'counterLabel', 'downloadLabel', 'index', 'items', 'label', 'nextLabel', 'open', 'previousLabel', 'thumbnailsLabel', 'zoomInLabel', 'zoomOutLabel'],
+})
+export class KiLightbox {
+  protected el: HTMLKiLightboxElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiLightbox extends Components.KiLightbox {
+}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiLightboxItem,
+  inputs: ['alt', 'caption', 'src']
+})
+@Component({
+  selector: 'ki-lightbox-item',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['alt', 'caption', 'src'],
+})
+export class KiLightboxItem {
+  protected el: HTMLKiLightboxItemElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiLightboxItem extends Components.KiLightboxItem {}
 
 
 @ProxyCmp({
@@ -2100,29 +2271,6 @@ export declare interface KiStack extends Components.KiStack {}
 
 
 @ProxyCmp({
-  defineCustomElementFn: defineKiStackTrace,
-  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'hideInternalLabel', 'label', 'resolveFrameHref', 'showInternalLabel', 'trace']
-})
-@Component({
-  selector: 'ki-stack-trace',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'hideInternalLabel', 'label', 'resolveFrameHref', 'showInternalLabel', 'trace'],
-})
-export class KiStackTrace {
-  protected el: HTMLKiStackTraceElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-export declare interface KiStackTrace extends Components.KiStackTrace {}
-
-
-@ProxyCmp({
   defineCustomElementFn: defineKiStat,
   inputs: ['delta', 'deltaFormat', 'deltaLabel', 'direction', 'downLabel', 'format', 'label', 'unit', 'upLabel', 'value']
 })
@@ -2382,31 +2530,6 @@ export declare interface KiTabs extends Components.KiTabs {
 
 
 @ProxyCmp({
-  defineCustomElementFn: defineKiTestResults,
-  inputs: ['allLabel', 'durationLabel', 'emptyLabel', 'expectedLabel', 'failedFilterLabel', 'failedLabel', 'filtersLabel', 'heading', 'passedFilterLabel', 'passedLabel', 'receivedLabel', 'rerunLabel', 'resolveFrameHref', 'runner', 'skippedFilterLabel', 'skippedLabel', 'suites', 'summary', 'summaryLabel']
-})
-@Component({
-  selector: 'ki-test-results',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['allLabel', 'durationLabel', 'emptyLabel', 'expectedLabel', 'failedFilterLabel', 'failedLabel', 'filtersLabel', 'heading', 'passedFilterLabel', 'passedLabel', 'receivedLabel', 'rerunLabel', 'resolveFrameHref', 'runner', 'skippedFilterLabel', 'skippedLabel', 'suites', 'summary', 'summaryLabel'],
-})
-export class KiTestResults {
-  protected el: HTMLKiTestResultsElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-
-export declare interface KiTestResults extends Components.KiTestResults {
-}
-
-
-@ProxyCmp({
   defineCustomElementFn: defineKiTextarea,
   inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHint', 'maxlength', 'maxlengthErrorText', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value']
 })
@@ -2644,31 +2767,6 @@ export declare interface KiTopNav extends Components.KiTopNav {}
 
 
 @ProxyCmp({
-  defineCustomElementFn: defineKiTranscript,
-  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'emptyLabel', 'errorLabel', 'heading', 'loadingLabel', 'noResultsLabel', 'searchLabel', 'searchPlaceholderLabel', 'searchable', 'seekLabel', 'segments', 'src', 'target']
-})
-@Component({
-  selector: 'ki-transcript',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'emptyLabel', 'errorLabel', 'heading', 'loadingLabel', 'noResultsLabel', 'searchLabel', 'searchPlaceholderLabel', 'searchable', 'seekLabel', 'segments', 'src', 'target'],
-})
-export class KiTranscript {
-  protected el: HTMLKiTranscriptElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-
-export declare interface KiTranscript extends Components.KiTranscript {
-}
-
-
-@ProxyCmp({
   defineCustomElementFn: defineKiTree,
   inputs: ['label', 'selection']
 })
@@ -2739,57 +2837,5 @@ export class KiVideo {
 
 
 export declare interface KiVideo extends Components.KiVideo {}
-
-
-@ProxyCmp({
-  defineCustomElementFn: defineKiVoiceInput,
-  inputs: ['addedLabel', 'capture', 'deniedLabel', 'elapsed', 'level', 'levelLabel', 'listeningLabel', 'maxDuration', 'permissionLabel', 'startLabel', 'state', 'stopLabel', 'target', 'transcribingLabel', 'transcript', 'unavailableLabel'],
-  methods: ['deliverTranscript']
-})
-@Component({
-  selector: 'ki-voice-input',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['addedLabel', 'capture', 'deniedLabel', 'elapsed', 'level', 'levelLabel', 'listeningLabel', 'maxDuration', 'permissionLabel', 'startLabel', 'state', 'stopLabel', 'target', 'transcribingLabel', 'transcript', 'unavailableLabel'],
-})
-export class KiVoiceInput {
-  protected el: HTMLKiVoiceInputElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-
-export declare interface KiVoiceInput extends Components.KiVoiceInput {
-}
-
-
-@ProxyCmp({
-  defineCustomElementFn: defineKiWritingAssistant,
-  inputs: ['acceptLabel', 'actions', 'aiLabel', 'aiPopoverLabel', 'aiTriggerLabel', 'backLabel', 'fixLabel', 'friendlyLabel', 'improveLabel', 'loading', 'menuLabel', 'nextLabel', 'originalLabel', 'previousLabel', 'professionalLabel', 'rejectLabel', 'rewriteLabel', 'shorterLabel', 'stopLabel', 'suggestion', 'target', 'toneLabel', 'translateLabel', 'version', 'versionLabel', 'versions', 'writingLabel'],
-  methods: ['completeSuggestion']
-})
-@Component({
-  selector: 'ki-writing-assistant',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['acceptLabel', 'actions', 'aiLabel', 'aiPopoverLabel', 'aiTriggerLabel', 'backLabel', 'fixLabel', 'friendlyLabel', 'improveLabel', 'loading', 'menuLabel', 'nextLabel', 'originalLabel', 'previousLabel', 'professionalLabel', 'rejectLabel', 'rewriteLabel', 'shorterLabel', 'stopLabel', 'suggestion', 'target', 'toneLabel', 'translateLabel', 'version', 'versionLabel', 'versions', 'writingLabel'],
-})
-export class KiWritingAssistant {
-  protected el: HTMLKiWritingAssistantElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-
-export declare interface KiWritingAssistant extends Components.KiWritingAssistant {
-}
 
 

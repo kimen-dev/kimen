@@ -20,6 +20,7 @@ import { chartExamples } from '../src/components/ki-chart/chart-example';
 import { defineAllComponents } from './all-components';
 import { parkPointer } from './axe';
 import { whenRendered } from './rendered';
+import { fixtureFor } from './visual/galleries';
 
 interface Flags {
   readonly bubbles: boolean;
@@ -516,12 +517,51 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-board',
+    type: 'ki-card-move',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-board').gallery.html);
+      const handle = button('Move Plan the release');
+      await expect.element(handle).toBeVisible();
+      (handle.element() as HTMLElement).focus();
+      await userEvent.keyboard(' [ArrowRight] ');
+    },
+  },
+  {
+    tag: 'ki-board-column',
+    type: 'ki-card-add',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-board-column').gallery.html);
+      await button('Add to To do').click();
+    },
+  },
+  {
     tag: 'ki-button',
     type: 'ki-change',
     flags: notice,
     trigger: async () => {
       await mount('<ki-button toggle>Bookmark</ki-button>');
       await button('Bookmark').click();
+    },
+  },
+  {
+    tag: 'ki-calendar',
+    type: 'ki-event-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-calendar-event').gallery.html);
+      await button('Design review, 14:30, Design').click();
+    },
+  },
+  {
+    tag: 'ki-calendar',
+    type: 'ki-range-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-calendar').gallery.html);
+      await button('Next period').click();
     },
   },
   {
@@ -942,6 +982,15 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       // A refused scheme fails without a network request.
       await mount('<ki-image src="data:image/png;base64,AA==" alt="Low green hills"></ki-image>');
+    },
+  },
+  {
+    tag: 'ki-lightbox',
+    type: 'ki-image-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-lightbox').gallery.html);
+      await button('Previous image').click();
     },
   },
   {

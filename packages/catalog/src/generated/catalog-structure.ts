@@ -227,6 +227,67 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-board": {
+      "description": "",
+      "events": {
+        "ki-card-move": ""
+      },
+      "props": {
+        "cancel-label": {"type":"string","description":"","default":"Move cancelled: {card}"},
+        "destination-label": {"type":"string","description":"","default":"{column}, position {position}"},
+        "label": {"type":"string","description":"","default":"Board","required":true},
+        "pickup-label": {"type":"string","description":"","default":"Picked up {card}"},
+        "request-label": {"type":"string","description":"","default":"Move requested: {card} to {column}, position {position}"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-board",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-board-card": {
+      "description": "",
+      "events": {},
+      "props": {
+        "card-id": {"type":"string","description":"","required":true},
+        "heading": {"type":"string","description":"","required":true},
+        "instructions-label": {"type":"string","description":"","default":"Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel."},
+        "menu-label": {"type":"string","description":"","default":"Move to: {card}"},
+        "move-label": {"type":"string","description":"","default":"Move {card}"},
+        "no-moves-label": {"type":"string","description":"","default":"No other positions"}
+      },
+      "slots": {
+        "": "",
+        "assignee": "",
+        "labels": ""
+      },
+      "tag": "ki-board-card",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-board-column": {
+      "description": "",
+      "events": {
+        "ki-card-add": ""
+      },
+      "props": {
+        "add-label": {"type":"string","description":"","default":"Add to {column}"},
+        "addable": {"type":"boolean","description":"","default":false},
+        "column-id": {"type":"string","description":"","required":true},
+        "count-label": {"type":"string","description":"","default":"{count} cards"},
+        "label": {"type":"string","description":"","default":"","required":true},
+        "limit-label": {"type":"string","description":"","default":"{count} cards, limit {limit}"},
+        "over-limit-label": {"type":"string","description":"","default":"{count} cards, limit {limit}, over limit"},
+        "wip-limit": {"type":"number","description":"","minimum":0}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-board-column",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-breadcrumb": {
       "description": "",
       "events": {},
@@ -302,6 +363,50 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-button-group",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-calendar": {
+      "description": "",
+      "events": {
+        "ki-event-activate": ""
+      },
+      "props": {
+        "all-day-label": {"type":"string","description":"","default":"All day"},
+        "continues-label": {"type":"string","description":"","default":"Continues"},
+        "continues-until-label": {"type":"string","description":"","default":"Continues until {time}"},
+        "date": {"type":"string","description":""},
+        "day-label": {"type":"string","description":"","default":"Day"},
+        "first-day-of-week": {"type":"number","description":"","minimum":0,"maximum":6},
+        "locale": {"type":"string","description":""},
+        "month-label": {"type":"string","description":"","default":"Month"},
+        "more-label": {"type":"string","description":"","default":"+{count} more"},
+        "next-label": {"type":"string","description":"","default":"Next period"},
+        "previous-label": {"type":"string","description":"","default":"Previous period"},
+        "today-label": {"type":"string","description":"","default":"Today"},
+        "view": {"type":"enum","values":["day","month","week"],"description":"","default":"month"},
+        "view-label": {"type":"string","description":"","default":"View"},
+        "week-label": {"type":"string","description":"","default":"Week"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-calendar",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-calendar-event": {
+      "description": "",
+      "events": {},
+      "props": {
+        "calendar": {"type":"string","description":""},
+        "end": {"type":"string","description":""},
+        "event-id": {"type":"string","description":"","required":true},
+        "heading": {"type":"string","description":"","default":"","required":true},
+        "start": {"type":"string","description":"","default":"","required":true}
+      },
+      "slots": {},
+      "tag": "ki-calendar-event",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -985,7 +1090,10 @@ export const catalogStructure: Catalog = {
         "decorative": {"type":"boolean","description":"","default":false},
         "fallback-label": {"type":"string","description":"","default":"Image unavailable"},
         "fit": {"type":"enum","values":["contain","cover"],"description":"","default":"cover"},
+        "lightbox": {"type":"string","description":"","format":"idref"},
+        "lightbox-item": {"type":"string","description":"","format":"idref"},
         "loading": {"type":"enum","values":["eager","lazy"],"description":"","default":"lazy"},
+        "open-image-label": {"type":"string","description":"","default":"Open image: {alt}"},
         "radius": {"type":"enum","values":["lg","md","none"],"description":"","default":"lg"},
         "ratio": {"type":"enum","values":["16:9","1:1","3:2","4:3","auto"],"description":"","default":"auto"},
         "src": {"type":"string","description":"","required":true,"format":"url"}
@@ -1043,6 +1151,44 @@ export const catalogStructure: Catalog = {
         "start": ""
       },
       "tag": "ki-input",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-lightbox": {
+      "description": "",
+      "events": {
+        "ki-image-change": ""
+      },
+      "props": {
+        "close-label": {"type":"string","description":"","default":"Close viewer"},
+        "counter-label": {"type":"string","description":"","default":"{index} of {count}"},
+        "download-label": {"type":"string","description":"","default":"Download image"},
+        "index": {"type":"number","description":"","default":0,"minimum":0},
+        "label": {"type":"string","description":"","default":"Image viewer"},
+        "next-label": {"type":"string","description":"","default":"Next image"},
+        "open": {"type":"boolean","description":"","default":false},
+        "previous-label": {"type":"string","description":"","default":"Previous image"},
+        "thumbnails-label": {"type":"string","description":"","default":"Gallery images"},
+        "zoom-in-label": {"type":"string","description":"","default":"Zoom in"},
+        "zoom-out-label": {"type":"string","description":"","default":"Zoom out"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-lightbox",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-lightbox-item": {
+      "description": "",
+      "events": {},
+      "props": {
+        "alt": {"type":"string","description":"","default":"","required":true},
+        "caption": {"type":"string","description":""},
+        "src": {"type":"string","description":"","default":"","required":true,"format":"url"}
+      },
+      "slots": {},
+      "tag": "ki-lightbox-item",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1797,23 +1943,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-stack-trace": {
-      "description": "",
-      "events": {},
-      "props": {
-        "copied-label": {"type":"string","description":"","default":"Copied"},
-        "copy-error-label": {"type":"string","description":"","default":"Could not copy the stack trace"},
-        "copy-label": {"type":"string","description":"","default":"Copy stack trace"},
-        "hide-internal-label": {"type":"string","description":"","default":"Hide internal frames"},
-        "label": {"type":"string","description":"","default":"Stack trace"},
-        "show-internal-label": {"type":"string","description":"","default":"Show {count} internal frames"},
-        "trace": {"type":"string","description":"","default":"","required":true}
-      },
-      "slots": {},
-      "tag": "ki-stack-trace",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-stat": {
       "description": "",
       "events": {},
@@ -2002,37 +2131,6 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-tabs",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-test-results": {
-      "description": "",
-      "activationEvent": "ki-rerun-failed",
-      "events": {
-        "ki-rerun-failed": ""
-      },
-      "props": {
-        "all-label": {"type":"string","description":"","default":"All"},
-        "duration-label": {"type":"string","description":"","default":"{ms} ms"},
-        "empty-label": {"type":"string","description":"","default":"No matching tests"},
-        "expected-label": {"type":"string","description":"","default":"Expected"},
-        "failed-filter-label": {"type":"string","description":"","default":"Failed"},
-        "failed-label": {"type":"string","description":"","default":"failed"},
-        "filters-label": {"type":"string","description":"","default":"Filter test results"},
-        "heading": {"type":"string","description":"","default":"Test run"},
-        "passed-filter-label": {"type":"string","description":"","default":"Passed"},
-        "passed-label": {"type":"string","description":"","default":"passed"},
-        "received-label": {"type":"string","description":"","default":"Received"},
-        "rerun-label": {"type":"string","description":"","default":"Re-run failed"},
-        "runner": {"type":"string","description":""},
-        "skipped-filter-label": {"type":"string","description":"","default":"Skipped"},
-        "skipped-label": {"type":"string","description":"","default":"skipped"},
-        "suites": {"type":"string","description":"","default":"[]","required":true},
-        "summary": {"type":"string","description":""},
-        "summary-label": {"type":"string","description":"","default":"Summary"}
-      },
-      "slots": {},
-      "tag": "ki-test-results",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -2260,34 +2358,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-transcript": {
-      "description": "",
-      "activationEvent": "ki-seek",
-      "events": {
-        "ki-seek": ""
-      },
-      "props": {
-        "copied-label": {"type":"string","description":"","default":"Copied"},
-        "copy-error-label": {"type":"string","description":"","default":"Could not copy the transcript"},
-        "copy-label": {"type":"string","description":"","default":"Copy transcript"},
-        "empty-label": {"type":"string","description":"","default":"No transcript available"},
-        "error-label": {"type":"string","description":"","default":"Could not load the transcript"},
-        "for": {"type":"string","description":"","format":"idref"},
-        "heading": {"type":"string","description":"","default":"Transcript"},
-        "loading-label": {"type":"string","description":"","default":"Loading transcript"},
-        "no-results-label": {"type":"string","description":"","default":"No matching transcript segments"},
-        "search-label": {"type":"string","description":"","default":"Search the transcript"},
-        "search-placeholder-label": {"type":"string","description":"","default":"Search"},
-        "searchable": {"type":"boolean","description":"","default":false},
-        "seek-label": {"type":"string","description":"","default":"Play from {time}"},
-        "segments": {"type":"string","description":""},
-        "src": {"type":"string","description":"","format":"url"}
-      },
-      "slots": {},
-      "tag": "ki-transcript",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-tree": {
       "description": "",
       "events": {
@@ -2337,75 +2407,6 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-video",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-voice-input": {
-      "description": "",
-      "activationEvent": "ki-record-request",
-      "events": {
-        "ki-record-request": ""
-      },
-      "props": {
-        "added-label": {"type":"string","description":"","default":"Added to prompt"},
-        "capture": {"type":"enum","values":["host","local"],"description":"","default":"local"},
-        "denied-label": {"type":"string","description":"","default":"Microphone access was denied"},
-        "elapsed": {"type":"number","description":"","default":0,"minimum":0},
-        "for": {"type":"string","description":"","format":"idref"},
-        "level": {"type":"number","description":"","default":0,"minimum":0,"maximum":1},
-        "level-label": {"type":"string","description":"","default":"Microphone level"},
-        "listening-label": {"type":"string","description":"","default":"Listening"},
-        "max-duration": {"type":"number","description":"","default":0,"minimum":0},
-        "permission-label": {"type":"string","description":"","default":"Requesting microphone access"},
-        "start-label": {"type":"string","description":"","default":"Start dictation"},
-        "state": {"type":"enum","values":["denied","idle","listening","permission","transcribing"],"description":"","default":"idle"},
-        "stop-label": {"type":"string","description":"","default":"Stop dictation"},
-        "transcribing-label": {"type":"string","description":"","default":"Transcribing"},
-        "transcript": {"type":"string","description":""},
-        "unavailable-label": {"type":"string","description":"","default":"Microphone capture is unavailable"}
-      },
-      "slots": {},
-      "tag": "ki-voice-input",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-writing-assistant": {
-      "description": "",
-      "activationEvent": "ki-writing-action",
-      "events": {
-        "ki-writing-action": ""
-      },
-      "props": {
-        "accept-label": {"type":"string","description":"","default":"Accept suggestion"},
-        "actions": {"type":"string","description":""},
-        "ai-label": {"type":"string","description":"","default":"AI"},
-        "ai-popover-label": {"type":"string","description":"","default":"About this content"},
-        "ai-trigger-label": {"type":"string","description":"","default":"AI-generated: about this content"},
-        "back-label": {"type":"string","description":"","default":"Back to writing actions"},
-        "fix-label": {"type":"string","description":"","default":"Fix spelling and grammar"},
-        "for": {"type":"string","description":"","required":true,"format":"idref"},
-        "friendly-label": {"type":"string","description":"","default":"Friendly"},
-        "improve-label": {"type":"string","description":"","default":"Improve writing"},
-        "loading": {"type":"boolean","description":"","default":false},
-        "menu-label": {"type":"string","description":"","default":"Writing assistant"},
-        "next-label": {"type":"string","description":"","default":"Next version"},
-        "original-label": {"type":"string","description":"","default":"Original"},
-        "previous-label": {"type":"string","description":"","default":"Previous version"},
-        "professional-label": {"type":"string","description":"","default":"Professional"},
-        "reject-label": {"type":"string","description":"","default":"Reject suggestion"},
-        "rewrite-label": {"type":"string","description":"","default":"Suggested rewrite"},
-        "shorter-label": {"type":"string","description":"","default":"Make it shorter"},
-        "stop-label": {"type":"string","description":"","default":"Stop"},
-        "suggestion": {"type":"string","description":""},
-        "tone-label": {"type":"string","description":"","default":"Change tone"},
-        "translate-label": {"type":"string","description":"","default":"Translate"},
-        "version": {"type":"number","description":"","minimum":1},
-        "version-label": {"type":"string","description":"","default":"Version {version} of {total}"},
-        "versions": {"type":"string","description":""},
-        "writing-label": {"type":"string","description":"","default":"Writing…"}
-      },
-      "slots": {},
-      "tag": "ki-writing-assistant",
       "whenNotToUse": "",
       "whenToUse": ""
     },

@@ -129,6 +129,64 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "feedback that must be announced (that is\nki-alert's job — the badge has no live region), an interactive\nchip, filter or button, empty content (the label IS the meaning), or a\nnotification-counter overlay (use ki-counter).",
     "whenToUse": "annotate an entity with short status text (a state, a\ncategory) whose meaning is carried by the label itself; the tone color\nonly reinforces the text, it never replaces it."
   },
+  "ki-board": {
+    "description": "Displays work items in lanes and requests ordered card moves.",
+    "events": {
+      "ki-card-move": "Requests a zero-based insertion after excluding the moving card. Update data or markup to confirm."
+    },
+    "props": {
+      "cancel-label": "Localized cancellation announcement.",
+      "destination-label": "Localized destination announcement.",
+      "label": "Accessible name of the board.",
+      "pickup-label": "Localized pickup announcement.",
+      "request-label": "Localized move request announcement."
+    },
+    "slots": {
+      "": "Direct ki-board-column children with direct ki-board-card children."
+    },
+    "whenNotToUse": "Use a data table for records with many fields or a stepper for a single sequence.",
+    "whenToUse": "Track items through stages of a workflow."
+  },
+  "ki-board-card": {
+    "description": "A work item with keyboard, drag, and menu movement controls.",
+    "events": {},
+    "props": {
+      "card-id": "Stable application ID. In HTML, the host id also works.",
+      "heading": "Visible card title and movement control name.",
+      "instructions-label": "Localized keyboard instructions.",
+      "menu-label": "Localized menu trigger and popover label.",
+      "move-label": "Localized keyboard and pointer handle name.",
+      "no-moves-label": "Localized message when there are no other positions."
+    },
+    "slots": {
+      "": "Visible content. Supply the card title here when the heading prop is absent.",
+      "assignee": "Avatar or other assignee information.",
+      "labels": "Badges that categorize the item."
+    },
+    "whenNotToUse": "For a standalone container or a regular list item.",
+    "whenToUse": "Place a work item inside a ki-board-column."
+  },
+  "ki-board-column": {
+    "description": "A named workflow lane with a count and optional work-in-progress limit.",
+    "events": {
+      "ki-card-add": "Requests a new card in this column."
+    },
+    "props": {
+      "add-label": "Localized add action.",
+      "addable": "Show the add action.",
+      "column-id": "Stable application ID. In HTML, the host id also works.",
+      "count-label": "Localized count.",
+      "label": "Workflow stage name.",
+      "limit-label": "Localized count with a limit.",
+      "over-limit-label": "Localized count above the limit.",
+      "wip-limit": "Advisory work-in-progress limit."
+    },
+    "slots": {
+      "": "Direct ki-board-card children, in insertion order."
+    },
+    "whenNotToUse": "For an independent panel outside a ki-board.",
+    "whenToUse": "Group direct ki-board-card children under a workflow stage."
+  },
   "ki-breadcrumb": {
     "description": "A path of ancestor links ending at the current page, with optional overflow.",
     "events": {},
@@ -202,6 +260,48 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "for a single-choice setting, unrelated actions, or navigation.\nUse a segmented control for a single-choice setting and links for navigation.",
     "whenToUse": "place two to five related actions together, present a primary\naction with a menu of alternatives, or give formatting tools one Tab stop."
+  },
+  "ki-calendar": {
+    "description": "Shows scheduled events in a locale-aware month, week, or day view.",
+    "events": {
+      "ki-event-activate": "Reports the chosen event ID."
+    },
+    "props": {
+      "all-day-label": "Localized name of an all-day event.",
+      "continues-label": "Localized timing for an event continuing through this day.",
+      "continues-until-label": "Localized timing for an event ending on this day. Supply {time}.",
+      "date": "Local Gregorian ISO date shown in the view. Defaults to today.",
+      "day-label": "Localized day option.",
+      "first-day-of-week": "First weekday, from 0 (Sunday) to 6 (Saturday).",
+      "locale": "Language tag for days, months, numbers and times.",
+      "month-label": "Localized month option.",
+      "more-label": "Localized overflow template.",
+      "next-label": "Localized next-period action.",
+      "previous-label": "Localized previous-period action.",
+      "today-label": "Localized shortcut to the current date.",
+      "view": "Calendar density and navigation period.",
+      "view-label": "Localized name of the view selector.",
+      "week-label": "Localized week option."
+    },
+    "slots": {
+      "": "Direct ki-calendar-event children when the events property is absent."
+    },
+    "whenNotToUse": "Use ki-date-picker for date entry or selection.",
+    "whenToUse": "Browse events and activate an event to inspect or edit it."
+  },
+  "ki-calendar-event": {
+    "description": "Declares one event in a ki-calendar.",
+    "events": {},
+    "props": {
+      "calendar": "Calendar name shared by events in the same category.",
+      "end": "Exclusive end date or timestamp.",
+      "event-id": "Stable application ID. In HTML, the host id also works.",
+      "heading": "Event title.",
+      "start": "A Gregorian ISO date or timestamp."
+    },
+    "slots": {},
+    "whenNotToUse": "Use a ki-calendar for the interactive schedule itself.",
+    "whenToUse": "Supply calendar events in HTML or in a guarded UI spec."
   },
   "ki-card": {
     "description": "A card surface for grouping related content, with an optional primary link or action.",
@@ -851,7 +951,10 @@ export const catalogGuidance: CatalogGuidance = {
       "decorative": "Hide the media from assistive technology when it conveys no information.",
       "fallback-label": "Localizable fallback label. An informative fallback appends the image's\ndescription, when available, to this label.",
       "fit": "Cover fills the frame. Contain preserves the whole image in it.",
+      "lightbox": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
+      "lightbox-item": "Stable ID of the item within the referenced gallery.",
       "loading": "Native loading hint. Use eager for a critical image above the fold.",
+      "open-image-label": "Localizable invoker name. The image description replaces {alt}.",
       "radius": "Corner radius of the media frame.",
       "ratio": "An explicit ratio reserves the same frame before load and on failure.\nAuto reserves 16:9 first and uses the intrinsic ratio after load.",
       "src": "Relative or HTTP(S) image URL. Refused sources are left unloaded."
@@ -859,7 +962,7 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {
       "caption": "Optional visible context displayed below the media in a figcaption."
     },
-    "whenNotToUse": "for a background decoration, a video, or an interactive\ncontrol. Use a separate control to open or otherwise act on an image.",
+    "whenNotToUse": "for a background decoration, a video, or an interactive\ncontrol unrelated to viewing an image. Use lightbox to open a gallery.",
     "whenToUse": "to show a photo, illustration, or diagram with a predictable\nlayout. Supply task-relevant alt text, or mark purely decorative media as\ndecorative. Set an explicit ratio when the layout must stay fixed."
   },
   "ki-indicator": {
@@ -908,6 +1011,42 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.",
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
+  },
+  "ki-lightbox": {
+    "description": "A modal viewer for a gallery of images.",
+    "events": {
+      "ki-image-change": "Reports the active index when the person navigates."
+    },
+    "props": {
+      "close-label": "Localized close action.",
+      "counter-label": "Localized counter. Supply {index} and {count}.",
+      "download-label": "Localized download action.",
+      "index": "Zero-based index of the active image.",
+      "label": "Accessible fallback when the image has no description.",
+      "next-label": "Localized next action.",
+      "open": "Show the modal viewer.",
+      "previous-label": "Localized previous action.",
+      "thumbnails-label": "Localized name of the image strip.",
+      "zoom-in-label": "Localized zoom-in action.",
+      "zoom-out-label": "Localized zoom-out action."
+    },
+    "slots": {
+      "": "Direct ki-lightbox-item declarations, used when items is absent."
+    },
+    "whenNotToUse": "Use ki-image for inline media or ki-carousel to browse content in place.",
+    "whenToUse": "Show the full image and let people navigate, zoom, and download it."
+  },
+  "ki-lightbox-item": {
+    "description": "Declares an image and caption in a ki-lightbox.",
+    "events": {},
+    "props": {
+      "alt": "Image description and modal name.",
+      "caption": "Optional plain-text caption.",
+      "src": "Relative or HTTP(S) image URL."
+    },
+    "slots": {},
+    "whenNotToUse": "Use ki-image when the image belongs inline on the page.",
+    "whenToUse": "Supply a gallery image in HTML or in a guarded UI spec."
   },
   "ki-link": {
     "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
@@ -1621,22 +1760,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.",
     "whenToUse": "keep the same spacing in hand-written and generated layouts."
   },
-  "ki-stack-trace": {
-    "description": "Reads and copies Node stack traces with project frames visible first.",
-    "events": {},
-    "props": {
-      "copied-label": "Feedback after copying.",
-      "copy-error-label": "Feedback when copying fails.",
-      "copy-label": "Accessible copy action name.",
-      "hide-internal-label": "Collapse action.",
-      "label": "Accessible label of the stack and frame list.",
-      "show-internal-label": "Expand action. The frame count replaces {count}.",
-      "trace": "The original Node stack trace as plain text."
-    },
-    "slots": {},
-    "whenNotToUse": "render general terminal output or parse source code.",
-    "whenToUse": "display error context with optional file and line links owned by the application."
-  },
   "ki-stat": {
     "description": "A key metric with an optional comparison against a reference period.",
     "events": {},
@@ -1816,35 +1939,6 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "selecting form values\n(use `ki-radio-group`), page navigation (use links), step flows, or\nstandalone `ki-tab` / `ki-tab-panel` children outside this group.",
     "whenToUse": "switch between small sets of peer views inside the same page,\nwith one visible panel at a time. Use primary for the screen-level group\nand secondary inside content."
-  },
-  "ki-test-results": {
-    "description": "Summarizes a test run with filterable suites and readable assertion details.",
-    "events": {
-      "ki-rerun-failed": "The reader requests that the application rerun the failed tests."
-    },
-    "props": {
-      "all-label": "Shows every test.",
-      "duration-label": "Duration label. The value in milliseconds replaces {ms}.",
-      "empty-label": "Empty suite filter result.",
-      "expected-label": "Label for the expected value of a failed assertion.",
-      "failed-filter-label": "Failed filter label.",
-      "failed-label": "Failed status text.",
-      "filters-label": "Accessible filter group name.",
-      "heading": "Visible report title.",
-      "passed-filter-label": "Passed filter label.",
-      "passed-label": "Passed status text.",
-      "received-label": "Label for the received value of a failed assertion.",
-      "rerun-label": "Request to rerun failed tests.",
-      "runner": "Runner name displayed after the report heading.",
-      "skipped-filter-label": "Skipped filter label.",
-      "skipped-label": "Skipped status text.",
-      "suites": "Suites and tests. HTML accepts a JSON array.",
-      "summary": "Optional explicit totals. HTML accepts a JSON object.",
-      "summary-label": "Accessible name of the totals."
-    },
-    "slots": {},
-    "whenNotToUse": "stream raw terminal output or show a single summary statistic.",
-    "whenToUse": "explain which automated tests ran, what failed and where to investigate."
   },
   "ki-textarea": {
     "description": "A token-styled multiline text field with native form semantics.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",
@@ -2060,32 +2154,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "more than five sections or a deep navigation tree (use a\nsidebar), or switches between in-page views (use ki-tabs).",
     "whenToUse": "group a brand, up to five primary sections and global controls,\nor set a screen title, leading control and screen actions in app-bar mode."
   },
-  "ki-transcript": {
-    "description": "An ordered, searchable transcript synchronized to a recording.",
-    "events": {
-      "ki-seek": "Reports a cue the reader chose and the requested time in seconds."
-    },
-    "props": {
-      "copied-label": "Feedback after copying.",
-      "copy-error-label": "Feedback when copying fails.",
-      "copy-label": "Accessible copy action name.",
-      "empty-label": "Status when the transcript has no cues.",
-      "error-label": "Status when a WebVTT resource cannot be read.",
-      "for": "ID of a same-root ki-audio or ki-video. Video uses its authored native video.",
-      "heading": "Visible heading and cue list name.",
-      "loading-label": "Status while loading WebVTT.",
-      "no-results-label": "Status when nothing matches the current search.",
-      "search-label": "Accessible search field name.",
-      "search-placeholder-label": "Search placeholder.",
-      "searchable": "Offer a search field for speaker names and words.",
-      "seek-label": "Accessible cue action name. The timestamp replaces {time}.",
-      "segments": "Ordered cue data with times in seconds. HTML accepts a JSON array.",
-      "src": "WebVTT source. Offline surfaces require inline segments."
-    },
-    "slots": {},
-    "whenNotToUse": "closed captions over a video or a conversation thread.",
-    "whenToUse": "pair an audio or video recording with text readers can explore and copy."
-  },
   "ki-tree": {
     "description": "A named hierarchy with collapsible branches and independent keyboard focus.",
     "events": {
@@ -2134,70 +2202,5 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation).",
     "whenToUse": "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button)."
-  },
-  "ki-voice-input": {
-    "description": "Dictate into a prompt, preview the returned words and edit before sending.",
-    "events": {
-      "ki-record-request": "A user asks the host to start or stop delegated capture."
-    },
-    "props": {
-      "added-label": "Status after the returned words are added to the prompt.",
-      "capture": "Local microphone capture, or explicit delegation to the application.",
-      "denied-label": "Status if microphone permission is denied.",
-      "elapsed": "Elapsed seconds for a host-managed recording.",
-      "for": "ID of the same-root ki-prompt-input receiving returned words.",
-      "level": "Current host-supplied signal level between zero and one.",
-      "level-label": "Accessible name of the recording level measurement.",
-      "listening-label": "Status during dictation.",
-      "max-duration": "Maximum recording length in seconds. Zero leaves the duration unlimited.",
-      "permission-label": "Status while requesting microphone permission.",
-      "start-label": "Name of the action that starts dictation.",
-      "state": "Capture lifecycle. A delegated host sets this as its capture progresses.",
-      "stop-label": "Name of the action that ends dictation.",
-      "transcribing-label": "Status while the host produces a transcript.",
-      "transcript": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result.",
-      "unavailable-label": "Status if the microphone cannot be used."
-    },
-    "slots": {},
-    "whenNotToUse": "playing an audio file or holding a live voice conversation.",
-    "whenToUse": "offer microphone capture or host-driven dictation for a prompt or note."
-  },
-  "ki-writing-assistant": {
-    "description": "An editor-side toolbar for requesting, reviewing and revisiting rewrites.",
-    "events": {
-      "ki-writing-action": "The writer requests an action with the current draft, correlation ID and optional choice."
-    },
-    "props": {
-      "accept-label": "Apply the proposed rewrite.",
-      "actions": "Available writing actions and optional tone or translation choices. HTML accepts a JSON array.",
-      "ai-label": "Visible provenance label on an accepted rewrite.",
-      "ai-popover-label": "Name of the provenance popover.",
-      "ai-trigger-label": "Accessible provenance description.",
-      "back-label": "Return to the available actions from the choice menu.",
-      "fix-label": "Default action to correct writing.",
-      "for": "ID of a same-root field with a string value and a read-only property.",
-      "friendly-label": "A tone choice.",
-      "improve-label": "Default action to improve a draft.",
-      "loading": "Lock the attached editor while the application prepares a suggestion.",
-      "menu-label": "Name of the writing actions menu.",
-      "next-label": "Name of the forwards history request.",
-      "original-label": "Name of the original side of the comparison.",
-      "previous-label": "Name of the backwards history request.",
-      "professional-label": "A tone choice.",
-      "reject-label": "Dismiss the proposed rewrite.",
-      "rewrite-label": "Name of the proposed side of the comparison.",
-      "shorter-label": "Default action to reduce length.",
-      "stop-label": "Name of the stop request.",
-      "suggestion": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID.",
-      "tone-label": "Default action to change tone.",
-      "translate-label": "Default action to translate a draft.",
-      "version": "One-based active version for application-managed history. Omit to use the newest.",
-      "version-label": "History announcement. The positions replace {version} and {total}.",
-      "versions": "Prior versions in order, or a count for application-managed history. HTML accepts JSON.",
-      "writing-label": "Live status while the application writes."
-    },
-    "slots": {},
-    "whenNotToUse": "chat with an assistant or submit a prompt.",
-    "whenToUse": "offer writing help within a text field while keeping acceptance and history in the writer’s hands."
   }
 };

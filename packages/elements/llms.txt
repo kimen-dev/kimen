@@ -54,10 +54,15 @@ methods, CSS custom properties and examples.
 - [ki-avatar](llms/ki-avatar.md): a compact identity visual for a person or entity — a comment author, a contact list item, a project member.
 - [ki-avatar-group](llms/ki-avatar-group.md): a compact "who is involved" stack — the members of a shared document, project card or event row — where space deserves only the first few identities and an exact "+N" counter accounts for the rest.
 - [ki-badge](llms/ki-badge.md): annotate an entity with short status text (a state, a category) whose meaning is carried by the label itself; the tone color only reinforces the text, it never replaces it.
+- [ki-board](llms/ki-board.md): Track items through stages of a workflow.
+- [ki-board-card](llms/ki-board-card.md): Place a work item inside a ki-board-column.
+- [ki-board-column](llms/ki-board-column.md): Group direct ki-board-card children under a workflow stage.
 - [ki-breadcrumb](llms/ki-breadcrumb.md): show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current.
 - [ki-breadcrumb-item](llms/ki-breadcrumb-item.md): declare a direct child of ki-breadcrumb in hierarchy order.
 - [ki-button](llms/ki-button.md): trigger the single main action of a view, supporting actions in descending hierarchy, confirming/destructive actions through tone, persistent actions such as Bold with `toggle`, or with `href` a call to action that navigates.
 - [ki-button-group](llms/ki-button-group.md): place two to five related actions together, present a primary action with a menu of alternatives, or give formatting tools one Tab stop.
+- [ki-calendar](llms/ki-calendar.md): Browse events and activate an event to inspect or edit it.
+- [ki-calendar-event](llms/ki-calendar-event.md): Supply calendar events in HTML or in a guarded UI spec.
 - [ki-card](llms/ki-card.md): group related media, a title, supporting text and actions into one scannable surface.
 - [ki-carousel](llms/ki-carousel.md): show a short set of related highlights, onboarding steps or media panels.
 - [ki-carousel-item](llms/ki-carousel-item.md): supply a single slide to a ki-carousel.
@@ -92,6 +97,8 @@ methods, CSS custom properties and examples.
 - [ki-image](llms/ki-image.md): to show a photo, illustration, or diagram with a predictable layout.
 - [ki-indicator](llms/ki-indicator.md): show the current position within a bounded, sequential set of peer views whose navigation lives elsewhere: carousel slides, unlabeled onboarding steps, gallery pages.
 - [ki-input](llms/ki-input.md): collect one line of free text from a person, always with a visible `label`; choose the `type` and `autocomplete` that match the entry purpose.
+- [ki-lightbox](llms/ki-lightbox.md): Show the full image and let people navigate, zoom, and download it.
+- [ki-lightbox-item](llms/ki-lightbox-item.md): Supply a gallery image in HTML or in a guarded UI spec.
 - [ki-link](llms/ki-link.md): navigate to a page, section, or resource.
 - [ki-list](llms/ki-list.md): settings, contacts, results, navigation or visible choices composed from primary text, supporting text and optional media.
 - [ki-list-item](llms/ki-list-item.md): as a direct child of `ki-list`, for a static entry, link, selection option, or a settings row with one control.
@@ -130,7 +137,6 @@ methods, CSS custom properties and examples.
 - [ki-sources](llms/ki-sources.md): To show the evidence behind an answer.
 - [ki-spinner](llms/ki-spinner.md): show brief inline activity such as saving a change or running a tool.
 - [ki-stack](llms/ki-stack.md): keep the same spacing in hand-written and generated layouts.
-- [ki-stack-trace](llms/ki-stack-trace.md): display error context with optional file and line links owned by the application.
 - [ki-stat](llms/ki-stat.md): Summarize one numeric metric in a dashboard or report.
 - [ki-status](llms/ki-status.md): mark a state with minimal footprint adjacent to (or overlaid on) the item it describes: presence on an avatar, health of a service list entry, connection state in a toolbar.
 - [ki-step](llms/ki-step.md): Place directly inside ki-stepper in task order.
@@ -142,7 +148,6 @@ methods, CSS custom properties and examples.
 - [ki-tab-panel](llms/ki-tab-panel.md): hold the content for one peer tab view, sharing `value` with its `ki-tab`.
 - [ki-table](llms/ki-table.md): Show records with shared fields that people compare, scan or sort.
 - [ki-tabs](llms/ki-tabs.md): switch between small sets of peer views inside the same page, with one visible panel at a time.
-- [ki-test-results](llms/ki-test-results.md): explain which automated tests ran, what failed and where to investigate.
 - [ki-textarea](llms/ki-textarea.md): free-form text longer than one line, such as comments, descriptions, messages, delivery notes, or addresses when paired with a matching `autocomplete` purpose.
 - [ki-time-input](llms/ki-time-input.md): collect an exact time of day or offer regular appointment slots.
 - [ki-timeline](llms/ki-timeline.md): present chronological events with independently readable summaries, optional times and details, including new entries in a live feed.
@@ -153,12 +158,9 @@ methods, CSS custom properties and examples.
 - [ki-toolbar](llms/ki-toolbar.md): group a small set of related page actions, such as text formatting or the commands on a compact message screen.
 - [ki-tooltip](llms/ki-tooltip.md): add a brief clarifying hint for an icon-only, abbreviated, or otherwise ambiguous control when the same information is discoverable elsewhere in the interface.
 - [ki-top-nav](llms/ki-top-nav.md): group a brand, up to five primary sections and global controls, or set a screen title, leading control and screen actions in app-bar mode.
-- [ki-transcript](llms/ki-transcript.md): pair an audio or video recording with text readers can explore and copy.
 - [ki-tree](llms/ki-tree.md): browse nested files, categories or an outline, select items in a hierarchy, or navigate through linked destinations.
 - [ki-tree-item](llms/ki-tree-item.md): label a file, category or destination in a hierarchy.
 - [ki-video](llms/ki-video.md): playable content the person deliberately chooses to watch — product tours, talks, tutorials, announcements — presented as a poster with one play control.
-- [ki-voice-input](llms/ki-voice-input.md): offer microphone capture or host-driven dictation for a prompt or note.
-- [ki-writing-assistant](llms/ki-writing-assistant.md): offer writing help within a text field while keeping acceptance and history in the writer’s hands.
 
 ## Guides
 
