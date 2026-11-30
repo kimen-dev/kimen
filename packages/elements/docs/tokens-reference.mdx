@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 571 semantic and 2672
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -3968,6 +3968,41 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-video-scrim-color` | `rgba(0, 0, 0, 0.05)` | Scheme-aware tint behind the play control, with 5% black in light mode and 5% white in dark mode. |
 | `--ki-video-scrim-padding` | `1rem` | dimension used by the video component for the scrim clearance around the play container: Space/3xl, the exact variable bound as the Size=md Play halo padding (16px on every side). |
 | `--ki-video-scrim-radius` | `28px` | 28px corner radius of the scrim behind the play control. |
+
+### `ki-workflow`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-workflow-canvas-bg` | `#f9f7f4` | Canvas surface. |
+| `--ki-workflow-canvas-border` | `rgba(24, 22, 19, 0.1)` | Canvas hairline. |
+| `--ki-workflow-canvas-radius` | `14px` | Canvas corner. |
+| `--ki-workflow-controls-radius` | `12px` | Control tray corner. |
+| `--ki-workflow-controls-surface` | `#ffffff` | Control tray surface. |
+| `--ki-workflow-edge-active-color` | `#ad411c` | Active and selected edge stroke. |
+| `--ki-workflow-edge-color` | `#86827b` | Idle edge stroke. |
+| `--ki-workflow-edge-done-color` | `#5e5953` | Completed edge stroke. |
+| `--ki-workflow-edge-label-bg` | `#ffffff` | Edge label surface. |
+| `--ki-workflow-edge-label-fg` | `#181613` | Edge label ink. |
+| `--ki-workflow-edge-selected-width` | `3px` | Selected edge stroke width. |
+| `--ki-workflow-edge-width` | `2px` | Edge stroke width. |
+| `--ki-workflow-grid-color` | `rgba(24, 22, 19, 0.16)` | Canvas grid dots. |
+| `--ki-workflow-grid-dot` | `1px` | Grid dot radius. |
+| `--ki-workflow-grid-gap` | `1rem` | Grid pitch. |
+
+### `ki-workflow-node`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-workflow-node-bg` | `#ffffff` | Step surface. |
+| `--ki-workflow-node-border` | `rgba(24, 22, 19, 0.16)` | Step outline. |
+| `--ki-workflow-node-fg` | `#181613` | Step text. |
+| `--ki-workflow-node-port-color` | `#86827b` | Port ring ink. |
+| `--ki-workflow-node-port-ring` | `0.125rem` | Port ring width. |
+| `--ki-workflow-node-port-size` | `10px` | Port diameter. |
+| `--ki-workflow-node-radius` | `10px` | Step corner. |
+| `--ki-workflow-node-selected-bg` | `#ffebe5` | Selected step surface. |
+| `--ki-workflow-node-selected-fg` | `#9a3715` | Selected step ink. |
+| `--ki-workflow-node-size-unit` | `2.5rem` | Step width unit. |
 
 ## Preference modes
 

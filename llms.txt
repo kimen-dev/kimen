@@ -162,6 +162,8 @@ methods, CSS custom properties and examples.
 - [ki-tree](https://kimen.dev/llms/ki-tree.md): browse nested files, categories or an outline, select items in a hierarchy, or navigate through linked destinations.
 - [ki-tree-item](https://kimen.dev/llms/ki-tree-item.md): label a file, category or destination in a hierarchy.
 - [ki-video](https://kimen.dev/llms/ki-video.md): playable content the person deliberately chooses to watch — product tours, talks, tutorials, announcements — presented as a poster with one play control.
+- [ki-workflow](https://kimen.dev/llms/ki-workflow.md): Show a branching workflow.
+- [ki-workflow-node](https://kimen.dev/llms/ki-workflow-node.md): Declare a step directly inside ki-workflow.
 
 ## Generative UI
 

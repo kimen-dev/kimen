@@ -1,0 +1,18 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-workflow" />
+
+# ki-workflow
+
+Display a branching workflow with live step status. Ordered step data powers both the canvas and its list view.
+
+```html
+<ki-workflow label="Ticket routing" edges='[{"from":"ticket","to":"classify"}]'>
+  <ki-workflow-node step-id="ticket" type="Trigger" status="done">New ticket</ki-workflow-node>
+  <ki-workflow-node step-id="classify" type="Agent" status="running">Classify ticket</ki-workflow-node>
+</ki-workflow>
+```
+
+Play the **Editable** story to try confirmed changes. Shift and the arrows move a focused step. **Workflow actions** offers the same edits as the canvas. **Show list** exposes the connections alongside ordered steps.
+
+Choose canvas and edge colors with `--ki-workflow-canvas-bg` and `--ki-workflow-edge-color`. Use the exposed parts to adjust individual surfaces.

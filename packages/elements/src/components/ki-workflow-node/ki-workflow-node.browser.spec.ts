@@ -1,0 +1,62 @@
+// @spec:242-ki-workflow-node
+import tokensCss from '@kimen/tokens/css?raw';
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
+
+import { expectAccessible } from '../../../browser-tests/axe';
+import { defineCustomElement } from '../../../dist/components/ki-workflow-node.js';
+
+const styles = document.createElement('style');
+const fixture = document.createElement('main');
+
+beforeAll(() => {
+  defineCustomElement();
+  styles.textContent = tokensCss;
+  document.head.append(styles);
+  document.body.append(fixture);
+});
+afterEach(() => {
+  fixture.replaceChildren();
+});
+afterAll(() => {
+  fixture.remove();
+  styles.remove();
+});
+
+function mount(status: 'done' | 'running') {
+  const node = document.createElement('ki-workflow-node');
+  node.type = 'Agent';
+  node.textContent = 'Classify ticket';
+  node.status = status;
+  fixture.append(node);
+  return node;
+}
+
+it('S1 exposes the step type, slotted title and status', async () => {
+  mount('running');
+  await expect.element(page.getByText('Agent', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('Classify ticket', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+});
+
+it('S2 presents explicit status text with decorative ports and status icon', async () => {
+  const node = mount('done');
+  node.statusText = 'Done in 1.2 seconds';
+  await expect.element(page.getByText('Done in 1.2 seconds', { exact: true })).toBeVisible();
+  expect(node.shadowRoot?.querySelector('[part="output-port"]')?.getAttribute('aria-hidden')).toBe(
+    'true',
+  );
+  await expectAccessible(fixture);
+});
+
+it('S3 applies the selected step token override', async () => {
+  const node = mount('done');
+  node.selected = true;
+  node.style.setProperty('--ki-workflow-node-selected-bg', 'rgb(220, 207, 240)');
+  await expect
+    .poll(() => {
+      const card = node.shadowRoot?.querySelector('[part="card"]');
+      return card && getComputedStyle(card).backgroundColor;
+    })
+    .toBe('rgb(220, 207, 240)');
+});

@@ -142,6 +142,8 @@ export const componentFamilies = [
       'timeline',
       'timeline-item',
       'video',
+      'workflow',
+      'workflow-node',
     ],
   },
 ];

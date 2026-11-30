@@ -1,0 +1,46 @@
+{
+  "ki": {
+    "workflow-node": {
+      "bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Step surface."
+      },
+      "fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Step text."
+      },
+      "border": {
+        "$value": "{ki.outline.med-em}",
+        "$description": "Step outline."
+      },
+      "radius": {
+        "$value": "{ki.button.md.radius}",
+        "$description": "Step corner."
+      },
+      "selected-bg": {
+        "$value": "{ki.list.item.selected-bg}",
+        "$description": "Selected step surface."
+      },
+      "selected-fg": {
+        "$value": "{ki.list.item.selected-fg}",
+        "$description": "Selected step ink."
+      },
+      "port-color": {
+        "$value": "{ki.outline.control}",
+        "$description": "Port ring ink."
+      },
+      "port-ring": {
+        "$value": "{ki.status.ring-width}",
+        "$description": "Port ring width."
+      },
+      "port-size": {
+        "$value": "{ki.button.md.radius}",
+        "$description": "Port diameter."
+      },
+      "size-unit": {
+        "$value": "{ki.button.md.height}",
+        "$description": "Step width unit."
+      }
+    }
+  }
+}

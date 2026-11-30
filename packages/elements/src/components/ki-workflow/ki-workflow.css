@@ -1,0 +1,267 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--ki-text-high-em);
+  font-family: var(--ki-typography-family-body);
+  font-size: var(--ki-typography-size-body-1);
+  line-height: var(--ki-typography-line-height-body-1);
+}
+
+:host([hidden]),
+[hidden] {
+  display: none;
+}
+
+.frame {
+  background-color: var(--ki-workflow-canvas-bg);
+  border: var(--ki-outline-hairline-width) solid var(--ki-workflow-canvas-border);
+  border-radius: var(--ki-workflow-canvas-radius);
+}
+
+.viewport {
+  position: relative;
+  block-size: calc(var(--ki-workflow-grid-gap) * 20);
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  background-color: var(--ki-workflow-canvas-bg);
+  background-image: radial-gradient(
+    var(--ki-workflow-grid-color) var(--ki-workflow-grid-dot),
+    transparent var(--ki-workflow-grid-dot)
+  );
+  background-size: var(--ki-workflow-grid-gap) var(--ki-workflow-grid-gap);
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  direction: ltr;
+  pointer-events: none;
+}
+
+.step,
+.edges,
+[part="connection-label"] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.step {
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: var(--ki-workflow-node-radius);
+}
+
+.step:hover ki-workflow-node,
+.step[data-target] ki-workflow-node {
+  --ki-workflow-node-border: var(--ki-workflow-edge-active-color);
+}
+
+.step[data-dragging] ki-workflow-node::part(card) {
+  box-shadow: var(--ki-elevation-e2);
+}
+
+.step[data-target] ki-workflow-node::part(input-port) {
+  border-color: var(--ki-workflow-edge-active-color);
+}
+
+.edges {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edges path {
+  fill: none;
+  stroke: var(--ki-workflow-edge-color);
+  stroke-width: var(--ki-workflow-edge-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.edges [data-state="done"] {
+  stroke: var(--ki-workflow-edge-done-color);
+}
+
+.edges :is([data-state="active"], .edge-preview) {
+  stroke: var(--ki-workflow-edge-active-color);
+  stroke-dasharray: calc(var(--ki-layout-spacing-xs) * 1.25) var(--ki-layout-spacing-xs);
+}
+
+.edges [data-selected] {
+  stroke: var(--ki-workflow-edge-active-color);
+  stroke-width: var(--ki-workflow-edge-selected-width);
+}
+
+.edges .edge-hit {
+  stroke: transparent;
+  stroke-width: var(--ki-density-target-min);
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+[part="connection-label"] {
+  inset-inline-end: auto;
+  color: var(--ki-workflow-edge-label-fg);
+  background-color: var(--ki-workflow-edge-label-bg);
+  border: var(--ki-outline-hairline-width) solid var(--ki-workflow-canvas-border);
+  border-radius: var(--ki-button-xs-radius);
+  padding-inline: var(--ki-layout-spacing-sm);
+  font-size: var(--ki-typography-size-caption-1);
+}
+
+.actions,
+.view {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ki-layout-spacing-xs);
+  padding: var(--ki-layout-spacing-xl);
+}
+
+.actions {
+  justify-content: flex-end;
+}
+
+.actions:not(:has(.controls)) {
+  padding: 0;
+}
+
+.actions:not(:has(.controls)) ::slotted([slot="action"]) {
+  margin: var(--ki-layout-spacing-xl);
+}
+
+.controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ki-layout-spacing-xxs);
+  padding: var(--ki-layout-spacing-xs);
+  background-color: var(--ki-workflow-controls-surface);
+  border: var(--ki-outline-hairline-width) solid var(--ki-workflow-canvas-border);
+  border-radius: var(--ki-workflow-controls-radius);
+  box-shadow: var(--ki-toolbar-shadow);
+}
+
+.empty {
+  margin: var(--ki-layout-spacing-xl);
+}
+
+.list {
+  padding-block: var(--ki-layout-spacing-md);
+  padding-inline: var(--ki-layout-spacing-xl);
+  overflow-wrap: anywhere;
+}
+
+.list ol,
+.list ul {
+  margin: 0;
+  padding-inline-start: var(--ki-layout-spacing-3xl);
+}
+
+.list ol > li + li {
+  margin-block-start: var(--ki-layout-spacing-md);
+}
+
+.list-step {
+  border: 0;
+  padding-inline: var(--ki-layout-spacing-md);
+  padding-block: var(--ki-layout-spacing-xs);
+  min-block-size: var(--ki-density-target-min);
+  min-inline-size: var(--ki-density-target-min);
+  max-inline-size: 100%;
+  cursor: pointer;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--ki-typography-weight-body-semibold);
+  border-radius: var(--ki-button-sm-radius);
+  text-align: start;
+}
+
+.list-step[aria-current] {
+  background-color: var(--ki-workflow-node-selected-bg);
+  color: var(--ki-workflow-node-selected-fg);
+}
+
+.list-step:hover {
+  background-color: var(--ki-list-item-hover-bg);
+  color: var(--ki-list-item-hover-fg);
+}
+
+.list-detail {
+  display: block;
+  margin-inline-start: var(--ki-layout-spacing-md);
+  color: var(--ki-text-med-em);
+}
+
+.viewport:focus-visible,
+.step:focus-visible,
+.list-step:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+:host([editable]) .step {
+  cursor: move;
+}
+
+:host(:dir(rtl)) .step {
+  direction: rtl;
+  inset-inline: auto 0;
+}
+
+.viewport:focus-visible {
+  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+}
+
+.announcement {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .edges [data-state="active"] {
+    animation: edge-flow var(--ki-motion-duration-activity-rotation) linear infinite;
+  }
+
+  .step:is(:active, [data-ki-pressed]):not([data-dragging]) ki-workflow-node,
+  .list-step:is(:active, [data-ki-pressed]) {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes edge-flow {
+  to {
+    stroke-dashoffset: calc(var(--ki-layout-spacing-xs) * -2.25);
+  }
+}
+
+@media (forced-colors: active) {
+  .edges path {
+    stroke: CanvasText;
+  }
+
+  .edges .edge-hit {
+    stroke: transparent;
+    forced-color-adjust: none;
+  }
+
+  .edges [data-selected] {
+    stroke: Highlight;
+  }
+
+  .list-step[aria-current] {
+    outline: var(--ki-workflow-edge-width) solid Highlight;
+  }
+}

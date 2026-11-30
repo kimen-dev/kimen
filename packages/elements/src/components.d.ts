@@ -82,6 +82,8 @@ import { KiTooltipPlacement } from "./components/ki-tooltip/ki-tooltip.position.
 import { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./components/ki-top-nav/ki-top-nav";
 import { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 import { KiTreeSelection } from "./components/ki-tree/ki-tree";
+import { KiWorkflowChangeDetail, KiWorkflowEdge, KiWorkflowNodeData } from "./components/ki-workflow/workflow-graph";
+import { KiWorkflowNodeStatus } from "./components/ki-workflow-node/workflow-node-status";
 export { KiAiLabelSize } from "./components/ki-ai-label/ki-ai-label";
 export { KiAlertTone } from "./components/ki-alert/ki-alert.tone.js";
 export { KiAvatarSize } from "./components/ki-avatar/ki-avatar";
@@ -159,6 +161,8 @@ export { KiTooltipPlacement } from "./components/ki-tooltip/ki-tooltip.position.
 export { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./components/ki-top-nav/ki-top-nav";
 export { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 export { KiTreeSelection } from "./components/ki-tree/ki-tree";
+export { KiWorkflowChangeDetail, KiWorkflowEdge, KiWorkflowNodeData } from "./components/ki-workflow/workflow-graph";
+export { KiWorkflowNodeStatus } from "./components/ki-workflow-node/workflow-node-status";
 export namespace Components {
     /**
      * A set of native disclosure panels with a shared frame.
@@ -5016,6 +5020,256 @@ export namespace Components {
          */
         "label": string;
     }
+    /**
+     * An inspectable workflow graph with step status, connections, and a list view.
+     * @whenToUse Show a branching workflow. Supply nodes and edges, or direct step children.
+     * @whenNotToUse Use ki-stepper for a linear process or a static list for simple status.
+     * @catalogAction ki-node-activate
+     */
+    interface KiWorkflow {
+        /**
+          * Menu trigger label.
+          * @default 'Workflow actions'
+         */
+        "actionsLabel": string;
+        /**
+          * Label qualifying an active connection in the list.
+          * @default 'Active'
+         */
+        "activeLabel": string;
+        /**
+          * Step creation action.
+          * @default 'Add step'
+         */
+        "addLabel": string;
+        /**
+          * Switch-to-canvas control label.
+          * @default 'Show canvas'
+         */
+        "canvasLabel": string;
+        /**
+          * Label of the menu group for adding connections.
+          * @default 'Connect to'
+         */
+        "connectLabel": string;
+        /**
+          * Prefix for outgoing connections in the list.
+          * @default 'Connections'
+         */
+        "connectionsLabel": string;
+        /**
+          * Connection deletion action.
+          * @default 'Delete connection'
+         */
+        "deleteConnectionLabel": string;
+        /**
+          * Step deletion action.
+          * @default 'Delete step'
+         */
+        "deleteStepLabel": string;
+        /**
+          * Label of the menu group for removing connections.
+          * @default 'Remove connection to'
+         */
+        "disconnectLabel": string;
+        /**
+          * Status label for a completed step.
+          * @default 'Done'
+         */
+        "doneLabel": string;
+        /**
+          * Directed links by step ID. In HTML and guarded specs use a JSON array.
+          * @attributeType string
+          * @default []
+         */
+        "edges": readonly KiWorkflowEdge[];
+        /**
+          * Accessible name of the editing controls.
+          * @default 'Edit workflow'
+         */
+        "editControlsLabel": string;
+        /**
+          * Enables edit proposals for use by a host application.
+          * @catalogExclude Editing is available to application hosts.
+          * @default false
+         */
+        "editable": boolean;
+        /**
+          * Text shown when the workflow has no steps.
+          * @default 'No steps'
+         */
+        "emptyLabel": string;
+        /**
+          * Status label for a failed step.
+          * @default 'Failed'
+         */
+        "failedLabel": string;
+        /**
+          * Fit control label.
+          * @default 'Fit to view'
+         */
+        "fitLabel": string;
+        /**
+          * Stable accessible name of the workflow.
+          * @catalogRequired Name the graph in guarded specs.
+          * @default 'Workflow'
+         */
+        "label": string;
+        /**
+          * Switch-to-list control label.
+          * @default 'Show list'
+         */
+        "listLabel": string;
+        /**
+          * Move-down action.
+          * @default 'Move down'
+         */
+        "moveDownLabel": string;
+        /**
+          * Label of the menu group for moving a step.
+          * @default 'Move step'
+         */
+        "moveLabel": string;
+        /**
+          * Move-left action.
+          * @default 'Move left'
+         */
+        "moveLeftLabel": string;
+        /**
+          * Move-right action.
+          * @default 'Move right'
+         */
+        "moveRightLabel": string;
+        /**
+          * Move-up action.
+          * @default 'Move up'
+         */
+        "moveUpLabel": string;
+        /**
+          * Title of a proposed new step. Replaces {number} with its sequence number.
+          * @default 'New step {number}'
+         */
+        "newStepLabel": string;
+        /**
+          * Type caption of a proposed new step.
+          * @default 'Action'
+         */
+        "newStepType": string;
+        /**
+          * Steps in reading order. Omit to use direct ki-workflow-node children.
+         */
+        "nodes"?: readonly KiWorkflowNodeData[];
+        /**
+          * Status label for a running step.
+          * @default 'Running'
+         */
+        "runningLabel": string;
+        /**
+          * ID of the selected step. Changes when a step is opened.
+          * @default ''
+         */
+        "selected": string;
+        /**
+          * Polite edit confirmation. Replaces {action} with the localized action name.
+          * @default 'Workflow updated: {action}'
+         */
+        "updatedLabel": string;
+        /**
+          * Accessible name of the view controls.
+          * @default 'Workflow view'
+         */
+        "viewControlsLabel": string;
+        /**
+          * Status label for a waiting step.
+          * @default 'Waiting'
+         */
+        "waitingLabel": string;
+        /**
+          * Zoom-in control label.
+          * @default 'Zoom in'
+         */
+        "zoomInLabel": string;
+        /**
+          * Polite zoom announcement. Replaces {percent} with the current percent.
+          * @default 'Zoom {percent}%'
+         */
+        "zoomLabel": string;
+        /**
+          * Zoom-out control label.
+          * @default 'Zoom out'
+         */
+        "zoomOutLabel": string;
+    }
+    /**
+     * A step card showing its type, title, status and connection ports.
+     * @whenToUse Declare a step directly inside ki-workflow. Set step-id and heading.
+     * @whenNotToUse Use ki-step for a linear process or ki-card for general content.
+     */
+    interface KiWorkflowNode {
+        /**
+          * Default text for status done.
+          * @default 'Done'
+         */
+        "doneLabel": string;
+        /**
+          * Default text for status failed.
+          * @default 'Failed'
+         */
+        "failedLabel": string;
+        /**
+          * Step title. HTML authors can alternatively supply plain text in the default slot.
+          * @catalogRequired Supply visible step text.
+          * @default ''
+         */
+        "heading": string;
+        /**
+          * Registered Kimen icon name for the step type.
+          * @default 'square'
+         */
+        "icon": string;
+        /**
+          * Default text for status running.
+          * @default 'Running'
+         */
+        "runningLabel": string;
+        /**
+          * Applies the selected step tint.
+          * @default false
+         */
+        "selected": boolean;
+        /**
+          * Live execution status.
+         */
+        "status"?: KiWorkflowNodeStatus;
+        /**
+          * Custom status text, optionally including timing or other detail.
+         */
+        "statusText"?: string;
+        /**
+          * Stable ID within the owning workflow. Connect edges to this ID.
+          * @catalogRequired Supply a stable graph key.
+          * @default ''
+         */
+        "stepId": string;
+        /**
+          * A short step category, such as Trigger or Agent.
+          * @default ''
+         */
+        "type": string;
+        /**
+          * Default text for status waiting.
+          * @default 'Waiting'
+         */
+        "waitingLabel": string;
+        /**
+          * Horizontal position in canvas coordinates.
+         */
+        "x"?: number;
+        /**
+          * Vertical position in canvas coordinates.
+         */
+        "y"?: number;
+    }
 }
 export interface KiAiLabelCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5184,6 +5438,10 @@ export interface KiTreeCustomEvent<T> extends CustomEvent<T> {
 export interface KiTreeItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTreeItemElement;
+}
+export interface KiWorkflowCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiWorkflowElement;
 }
 declare global {
     /**
@@ -7323,6 +7581,41 @@ declare global {
         prototype: HTMLKiVideoElement;
         new (): HTMLKiVideoElement;
     };
+    interface HTMLKiWorkflowElementEventMap {
+        "ki-node-activate": { id: string };
+        "ki-change": KiWorkflowChangeDetail;
+    }
+    /**
+     * An inspectable workflow graph with step status, connections, and a list view.
+     * @whenToUse Show a branching workflow. Supply nodes and edges, or direct step children.
+     * @whenNotToUse Use ki-stepper for a linear process or a static list for simple status.
+     * @catalogAction ki-node-activate
+     */
+    interface HTMLKiWorkflowElement extends Components.KiWorkflow, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiWorkflowElementEventMap>(type: K, listener: (this: HTMLKiWorkflowElement, ev: KiWorkflowCustomEvent<HTMLKiWorkflowElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiWorkflowElementEventMap>(type: K, listener: (this: HTMLKiWorkflowElement, ev: KiWorkflowCustomEvent<HTMLKiWorkflowElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiWorkflowElement: {
+        prototype: HTMLKiWorkflowElement;
+        new (): HTMLKiWorkflowElement;
+    };
+    /**
+     * A step card showing its type, title, status and connection ports.
+     * @whenToUse Declare a step directly inside ki-workflow. Set step-id and heading.
+     * @whenNotToUse Use ki-step for a linear process or ki-card for general content.
+     */
+    interface HTMLKiWorkflowNodeElement extends Components.KiWorkflowNode, HTMLStencilElement {
+    }
+    var HTMLKiWorkflowNodeElement: {
+        prototype: HTMLKiWorkflowNodeElement;
+        new (): HTMLKiWorkflowNodeElement;
+    };
     interface HTMLElementTagNameMap {
         "ki-accordion": HTMLKiAccordionElement;
         "ki-ai-label": HTMLKiAiLabelElement;
@@ -7431,6 +7724,8 @@ declare global {
         "ki-tree": HTMLKiTreeElement;
         "ki-tree-item": HTMLKiTreeItemElement;
         "ki-video": HTMLKiVideoElement;
+        "ki-workflow": HTMLKiWorkflowElement;
+        "ki-workflow-node": HTMLKiWorkflowNodeElement;
     }
 }
 declare namespace LocalJSX {
@@ -12618,6 +12913,264 @@ declare namespace LocalJSX {
          */
         "label": string;
     }
+    /**
+     * An inspectable workflow graph with step status, connections, and a list view.
+     * @whenToUse Show a branching workflow. Supply nodes and edges, or direct step children.
+     * @whenNotToUse Use ki-stepper for a linear process or a static list for simple status.
+     * @catalogAction ki-node-activate
+     */
+    interface KiWorkflow {
+        /**
+          * Menu trigger label.
+          * @default 'Workflow actions'
+         */
+        "actionsLabel"?: string;
+        /**
+          * Label qualifying an active connection in the list.
+          * @default 'Active'
+         */
+        "activeLabel"?: string;
+        /**
+          * Step creation action.
+          * @default 'Add step'
+         */
+        "addLabel"?: string;
+        /**
+          * Switch-to-canvas control label.
+          * @default 'Show canvas'
+         */
+        "canvasLabel"?: string;
+        /**
+          * Label of the menu group for adding connections.
+          * @default 'Connect to'
+         */
+        "connectLabel"?: string;
+        /**
+          * Prefix for outgoing connections in the list.
+          * @default 'Connections'
+         */
+        "connectionsLabel"?: string;
+        /**
+          * Connection deletion action.
+          * @default 'Delete connection'
+         */
+        "deleteConnectionLabel"?: string;
+        /**
+          * Step deletion action.
+          * @default 'Delete step'
+         */
+        "deleteStepLabel"?: string;
+        /**
+          * Label of the menu group for removing connections.
+          * @default 'Remove connection to'
+         */
+        "disconnectLabel"?: string;
+        /**
+          * Status label for a completed step.
+          * @default 'Done'
+         */
+        "doneLabel"?: string;
+        /**
+          * Directed links by step ID. In HTML and guarded specs use a JSON array.
+          * @attributeType string
+          * @default []
+         */
+        "edges"?: readonly KiWorkflowEdge[];
+        /**
+          * Accessible name of the editing controls.
+          * @default 'Edit workflow'
+         */
+        "editControlsLabel"?: string;
+        /**
+          * Enables edit proposals for use by a host application.
+          * @catalogExclude Editing is available to application hosts.
+          * @default false
+         */
+        "editable"?: boolean;
+        /**
+          * Text shown when the workflow has no steps.
+          * @default 'No steps'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Status label for a failed step.
+          * @default 'Failed'
+         */
+        "failedLabel"?: string;
+        /**
+          * Fit control label.
+          * @default 'Fit to view'
+         */
+        "fitLabel"?: string;
+        /**
+          * Stable accessible name of the workflow.
+          * @catalogRequired Name the graph in guarded specs.
+          * @default 'Workflow'
+         */
+        "label"?: string;
+        /**
+          * Switch-to-list control label.
+          * @default 'Show list'
+         */
+        "listLabel"?: string;
+        /**
+          * Move-down action.
+          * @default 'Move down'
+         */
+        "moveDownLabel"?: string;
+        /**
+          * Label of the menu group for moving a step.
+          * @default 'Move step'
+         */
+        "moveLabel"?: string;
+        /**
+          * Move-left action.
+          * @default 'Move left'
+         */
+        "moveLeftLabel"?: string;
+        /**
+          * Move-right action.
+          * @default 'Move right'
+         */
+        "moveRightLabel"?: string;
+        /**
+          * Move-up action.
+          * @default 'Move up'
+         */
+        "moveUpLabel"?: string;
+        /**
+          * Title of a proposed new step. Replaces {number} with its sequence number.
+          * @default 'New step {number}'
+         */
+        "newStepLabel"?: string;
+        /**
+          * Type caption of a proposed new step.
+          * @default 'Action'
+         */
+        "newStepType"?: string;
+        /**
+          * Steps in reading order. Omit to use direct ki-workflow-node children.
+         */
+        "nodes"?: readonly KiWorkflowNodeData[];
+        /**
+          * Reports proposed graph data. Apply nodes and edges to confirm the edit.
+         */
+        "onKi-change"?: (event: KiWorkflowCustomEvent<KiWorkflowChangeDetail>) => void;
+        /**
+          * Reports a step opened from the canvas or list.
+         */
+        "onKi-node-activate"?: (event: KiWorkflowCustomEvent<{ id: string }>) => void;
+        /**
+          * Status label for a running step.
+          * @default 'Running'
+         */
+        "runningLabel"?: string;
+        /**
+          * ID of the selected step. Changes when a step is opened.
+          * @default ''
+         */
+        "selected"?: string;
+        /**
+          * Polite edit confirmation. Replaces {action} with the localized action name.
+          * @default 'Workflow updated: {action}'
+         */
+        "updatedLabel"?: string;
+        /**
+          * Accessible name of the view controls.
+          * @default 'Workflow view'
+         */
+        "viewControlsLabel"?: string;
+        /**
+          * Status label for a waiting step.
+          * @default 'Waiting'
+         */
+        "waitingLabel"?: string;
+        /**
+          * Zoom-in control label.
+          * @default 'Zoom in'
+         */
+        "zoomInLabel"?: string;
+        /**
+          * Polite zoom announcement. Replaces {percent} with the current percent.
+          * @default 'Zoom {percent}%'
+         */
+        "zoomLabel"?: string;
+        /**
+          * Zoom-out control label.
+          * @default 'Zoom out'
+         */
+        "zoomOutLabel"?: string;
+    }
+    /**
+     * A step card showing its type, title, status and connection ports.
+     * @whenToUse Declare a step directly inside ki-workflow. Set step-id and heading.
+     * @whenNotToUse Use ki-step for a linear process or ki-card for general content.
+     */
+    interface KiWorkflowNode {
+        /**
+          * Default text for status done.
+          * @default 'Done'
+         */
+        "doneLabel"?: string;
+        /**
+          * Default text for status failed.
+          * @default 'Failed'
+         */
+        "failedLabel"?: string;
+        /**
+          * Step title. HTML authors can alternatively supply plain text in the default slot.
+          * @catalogRequired Supply visible step text.
+          * @default ''
+         */
+        "heading"?: string;
+        /**
+          * Registered Kimen icon name for the step type.
+          * @default 'square'
+         */
+        "icon"?: string;
+        /**
+          * Default text for status running.
+          * @default 'Running'
+         */
+        "runningLabel"?: string;
+        /**
+          * Applies the selected step tint.
+          * @default false
+         */
+        "selected"?: boolean;
+        /**
+          * Live execution status.
+         */
+        "status"?: KiWorkflowNodeStatus;
+        /**
+          * Custom status text, optionally including timing or other detail.
+         */
+        "statusText"?: string;
+        /**
+          * Stable ID within the owning workflow. Connect edges to this ID.
+          * @catalogRequired Supply a stable graph key.
+          * @default ''
+         */
+        "stepId"?: string;
+        /**
+          * A short step category, such as Trigger or Agent.
+          * @default ''
+         */
+        "type"?: string;
+        /**
+          * Default text for status waiting.
+          * @default 'Waiting'
+         */
+        "waitingLabel"?: string;
+        /**
+          * Horizontal position in canvas coordinates.
+         */
+        "x"?: number;
+        /**
+          * Vertical position in canvas coordinates.
+         */
+        "y"?: number;
+    }
 
     interface KiAccordionAttributes {
         "exclusive": boolean;
@@ -13582,6 +14135,56 @@ declare namespace LocalJSX {
     interface KiVideoAttributes {
         "label": string;
     }
+    interface KiWorkflowAttributes {
+        "label": string;
+        "edges": string;
+        "editable": boolean;
+        "selected": string;
+        "viewControlsLabel": string;
+        "editControlsLabel": string;
+        "zoomInLabel": string;
+        "zoomOutLabel": string;
+        "fitLabel": string;
+        "listLabel": string;
+        "canvasLabel": string;
+        "emptyLabel": string;
+        "addLabel": string;
+        "actionsLabel": string;
+        "deleteStepLabel": string;
+        "deleteConnectionLabel": string;
+        "connectLabel": string;
+        "disconnectLabel": string;
+        "moveLabel": string;
+        "moveLeftLabel": string;
+        "moveRightLabel": string;
+        "moveUpLabel": string;
+        "moveDownLabel": string;
+        "newStepLabel": string;
+        "newStepType": string;
+        "connectionsLabel": string;
+        "doneLabel": string;
+        "runningLabel": string;
+        "waitingLabel": string;
+        "failedLabel": string;
+        "activeLabel": string;
+        "updatedLabel": string;
+        "zoomLabel": string;
+    }
+    interface KiWorkflowNodeAttributes {
+        "stepId": string;
+        "type": string;
+        "heading": string;
+        "status": KiWorkflowNodeStatus;
+        "statusText": string;
+        "icon": string;
+        "x": number;
+        "y": number;
+        "selected": boolean;
+        "doneLabel": string;
+        "runningLabel": string;
+        "waitingLabel": string;
+        "failedLabel": string;
+    }
 
     interface IntrinsicElements {
         "ki-accordion": Omit<KiAccordion, keyof KiAccordionAttributes> & { [K in keyof KiAccordion & keyof KiAccordionAttributes]?: KiAccordion[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `attr:${K}`]?: KiAccordionAttributes[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `prop:${K}`]?: KiAccordion[K] };
@@ -13691,6 +14294,8 @@ declare namespace LocalJSX {
         "ki-tree": Omit<KiTree, keyof KiTreeAttributes> & { [K in keyof KiTree & keyof KiTreeAttributes]?: KiTree[K] } & { [K in keyof KiTree & keyof KiTreeAttributes as `attr:${K}`]?: KiTreeAttributes[K] } & { [K in keyof KiTree & keyof KiTreeAttributes as `prop:${K}`]?: KiTree[K] };
         "ki-tree-item": Omit<KiTreeItem, keyof KiTreeItemAttributes> & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes]?: KiTreeItem[K] } & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes as `attr:${K}`]?: KiTreeItemAttributes[K] } & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes as `prop:${K}`]?: KiTreeItem[K] };
         "ki-video": Omit<KiVideo, keyof KiVideoAttributes> & { [K in keyof KiVideo & keyof KiVideoAttributes]?: KiVideo[K] } & { [K in keyof KiVideo & keyof KiVideoAttributes as `attr:${K}`]?: KiVideoAttributes[K] } & { [K in keyof KiVideo & keyof KiVideoAttributes as `prop:${K}`]?: KiVideo[K] } & OneOf<"label", KiVideo["label"], KiVideoAttributes["label"]>;
+        "ki-workflow": Omit<KiWorkflow, keyof KiWorkflowAttributes> & { [K in keyof KiWorkflow & keyof KiWorkflowAttributes]?: KiWorkflow[K] } & { [K in keyof KiWorkflow & keyof KiWorkflowAttributes as `attr:${K}`]?: KiWorkflowAttributes[K] } & { [K in keyof KiWorkflow & keyof KiWorkflowAttributes as `prop:${K}`]?: KiWorkflow[K] };
+        "ki-workflow-node": Omit<KiWorkflowNode, keyof KiWorkflowNodeAttributes> & { [K in keyof KiWorkflowNode & keyof KiWorkflowNodeAttributes]?: KiWorkflowNode[K] } & { [K in keyof KiWorkflowNode & keyof KiWorkflowNodeAttributes as `attr:${K}`]?: KiWorkflowNodeAttributes[K] } & { [K in keyof KiWorkflowNode & keyof KiWorkflowNodeAttributes as `prop:${K}`]?: KiWorkflowNode[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -14805,6 +15410,19 @@ declare module "@stencil/core" {
              * running is paused (FR-003; the native chrome returns at activation).
              */
             "ki-video": LocalJSX.IntrinsicElements["ki-video"] & JSXBase.HTMLAttributes<HTMLKiVideoElement>;
+            /**
+             * An inspectable workflow graph with step status, connections, and a list view.
+             * @whenToUse Show a branching workflow. Supply nodes and edges, or direct step children.
+             * @whenNotToUse Use ki-stepper for a linear process or a static list for simple status.
+             * @catalogAction ki-node-activate
+             */
+            "ki-workflow": LocalJSX.IntrinsicElements["ki-workflow"] & JSXBase.HTMLAttributes<HTMLKiWorkflowElement>;
+            /**
+             * A step card showing its type, title, status and connection ports.
+             * @whenToUse Declare a step directly inside ki-workflow. Set step-id and heading.
+             * @whenNotToUse Use ki-step for a linear process or ki-card for general content.
+             */
+            "ki-workflow-node": LocalJSX.IntrinsicElements["ki-workflow-node"] & JSXBase.HTMLAttributes<HTMLKiWorkflowNodeElement>;
         }
     }
 }

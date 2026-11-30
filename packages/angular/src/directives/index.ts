@@ -108,5 +108,7 @@ export const DIRECTIVES = [
   d.KiTopNav,
   d.KiTree,
   d.KiTreeItem,
-  d.KiVideo
+  d.KiVideo,
+  d.KiWorkflow,
+  d.KiWorkflowNode
 ];

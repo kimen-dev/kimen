@@ -1,0 +1,1184 @@
+import '../../../icons/ellipsis.js';
+import '../../../icons/list.js';
+import '../../../icons/maximize-2.js';
+import '../../../icons/plus.js';
+import '../../../icons/trash-2.js';
+import '../../../icons/zoom-in.js';
+import '../../../icons/zoom-out.js';
+import {
+  AttrDeserialize,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
+
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
+import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
+import {
+  type KiWorkflowNodeStatus,
+  workflowStatus,
+} from '../ki-workflow-node/workflow-node-status';
+import {
+  DIRECTIONS,
+  edgeCurve,
+  fitView,
+  GRID,
+  INITIAL_VIEW,
+  type Point,
+  pointInWorld,
+  snap,
+  type View,
+  zoomAt,
+} from './workflow-geometry';
+import {
+  edgeKey,
+  type KiWorkflowChangeDetail,
+  type KiWorkflowEdge,
+  type KiWorkflowNodeData,
+  readEdges,
+  validEdges,
+  validNodes,
+} from './workflow-graph';
+
+type Direction = keyof typeof DIRECTIONS;
+type Gesture = {
+  pointer: number;
+  start: Point;
+  view: View;
+  moved: boolean;
+} & (
+  | { kind: 'pan' }
+  | { kind: 'edge'; key: string }
+  | { kind: 'move'; node: KiWorkflowNodeData }
+  | { kind: 'connect'; node: KiWorkflowNodeData }
+);
+type DrawnEdge = { key: string; edge: KiWorkflowEdge } & ReturnType<typeof edgeCurve>;
+interface PendingEdit {
+  graph: KiWorkflowChangeDetail;
+  focus: string | undefined;
+  select: string | undefined;
+  message: string;
+}
+
+const EMPTY_GRAPH: KiWorkflowChangeDetail = { nodes: [], edges: [] };
+const EDIT_ANCHOR = 'workflow-edit';
+const NODE_INTERVAL = 176;
+
+function stepChildren(host: HTMLElement): KiWorkflowNodeData[] {
+  return [...host.children]
+    .filter((child) => child.localName === 'ki-workflow-node')
+    .map((child, index) => {
+      const stepId = child.getAttribute('step-id') ?? '';
+      const heading = child.getAttribute('heading') ?? '';
+      const x = child.getAttribute('x');
+      const y = child.getAttribute('y');
+      const status = child.getAttribute('status') as KiWorkflowNodeStatus | null;
+      const statusText = child.getAttribute('status-text');
+      const icon = child.getAttribute('icon');
+      return {
+        id: stepId === '' ? child.id : stepId,
+        type: child.getAttribute('type') ?? '',
+        title: heading === '' ? ((child as Node).textContent ?? '').trim() : heading,
+        ...(status ? { status } : {}),
+        ...(statusText ? { statusText } : {}),
+        ...(icon ? { icon } : {}),
+        x: x === null ? index * NODE_INTERVAL : Number(x),
+        y: y === null ? 0 : Number(y),
+      };
+    });
+}
+
+function sameGraph(a: KiWorkflowChangeDetail, b: KiWorkflowChangeDetail): boolean {
+  const values = ({ nodes, edges }: KiWorkflowChangeDetail) =>
+    JSON.stringify([
+      nodes.map(({ id, type, title, x, y, status, statusText, icon }) => [
+        id,
+        type,
+        title,
+        x,
+        y,
+        status,
+        statusText,
+        icon,
+      ]),
+      edges.map(({ from, to, label, state }) => [from, to, label, state]),
+    ]);
+  return values(a) === values(b);
+}
+
+/**
+ * An inspectable workflow graph with step status, connections, and a list view.
+ *
+ * @whenToUse Show a branching workflow. Supply nodes and edges, or direct step children.
+ * @whenNotToUse Use ki-stepper for a linear process or a static list for simple status.
+ * @catalogAction ki-node-activate
+ * @slot - Direct ki-workflow-node declarations in reading order.
+ * @slot action - An optional host-owned action, such as Run.
+ * @part canvas - The named viewport.
+ * @part step - The focusable group wrapping a card.
+ * @part connection - A visible edge path.
+ * @part connection-label - A visible edge label.
+ * @part view-controls - Zoom and list controls.
+ * @part edit-controls - Add, actions, and delete controls.
+ * @part step-card - The surface of each rendered step card.
+ * @part step-type - The rendered step category.
+ * @part step-heading - The rendered step title.
+ * @part step-status - The rendered step status.
+ * @part input-port - The rendered step input port.
+ * @part output-port - The rendered step output port.
+ * @part list - The ordered workflow steps in list view.
+ */
+@Component({ tag: 'ki-workflow', shadow: true, styleUrl: 'ki-workflow.css' })
+export class KiWorkflow {
+  @Element() private host!: HTMLElement;
+
+  /** Stable accessible name of the workflow.
+   * @catalogRequired Name the graph in guarded specs.
+   */
+  @Prop() label = 'Workflow';
+
+  /** Steps in reading order. Omit to use direct ki-workflow-node children. */
+  @Prop({ attribute: null }) nodes?: readonly KiWorkflowNodeData[];
+
+  /**
+   * Directed links by step ID. In HTML and guarded specs use a JSON array.
+   * @attributeType string
+   */
+  @Prop() get edges(): readonly KiWorkflowEdge[] {
+    return this.edgeData;
+  }
+
+  set edges(value: readonly KiWorkflowEdge[] | string | null | undefined) {
+    this.edgeData = typeof value === 'string' ? readEdges(value) : (value ?? []);
+  }
+
+  /** Enables edit proposals for use by a host application.
+   * @catalogExclude Editing is available to application hosts.
+   */
+  @Prop({ reflect: true }) editable = false;
+
+  /** ID of the selected step. Changes when a step is opened. */
+  @Prop({ mutable: true, reflect: true }) selected = '';
+
+  /** Accessible name of the view controls. */
+  @Prop() viewControlsLabel = 'Workflow view';
+  /** Accessible name of the editing controls. */
+  @Prop() editControlsLabel = 'Edit workflow';
+  /** Zoom-in control label. */
+  @Prop() zoomInLabel = 'Zoom in';
+  /** Zoom-out control label. */
+  @Prop() zoomOutLabel = 'Zoom out';
+  /** Fit control label. */
+  @Prop() fitLabel = 'Fit to view';
+  /** Switch-to-list control label. */
+  @Prop() listLabel = 'Show list';
+  /** Switch-to-canvas control label. */
+  @Prop() canvasLabel = 'Show canvas';
+  /** Text shown when the workflow has no steps. */
+  @Prop() emptyLabel = 'No steps';
+  /** Step creation action. */
+  @Prop() addLabel = 'Add step';
+  /** Menu trigger label. */
+  @Prop() actionsLabel = 'Workflow actions';
+  /** Step deletion action. */
+  @Prop() deleteStepLabel = 'Delete step';
+  /** Connection deletion action. */
+  @Prop() deleteConnectionLabel = 'Delete connection';
+  /** Label of the menu group for adding connections. */
+  @Prop() connectLabel = 'Connect to';
+  /** Label of the menu group for removing connections. */
+  @Prop() disconnectLabel = 'Remove connection to';
+  /** Label of the menu group for moving a step. */
+  @Prop() moveLabel = 'Move step';
+  /** Move-left action. */
+  @Prop() moveLeftLabel = 'Move left';
+  /** Move-right action. */
+  @Prop() moveRightLabel = 'Move right';
+  /** Move-up action. */
+  @Prop() moveUpLabel = 'Move up';
+  /** Move-down action. */
+  @Prop() moveDownLabel = 'Move down';
+  /** Title of a proposed new step. Replaces {number} with its sequence number. */
+  @Prop() newStepLabel = 'New step {number}';
+  /** Type caption of a proposed new step. */
+  @Prop() newStepType = 'Action';
+  /** Prefix for outgoing connections in the list. */
+  @Prop() connectionsLabel = 'Connections';
+  /** Status label for a completed step. */
+  @Prop() doneLabel = 'Done';
+  /** Status label for a running step. */
+  @Prop() runningLabel = 'Running';
+  /** Status label for a waiting step. */
+  @Prop() waitingLabel = 'Waiting';
+  /** Status label for a failed step. */
+  @Prop() failedLabel = 'Failed';
+  /** Label qualifying an active connection in the list. */
+  @Prop() activeLabel = 'Active';
+  /** Polite edit confirmation. Replaces {action} with the localized action name. */
+  @Prop() updatedLabel = 'Workflow updated: {action}';
+  /** Polite zoom announcement. Replaces {percent} with the current percent. */
+  @Prop() zoomLabel = 'Zoom {percent}%';
+
+  /** Reports a step opened from the canvas or list. */
+  @Event({ eventName: 'ki-node-activate', cancelable: false })
+  nodeActivate!: EventEmitter<{ id: string }>;
+
+  /** Reports proposed graph data. Apply nodes and edges to confirm the edit. */
+  @Event({ eventName: 'ki-change', cancelable: false })
+  change!: EventEmitter<KiWorkflowChangeDetail>;
+
+  @State() private graph = EMPTY_GRAPH;
+  @State() private view = INITIAL_VIEW;
+  @State() private listView = false;
+  @State() private current = '';
+  @State() private selectedEdge = '';
+  @State() private drawn: readonly DrawnEdge[] = [];
+  @State() private draft: Point | undefined;
+  @State() private connection: { point: Point; target: string | undefined } | undefined;
+  @State() private announcement = { id: 0, text: '' };
+  @State() private preview = '';
+
+  private edgeData: readonly KiWorkflowEdge[] = [];
+  private viewport: HTMLElement | undefined;
+  private world: HTMLElement | undefined;
+  private addButton: HTMLKiButtonElement | undefined;
+  private list: HTMLOListElement | undefined;
+  private observer?: MutationObserver;
+  private resize?: ResizeObserver;
+  private observed = new Set<HTMLElement>();
+  private frame = 0;
+  private hasFit = false;
+  private gesture: Gesture | undefined;
+  private pending: PendingEdit | undefined;
+  private focusAfterRender: string | undefined;
+
+  connectedCallback() {
+    this.observer = new MutationObserver(() => {
+      this.syncGraph();
+    });
+    this.observer.observe(this.host, {
+      attributes: true,
+      attributeFilter: [
+        'step-id',
+        'id',
+        'type',
+        'heading',
+        'status',
+        'status-text',
+        'icon',
+        'x',
+        'y',
+      ],
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    this.syncGraph();
+    if (this.viewport) this.observeLayout();
+  }
+
+  disconnectedCallback() {
+    this.observer?.disconnect();
+    this.resize?.disconnect();
+    this.viewport?.removeEventListener('wheel', this.onWheel);
+    this.observed.clear();
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.cancelGesture();
+  }
+
+  @AttrDeserialize('edges')
+  protected deserializeEdges(value: string | null): readonly KiWorkflowEdge[] {
+    return value === null ? [] : readEdges(value);
+  }
+
+  @Watch('nodes')
+  @Watch('edges')
+  private syncGraph() {
+    const nodes = validNodes(this.nodes ?? stepChildren(this.host));
+    const edges = validEdges(this.edges, nodes);
+    const previousCurrent = this.current;
+    const previousIndex = this.graph.nodes.findIndex(({ id }) => id === previousCurrent);
+    const active = this.host.shadowRoot?.activeElement;
+    const selected = nodes.find(({ id }) => id === this.selected);
+    const removedSelection = !selected && this.graph.nodes.some(({ id }) => id === this.selected);
+    const fallback = nodes[Math.min(Math.max(0, previousIndex), nodes.length - 1)];
+    this.graph = { nodes, edges };
+    if (!nodes.some(({ id }) => id === this.current)) {
+      this.current = selected?.id ?? fallback?.id ?? '';
+      if (active?.getAttribute('data-step') === previousCurrent) {
+        this.focusAfterRender = this.current;
+      }
+    }
+    if (removedSelection) this.selected = '';
+    if (!edges.some((edge) => edgeKey(edge) === this.selectedEdge)) this.selectedEdge = '';
+    if (this.gesture) this.cancelGesture();
+  }
+
+  @Watch('editable')
+  private onEditable() {
+    if (!this.editable) this.cancelGesture();
+  }
+
+  @Watch('selected')
+  private onSelected() {
+    if (this.selected) this.selectedEdge = '';
+    if (
+      this.graph.nodes.some(({ id }) => id === this.selected) &&
+      !this.world?.contains(this.host.shadowRoot?.activeElement ?? null)
+    ) {
+      this.current = this.selected;
+    }
+  }
+
+  componentDidLoad() {
+    this.observeLayout();
+  }
+
+  componentDidRender() {
+    this.observeSteps();
+    this.queueLayout();
+    if (this.pending && sameGraph(this.pending.graph, this.graph)) {
+      this.announce(this.pending.message);
+      if (this.pending.focus !== undefined) this.focusAfterRender = this.pending.focus;
+      if (this.pending.select !== undefined) this.selected = this.pending.select;
+      this.pending = undefined;
+    }
+    if (this.focusAfterRender !== undefined) {
+      const id = this.focusAfterRender;
+      this.focusAfterRender = undefined;
+      if (id) {
+        this.current = id;
+        this.focusStep(id);
+      } else {
+        this.addButton?.shadowRoot?.querySelector('button')?.focus();
+      }
+    }
+  }
+
+  private observeLayout() {
+    if (!this.viewport) return;
+    this.resize = new ResizeObserver(this.queueLayout);
+    this.resize.observe(this.viewport);
+    this.viewport.addEventListener('wheel', this.onWheel, { passive: false });
+    this.observeSteps();
+    this.queueLayout();
+  }
+
+  private steps() {
+    return [...(this.world?.querySelectorAll<HTMLElement>('[data-step]') ?? [])];
+  }
+
+  private observeSteps() {
+    if (!this.resize) return;
+    const steps = new Set(this.steps());
+    for (const step of this.observed) {
+      if (!steps.has(step)) this.resize.unobserve(step);
+    }
+    for (const step of steps) {
+      if (!this.observed.has(step)) this.resize.observe(step);
+    }
+    this.observed = steps;
+  }
+
+  private queueLayout = () => {
+    if (this.frame || !this.host.isConnected || this.listView) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.layout();
+    });
+  };
+
+  private get rtl() {
+    return getComputedStyle(this.host).direction === 'rtl';
+  }
+
+  private layout() {
+    if (!this.viewport?.clientWidth || !this.world || this.listView) return;
+    const rect = this.world.getBoundingClientRect();
+    const transform = { x: rect.x, y: rect.y, scale: this.view.scale };
+    const inputs = new Map<string, Point>();
+    const outputs = new Map<string, Point>();
+    for (const step of this.steps()) {
+      const id = step.getAttribute('data-step') ?? '';
+      const shadow = step.firstElementChild?.shadowRoot;
+      const input = shadow?.querySelector('[part="input-port"]')?.getBoundingClientRect();
+      const output = shadow?.querySelector('[part="output-port"]')?.getBoundingClientRect();
+      if (input && output) {
+        inputs.set(
+          id,
+          pointInWorld({ x: input.x + input.width / 2, y: input.y + input.height / 2 }, transform),
+        );
+        outputs.set(
+          id,
+          pointInWorld(
+            { x: output.x + output.width / 2, y: output.y + output.height / 2 },
+            transform,
+          ),
+        );
+      }
+    }
+    if (!this.hasFit && outputs.size && outputs.size === this.graph.nodes.length) {
+      this.fit();
+      this.hasFit = true;
+      return;
+    }
+    const direction = this.rtl ? -1 : 1;
+    const drawn = this.graph.edges.flatMap((edge) => {
+      const from = outputs.get(edge.from);
+      const to = inputs.get(edge.to);
+      return from && to ? [{ key: edgeKey(edge), edge, ...edgeCurve(from, to, direction) }] : [];
+    });
+    if (
+      drawn.length !== this.drawn.length ||
+      drawn.some((item, index) => {
+        const last = this.drawn[index];
+        return item.edge !== last?.edge || item.path !== last.path;
+      })
+    )
+      this.drawn = drawn;
+    const source = this.gesture?.kind === 'connect' ? outputs.get(this.gesture.node.id) : undefined;
+    const target = this.connection?.target ? inputs.get(this.connection.target) : undefined;
+    const point = target ?? this.connection?.point;
+    const preview = source && point ? edgeCurve(source, point, direction).path : '';
+    if (preview !== this.preview) this.preview = preview;
+  }
+
+  private fit = () => {
+    if (!this.viewport || !this.world) return;
+    const steps = this.steps();
+    if (!steps.length) {
+      this.view = INITIAL_VIEW;
+      return;
+    }
+    const world = this.world.getBoundingClientRect();
+    const rects = steps.map((step) => step.getBoundingClientRect());
+    const minX = Math.min(...rects.map(({ left }) => left));
+    const minY = Math.min(...rects.map(({ top }) => top));
+    const maxX = Math.max(...rects.map(({ right }) => right));
+    const maxY = Math.max(...rects.map(({ bottom }) => bottom));
+    const scale = this.view.scale;
+    this.view = fitView(
+      {
+        x: (minX - world.left) / scale,
+        y: (minY - world.top) / scale,
+        width: (maxX - minX) / scale,
+        height: (maxY - minY) / scale,
+      },
+      this.viewport.clientWidth,
+      this.viewport.clientHeight,
+      GRID,
+    );
+  };
+
+  private reveal(step: HTMLElement) {
+    if (!this.viewport || this.listView) return;
+    this.hasFit = true;
+    const view = this.viewport.getBoundingClientRect();
+    const rect = step.getBoundingClientRect();
+    const nudge = (start: number, end: number, minimum: number, maximum: number) => {
+      if (start < minimum || end - start > maximum - minimum) return minimum - start;
+      return end > maximum ? maximum - end : 0;
+    };
+    const x = nudge(rect.left, rect.right, view.left + GRID, view.right - GRID);
+    const y = nudge(rect.top, rect.bottom, view.top + GRID, view.bottom - GRID);
+    if (x || y) this.view = { ...this.view, x: this.view.x + x, y: this.view.y + y };
+  }
+
+  private focusStep(id: string) {
+    const steps = this.listView
+      ? this.list?.querySelectorAll<HTMLElement>('[data-step]')
+      : this.steps();
+    const target = [...(steps ?? [])].find((step) => step.getAttribute('data-step') === id);
+    if (!target) return;
+    if (target === this.host.shadowRoot?.activeElement) this.reveal(target);
+    else target.focus({ preventScroll: !this.listView });
+  }
+
+  private viewportPoint(event: MouseEvent): Point {
+    const rect = this.viewport?.getBoundingClientRect();
+    return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) };
+  }
+
+  private zoom(factor: number, point?: Point) {
+    if (!this.viewport) return;
+    this.view = zoomAt(
+      this.view,
+      point ?? { x: this.viewport.clientWidth / 2, y: this.viewport.clientHeight / 2 },
+      factor,
+    );
+    this.announce(this.zoomLabel.replace('{percent}', String(Math.round(this.view.scale * 100))));
+  }
+
+  private announce(text: string) {
+    this.announcement = { id: this.announcement.id + 1, text };
+  }
+
+  private onWheel = (event: WheelEvent) => {
+    if ((!event.ctrlKey && !event.metaKey) || !event.deltaY) return;
+    event.preventDefault();
+    this.zoom(event.deltaY < 0 ? 1.1 : 1 / 1.1, this.viewportPoint(event));
+  };
+
+  private onCanvasKey = (event: KeyboardEvent) => {
+    if (event.target !== this.viewport || event.altKey || event.ctrlKey || event.metaKey) return;
+    const direction = Object.hasOwn(DIRECTIONS, event.key)
+      ? DIRECTIONS[event.key as Direction]
+      : undefined;
+    if (direction) {
+      this.view = {
+        ...this.view,
+        x: this.view.x - direction.x * GRID * 2,
+        y: this.view.y - direction.y * GRID * 2,
+      };
+    } else if (event.key === '+' || event.key === '=') this.zoom(1.25);
+    else if (event.key === '-') this.zoom(0.8);
+    else if (event.key === '0') this.fit();
+    else if (event.key === 'Escape') this.clearSelection();
+    else if (this.editable && event.key === 'Delete' && this.selectedEdge) this.deleteSelected();
+    else return;
+    event.preventDefault();
+  };
+
+  private openStep(id: string) {
+    this.selectedEdge = '';
+    this.selected = id;
+    this.current = id;
+    this.nodeActivate.emit({ id });
+  }
+
+  private clearSelection() {
+    this.selected = '';
+    this.selectedEdge = '';
+  }
+
+  private onStepKey(event: KeyboardEvent, node: KiWorkflowNodeData) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const direction = Object.hasOwn(DIRECTIONS, event.key)
+      ? DIRECTIONS[event.key as Direction]
+      : undefined;
+    if (this.editable && event.shiftKey && direction) this.moveStep(node, direction);
+    else if (event.key === 'Enter' || event.key === ' ') {
+      startKeyboardPress(event);
+      if (!event.repeat) this.openStep(node.id);
+    } else if (event.key === 'Escape') this.clearSelection();
+    else if (event.key === 'Delete' && this.editable) this.deleteStep(node.id);
+    else if (direction || event.key === 'Home' || event.key === 'End') {
+      const id = this.adjacentStep(node, event.key);
+      if (id) this.focusStep(id);
+    } else return;
+    event.preventDefault();
+  }
+
+  private adjacentStep(node: KiWorkflowNodeData, key: string): string | undefined {
+    const { nodes, edges } = this.graph;
+    if (key === 'Home') return nodes[0]?.id;
+    if (key === 'End') return nodes.at(-1)?.id;
+    const incoming = edges.find(({ to }) => to === node.id);
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      const outgoing = (key === 'ArrowRight') !== this.rtl;
+      return outgoing ? edges.find(({ from }) => from === node.id)?.to : incoming?.from;
+    }
+    const siblings = incoming
+      ? nodes
+          .filter(({ id }) => edges.some(({ from, to }) => from === incoming.from && to === id))
+          .sort((a, b) => a.y - b.y)
+      : nodes;
+    return siblings[siblings.indexOf(node) + (key === 'ArrowDown' ? 1 : -1)]?.id;
+  }
+
+  private onPointerDown = (event: PointerEvent) => {
+    if (!event.isPrimary || event.button !== 0 || this.gesture || !this.viewport) return;
+    const path = event.composedPath();
+    const step = path.find(
+      (target) => target instanceof HTMLElement && target.hasAttribute('data-step'),
+    ) as HTMLElement | undefined;
+    const node = this.graph.nodes.find(({ id }) => id === step?.getAttribute('data-step'));
+    const edge = (event.target as Element | null)?.getAttribute('data-edge');
+    const start = {
+      pointer: event.pointerId,
+      start: this.viewportPoint(event),
+      view: this.view,
+      moved: false,
+    };
+    if (edge) this.gesture = { ...start, kind: 'edge', key: edge };
+    else if (node) {
+      const port = path.some(
+        (target) => target instanceof HTMLElement && target.getAttribute('part') === 'output-port',
+      );
+      this.gesture = { ...start, kind: this.editable && port ? 'connect' : 'move', node };
+    } else this.gesture = { ...start, kind: 'pan' };
+    this.viewport.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  };
+
+  private connectionTarget(event: PointerEvent, from: string) {
+    const id = this.steps()
+      .reverse()
+      .find((step) => {
+        const rect = step.getBoundingClientRect();
+        return (
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom
+        );
+      })
+      ?.getAttribute('data-step');
+    return id && this.canConnect(from, id) ? id : undefined;
+  }
+
+  private onPointerMove = (event: PointerEvent) => {
+    const gesture = this.gesture;
+    if (event.pointerId !== gesture?.pointer) return;
+    const point = this.viewportPoint(event);
+    const x = point.x - gesture.start.x;
+    const y = point.y - gesture.start.y;
+    if (!gesture.moved && Math.hypot(x, y) < 3) return;
+    gesture.moved = true;
+    if (gesture.kind === 'pan')
+      this.view = { ...gesture.view, x: gesture.view.x + x, y: gesture.view.y + y };
+    else if (gesture.kind === 'move' && this.editable) {
+      this.draft = snap({
+        x: gesture.node.x + x / this.view.scale,
+        y: gesture.node.y + y / this.view.scale,
+      });
+    } else if (gesture.kind === 'connect') {
+      this.connection = {
+        point: pointInWorld(point, this.view),
+        target: this.connectionTarget(event, gesture.node.id),
+      };
+    }
+  };
+
+  private onPointerUp = (event: PointerEvent) => {
+    const gesture = this.gesture;
+    if (event.pointerId !== gesture?.pointer) return;
+    const draft = this.draft;
+    const target =
+      gesture.kind === 'connect' ? this.connectionTarget(event, gesture.node.id) : undefined;
+    this.cancelGesture();
+    if (gesture.kind === 'move') {
+      const { id } = gesture.node;
+      if (draft) {
+        this.selectedEdge = '';
+        this.selected = id;
+        this.current = id;
+        this.proposePosition(gesture.node, draft, this.moveLabel);
+      } else if (!gesture.moved) this.openStep(id);
+      this.focusStep(id);
+    } else if (gesture.kind === 'connect' && target && gesture.moved) {
+      this.selected = gesture.node.id;
+      this.focusStep(gesture.node.id);
+      this.connect(gesture.node.id, target);
+    } else if (gesture.kind === 'edge' && !gesture.moved) {
+      this.selected = '';
+      this.selectedEdge = gesture.key;
+      this.viewport?.focus({ preventScroll: true });
+    } else if (gesture.kind === 'pan' && !gesture.moved) this.clearSelection();
+  };
+
+  private onPointerCancel = (event: PointerEvent) => {
+    if (event.pointerId === this.gesture?.pointer) this.cancelGesture();
+  };
+
+  private cancelGesture() {
+    const pointer = this.gesture?.pointer;
+    this.gesture = undefined;
+    if (pointer !== undefined && this.viewport?.hasPointerCapture(pointer)) {
+      this.viewport.releasePointerCapture(pointer);
+    }
+    this.draft = undefined;
+    this.connection = undefined;
+    this.preview = '';
+  }
+
+  private propose(
+    nodes: readonly KiWorkflowNodeData[],
+    edges: readonly KiWorkflowEdge[],
+    action: string,
+    focus?: string,
+    select?: string,
+  ) {
+    if (!this.editable) return;
+    const graph = {
+      nodes: nodes.map((node) => ({ ...node })),
+      edges: edges.map((edge) => ({ ...edge })),
+    };
+    this.pending = { graph, focus, select, message: this.updatedLabel.replace('{action}', action) };
+    this.change.emit(graph);
+  }
+
+  private proposePosition(node: KiWorkflowNodeData, point: Point, label: string) {
+    if (node.x === point.x && node.y === point.y) return;
+    this.propose(
+      this.graph.nodes.map((item) => (item.id === node.id ? { ...item, ...point } : item)),
+      this.graph.edges,
+      label,
+      node.id,
+    );
+  }
+
+  private moveStep(node: KiWorkflowNodeData, direction: Point, label = this.moveLabel) {
+    this.proposePosition(
+      node,
+      { x: node.x + direction.x * GRID, y: node.y + direction.y * GRID },
+      label,
+    );
+  }
+
+  private addStep = () => {
+    const { nodes, edges } = this.graph;
+    const selected = nodes.find(({ id }) => id === this.selected);
+    let number = 1;
+    while (nodes.some(({ id }) => id === `step${String(number)}`)) number++;
+    const id = `step${String(number)}`;
+    const centre = pointInWorld(
+      {
+        x: (this.viewport?.clientWidth ?? NODE_INTERVAL) / 2,
+        y: (this.viewport?.clientHeight ?? GRID * 10) / 2,
+      },
+      this.view,
+    );
+    const location = snap(
+      selected
+        ? { x: selected.x + NODE_INTERVAL * (this.rtl ? -1 : 1), y: selected.y }
+        : { x: centre.x - NODE_INTERVAL / 2, y: centre.y - GRID * 2 },
+    );
+    for (
+      let attempt = 0;
+      attempt < nodes.length &&
+      nodes.some(
+        (item) =>
+          Math.abs(item.x - location.x) < NODE_INTERVAL - GRID &&
+          Math.abs(item.y - location.y) < NODE_INTERVAL / 2,
+      );
+      attempt++
+    ) {
+      location.y += NODE_INTERVAL / 2;
+    }
+    const node = {
+      id,
+      type: this.newStepType,
+      title: this.newStepLabel.replace('{number}', String(number)),
+      ...location,
+    };
+    this.propose(
+      [...nodes, node],
+      selected ? [...edges, { from: selected.id, to: id }] : edges,
+      this.addLabel,
+      id,
+      id,
+    );
+  };
+
+  private canConnect(from: string, to: string) {
+    return from !== to && !this.graph.edges.some((edge) => edge.from === from && edge.to === to);
+  }
+
+  private connect(from: string, to: string) {
+    if (!this.canConnect(from, to)) return;
+    this.propose(this.graph.nodes, [...this.graph.edges, { from, to }], this.connectLabel);
+  }
+
+  private deleteStep(id: string) {
+    const { nodes, edges } = this.graph;
+    const index = nodes.findIndex((node) => node.id === id);
+    if (index < 0) return;
+    const next = nodes[index + 1] ?? nodes[index - 1];
+    this.propose(
+      nodes.filter((node) => node.id !== id),
+      edges.filter(({ from, to }) => from !== id && to !== id),
+      this.deleteStepLabel,
+      next?.id ?? '',
+    );
+  }
+
+  private deleteConnection(key: string) {
+    this.propose(
+      this.graph.nodes,
+      this.graph.edges.filter((edge) => edgeKey(edge) !== key),
+      this.deleteConnectionLabel,
+    );
+  }
+
+  private deleteSelected = () => {
+    if (this.selectedEdge) this.deleteConnection(this.selectedEdge);
+    else if (this.selected) this.deleteStep(this.selected);
+  };
+
+  private directionActions(): [Direction, string][] {
+    return [
+      ['ArrowLeft', this.moveLeftLabel],
+      ['ArrowRight', this.moveRightLabel],
+      ['ArrowUp', this.moveUpLabel],
+      ['ArrowDown', this.moveDownLabel],
+    ];
+  }
+
+  private chooseAction = (event: CustomEvent<KiMenuSelectDetail>) => {
+    event.stopPropagation();
+    const { value } = event.detail;
+    if (value === 'add') this.addStep();
+    else if (value === 'delete') this.deleteSelected();
+    else {
+      const node = this.graph.nodes.find(({ id }) => id === this.selected);
+      if (!node) return;
+      const separator = value.indexOf(':');
+      const action = value.slice(0, separator);
+      const target = value.slice(separator + 1);
+      const direction = this.directionActions().find(([key]) => key === target);
+      if (action === 'move' && direction)
+        this.moveStep(node, DIRECTIONS[direction[0]], direction[1]);
+      if (action === 'connect' && this.graph.nodes.some(({ id }) => id === target))
+        this.connect(node.id, target);
+      if (action === 'disconnect') this.deleteConnection(edgeKey({ from: node.id, to: target }));
+    }
+  };
+
+  private status(node: KiWorkflowNodeData) {
+    return workflowStatus(node.status, node.statusText, {
+      done: this.doneLabel,
+      running: this.runningLabel,
+      waiting: this.waitingLabel,
+      failed: this.failedLabel,
+    });
+  }
+
+  private toggleView = () => {
+    this.cancelGesture();
+    this.listView = !this.listView;
+  };
+
+  private renderGraph() {
+    const { x, y, scale } = this.view;
+    const gridSize = `calc(var(--ki-workflow-grid-gap) * ${String(scale)})`;
+    return (
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The named canvas region handles keyboard panning and pointer gestures.
+      <div
+        part="canvas"
+        class="viewport"
+        role="region"
+        aria-label={this.label}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Pan and zoom are available when the canvas region has focus.
+        tabIndex={0}
+        hidden={this.listView}
+        ref={(element) => {
+          this.viewport = element;
+        }}
+        style={{
+          backgroundSize: `${gridSize} ${gridSize}`,
+          backgroundPosition: `${String(x)}px ${String(y)}px`,
+        }}
+        onKeyDown={this.onCanvasKey}
+        onPointerDown={this.onPointerDown}
+        onPointerMove={this.onPointerMove}
+        onPointerUp={this.onPointerUp}
+        onPointerCancel={this.onPointerCancel}
+        onLostPointerCapture={this.onPointerCancel}
+      >
+        {!this.graph.nodes.length && <p class="empty">{this.emptyLabel}</p>}
+        <div
+          class="world"
+          ref={(element) => {
+            this.world = element;
+          }}
+          style={{ transform: `translate(${String(x)}px, ${String(y)}px) scale(${String(scale)})` }}
+        >
+          <svg aria-hidden="true" class="edges" width="1" height="1">
+            {this.drawn.map(({ key, edge, path }) => (
+              <g key={key}>
+                <path
+                  part="connection"
+                  d={path}
+                  data-state={edge.state}
+                  data-selected={key === this.selectedEdge ? '' : undefined}
+                />
+                {this.editable && <path class="edge-hit" d={path} data-edge={key} />}
+              </g>
+            ))}
+            {this.preview && <path class="edge-preview" d={this.preview} />}
+          </svg>
+          {this.drawn.map(
+            ({ key, edge, midpoint }) =>
+              edge.label && (
+                <bdi
+                  part="connection-label"
+                  key={key}
+                  style={{
+                    transform: `translate(${String(midpoint.x)}px, ${String(midpoint.y)}px) translate(-50%, -50%)`,
+                  }}
+                >
+                  {edge.label}
+                </bdi>
+              ),
+          )}
+          {this.graph.nodes.map((node) => {
+            const dragging =
+              this.draft && this.gesture?.kind === 'move' && this.gesture.node.id === node.id;
+            const point = dragging ? (this.draft ?? node) : node;
+            const selected = this.selected === node.id;
+            return (
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Step groups use roving focus and support keyboard activation and edits.
+              <div
+                part="step"
+                key={node.id}
+                class="step"
+                data-step={node.id}
+                data-dragging={dragging ? '' : undefined}
+                data-target={this.connection?.target === node.id ? '' : undefined}
+                style={{ transform: `translate(${String(point.x)}px, ${String(point.y)}px)` }}
+                role="group"
+                aria-label={[node.type, node.title, this.status(node)].filter(Boolean).join(', ')}
+                aria-current={selected ? 'true' : undefined}
+                tabIndex={this.current === node.id ? 0 : -1}
+                onFocus={(event) => {
+                  this.current = node.id;
+                  this.reveal(event.currentTarget as HTMLElement);
+                }}
+                onBlur={endKeyboardPress}
+                onKeyUp={releaseKeyboardPress}
+                onKeyDown={(event) => {
+                  this.onStepKey(event, node);
+                }}
+                onClick={(event) => {
+                  if (!event.detail) this.openStep(node.id);
+                }}
+              >
+                {h('ki-workflow-node', {
+                  heading: node.title,
+                  type: node.type,
+                  icon: node.icon,
+                  status: node.status,
+                  statusText: this.status(node),
+                  doneLabel: this.doneLabel,
+                  runningLabel: this.runningLabel,
+                  waitingLabel: this.waitingLabel,
+                  failedLabel: this.failedLabel,
+                  selected,
+                  'data-editable': this.editable ? '' : undefined,
+                  'aria-hidden': 'true',
+                  exportparts:
+                    'card: step-card, input-port, output-port, type: step-type, heading: step-heading, status: step-status',
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  private renderList() {
+    const names = new Map(this.graph.nodes.map(({ id, title }) => [id, title]));
+    return (
+      <div class="list" hidden={!this.listView}>
+        {!this.graph.nodes.length && <p class="empty">{this.emptyLabel}</p>}
+        <ol
+          part="list"
+          aria-label={this.label}
+          ref={(element) => {
+            this.list = element;
+          }}
+        >
+          {this.graph.nodes.map((node) => {
+            const outgoing = this.graph.edges.filter(({ from }) => from === node.id);
+            return (
+              <li key={node.id}>
+                <button
+                  type="button"
+                  class="list-step"
+                  data-step={node.id}
+                  aria-current={this.selected === node.id ? 'true' : undefined}
+                  onClick={() => {
+                    this.openStep(node.id);
+                  }}
+                  onBlur={endKeyboardPress}
+                  onKeyUp={releaseKeyboardPress}
+                  onKeyDown={(event) => {
+                    startKeyboardPress(event);
+                    if (
+                      this.editable &&
+                      (event.key === 'Delete' || (event.shiftKey && event.key in DIRECTIONS))
+                    ) {
+                      this.onStepKey(event, node);
+                    }
+                  }}
+                >
+                  <bdi>{node.title}</bdi>
+                </button>
+                <span class="list-detail">
+                  {[node.type, this.status(node)].filter(Boolean).join(' · ')}
+                </span>
+                {outgoing.length > 0 && (
+                  <ul aria-label={this.connectionsLabel}>
+                    {outgoing.map((edge) => (
+                      <li key={edgeKey(edge)}>
+                        {[
+                          names.get(edge.to),
+                          edge.label,
+                          edge.state === 'active'
+                            ? this.activeLabel
+                            : edge.state === 'done'
+                              ? this.doneLabel
+                              : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    );
+  }
+
+  private renderEditor() {
+    const selected = this.graph.nodes.find(({ id }) => id === this.selected);
+    const deleteLabel = this.selectedEdge ? this.deleteConnectionLabel : this.deleteStepLabel;
+    const targets = selected ? this.graph.nodes.filter(({ id }) => id !== selected.id) : [];
+    const free = selected ? targets.filter(({ id }) => this.canConnect(selected.id, id)) : [];
+    const linked = selected ? targets.filter(({ id }) => !this.canConnect(selected.id, id)) : [];
+    return (
+      <div part="edit-controls" class="controls" role="group" aria-label={this.editControlsLabel}>
+        <ki-button
+          size="sm"
+          variant="quaternary"
+          type="button"
+          onClick={this.addStep}
+          ref={(element) => {
+            this.addButton = element;
+          }}
+        >
+          <ki-icon slot="start" name="plus" />
+          {this.addLabel}
+        </ki-button>
+        <ki-icon-button id={EDIT_ANCHOR} size="sm" variant="quaternary" label={this.actionsLabel}>
+          <ki-icon name="ellipsis" />
+        </ki-icon-button>
+        <ki-menu anchor={EDIT_ANCHOR} onKi-select={this.chooseAction}>
+          <ki-menu-item value="add">{this.addLabel}</ki-menu-item>
+          {selected && (
+            <ki-menu-group label={this.moveLabel}>
+              {this.directionActions().map(([key, label]) => (
+                <ki-menu-item value={`move:${key}`} key={key}>
+                  {label}
+                </ki-menu-item>
+              ))}
+            </ki-menu-group>
+          )}
+          {free.length > 0 && (
+            <ki-menu-group label={this.connectLabel}>
+              {free.map(({ id, title }) => (
+                <ki-menu-item value={`connect:${id}`} key={id}>
+                  {title}
+                </ki-menu-item>
+              ))}
+            </ki-menu-group>
+          )}
+          {linked.length > 0 && (
+            <ki-menu-group label={this.disconnectLabel}>
+              {linked.map(({ id, title }) => (
+                <ki-menu-item value={`disconnect:${id}`} key={id}>
+                  {title}
+                </ki-menu-item>
+              ))}
+            </ki-menu-group>
+          )}
+          {(selected !== undefined || this.selectedEdge !== '') && (
+            <ki-menu-item value="delete">{deleteLabel}</ki-menu-item>
+          )}
+        </ki-menu>
+        <ki-icon-button
+          size="sm"
+          variant="quaternary"
+          label={deleteLabel}
+          disabled={!selected && !this.selectedEdge}
+          onClick={this.deleteSelected}
+        >
+          <ki-icon name="trash-2" />
+        </ki-icon-button>
+      </div>
+    );
+  }
+
+  render() {
+    return (
+      <div class="frame">
+        <div class="sources" hidden>
+          <slot />
+        </div>
+        <div class="actions">
+          <slot name="action" />
+          {this.editable && this.renderEditor()}
+        </div>
+        {this.renderGraph()}
+        {this.renderList()}
+        <div class="view">
+          <div
+            part="view-controls"
+            class="controls"
+            role="group"
+            aria-label={this.viewControlsLabel}
+          >
+            {!this.listView && [
+              <ki-icon-button
+                size="xs"
+                variant="quaternary"
+                label={this.zoomInLabel}
+                onClick={() => {
+                  this.zoom(1.25);
+                }}
+              >
+                <ki-icon name="zoom-in" />
+              </ki-icon-button>,
+              <ki-icon-button
+                size="xs"
+                variant="quaternary"
+                label={this.zoomOutLabel}
+                onClick={() => {
+                  this.zoom(0.8);
+                }}
+              >
+                <ki-icon name="zoom-out" />
+              </ki-icon-button>,
+              <ki-icon-button
+                size="xs"
+                variant="quaternary"
+                label={this.fitLabel}
+                onClick={this.fit}
+              >
+                <ki-icon name="maximize-2" />
+              </ki-icon-button>,
+            ]}
+            <ki-icon-button
+              key="toggle-view"
+              size="xs"
+              variant="quaternary"
+              label={this.listView ? this.canvasLabel : this.listLabel}
+              onClick={this.toggleView}
+            >
+              <ki-icon name={this.listView ? 'maximize-2' : 'list'} />
+            </ki-icon-button>
+          </div>
+        </div>
+        <span class="announcement" role="status">
+          <span key={this.announcement.id}>{this.announcement.text}</span>
+        </span>
+      </div>
+    );
+  }
+}

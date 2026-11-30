@@ -12894,6 +12894,236 @@ CSS custom properties:
 - `--ki-video-scrim-padding`: dimension used by the video component for the scrim clearance around the play container: Space/3xl, the exact variable bound as the Size=md Play halo padding (16px on every side). Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-zero)`.
 - `--ki-video-scrim-radius`: 28px corner radius of the scrim behind the play control. Default: `var(--ki-radius-component-6xl)`.
 
+### ki-workflow
+
+An inspectable workflow graph with step status, connections, and a list view.
+
+When to use: Show a branching workflow. Supply nodes and edges, or direct step children.
+When NOT to use: Use ki-stepper for a linear process or a static list for simple status.
+
+Examples:
+
+# Using ki-workflow
+
+Supply stable step IDs. The `x` and `y` properties locate steps in canvas coordinates. Their array order determines reading order and the endpoints for Home and End.
+
+```html
+<ki-workflow label="Ticket triage" editable></ki-workflow>
+<script type="module">
+  const workflow = document.querySelector('ki-workflow')
+  workflow.nodes = [
+    { id: 'ticket', type: 'Trigger', title: 'New ticket', x: 0, y: 0 },
+    { id: 'route', type: 'Agent', title: 'Choose queue', x: 192, y: 0 },
+  ]
+  workflow.edges = [{ from: 'ticket', to: 'route' }]
+
+  workflow.addEventListener('ki-change', ({ detail }) => {
+    // Apply the application's authorization and graph rules before accepting.
+    workflow.nodes = detail.nodes
+    workflow.edges = detail.edges
+  })
+</script>
+```
+
+Omit `nodes` to use direct `ki-workflow-node` children. A text heading in a child needs a `step-id` or native HTML `id`. Guarded specs supply `step-id` and `heading` as props and serialize connections in the `edges` string.
+
+Attributes:
+- `actions-label` (string, default 'Workflow actions'): Menu trigger label.
+- `active-label` (string, default 'Active'): Label qualifying an active connection in the list.
+- `add-label` (string, default 'Add step'): Step creation action.
+- `canvas-label` (string, default 'Show canvas'): Switch-to-canvas control label.
+- `connect-label` (string, default 'Connect to'): Label of the menu group for adding connections.
+- `connections-label` (string, default 'Connections'): Prefix for outgoing connections in the list.
+- `delete-connection-label` (string, default 'Delete connection'): Connection deletion action.
+- `delete-step-label` (string, default 'Delete step'): Step deletion action.
+- `disconnect-label` (string, default 'Remove connection to'): Label of the menu group for removing connections.
+- `done-label` (string, default 'Done'): Status label for a completed step.
+- `edges` (string, default []): Directed links by step ID. In HTML and guarded specs use a JSON array.
+- `edit-controls-label` (string, default 'Edit workflow'): Accessible name of the editing controls.
+- `editable` (boolean, default false): Enables edit proposals for use by a host application.
+- `empty-label` (string, default 'No steps'): Text shown when the workflow has no steps.
+- `failed-label` (string, default 'Failed'): Status label for a failed step.
+- `fit-label` (string, default 'Fit to view'): Fit control label.
+- `label` (string, required, default 'Workflow'): Stable accessible name of the workflow.
+- `list-label` (string, default 'Show list'): Switch-to-list control label.
+- `move-down-label` (string, default 'Move down'): Move-down action.
+- `move-label` (string, default 'Move step'): Label of the menu group for moving a step.
+- `move-left-label` (string, default 'Move left'): Move-left action.
+- `move-right-label` (string, default 'Move right'): Move-right action.
+- `move-up-label` (string, default 'Move up'): Move-up action.
+- `new-step-label` (string, default 'New step {number}'): Title of a proposed new step. Replaces {number} with its sequence number.
+- `new-step-type` (string, default 'Action'): Type caption of a proposed new step.
+- `running-label` (string, default 'Running'): Status label for a running step.
+- `selected` (string, default ''): ID of the selected step. Changes when a step is opened.
+- `updated-label` (string, default 'Workflow updated: {action}'): Polite edit confirmation. Replaces {action} with the localized action name.
+- `view-controls-label` (string, default 'Workflow view'): Accessible name of the view controls.
+- `waiting-label` (string, default 'Waiting'): Status label for a waiting step.
+- `zoom-in-label` (string, default 'Zoom in'): Zoom-in control label.
+- `zoom-label` (string, default 'Zoom {percent}%'): Polite zoom announcement. Replaces {percent} with the current percent.
+- `zoom-out-label` (string, default 'Zoom out'): Zoom-out control label.
+
+Slots:
+- (default): Direct ki-workflow-node declarations in reading order.
+- `action`: An optional host-owned action, such as Run.
+
+Parts:
+- `canvas`: The named viewport.
+- `connection`: A visible edge path.
+- `connection-label`: A visible edge label.
+- `edit-controls`: Add, actions, and delete controls.
+- `input-port`: The rendered step input port.
+- `list`: The ordered workflow steps in list view.
+- `output-port`: The rendered step output port.
+- `step`: The focusable group wrapping a card.
+- `step-card`: The surface of each rendered step card.
+- `step-heading`: The rendered step title.
+- `step-status`: The rendered step status.
+- `step-type`: The rendered step category.
+- `view-controls`: Zoom and list controls.
+
+Events:
+- `ki-change` (CustomEvent<KiWorkflowChangeDetail>): Reports proposed graph data. Apply nodes and edges to confirm the edit.
+- `ki-node-activate` (CustomEvent<{ id: string }>): Reports a step opened from the canvas or list.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-elevation-e2`: Elevation e2 shadow for raised controls and cards. Default: onmars `0 1px 2px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 4px 10px 0 light-dark(rgba(24,22,19,0.06),transparent),0 3px 8px 0 light-dark(transparent,rgba(0,0,0,0.35))`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 2px 6px 2px rgba(0,0,0,0.15)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-sm`: The sm spacing step for a stack or grid gap. Default: `var(--ki-space-sm)`.
+- `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
+- `--ki-list-item-hover-bg`: Background of an unselected hovered interactive list row. Default: `var(--ki-surface-s2)`.
+- `--ki-list-item-hover-fg`: Text and indicator on an unselected hovered interactive list row. Default: `var(--ki-text-high-em)`.
+- `--ki-motion-duration-activity-rotation`: Period of an indeterminate activity rotation. Default: `var(--ki-duration-activity-rotation)`.
+- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-toolbar-shadow`: Floating toolbar shadow. Default: `var(--ki-elevation-e3)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
+- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+- `--ki-workflow-canvas-bg`: Canvas surface. Default: `var(--ki-surface-base)`.
+- `--ki-workflow-canvas-border`: Canvas hairline. Default: `var(--ki-card-border-color)`.
+- `--ki-workflow-canvas-radius`: Canvas corner. Default: `var(--ki-card-radius)`.
+- `--ki-workflow-controls-radius`: Control tray corner. Default: `var(--ki-toolbar-radius)`.
+- `--ki-workflow-controls-surface`: Control tray surface. Default: `var(--ki-toolbar-bg)`.
+- `--ki-workflow-edge-active-color`: Active and selected edge stroke. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-workflow-edge-color`: Idle edge stroke. Default: `var(--ki-outline-control)`.
+- `--ki-workflow-edge-done-color`: Completed edge stroke. Default: `var(--ki-text-med-em)`.
+- `--ki-workflow-edge-label-bg`: Edge label surface. Default: `var(--ki-card-bg)`.
+- `--ki-workflow-edge-label-fg`: Edge label ink. Default: `var(--ki-text-high-em)`.
+- `--ki-workflow-edge-selected-width`: Selected edge stroke width. Default: `var(--ki-size-border-medium)`.
+- `--ki-workflow-edge-width`: Edge stroke width. Default: `var(--ki-size-border-thin)`.
+- `--ki-workflow-grid-color`: Canvas grid dots. Default: `var(--ki-outline-med-em)`.
+- `--ki-workflow-grid-dot`: Grid dot radius. Default: `var(--ki-size-border-hairline)`.
+- `--ki-workflow-grid-gap`: Grid pitch. Default: `var(--ki-space-3xl)`.
+- `--ki-workflow-node-radius`: Step corner. Default: `var(--ki-button-md-radius)`.
+- `--ki-workflow-node-selected-bg`: Selected step surface. Default: `var(--ki-list-item-selected-bg)`.
+- `--ki-workflow-node-selected-fg`: Selected step ink. Default: `var(--ki-list-item-selected-fg)`.
+
+### ki-workflow-node
+
+A step card showing its type, title, status and connection ports.
+
+When to use: Declare a step directly inside ki-workflow. Set step-id and heading.
+When NOT to use: Use ki-step for a linear process or ki-card for general content.
+
+Examples:
+
+# Using ki-workflow-node
+
+Place direct step declarations in reading order. Give every step a stable ID and use the same IDs in the connections.
+
+```html
+<ki-workflow label="Ticket triage" edges='[{"from":"ticket","to":"route"}]'>
+  <ki-workflow-node step-id="ticket" type="Trigger" x="0" y="0" status="done">
+    New ticket
+  </ki-workflow-node>
+  <ki-workflow-node step-id="route" type="Agent" x="184" y="0"
+    heading="Choose queue" status="running"></ki-workflow-node>
+</ki-workflow>
+```
+
+Supply `heading` in a guarded UI spec. Localize status labels on `ki-workflow` for all embedded steps, or supply `status-text` for an individual step.
+
+Attributes:
+- `done-label` (string, default 'Done'): Default text for status done.
+- `failed-label` (string, default 'Failed'): Default text for status failed.
+- `heading` (string, required, default ''): Step title. HTML authors can alternatively supply plain text in the default slot.
+- `icon` (string, default 'square'): Registered Kimen icon name for the step type.
+- `running-label` (string, default 'Running'): Default text for status running.
+- `selected` (boolean, default false): Applies the selected step tint.
+- `status` ("done" | "failed" | "running" | "waiting" | undefined): Live execution status.
+- `status-text` (string | undefined): Custom status text, optionally including timing or other detail.
+- `step-id` (string, required, default ''): Stable ID within the owning workflow. Connect edges to this ID.
+- `type` (string, default ''): A short step category, such as Trigger or Agent.
+- `waiting-label` (string, default 'Waiting'): Default text for status waiting.
+- `x` (number | undefined): Horizontal position in canvas coordinates.
+- `y` (number | undefined): Vertical position in canvas coordinates.
+
+Slots:
+- (default): Plain text heading when the heading prop is absent.
+
+Parts:
+- `card`: The step surface.
+- `heading`: The step title.
+- `input-port`: The incoming port.
+- `output-port`: The outgoing port.
+- `status`: The step status.
+- `type`: The step type.
+
+Events: none
+
+Methods: none
+
+CSS custom properties:
+- `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-button-xs-icon-size`: Icon size at size xs (14px). Default: `var(--ki-space-2xl)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-layout-spacing-5xl`: The 5xl spacing step for a stack or grid gap. Default: `var(--ki-space-5xl)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
+- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-status-radius`: Corner radius of the dot. The default makes it circular. Default: `var(--ki-radius-round)`.
+- `--ki-surface-s2`: semantic color for surface s2. Default: onmars `light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))`, material3 `light-dark(#f3edf7,#211f26)`.
+- `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
+- `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-text-primary-high-em`: semantic color for text primary high em. Default: onmars `light-dark(#ad411c,#dd9781)`, material3 `light-dark(#4f378b,#eaddff)`.
+- `--ki-text-success-high-em`: semantic color for text success high em. Default: `light-dark(var(--ki-color-success-700),var(--ki-color-success-300))`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-letter-spacing-spaced-out`: Expanded letter spacing for overlines (0.02em). Default: `var(--ki-font-letter-spacing-spaced-out)`.
+- `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+- `--ki-workflow-node-bg`: Step surface. Default: `var(--ki-card-bg)`.
+- `--ki-workflow-node-border`: Step outline. Default: `var(--ki-outline-med-em)`.
+- `--ki-workflow-node-fg`: Step text. Default: `var(--ki-text-high-em)`.
+- `--ki-workflow-node-port-color`: Port ring ink. Default: `var(--ki-outline-control)`.
+- `--ki-workflow-node-port-ring`: Port ring width. Default: `var(--ki-status-ring-width)`.
+- `--ki-workflow-node-port-size`: Port diameter. Default: `var(--ki-button-md-radius)`.
+- `--ki-workflow-node-radius`: Step corner. Default: `var(--ki-button-md-radius)`.
+- `--ki-workflow-node-selected-bg`: Selected step surface. Default: `var(--ki-list-item-selected-bg)`.
+- `--ki-workflow-node-selected-fg`: Selected step ink. Default: `var(--ki-list-item-selected-fg)`.
+- `--ki-workflow-node-size-unit`: Step width unit. Default: `var(--ki-button-md-height)`.
+
 ## GenUI layer
 
 Above the components sits Kimen's GenUI layer: agents emit JSON UI specs

@@ -1,0 +1,34 @@
+---
+title: ki-workflow
+description: Explore a branching workflow, follow step status, and propose edits to a host application.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use a workflow when a run branches or several steps depend on each other. Supply a label, steps in reading order, and connections between their IDs.
+
+<Demo code={`<ki-workflow label="Ticket routing"
+  edges='[{"from":"ticket","to":"classify","state":"done"},{"from":"classify","to":"page","label":"Urgent","state":"active"}]'>
+  <ki-workflow-node step-id="ticket" type="Trigger" heading="New ticket" status="done"></ki-workflow-node>
+  <ki-workflow-node step-id="classify" type="Agent" heading="Classify ticket" status="running"></ki-workflow-node>
+  <ki-workflow-node step-id="page" type="Action" heading="Page on-call"></ki-workflow-node>
+</ki-workflow>`} />
+
+Focus the canvas to pan with the arrow keys. Use Ctrl or Command and the wheel, the zoom controls, or plus and minus to zoom. Within the steps, the arrows follow connections, Home and End reach the first and last steps, and Enter or Space opens a step. **Show list** presents the same steps, statuses, and connections in reading order.
+
+### Editing
+
+Set `editable` in a host application and listen to `ki-change`. Its detail contains proposed `nodes` and `edges`. Validate the proposal, then assign both arrays to apply it. The graph reflects confirmed data, and the canvas announces the accepted change.
+
+Drag a step to move it, or use Shift and the arrows. Drag its output port to another step, or use **Workflow actions** to add and remove connections. The same menu offers add, delete, and movement actions. Listen for `ki-node-activate` to open a step inspector using `event.detail.id`.
+
+Guarded UI specs use direct children with `step-id` and `heading`, JSON `edges`, and the `ki-node-activate` action. A user application can place its own Run button in the `action` slot.
+
+## API reference
+
+<CemApi tag="ki-workflow" />
+
+## Workshop
+
+[Open ki-workflow in Storybook](/storybook/?path=/docs/docs-components-ki-workflow--docs)

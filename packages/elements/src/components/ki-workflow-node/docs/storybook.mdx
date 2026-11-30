@@ -1,0 +1,13 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-workflow-node" />
+
+# ki-workflow-node
+
+A step card displays a category, title, readable status, and its incoming and outgoing ports. Its owner `ki-workflow` supplies interaction and the text alternative.
+
+```html
+<ki-workflow-node type="Action" heading="Page on-call" status="waiting"></ki-workflow-node>
+```
+
+The `card`, `heading`, `type`, `status`, and port parts expose the rendered anatomy. Use the workflow's `step-card` and `step-status` parts to style embedded cards.

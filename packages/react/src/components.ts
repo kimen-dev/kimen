@@ -111,3 +111,5 @@ export { KiTopNav } from './ki-top-nav.js';
 export { KiTree } from './ki-tree.js';
 export { KiTreeItem } from './ki-tree-item.js';
 export { KiVideo } from './ki-video.js';
+export { KiWorkflow } from './ki-workflow.js';
+export { KiWorkflowNode } from './ki-workflow-node.js';

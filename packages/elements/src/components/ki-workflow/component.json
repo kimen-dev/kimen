@@ -1,0 +1,13 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "catalogAction": "ki-node-activate",
+  "budgetGroup": {
+    "members": ["ki-workflow", "ki-workflow-node"]
+  }
+}

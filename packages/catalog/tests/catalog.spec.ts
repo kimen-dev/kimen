@@ -26,6 +26,7 @@ interface ManifestDeclaration {
     minimum?: number;
     required?: boolean;
     catalogRequired?: boolean;
+    catalogExclude?: boolean;
     type?: { text?: string };
   }[];
   slots?: { name?: string }[];
@@ -77,7 +78,10 @@ describe('catalog derivation', () => {
         catalogData.components[declaration.tagName as keyof typeof catalogData.components];
       expect(entry.tag).toBe(declaration.tagName);
       expect(Object.keys(entry.props).sort()).toEqual(
-        (declaration.attributes ?? []).map((attribute) => attribute.name).sort(),
+        (declaration.attributes ?? [])
+          .filter((attribute) => attribute.catalogExclude !== true)
+          .map((attribute) => attribute.name)
+          .sort(),
       );
       expect(Object.keys(entry.slots).sort()).toEqual(
         (declaration.slots ?? []).map((slot) => slot.name ?? '').sort(),

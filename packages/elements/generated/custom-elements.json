@@ -47936,6 +47936,1578 @@
           }
         }
       ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-workflow.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiWorkflow",
+          "customElement": true,
+          "tagName": "ki-workflow",
+          "description": "An inspectable workflow graph with step status, connections, and a list view.",
+          "whenToUse": "Show a branching workflow. Supply nodes and edges, or direct step children.",
+          "whenNotToUse": "Use ki-stepper for a linear process or a static list for simple status.",
+          "catalogAction": "ki-node-activate",
+          "attributes": [
+            {
+              "name": "actions-label",
+              "fieldName": "actionsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Workflow actions'",
+              "description": "Menu trigger label."
+            },
+            {
+              "name": "active-label",
+              "fieldName": "activeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Active'",
+              "description": "Label qualifying an active connection in the list."
+            },
+            {
+              "name": "add-label",
+              "fieldName": "addLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Add step'",
+              "description": "Step creation action."
+            },
+            {
+              "name": "canvas-label",
+              "fieldName": "canvasLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show canvas'",
+              "description": "Switch-to-canvas control label."
+            },
+            {
+              "name": "connect-label",
+              "fieldName": "connectLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Connect to'",
+              "description": "Label of the menu group for adding connections."
+            },
+            {
+              "name": "connections-label",
+              "fieldName": "connectionsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Connections'",
+              "description": "Prefix for outgoing connections in the list."
+            },
+            {
+              "name": "delete-connection-label",
+              "fieldName": "deleteConnectionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete connection'",
+              "description": "Connection deletion action."
+            },
+            {
+              "name": "delete-step-label",
+              "fieldName": "deleteStepLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete step'",
+              "description": "Step deletion action."
+            },
+            {
+              "name": "disconnect-label",
+              "fieldName": "disconnectLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Remove connection to'",
+              "description": "Label of the menu group for removing connections."
+            },
+            {
+              "name": "done-label",
+              "fieldName": "doneLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Done'",
+              "description": "Status label for a completed step."
+            },
+            {
+              "name": "edges",
+              "fieldName": "edges",
+              "type": {
+                "text": "string"
+              },
+              "default": "[]",
+              "description": "Directed links by step ID. In HTML and guarded specs use a JSON array."
+            },
+            {
+              "name": "edit-controls-label",
+              "fieldName": "editControlsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Edit workflow'",
+              "description": "Accessible name of the editing controls."
+            },
+            {
+              "name": "editable",
+              "fieldName": "editable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Enables edit proposals for use by a host application.",
+              "catalogExclude": true
+            },
+            {
+              "name": "empty-label",
+              "fieldName": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No steps'",
+              "description": "Text shown when the workflow has no steps."
+            },
+            {
+              "name": "failed-label",
+              "fieldName": "failedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Failed'",
+              "description": "Status label for a failed step."
+            },
+            {
+              "name": "fit-label",
+              "fieldName": "fitLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Fit to view'",
+              "description": "Fit control label."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Workflow'",
+              "description": "Stable accessible name of the workflow.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "list-label",
+              "fieldName": "listLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show list'",
+              "description": "Switch-to-list control label."
+            },
+            {
+              "name": "move-down-label",
+              "fieldName": "moveDownLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move down'",
+              "description": "Move-down action."
+            },
+            {
+              "name": "move-label",
+              "fieldName": "moveLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move step'",
+              "description": "Label of the menu group for moving a step."
+            },
+            {
+              "name": "move-left-label",
+              "fieldName": "moveLeftLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move left'",
+              "description": "Move-left action."
+            },
+            {
+              "name": "move-right-label",
+              "fieldName": "moveRightLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move right'",
+              "description": "Move-right action."
+            },
+            {
+              "name": "move-up-label",
+              "fieldName": "moveUpLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move up'",
+              "description": "Move-up action."
+            },
+            {
+              "name": "new-step-label",
+              "fieldName": "newStepLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'New step {number}'",
+              "description": "Title of a proposed new step. Replaces {number} with its sequence number."
+            },
+            {
+              "name": "new-step-type",
+              "fieldName": "newStepType",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Action'",
+              "description": "Type caption of a proposed new step."
+            },
+            {
+              "name": "running-label",
+              "fieldName": "runningLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Running'",
+              "description": "Status label for a running step."
+            },
+            {
+              "name": "selected",
+              "fieldName": "selected",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "ID of the selected step. Changes when a step is opened."
+            },
+            {
+              "name": "updated-label",
+              "fieldName": "updatedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Workflow updated: {action}'",
+              "description": "Polite edit confirmation. Replaces {action} with the localized action name."
+            },
+            {
+              "name": "view-controls-label",
+              "fieldName": "viewControlsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Workflow view'",
+              "description": "Accessible name of the view controls."
+            },
+            {
+              "name": "waiting-label",
+              "fieldName": "waitingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Waiting'",
+              "description": "Status label for a waiting step."
+            },
+            {
+              "name": "zoom-in-label",
+              "fieldName": "zoomInLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom in'",
+              "description": "Zoom-in control label."
+            },
+            {
+              "name": "zoom-label",
+              "fieldName": "zoomLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom {percent}%'",
+              "description": "Polite zoom announcement. Replaces {percent} with the current percent."
+            },
+            {
+              "name": "zoom-out-label",
+              "fieldName": "zoomOutLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom out'",
+              "description": "Zoom-out control label."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "actionsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Workflow actions'",
+              "description": "Menu trigger label.",
+              "attribute": "actions-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "activeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Active'",
+              "description": "Label qualifying an active connection in the list.",
+              "attribute": "active-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "addLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Add step'",
+              "description": "Step creation action.",
+              "attribute": "add-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "canvasLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show canvas'",
+              "description": "Switch-to-canvas control label.",
+              "attribute": "canvas-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "connectLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Connect to'",
+              "description": "Label of the menu group for adding connections.",
+              "attribute": "connect-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "connectionsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Connections'",
+              "description": "Prefix for outgoing connections in the list.",
+              "attribute": "connections-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "deleteConnectionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete connection'",
+              "description": "Connection deletion action.",
+              "attribute": "delete-connection-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "deleteStepLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete step'",
+              "description": "Step deletion action.",
+              "attribute": "delete-step-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "disconnectLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Remove connection to'",
+              "description": "Label of the menu group for removing connections.",
+              "attribute": "disconnect-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "doneLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Done'",
+              "description": "Status label for a completed step.",
+              "attribute": "done-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "edges",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiWorkflowEdge[]"
+              },
+              "default": "[]",
+              "description": "Directed links by step ID. In HTML and guarded specs use a JSON array.",
+              "attribute": "edges",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "editControlsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Edit workflow'",
+              "description": "Accessible name of the editing controls.",
+              "attribute": "edit-controls-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "editable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Enables edit proposals for use by a host application.",
+              "attribute": "editable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No steps'",
+              "description": "Text shown when the workflow has no steps.",
+              "attribute": "empty-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "failedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Failed'",
+              "description": "Status label for a failed step.",
+              "attribute": "failed-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "fitLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Fit to view'",
+              "description": "Fit control label.",
+              "attribute": "fit-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Workflow'",
+              "description": "Stable accessible name of the workflow.",
+              "attribute": "label",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "listLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show list'",
+              "description": "Switch-to-list control label.",
+              "attribute": "list-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "moveDownLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move down'",
+              "description": "Move-down action.",
+              "attribute": "move-down-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "moveLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move step'",
+              "description": "Label of the menu group for moving a step.",
+              "attribute": "move-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "moveLeftLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move left'",
+              "description": "Move-left action.",
+              "attribute": "move-left-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "moveRightLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move right'",
+              "description": "Move-right action.",
+              "attribute": "move-right-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "moveUpLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move up'",
+              "description": "Move-up action.",
+              "attribute": "move-up-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "newStepLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'New step {number}'",
+              "description": "Title of a proposed new step. Replaces {number} with its sequence number.",
+              "attribute": "new-step-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "newStepType",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Action'",
+              "description": "Type caption of a proposed new step.",
+              "attribute": "new-step-type",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nodes",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiWorkflowNodeData[] | undefined"
+              },
+              "description": "Steps in reading order. Omit to use direct ki-workflow-node children.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "runningLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Running'",
+              "description": "Status label for a running step.",
+              "attribute": "running-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "ID of the selected step. Changes when a step is opened.",
+              "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "updatedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Workflow updated: {action}'",
+              "description": "Polite edit confirmation. Replaces {action} with the localized action name.",
+              "attribute": "updated-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "viewControlsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Workflow view'",
+              "description": "Accessible name of the view controls.",
+              "attribute": "view-controls-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "waitingLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Waiting'",
+              "description": "Status label for a waiting step.",
+              "attribute": "waiting-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "zoomInLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom in'",
+              "description": "Zoom-in control label.",
+              "attribute": "zoom-in-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "zoomLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom {percent}%'",
+              "description": "Polite zoom announcement. Replaces {percent} with the current percent.",
+              "attribute": "zoom-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "zoomOutLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom out'",
+              "description": "Zoom-out control label.",
+              "attribute": "zoom-out-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-change",
+              "type": {
+                "text": "CustomEvent<KiWorkflowChangeDetail>"
+              },
+              "description": "Reports proposed graph data. Apply nodes and edges to confirm the edit."
+            },
+            {
+              "name": "ki-node-activate",
+              "type": {
+                "text": "CustomEvent<{ id: string }>"
+              },
+              "description": "Reports a step opened from the canvas or list."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Direct ki-workflow-node declarations in reading order."
+            },
+            {
+              "name": "action",
+              "description": "An optional host-owned action, such as Run."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "canvas",
+              "description": "The named viewport."
+            },
+            {
+              "name": "connection",
+              "description": "A visible edge path."
+            },
+            {
+              "name": "connection-label",
+              "description": "A visible edge label."
+            },
+            {
+              "name": "edit-controls",
+              "description": "Add, actions, and delete controls."
+            },
+            {
+              "name": "input-port",
+              "description": "The rendered step input port."
+            },
+            {
+              "name": "list",
+              "description": "The ordered workflow steps in list view."
+            },
+            {
+              "name": "output-port",
+              "description": "The rendered step output port."
+            },
+            {
+              "name": "step",
+              "description": "The focusable group wrapping a card."
+            },
+            {
+              "name": "step-card",
+              "description": "The surface of each rendered step card."
+            },
+            {
+              "name": "step-heading",
+              "description": "The rendered step title."
+            },
+            {
+              "name": "step-status",
+              "description": "The rendered step status."
+            },
+            {
+              "name": "step-type",
+              "description": "The rendered step category."
+            },
+            {
+              "name": "view-controls",
+              "description": "Zoom and list controls."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-elevation-e2",
+              "description": "Elevation e2 shadow for raised controls and cards.",
+              "default": "0 1px 2px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 4px 10px 0 light-dark(rgba(24,22,19,0.06),transparent),0 3px 8px 0 light-dark(transparent,rgba(0,0,0,0.35))",
+              "material3Default": "0px 1px 2px 0px rgba(0,0,0,0.3),0px 2px 6px 2px rgba(0,0,0,0.15)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-3xl",
+              "description": "The 3xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-sm",
+              "description": "The sm spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-layout-spacing-xxs",
+              "description": "The xxs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-list-item-hover-bg",
+              "description": "Background of an unselected hovered interactive list row.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-list-item-hover-fg",
+              "description": "Text and indicator on an unselected hovered interactive list row.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-motion-duration-activity-rotation",
+              "description": "Period of an indeterminate activity rotation.",
+              "default": "var(--ki-duration-activity-rotation)"
+            },
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-text-high-em",
+              "description": "semantic color for text high em.",
+              "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+              "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-toolbar-shadow",
+              "description": "Floating toolbar shadow.",
+              "default": "var(--ki-elevation-e3)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            },
+            {
+              "name": "--ki-workflow-canvas-bg",
+              "description": "Canvas surface.",
+              "default": "var(--ki-surface-base)"
+            },
+            {
+              "name": "--ki-workflow-canvas-border",
+              "description": "Canvas hairline.",
+              "default": "var(--ki-card-border-color)"
+            },
+            {
+              "name": "--ki-workflow-canvas-radius",
+              "description": "Canvas corner.",
+              "default": "var(--ki-card-radius)"
+            },
+            {
+              "name": "--ki-workflow-controls-radius",
+              "description": "Control tray corner.",
+              "default": "var(--ki-toolbar-radius)"
+            },
+            {
+              "name": "--ki-workflow-controls-surface",
+              "description": "Control tray surface.",
+              "default": "var(--ki-toolbar-bg)"
+            },
+            {
+              "name": "--ki-workflow-edge-active-color",
+              "description": "Active and selected edge stroke.",
+              "default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-workflow-edge-color",
+              "description": "Idle edge stroke.",
+              "default": "var(--ki-outline-control)"
+            },
+            {
+              "name": "--ki-workflow-edge-done-color",
+              "description": "Completed edge stroke.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-workflow-edge-label-bg",
+              "description": "Edge label surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-workflow-edge-label-fg",
+              "description": "Edge label ink.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-workflow-edge-selected-width",
+              "description": "Selected edge stroke width.",
+              "default": "var(--ki-size-border-medium)"
+            },
+            {
+              "name": "--ki-workflow-edge-width",
+              "description": "Edge stroke width.",
+              "default": "var(--ki-size-border-thin)"
+            },
+            {
+              "name": "--ki-workflow-grid-color",
+              "description": "Canvas grid dots.",
+              "default": "var(--ki-outline-med-em)"
+            },
+            {
+              "name": "--ki-workflow-grid-dot",
+              "description": "Grid dot radius.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-workflow-grid-gap",
+              "description": "Grid pitch.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-workflow-node-radius",
+              "description": "Step corner.",
+              "default": "var(--ki-button-md-radius)"
+            },
+            {
+              "name": "--ki-workflow-node-selected-bg",
+              "description": "Selected step surface.",
+              "default": "var(--ki-list-item-selected-bg)"
+            },
+            {
+              "name": "--ki-workflow-node-selected-fg",
+              "description": "Selected step ink.",
+              "default": "var(--ki-list-item-selected-fg)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiWorkflow",
+          "declaration": {
+            "name": "KiWorkflow",
+            "module": "dist/components/ki-workflow.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-workflow",
+          "declaration": {
+            "name": "KiWorkflow",
+            "module": "dist/components/ki-workflow.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-workflow-node.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiWorkflowNode",
+          "customElement": true,
+          "tagName": "ki-workflow-node",
+          "description": "A step card showing its type, title, status and connection ports.",
+          "whenToUse": "Declare a step directly inside ki-workflow. Set step-id and heading.",
+          "whenNotToUse": "Use ki-step for a linear process or ki-card for general content.",
+          "attributes": [
+            {
+              "name": "done-label",
+              "fieldName": "doneLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Done'",
+              "description": "Default text for status done."
+            },
+            {
+              "name": "failed-label",
+              "fieldName": "failedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Failed'",
+              "description": "Default text for status failed."
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Step title. HTML authors can alternatively supply plain text in the default slot.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "icon",
+              "fieldName": "icon",
+              "type": {
+                "text": "string"
+              },
+              "default": "'square'",
+              "description": "Registered Kimen icon name for the step type."
+            },
+            {
+              "name": "running-label",
+              "fieldName": "runningLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Running'",
+              "description": "Default text for status running."
+            },
+            {
+              "name": "selected",
+              "fieldName": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Applies the selected step tint."
+            },
+            {
+              "name": "status",
+              "fieldName": "status",
+              "type": {
+                "text": "\"done\" | \"failed\" | \"running\" | \"waiting\" | undefined"
+              },
+              "description": "Live execution status."
+            },
+            {
+              "name": "status-text",
+              "fieldName": "statusText",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Custom status text, optionally including timing or other detail."
+            },
+            {
+              "name": "step-id",
+              "fieldName": "stepId",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Stable ID within the owning workflow. Connect edges to this ID.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "type",
+              "fieldName": "type",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A short step category, such as Trigger or Agent."
+            },
+            {
+              "name": "waiting-label",
+              "fieldName": "waitingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Waiting'",
+              "description": "Default text for status waiting."
+            },
+            {
+              "name": "x",
+              "fieldName": "x",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Horizontal position in canvas coordinates."
+            },
+            {
+              "name": "y",
+              "fieldName": "y",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Vertical position in canvas coordinates."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "doneLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Done'",
+              "description": "Default text for status done.",
+              "attribute": "done-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "failedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Failed'",
+              "description": "Default text for status failed.",
+              "attribute": "failed-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Step title. HTML authors can alternatively supply plain text in the default slot.",
+              "attribute": "heading",
+              "reflects": true,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "icon",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'square'",
+              "description": "Registered Kimen icon name for the step type.",
+              "attribute": "icon",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "runningLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Running'",
+              "description": "Default text for status running.",
+              "attribute": "running-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Applies the selected step tint.",
+              "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "status",
+              "privacy": "public",
+              "type": {
+                "text": "\"done\" | \"failed\" | \"running\" | \"waiting\" | undefined"
+              },
+              "description": "Live execution status.",
+              "attribute": "status",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "statusText",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Custom status text, optionally including timing or other detail.",
+              "attribute": "status-text",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "stepId",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Stable ID within the owning workflow. Connect edges to this ID.",
+              "attribute": "step-id",
+              "reflects": true,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A short step category, such as Trigger or Agent.",
+              "attribute": "type",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "waitingLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Waiting'",
+              "description": "Default text for status waiting.",
+              "attribute": "waiting-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "x",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Horizontal position in canvas coordinates.",
+              "attribute": "x",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "y",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Vertical position in canvas coordinates.",
+              "attribute": "y",
+              "reflects": true
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Plain text heading when the heading prop is absent."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "card",
+              "description": "The step surface."
+            },
+            {
+              "name": "heading",
+              "description": "The step title."
+            },
+            {
+              "name": "input-port",
+              "description": "The incoming port."
+            },
+            {
+              "name": "output-port",
+              "description": "The outgoing port."
+            },
+            {
+              "name": "status",
+              "description": "The step status."
+            },
+            {
+              "name": "type",
+              "description": "The step type."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-xs-font-size",
+              "description": "12px text for the extra-small size.",
+              "default": "var(--ki-typography-size-caption-2)"
+            },
+            {
+              "name": "--ki-button-xs-icon-size",
+              "description": "Icon size at size xs (14px).",
+              "default": "var(--ki-space-2xl)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-layout-spacing-5xl",
+              "description": "The 5xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-5xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-layout-spacing-xxs",
+              "description": "The xxs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-status-radius",
+              "description": "Corner radius of the dot. The default makes it circular.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-surface-s2",
+              "description": "semantic color for surface s2.",
+              "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
+              "material3Default": "light-dark(#f3edf7,#211f26)"
+            },
+            {
+              "name": "--ki-text-danger-high-em",
+              "description": "semantic color for text danger high em.",
+              "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
+              "material3Default": "light-dark(#8c1d18,#f2b8b5)"
+            },
+            {
+              "name": "--ki-text-high-em",
+              "description": "semantic color for text high em.",
+              "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+              "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-text-primary-high-em",
+              "description": "semantic color for text primary high em.",
+              "default": "light-dark(#ad411c,#dd9781)",
+              "material3Default": "light-dark(#4f378b,#eaddff)"
+            },
+            {
+              "name": "--ki-text-success-high-em",
+              "description": "semantic color for text success high em.",
+              "default": "light-dark(var(--ki-color-success-700),var(--ki-color-success-300))"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-letter-spacing-spaced-out",
+              "description": "Expanded letter spacing for overlines (0.02em).",
+              "default": "var(--ki-font-letter-spacing-spaced-out)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            },
+            {
+              "name": "--ki-workflow-node-bg",
+              "description": "Step surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-workflow-node-border",
+              "description": "Step outline.",
+              "default": "var(--ki-outline-med-em)"
+            },
+            {
+              "name": "--ki-workflow-node-fg",
+              "description": "Step text.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-workflow-node-port-color",
+              "description": "Port ring ink.",
+              "default": "var(--ki-outline-control)"
+            },
+            {
+              "name": "--ki-workflow-node-port-ring",
+              "description": "Port ring width.",
+              "default": "var(--ki-status-ring-width)"
+            },
+            {
+              "name": "--ki-workflow-node-port-size",
+              "description": "Port diameter.",
+              "default": "var(--ki-button-md-radius)"
+            },
+            {
+              "name": "--ki-workflow-node-radius",
+              "description": "Step corner.",
+              "default": "var(--ki-button-md-radius)"
+            },
+            {
+              "name": "--ki-workflow-node-selected-bg",
+              "description": "Selected step surface.",
+              "default": "var(--ki-list-item-selected-bg)"
+            },
+            {
+              "name": "--ki-workflow-node-selected-fg",
+              "description": "Selected step ink.",
+              "default": "var(--ki-list-item-selected-fg)"
+            },
+            {
+              "name": "--ki-workflow-node-size-unit",
+              "description": "Step width unit.",
+              "default": "var(--ki-button-md-height)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiWorkflowNode",
+          "declaration": {
+            "name": "KiWorkflowNode",
+            "module": "dist/components/ki-workflow-node.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-workflow-node",
+          "declaration": {
+            "name": "KiWorkflowNode",
+            "module": "dist/components/ki-workflow-node.js"
+          }
+        }
+      ]
     }
   ]
 }
