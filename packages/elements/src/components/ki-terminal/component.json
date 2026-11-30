@@ -9,30 +9,35 @@
   "sizeBudget": {
     "mcpApps": {
       "raw": 5353,
-      "gzip": 1551,
-      "brotli": 1015
+      "gzip": 1536,
+      "brotli": 1064
     },
     "mcpAppsData": {
       "raw": 70,
-      "gzip": 21,
-      "brotli": 32
+      "gzip": 14,
+      "brotli": 69
     },
     "mcpAppsForm": {
       "raw": 70,
-      "gzip": 22
+      "gzip": 16,
+      "brotli": 13
     },
     "mcpServer": {
-      "raw": 8726,
-      "gzip": 2427,
-      "brotli": 1569
+      "raw": 8686,
+      "gzip": 2235,
+      "brotli": 1491
     },
     "tokenStylesheets": {
-      "onmars": 7
+      "onmars": 28
     },
     "genuiHost": {
       "raw": 1025,
-      "gzip": 109,
-      "brotli": 29
+      "gzip": 110,
+      "brotli": 68
+    },
+    "fullSheetPages": {
+      "button": 19,
+      "tenComponents": 19
     },
     "marginal": {
       "brotli": 6197
