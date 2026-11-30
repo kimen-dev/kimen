@@ -408,7 +408,7 @@
   --ki-image-caption-line-height:var(--ki-typography-line-height-caption-2);
   --ki-lightbox-stage-bg:var(--ki-surface-s2);
   --ki-lightbox-stage-radius:var(--ki-radius-component-md);
-  --ki-lightbox-stage-shadow:var(--ki-elevation-e4);
+  --ki-lightbox-floating-shadow:var(--ki-elevation-e4);
   --ki-lightbox-max-inline:var(--ki-size-surface-xl);
   --ki-lightbox-thumb-size:var(--ki-button-md-height);
   --ki-lightbox-thumb-ring:var(--ki-outline-control);

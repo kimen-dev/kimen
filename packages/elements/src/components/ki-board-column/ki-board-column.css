@@ -41,7 +41,7 @@ header {
 }
 
 [part="count"][data-over] {
-  color: var(--ki-board-column-over-limit-fg);
+  color: var(--ki-board-column-count-over-fg);
 }
 
 ki-icon-button {

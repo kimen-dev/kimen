@@ -179,6 +179,14 @@
         "required": false,
         "type": null
       },
+      "--ki-lightbox-floating-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Image stage elevation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-lightbox-max-inline": {
         "default": null,
         "deprecatedSince": null,
@@ -199,14 +207,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Image stage corner.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-lightbox-stage-shadow": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Image stage elevation.",
         "replacement": null,
         "required": false,
         "type": null

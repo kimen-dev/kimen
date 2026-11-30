@@ -1172,7 +1172,7 @@
   --ki-board-column-radius:var(--ki-radius-component-xl);
   --ki-board-column-padding:var(--ki-space-md);
   --ki-board-column-count-fg:var(--ki-text-med-em);
-  --ki-board-column-over-limit-fg:var(--ki-text-danger-high-em);
+  --ki-board-column-count-over-fg:var(--ki-text-danger-high-em);
   --ki-board-column-min-block:var(--ki-space-18xl);
   --ki-board-lane-min-inline:var(--ki-size-surface-compact-list);
   --ki-board-lane-gap:var(--ki-card-gap);
@@ -1517,8 +1517,8 @@
   --ki-calendar-event-mark-size:var(--ki-space-sm);
   --ki-calendar-series-1:var(--ki-text-high-em);
   --ki-calendar-series-2:var(--ki-text-primary-high-em);
-  --ki-calendar-series-3:var(--ki-text-info-high-em);
-  --ki-calendar-series-4:var(--ki-text-success-high-em);
+  --ki-calendar-series-3:var(--ki-text-med-em);
+  --ki-calendar-series-4:var(--ki-outline-control);
   --ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
   --ki-card-fg:var(--ki-text-high-em);
   --ki-card-border-color:var(--ki-outline-low-em);
@@ -2270,7 +2270,7 @@
   --ki-grid-min:var(--ki-layout-grid-min);
   --ki-lightbox-stage-bg:var(--ki-surface-s2);
   --ki-lightbox-stage-radius:var(--ki-radius-component-md);
-  --ki-lightbox-stage-shadow:var(--ki-elevation-e4);
+  --ki-lightbox-floating-shadow:var(--ki-elevation-e4);
   --ki-lightbox-max-inline:var(--ki-size-surface-xl);
   --ki-lightbox-thumb-size:var(--ki-button-md-height);
   --ki-lightbox-thumb-ring:var(--ki-outline-control);

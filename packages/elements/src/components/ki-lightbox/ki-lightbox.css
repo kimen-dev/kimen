@@ -47,7 +47,7 @@ ki-dialog {
   overflow: hidden;
   border-radius: var(--ki-lightbox-stage-radius);
   background: var(--ki-lightbox-stage-bg);
-  box-shadow: var(--ki-lightbox-stage-shadow);
+  box-shadow: var(--ki-lightbox-floating-shadow);
   touch-action: pan-y;
 }
 

@@ -62,7 +62,7 @@ Feature: ki-calendar shows scheduled events
 
 - The period toolbar reuses `ki-button`, `ki-icon-button` and `ki-segmented-control`.
 - The date grid derives its date arithmetic, locale conventions, focus, and current-day tint from `ki-date-picker`. The enclosing frame derives from `ki-card`.
-- Event actions derive from `ki-button` with a chart-series dot. The overflow uses `ki-popover`.
+- Event actions derive from `ki-button` with a category dot. Each calendar has one of four theme-aware series colours, exposed as component tokens. The overflow uses `ki-popover`.
 
 ## Public API
 

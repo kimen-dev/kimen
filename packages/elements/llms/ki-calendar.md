@@ -84,6 +84,10 @@ None.
 - `--ki-calendar-fg`: Calendar text. Default: `var(--ki-card-fg)`.
 - `--ki-calendar-line-color`: Grid lines. Default: `var(--ki-outline-low-em)`.
 - `--ki-calendar-radius`: Grid corner. Default: `var(--ki-radius-component-md)`.
+- `--ki-calendar-series-1`: Event series 1. Default: `var(--ki-text-high-em)`.
+- `--ki-calendar-series-2`: Event series 2. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-calendar-series-3`: Event series 3. Default: `var(--ki-text-med-em)`.
+- `--ki-calendar-series-4`: Event series 4. Default: `var(--ki-outline-control)`.
 - `--ki-calendar-today-bg`: Current day tint. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-calendar-today-fg`: Current day text. Default: `var(--ki-text-primary-on-primary-light)`.
 - `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.

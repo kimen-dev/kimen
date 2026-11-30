@@ -83,6 +83,14 @@
         "required": false,
         "type": null
       },
+      "--ki-board-column-count-over-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Over-limit text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-board-column-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -95,14 +103,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum lane height.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-board-column-over-limit-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Over-limit text.",
         "replacement": null,
         "required": false,
         "type": null

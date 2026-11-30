@@ -143,6 +143,22 @@ h2 {
   border-radius: var(--ki-status-radius);
 }
 
+.dot[data-series="0"] {
+  background: var(--ki-calendar-series-1);
+}
+
+.dot[data-series="1"] {
+  background: var(--ki-calendar-series-2);
+}
+
+.dot[data-series="2"] {
+  background: var(--ki-calendar-series-3);
+}
+
+.dot[data-series="3"] {
+  background: var(--ki-calendar-series-4);
+}
+
 .more {
   display: block;
   overflow: hidden;

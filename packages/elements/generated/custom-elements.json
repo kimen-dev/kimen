@@ -3684,6 +3684,11 @@
               "default": "var(--ki-text-med-em)"
             },
             {
+              "name": "--ki-board-column-count-over-fg",
+              "description": "Over-limit text.",
+              "default": "var(--ki-text-danger-high-em)"
+            },
+            {
               "name": "--ki-board-column-fg",
               "description": "Lane text.",
               "default": "var(--ki-card-filled-fg)"
@@ -3692,11 +3697,6 @@
               "name": "--ki-board-column-min-block",
               "description": "Minimum lane height.",
               "default": "var(--ki-space-18xl)"
-            },
-            {
-              "name": "--ki-board-column-over-limit-fg",
-              "description": "Over-limit text.",
-              "default": "var(--ki-text-danger-high-em)"
             },
             {
               "name": "--ki-board-column-padding",
@@ -7688,6 +7688,26 @@
               "name": "--ki-calendar-radius",
               "description": "Grid corner.",
               "default": "var(--ki-radius-component-md)"
+            },
+            {
+              "name": "--ki-calendar-series-1",
+              "description": "Event series 1.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-calendar-series-2",
+              "description": "Event series 2.",
+              "default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-calendar-series-3",
+              "description": "Event series 3.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-calendar-series-4",
+              "description": "Event series 4.",
+              "default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-calendar-today-bg",
@@ -26639,6 +26659,11 @@
               "default": "var(--ki-space-xl)"
             },
             {
+              "name": "--ki-lightbox-floating-shadow",
+              "description": "Image stage elevation.",
+              "default": "var(--ki-elevation-e4)"
+            },
+            {
               "name": "--ki-lightbox-max-inline",
               "description": "Maximum viewer width.",
               "default": "var(--ki-size-surface-xl)"
@@ -26652,11 +26677,6 @@
               "name": "--ki-lightbox-stage-radius",
               "description": "Image stage corner.",
               "default": "var(--ki-radius-component-md)"
-            },
-            {
-              "name": "--ki-lightbox-stage-shadow",
-              "description": "Image stage elevation.",
-              "default": "var(--ki-elevation-e4)"
             },
             {
               "name": "--ki-lightbox-thumb-ring",

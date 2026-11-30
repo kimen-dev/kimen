@@ -50,12 +50,7 @@ function languageOf(element: Element): string | undefined {
 
 const viewModes = ['month', 'week', 'day'] as const;
 const monthEventLimit = 2;
-const chartSeries = [
-  'var(--ki-calendar-series-1)',
-  'var(--ki-calendar-series-2)',
-  'var(--ki-calendar-series-3)',
-  'var(--ki-calendar-series-4)',
-];
+const seriesCount = 4;
 
 type ParsedEvents = Parameters<typeof eventsInDay>[0];
 
@@ -236,8 +231,7 @@ export class KiCalendar {
   ) {
     const { id, title, calendar } = event;
     let series = 0;
-    for (const char of calendar ?? '')
-      series = (series + (char.codePointAt(0) ?? 0)) % chartSeries.length;
+    for (const char of calendar ?? '') series = (series + (char.codePointAt(0) ?? 0)) % seriesCount;
     return (
       <button
         key={id}
@@ -260,7 +254,7 @@ export class KiCalendar {
           this.kiEventActivate.emit({ id });
         }}
       >
-        <span class="dot" style={{ backgroundColor: chartSeries[series] }} aria-hidden="true" />
+        <span class="dot" data-series={series} aria-hidden="true" />
         <span>{title}</span>
       </button>
     );

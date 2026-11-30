@@ -21,7 +21,7 @@
         "$value": "{ki.text.med-em}",
         "$description": "Lane count text."
       },
-      "over-limit-fg": {
+      "count-over-fg": {
         "$value": "{ki.text.danger-high-em}",
         "$description": "Over-limit text."
       },

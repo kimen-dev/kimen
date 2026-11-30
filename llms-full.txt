@@ -1106,9 +1106,9 @@ Methods: none
 CSS custom properties:
 - `--ki-board-column-bg`: Lane surface. Default: `var(--ki-card-filled-bg)`.
 - `--ki-board-column-count-fg`: Lane count text. Default: `var(--ki-text-med-em)`.
+- `--ki-board-column-count-over-fg`: Over-limit text. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-board-column-fg`: Lane text. Default: `var(--ki-card-filled-fg)`.
 - `--ki-board-column-min-block`: Minimum lane height. Default: `var(--ki-space-18xl)`.
-- `--ki-board-column-over-limit-fg`: Over-limit text. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-board-column-padding`: Lane inset. Default: `var(--ki-space-md)`.
 - `--ki-board-column-radius`: Lane corner. Default: `var(--ki-radius-component-xl)`.
 - `--ki-board-drop-color`: Move destination marker. Default: `var(--ki-focus-ring-color)`.
@@ -1980,6 +1980,10 @@ CSS custom properties:
 - `--ki-calendar-fg`: Calendar text. Default: `var(--ki-card-fg)`.
 - `--ki-calendar-line-color`: Grid lines. Default: `var(--ki-outline-low-em)`.
 - `--ki-calendar-radius`: Grid corner. Default: `var(--ki-radius-component-md)`.
+- `--ki-calendar-series-1`: Event series 1. Default: `var(--ki-text-high-em)`.
+- `--ki-calendar-series-2`: Event series 2. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-calendar-series-3`: Event series 3. Default: `var(--ki-text-med-em)`.
+- `--ki-calendar-series-4`: Event series 4. Default: `var(--ki-outline-control)`.
 - `--ki-calendar-today-bg`: Current day tint. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-calendar-today-fg`: Current day text. Default: `var(--ki-text-primary-on-primary-light)`.
 - `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.
@@ -6519,10 +6523,10 @@ CSS custom properties:
 - `--ki-icon-button-sm-size`: dimension used by the icon button component for sm box (32px square). Default: `var(--ki-space-10xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
+- `--ki-lightbox-floating-shadow`: Image stage elevation. Default: `var(--ki-elevation-e4)`.
 - `--ki-lightbox-max-inline`: Maximum viewer width. Default: `var(--ki-size-surface-xl)`.
 - `--ki-lightbox-stage-bg`: Image stage surface. Default: `var(--ki-surface-s2)`.
 - `--ki-lightbox-stage-radius`: Image stage corner. Default: `var(--ki-radius-component-md)`.
-- `--ki-lightbox-stage-shadow`: Image stage elevation. Default: `var(--ki-elevation-e4)`.
 - `--ki-lightbox-thumb-ring`: Current thumbnail ring. Default: `var(--ki-outline-control)`.
 - `--ki-lightbox-thumb-size`: Thumbnail width. Default: `var(--ki-button-md-height)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.

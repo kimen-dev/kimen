@@ -9,7 +9,7 @@
         "$value": "{ki.radius.component.md}",
         "$description": "Image stage corner."
       },
-      "stage-shadow": {
+      "floating-shadow": {
         "$value": "{ki.elevation.e4}",
         "$description": "Image stage elevation.",
         "$type": "shadow"

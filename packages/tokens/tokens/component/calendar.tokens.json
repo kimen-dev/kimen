@@ -42,11 +42,11 @@
         "$description": "Event series 2."
       },
       "series-3": {
-        "$value": "{ki.text.info-high-em}",
+        "$value": "{ki.text.med-em}",
         "$description": "Event series 3."
       },
       "series-4": {
-        "$value": "{ki.text.success-high-em}",
+        "$value": "{ki.outline.control}",
         "$description": "Event series 4."
       }
     },

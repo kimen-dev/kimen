@@ -179,6 +179,38 @@
         "required": false,
         "type": null
       },
+      "--ki-calendar-series-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event series 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-series-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event series 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-series-3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event series 3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-series-4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event series 4.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-calendar-today-bg": {
         "default": null,
         "deprecatedSince": null,

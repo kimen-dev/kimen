@@ -83,10 +83,10 @@ Use the arrows, swipe or select a thumbnail to change the active image. Escape c
 - `--ki-icon-button-sm-size`: dimension used by the icon button component for sm box (32px square). Default: `var(--ki-space-10xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
+- `--ki-lightbox-floating-shadow`: Image stage elevation. Default: `var(--ki-elevation-e4)`.
 - `--ki-lightbox-max-inline`: Maximum viewer width. Default: `var(--ki-size-surface-xl)`.
 - `--ki-lightbox-stage-bg`: Image stage surface. Default: `var(--ki-surface-s2)`.
 - `--ki-lightbox-stage-radius`: Image stage corner. Default: `var(--ki-radius-component-md)`.
-- `--ki-lightbox-stage-shadow`: Image stage elevation. Default: `var(--ki-elevation-e4)`.
 - `--ki-lightbox-thumb-ring`: Current thumbnail ring. Default: `var(--ki-outline-control)`.
 - `--ki-lightbox-thumb-size`: Thumbnail width. Default: `var(--ki-button-md-height)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.

@@ -74,9 +74,9 @@ None.
 
 - `--ki-board-column-bg`: Lane surface. Default: `var(--ki-card-filled-bg)`.
 - `--ki-board-column-count-fg`: Lane count text. Default: `var(--ki-text-med-em)`.
+- `--ki-board-column-count-over-fg`: Over-limit text. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-board-column-fg`: Lane text. Default: `var(--ki-card-filled-fg)`.
 - `--ki-board-column-min-block`: Minimum lane height. Default: `var(--ki-space-18xl)`.
-- `--ki-board-column-over-limit-fg`: Over-limit text. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-board-column-padding`: Lane inset. Default: `var(--ki-space-md)`.
 - `--ki-board-column-radius`: Lane corner. Default: `var(--ki-radius-component-xl)`.
 - `--ki-board-drop-color`: Move destination marker. Default: `var(--ki-focus-ring-color)`.
