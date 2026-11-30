@@ -24,6 +24,7 @@ The package exports these stylesheets:
 | `@kimen/tokens/css/core` | The onmars default theme without component tokens: every other `--ki-*` token, both schemes, the `color-scheme` contract they resolve from, densities and preference modes |
 | `@kimen/tokens/css/ki-<tag>` | One sheet per `ki-*` tag: the component tokens that tag needs, including those of the components it renders |
 | `@kimen/tokens/css/base` | The page contract: page background/foreground and body font, painted from tokens, and group items laid out as blocks until their tags register |
+| `@kimen/tokens/css/anchor-button` | Optional button styling for native `<a href data-ki-button>` links. Load it alongside `css/core` and `css/ki-button`, or alongside the full token sheet. |
 | `@kimen/tokens/css` | The full sheet, the simple alternative to the core and the tag sheets: every `--ki-*` token of the onmars default theme in one stylesheet |
 | `@kimen/tokens/css/material3` | The Material 3 reference theme: its overrides of the default theme, opt-in via `data-ki-theme` |
 | `@kimen/tokens/css/onmars-fonts.css` | Optional Instrument Sans and Newsreader for onmars v2 |

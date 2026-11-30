@@ -600,6 +600,31 @@ export default defineConfig({
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
         }),
+        nativeAnchorWithoutJavaScript: defineBrowserCommand(async ({ page }, css: string) => {
+          const browser = page.context().browser();
+          if (browser === null) throw new Error('Expected a Playwright browser');
+          const context = await browser.newContext({
+            javaScriptEnabled: false,
+            colorScheme: 'light',
+          });
+          try {
+            const staticPage = await context.newPage();
+            await staticPage.setContent(`<!doctype html>
+              <html lang="en"><title>Get started</title><style>${css}</style>
+              <a href="#start" data-ki-button="primary">Start with your agents</a>
+              <h1 id="start">Get started</h1>
+              <script>document.querySelector('a').remove()</script></html>`);
+            const link = staticPage.getByRole('link', { name: 'Start with your agents' });
+            const appearance = await link.evaluate((element) => {
+              const style = getComputedStyle(element);
+              return [style.display, style.textDecorationLine, style.backgroundColor];
+            });
+            await link.click();
+            return { appearance, destination: new URL(staticPage.url()).hash };
+          } finally {
+            await context.close();
+          }
+        }),
         setMousePressed: defineBrowserCommand(async ({ iframe, page }, selector: string | null) => {
           if (selector === null) {
             await page.mouse.up();

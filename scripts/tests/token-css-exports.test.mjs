@@ -23,6 +23,8 @@ test('token stylesheet exports resolve in TypeScript 6 and at runtime', async (t
     'css/tokens.css': 'dist/css/tokens.css',
     'css/base': 'dist/css/base.css',
     'css/base.css': 'dist/css/base.css',
+    'css/anchor-button': 'css/anchor-button.css',
+    'css/anchor-button.css': 'css/anchor-button.css',
     'css/core': 'dist/css/core.css',
     'css/core.css': 'dist/css/core.css',
     'css/material3': 'dist/css/tokens.material3.css',

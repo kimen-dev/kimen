@@ -34,6 +34,11 @@ export default [
     limit: `${tokenStylesheets.base} B`,
   },
   {
+    name: 'native anchor button stylesheet',
+    path: 'css/anchor-button.css',
+    limit: '1550 B',
+  },
+  {
     name: 'core tokens stylesheet',
     path: 'dist/css/core.css',
     limit: `${tokenSheets.core} B`,

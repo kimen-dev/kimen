@@ -1186,6 +1186,26 @@ content and label lines of this two-line choice.
 </ki-button>
 ```
 
+## Links that must work without JavaScript
+
+Load the anchor stylesheet with the button tokens in the page CSS. If you
+already load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.
+
+```css
+@import '@kimen/tokens/css/core';
+@import '@kimen/tokens/css/ki-button';
+@import '@kimen/tokens/css/anchor-button';
+```
+
+```html
+<a href="/start" data-ki-button="primary" data-ki-size="lg">Get started</a>
+```
+
+The anchor follows its `href` on click or Enter. Size defaults to `md`
+and tone to `neutral`. When adding an inline SVG or `ki-icon` child, wrap
+the label in a `span` to match the button's icon spacing. For disabled,
+loading, or toggle actions, use `ki-button`.
+
 Attributes:
 - `command` ("close" | "request-close" | "show-modal" | undefined): Dialog action to run for `commandfor`. Use `show-modal` to open, `close` for direct dismissal, or `request-close` for guarded dismissal. Choose a command for local dialog control and omit it for other actions.
 - `commandfor` (string | undefined): ID of a ki-dialog in the same document or shadow tree as this button. Set it together with `command` to connect a dialog declaratively.
@@ -10381,9 +10401,9 @@ shows nothing.
 
 ## Settings row
 
-Set `display: block` on the host or stretch the switch across its grid cell.
-Put the current value in `slot="end"` to align it at the end of the row. The
-default slot supplies the switch name. Update the value when the switch changes.
+Stretch the switch in a grid or set `display: block` on the host. Put the
+current value in `slot="end"`. The default slot supplies the switch name and
+the value sits at the inline end. Update the value when the switch changes.
 
 ```html
 <ki-switch style="display: block" checked help-text="Get account updates by email.">

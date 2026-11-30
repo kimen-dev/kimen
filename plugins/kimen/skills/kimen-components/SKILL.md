@@ -115,9 +115,11 @@ defineCustomElements();
   links inside prose, tables of plain text) and Kimen for behaviour and
   consistent styling: buttons, form controls, dialogs, tabs, menus, alerts,
   toasts, cards, layout stacks (`ki-stack`, `ki-grid`).
-- Use one primary action per view. For navigation, set `href` on
-  `ki-button` (e.g. `<ki-button variant="primary" href="/docs">Read the docs</ki-button>`).
-  Use `loading` while a button's action is in progress.
+- Use one primary action per view. For navigation calls to action, use
+  `<a href="/docs" data-ki-button="primary">Read the docs</a>` so the
+  destination works without JavaScript. Load `@kimen/tokens/css/anchor-button`
+  with `css/core` and `css/ki-button`, or with the full token sheet.
+  Use `loading` while a `ki-button` action is in progress.
 - Status and feedback: inline persistent message → `ki-alert`; transient
   confirmation → `ki-toast` in one `ki-toaster` per page; short status text
   on an entity → `ki-badge`; progress of a task → `ki-progress`.

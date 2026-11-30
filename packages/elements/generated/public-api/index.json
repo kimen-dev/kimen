@@ -2520,6 +2520,16 @@
             "replacement": null,
             "target": "./dist/css/tokens.css"
           },
+          "./css/anchor-button": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/anchor-button.css"
+          },
+          "./css/anchor-button.css": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/anchor-button.css"
+          },
           "./css/base": {
             "deprecatedSince": null,
             "replacement": null,
@@ -2618,6 +2628,30 @@
               }
             },
             "target": "./dist/css/tokens.css"
+          },
+          "./css/anchor-button": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/anchor-button.css"
+          },
+          "./css/anchor-button.css": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/anchor-button.css"
           },
           "./css/base": {
             "declaration": "./css/css.d.ts",
@@ -5861,7 +5895,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#1b1916",
@@ -9081,7 +9114,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#ffffff",
@@ -12301,7 +12333,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#1b1916",
@@ -15521,7 +15552,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#ffffff",
@@ -18741,7 +18771,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#1b1916",
@@ -21961,7 +21990,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#ffffff",
@@ -25181,7 +25209,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#1b1916",
@@ -28401,7 +28428,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#ffffff",
@@ -31621,7 +31647,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#1b1916",
@@ -34841,7 +34866,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "1px",
                 "--ki-top-nav-trigger-radius": "10px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#ffffff",
@@ -34958,6 +34982,10 @@
               }
             },
             "target": "./dist/css/tokens.css"
+          },
+          "./css/anchor-button": {
+            "anchorButton": true,
+            "target": "./css/anchor-button.css"
           },
           "./css/base": {
             "pageContract": true,
@@ -50871,8 +50899,7 @@
                   "--ki-top-nav-menu-radius",
                   "--ki-top-nav-padding-inline",
                   "--ki-top-nav-sticky-padding-block-start",
-                  "--ki-top-nav-trigger-radius",
-                  "--ki-top-nav-wrap-padding-block-end"
+                  "--ki-top-nav-trigger-radius"
                 ]
               },
               "ki-tree": {
@@ -54098,7 +54125,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#141218",
@@ -57318,7 +57344,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#fef7ff",
@@ -60538,7 +60563,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#141218",
@@ -63758,7 +63782,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#fef7ff",
@@ -66978,7 +67001,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#141218",
@@ -70198,7 +70220,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#fef7ff",
@@ -73418,7 +73439,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#141218",
@@ -76638,7 +76658,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#fef7ff",
@@ -79858,7 +79877,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(0,0,0,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#141218",
@@ -83078,7 +83096,6 @@
                 "--ki-top-nav-padding-inline": "1rem",
                 "--ki-top-nav-sticky-padding-block-start": "0",
                 "--ki-top-nav-trigger-radius": "8px",
-                "--ki-top-nav-wrap-padding-block-end": "0.5rem",
                 "--ki-transparent-inverse": "rgba(255,255,255,0)",
                 "--ki-tree-backdrop-filter": "none",
                 "--ki-tree-bg": "#fef7ff",
@@ -108945,14 +108962,6 @@
             "required": false,
             "type": null
           },
-          "--ki-top-nav-wrap-padding-block-end": {
-            "default": "0.5rem",
-            "deprecatedSince": null,
-            "description": "Padding below the wrapped links row.",
-            "replacement": null,
-            "required": false,
-            "type": "dimension"
-          },
           "--ki-transparent-inverse": {
             "default": "#ffffff00",
             "deprecatedSince": null,
@@ -109915,5 +109924,5 @@
       }
     }
   },
-  "surfaceSha256": "aa578e37f67fa9c271536db384b218e2c1350b0f99f8e1a7973a4af6b95291f7"
+  "surfaceSha256": "fee7d9a567f6661ceddba55bb89f7f3382d8366cba57c7cd241231c3a8abd17c"
 }

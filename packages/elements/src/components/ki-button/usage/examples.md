@@ -105,3 +105,23 @@ content and label lines of this two-line choice.
   <strong>Starter</strong><br />One agent, one repository
 </ki-button>
 ```
+
+## Links that must work without JavaScript
+
+Load the anchor stylesheet with the button tokens in the page CSS. If you
+already load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.
+
+```css
+@import '@kimen/tokens/css/core';
+@import '@kimen/tokens/css/ki-button';
+@import '@kimen/tokens/css/anchor-button';
+```
+
+```html
+<a href="/start" data-ki-button="primary" data-ki-size="lg">Get started</a>
+```
+
+The anchor follows its `href` on click or Enter. Size defaults to `md`
+and tone to `neutral`. When adding an inline SVG or `ki-icon` child, wrap
+the label in a `span` to match the button's icon spacing. For disabled,
+loading, or toggle actions, use `ki-button`.

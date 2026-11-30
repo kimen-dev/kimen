@@ -355,7 +355,7 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
-test('each exported generated token stylesheet has one size budget outside the package manifest', async () => {
+test('each exported token and opt-in styling sheet has one size budget', async () => {
   const tokens = new URL('../../packages/tokens/', import.meta.url);
   const manifest = JSON.parse(await readFile(new URL('package.json', tokens), 'utf8'));
   assert.equal(Object.hasOwn(manifest, 'size-limit'), false);
@@ -366,7 +366,10 @@ test('each exported generated token stylesheet has one size budget outside the p
   const cssTargets = new Set(
     Object.values(manifest.exports)
       .map((entry) => entry.default ?? entry)
-      .filter((target) => typeof target === 'string' && target.startsWith('./dist/css/')),
+      .filter(
+        (target) =>
+          typeof target === 'string' && target.endsWith('.css') && !target.endsWith('-fonts.css'),
+      ),
   );
   const exported = [...cssTargets].flatMap((target) => {
     if (!target.includes('*')) return [target];
@@ -375,7 +378,9 @@ test('each exported generated token stylesheet has one size budget outside the p
       .filter((file) => file.startsWith(prefix) && file.endsWith(suffix))
       .map((file) => `./dist/css/${file}`);
   });
-  const sheets = limits.filter(({ path }) => typeof path === 'string' && path.startsWith('dist/'));
+  const sheets = limits.filter(
+    ({ path }) => typeof path === 'string' && !path.startsWith('size-limit/'),
+  );
   assert.deepEqual(sheets.map(({ path }) => `./${path}`).sort(), exported.sort());
   // Spec 166's page budgets measure one bundle of the sheets a page loads.
   assert.deepEqual(

@@ -83,6 +83,38 @@ A link never submits or resets a form: `type`, `name`, `value`, `toggle`
 and dialog commands do nothing while `href` is set. A disabled link drops
 its destination and leaves the Tab order, like a disabled button.
 
+### Links that must work without JavaScript
+
+Use a native anchor for navigation calls to action that need to work as soon
+as the HTML loads. Load the anchor styles in the page CSS alongside the button
+tokens.
+
+```css
+@import '@kimen/tokens/css/core';
+@import '@kimen/tokens/css/ki-button';
+@import '@kimen/tokens/css/anchor-button';
+```
+
+```html
+<a href="/start" data-ki-button="primary">Start with your agents</a>
+```
+
+The full token sheet (`@kimen/tokens/css`) can supply the tokens in place of
+the core and button sheets. Load the Material 3 sheet alongside them to use
+that theme. Both spellings, `css/anchor-button` and `css/anchor-button.css`,
+load the same styles.
+
+Choose `primary`, `secondary`, `quaternary`, `ghost`, or `outline`.
+`tertiary` is also available for legacy designs. Optional `data-ki-size`
+takes `xs`, `sm`, `md` (default), `lg`, or `xl`. Optional `data-ki-tone`
+takes `neutral` (default), `success`, or `danger`. Outline uses the same
+palette for every tone.
+
+For icons, place a decorative inline SVG or `ki-icon` beside a label wrapped
+in a `span`. Use inline SVG when the icon must display without JavaScript.
+Use native attributes such as `href` and `target` for navigation. Use
+`ki-button` for actions that need disabled, loading, or toggle states.
+
 ### Content alignment
 
 `--ki-button-justify-content` places the content along the button and

@@ -229,14 +229,11 @@ function validateStylesheets(packageName, packageSurface) {
         `${packageName}.stylesheets.${subpath}.target must match its public export`,
       );
     }
-    // The page contract (`./css/base`) consumes tokens instead of publishing
-    // them, so it carries no per-context token map — declaring one would mean
-    // it had smuggled tokens past the surface gate. See
-    // scripts/lib/css-token-surface.mjs onePageContract().
-    if (stylesheet.pageContract === true) {
+    // The opt-in style contracts consume tokens and publish no token contexts.
+    if (stylesheet.pageContract === true || stylesheet.anchorButton === true) {
       if (stylesheet.contexts !== undefined) {
         throw new TypeError(
-          `${packageName}.stylesheets.${subpath} is a page contract and must publish no token contexts`,
+          `${packageName}.stylesheets.${subpath} is a style contract and must publish no token contexts`,
         );
       }
       continue;
@@ -642,6 +639,9 @@ function compareStylesheets(before, after, path, packageName, addChange) {
     );
     if (beforeStylesheet.target !== afterStylesheet.target) {
       addChange('major', [...stylesheetPath, 'target'], 'target', packageName);
+    }
+    if (beforeStylesheet.anchorButton === true && afterStylesheet.anchorButton === true) {
+      continue;
     }
     if (beforeStylesheet.sheets !== undefined || afterStylesheet.sheets !== undefined) {
       compareTagSheets(beforeStylesheet, afterStylesheet, stylesheetPath, packageName, addChange);

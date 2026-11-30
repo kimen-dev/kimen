@@ -323,6 +323,31 @@ test('[S10] the page contract publishes no token contexts', () => {
   });
 });
 
+test('the anchor button sheet consumes public button tokens on scoped links', () => {
+  const subpath = './css/anchor-button';
+  const target = './css/anchor-button.css';
+  const token = '--ki-button-primary-neutral-rest-bg';
+  const rule = `a[href][data-ki-button="primary"] { background-color: var(${token}); }`;
+  const build = (css) =>
+    buildPublicStylesheetSurface({
+      packageExports: { [subpath]: publicExport(target) },
+      publicTokenNames: [token, '--ki-color'],
+      stylesheetSources: { [subpath]: css },
+    });
+
+  assert.deepEqual(build(`@media (hover: hover) { ${rule} }`)[subpath], {
+    anchorButton: true,
+    target,
+  });
+  assert.throws(() => build(rule.replace('] {', '], body {')), /unscoped selector/u);
+  assert.throws(() => build(rule.replace(token, '--ki-color')), /unsupported button token/u);
+  assert.throws(
+    () => build(rule.replace(token, '--ki-button-unknown')),
+    /unsupported button token/u,
+  );
+  assert.throws(() => build(rule.replace('background-color', token)), /must not publish token/u);
+});
+
 test('[S10] the page contract may only consume public tokens', () => {
   assert.throws(
     () =>

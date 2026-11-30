@@ -1,8 +1,13 @@
 const CSS_EXPORT = /^\.\/css(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?$/u;
 /** The default theme: the stylesheet every other theme overrides. */
 const DEFAULT_THEME_EXPORT = './css';
-/** The one exported stylesheet that consumes tokens instead of publishing them. */
 const PAGE_CONTRACT_EXPORT = './css/base';
+const ANCHOR_BUTTON_EXPORT = './css/anchor-button';
+const ANCHOR_BUTTON_MEDIA = new Set([
+  '@media (hover: hover)',
+  '@media (prefers-reduced-motion: no-preference)',
+  '@media (forced-colors: active)',
+]);
 const THEME_FONT_EXPORTS = new Set(['./css/onmars-fonts.css', './css/material3-fonts.css']);
 /**
  * Spec 166: the default theme split in two. The core carries every token but
@@ -276,7 +281,7 @@ function spacedPrelude(prelude) {
 }
 
 /** The top-level rules of a theme stylesheet. It has no conditional rules at all. */
-function parseRules(source, label, { allowFontFace = false } = {}) {
+function parseRules(source, label, { allowFontFace = false, allowedMedia } = {}) {
   const rules = [];
   let cursor = 0;
   while (cursor < source.length) {
@@ -293,10 +298,12 @@ function parseRules(source, label, { allowFontFace = false } = {}) {
       // a conditional rule here would be a second, divergent scheme switch.
       // The only conditional rules are the preference blocks of the modes.
       const media = spacedPrelude(prelude);
-      if (!MODE_CONTRACT.some((mode) => mode.media === media)) {
+      if (!(allowedMedia?.has(media) ?? MODE_CONTRACT.some((mode) => mode.media === media))) {
         throw new Error(`${label} contains unsupported conditional rule ${prelude}`);
       }
-      const nested = parseRules(source.slice(opening + 1, closing), `${label} ${media}`);
+      const nested = parseRules(source.slice(opening + 1, closing), `${label} ${media}`, {
+        allowedMedia: allowedMedia === undefined ? undefined : new Set(),
+      });
       rules.push({ selector, prelude, media, nested });
       cursor = closing + 1;
       continue;
@@ -856,6 +863,32 @@ function onePageContract({ subpath, target, css }) {
   return { target, pageContract: true };
 }
 
+/** Validate the opt-in sheet without treating its private mappings as public tokens. */
+function oneAnchorButtonContract({ target, css, names }) {
+  const label = `${ANCHOR_BUTTON_EXPORT} stylesheet`;
+  const rules = parseRules(stripComments(css, label), label, {
+    allowedMedia: ANCHOR_BUTTON_MEDIA,
+  });
+  for (const rule of rules.flatMap((rule) => rule.nested ?? [rule])) {
+    const selectors = splitTopLevel(rule.selector, ',', label);
+    if (selectors.some((selector) => !/^a\[href\]\[data-ki-button(?:[=\]])/u.test(selector))) {
+      throw new Error(`${label} styles an unscoped selector ${rule.prelude}`);
+    }
+    for (const [property, value] of plainDeclarations(rule.body, label)) {
+      if (property.startsWith('--ki-')) {
+        throw new Error(`${label} must not publish token ${property}`);
+      }
+      for (const [, reference] of value.matchAll(/var\(\s*(--ki-[a-z0-9-]+)/gu)) {
+        if (!reference.startsWith('--ki-button-') || !names.has(reference)) {
+          throw new Error(`${label} reads unsupported button token ${reference}`);
+        }
+      }
+    }
+  }
+  if (rules.length === 0) throw new Error(`${label} declares no anchor button styles`);
+  return { target, anchorButton: true };
+}
+
 function assertFontStylesheet(css, label) {
   const rules = parseRules(stripComments(css, label), label, { allowFontFace: true });
   if (rules.length === 0 || rules.some(({ prelude }) => prelude !== '@font-face')) {
@@ -1000,6 +1033,9 @@ export function buildPublicStylesheetSurface({
       }
       if (subpath === PAGE_CONTRACT_EXPORT) {
         return [subpath, onePageContract({ subpath, target, css })];
+      }
+      if (subpath === ANCHOR_BUTTON_EXPORT) {
+        return [subpath, oneAnchorButtonContract({ target, css, names: new Set(names) })];
       }
       const match = CSS_EXPORT.exec(subpath);
       if (match === null) throw new Error(`${subpath} is not a supported public CSS export`);
