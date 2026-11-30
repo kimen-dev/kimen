@@ -6,5 +6,35 @@
     "hoverWitness": false
   },
   "catalog": true,
-  "catalogAction": "ki-restore"
+  "catalogAction": "ki-restore",
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 4127,
+      "gzip": 646,
+      "brotli": 700
+    },
+    "mcpAppsData": {
+      "raw": 93,
+      "gzip": 24
+    },
+    "mcpAppsForm": {
+      "raw": 93,
+      "gzip": 25,
+      "brotli": 38
+    },
+    "mcpServer": {
+      "raw": 7139,
+      "gzip": 1304,
+      "brotli": 977
+    },
+    "marginal": {
+      "brotli": 12189
+    },
+    "worstCase": {
+      "brotli": 18585
+    },
+    "tokenTagSheet": {
+      "brotli": 372
+    }
+  }
 }
