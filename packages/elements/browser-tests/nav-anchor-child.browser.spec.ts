@@ -406,16 +406,25 @@ it('S26 exposes the native link and the containing tree item state', async () =>
 });
 
 it.each(['none', 'single'] as const)(
-  'S24 follows the native tree link from the decorative row icon in %s mode',
+  'S24 follows the native tree link once from the decorative row icon in %s mode',
   async (selection) => {
     const item = mount(rows.tree, marked);
     fixture.querySelector('ki-tree')?.setAttribute('selection', selection);
     item.setAttribute('icon-name', 'house');
     await expect.element(destination()).toBeVisible();
-    const clicks = interceptNavigation();
-    await preferences.setMousePressed('#nav-fixture [part="label"] ki-icon');
-    await preferences.setMousePressed(null);
-    expect(clicks[0]?.target).toBe(mountedAnchor(item));
+    const clicks: EventTarget[] = [];
+    const recordClick = (event: MouseEvent) => {
+      if (event.target) clicks.push(event.target);
+      event.preventDefault();
+    };
+    fixture.addEventListener('click', recordClick);
+    try {
+      await preferences.setMousePressed('#nav-fixture [part="label"] ki-icon');
+      await preferences.setMousePressed(null);
+      expect(clicks).toEqual([mountedAnchor(item)]);
+    } finally {
+      fixture.removeEventListener('click', recordClick);
+    }
   },
 );
 

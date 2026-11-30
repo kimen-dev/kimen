@@ -355,6 +355,7 @@ export class KiTree {
       !withinRow.includes(link) &&
       withinRow.some((part) => part instanceof HTMLElement && part.getAttribute('part') === 'label')
     ) {
+      event.stopPropagation();
       link.click();
       return;
     }
