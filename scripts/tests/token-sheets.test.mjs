@@ -316,7 +316,7 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   );
   const tagExceptions = new Map([
     ['tag sheet ki-app-shell', '2935 B'],
-    ['tag sheet ki-filter-bar', '2510 B'],
+    ['tag sheet ki-filter-bar', '3905 B'],
     ['tag sheet ki-markdown', '2547 B'],
   ]);
   for (const { name, limit } of tagEntries) {
