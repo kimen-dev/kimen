@@ -182,7 +182,15 @@ function structuredPropSchema(
   const shape = chartPropSchema(kind);
   if (!strict) return { ...shape };
   // Strict tools cannot declare record keys that come from the dataset.
-  // Inline rows travel as JSON text and pass the same closed runtime guard.
+  // The runtime guard validates those records after decoding their JSON text.
+  if (kind === 'chart-statuses') {
+    return {
+      type: 'string',
+      pattern: NON_BLANK,
+      description:
+        'JSON-encoded record keyed by status, with label and success, warning, danger or none tone.',
+    };
+  }
   if (kind === 'chart-data' && 'anyOf' in shape) {
     return {
       anyOf: [
@@ -257,7 +265,7 @@ function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknow
       };
       for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
         const shape =
-          profile === 'chart-data'
+          profile === 'chart-data' || profile === 'chart-statuses'
             ? structuredPropSchema(profile, strict)
             : strict
               ? lowerChartShape(chartPlotProfile(profile))

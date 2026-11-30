@@ -4,7 +4,7 @@
 
 ## When to use
 
-Compare categories, trends, relationships, distributions, scores or flows.
+Compare categories, show a trend, relate two measures or show parts of a whole.
 
 ## When not to use
 
@@ -81,39 +81,13 @@ Object.assign(chart, {
 
 For a tracker, use the same row and column channels with
 `color: { field: 'state' }`. Declare `statuses`, for example
-`[{ key: 'up', label: 'Operational', tone: 'success' }]`. A row can
+`{ up: { label: 'Operational', tone: 'success' } }`. A row can
 also carry a short summary selected by the `summary` field.
 
 For a bar list, use a category in `x` and a quantity in `y`. Add
 `hrefField: { field: 'url' }` to turn destinations in the dataset into
 links. In catalog specs use `'href-field'`. The host's URL policy
 applies to each destination.
-
-## Advanced plots
-
-Each plot has its own set of channels and options. Assign structured values
-as element properties or pass them in the guarded catalog props.
-
-| Type | Input and options |
-| --- | --- |
-| `funnel` | Ordinal or nominal x stages and nonnegative quantitative y amounts. The first occurrence orders the stages. `highlight` emphasizes a stage. View data includes the share of the first stage, conversion from the previous stage and drop-off. |
-| `histogram` | Raw quantitative x measurements. Set `bins` (1–100, default 10) or `bin-width`. A fixed `domain` is an increasing pair of endpoints. Each interval includes its lower bound and the last includes its upper bound. Up to eight `markers` annotate reference values and appear in View data. |
-| `combo` | Category x, quantitative y and `line: { field, label }`. Both marks inherit the y unit and use the same zero-based scale. A missing line value leaves a gap. Repeated observations of the line field in a category are averaged. |
-| `radar` | Category x names scores and `color.field` identifies two or three items. Supply five to eight complete quantitative y scores per item and list each score name once in `axes`, in display order. The range is zero to `max`, which defaults to 100. |
-| `sankey` | Up to 64 `nodes` with `id`, `label` and integer `column`, and up to 200 positive `links` with `source`, `target` and `value`. Links flow to later columns. `highlight` names a node by ID or label. The keyboard reaches both nodes and links. |
-
-```js
-Object.assign(chart, {
-  type: 'histogram',
-  heading: 'Response times',
-  description: 'Half of the responses took between 20 and 30 milliseconds.',
-  data: { rows: [0, 10, 20, 30].map((ms) => ({ ms })) },
-  x: { field: 'ms', type: 'quantitative' },
-  binWidth: 10,
-  domain: [0, 30],
-  markers: [{ label: 'Median', value: 15 }],
-});
-```
 
 ## Token stylesheets
 
@@ -124,38 +98,27 @@ Object.assign(chart, {
 
 ## Attributes
 
-- `bin-width` (number | undefined): Positive histogram interval width. Takes precedence over bins.
-- `bins` (number | undefined): Histogram bin count when bin-width is omitted. Defaults to 10.
 - `center-label` (string | undefined): Optional caption underneath the donut total.
 - `chart-role-label` (string, default 'chart'): Accessible description of the group role. Defaults to chart.
-- `conversion-label` (string, default 'Continue'): Funnel conversion label.
-- `count-label` (string, default 'Count'): Histogram count column label.
 - `dense-label` (string, default 'This chart has too many cells to plot. Open View data to read the values.'): Message for a matrix too large to plot.
 - `description` (string, required): Finding the chart communicates.
-- `drop-off-label` (string, default 'Drop-off'): Funnel drop-off label.
 - `empty-label` (string, default 'No data to display'): Message when no rows can be plotted. Defaults to No data to display.
 - `heading` (string, required): Name of the chart.
 - `heading-level` (number, default 3): Heading level in the surrounding document. Defaults to 3.
 - `hide-data-label` (string, default 'Hide data'): Open data action label. Defaults to Hide data.
 - `high-label` (string | undefined): Heatmap scale caption at the highest value. Defaults to the formatted maximum.
-- `highlight` (string | undefined): Bar, ranked or funnel category to emphasize, or Sankey node ID or name.
+- `highlight` (string | undefined): Bar or bar-list category to emphasize in a single series.
 - `keyboard-label` (string, default 'Use the arrow keys to inspect values. Press Enter to select a value.'): Screen reader instructions for value inspection.
 - `legend-label` (string, default 'Legend'): Accessible name of the legend. Defaults to Legend.
 - `low-label` (string | undefined): Heatmap scale caption at the lowest value. Defaults to the formatted minimum.
-- `max` (number | undefined): Positive upper endpoint of the radar scale. Defaults to 100.
 - `missing-value-label` (string, default '—'): Fallback for missing or unrepresentable values. Defaults to an em dash.
 - `no-data-label` (string, default 'No data'): Words for an unreported matrix coordinate. Defaults to No data.
 - `orientation` ("horizontal" | "vertical", default 'vertical'): Bar direction. Use horizontal for long category labels. Defaults to vertical.
 - `other-label` (string, default 'Other'): Label for combined categories. Defaults to Other.
-- `range-label` (string, default 'Range'): Histogram range column label.
-- `reference-label` (string, default 'Reference value'): Histogram reference measurement column label.
-- `share-label` (string, default 'Share'): Share label for donut, funnel and Sankey. Defaults to Share.
-- `source-label` (string, default 'Source'): Sankey source column label.
+- `share-label` (string, default 'Share'): Donut share column label. Defaults to Share.
 - `stacked` (boolean, default false): Stack bar segments within a category. Defaults to false.
-- `target-label` (string, default 'Target'): Sankey destination column label.
 - `total-label` (string, default 'Total'): Combined stack value label. Defaults to Total.
-- `type` ("area" | "bar" | "bar-list" | "combo" | "donut" | "funnel" | "heatmap" | "histogram" | "line" | "radar" | "sankey" | "scatter" | "tracker", required): Plot form.
-- `value-label` (string, default 'Value'): Sankey flow volume column label.
+- `type` ("area" | "bar" | "bar-list" | "donut" | "heatmap" | "line" | "scatter" | "tracker", required): Plot form.
 - `view-data-label` (string, default 'View data'): Disclosed data action label. Defaults to View data.
 
 ## Slots
@@ -243,6 +206,7 @@ None.
 - `--ki-table-header-bg`: Column header surface, including when sticky. Default: `var(--ki-surface-s1)`.
 - `--ki-table-header-fg`: Column header ink. Default: `var(--ki-text-supporting)`.
 - `--ki-table-row-height-compact`: Compact data row height. Default: `var(--ki-layout-spacing-12xl)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
 - `--ki-text-tooltip-inverse`: Content ink on the inverse tooltip surface. Default: onmars `light-dark(var(--ki-color-gray-50),var(--ki-color-gray-950))`, material3 `var(--ki-color-gray-50)`.
 - `--ki-tooltip-font-size`: Font size (13px). Default: onmars `var(--ki-typography-size-caption-2)`, material3 `var(--ki-font-size-caption-2)`.
 - `--ki-tooltip-line-height`: Line height (20px). Default: onmars `var(--ki-font-line-height-para)`, material3 `var(--ki-font-line-height-caption-2)`.

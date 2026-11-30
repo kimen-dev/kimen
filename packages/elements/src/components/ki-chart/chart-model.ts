@@ -19,7 +19,7 @@ import type {
   ChartMarker,
   ChartSankeyLink,
   ChartSankeyNode,
-  ChartStatus,
+  ChartStatuses,
   ChartType,
   ChartValue,
   MeasureChannel,
@@ -44,7 +44,7 @@ export interface ChartInputs {
   color?: ChartField | MeasureChannel | undefined;
   allowedUrlOrigins?: readonly string[] | undefined;
   hrefField?: ChartField | undefined;
-  statuses?: readonly ChartStatus[] | undefined;
+  statuses?: ChartStatuses | undefined;
   summary?: ChartField | undefined;
   line?: ChartLine | undefined;
   domain?: ChartDomain | undefined;
@@ -84,7 +84,7 @@ export function prepareChart(
   palette: Map<ChartValue, number>,
   otherLabel: string,
 ): ChartModel | undefined {
-  const { type, x, y, color } = input;
+  const { type, x, y, color, statuses } = input;
   if (type === 'sankey') {
     const graph = sankeyGraph(input.nodes ?? [], input.links ?? []);
     return (
@@ -125,7 +125,7 @@ export function prepareChart(
     if (
       !color ||
       (type === 'heatmap' && !('type' in color)) ||
-      (type === 'tracker' && !Array.isArray(input.statuses))
+      (type === 'tracker' && (!statuses || Array.isArray(statuses)))
     )
       return undefined;
     return {
@@ -138,7 +138,7 @@ export function prepareChart(
         x,
         y,
         color,
-        type === 'tracker' ? input.statuses : undefined,
+        type === 'tracker' ? statuses : undefined,
         input.summary,
       ),
     };

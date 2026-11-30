@@ -63,6 +63,8 @@ export type ChartPropShape =
       properties: Record<string, ChartPropShape>;
       required: readonly string[];
       additionalProperties: false | ChartPropShape;
+      propertyNames?: ChartPropShape;
+      minProperties?: number;
     }
   | { anyOf: readonly ChartPropShape[] };
 
@@ -170,15 +172,14 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-color': { anyOf: [field, measure] },
   'chart-period': { anyOf: [category, date] },
   'chart-statuses': {
-    type: 'array',
-    minItems: 1,
-    items: object(
-      {
-        key: nonBlank,
-        label: nonBlank,
-        tone: enumeration(...measurementTones, 'none'),
-      },
-      ['key', 'label', 'tone'],
+    type: 'object',
+    properties: {},
+    required: [],
+    propertyNames: nonBlank,
+    minProperties: 1,
+    additionalProperties: object(
+      { label: nonBlank, tone: enumeration(...measurementTones, 'none') },
+      ['label', 'tone'],
     ),
   },
   'meter-thresholds': {
@@ -262,17 +263,21 @@ function accepts(data: unknown, shape: ChartPropShape): boolean {
         data.length <= (shape.maxItems ?? Infinity) &&
         data.every((item) => accepts(item, shape.items))
       );
-    case 'object':
+    case 'object': {
       if (data === null || typeof data !== 'object' || Array.isArray(data)) return false;
+      const entries = Object.entries(data);
       return (
+        entries.length >= (shape.minProperties ?? 0) &&
         shape.required.every((name) => Object.hasOwn(data, name)) &&
-        Object.entries(data).every(([name, value]) => {
+        entries.every(([name, value]) => {
+          if (shape.propertyNames && !accepts(name, shape.propertyNames)) return false;
           const rule = Object.hasOwn(shape.properties, name)
             ? shape.properties[name]
             : shape.additionalProperties;
           return Boolean(rule && accepts(value, rule));
         })
       );
+    }
   }
 }
 

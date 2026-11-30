@@ -5,11 +5,11 @@
 - A meter has a finite `min` and `max` with defaults 0 and 100. An invalid range uses 0 to 100. The visual level, the printed value and the accessible value clamp together. The catalog requires `label` and `value`.
 - `variant` is bar, bullet or gauge. Bullet takes up to two distinct, interior, comma-separated `bands` and an optional `target`. Gauge takes an optional target. Targets clamp to the limits. The meter exposes target values with the localizable `target-label`.
 - `thresholds` is an optional property containing closed records with an inclusive `at` value, a success, warning or danger `tone`, and `status` words. The highest reached threshold within the range supplies the state. Later records win ties. Explicit nonblank `status` and its `tone` take precedence. A state tone requires words and displays a corresponding icon. Thresholds add automatic state labels to the card's explicit tone and status.
-- The printed level includes `unit`. Meter state is also part of its accessible value text. The component is read-only and has no Tab stop or form participation.
+- The printed level preserves measurement precision and includes `unit`. Meter state is also part of its accessible value text. The component is read-only and has no Tab stop or form participation.
 
 ## Derived from
 
-- Track, fill and gauge strokes derive from `ki-progress`. The default fill uses the primary chart mark. Bullet bands derive from neutral surface levels, and the marker derives from `ki-indicator` and its surrounding ink.
+- Track, fill and gauge strokes derive from `ki-progress`. The default fill uses the primary chart mark. Bullet bands derive from neutral surface levels, and the marker derives from `ki-indicator`. A token-backed track outline and a two-ink target keep the range and reference visible against adjacent paint.
 - State ink derives from `ki-status`, state icons from `ki-icon`, and level typography from `ki-progress` and `ki-stat`.
 
 ## Gherkin Scenarios

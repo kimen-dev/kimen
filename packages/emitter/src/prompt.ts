@@ -78,7 +78,7 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
     case 'chart-field':
       return '{"field":"category"}';
     case 'chart-statuses':
-      return '[{"key":"ok","label":"Operational","tone":"success"}]';
+      return '{"ok":{"label":"Operational","tone":"success"}}';
     case 'meter-thresholds':
       return '[{"at":90,"tone":"warning","status":"Near limit"}]';
     case 'chart-axes':

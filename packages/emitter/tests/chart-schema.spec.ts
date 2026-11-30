@@ -82,7 +82,29 @@ it.each(['draft-2020-12', 'openai-strict'] as const)(
     expect(meter).toContain('"enum":["bar","bullet","gauge"]');
     expect(meter).toContain('"enum":["success","warning","danger"]');
     const chart = JSON.stringify(defs['ki-chart']);
-    expect(chart).toContain('"enum":["success","warning","danger","none"]');
+    const branches = (
+      defs['ki-chart']?.properties['props'] as {
+        anyOf: { properties: Record<string, unknown> }[];
+      }
+    ).anyOf;
+    const branch = (type: string) =>
+      branches.find(({ properties }) => JSON.stringify(properties['type']).includes(`"${type}"`))
+        ?.properties;
+    expect(branch('heatmap')).toHaveProperty('dense-label');
+    expect(branch('tracker')).toHaveProperty('dense-label');
+    expect(branch('bar')).not.toHaveProperty('dense-label');
+    expect(branch('tracker')?.['statuses']).toMatchObject(
+      target === 'openai-strict'
+        ? { type: 'string' }
+        : {
+            type: 'object',
+            additionalProperties: {
+              additionalProperties: false,
+              required: ['label', 'tone'],
+              properties: { tone: { enum: ['success', 'warning', 'danger', 'none'] } },
+            },
+          },
+    );
     expect(chart).toContain('"const":"heatmap"');
     expect(chart).toContain('"const":"bar-list"');
     expect(chart).toContain('"const":"tracker"');

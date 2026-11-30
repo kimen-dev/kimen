@@ -88,9 +88,13 @@ export interface ChartSankeyLink {
 export type ChartSourceResolver = (source: string) => readonly ChartDatum[] | undefined;
 
 export interface ChartStatus {
-  key: string;
   label: string;
   tone: (typeof measurementTones)[number] | 'none';
+}
+
+// eslint-disable-next-line @typescript-eslint/consistent-indexed-object-style -- Stencil flattens a Record alias to its type arguments in generated API docs.
+export interface ChartStatuses {
+  readonly [key: string]: ChartStatus;
 }
 
 interface ChartProfiles {
@@ -98,7 +102,7 @@ interface ChartProfiles {
   'chart-category': CategoryChannel;
   'chart-position': PositionChannel;
   'chart-period': CategoryChannel | DateChannel;
-  'chart-statuses': readonly ChartStatus[];
+  'chart-statuses': ChartStatuses;
   'chart-measure': MeasureChannel;
   'chart-scale-measure': ScaleMeasureChannel;
   'chart-field': ChartField;

@@ -81,6 +81,7 @@ None.
 
 ## CSS custom properties
 
+- `--ki-data-graphic-hairline`: Data graphic hairline. Default: `var(--ki-chart-metric-hairline)`.
 - `--ki-meter-bullet-radius`: Bullet corners. Default: `var(--ki-radius-component-xxs)`.
 - `--ki-meter-bullet-size`: Bullet track thickness. Default: `var(--ki-space-xl)`.
 - `--ki-meter-danger-color`: Danger fill. Default: `var(--ki-text-danger-high-em)`.
@@ -97,6 +98,7 @@ None.
 - `--ki-meter-track-size`: Bar thickness. Default: `var(--ki-space-md)`.
 - `--ki-meter-warning-color`: Warning fill. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
+- `--ki-surface-s0`: semantic color for surface s0. Default: onmars `light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))`, material3 `light-dark(#fef7ff,#141218)`.
 - `--ki-surface-s2`: semantic color for surface s2. Default: onmars `light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))`, material3 `light-dark(#f3edf7,#211f26)`.
 - `--ki-surface-s3`: semantic color for surface s3. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))`, material3 `light-dark(#ece6f0,#2b2930)`.
 - `--ki-surface-s4`: semantic color for surface s4. Default: onmars `light-dark(var(--ki-color-gray-300),var(--ki-color-dark-600))`, material3 `light-dark(#e6e0e9,#36343b)`.

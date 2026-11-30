@@ -3,13 +3,25 @@ import { chartValue, positionValue } from './chart-format';
 import type { PlotContext, PlotTarget } from './chart-layout';
 import { extent, linear, nextIndex, type Point } from './chart-math';
 import { svg, type SvgChild } from './chart-svg';
-import type { ChartChannel, ChartDatum, ChartField, ChartStatus, ChartValue } from './chart-types';
+import type {
+  ChartChannel,
+  ChartDatum,
+  ChartField,
+  ChartStatus,
+  ChartStatuses,
+  ChartValue,
+} from './chart-types';
+
+interface GridStatus extends ChartStatus {
+  key: string;
+  mark: string;
+}
 
 interface GridCell {
   column: ChartValue;
   row: ChartValue;
   datum?: Datum;
-  status?: ChartStatus;
+  status?: GridStatus;
 }
 
 export interface GridData {
@@ -22,7 +34,9 @@ export interface GridData {
 
 const GRID_CELL_LIMIT = 4096;
 const CELL_HEIGHT = 28;
-const ROW_HEIGHT = 54;
+const ROW_LABEL_HEIGHT = 24;
+const ROW_GAP = 2;
+const EMPTY_MARK = '/';
 const AXIS_HEIGHT = 24;
 const EMPTY = 'var(--ki-surface-s2)';
 
@@ -31,13 +45,18 @@ export function prepareGrid(
   x: ChartChannel,
   y: ChartChannel,
   color: ChartField,
-  statuses?: readonly ChartStatus[],
+  statuses?: ChartStatuses,
   summary?: ChartField,
 ): GridData {
   const columns = new Set<ChartValue>();
   const matrix = new Map<ChartValue, Map<ChartValue, ChartDatum[]>>();
   const summaries = new Map<ChartValue, string>();
-  const statusByKey = new Map(statuses?.map((status) => [status.key, status]));
+  const statusByKey = new Map(
+    Object.entries(statuses ?? {}).map(([key, status], index) => [
+      key,
+      { ...status, key, mark: String(index + 1) },
+    ]),
+  );
   const read = (row: ChartDatum, field: string) =>
     Object.hasOwn(row, field) ? row[field] : undefined;
   for (const datum of data) {
@@ -73,7 +92,8 @@ export function prepareGrid(
         const key = read(last, color.field);
         const status = typeof key === 'string' ? statusByKey.get(key) : undefined;
         if (
-          status?.label.trim() &&
+          typeof status?.label === 'string' &&
+          status.label.trim() &&
           ['success', 'warning', 'danger', 'none'].includes(status.tone)
         ) {
           cell.status = status;
@@ -131,14 +151,19 @@ export function gridIndex(
   return forward ? (column + 1 < columns ? index + 1 : index) : column ? index - 1 : index;
 }
 
-export function gridHeight(grid: GridData, tracker: boolean): number {
-  return grid.rows.length * (tracker ? ROW_HEIGHT : CELL_HEIGHT) + AXIS_HEIGHT;
+const cellHeight = (minTargetSize: number) => Math.max(CELL_HEIGHT, minTargetSize);
+const rowHeight = (tracker: boolean, minTargetSize: number) =>
+  cellHeight(minTargetSize) + (tracker ? ROW_LABEL_HEIGHT + ROW_GAP : 0);
+
+export function gridHeight(grid: GridData, tracker: boolean, minTargetSize = 24): number {
+  return grid.rows.length * rowHeight(tracker, minTargetSize) + AXIS_HEIGHT;
 }
 
 interface GridLegendEntry {
   color: string;
   label: string;
-  tone: ChartStatus['tone'] | undefined;
+  tone?: ChartStatus['tone'];
+  mark: string;
 }
 
 export function gridLegend(
@@ -151,16 +176,17 @@ export function gridLegend(
 ): GridLegendEntry[] {
   const domain = extent(grid.cells.flatMap(({ datum }) => (datum ? [datum.value] : [])));
   const missing = grid.cells.some(({ datum }) => !datum);
-  const empty = { color: EMPTY, label: noData, tone: undefined };
+  const empty = { color: EMPTY, label: noData, mark: EMPTY_MARK };
   if (tracker) {
     const statuses = new Map(
       grid.cells.flatMap(({ status }) => (status ? [[status.key, status]] : [])),
     );
     return [
-      ...[...statuses.values()].map(({ label, tone }) => ({
+      ...[...statuses.values()].map(({ label, tone, mark }) => ({
         label,
         color: trackerInk(tone),
         tone,
+        mark,
       })),
       ...(missing ? [empty] : []),
     ];
@@ -169,7 +195,7 @@ export function gridLegend(
     ...(grid.cells.some(({ datum }) => datum)
       ? Array.from({ length: 6 }, (_, index) => ({
           color: sequenceInk(index + 1),
-          tone: undefined,
+          mark: String(index + 1),
           label:
             index === 0
               ? low?.trim().length
@@ -210,6 +236,7 @@ export function drawGrid(
   tracker: boolean,
   noData: string,
   measureText: (value: number) => string,
+  minTargetSize = 24,
 ): { width: number; marks: SvgChild; targets: PlotTarget[] } {
   const { columns, rows, cells, summaries } = grid;
   const { rtl, xText } = context;
@@ -217,9 +244,10 @@ export function drawGrid(
   const left = tracker
     ? 0
     : Math.min(144, Math.max(52, ...rows.map((row) => rowText(row).length * 7 + 12)));
-  const width = Math.max(context.width, left + columns.length * 24);
+  const width = Math.max(context.width, left + columns.length * minTargetSize);
   const band = (width - left) / columns.length;
-  const rowHeight = tracker ? ROW_HEIGHT : CELL_HEIGHT;
+  const height = cellHeight(minTargetSize);
+  const rowSize = rowHeight(tracker, minTargetSize);
   const plotX = (value: number) => (rtl ? width - value : value);
   const start = rtl ? 'end' : 'start';
   const end = rtl ? 'start' : 'end';
@@ -235,7 +263,7 @@ export function drawGrid(
         'text',
         {
           x: plotX(tracker ? 0 : left - 8),
-          y: index * rowHeight + 17,
+          y: index * rowSize + 17,
           class: 'tick',
           direction: 'ltr',
           'text-anchor': tracker ? start : end,
@@ -247,7 +275,7 @@ export function drawGrid(
           'text',
           {
             x: plotX(width),
-            y: index * rowHeight + 17,
+            y: index * rowSize + 17,
             class: 'direct',
             direction: 'ltr',
             'text-anchor': end,
@@ -260,25 +288,52 @@ export function drawGrid(
     const col = index % columns.length;
     const row = Math.floor(index / columns.length);
     const x = rtl ? width - left - (col + 1) * band : left + col * band;
-    const y = row * rowHeight + (tracker ? 24 : 0);
+    const y = row * rowSize + (tracker ? ROW_LABEL_HEIGHT : 0);
+    const cx = x + band / 2;
+    const cy = y + height / 2;
     const step = sequentialStep(cell.datum?.value, domain);
     const text = gridText(cell, tracker, noData, measureText);
     targets.push({
-      point: [x + band / 2, y + CELL_HEIGHT / 2],
+      point: [cx, cy],
       title: `${rowText(cell.row)} · ${xText(cell.column)}`,
       values: cell.datum ? [cell.datum] : [],
       text,
-      box: [x, y, band, CELL_HEIGHT],
+      rowSummary: summaries.get(cell.row),
+      box: [x, y, band, height],
     });
-    return svg('rect', {
-      class: index === active ? 'cell point-active' : 'cell',
-      x: x + 1,
-      y: y + 1,
-      width: band - 2,
-      height: CELL_HEIGHT - 2,
-      rx: 3,
-      fill: tracker ? trackerInk(cell.status?.tone) : sequenceInk(step),
-    });
+    const mark = cell.status?.mark ?? String(step);
+    return svg(
+      'g',
+      { class: cell.datum ? undefined : 'cell-empty' },
+      svg('rect', {
+        class: index === active ? 'cell point-active' : 'cell',
+        x: x + 1,
+        y: y + 1,
+        width: band - 2,
+        height: height - 2,
+        rx: 3,
+        fill: tracker ? trackerInk(cell.status?.tone) : sequenceInk(step),
+      }),
+      cell.datum
+        ? svg(
+            'text',
+            {
+              class: tracker ? 'cell-status' : 'cell-step',
+              x: cx,
+              y: cy,
+              'text-anchor': 'middle',
+              'dominant-baseline': 'central',
+              direction: 'ltr',
+              textLength: mark.length > 2 ? Math.min(band - 6, mark.length * 7) : undefined,
+              lengthAdjust: mark.length > 2 ? 'spacingAndGlyphs' : undefined,
+            },
+            mark,
+          )
+        : svg('path', {
+            class: 'cell-pattern',
+            d: `M${String(cx - 4)} ${String(cy + 4)}l8 -8`,
+          }),
+    );
   });
   const stride = Math.max(
     1,
@@ -291,7 +346,7 @@ export function drawGrid(
       'text',
       {
         x: plotX(tracker ? (first ? 0 : width) : left + (index + 0.5) * band),
-        y: rows.length * rowHeight + 16,
+        y: rows.length * rowSize + 16,
         class: 'tick',
         direction: 'ltr',
         'text-anchor': tracker ? (first ? start : end) : 'middle',

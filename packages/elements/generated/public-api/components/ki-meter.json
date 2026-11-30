@@ -91,6 +91,14 @@
       }
     },
     "cssProperties": {
+      "--ki-data-graphic-hairline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Data graphic hairline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-meter-bullet-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -215,6 +223,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "dimension used by the progress component for linear radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s0.",
         "replacement": null,
         "required": false,
         "type": null

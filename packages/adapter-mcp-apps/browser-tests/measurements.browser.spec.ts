@@ -41,7 +41,7 @@ it('S21 renders a tracker from a structured spec and rejects a tone outside its 
     ...grid,
     type: 'tracker',
     color: { field: 'status' },
-    statuses: [{ key: 'down', label: 'Outage', tone: 'danger' }],
+    statuses: { down: { label: 'Outage', tone: 'danger' } },
   };
   expect(renderUiSpec(spec('ki-chart', tracker), { surface }).ok).toBe(true);
   await expect
@@ -49,7 +49,7 @@ it('S21 renders a tracker from a structured spec and rejects a tone outside its 
       () => surface.firstElementChild?.shadowRoot?.querySelector('[part="legend"]')?.textContent,
     )
     .toContain('Outage');
-  const invalid = { ...tracker, statuses: [{ ...tracker.statuses[0], tone: 'info' }] };
+  const invalid = { ...tracker, statuses: { down: { ...tracker.statuses.down, tone: 'info' } } };
   expect(renderUiSpec(spec('ki-chart', invalid), { surface }).ok).toBe(false);
 });
 

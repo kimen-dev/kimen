@@ -1,4 +1,4 @@
-import type { ChartChannel, ChartDatum, ChartStatus, ChartType } from './chart-types';
+import type { ChartChannel, ChartDatum, ChartType } from './chart-types';
 
 const comparisons = [
   { period: 'Mon', team: 'Platform', value: 1250 },
@@ -138,11 +138,11 @@ export const chartExamples = {
     y: { field: 'team', type: 'nominal' },
     color: { field: 'state' },
     summary: { field: 'summary' },
-    statuses: [
-      { key: 'ok', label: 'Operational', tone: 'success' },
-      { key: 'slow', label: 'Degraded', tone: 'warning' },
-      { key: 'down', label: 'Outage', tone: 'danger' },
-    ] satisfies ChartStatus[],
+    statuses: {
+      ok: { label: 'Operational', tone: 'success' },
+      slow: { label: 'Degraded', tone: 'warning' },
+      down: { label: 'Outage', tone: 'danger' },
+    },
     data: {
       rows: [
         { period: 'Mon', team: 'API', state: 'ok', summary: '99.98%' },

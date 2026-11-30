@@ -123,7 +123,7 @@ Feature: Read and select chart values
 
   # S21
   Scenario: Guard the new plot channels and vocabulary
-    Given a chart specification using a tracker tone or channel outside its contract
+    Given a chart specification using a tracker tone, channel or setting outside its plot contract
     When the guarded renderer validates the specification
     Then it refuses the incompatible settings
 

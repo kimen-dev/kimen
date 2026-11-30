@@ -1,3 +1,4 @@
+import { formatExactNumber } from '../../utils/format-exact-number';
 import { parseFormatDate } from '../../utils/format-date';
 import type { ChartChannel, ChartValue } from './chart-types';
 
@@ -27,6 +28,10 @@ export function channelFormatter(
   try {
     if (channel.type === 'quantitative') {
       const options = channel.format;
+      if (!compact && !options) {
+        const exact = formatExactNumber(locale);
+        return (value) => exact(Number(value));
+      }
       const style = options?.style ?? (options?.currency ? 'currency' : 'decimal');
       if (compact === 'precise') {
         const exact = { ...options, style, maximumSignificantDigits: 17 } as const;

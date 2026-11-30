@@ -67,7 +67,7 @@ Object.assign(chart, {
 
 For a tracker, use the same row and column channels with
 `color: { field: 'state' }`. Declare `statuses`, for example
-`[{ key: 'up', label: 'Operational', tone: 'success' }]`. A row can
+`{ up: { label: 'Operational', tone: 'success' } }`. A row can
 also carry a short summary selected by the `summary` field.
 
 For a bar list, use a category in `x` and a quantity in `y`. Add

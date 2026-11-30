@@ -172,7 +172,7 @@ it('S21 renders the new structured chart forms and rejects incompatible channels
     y: { field: 'service', type: 'nominal' },
     data: { rows: [{ day: 'Thu', service: 'API', status: 'down', runs: 15 }] },
   };
-  const statuses = [{ key: 'down', label: 'Outage', tone: 'danger' }];
+  const statuses = { down: { label: 'Outage', tone: 'danger' } };
   const tracker = { ...grid, type: 'tracker', color: { field: 'status' }, statuses };
   const heat = { ...grid, type: 'heatmap', color: { field: 'runs', type: 'quantitative' } };
   expect(renderUiSpec(spec(tracker), { surface }).ok).toBe(true);
@@ -180,11 +180,30 @@ it('S21 renders the new structured chart forms and rejects incompatible channels
   expect(renderUiSpec(spec(heat), { surface }).ok).toBe(true);
   expect(Reflect.get(surface.firstElementChild ?? {}, 'color')).toEqual(heat.color);
   expect(
-    validateUiSpec(spec({ ...tracker, statuses: [{ ...statuses[0], tone: 'info' }] })).ok,
+    validateUiSpec(spec({ ...tracker, statuses: { down: { ...statuses.down, tone: 'info' } } })).ok,
   ).toBe(false);
   expect(validateUiSpec(spec({ ...tracker, y: props.y })).ok).toBe(false);
   expect(validateUiSpec(spec({ ...heat, color: tracker.color })).ok).toBe(false);
+  expect(
+    validateUiSpec(spec({ ...tracker, statuses: { down: { ...statuses.down, extra: true } } })).ok,
+  ).toBe(false);
+  expect(validateUiSpec(spec({ ...tracker, statuses: [statuses.down] })).ok).toBe(false);
+  expect(validateUiSpec(spec({ ...tracker, statuses: {} })).ok).toBe(false);
+  expect(validateUiSpec(spec({ ...tracker, statuses: { ' ': statuses.down } })).ok).toBe(false);
+  expect(validateUiSpec(spec({ ...tracker, statuses: JSON.stringify(statuses) })).ok).toBe(true);
+  expect(validateUiSpec(spec({ ...heat, 'dense-label': 'Too many cells' })).ok).toBe(true);
+  expect(validateUiSpec(spec({ ...tracker, 'dense-label': 'Too many cells' })).ok).toBe(true);
 });
+
+it.each(['bar', 'line', 'area', 'scatter', 'donut', 'bar-list'])(
+  'S21 rejects dense-label outside the matrix profiles (%s)',
+  (type) => {
+    const x = type === 'scatter' ? { field: 'latency', type: 'quantitative' } : props.x;
+    const plot = { ...props, type, x };
+    expect(validateUiSpec(spec(plot)).ok).toBe(true);
+    expect(validateUiSpec(spec({ ...plot, 'dense-label': 'Too many cells' })).ok).toBe(false);
+  },
+);
 
 it('S22 checks every ranked destination against the standard URL policy', () => {
   const ranking = (url: string) =>
