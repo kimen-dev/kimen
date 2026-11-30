@@ -290,6 +290,8 @@ interface WallLabels {
   readonly root: string;
   /** Human noun for the forbidden-key message (e.g. `a UI spec`). */
   readonly surface: string;
+  /** Names of opaque data fields within top-level envelope messages. */
+  readonly inertData?: Readonly<Record<string, string>>;
 }
 
 const SPEC_LABELS: WallLabels = { root: 'spec', surface: 'a UI spec' };
@@ -323,6 +325,7 @@ function snapshotPlainData(
     value: unknown;
     path: string;
     depth: number;
+    inert?: boolean;
     assign: (clone: unknown) => void;
   }[] = [
     {
@@ -340,7 +343,7 @@ function snapshotPlainData(
     if (item === undefined) {
       break;
     }
-    const { value, path, depth, assign } = item;
+    const { value, path, depth, inert, assign } = item;
     if (approxBytes > maxBytes) {
       issues.push({
         code: 'size-budget',
@@ -423,6 +426,7 @@ function snapshotPlainData(
             clone[childIndex] = childClone;
           },
           depth: depth + 1,
+          ...(inert === true ? { inert: true } : {}),
           path: `${path}[${String(index)}]`,
           value: child ?? null,
         });
@@ -450,7 +454,7 @@ function snapshotPlainData(
           });
           break;
         }
-        if (FORBIDDEN_KEYS.has(key)) {
+        if (FORBIDDEN_KEYS.has(key) && inert !== true) {
           issues.push({
             code: 'forbidden-key',
             message: `forbidden key "${key}" is not allowed in ${labels.surface}`,
@@ -471,9 +475,22 @@ function snapshotPlainData(
         approxBytes += key.length + 4;
         stack.push({
           assign: (childClone) => {
-            clone[key] = childClone;
+            if (key === '__proto__') {
+              Object.defineProperty(clone, key, {
+                configurable: true,
+                enumerable: true,
+                value: childClone,
+                writable: true,
+              });
+            } else {
+              clone[key] = childClone;
+            }
           },
           depth: depth + 1,
+          ...(inert === true ||
+          (depth === 1 && ownEntry(labels.inertData, path.slice(labels.root.length + 1)) === key)
+            ? { inert: true }
+            : {}),
           path: `${path}.${key}`,
           value: descriptor.value,
         });
@@ -1264,6 +1281,65 @@ function hasInlineTranscript(value: unknown): boolean {
   }
 }
 
+const ARIA_TEXT: CatalogPropConstraint = { type: 'string', description: '' };
+const ARIA_HIDDEN: CatalogPropConstraint = {
+  type: 'enum',
+  values: ['true', 'false'],
+  description: '',
+};
+const ARIA_LIVE: CatalogPropConstraint = {
+  type: 'enum',
+  values: ['off', 'polite', 'assertive'],
+  description: '',
+};
+
+/** Global accessibility semantics written only as guarded ARIA attributes. */
+export function ariaProp(name: string): CatalogPropConstraint | undefined {
+  switch (name) {
+    case 'aria-label':
+    case 'aria-description':
+      return ARIA_TEXT;
+    case 'aria-hidden':
+      return ARIA_HIDDEN;
+    case 'aria-live':
+      return ARIA_LIVE;
+    default:
+      return undefined;
+  }
+}
+
+/** Validates a catalog prop before any bindings or component references are resolved. */
+export function validateCatalogProp(
+  tag: string,
+  name: string,
+  value: string | number | boolean,
+  constraint: CatalogPropConstraint,
+): ValidationIssue | undefined {
+  const issues: ValidationIssue[] = [];
+  const path = `props.${name}`;
+  checkProp(tag, name, value, constraint, path, issues);
+  checkFormAction(tag, name, value, constraint, path, issues);
+  if (typeof value === 'string') {
+    if (
+      constraint.required === true &&
+      value.trim() === '' &&
+      !(constraint.allowEmpty === true && value === '')
+    ) {
+      return { code: 'missing-required-prop', message: `${tag} requires "${name}"`, path };
+    }
+    const violation = isUrlProp(name, constraint) ? urlViolation(value, undefined) : null;
+    if (violation !== null) {
+      return {
+        code: violation.code,
+        message: `${tag} URL prop "${name}" ${violation.reason}`,
+        path,
+        value,
+      };
+    }
+  }
+  return issues[0];
+}
+
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
   const { entries, issues, scope } = context;
   checkId(node, path, scope.ids, issues);
@@ -1281,7 +1357,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
   }
   const priorIssues = issues.length;
   for (const [name, value] of Object.entries(node.props ?? {})) {
-    const constraint = ownEntry(entry?.props, name);
+    const constraint = ownEntry(entry?.props, name) ?? ariaProp(name);
     if (entry !== undefined && constraint === undefined) {
       issues.push({
         code: 'unknown-prop',

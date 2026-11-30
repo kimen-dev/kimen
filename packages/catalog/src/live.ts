@@ -67,6 +67,7 @@ import type {
   ValidationIssue,
 } from './validate.js';
 import {
+  ariaProp,
   checkCommandTargets,
   collectedValueProp,
   createValidationScope,
@@ -208,8 +209,12 @@ export interface LiveSurfaceOptions {
   readonly batchBudgets?: Partial<LiveBatchBudgets>;
   /** The catalog schema version the agent authors against (SemVer-compatible gate). */
   readonly catalogSchemaVersion?: string;
+  /** Replaces existing mount contents only when the first non-empty batch succeeds. */
+  readonly replaceContents?: boolean;
   /** The single action channel. */
   readonly onAction?: (event: LiveActionEvent) => void;
+  /** Host-internal changes that update local state without spending the action-rate budget. */
+  readonly isLocalAction?: (event: LiveActionEvent) => boolean;
   /**
    * Receives what goes wrong between batches: once, the first action the
    * action-rate budget holds (spec 162). A rejected batch is reported in its
@@ -869,7 +874,7 @@ function applySet(
   // Every prop name is checked against the OWN declared props here, before
   // any write, instead of trusting a later view of the state (035 S20).
   for (const name of Object.keys(op.props)) {
-    if (ownEntry(entry?.props, name) === undefined) {
+    if (ownEntry(entry?.props, name) === undefined && ariaProp(name) === undefined) {
       return fail(
         `${at}.props.${name}`,
         'unknown-prop',
@@ -928,7 +933,7 @@ function applySet(
     installBlockStyles(ctx.dom.surface, node.props);
     if (
       (previous !== current || (pairedEditorSource && name === 'value')) &&
-      !writeNativeLayout(element, node.component, node.props)
+      (ariaProp(name) !== undefined || !writeNativeLayout(element, node.component, node.props))
     ) {
       writeProp(element, node.component, name, current, ctx.dom.dialogIdFor, entry);
     }
@@ -1325,15 +1330,20 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
                       noteDelivered(field, prop.name, ownEntry(data, key), components);
                     }
                   }
-                  onAction({
-                    action,
-                    data,
-                    ...(detail === undefined ? {} : { detail }),
-                    ...(model.id === undefined ? {} : { id: model.id }),
-                    path,
-                    revision: firedAt,
-                  });
+                  onAction(event);
                 };
+                const event: LiveActionEvent = {
+                  action,
+                  data,
+                  ...(detail === undefined ? {} : { detail }),
+                  ...(model.id === undefined ? {} : { id: model.id }),
+                  path,
+                  revision: firedAt,
+                };
+                if (options.isLocalAction?.(event) === true) {
+                  deliver();
+                  return;
+                }
                 gate.offer({
                   action,
                   deliver,
@@ -1624,6 +1634,9 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
           )
         : undefined;
     const focus: { replacement?: MNode } = {};
+    if (revision === 0 && options.replaceContents === true) {
+      surface.replaceChildren();
+    }
     const diverged = applyOps(live, batch.ops, {
       allowUserStateOverride,
       components,

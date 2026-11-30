@@ -503,7 +503,8 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
   };
 }
 
-function deepFreeze<T>(value: T): T {
+/** Freezes a catalog entry or definition before exposing it to callers. */
+export function deepFreeze<T>(value: T): T {
   if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
     for (const child of Object.values(value)) {
       deepFreeze(child);

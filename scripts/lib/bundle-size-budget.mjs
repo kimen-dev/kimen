@@ -266,6 +266,17 @@ const PAGE_PATTERN_SHARED_DELTAS = {
   genuiHost: { raw: 27_853, gzip: 8_289, brotli: 7_169 },
 };
 
+// Spec 263 measured after merging fb8b3ad3. These are overruns of the
+// inherited ceilings: 776 / 219 B (raw / Brotli) for the full document,
+// 476 and 459 B raw for data and form, and 1,704 / 478 B for kimen-mcp.
+// Add 64 B on raised Brotli ceilings for CI compression variance.
+const KIMEN_A2UI_LIVE_SHARED_DELTAS = {
+  mcpApps: { raw: 776, brotli: 283 },
+  mcpAppsData: { raw: 476 },
+  mcpAppsForm: { raw: 459 },
+  mcpServer: { raw: 1_704, brotli: 542 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -288,6 +299,7 @@ export function deriveBundleSizeBudgets(components) {
     INTEGRATOR_072_SHARED_DELTAS,
     PROFILE_TOKEN_SHARED_DELTAS,
     PAGE_PATTERN_SHARED_DELTAS,
+    KIMEN_A2UI_LIVE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

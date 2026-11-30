@@ -14,7 +14,7 @@ there, and an unabsorbable break retires the package without touching core.
 ## Why it is safe
 
 The adapter owns no rendering path of its own. It builds a neutral `UiSpec`
-and hands it to `renderUiSpec` from `@kimen/catalog`; the guardrail's four
+and hands it to the guarded renderer or live surface from `@kimen/catalog`; the guardrail's four
 invariants (only catalog components render, only declared actions dispatch,
 unknown props are rejected, no code path executes from message data) are
 enforced there, once. Two complementary checks prove the adapter never opens
@@ -90,6 +90,21 @@ it.
 dialog linked within the surface. Users can open and close it through the
 rendered controls in both protocol versions.
 
+## Kimen extension catalog
+
+Advertise both entries of `A2UI_RENDERER_CAPABILITIES` in your transport
+metadata. Set `createSurface.catalogId` to `KIMEN_A2UI_CATALOG_ID` for 1.0
+or `KIMEN_A2UI_V091_CATALOG_ID` for 0.9.1. A 1.0 component can also
+select it through `@catalogId` in a mixed-catalog surface. The extension
+exposes all cataloged components and native primitives using PascalCase component names, camelCase keys in `props`, `slots`
+and `events`, and `default` for the default slot.
+
+Use the generated [1.0 catalog schema](https://kimen.dev/a2ui/catalogs/kimen/v1.json) or the
+[0.9.1 catalog schema](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json). Stable model
+updates preserve focus and edits on retained components. The
+[compatibility matrix](https://github.com/kimen-dev/kimen/blob/main/packages/adapter-a2ui/COMPAT.md#kimen-extension-catalog)
+describes the wire syntax and when elements can be replaced.
+
 ## Degradation rules
 
 An A2UI message is data, never code:
@@ -111,9 +126,8 @@ An A2UI message is data, never code:
   version's vocabulary.
 - **Agents cannot run renderer functions**: every A2UI 1.0
   `callRendererFunction` is refused with `INVALID_FUNCTION_CALL`.
-- **The action set is fixed**: incremental `updateComponents` /
-  `updateDataModel` messages revise the surface without discarding it, but no
-  later update can bind an undeclared action.
+- **The action set is fixed.** Later updates can only bind actions declared
+  by the host or frozen on the first render that binds an action.
 
 Transport is caller-owned: the adapter consumes already-delivered A2UI
 messages and emits `action` and `error` messages to the supplied callbacks.

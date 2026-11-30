@@ -123,10 +123,10 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {
   assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), {
-    mcpApps: { raw: 509_550, gzip: 94_006, brotli: 76_047 },
-    mcpAppsData: { raw: 200_729, gzip: 58_315, brotli: 50_131 },
-    mcpAppsForm: { raw: 334_421, gzip: 78_097, brotli: 64_501 },
-    mcpServer: { raw: 1_817_255, gzip: 362_652, brotli: 339_157 },
+    mcpApps: { raw: 510_326, gzip: 94_006, brotli: 76_330 },
+    mcpAppsData: { raw: 201_205, gzip: 58_315, brotli: 50_131 },
+    mcpAppsForm: { raw: 334_880, gzip: 78_097, brotli: 64_501 },
+    mcpServer: { raw: 1_818_959, gzip: 362_652, brotli: 339_699 },
     genuiHost: { raw: 154_015, gzip: 38_073, brotli: 33_397 },
     tokenStylesheets: { onmars: 11_960, material3: 5_243, base: 228 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
@@ -159,10 +159,10 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
   };
 
   assert.deepEqual(deriveBundleSizeBudgets([first, second]), {
-    mcpApps: { raw: 511_750, gzip: 94_186, brotli: 76_212 },
-    mcpAppsData: { raw: 201_079, gzip: 58_315, brotli: 50_131 },
-    mcpAppsForm: { raw: 335_121, gzip: 78_097, brotli: 64_501 },
-    mcpServer: { raw: 1_818_555, gzip: 362_842, brotli: 339_332 },
+    mcpApps: { raw: 512_526, gzip: 94_186, brotli: 76_495 },
+    mcpAppsData: { raw: 201_555, gzip: 58_315, brotli: 50_131 },
+    mcpAppsForm: { raw: 335_580, gzip: 78_097, brotli: 64_501 },
+    mcpServer: { raw: 1_820_259, gzip: 362_842, brotli: 339_874 },
     genuiHost: { raw: 154_096, gzip: 38_073, brotli: 33_397 },
     tokenStylesheets: { onmars: 12_130, material3: 5_293, base: 286 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
@@ -308,11 +308,11 @@ test('each release package has its pinned tarball and unpacked size budget', () 
       // Raised for the 0.7.0 batches (#680–#682): measured on main plus 2 %.
       '@kimen/elements': { packed: 1_963_041, unpacked: 8_807_919 },
       '@kimen/tokens': { packed: 226_320, unpacked: 1_228_067 },
-      '@kimen/mcp-server': { packed: 659_115, unpacked: 3_182_310 },
-      '@kimen/catalog': { packed: 320_603, unpacked: 1_376_868 },
+      '@kimen/mcp-server': { packed: 659_847, unpacked: 3_182_310 },
+      '@kimen/catalog': { packed: 321_692, unpacked: 1_376_868 },
       // Raised for specs 168–170, approved by the founder on 2026-11-27.
       '@kimen/emitter': { packed: 47_247, unpacked: 159_371 },
-      '@kimen/adapter-a2ui': { packed: 102_400, unpacked: 413_696 },
+      '@kimen/adapter-a2ui': { packed: 151_487, unpacked: 763_237 },
       '@kimen/adapter-mcp-apps': { packed: 508_902, unpacked: 2_344_014 },
       '@kimen/react': { packed: 46_952, unpacked: 345_886 },
       '@kimen/vue': { packed: 36_877, unpacked: 236_593 },

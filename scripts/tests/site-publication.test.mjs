@@ -467,6 +467,20 @@ async function assembleSite(marker) {
   return output;
 }
 
+test('the Pages artifact serves both generated Kimen A2UI schemas at their schema IDs', async (t) => {
+  const output = await assembleSite(undefined);
+  t.after(() => rm(output, { force: true, recursive: true }));
+  for (const name of ['v1.json', 'v1-v0.9.1.json']) {
+    const path = `a2ui/catalogs/kimen/${name}`;
+    const served = await readFile(join(output, path), 'utf8');
+    assert.equal(
+      served,
+      await readFile(join(repositoryRoot, 'packages/adapter-a2ui/generated', name), 'utf8'),
+    );
+    assert.equal(JSON.parse(served).$id, `https://kimen.dev/${path}`);
+  }
+});
+
 test('S9 the assembler emits the analytics tag only when the build marker is set', async (t) => {
   const config = JSON.parse(await readSiteFile('analytics.json'));
   const [unmeasured, measured] = await Promise.all([assembleSite(undefined), assembleSite('1')]);

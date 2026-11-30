@@ -51,6 +51,7 @@ import {
   acceptsEnumValue,
   acceptsNumberOrString,
   collectedValueProp,
+  ariaProp,
   ownEntry,
   toPlainData,
   validatePlainData,
@@ -888,12 +889,13 @@ export function writeProps(
   idFor: DialogIdFor,
   entry?: CatalogEntry,
 ): void {
-  if (writeNativeLayout(element, component, props)) {
-    return;
-  }
+  const layout = writeNativeLayout(element, component, props);
   for (const [name, value] of Object.entries(props)) {
-    writeProp(element, component, name, value, idFor, entry);
+    if (!layout || ariaProp(name) !== undefined) {
+      writeProp(element, component, name, value, idFor, entry);
+    }
   }
+  if (layout) return;
   // A spec owns no form (spec 152 FR-007): a form-action type the spec left
   // unset is pinned to "button" on every node, bound to an action or not.
   pinButtonType(element, entry, props);

@@ -33,9 +33,9 @@ to that renderer.
 | Your agent already speaks Google's A2UI protocol | `@kimen/adapter-a2ui` in your web client | `references/a2ui-host.md` |
 | You call the model yourself and own the page | `@kimen/emitter` + `@kimen/catalog` directly | `references/catalog-direct.md` |
 
-When in doubt and you own the page, take the last row: it reaches every
-catalog component, streams, and keeps a live surface updated in place. The
-protocol adapters are deliberately narrower (see their limits below). To
+When you own the model and page, the direct path offers neutral UI specs,
+streaming, and live surface batches. An A2UI agent can reach the same
+catalog with the Kimen extension advertised by its host. To
 mount the renderer or a live surface in a React component (refs, effects,
 StrictMode, unmount), read `references/react.md`.
 
@@ -187,12 +187,10 @@ receiving every intermediate event.
   always paint the default Kimen theme in light or dark as the host asks.
   The glyphs components draw themselves (close ×, chevrons, + and −) are
   always drawn, but a spec cannot name them.
-- **A2UI** reaches the 18 types of A2UI's basic catalog only (Text, Button,
-  Card, TextField, …); the rest of the Kimen catalog is not reachable through
-  A2UI yet. Bound text fields, checkboxes, sliders and single-selection
-  pickers write the person's input back to the data model; multiple-selection
-  pickers and date or time inputs do not yet. Every update re-renders the
-  whole surface.
+- **A2UI** supports the upstream basic catalogs and the generated Kimen
+  extension. Select the Kimen catalog ID the host advertises for your protocol version.
+  See `references/a2ui-host.md` for schemas, bindings, and which model
+  updates preserve component state.
 - **MCP Apps** support is pinned to the `2026-01-26` revision; under a host
   that negotiates another revision the surface stays empty, and only the
   tool's text result reaches the model.

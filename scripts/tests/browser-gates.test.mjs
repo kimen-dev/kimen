@@ -456,9 +456,15 @@ test('S6 the affected scope plans only the suites of affected projects', async (
     assert.equal(plan('', shard), 'suites=\n');
     assert.equal(plan('@kimen/mcp-server,@kimen/docs', shard), 'suites=\n');
   }
-  // The guarded renderer alone: its suite, once, in the last shard.
-  assert.equal(plan('@kimen/catalog,@kimen/adapter-a2ui', '1/4'), 'suites=\n');
-  assert.equal(plan('@kimen/catalog,@kimen/adapter-a2ui', '4/4'), 'suites=catalog\n');
+  // Catalog and A2UI changes use one harness. Run it once in the last shard.
+  for (const projects of [
+    '@kimen/catalog',
+    '@kimen/adapter-a2ui',
+    '@kimen/catalog,@kimen/adapter-a2ui',
+  ]) {
+    assert.equal(plan(projects, '1/4'), 'suites=\n');
+    assert.equal(plan(projects, '4/4'), 'suites=catalog\n');
+  }
   // A component or a token: elements and everything that depends on it.
   const elements = '@kimen/elements,@kimen/react,@kimen/vue,@kimen/adapter-mcp-apps';
   assert.equal(plan(elements, '2/4'), 'suites=elements\n');

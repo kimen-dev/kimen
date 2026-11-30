@@ -393,6 +393,24 @@
           ],
           "signature": "export declare function selectSpecIcons(names: Iterable<string>): void;"
         },
+        "snapshotUiData": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function snapshotUiData(input: unknown, maxBytes?: number, inertData?: Readonly<Record<string, string>>): {\n    data: unknown;\n    issues: readonly ValidationIssue[];\n};"
+        },
+        "textViolation": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function textViolation(parent: string): string | null;"
+        },
+        "validateCatalogProp": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function validateCatalogProp(tag: string, name: string, value: string | number | boolean, constraint: CatalogPropConstraint): ValidationIssue | undefined;"
+        },
         "validateUiSpec": {
           "kinds": [
             "value"

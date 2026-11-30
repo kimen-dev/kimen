@@ -45,6 +45,9 @@ export interface ValueContext {
   readonly scope: readonly string[];
   readonly locale: string | undefined;
   readonly dialect: Dialect;
+  readonly catalogId?: string | undefined;
+  /** Check syntax and policy without reading bindings or evaluating functions. */
+  readonly checking?: boolean;
 }
 
 const malformed = (detail: string): ValueOutcome => ({
@@ -87,13 +90,21 @@ function reservedKeyOf(value: Record<string, unknown>): string | undefined {
  * A 1.0 function call may name its catalog; only the 1.0 basic catalog is
  * available (spec 039 S19).
  */
-function catalogFailure(call: Record<string, unknown>, dialect: Dialect): ValueOutcome | null {
-  if (!Object.hasOwn(call, 'catalogId')) {
-    return null;
+function catalogFailure(
+  call: Record<string, unknown>,
+  dialect: Dialect,
+  defaultId?: string,
+  resolveDefault = false,
+): ValueOutcome | null {
+  const name = call[dialect.callKey];
+  const explicit = Object.hasOwn(call, 'catalogId');
+  if (name === INDEX_FUNCTION) {
+    return explicit ? malformed('@index does not take a catalogId') : null;
   }
-  const catalogId = call['catalogId'];
+  if (!explicit && !resolveDefault) return null;
+  const catalogId = explicit ? call['catalogId'] : defaultId;
   if (typeof catalogId !== 'string') {
-    return malformed('function catalogId must be a string');
+    return malformed('ordinary functions need a catalogId or a surface default');
   }
   return dialect.protocol.basicCatalogIds.includes(catalogId)
     ? null
@@ -106,7 +117,10 @@ function readBinding(path: string, context: ValueContext): ValueOutcome {
   if (!pointer.ok) {
     return { detail: pointer.detail, ok: false, reason: pointer.reason };
   }
-  return { ok: true, value: readAt(context.model, pointer.segments) };
+  return {
+    ok: true,
+    value: context.checking === true ? undefined : readAt(context.model, pointer.segments),
+  };
 }
 
 /** Converts a resolved value to display text: scalars only, never structure. */
@@ -297,10 +311,10 @@ function templateIndex(
   depth: number,
 ): ValueOutcome {
   const last = context.scope.at(-1);
-  if (last === undefined || !/^(?:0|[1-9]\d*)$/u.test(last)) {
+  if (context.checking !== true && (last === undefined || !/^(?:0|[1-9]\d*)$/u.test(last))) {
     return malformed('@index is evaluated only inside a list template');
   }
-  const rawArgs = call['args'] ?? {};
+  const rawArgs = Object.hasOwn(call, 'args') ? call['args'] : {};
   if (!isPlainObject(rawArgs) || Object.keys(rawArgs).some((key) => key !== 'offset')) {
     return malformed('@index takes only an optional offset');
   }
@@ -310,12 +324,13 @@ function templateIndex(
     if (!resolved.ok) {
       return resolved;
     }
+    if (context.checking === true && resolved.value === undefined) return resolved;
     if (typeof resolved.value !== 'number' || !Number.isFinite(resolved.value)) {
       return malformed('@index offset must be a number');
     }
     offset = resolved.value;
   }
-  return { ok: true, value: Number(last) + offset };
+  return { ok: true, value: context.checking === true ? undefined : Number(last) + offset };
 }
 
 function resolveAt(
@@ -339,6 +354,7 @@ function resolveAt(
       ? { ok: true, value: [...(raw as unknown[])] }
       : malformed('a literal list may hold scalars only');
   }
+  if (raw === null && literal && dialect.reservedNamespace) return { ok: true, value: null };
   if (!isPlainObject(raw)) {
     return malformed('not a literal, binding or function call');
   }
@@ -368,7 +384,7 @@ function resolveAt(
     return { detail: name, ok: false, reason: 'forbidden-function' };
   }
   if (dialect.reservedNamespace) {
-    const catalog = catalogFailure(raw, dialect);
+    const catalog = catalogFailure(raw, dialect, context.catalogId, true);
     if (catalog !== null) {
       return catalog;
     }
@@ -387,7 +403,21 @@ function resolveAt(
   if (depth >= MAX_VALUE_DEPTH) {
     return malformed('function arguments nest beyond the value depth budget');
   }
-  const rawArgs = raw['args'] ?? {};
+  if (
+    context.checking === true &&
+    Object.hasOwn(raw, 'returnType') &&
+    typeof raw['returnType'] !== 'string'
+  ) {
+    return malformed('function returnType must be a string');
+  }
+  if (
+    context.checking === true &&
+    Object.hasOwn(raw, 'returnType') &&
+    typeof raw['returnType'] !== 'string'
+  ) {
+    return malformed('function returnType must be a string');
+  }
+  const rawArgs = Object.hasOwn(raw, 'args') ? raw['args'] : {};
   if (!isPlainObject(rawArgs)) {
     return malformed('function args must be an object');
   }
@@ -401,6 +431,15 @@ function resolveAt(
       enumerable: true,
       value: resolved.value,
     });
+  }
+  if (context.checking === true) {
+    if (name === 'formatString') {
+      const template = args['value'];
+      if (typeof template === 'string') return interpolate(template, context);
+      if (!Object.hasOwn(args, 'value') || template !== undefined)
+        return malformed('formatString value');
+    }
+    return { ok: true, value: undefined };
   }
   return evaluate(name, args, context);
 }

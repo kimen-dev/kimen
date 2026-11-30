@@ -12,6 +12,7 @@ import type { A2uiProtocol } from './coverage.js';
 import { protocolFor, SUPPORTED_A2UI_VERSIONS } from './coverage.js';
 import { isPlainObject, REMOVE } from './data-model.js';
 import type { A2uiComponent } from './protocol.js';
+import { KIMEN_A2UI_V091_CATALOG_ID } from './kimen-wire.js';
 import type { A2uiDiagnostic } from './translate.js';
 
 interface Envelope {
@@ -170,6 +171,17 @@ function classifyV09(record: Record<string, unknown>, envelope: Envelope): Class
     }
     if (theme !== undefined && !isPlainObject(theme)) {
       return malformed('/createSurface/theme', 'theme must be an object', surfaceId);
+    }
+    if (
+      isPlainObject(theme) &&
+      catalogId === KIMEN_A2UI_V091_CATALOG_ID &&
+      Object.keys(theme).length !== 0
+    ) {
+      return malformed(
+        '/createSurface/theme',
+        'the Kimen catalog uses host-selected theming',
+        surfaceId,
+      );
     }
     return {
       ...envelope,
