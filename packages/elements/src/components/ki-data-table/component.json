@@ -77,24 +77,24 @@
       "brotli": 1418
     },
     "mcpApps": {
-      "raw": 38259,
-      "gzip": 11950,
-      "brotli": 7918
+      "raw": 38298,
+      "gzip": 12071,
+      "brotli": 8139
     },
     "mcpAppsData": {
-      "raw": 4802,
-      "gzip": 1324,
-      "brotli": 1193
+      "raw": 4239,
+      "gzip": 1214,
+      "brotli": 1075
     },
     "mcpAppsForm": {
-      "raw": 3985,
-      "gzip": 1344,
-      "brotli": 1144
+      "raw": 3422,
+      "gzip": 1183,
+      "brotli": 1122
     },
     "mcpServer": {
-      "raw": 54179,
-      "gzip": 15379,
-      "brotli": 10456
+      "raw": 54191,
+      "gzip": 15573,
+      "brotli": 10569
     },
     "pages": {
       "tenComponents": 385
