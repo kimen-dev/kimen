@@ -9,11 +9,35 @@
           ],
           "signature": "export type ActionBinding = string | Readonly<Record<string, string>>;"
         },
+        "ActionData": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionData = Readonly<Record<string, ActionScalar | readonly ActionScalar[]>>;"
+        },
+        "ActionDetailField": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ActionDetailField {\n    readonly type: 'boolean' | 'number' | 'string';\n    readonly maxLength?: number;\n    readonly maxItems?: number;\n}"
+        },
+        "ActionDetails": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionDetails = Readonly<Record<string, Readonly<Record<string, ActionDetailField>>>>;"
+        },
         "ActionEvent": {
           "kinds": [
             "type"
           ],
-          "signature": "interface ActionEvent {\n    readonly action: string;\n    readonly id?: string | undefined;\n    readonly path: string;\n    readonly data: Readonly<Record<string, boolean | number | string>>;\n}"
+          "signature": "interface ActionEvent {\n    readonly action: string;\n    readonly id?: string | undefined;\n    readonly path: string;\n    readonly data: ActionData;\n    readonly detail?: ActionData;\n}"
+        },
+        "ActionScalar": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionScalar = boolean | number | string;"
         },
         "CATALOG_SCHEMA_VERSION": {
           "kinds": [
@@ -55,7 +79,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n}"
+          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n    readonly actionDetails?: ActionDetails;\n}"
         },
         "CatalogPropConstraint": {
           "kinds": [
