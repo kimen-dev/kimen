@@ -165,7 +165,10 @@ for (const testCase of cases) {
   describe(tag, () => {
     it(`${scenarios[0]} keeps the authored node and URL as the activation target`, async () => {
       const fixture = await mount(markup);
-      if (menu) await page.getByRole('button', { name: 'Create' }).click();
+      if (menu) {
+        await page.getByRole('button', { name: 'Create' }).click();
+        await expect.element(page.getByRole('menuitem', { name, exact: true })).toBeVisible();
+      }
       const anchor = anchorIn(fixture, href);
       const link = page.getByRole(menu ? 'menuitem' : 'link', { name, exact: true });
       expect(link.element()).toBe(anchor);
@@ -232,7 +235,10 @@ for (const testCase of cases) {
           document.documentElement.setAttribute('data-ki-contrast', contrast);
           const fixture = await mount(markup);
           try {
-            if (menu) await page.getByRole('button', { name: 'Create' }).click();
+            if (menu) {
+              await page.getByRole('button', { name: 'Create' }).click();
+              await expect.element(page.getByRole('menuitem', { name, exact: true })).toBeVisible();
+            }
             const link = page.getByRole(menu ? 'menuitem' : 'link', {
               name,
               exact: true,
