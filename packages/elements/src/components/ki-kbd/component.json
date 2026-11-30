@@ -8,24 +8,14 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 4083,
-      "gzip": 919,
-      "brotli": 996
-    },
-    "mcpAppsData": {
-      "raw": 276,
-      "gzip": 33,
-      "brotli": 78
-    },
-    "mcpAppsForm": {
-      "raw": 276,
-      "gzip": 33,
-      "brotli": 107
+      "raw": 4128,
+      "gzip": 949,
+      "brotli": 833
     },
     "mcpServer": {
-      "raw": 7422,
-      "gzip": 1621,
-      "brotli": 1054
+      "raw": 7476,
+      "gzip": 1391,
+      "brotli": 1076
     },
     "genuiHost": {
       "raw": 714,
