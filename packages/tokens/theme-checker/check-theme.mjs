@@ -8,6 +8,7 @@ import { checkOnmars } from './onmars.mjs';
 
 const LENGTH_UNIT =
   /^(?:cap|ch|cm|em|ex|ic|in|lh|mm|pc|pt|px|q|r(?:cap|ch|em|ex|ic|lh)|(?:[sld]?v|cq)(?:b|h|i|max|min|w))$/iu;
+const DIMENSION_UNIT = /^[+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?([a-z]+|%)$/iu;
 const SIZE_KEYWORD =
   /^(?:auto|contain|fit-content|max-content|min-content|none|normal|stretch|(?:-webkit-|-moz-)?fill-available|available|thin|medium|thick|xx?-small|small|large|xx?x?-large|larger|smaller|math)$/iu;
 const GLOBAL_KEYWORD = /^(?:inherit|initial|revert(?:-layer|-rule)?|unset)$/iu;
@@ -27,13 +28,24 @@ function tokenEntries(branches, flags, prefix) {
 
 function getInventory() {
   if (inventory !== undefined) return inventory;
-  const [modeData, groups, panelNames, defaults, onmars] = JSON.parse(
+  const [modeData, groups, panelNames, privateDefaults, onmars, units, defaults] = JSON.parse(
     brotliDecompressSync(Buffer.from(packedData, 'base64')).toString(),
   );
   // Suggestions with the same edit distance keep their alphabetical order.
   const entries = groups.flatMap(([flags, branches]) => tokenEntries(branches, flags, '--ki'));
   entries.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
   const tokens = new Map(entries);
+  const defaultUnits = new Map();
+  for (const [index, [name, flags]] of entries.entries()) {
+    if (TOKEN_TYPES[flags & 3] !== 'dimension') continue;
+    let value = defaults[index];
+    while (typeof value === 'number' && value > 0) value = defaults[value - 1];
+    const unit =
+      typeof value === 'string'
+        ? DIMENSION_UNIT.exec(value)?.[1]
+        : units[Array.isArray(value) ? value[1] : -value];
+    defaultUnits.set(name, unit ?? 'px');
+  }
   const modes = { media: new Map(), attributes: new Map() };
   const add = (map, key, flag) => map.set(key, (map.get(key) ?? 0) | flag);
   for (const [index, { activations, media }] of modeData.entries()) {
@@ -48,11 +60,13 @@ function getInventory() {
   }
   inventory = {
     tokens,
+    defaultUnits,
     modes,
     modeNames: modeData.map(({ name }) => name),
     floatingPanels: new Set(panelNames),
-    privateDefaults: new Map(defaults),
+    privateDefaults: new Map(privateDefaults),
     onmars,
+    defaults,
   };
   return inventory;
 }
@@ -60,14 +74,15 @@ function getInventory() {
 function onmarsData() {
   const inventory = getInventory();
   if (!Array.isArray(inventory.onmars)) return inventory.onmars;
-  const [controls, defaults, actions] = inventory.onmars;
+  const [controls, actions] = inventory.onmars;
   const names = [...inventory.tokens.keys()];
   inventory.onmars = {
     tokens: inventory.tokens,
     controls: new Map(controls.map(([height, radius]) => [names[height], names[radius]])),
     defaults: new Map(
-      defaults.flatMap((value, index) => {
-        if (value === 0) return [];
+      inventory.defaults.flatMap((entry, index) => {
+        const value = Array.isArray(entry) ? entry[0] : entry;
+        if (typeof value === 'number' && value <= 0) return [];
         const expression = typeof value === 'number' ? `var(${names[value - 1]})` : value;
         return [[names[index], expression]];
       }),
@@ -134,7 +149,25 @@ function suggest(name, tokens) {
   return 'Use a public Kimen token from the token reference.';
 }
 
-function checkValue(type, value, report) {
+function dimensionFix(name, number, { tokens, defaultUnits }) {
+  if (number[4].value === 0) return 'Add a length unit, for example 0px.';
+
+  const literal = number[1];
+  if (name.includes('-line-height')) {
+    const size = [
+      name.replace('-line-height', '-font-size'),
+      name.replace('-line-height', '-size'),
+    ].find((candidate) => tokens.has(candidate));
+    const reason = 'Kimen line heights are lengths; components also size rows with them.';
+    return size
+      ? `Use calc(${literal} * var(${size})). ${reason}`
+      : `Use a rem length, for example ${literal}rem. ${reason}`;
+  }
+
+  return `Add a length unit, for example ${literal}${defaultUnits.get(name)}.`;
+}
+
+function checkValue(name, type, value, report, inventory) {
   const [first] = value;
   const kind = first?.[0];
   const single = value.length === 1;
@@ -143,7 +176,7 @@ function checkValue(type, value, report) {
   if (single && kind === T.Ident && GLOBAL_KEYWORD.test(identifier)) return;
   if (type === 'dimension') {
     if (single && kind === T.Number) {
-      report('unitless-dimension', `Add a length unit, for example ${first[1]}px.`);
+      report('unitless-dimension', dimensionFix(name, first, inventory));
     } else {
       // Some length tokens feed padding or radius shorthands. A list can be
       // valid at that use site, so only check simple values and clear mismatches.
@@ -270,7 +303,8 @@ function tokenText(value) {
 
 /** Check Kimen custom property declarations in CSS from this package version. */
 export function checkTheme(css, { file = '<css>', theme } = {}) {
-  const { tokens, modes, modeNames, floatingPanels, privateDefaults } = getInventory();
+  const inventory = getInventory();
+  const { tokens, modes, modeNames, floatingPanels, privateDefaults } = inventory;
   const design = theme === 'onmars' ? onmarsData() : null;
   const suggestions = new Map();
   const findings = [];
@@ -303,7 +337,7 @@ export function checkTheme(css, { file = '<css>', theme } = {}) {
         add('unknown-token', suggestions.get(token));
         return;
       }
-      checkValue(TOKEN_TYPES[traits & 3], value, add);
+      checkValue(token, TOKEN_TYPES[traits & 3], value, add, inventory);
       const overridden = activeModes & (traits >>> 4);
       if (overridden !== 0) {
         const mode = modeNames.findLast((_, index) => overridden & (1 << index));

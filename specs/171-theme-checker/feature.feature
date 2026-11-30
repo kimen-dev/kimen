@@ -115,3 +115,16 @@ Feature: Check Kimen theme CSS
     Given an onmars stylesheet sizes a touch row with a height that aliases a target size
     When the author checks it as onmars
     Then the checker does not warn about that height
+
+  # S20
+  Scenario: A unitless line height gets a length fix that preserves row sizing
+    Given a theme sets paired and unpaired line-height tokens to "1.5"
+    When the author checks the stylesheet
+    Then the checker explains that components use line-height lengths to size rows
+    And it suggests multiplying the paired size token by "1.5" or using a rem length when there is no pair
+
+  # S21
+  Scenario: Unitless letter spacing gets a font-relative fix
+    Given a theme sets "--ki-font-letter-spacing-spaced-out" to "0.02"
+    When the author checks the stylesheet
+    Then the checker reports an error and suggests "0.02em"
