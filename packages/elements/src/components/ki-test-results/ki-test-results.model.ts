@@ -4,7 +4,7 @@ import { asRecord, nonNegativeNumber, readStructuredText } from '../../utils/str
 export type KiTestStatus = 'passed' | 'failed' | 'skipped';
 
 /** Assertion details expressed as plain text. */
-export interface KiTestError {
+interface KiTestError {
   message: string;
   expected?: string;
   received?: string;
@@ -12,7 +12,7 @@ export interface KiTestError {
 }
 
 /** One test and its optional duration in milliseconds. */
-export interface KiTestResult {
+interface KiTestResult {
   name: string;
   status: KiTestStatus;
   duration?: number;
