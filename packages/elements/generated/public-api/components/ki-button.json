@@ -17,6 +17,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "current": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Mark the internal control as the current page when it represents a navigation destination.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
       "disabled": {
         "default": "false",
         "deprecatedSince": null,
@@ -2594,6 +2602,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "current": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Mark the internal control as the current page when it represents a navigation destination.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
       },
       "disabled": {
         "default": "false",

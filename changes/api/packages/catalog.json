@@ -39,6 +39,18 @@
           ],
           "signature": "export type ActionScalar = boolean | number | string;"
         },
+        "BlockDescription": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface BlockDescription extends BlockSummary {\n    readonly slotSchema: Readonly<Record<string, unknown>>;\n    readonly example: {\n        readonly version: 1;\n        readonly actions: readonly string[];\n        readonly root: Readonly<Record<string, unknown>> & {\n            readonly block: string;\n        };\n    };\n}"
+        },
+        "BlockSummary": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface BlockSummary {\n    readonly id: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly components: readonly string[];\n    readonly icons: readonly string[];\n    readonly rules: string;\n}"
+        },
         "CATALOG_SCHEMA_VERSION": {
           "kinds": [
             "value"
@@ -223,7 +235,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type PreflightOptions = Omit<RenderOptions, 'isLocalAction' | 'onAction' | 'onDiagnostic' | 'surface'>;"
+          "signature": "export type PreflightOptions = Omit<RenderOptions, 'isLocalAction' | 'onAction' | 'onDiagnostic' | 'surface'> & {\n    readonly requireBlockIds?: boolean;\n};"
         },
         "RegistrationIssue": {
           "kinds": [
@@ -362,6 +374,12 @@
             "value"
           ],
           "signature": "export declare function preflightUiSpec(input: unknown, options?: PreflightOptions): RenderResult;"
+        },
+        "prepareUiSpec": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function prepareUiSpec(input: unknown, options?: PreflightOptions): {\n    readonly ok: true;\n    readonly diagnostics: readonly [\n    ];\n    readonly spec: UiSpec;\n} | {\n    readonly ok: false;\n    readonly diagnostics: readonly RenderDiagnostic[];\n};"
         },
         "renderUiSpec": {
           "kinds": [

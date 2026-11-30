@@ -91,18 +91,22 @@ describe('037 — the closed set renders as native elements', () => {
     expect(img?.getAttribute('alt')).toBe('Gráfico de ventas');
   });
 
-  it('S1 the built-in catalog carries exactly the native primitives at the current catalog schema', () => {
-    expect(catalogData.catalogSchemaVersion).toBe('1.10.0');
-    // The eight of 037 and the seven read-only table elements of 158.
+  it('S1 the built-in catalog carries exactly the native primitives at catalog schema 1.11.0', () => {
+    expect(catalogData.catalogSchemaVersion).toBe('1.11.0');
+    // Includes the native landmarks and h1 from 256.
     expect([...NATIVE_PRIMITIVE_TAGS].sort()).toEqual([
       'caption',
       'div',
       'em',
+      'h1',
       'h2',
       'h3',
       'h4',
       'img',
+      'main',
+      'nav',
       'p',
+      'section',
       'strong',
       'table',
       'tbody',
@@ -143,7 +147,7 @@ describe('037 — the closed set renders as native elements', () => {
     'template',
     'svg',
     'a',
-    'h1',
+    'header',
     'ul',
     'span',
     'Img',

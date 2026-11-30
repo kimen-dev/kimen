@@ -9,7 +9,7 @@ import type { Catalog } from '../validate.js';
  * custom element's guidance prose blank (catalog-guidance.ts holds it).
  */
 export const catalogStructure: Catalog = {
-  "catalogSchemaVersion": "1.9.0",
+  "catalogSchemaVersion": "1.10.0",
   "components": {
     "caption": {
       "description": "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.",
@@ -27,6 +27,7 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "align": {"default":"stretch","description":"Cross-axis alignment of the children (flow-relative: `start` follows the writing direction).","type":"enum","values":["start","center","end","stretch"]},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["body","state-content","settings-grid","settings-content","settings-back","settings-item","pricing-header","plan-grid","visually-hidden"]},
         "direction": {"default":"column","description":"Main axis: `column` stacks the children in the block direction, `row` lines them up in the inline direction.","type":"enum","values":["column","row"]},
         "gap": {"default":"md","description":"Space between the children, one of the spacing token steps (`--ki-space-<step>`): zero, xs, sm, md, lg, xl, 3xl or 7xl.","type":"enum","values":["zero","xs","sm","md","lg","xl","3xl","7xl"]},
         "justify": {"default":"start","description":"Main-axis distribution of the children (flow-relative).","type":"enum","values":["start","center","end","space-between"]},
@@ -50,6 +51,17 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "Do not use it for whole paragraphs, for headings or merely to italicize. Never bind an action.",
       "whenToUse": "Stress one word or phrase so a sentence reads with its intended emphasis."
     },
+    "h1": {
+      "description": "A native level-1 heading (`<h1>`) that takes the host page's typography.",
+      "events": {},
+      "props": {},
+      "slots": {
+        "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child."
+      },
+      "tag": "h1",
+      "whenNotToUse": "Use headings for document structure. Do not skip levels or bind an action.",
+      "whenToUse": "Title a standalone generated page. Use h2 or lower within a host page."
+    },
     "h2": {
       "description": "A native level-2 heading (`<h2>`) that takes the host page's typography.",
       "events": {},
@@ -58,7 +70,7 @@ export const catalogStructure: Catalog = {
         "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child."
       },
       "tag": "h2",
-      "whenNotToUse": "Do not use a heading to make text bigger or bolder, do not skip levels, and never emit h1: the page outline above the generated UI belongs to the host. Never bind an action.",
+      "whenNotToUse": "Use headings for document structure. Do not skip levels or bind an action.",
       "whenToUse": "Title a generated panel or one of its main sections; use h3 and h4 for subsections, in order."
     },
     "h3": {
@@ -69,7 +81,7 @@ export const catalogStructure: Catalog = {
         "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child."
       },
       "tag": "h3",
-      "whenNotToUse": "Do not use a heading to make text bigger or bolder, do not skip levels, and never emit h1: the page outline above the generated UI belongs to the host. Never bind an action.",
+      "whenNotToUse": "Use headings for document structure. Do not skip levels or bind an action.",
       "whenToUse": "Title a subsection under an h2, such as the heading of one card or group."
     },
     "h4": {
@@ -80,7 +92,7 @@ export const catalogStructure: Catalog = {
         "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child."
       },
       "tag": "h4",
-      "whenNotToUse": "Do not use a heading to make text bigger or bolder, do not skip levels, and never emit h1: the page outline above the generated UI belongs to the host. Never bind an action.",
+      "whenNotToUse": "Use headings for document structure. Do not skip levels or bind an action.",
       "whenToUse": "Title a subsection under an h3, the deepest level a generated panel may use."
     },
     "img": {
@@ -264,6 +276,7 @@ export const catalogStructure: Catalog = {
       "props": {
         "command": {"type":"enum","values":["close","request-close","show-modal"],"description":""},
         "commandfor": {"type":"string","description":""},
+        "current": {"type":"boolean","description":"","default":false},
         "disabled": {"type":"boolean","description":"","default":false},
         "download": {"type":"string","description":""},
         "href": {"type":"string","description":"","format":"url"},
@@ -689,34 +702,6 @@ export const catalogStructure: Catalog = {
         "summary": ""
       },
       "tag": "ki-details",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-diagram": {
-      "description": "",
-      "events": {},
-      "props": {
-        "copied-label": {"type":"string","description":"","default":"Copied"},
-        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy source"},
-        "copy-label": {"type":"string","description":"","default":"Copy source"},
-        "description": {"type":"string","description":"","required":true},
-        "diagram-label": {"type":"string","description":"","default":"Diagram"},
-        "download-label": {"type":"string","description":"","default":"Download SVG"},
-        "error-line-label": {"type":"string","description":"","default":"Line {line}"},
-        "heading": {"type":"string","description":"","required":true},
-        "heading-level": {"type":"number","description":"","default":3,"minimum":2,"maximum":6},
-        "invalid-source-label": {"type":"string","description":"","default":"Unsupported or incomplete diagram syntax."},
-        "missing-metadata-label": {"type":"string","description":"","default":"Provide a diagram heading and description."},
-        "source": {"type":"string","description":"","required":true},
-        "source-label": {"type":"string","description":"","default":"Source"},
-        "source-limit-label": {"type":"string","description":"","default":"The diagram source is too long."},
-        "view": {"type":"enum","values":["diagram","source"],"description":"","default":"diagram"},
-        "view-label": {"type":"string","description":"","default":"Show"}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-diagram",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -2292,6 +2277,34 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "main": {
+      "description": "A native main landmark for catalog content.",
+      "events": {},
+      "props": {
+        "aria-label": {"description":"The accessible name for this region.","type":"string"},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing"]}
+      },
+      "slots": {
+        "": "The content of this region."
+      },
+      "tag": "main",
+      "whenNotToUse": "Use a div for layout without a landmark. Never bind an action.",
+      "whenToUse": "Contain the main content of a standalone generated page."
+    },
+    "nav": {
+      "description": "A native nav landmark for catalog content.",
+      "events": {},
+      "props": {
+        "aria-label": {"description":"The accessible name for this region.","type":"string"},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["settings-nav"]}
+      },
+      "slots": {
+        "": "The content of this region."
+      },
+      "tag": "nav",
+      "whenNotToUse": "Use a div for layout without a landmark. Never bind an action.",
+      "whenToUse": "Group controls for navigating this surface."
+    },
     "p": {
       "description": "A native paragraph (`<p>`) of running text that takes the host page's typography.",
       "events": {},
@@ -2302,6 +2315,20 @@ export const catalogStructure: Catalog = {
       "tag": "p",
       "whenNotToUse": "Do not use it as a heading, to hold layout, images or components, or for a status message (use ki-alert or ki-status). Never bind an action.",
       "whenToUse": "Write one paragraph of explanatory text in a generated panel."
+    },
+    "section": {
+      "description": "A native section landmark for catalog content.",
+      "events": {},
+      "props": {
+        "aria-label": {"description":"The accessible name for this region.","type":"string"},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing","settings-card","danger-zone","plan","plan-recommended"]}
+      },
+      "slots": {
+        "": "The content of this region."
+      },
+      "tag": "section",
+      "whenNotToUse": "Use a div for layout without a landmark. Never bind an action.",
+      "whenToUse": "Group content with its own accessible name."
     },
     "strong": {
       "description": "Native strong importance (`<strong>`) inside a heading, a paragraph or another emphasis element.",

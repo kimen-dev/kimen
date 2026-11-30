@@ -18,6 +18,12 @@ export type {
   ActionDetails,
   ActionScalar,
 } from './action-detail.js';
+export {
+  type BlockDescription,
+  type BlockSummary,
+  getBlock,
+  listBlocks,
+} from './blocks/registry.js';
 export { catalogData } from './generated/catalog.js';
 export {
   createLiveSurface,
@@ -52,6 +58,7 @@ export {
   DEFAULT_RENDER_BUDGETS,
   type PreflightOptions,
   preflightUiSpec,
+  prepareUiSpec,
   type RenderBudgets,
   type RenderDiagnostic,
   type RenderOptions,

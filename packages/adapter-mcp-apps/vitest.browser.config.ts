@@ -1,7 +1,12 @@
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+
+// Reuse the repository's existing axe install in the elements test harness.
+const requireElements = createRequire(new URL('../elements/package.json', import.meta.url));
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
 const cacheDir = cacheRoot ? join(cacheRoot, 'vite/adapter-mcp-apps-browser') : undefined;
@@ -33,6 +38,26 @@ export default defineConfig({
       screenshotFailures: false,
       instances: [{ browser: 'chromium', fileParallelism: false }],
       commands: {
+        scanBlockAccessibility: defineBrowserCommand(async ({ page }, frameName: string) => {
+          const frame = page.frame({ name: frameName });
+          if (frame === null) throw new Error(`Missing browser fixture ${frameName}`);
+          await frame.evaluate(
+            await readFile(requireElements.resolve('axe-core/axe.min.js'), 'utf8'),
+          );
+          return frame.evaluate(async () => {
+            const { axe } = window as Window & {
+              axe?: {
+                run(): Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }>;
+              };
+            };
+            if (axe === undefined) throw new Error('axe did not load');
+            const { violations } = await axe.run();
+            return violations.map(({ id, nodes }) => ({
+              id,
+              targets: nodes.map(({ target }) => target),
+            }));
+          });
+        }),
         // `null` restores the suite baseline (no-preference), never the
         // machine's own Reduce Motion setting: the elements harness rule.
         emulateReducedMotion: defineBrowserCommand(

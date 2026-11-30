@@ -285,6 +285,12 @@
           ],
           "signature": "export type A2uiServerMessage = A2uiCreateSurface | A2uiUpdateComponents | A2uiUpdateDataModel | A2uiDeleteSurface;"
         },
+        "A2uiSpecAdapter": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface A2uiSpecAdapter extends A2uiAdapter {\n    applySpec(surfaceId: string, spec: unknown): A2uiApplyResult;\n}"
+        },
         "A2uiUnmappedEntry": {
           "kinds": [
             "type"
@@ -433,7 +439,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter;"
+          "signature": "export declare function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter;"
         }
       },
       "target": "./dist/index.js"

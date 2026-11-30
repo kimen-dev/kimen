@@ -384,6 +384,7 @@ describe('agent surfaces', () => {
     expect(declaration.members.map((member: ManifestMember) => member.name)).toEqual([
       'command',
       'commandfor',
+      'current',
       'disabled',
       'download',
       'href',
@@ -400,7 +401,7 @@ describe('agent surfaces', () => {
       'value',
       'variant',
     ]);
-    expect(declaration.attributes).toHaveLength(17);
+    expect(declaration.attributes).toHaveLength(18);
     expect(declaration.slots).toHaveLength(3);
     expect(declaration.cssParts.map((part: { name: string }) => part.name)).toEqual([
       'button',

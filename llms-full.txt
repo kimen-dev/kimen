@@ -1247,6 +1247,7 @@ loading, or toggle actions, use `ki-button`.
 Attributes:
 - `command` ("close" | "request-close" | "show-modal" | undefined): Dialog action to run for `commandfor`. Use `show-modal` to open, `close` for direct dismissal, or `request-close` for guarded dismissal. Choose a command for local dialog control and omit it for other actions.
 - `commandfor` (string | undefined): ID of a ki-dialog in the same document or shadow tree as this button. Set it together with `command` to connect a dialog declaratively.
+- `current` (boolean, default false): Mark the internal control as the current page when it represents a navigation destination.
 - `disabled` (boolean, default false): Prevents activation, removes the button from keyboard reach, and exposes the unavailable state through the internal native button. Wins over `loading` when both are set. When NOT to use: do not use disabled for pending/loading semantics; use `loading`.
 - `download` (string | undefined): File name to download `href` as; empty lets the browser choose.
 - `href` (string | undefined, URL): Destination URL. Nonblank, it renders a native link with the same look; toggle, form and dialog props are then ignored.
@@ -3883,153 +3884,6 @@ CSS custom properties:
 - `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
-
-### ki-diagram
-
-Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.
-
-When to use: explain a process, interaction sequence or state machine with a
-labeled drawing, copyable source and SVG download. Use flowchart TD,
-flowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading
-and description. Keep the source plain text.
-When NOT to use: for interactive graph editing, numeric charts, or diagrams
-that need Mermaid scripting, styling directives or other diagram types.
-
-Examples:
-
-## Display a process
-
-Give the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it. Use `heading-level` to fit the surrounding document outline.
-
-```html
-<ki-diagram heading="Order lifecycle"
-  description="Ready orders ship. Orders that fail the check go back for repair.">
-flowchart LR
-  A[Order] --&gt; B{Ready?}
-  B --&gt;|Yes| C[Ship]
-  B -- No --&gt; D[Repair] --&gt; A
-</ki-diagram>
-```
-
-## Source syntax
-
-Use a supported header on the first statement. Blank lines and whole-line comments starting with `%%` are ignored. Identifiers start with an ASCII letter or underscore and can contain ASCII letters, digits, underscores and single hyphens between those characters. Labels support Unicode text.
-
-| Header | Statements |
-| --- | --- |
-| `flowchart TD`, `flowchart LR` | Bare nodes `A`, boxes `A[Label]`, rounded boxes `A(Label)`, pills `A([Label])`, circles `A((Label))`, and decisions `A{Label}`. Use `A --> B`, `A -->\|Yes\| B` or `A -- Yes --> B`. Chain links or separate statements with semicolons. Use double quotes inside the shape or edge delimiters to include delimiter characters in a label. |
-| `sequenceDiagram` | Declare lanes with `participant A` or `actor A as Reader`, or refer to them directly in messages. Use `A->>B: Request` and `B-->>A: Reply` for solid and dashed arrows, or `->` and `-->` for lines without arrowheads. A participant can send a message to itself. |
-| `stateDiagram-v2` | Declare a state with `state Pending`, `state "In review" as Pending`, or `Pending: In review`. Draw a transition with `Pending --> Done: Approve`. Use `[*]` as the start on the left of an arrow or the end on the right. |
-
-Use one statement per line for sequences and state diagrams. Labels are plain text. Directives, subgraphs, sequence blocks, nested states, links, Markdown formatting and custom styles are outside the subset. An unsupported statement shows an inline error and preserves the source. Keep input to 16,384 UTF-16 code units, 100 nodes or participants and 150 edges or messages.
-
-## Show source first
-
-```html
-<ki-diagram heading="Order lookup" description="The service replies with the current status." view="source">
-sequenceDiagram
-  participant C as Customer
-  participant S as Service
-  C-&gt;&gt;S: Look up order
-  S--&gt;&gt;C: Shipped
-</ki-diagram>
-```
-
-Set `view="diagram"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. In MCP Apps, the host handles saving when it advertises support. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.
-
-## Use in a guarded spec
-
-Supply `heading`, `description` and `source` as props.
-
-```json
-{
-  "version": 1,
-  "root": {
-    "component": "ki-diagram",
-    "props": {
-      "heading": "Order state",
-      "description": "An order closes when archived.",
-      "source": "stateDiagram-v2\n[*] --> Open\nOpen --> Closed: Archive\nClosed --> [*]"
-    }
-  }
-}
-```
-
-Attributes:
-- `copied-label` (string, default 'Copied'): Announcement after copying the source.
-- `copy-error-label` (string, default "Couldn't copy source"): Announcement when copying the source fails.
-- `copy-label` (string, default 'Copy source'): Accessible name of the source copy action.
-- `description` (string | undefined, required): Required visible description and accessible image description.
-- `diagram-label` (string, default 'Diagram'): Text of the choice that shows the drawing.
-- `download-label` (string, default 'Download SVG'): Text of the SVG download action.
-- `error-line-label` (string, default 'Line {line}'): Line-number label for a syntax error. Use {line} for the one-based line number.
-- `heading` (string | undefined, required): Required visible heading and accessible image name.
-- `heading-level` (number, default 3, minimum 2, maximum 6): Native heading level for the surrounding outline. Unsupported values use 3.
-- `invalid-source-label` (string, default 'Unsupported or incomplete diagram syntax.'): Error shown when diagram syntax is unsupported or incomplete.
-- `missing-metadata-label` (string, default 'Provide a diagram heading and description.'): Error shown when the heading or description is blank.
-- `source` (string | undefined, required): Diagram source. If unset, direct text nodes supply the source in authored HTML.
-- `source-label` (string, default 'Source'): Text of the choice that shows the original source.
-- `source-limit-label` (string, default 'The diagram source is too long.'): Error shown when the source exceeds the overall input limit.
-- `view` ("diagram" | "source", default 'diagram'): Visible view. The reflected value updates when a reader selects a view.
-- `view-label` (string, default 'Show'): Accessible name of the view selector.
-
-Slots:
-- (default): Plain diagram text used when source is unset. Escape markup in HTML.
-
-Parts:
-- `description`: Visible image description.
-- `diagram`: The SVG image.
-- `error`: Inline error alert.
-- `footer`: Row containing the download action.
-- `frame`: Card surface and its border radius and padding.
-- `header`: Heading, description and view selector.
-- `heading`: Visible image heading.
-- `source`: Frame containing the copyable source text.
-- `viewport`: Keyboard-scrollable drawing area.
-
-Events: none
-
-Methods: none
-
-CSS custom properties:
-- `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
-- `--ki-diagram-bg`: Frame surface. Default: `var(--ki-card-bg)`.
-- `--ki-diagram-border-color`: Frame hairline color. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-card-outlined-border)`.
-- `--ki-diagram-border-width`: Frame hairline width. Default: onmars `var(--ki-card-border-width)`, material3 `var(--ki-card-outlined-border-width)`.
-- `--ki-diagram-dash`: Dash and gap length. Default: `var(--ki-space-xs)`.
-- `--ki-diagram-decision-bg`: Decision node fill. Default: `var(--ki-card-filled-bg)`.
-- `--ki-diagram-description-color`: Supporting text color. Default: `var(--ki-text-supporting)`.
-- `--ki-diagram-description-gap`: Gap below the heading. Default: `var(--ki-space-xs)`.
-- `--ki-diagram-description-line-height`: Description line height. Default: `var(--ki-typography-line-height-para)`.
-- `--ki-diagram-description-size`: Description and node label size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-diagram-edge-color`: Connector and edge label color. Default: `var(--ki-text-supporting)`.
-- `--ki-diagram-edge-label-size`: Edge label size. Default: `var(--ki-typography-size-overline)`.
-- `--ki-diagram-emphasis-weight`: Title and label weight. Default: `var(--ki-typography-weight-body-medium)`.
-- `--ki-diagram-error-bg`: Inline error surface. Default: `var(--ki-surface-danger-tint)`.
-- `--ki-diagram-error-fg`: Inline error text. Default: `var(--ki-text-high-em)`.
-- `--ki-diagram-fg`: Frame text. Default: `var(--ki-card-fg)`.
-- `--ki-diagram-font-family`: Diagram and frame typeface. Default: `var(--ki-typography-family-body)`.
-- `--ki-diagram-gap`: Gap between frame regions. Default: onmars `var(--ki-card-gap)`, material3 `var(--ki-space-xl)`.
-- `--ki-diagram-header-basis`: Preferred minimum heading width. Default: `var(--ki-space-26xl)`.
-- `--ki-diagram-heading-line-height`: Heading line height. Default: `var(--ki-space-6xl)`.
-- `--ki-diagram-heading-size`: Heading size. Default: `var(--ki-typography-size-title-1)`.
-- `--ki-diagram-label-halo`: Edge label outline. Default: `var(--ki-size-border-medium)`.
-- `--ki-diagram-node-bg`: Standard node fill. Default: `var(--ki-card-bg)`.
-- `--ki-diagram-node-border`: Node boundary color. Default: `var(--ki-outline-control)`.
-- `--ki-diagram-node-fg`: Standard node text. Default: `var(--ki-card-fg)`.
-- `--ki-diagram-node-radius`: Node corner radius. Default: `var(--ki-button-md-radius)`.
-- `--ki-diagram-padding`: Frame padding. Default: `var(--ki-space-5xl)`.
-- `--ki-diagram-radius`: Frame corner radius. Default: `var(--ki-card-radius)`.
-- `--ki-diagram-start-bg`: Start node fill. Default: `var(--ki-surface-primary-low-em)`.
-- `--ki-diagram-start-border`: Start node boundary color. Default: `var(--ki-text-high-em)`.
-- `--ki-diagram-start-fg`: Start node text. Default: `var(--ki-text-primary-on-primary-light)`.
-- `--ki-diagram-stroke-base`: Twice the diagram stroke width. Default: `var(--ki-size-border-medium)`.
-- `--ki-diagram-text-weight`: Supporting text weight. Default: `var(--ki-typography-weight-body-normal)`.
-- `--ki-diagram-viewport-max-block-size`: Maximum visible drawing height. Default: `var(--ki-size-surface-sm)`.
-- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
-- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
-- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
-- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 
 ### ki-dialog
 
@@ -13062,12 +12916,15 @@ Entry points:
 - `validateUiSpec(input, options?) => ValidationReport`: Accepts or rejects an agent-emitted UI spec against the catalog in use — the built-in generated catalog, or a registered one passed as options.catalog — before anything renders. The report lists every issue with a code (unknown-component, unknown-prop, invalid-prop-type, missing-required-prop, prop-out-of-range, unknown-slot, undeclared-action, undeclared-event, invalid-child, action-not-allowed, collect-without-action, collect-unknown-node, collect-no-value, collect-key-conflict, collect-budget, url-scheme, url-origin, invalid-id, duplicate-id, invalid-reference, invalid-command, invalid-command-target, forbidden-key, size-budget, depth-budget, malformed-spec), a path into the spec document and the offending value.
 - `renderUiSpec(input, options) => RenderResult`: Validates and renders a spec into options.surface through the guarded renderer: only components of the catalog in use render (options.catalog selects it; absent, the built-in catalog applies) plus the native primitives it carries, only actions declared in the spec dispatch, by name or one per declared event (delivered as data to options.onAction, with the live values of the fields a node collects once each of them is valid), unknown props are rejected and no code path executes from spec data. Failures come back as diagnostics naming rule, path and value; nothing attaches on failure.
 - `preflightUiSpec(input, options?) => RenderResult`: The guarded renderer's verdict without a DOM: runs exactly the preparation renderUiSpec runs before its first attach (purity wall, version gate, payload budget, catalog validation, then the depth, node-count, tag, activation and prop-name guards) and renders nothing. Use it at a DOM-less boundary — an MCP server, a service that checks specs before forwarding them — so that "valid" means "the renderer will paint it"; validateUiSpec alone accepts specs the renderer's tighter budgets refuse.
+- `prepareUiSpec(input, options?) => { ok, diagnostics, spec? }`: Runs the guarded renderer's preparation and returns its validated ordinary UI spec on success. Use it when a host needs the expanded tree as well as a renderer verdict.
+- `listBlocks() => readonly BlockSummary[]`: Lists States, Settings and Pricing with usage guidance and the components and icons each pattern requires.
+- `getBlock(id) => BlockDescription | undefined`: Returns a block's closed slot schema and example. Put the block at the root or in a compatible slot, and declare its actions on the enclosing document. Validate and render expand it into ordinary catalog nodes.
 - `createStreamingRenderer(options) => StreamingRenderer`: Progressive rendering over a streamed spec: each push(node) validates one top-level subtree and attaches it only when fully valid; an invalid node fails closed while previously attached content remains, and the render budgets bind the accumulated stream. The catalog in use is fixed at creation via options.catalog.
 - `createLiveSurface(options) => LiveSurface`: A long-lived surface changed through atomic batches of insert, set, text, remove, replace and reset ops addressed by stable node ids: apply(batch) validates the whole batch and the state it would produce (purity wall, per-batch budgets, optional ifRevision, catalog, guards, state budgets) before any DOM write, rejects it whole with diagnostics while the surface stays live, and otherwise touches only the attributes, text and subtrees it names so focus, typed values and scroll survive. A rejection is the return value, never a throw, and leaves earlier batches applied: several batches are not one change. The five limits (64 ops and 65,536 bytes per batch; 512 nodes, 32 levels and 262,144 bytes of state) are host options at creation, lower or higher than the defaults. A batch may name a focus node: if the batch leaves keyboard focus nowhere, it goes there; focus that is somewhere never moves. No set, replace or remove overwrites or discards checked/open/selected/value the user changed unless forced and allowed by the host; a dialog the person closed is reopened with open: false, then open: true in a later batch. A reset op returns a control to its spec value, or empties it, without force or host permission, only once what it holds left in an action; input no action carried is kept and the batch is rejected as unsent-user-input. Action events carry id, current path, revision and live data; snapshot() returns deep-frozen plain data. The batch and op shapes are exported as the LiveBatch and LiveOp types.
 - `createCatalog(definition, options?) => CatalogCreationResult`: Registers your own components behind a data-only JSON facade — the exact entry shape of the generated catalog (tag, usage guidance, typed prop constraints, slots, events) — and returns a deeply frozen catalog that validateUiSpec and both renderers accept via options.catalog. The definition is untrusted input: it crosses the same purity wall as UI specs, tags must be conservative custom-element names, collisions with the extended catalog fail closed, usage guidance is mandatory, and every rejection is a RegistrationIssue naming code, path and offender. Pass { extend: catalogData } to compose with the built-in components, or omit it for a standalone catalog.
 - `DEFAULT_RENDER_BUDGETS`: The declared render budgets (maxDepth 32, maxNodes 512, maxBytes 262144). A spec exactly at a budget passes; one beyond it is rejected before any node attaches. Hosts may lower or raise them via options.budgets; the renderer never renders past the ones in force. Standalone validation has its own ceilings, VALIDATION_MAX_BYTES (262144 UTF-8 bytes, overridable per call with maxBytes) and VALIDATION_MAX_DEPTH (256).
 - `catalogData`: The generated catalog document itself: one entry per opted-in ki-* element and per native primitive with typed props, events, slots and when-to-use guidance, plus the elements version it derives from. Its schema version is exported as CATALOG_SCHEMA_VERSION.
-- `NATIVE_PRIMITIVE_TAGS`: The closed set of native HTML elements a spec may carry next to catalog components: h2, h3, h4, p, strong and em for text, img for images, div for layout, and table, caption, thead, tbody, tr, th and td for read-only tables. They take the host page's typography, carry only their declared attributes (img: src under the URL policy, alt that is a description or exactly empty for decoration, width, height; div: direction, gap on the --ki-space-* steps, align, justify, wrap; th: scope col or row), keep a content model (a table part sits only in its own parent), never bind an action, and lay out through the CSSOM so a CSP without unsafe-inline styles holds. They come with the built-in catalog and with catalogs that extend it; a consumer definition can never declare one.
+- `NATIVE_PRIMITIVE_TAGS`: The closed set of native tags for text, images, layout, named landmarks and read-only tables. Each carries only its declared attributes and follows the catalog content model. A standalone generated page can use h1 and main. Blocks use closed layout recipes. Consumer definitions cannot declare native tags.
 
 ### @kimen/emitter
 
@@ -13078,9 +12935,9 @@ When NOT to use: Enforcement: the artifacts are advisory. Validation and renderi
 
 Entry points:
 - `catalogPrompt(catalog, options?) => Derivation<string>`: Model-facing prompt: format rules, usage, prop and composition rules plus a validated example. Use { components, icons, verbosity: 'compact' } for shorter guidance and the host's exact glyph vocabulary. Register the glyphs and pass the same list to selectSpecIcons in the renderer realm. The universal fallback — works with any model, no structured-output support required.
-- `uiSpecJsonSchema(catalog, options?) => Derivation<JsonSchema>`: The neutral UI-spec format specialized to the catalog as a JSON Schema document: one branch per component, closed props and enums, closed objects everywhere. Targets: draft-2020-12 (default) and openai-strict (all-required closed objects, recursion via $ref, only the keywords the provider documents, its published limits enforced with named offenders). Pass icons to close all glyph props over the host vocabulary. With openai-strict, collect maps named button actions to exact data-key lists; map values are field node IDs. Derivation rejects invalid options and exceeded limits.
+- `uiSpecJsonSchema(catalog, options?) => Derivation<JsonSchema>`: The neutral UI-spec format specialized to the catalog as a JSON Schema document: one branch per component and supported block, closed props and enums, closed objects everywhere. Targets: draft-2020-12 (default) and openai-strict (all-required closed objects, recursion via $ref, only the keywords the provider documents, its published limits enforced with named offenders). Pass icons to close all glyph props over the host vocabulary. With openai-strict, collect maps named button actions to exact data-key lists; map values are field node IDs. Derivation rejects invalid options and exceeded limits.
 - `uiSpecTool(catalog, options?) => Derivation<UiSpecTool>`: Provider-neutral tool definition { name: 'emit_ui', description, inputSchema } wrapping exactly the lowered schema for the same options; maps mechanically onto any provider's tool or function surface.
-- `normalizeEmission(value) => unknown`: Strips the placeholders strict-mode all-required schemas force a model to emit (null-valued props, null action bindings and null events of a binding per event, null node ids, null collection maps, empty props containers) and touches nothing else. Pure cleanup over a fresh clone; output is untrusted until validateUiSpec passes.
+- `normalizeEmission(value) => unknown`: Strips the placeholders strict-mode all-required schemas force a model to emit (null-valued props, null action bindings and null events of a binding per event, null node ids, null collection maps, empty props containers and known optional block fields) and touches nothing else. Pure cleanup over a fresh clone; output is untrusted until validateUiSpec passes.
 - `repairPrompt(report) => string | null`: Formats a failed ValidationReport into ONE corrective message naming every issue's code, path and offender, or null when the report is ok. The single-round-then-fail-closed policy is fixed.
 
 ### @kimen/adapter-a2ui
@@ -13091,7 +12948,7 @@ When to use: Your agent runtime speaks the A2UI protocol and its surfaces should
 When NOT to use: The agent can emit neutral Kimen UI specs directly (use @kimen/catalog alone), or the host is an MCP Apps client (use @kimen/adapter-mcp-apps).
 
 Entry points:
-- `createA2uiAdapter(options) => A2uiAdapter`: Creates the translation boundary: adapter.apply(message) turns A2UI 1.0 and v0.9.1 messages (createSurface, updateComponents, updateDataModel, deleteSurface) into neutral UI specs rendered only through the guarded renderer, resolving the surface data model inside the adapter. Each message is validated against the version its envelope declares, and a surface accepts only the version that created it. User interactions return through options.onAction as A2UI action events in the surface's version, rejected messages through options.onError as VALIDATION_FAILED errors; unmapped basic-catalog types degrade to a fixed fallback reported through options.onDegradation, and every A2UI 1.0 callRendererFunction is refused through options.onFunctionResponse.
+- `createA2uiAdapter(options) => A2uiSpecAdapter`: Creates the translation boundary: adapter.apply(message) turns A2UI 1.0 and v0.9.1 messages (createSurface, updateComponents, updateDataModel, deleteSurface) into neutral UI specs rendered only through the guarded renderer, resolving the surface data model inside the adapter. Call adapter.applySpec(surfaceId, spec) to place a neutral spec or block on an existing A2UI surface. Each A2UI message is validated against the version its envelope declares, and a surface accepts only the version that created it. User interactions return through options.onAction as A2UI action events in the surface's version, rejected messages through options.onError as VALIDATION_FAILED errors; unmapped basic-catalog types degrade to a fixed fallback reported through options.onDegradation, and every A2UI 1.0 callRendererFunction is refused through options.onFunctionResponse.
 - `SUPPORTED_A2UI_VERSIONS`: The exact A2UI envelope versions this adapter accepts: 1.0 (preferred) plus v0.9.1 and v0.9 (one payload-compatible family), each pinned to an upstream commit in A2UI_PROTOCOLS and versioned with the adapter in COMPAT.md.
 - `A2UI_COVERAGE`: Machine-readable coverage table declaring how each A2UI 0.9.1 basic-catalog component type is handled: mapped to catalog components, rendered inline, degraded as unmapped, or forbidden. A2UI_V1_COVERAGE is the A2UI 1.0 counterpart.
 - `A2UI_RENDERER_CAPABILITIES`: The renderer capabilities a host transport attaches for each supported A2UI version, preferred version (1.0) first: the metadata key (a2uiRendererCapabilities or a2uiClientCapabilities) and its value naming the basic catalog of that version.
@@ -13106,7 +12963,7 @@ When NOT to use: The host is not an MCP Apps client, or you control the renderin
 Entry points:
 - `declareToolSurface(name?) => { ui: { resourceUri } }`: Declares in an MCP tool's _meta that its results render in a predeclared ui:// surface.
 - `createKimenSurfaceResource(name?) => KimenSurfaceResource`: The self-contained ui:// resource the server serves: one HTML document with every script and style inline, a no-network content policy, and the guarded renderer as its only render path.
-- `surfaceToolResult(spec, textFallback, update?) => SurfaceToolResult`: Wraps a neutral UI spec plus a plain-text fallback as an MCP CallToolResult (spec in structuredContent.kimenSurface, text in content), so hosts without interactive surfaces still get text. The optional update { baseRevision, batch } is a live batch computed on the revision an action call carried: the surface applies it, keeping what the person is typing, only on that revision and when the live surface accepts it, and otherwise paints the full spec.
+- `surfaceToolResult(spec, textFallback, update?) => SurfaceToolResult`: Wraps a neutral UI spec or block plus a plain-text fallback as an MCP CallToolResult (spec in structuredContent.kimenSurface, text in content), so hosts without interactive surfaces still get text. The optional update { baseRevision, batch } is a live batch computed on the revision an action call carried: the surface applies it, keeping what the person is typing, only on that revision and when the live surface accepts it, and otherwise paints the full spec.
 - `declareActionTool(name?) => KimenActionTool`: The app-only MCP tool (kimen_surface_action, _meta.ui.visibility ["app"]) that receives the surface's declared actions as tools/call { action, data, revision, id? } (the page revision the person acted on and the bound node's id; both optional in its schema); register it on the same server and validate the action.
 - `acknowledgeSurfaceAction(action, options?) => SurfaceActionAcknowledgment`: The action tool's answer for an action your server accepts. With { relay: true } the surface relays that exact action to the model as one ui/message, if the host advertises text messages: one line, kimen-surface-action followed by { action, data } as escaped JSON, at most 8192 bytes, built by the surface from what it sent, never from this result. Relay when the model needs to know; leave it off for UI-only actions such as a refresh. The line reports what the surface dispatched, never the person's consent (spec 161).
 - `createSurfaceBridge(options) => SurfaceBridge`: Runs inside the surface document and speaks the MCP Apps 2026-01-26 lifecycle: sends ui/initialize, refuses an undeclared negotiated version, renders ui/notifications/tool-result specs through the guarded renderer and its live surface only after the handshake (applying a result's update when it was computed on the current page revision), answers ui/resource-teardown and ping, and dispatches only declared actions as tools/call; when the server acknowledges one for relay and the host advertises text messages, relays it once as ui/message. Non-protocol messages are ignored with no state change.

@@ -26,11 +26,15 @@ export const NATIVE_PRIMITIVE_TAGS: readonly string[] = Object.freeze([
   'caption',
   'div',
   'em',
+  'h1',
   'h2',
   'h3',
   'h4',
   'img',
+  'main',
+  'nav',
   'p',
+  'section',
   'strong',
   'table',
   'tbody',
@@ -51,6 +55,7 @@ export function isNativePrimitive(tag: string): boolean {
 const PHRASING_PARENTS: ReadonlySet<string> = new Set([
   'caption',
   'em',
+  'h1',
   'h2',
   'h3',
   'h4',
@@ -284,6 +289,22 @@ export function writeNativeLayout(
   if (tag !== 'div') {
     return false;
   }
-  applyLayout(element, props);
+  const layout = props['data-ki-block-layout'];
+  if (typeof layout === 'string') {
+    element.setAttribute('data-ki-block-layout', layout);
+    for (const name of [
+      'display',
+      'flex-direction',
+      'gap',
+      'align-items',
+      'justify-content',
+      'flex-wrap',
+    ]) {
+      (element as HTMLElement).style.removeProperty(name);
+    }
+  } else {
+    element.removeAttribute('data-ki-block-layout');
+    applyLayout(element, props);
+  }
   return true;
 }

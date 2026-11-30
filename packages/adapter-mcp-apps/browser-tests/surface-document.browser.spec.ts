@@ -404,13 +404,13 @@ describe('the delivered document is a complete Kimen surface', () => {
       host.view as unknown as Record<symbol, ReadonlyMap<string, string> | undefined>
     )[Symbol.for('kimen.icon-registry.v1')];
     expect(registry?.has('x')).toBe(true);
-    expect(registry?.has('triangle-alert')).toBe(true);
+    expect(registry?.has('chevron-down')).toBe(true);
 
     host.send(toolResult(iconSpec('circle-check', 'Confirmed')));
     await expect.element(surfaceFrame().getByRole('img', { name: 'Confirmed' })).toBeVisible();
 
     host.send(toolResult(iconSpec('x', 'Close glyph')));
-    host.send(toolResult(iconSpec('triangle-alert', 'Warning glyph')));
+    host.send(toolResult(iconSpec('chevron-down', 'Chevron glyph')));
     host.send(
       toolResult({
         root: { component: 'ki-empty-state', props: { heading: 'Nothing here', 'icon-name': 'x' } },
@@ -427,7 +427,7 @@ describe('the delivered document is a complete Kimen surface', () => {
       .element(surfaceFrame().getByRole('img', { name: 'Close glyph' }))
       .not.toBeInTheDocument();
     await expect
-      .element(surfaceFrame().getByRole('img', { name: 'Warning glyph' }))
+      .element(surfaceFrame().getByRole('img', { name: 'Chevron glyph' }))
       .not.toBeInTheDocument();
     await expect.element(surfaceFrame().getByText('Nothing here')).not.toBeInTheDocument();
     expect(host.violations).toEqual([]);

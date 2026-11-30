@@ -112,11 +112,14 @@ nothing.
 ### Native primitives
 
 Next to catalog components a spec may carry a closed set of native HTML
-elements (spec 037), listed in `NATIVE_PRIMITIVE_TAGS`:
+elements, listed in `NATIVE_PRIMITIVE_TAGS`:
 
-- **Text**: `h2`, `h3`, `h4`, `p`, and `strong`/`em` inside them. No
+- **Text**: `h1` through `h4`, `p`, and `strong`/`em` inside them. No
   attributes; the text takes the host page's typography (the renderer
-  writes none). `h1` is the host's.
+  writes none). Reserve `h1` for a standalone generated page and use
+  `h2` or lower inside the host’s outline.
+- **Landmarks**: `main`, `nav`, and `section` can carry an accessible name.
+  Expanded blocks use these landmarks and a closed set of layout recipes.
 - **Image**: `img` with `src` (held to the URL policy below), `alt`
   (required: a description, or exactly `""` for a decorative image; white
   space alone is rejected) and optional `width`/`height` hints. The

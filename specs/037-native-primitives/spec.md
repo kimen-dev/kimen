@@ -43,7 +43,7 @@ founder already decided native HTML over `ki-text`/`ki-stack`/`ki-image`.
   one layout container `div`, and the read-only table elements `table`,
   `caption`, `thead`, `tbody`, `tr`, `th` and `td` (`158-native-tables`).
   Nothing else. Out on purpose:
-  - `h1`: the page outline belongs to the host.
+  - `header`: use the host’s page chrome. Spec 256 adds `h1` for standalone generated pages.
   - `h5`/`h6`: three heading levels cover a generated panel; more is
     speculative (Art. VII).
   - `ul`/`ol`/`li`: `ki-list`/`ki-list-item` already provide a
@@ -232,7 +232,7 @@ Feature: Native primitives in generated UI
         | template |
         | svg      |
         | a        |
-        | h1       |
+        | header   |
         | ul       |
         | span     |
         | Img      |

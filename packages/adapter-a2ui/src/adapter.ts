@@ -18,7 +18,7 @@
  * agent request ever runs a renderer function.
  */
 import type { ActionData, ActionEvent, RenderBudgets } from '@kimen/catalog';
-import { renderUiSpec } from '@kimen/catalog';
+import { prepareUiSpec, renderUiSpec } from '@kimen/catalog';
 
 import { A2UI_V1_RESERVED_TYPE, forbiddenReason } from './coverage.js';
 import { isPlainObject, parsePointer, writeAt } from './data-model.js';
@@ -116,6 +116,12 @@ export interface A2uiAdapter {
   apply(message: unknown): A2uiApplyResult;
 }
 
+/** An A2UI adapter that can also accept neutral specs supplied by its host. */
+export interface A2uiSpecAdapter extends A2uiAdapter {
+  /** Applies a neutral Kimen spec, including a block, to an existing A2UI surface. */
+  applySpec(surfaceId: string, spec: unknown): A2uiApplyResult;
+}
+
 interface SurfaceState {
   readonly element: Element;
   readonly sendDataModel: boolean;
@@ -124,6 +130,7 @@ interface SurfaceState {
   /** The surface's catalog (in 1.0, the optional default for components without `@catalogId`). */
   readonly catalogId: string | undefined;
   components: ReadonlyMap<string, A2uiComponent>;
+  neutralActive?: true;
   dataModel: Record<string, unknown>;
   /** Frozen on the first successful render that binds an action (S8). */
   declaredActions: readonly string[] | null;
@@ -239,7 +246,7 @@ function receive(
   return null;
 }
 
-export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
+export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter {
   const render: GuardedRender = options.render ?? renderUiSpec;
   const surfaces = new Map<string, SurfaceState>();
   const now = options.now ?? (() => new Date());
@@ -263,6 +270,41 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
   const reject = (diagnostic: A2uiDiagnostic, surfaceId?: string): A2uiApplyResult => {
     reportError(diagnostic, surfaceId);
     return failure(diagnostic);
+  };
+
+  const reportAction = (
+    surfaceId: string,
+    state: SurfaceState,
+    name: string,
+    sourceComponentId: string,
+    context: Readonly<Record<string, unknown>>,
+    userMessage = '',
+  ): void => {
+    if (options.onAction === undefined) return;
+    const surfacesData = { [surfaceId]: state.dataModel };
+    const base = { context, name, sourceComponentId, surfaceId, timestamp: now().toISOString() };
+    if (state.dialect.protocol.family === '1.0') {
+      const event: A2uiActionMessage = {
+        action: userMessage === '' ? base : { ...base, userMessage },
+        version: '1.0',
+      };
+      if (state.sendDataModel) {
+        options.onAction(event, {
+          a2uiRendererDataModel: { surfaces: surfacesData, version: '1.0' },
+        });
+      } else {
+        options.onAction(event);
+      }
+      return;
+    }
+    const event: A2uiActionMessage = { action: base, version: 'v0.9.1' };
+    if (state.sendDataModel) {
+      options.onAction(event, {
+        a2uiClientDataModel: { surfaces: surfacesData, version: 'v0.9.1' },
+      });
+    } else {
+      options.onAction(event);
+    }
   };
 
   const dispatch = (
@@ -292,39 +334,16 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
         });
       }
     }
-    const surfacesData = { [surfaceId]: state.dataModel };
-    const base = {
-      context: { ...context, ...detail },
-      name: binding.name,
-      sourceComponentId: binding.componentId,
+    const message =
+      binding.userMessage === undefined ? undefined : resolveDynamic(binding.userMessage, values);
+    reportAction(
       surfaceId,
-      timestamp: now().toISOString(),
-    };
-    if (state.dialect.protocol.family === '1.0') {
-      const message =
-        binding.userMessage === undefined ? undefined : resolveDynamic(binding.userMessage, values);
-      const userMessage = message?.ok === true ? toText(message.value) : '';
-      const event: A2uiActionMessage = {
-        action: userMessage === '' ? base : { ...base, userMessage },
-        version: '1.0',
-      };
-      if (state.sendDataModel) {
-        options.onAction(event, {
-          a2uiRendererDataModel: { surfaces: surfacesData, version: '1.0' },
-        });
-      } else {
-        options.onAction(event);
-      }
-      return;
-    }
-    const event: A2uiActionMessage = { action: base, version: 'v0.9.1' };
-    if (state.sendDataModel) {
-      options.onAction(event, {
-        a2uiClientDataModel: { surfaces: surfacesData, version: 'v0.9.1' },
-      });
-    } else {
-      options.onAction(event);
-    }
+      state,
+      binding.name,
+      binding.componentId,
+      { ...context, ...detail },
+      message?.ok === true ? toText(message.value) : '',
+    );
   };
 
   /**
@@ -423,6 +442,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
           surfaceId,
         );
       }
+      delete state.neutralActive;
       if (state.declaredActions === null && translation.actions.length > 0) {
         state.declaredActions = translation.actions;
       }
@@ -627,8 +647,79 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
         surfaceId,
       );
     }
+    if (state.neutralActive) {
+      state.dataModel = written.model;
+      return OK;
+    }
     return commit(surfaceId, state, state.components, written.model);
   };
 
-  return { apply };
+  const applySpec = (surfaceId: string, spec: unknown): A2uiApplyResult => {
+    const state = surfaces.get(surfaceId);
+    if (state === undefined) {
+      return reject({
+        message: 'No A2UI surface with this id',
+        path: '/surfaceId',
+        rule: 'unknown-surface',
+        value: surfaceId,
+      });
+    }
+    const prepared = prepareUiSpec(spec, {
+      requireBlockIds: true,
+      ...(options.budgets === undefined ? {} : { budgets: options.budgets }),
+      ...(options.catalogSchemaVersion === undefined
+        ? {}
+        : { catalogSchemaVersion: options.catalogSchemaVersion }),
+    });
+    if (!prepared.ok) {
+      const first = prepared.diagnostics[0];
+      return reject(
+        first ?? { message: 'Invalid neutral spec', path: '/spec', rule: 'render-rejected' },
+        surfaceId,
+      );
+    }
+    const actions = prepared.spec.actions ?? [];
+    const declared = options.actions ?? state.declaredActions;
+    const undeclared =
+      declared === null ? undefined : actions.find((name) => !declared.includes(name));
+    if (undeclared !== undefined) {
+      return reject(
+        {
+          message: `action "${undeclared}" is outside the surface's declared action set`,
+          path: '/spec/actions',
+          rule: 'undeclared-action',
+          value: undeclared,
+        },
+        surfaceId,
+      );
+    }
+    const result = renderSurface(render, {
+      budgets: options.budgets,
+      catalogSchemaVersion: options.catalogSchemaVersion,
+      element: state.element,
+      isLocalAction: () => false,
+      onAction: (event) => {
+        reportAction(surfaceId, state, event.action, event.id ?? event.path, event.data);
+      },
+      onDiagnostic: (diagnostic) => {
+        reportError(diagnostic, surfaceId);
+      },
+      spec: prepared.spec,
+    });
+    if (!result.ok) {
+      return reject(
+        result.diagnostics[0] ?? {
+          message: 'Render rejected',
+          path: '/spec',
+          rule: 'render-rejected',
+        },
+        surfaceId,
+      );
+    }
+    state.neutralActive = true;
+    if (state.declaredActions === null && actions.length > 0) state.declaredActions = actions;
+    return OK;
+  };
+
+  return { apply, applySpec };
 }

@@ -1,0 +1,125 @@
+// @spec:256-catalog-blocks
+import { catalogData, getBlock, validateUiSpec } from '@kimen/catalog';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { expect, it } from 'vitest';
+
+import { catalogPrompt, normalizeEmission, uiSpecJsonSchema } from '../src/index.js';
+
+it('S5 derives blocks from the selected catalog and glyph vocabulary in both targets', () => {
+  for (const target of ['draft-2020-12', 'openai-strict'] as const) {
+    const schema = uiSpecJsonSchema(catalogData, { target });
+    expect(schema.ok, JSON.stringify(schema.issues)).toBe(true);
+    if (!schema.ok) throw new Error(JSON.stringify(schema.issues));
+    const defs = schema.artifact['$defs'];
+    for (const id of ['pricing', 'settings', 'states']) {
+      expect(defs).toHaveProperty(`block:${id}`);
+    }
+    if (target === 'draft-2020-12') {
+      const accepts = new Ajv2020({ strict: false }).compile(schema.artifact);
+      for (const id of ['pricing', 'settings', 'states']) {
+        expect(accepts(getBlock(id)?.example), JSON.stringify(accepts.errors)).toBe(true);
+      }
+    }
+  }
+  const full = catalogPrompt(catalogData);
+  expect(full.ok && full.artifact).toContain('## Blocks');
+  const subset = uiSpecJsonSchema(catalogData, { components: ['ki-button'] });
+  if (!subset.ok) throw new Error(JSON.stringify(subset.issues));
+  for (const id of ['pricing', 'settings', 'states']) {
+    expect(subset.artifact['$defs']).not.toHaveProperty(`block:${id}`);
+  }
+  const acceptsSubset = new Ajv2020({ strict: false }).compile(subset.artifact);
+  expect(
+    acceptsSubset({ version: 1, root: { component: 'ki-button', slots: { '': ['Save'] } } }),
+  ).toBe(true);
+  expect(acceptsSubset(getBlock('states')?.example)).toBe(false);
+  const prompt = catalogPrompt(catalogData, { icons: ['circle-check'] });
+  if (!prompt.ok) throw new Error(JSON.stringify(prompt.issues));
+  expect(prompt.artifact).not.toContain('## Blocks');
+});
+
+it('normalizes known optional block fields and preserves unknown data for the validator', () => {
+  const example = getBlock('states')?.example;
+  const spec = { ...example, root: { ...example?.root, query: null } };
+  expect(validateUiSpec(normalizeEmission(spec)).ok).toBe(true);
+  const firstUse = {
+    ...spec,
+    root: { ...example?.root, kind: 'first-use', template: null },
+  };
+  delete (firstUse.root as Record<string, unknown>)['query'];
+  expect(validateUiSpec(normalizeEmission(firstUse)).ok).toBe(true);
+  const invalid = { ...spec, root: { ...spec.root, template: null } };
+  expect(validateUiSpec(normalizeEmission(invalid)).ok).toBe(false);
+});
+
+it('publishes the same field-key restriction as Settings preflight', () => {
+  const block = getBlock('settings');
+  if (block === undefined) throw new Error('Missing settings example');
+  const validate = new Ajv2020({ strict: false }).compile(block.slotSchema);
+  const root = structuredClone(block.example.root) as { cards?: { fields: { key: string }[] }[] };
+  expect(validate(root)).toBe(true);
+  const first = root.cards?.[0]?.fields[0];
+  if (first === undefined) throw new Error('Settings example has no first field');
+  first.key = 'name';
+  expect(validate(root)).toBe(false);
+  const [issue] = validateUiSpec({ ...block.example, root }).issues;
+  expect(issue?.message).toContain('name');
+  expect(issue?.path).toBe('root.cards.0.fields.0.key');
+});
+
+it('encodes the States variant requirements in discovery', () => {
+  const states = getBlock('states');
+  if (states === undefined) throw new Error('Missing states example');
+  const ajv = new Ajv2020({ strict: false });
+  const acceptsState = ajv.compile(states.slotSchema);
+  const state = { ...states.example.root };
+  delete state['query'];
+  expect(acceptsState({ ...state, kind: 'error' })).toBe(false);
+  expect(
+    acceptsState({
+      ...state,
+      kind: 'error',
+      copyLabel: 'Copy ID',
+      errorId: '0001',
+      errorIdLabel: 'Error ID',
+    }),
+  ).toBe(true);
+  expect(acceptsState({ ...state, kind: 'no-access', query: 'stale' })).toBe(false);
+});
+
+it('requires exactly one Pricing recommendation in discovery', () => {
+  const pricing = getBlock('pricing');
+  if (pricing === undefined) throw new Error('Missing pricing example');
+  const acceptsPricing = new Ajv2020({ strict: false }).compile(pricing.slotSchema);
+  const plans = pricing.example.root['plans'] as { recommendation?: string }[];
+  const plain = structuredClone(plans);
+  for (const plan of plain) delete plan.recommendation;
+  expect(acceptsPricing({ ...pricing.example.root, plans: plain })).toBe(false);
+  expect(
+    acceptsPricing({
+      ...pricing.example.root,
+      plans: plain.map((plan) => ({ ...plan, recommendation: 'Recommended' })),
+    }),
+  ).toBe(false);
+  expect(acceptsPricing(pricing.example.root)).toBe(true);
+});
+
+it.each(['full', 'compact'] as const)(
+  'teaches all variants with one compact example per block in %s mode',
+  (mode) => {
+    const prompt = catalogPrompt(catalogData, mode === 'compact' ? { verbosity: 'compact' } : {});
+    if (!prompt.ok) throw new Error(JSON.stringify(prompt.issues));
+    const section = prompt.artifact.split('## Blocks')[1]?.split('## Components')[0] ?? '';
+    expect(section.match(/```json/gu)).toHaveLength(3);
+    expect(section).toContain('first-use');
+    expect(section).toContain('no-results');
+    expect(section).toContain('no-access');
+    expect(section).toContain('errorId');
+    expect(section.length).toBeLessThan(2600);
+    const examples = section.split('\n').filter((line) => line.startsWith('{'));
+    expect(examples).toHaveLength(3);
+    for (const example of examples) {
+      expect(validateUiSpec(JSON.parse(example)).ok).toBe(true);
+    }
+  },
+);

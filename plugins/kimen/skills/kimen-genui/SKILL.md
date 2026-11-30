@@ -51,6 +51,23 @@ pnpm add @kimen/adapter-mcp-apps @kimen/catalog                       # MCP serv
 pnpm add @kimen/adapter-a2ui @kimen/elements @kimen/tokens            # A2UI host page
 ```
 
+## Choose a block for a standard page pattern
+
+Use `states` for an empty or failed content area, `settings` for grouped
+form cards, and `pricing` for comparing plans. Start with `kimen_list_blocks`,
+then call `kimen_get_block` with the chosen `id`. Its example includes the
+declared actions and its closed slot schema defines the data you can fill.
+Direct consumers can use `listBlocks()` and `getBlock(id)` from the catalog.
+
+Put the block object at `root` or in a compatible component slot and put its
+action names in the document’s `actions`. A standalone
+`{ "block": "<pattern>", "id": "<instance>", "actions": [...], ... }` also
+works. The authored `id` is required on a live surface. Reuse it for updates
+to the same block, and give Settings cards stable keys. Supply data inline
+with the keys from the schema. Use named sources only where the block lists
+them. The catalog expands the block and the ordinary renderer guards every
+generated node. Hosts handle navigation, billing changes, and persistence.
+
 ## The spec, in one screen
 
 ```json

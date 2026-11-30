@@ -9,6 +9,7 @@
  */
 import type { ValidationReport } from '@kimen/catalog';
 
+import { normalizeBlock } from './blocks.js';
 import { isRecord } from './issues.js';
 
 /**
@@ -78,6 +79,10 @@ function normalizeTree(root: unknown): unknown {
     const source = siblings[index];
     if (!isRecord(source) || seen.has(source)) continue;
     seen.add(source);
+    if (Object.hasOwn(source, 'block')) {
+      siblings[index] = normalizeBlock(source);
+      continue;
+    }
     const clean = cloneRecord();
     siblings[index] = clean;
     for (const [key, value] of Object.entries(source)) {

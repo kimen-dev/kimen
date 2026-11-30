@@ -13,6 +13,9 @@
  * SSR/DSD is a deferred bet.
  */
 import { type ActionData, projectActionDetail } from './action-detail.js';
+import { settingsFocusAfterPaint, wireBlockInteractions } from './blocks/interactions.js';
+import { createFocusRepair } from './focus-repair.js';
+import { installBlockStyles } from './blocks/styles.js';
 import {
   type ActionGate,
   createActionGate,
@@ -1148,8 +1151,10 @@ function buildNode(node: UiSpecNode, path: string, scope: BuildScope): Element {
     scope.nodes.set(node.id, element);
   }
   const props = node.props ?? {};
+  installBlockStyles(scope.surface, props);
   writeProps(element, node.component, props, idFor, ownEntry(entries, node.component));
   writeDialogId(element, node.id, idFor);
+  wireBlockInteractions(element, node);
   const { id } = node;
   wireAction(
     element,
@@ -1259,6 +1264,7 @@ function prepare(
   budgets: RenderBudgets,
   optionsVersion: string | undefined,
   context: ValidationContext & { readonly catalog: Catalog },
+  requireBlockIds?: boolean,
 ): PreparedSpec {
   const { catalog } = context;
   const { data, issues } = toPlainData(input, ABSOLUTE_MAX_BYTES);
@@ -1299,7 +1305,10 @@ function prepare(
       spec: undefined as unknown as UiSpec,
     };
   }
-  const report = validatePlainData(data, context);
+  const report = validatePlainData(data, context, undefined, {
+    maxExpandedBytes: budgets.maxBytes,
+    ...(requireBlockIds === undefined ? {} : { requireBlockIds }),
+  });
   if (!report.ok || report.spec === undefined) {
     return {
       diagnostics: report.issues.map(toDiagnostic),
@@ -1332,7 +1341,10 @@ export function toDiagnostic(issue: {
 export type PreflightOptions = Omit<
   RenderOptions,
   'isLocalAction' | 'onAction' | 'onDiagnostic' | 'surface'
->;
+> & {
+  /** Require authored IDs on block inputs destined for a live surface. */
+  readonly requireBlockIds?: boolean;
+};
 
 /**
  * The guarded renderer's verdict on an untrusted UI spec, without a DOM
@@ -1344,7 +1356,13 @@ export type PreflightOptions = Omit<
  * selection (`selectSpecIcons`). Nothing is rendered, and the input is
  * never mutated.
  */
-export function preflightUiSpec(input: unknown, options: PreflightOptions = {}): RenderResult {
+/** Runs the renderer's guards and returns the expanded, validated tree for host integration. */
+export function prepareUiSpec(
+  input: unknown,
+  options: PreflightOptions = {},
+):
+  | { readonly ok: true; readonly diagnostics: readonly []; readonly spec: UiSpec }
+  | { readonly ok: false; readonly diagnostics: readonly RenderDiagnostic[] } {
   const prepared = prepare(
     input,
     { ...DEFAULT_RENDER_BUDGETS, ...options.budgets },
@@ -1354,10 +1372,17 @@ export function preflightUiSpec(input: unknown, options: PreflightOptions = {}):
       catalog: options.catalog ?? builtInCatalog,
       inlineTranscriptsOnly: options.inlineTranscriptsOnly,
     },
+    options.requireBlockIds,
   );
   return prepared.diagnostics.length > 0
     ? { diagnostics: prepared.diagnostics, ok: false }
-    : { diagnostics: [], ok: true };
+    : { diagnostics: [], ok: true, spec: prepared.spec };
+}
+
+/** Reports the renderer's verdict without exposing its prepared tree. */
+export function preflightUiSpec(input: unknown, options: PreflightOptions = {}): RenderResult {
+  const { diagnostics, ok } = prepareUiSpec(input, options);
+  return { diagnostics, ok };
 }
 
 /**
@@ -1381,6 +1406,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
     return { diagnostics: prepared.diagnostics, ok: false };
   }
   const doc = ownerDocument(options.surface);
+  const blockFocus = settingsFocusAfterPaint(options.surface, options.surface);
   options.surface.replaceChildren(
     buildNode(prepared.spec.root, 'root', {
       allowedUrlOrigins: options.allowedUrlOrigins,
@@ -1398,6 +1424,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
       surface: options.surface,
     }),
   );
+  if (blockFocus !== undefined) createFocusRepair(doc).request(blockFocus);
   return { diagnostics: [], ok: true };
 }
 
@@ -1483,7 +1510,10 @@ export function createStreamingRenderer(
         };
         return { diagnostics: [halted], ok: false };
       }
-      const report = validatePlainData(data, context);
+      const report = validatePlainData(data, context, undefined, {
+        blockPage: false,
+        maxExpandedBytes: budgets.maxBytes,
+      });
       if (!report.ok || report.spec === undefined) {
         // FR-008: an invalid chunk halts the stream fail-closed; its subtree
         // never attaches and previously validated content remains.
@@ -1510,7 +1540,17 @@ export function createStreamingRenderer(
         halted = state.diagnostics[0] ?? null;
         return { diagnostics: state.diagnostics, ok: false };
       }
-      accumulatedBytes += chunkBytes;
+      const chargedBytes = Math.max(chunkBytes, payloadBytes(report.spec.root));
+      if (accumulatedBytes + chargedBytes > budgets.maxBytes) {
+        halted = {
+          message: `accumulated stream payload exceeds the ${String(budgets.maxBytes)}-byte budget`,
+          path: 'stream',
+          rule: 'size-budget',
+          value: String(accumulatedBytes + chargedBytes),
+        };
+        return { diagnostics: [halted], ok: false };
+      }
+      accumulatedBytes += chargedBytes;
       accumulatedNodes += state.nodes;
       // Each chunk is its own top-level subtree on the surface: it dispatches
       // actions at `stream[<n>]` (descendants keep renderUiSpec's path

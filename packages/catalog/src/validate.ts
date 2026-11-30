@@ -45,6 +45,8 @@ import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.
 import { catalogStructure } from './generated/catalog-structure.js';
 import { isFile } from './generated/file-tree-input.js';
 import { artifactPreviewUrl } from './generated/url-scheme.js';
+import { expandBlocks } from './blocks/expand.js';
+import { FORBIDDEN_KEYS, NODE_ID_GRAMMAR } from './identifiers.js';
 import {
   belowCellViolation,
   contentModelViolation,
@@ -141,6 +143,8 @@ export interface Catalog {
   /** The elements version a generated catalog derives from; absent on standalone consumer catalogs. */
   readonly elementsVersion?: string | undefined;
 }
+
+export { FORBIDDEN_KEYS, NODE_ID_GRAMMAR };
 
 // The built-in catalog the boundary checks against: the generated structure,
 // whose annotation holds it to the Catalog value shape (and, through it, the
@@ -260,19 +264,6 @@ export function collectedValueProp(
   }
   return undefined;
 }
-
-export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
-  '__proto__',
-  'constructor',
-  'prototype',
-]);
-
-/**
- * The node id grammar (spec 035 FR-001): lowercase ASCII letters and digits,
- * then up to 63 of those, `-` or `_`. Narrow on purpose — ids are agent
- * data used for lookups in the neutral UI spec, never as DOM ids or selectors.
- */
-export const NODE_ID_GRAMMAR = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
 
 /**
  * The declared validation depth budget (FR-014 hardening): a byte budget
@@ -1492,10 +1483,27 @@ export function validatePlainData(
   {
     fragment = false,
     rootPath = 'root',
-  }: { readonly fragment?: boolean; readonly rootPath?: string } = {},
+    blockPage = !fragment,
+    requireBlockIds = fragment,
+    maxExpandedBytes = VALIDATION_MAX_BYTES,
+  }: {
+    readonly fragment?: boolean;
+    readonly rootPath?: string;
+    readonly blockPage?: boolean;
+    readonly requireBlockIds?: boolean;
+    readonly maxExpandedBytes?: number;
+  } = {},
 ): ValidationReport & { spec?: UiSpec } {
-  normalizeChartProps(data);
-  const parsed = uiSpecSchema.safeParse(data);
+  const expanded = expandBlocks(data, blockPage, rootPath, requireBlockIds);
+  if (expanded.issues.length > 0) return { issues: expanded.issues, ok: false };
+  if (expanded.expanded) {
+    // Expansion can repeat copy and synthesize nodes. Charge the ordinary
+    // output independently of the already bounded authored input.
+    const wall = toPlainData(expanded.data, maxExpandedBytes);
+    if (wall.issues.length > 0) return { issues: wall.issues, ok: false };
+  }
+  normalizeChartProps(expanded.data);
+  const parsed = uiSpecSchema.safeParse(expanded.data);
   if (!parsed.success) {
     return {
       issues: parsed.error.issues.map((issue) => ({
@@ -1551,6 +1559,8 @@ export function validateUiSpec(
   if (issues.length > 0) {
     return { issues, ok: false };
   }
-  const report = validatePlainData(data, options);
+  const report = validatePlainData(data, options, undefined, {
+    maxExpandedBytes: options.maxBytes ?? VALIDATION_MAX_BYTES,
+  });
   return { issues: report.issues, ok: report.ok };
 }

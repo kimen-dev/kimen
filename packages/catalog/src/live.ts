@@ -20,6 +20,8 @@
  */
 import * as z from 'zod/mini';
 
+import { settingsFocusAfterPaint, wireBlockInteractions } from './blocks/interactions.js';
+import { installBlockStyles } from './blocks/styles.js';
 import { createActionGate } from './action-budget.js';
 import {
   allocateDialogId,
@@ -185,6 +187,8 @@ export interface LiveBatch {
 export interface LiveSurfaceOptions {
   /** The host-owned mount point; the surface only touches what it inserted. */
   readonly surface: Element;
+  /** The final parent when the live mount is staged detached before an atomic paint. */
+  readonly mountParent?: Element;
   /** The catalog in use, fixed for the surface's life (032 S16); default built-in. */
   readonly catalog?: Catalog;
   /**
@@ -921,6 +925,7 @@ function applySet(
     const current = ownEntry(node.props, name);
     // A native layout element's props are CSSOM layout (spec 037 D4): the
     // whole layout is re-derived and only changed style properties written.
+    installBlockStyles(ctx.dom.surface, node.props);
     if (
       (previous !== current || (pairedEditorSource && name === 'value')) &&
       !writeNativeLayout(element, node.component, node.props)
@@ -1249,8 +1254,10 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
       touched: false,
     };
     const entry = ownEntry(components, node.component);
+    installBlockStyles(surface, model.props, options.mountParent);
     writeProps(element, node.component, model.props, dialogIdFor, entry);
     writeDialogId(element, node.id, dialogIdFor);
+    wireBlockInteractions(element, node);
     if (node.component === 'ki-chip') {
       // Live membership belongs to the patch model. The host can answer the
       // removal request with a remove operation, with or without a binding.
@@ -1609,6 +1616,13 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     // 8. Commit: the same ops, now with minimal DOM writes. They replay
     // exactly what step 6 validated on an identical copy, so they cannot
     // fail; a divergence would be a defect, never a partial apply to hide.
+    const blockFocus =
+      batch.focus === undefined
+        ? settingsFocusAfterPaint(
+            surface.isConnected ? surface : (options.mountParent ?? surface),
+            surface,
+          )
+        : undefined;
     const focus: { replacement?: MNode } = {};
     const diverged = applyOps(live, batch.ops, {
       allowUserStateOverride,
@@ -1641,7 +1655,13 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     // 9. Focus the batch left nowhere: to the node it names, else to the
     // replacement of the node that held it (155 FR-003).
     const focusTarget = batch.focus === undefined ? focus.replacement : live.ids.get(batch.focus);
-    if (focusTarget !== undefined) {
+    if (batch.focus !== undefined && focusTarget !== undefined) {
+      repairFocusTo(focusTarget);
+    } else if (blockFocus !== undefined) {
+      focusRepair.request(
+        () => blockFocus() ?? (focusTarget === undefined ? undefined : focusTarget.dom),
+      );
+    } else if (focusTarget !== undefined) {
       repairFocusTo(focusTarget);
     }
     return result([]);
