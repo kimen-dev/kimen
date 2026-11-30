@@ -54,15 +54,10 @@ methods, CSS custom properties and examples.
 - [ki-avatar](llms/ki-avatar.md): a compact identity visual for a person or entity — a comment author, a contact list item, a project member.
 - [ki-avatar-group](llms/ki-avatar-group.md): a compact "who is involved" stack — the members of a shared document, project card or event row — where space deserves only the first few identities and an exact "+N" counter accounts for the rest.
 - [ki-badge](llms/ki-badge.md): annotate an entity with short status text (a state, a category) whose meaning is carried by the label itself; the tone color only reinforces the text, it never replaces it.
-- [ki-board](llms/ki-board.md): Track items through stages of a workflow.
-- [ki-board-card](llms/ki-board-card.md): Place a work item inside a ki-board-column.
-- [ki-board-column](llms/ki-board-column.md): Group direct ki-board-card children under a workflow stage.
 - [ki-breadcrumb](llms/ki-breadcrumb.md): show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current.
 - [ki-breadcrumb-item](llms/ki-breadcrumb-item.md): declare a direct child of ki-breadcrumb in hierarchy order.
 - [ki-button](llms/ki-button.md): trigger the single main action of a view, supporting actions in descending hierarchy, confirming/destructive actions through tone, persistent actions such as Bold with `toggle`, or with `href` a call to action that navigates.
 - [ki-button-group](llms/ki-button-group.md): place two to five related actions together, present a primary action with a menu of alternatives, or give formatting tools one Tab stop.
-- [ki-calendar](llms/ki-calendar.md): Browse events and activate an event to inspect or edit it.
-- [ki-calendar-event](llms/ki-calendar-event.md): Supply calendar events in HTML or in a guarded UI spec.
 - [ki-card](llms/ki-card.md): group related media, a title, supporting text and actions into one scannable surface.
 - [ki-carousel](llms/ki-carousel.md): show a short set of related highlights, onboarding steps or media panels.
 - [ki-carousel-item](llms/ki-carousel-item.md): supply a single slide to a ki-carousel.
@@ -97,8 +92,6 @@ methods, CSS custom properties and examples.
 - [ki-image](llms/ki-image.md): to show a photo, illustration, or diagram with a predictable layout.
 - [ki-indicator](llms/ki-indicator.md): show the current position within a bounded, sequential set of peer views whose navigation lives elsewhere: carousel slides, unlabeled onboarding steps, gallery pages.
 - [ki-input](llms/ki-input.md): collect one line of free text from a person, always with a visible `label`; choose the `type` and `autocomplete` that match the entry purpose.
-- [ki-lightbox](llms/ki-lightbox.md): Show the full image and let people navigate, zoom, and download it.
-- [ki-lightbox-item](llms/ki-lightbox-item.md): Supply a gallery image in HTML or in a guarded UI spec.
 - [ki-link](llms/ki-link.md): navigate to a page, section, or resource.
 - [ki-list](llms/ki-list.md): settings, contacts, results, navigation or visible choices composed from primary text, supporting text and optional media.
 - [ki-list-item](llms/ki-list-item.md): as a direct child of `ki-list`, for a static entry, link, selection option, or a settings row with one control.
@@ -122,6 +115,7 @@ methods, CSS custom properties and examples.
 - [ki-rating](llms/ki-rating.md): Show an average review score in readonly mode or ask people to rate an answer, experience, or product on a small scale.
 - [ki-reasoning](llms/ki-reasoning.md): present assistant-supplied steps, progress or a completed plan alongside the answer.
 - [ki-relative-time](llms/ki-relative-time.md): For timestamps whose distance from the present matters, such as timeline entries or recent changes.
+- [ki-rich-text-editor](llms/ki-rich-text-editor.md): collect release notes, comments, or descriptions with marks, headings, lists, and links.
 - [ki-scroller](llms/ki-scroller.md): a bounded region inside a view whose content can outgrow it: chat or message panes, code and log blocks, tag rows, sidebar navigation, tall menus inside cards.
 - [ki-search](llms/ki-search.md): accept free-text searches and let the user run a typed or suggested query.
 - [ki-search-suggestion](llms/ki-search-suggestion.md): supply one suggested or recent query as a direct ki-search child.

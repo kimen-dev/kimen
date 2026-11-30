@@ -227,67 +227,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-board": {
-      "description": "",
-      "events": {
-        "ki-card-move": ""
-      },
-      "props": {
-        "cancel-label": {"type":"string","description":"","default":"Move cancelled: {card}"},
-        "destination-label": {"type":"string","description":"","default":"{column}, position {position}"},
-        "label": {"type":"string","description":"","default":"Board","required":true},
-        "pickup-label": {"type":"string","description":"","default":"Picked up {card}"},
-        "request-label": {"type":"string","description":"","default":"Move requested: {card} to {column}, position {position}"}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-board",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-board-card": {
-      "description": "",
-      "events": {},
-      "props": {
-        "card-id": {"type":"string","description":"","required":true},
-        "heading": {"type":"string","description":"","required":true},
-        "instructions-label": {"type":"string","description":"","default":"Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel."},
-        "menu-label": {"type":"string","description":"","default":"Move to: {card}"},
-        "move-label": {"type":"string","description":"","default":"Move {card}"},
-        "no-moves-label": {"type":"string","description":"","default":"No other positions"}
-      },
-      "slots": {
-        "": "",
-        "assignee": "",
-        "labels": ""
-      },
-      "tag": "ki-board-card",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-board-column": {
-      "description": "",
-      "events": {
-        "ki-card-add": ""
-      },
-      "props": {
-        "add-label": {"type":"string","description":"","default":"Add to {column}"},
-        "addable": {"type":"boolean","description":"","default":false},
-        "column-id": {"type":"string","description":"","required":true},
-        "count-label": {"type":"string","description":"","default":"{count} cards"},
-        "label": {"type":"string","description":"","default":"","required":true},
-        "limit-label": {"type":"string","description":"","default":"{count} cards, limit {limit}"},
-        "over-limit-label": {"type":"string","description":"","default":"{count} cards, limit {limit}, over limit"},
-        "wip-limit": {"type":"number","description":"","minimum":0}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-board-column",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-breadcrumb": {
       "description": "",
       "events": {},
@@ -363,50 +302,6 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-button-group",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-calendar": {
-      "description": "",
-      "events": {
-        "ki-event-activate": ""
-      },
-      "props": {
-        "all-day-label": {"type":"string","description":"","default":"All day"},
-        "continues-label": {"type":"string","description":"","default":"Continues"},
-        "continues-until-label": {"type":"string","description":"","default":"Continues until {time}"},
-        "date": {"type":"string","description":""},
-        "day-label": {"type":"string","description":"","default":"Day"},
-        "first-day-of-week": {"type":"number","description":"","minimum":0,"maximum":6},
-        "locale": {"type":"string","description":""},
-        "month-label": {"type":"string","description":"","default":"Month"},
-        "more-label": {"type":"string","description":"","default":"+{count} more"},
-        "next-label": {"type":"string","description":"","default":"Next period"},
-        "previous-label": {"type":"string","description":"","default":"Previous period"},
-        "today-label": {"type":"string","description":"","default":"Today"},
-        "view": {"type":"enum","values":["day","month","week"],"description":"","default":"month"},
-        "view-label": {"type":"string","description":"","default":"View"},
-        "week-label": {"type":"string","description":"","default":"Week"}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-calendar",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-calendar-event": {
-      "description": "",
-      "events": {},
-      "props": {
-        "calendar": {"type":"string","description":""},
-        "end": {"type":"string","description":""},
-        "event-id": {"type":"string","description":"","required":true},
-        "heading": {"type":"string","description":"","default":"","required":true},
-        "start": {"type":"string","description":"","default":"","required":true}
-      },
-      "slots": {},
-      "tag": "ki-calendar-event",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1090,10 +985,7 @@ export const catalogStructure: Catalog = {
         "decorative": {"type":"boolean","description":"","default":false},
         "fallback-label": {"type":"string","description":"","default":"Image unavailable"},
         "fit": {"type":"enum","values":["contain","cover"],"description":"","default":"cover"},
-        "lightbox": {"type":"string","description":"","format":"idref"},
-        "lightbox-item": {"type":"string","description":"","format":"idref"},
         "loading": {"type":"enum","values":["eager","lazy"],"description":"","default":"lazy"},
-        "open-image-label": {"type":"string","description":"","default":"Open image: {alt}"},
         "radius": {"type":"enum","values":["lg","md","none"],"description":"","default":"lg"},
         "ratio": {"type":"enum","values":["16:9","1:1","3:2","4:3","auto"],"description":"","default":"auto"},
         "src": {"type":"string","description":"","required":true,"format":"url"}
@@ -1151,44 +1043,6 @@ export const catalogStructure: Catalog = {
         "start": ""
       },
       "tag": "ki-input",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-lightbox": {
-      "description": "",
-      "events": {
-        "ki-image-change": ""
-      },
-      "props": {
-        "close-label": {"type":"string","description":"","default":"Close viewer"},
-        "counter-label": {"type":"string","description":"","default":"{index} of {count}"},
-        "download-label": {"type":"string","description":"","default":"Download image"},
-        "index": {"type":"number","description":"","default":0,"minimum":0},
-        "label": {"type":"string","description":"","default":"Image viewer"},
-        "next-label": {"type":"string","description":"","default":"Next image"},
-        "open": {"type":"boolean","description":"","default":false},
-        "previous-label": {"type":"string","description":"","default":"Previous image"},
-        "thumbnails-label": {"type":"string","description":"","default":"Gallery images"},
-        "zoom-in-label": {"type":"string","description":"","default":"Zoom in"},
-        "zoom-out-label": {"type":"string","description":"","default":"Zoom out"}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-lightbox",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-lightbox-item": {
-      "description": "",
-      "events": {},
-      "props": {
-        "alt": {"type":"string","description":"","default":"","required":true},
-        "caption": {"type":"string","description":""},
-        "src": {"type":"string","description":"","default":"","required":true,"format":"url"}
-      },
-      "slots": {},
-      "tag": "ki-lightbox-item",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1658,6 +1512,54 @@ export const catalogStructure: Catalog = {
       },
       "slots": {},
       "tag": "ki-relative-time",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-rich-text-editor": {
+      "description": "",
+      "events": {
+        "change": "",
+        "input": ""
+      },
+      "props": {
+        "apply-link-label": {"type":"string","description":"","default":"Apply link"},
+        "bold-label": {"type":"string","description":"","default":"Bold"},
+        "bullet-list-label": {"type":"string","description":"","default":"Bulleted list"},
+        "cancel-link-label": {"type":"string","description":"","default":"Cancel"},
+        "code-label": {"type":"string","description":"","default":"Inline code"},
+        "disabled": {"type":"boolean","description":"","default":false},
+        "error-text": {"type":"string","description":""},
+        "format": {"type":"enum","values":["html","markdown"],"description":"","default":"html"},
+        "heading-label": {"type":"string","description":"","default":"Heading {level}"},
+        "help-text": {"type":"string","description":""},
+        "html-label": {"type":"string","description":"","default":"Value: HTML"},
+        "italic-label": {"type":"string","description":"","default":"Italic"},
+        "label": {"type":"string","description":"","required":true},
+        "link-error-label": {"type":"string","description":"","default":"Enter an allowed link address."},
+        "link-label": {"type":"string","description":"","default":"Link"},
+        "link-url-label": {"type":"string","description":"","default":"Link address"},
+        "markdown-label": {"type":"string","description":"","default":"Value: Markdown"},
+        "maxlength": {"type":"number","description":"","minimum":0,"maximum":2147483647},
+        "maxlength-label": {"type":"string","description":"","default":"Shorten the text to fit the character limit."},
+        "name": {"type":"string","description":""},
+        "ordered-list-label": {"type":"string","description":"","default":"Numbered list"},
+        "paragraph-label": {"type":"string","description":"","default":"Paragraph"},
+        "placeholder": {"type":"string","description":""},
+        "quote-label": {"type":"string","description":"","default":"Quote"},
+        "readonly": {"type":"boolean","description":"","default":false},
+        "redo-label": {"type":"string","description":"","default":"Redo"},
+        "remove-link-label": {"type":"string","description":"","default":"Remove link"},
+        "required": {"type":"boolean","description":"","default":false},
+        "required-label": {"type":"string","description":"","default":"Enter text."},
+        "toolbar": {"type":"string","description":"","default":"bold italic | p h2 ul ol blockquote | link code | undo redo"},
+        "toolbar-label": {"type":"string","description":"","default":"Formatting"},
+        "undo-label": {"type":"string","description":"","default":"Undo"},
+        "value": {"type":"string","description":"","default":""},
+        "word-count-label": {"type":"string","description":"","default":"{count} words"},
+        "word-count-singular-label": {"type":"string","description":"","default":"{count} word"}
+      },
+      "slots": {},
+      "tag": "ki-rich-text-editor",
       "whenNotToUse": "",
       "whenToUse": ""
     },

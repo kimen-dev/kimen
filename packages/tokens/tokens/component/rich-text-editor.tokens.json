@@ -1,0 +1,58 @@
+{
+  "ki": {
+    "rich-text-editor": {
+      "radius": {
+        "$value": "{ki.textarea.radius}",
+        "$description": "Editor frame corner."
+      },
+      "editable-min-size": {
+        "$value": "{ki.layout.spacing.24xl}",
+        "$description": "Minimum editor body height."
+      },
+      "rest-bg": {
+        "$type": "color",
+        "$value": "{ki.textarea.rest.bg}",
+        "$description": "Resting fill."
+      },
+      "rest-fg": {
+        "$type": "color",
+        "$value": "{ki.textarea.rest.fg}",
+        "$description": "Resting text ink."
+      },
+      "rest-border": {
+        "$type": "color",
+        "$value": "{ki.textarea.rest.border}",
+        "$description": "Resting frame outline."
+      },
+      "divider": {
+        "color": {
+          "$type": "color",
+          "$value": "{ki.outline.low-em}",
+          "$description": "Toolbar and footer rule."
+        }
+      },
+      "quote-divider": {
+        "color": {
+          "$type": "color",
+          "$value": "{ki.outline.control}",
+          "$description": "Quote rule."
+        }
+      },
+      "inline-code-radius": {
+        "$value": "{ki.radius.component.xxs}",
+        "$description": "Inline code corner."
+      }
+    },
+    "contrast-more": {
+      "rich-text-editor": {
+        "divider": {
+          "color": {
+            "$type": "color",
+            "$value": "{ki.outline.strong}",
+            "$description": "Rule with more contrast."
+          }
+        }
+      }
+    }
+  }
+}

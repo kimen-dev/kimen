@@ -4,6 +4,9 @@ const SUPPORTED_SCHEMES: ReadonlySet<string> = new Set(['http', 'https']);
 /** Renderer-owned scope for URLs inside Markdown content. */
 export const MARKDOWN_ORIGINS_ATTRIBUTE = 'data-ki-markdown-origins';
 
+/** Renderer-owned scope for URLs inside rich-text editor values. */
+export const RICH_TEXT_ORIGINS_ATTRIBUTE = 'data-ki-rich-text-origins';
+
 /** A C0 control or space, or a DEL/C1 control: what URL parsers trim or drop. */
 function isControlOrSpace(code: number): boolean {
   return code <= 0x20 || (code >= 0x7f && code <= 0x9f);

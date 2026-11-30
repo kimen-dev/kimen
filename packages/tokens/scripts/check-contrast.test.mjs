@@ -934,3 +934,37 @@ test('component icon ink is checked against its adjacent component background at
   assert.equal(failures.length, 6);
   assert.ok(failures.every((failure) => /--ki-note-warning-icon on .* \(min 3\)/u.test(failure)));
 });
+
+test('the editor quote rule clears 3:1 against the field in every theme and mode', () => {
+  const component = readFileSync(
+    new URL(
+      '../../elements/src/components/ki-rich-text-editor/ki-rich-text-editor.css',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  const rule = /\[part="editor"\] blockquote \{[^}]*solid\s+var\((--ki-[\w-]+)\)/u.exec(
+    component,
+  )?.[1];
+  assert.ok(rule, 'quote rule has a colour token');
+  const onmars = readFileSync(new URL('../dist/css/tokens.css', import.meta.url), 'utf8');
+  const material = readFileSync(
+    new URL('../dist/css/tokens.material3.css', import.meta.url),
+    'utf8',
+  );
+  for (const [theme, css] of Object.entries({ onmars, material3: onmars + '\n' + material })) {
+    for (const context of CONTEXTS) {
+      for (const [scheme, declarations] of Object.entries(
+        collectSchemeDeclarations(css, context.activation),
+      )) {
+        const page = resolveColour('--ki-surface-s0', declarations);
+        const field = compositeOver(
+          resolveColour('--ki-rich-text-editor-rest-bg', declarations),
+          page,
+        );
+        const ratio = contrastRatio(compositeOver(resolveColour(rule, declarations), field), field);
+        assert.ok(ratio >= 3, `${theme}/${scheme}/${context.name}: ${ratio}:1`);
+      }
+    }
+  }
+});

@@ -129,64 +129,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "feedback that must be announced (that is\nki-alert's job — the badge has no live region), an interactive\nchip, filter or button, empty content (the label IS the meaning), or a\nnotification-counter overlay (use ki-counter).",
     "whenToUse": "annotate an entity with short status text (a state, a\ncategory) whose meaning is carried by the label itself; the tone color\nonly reinforces the text, it never replaces it."
   },
-  "ki-board": {
-    "description": "Displays work items in lanes and requests ordered card moves.",
-    "events": {
-      "ki-card-move": "Requests a zero-based insertion after excluding the moving card. Update data or markup to confirm."
-    },
-    "props": {
-      "cancel-label": "Localized cancellation announcement.",
-      "destination-label": "Localized destination announcement.",
-      "label": "Accessible name of the board.",
-      "pickup-label": "Localized pickup announcement.",
-      "request-label": "Localized move request announcement."
-    },
-    "slots": {
-      "": "Direct ki-board-column children with direct ki-board-card children."
-    },
-    "whenNotToUse": "Use a data table for records with many fields or a stepper for a single sequence.",
-    "whenToUse": "Track items through stages of a workflow."
-  },
-  "ki-board-card": {
-    "description": "A work item with keyboard, drag, and menu movement controls.",
-    "events": {},
-    "props": {
-      "card-id": "Stable application ID. In HTML, the host id also works.",
-      "heading": "Visible card title and movement control name.",
-      "instructions-label": "Localized keyboard instructions.",
-      "menu-label": "Localized menu trigger and popover label.",
-      "move-label": "Localized keyboard and pointer handle name.",
-      "no-moves-label": "Localized message when there are no other positions."
-    },
-    "slots": {
-      "": "Visible content. Supply the card title here when the heading prop is absent.",
-      "assignee": "Avatar or other assignee information.",
-      "labels": "Badges that categorize the item."
-    },
-    "whenNotToUse": "For a standalone container or a regular list item.",
-    "whenToUse": "Place a work item inside a ki-board-column."
-  },
-  "ki-board-column": {
-    "description": "A named workflow lane with a count and optional work-in-progress limit.",
-    "events": {
-      "ki-card-add": "Requests a new card in this column."
-    },
-    "props": {
-      "add-label": "Localized add action.",
-      "addable": "Show the add action.",
-      "column-id": "Stable application ID. In HTML, the host id also works.",
-      "count-label": "Localized count.",
-      "label": "Workflow stage name.",
-      "limit-label": "Localized count with a limit.",
-      "over-limit-label": "Localized count above the limit.",
-      "wip-limit": "Advisory work-in-progress limit."
-    },
-    "slots": {
-      "": "Direct ki-board-card children, in insertion order."
-    },
-    "whenNotToUse": "For an independent panel outside a ki-board.",
-    "whenToUse": "Group direct ki-board-card children under a workflow stage."
-  },
   "ki-breadcrumb": {
     "description": "A path of ancestor links ending at the current page, with optional overflow.",
     "events": {},
@@ -260,48 +202,6 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "for a single-choice setting, unrelated actions, or navigation.\nUse a segmented control for a single-choice setting and links for navigation.",
     "whenToUse": "place two to five related actions together, present a primary\naction with a menu of alternatives, or give formatting tools one Tab stop."
-  },
-  "ki-calendar": {
-    "description": "Shows scheduled events in a locale-aware month, week, or day view.",
-    "events": {
-      "ki-event-activate": "Reports the chosen event ID."
-    },
-    "props": {
-      "all-day-label": "Localized name of an all-day event.",
-      "continues-label": "Localized timing for an event continuing through this day.",
-      "continues-until-label": "Localized timing for an event ending on this day. Supply {time}.",
-      "date": "Local Gregorian ISO date shown in the view. Defaults to today.",
-      "day-label": "Localized day option.",
-      "first-day-of-week": "First weekday, from 0 (Sunday) to 6 (Saturday).",
-      "locale": "Language tag for days, months, numbers and times.",
-      "month-label": "Localized month option.",
-      "more-label": "Localized overflow template.",
-      "next-label": "Localized next-period action.",
-      "previous-label": "Localized previous-period action.",
-      "today-label": "Localized shortcut to the current date.",
-      "view": "Calendar density and navigation period.",
-      "view-label": "Localized name of the view selector.",
-      "week-label": "Localized week option."
-    },
-    "slots": {
-      "": "Direct ki-calendar-event children when the events property is absent."
-    },
-    "whenNotToUse": "Use ki-date-picker for date entry or selection.",
-    "whenToUse": "Browse events and activate an event to inspect or edit it."
-  },
-  "ki-calendar-event": {
-    "description": "Declares one event in a ki-calendar.",
-    "events": {},
-    "props": {
-      "calendar": "Calendar name shared by events in the same category.",
-      "end": "Exclusive end date or timestamp.",
-      "event-id": "Stable application ID. In HTML, the host id also works.",
-      "heading": "Event title.",
-      "start": "A Gregorian ISO date or timestamp."
-    },
-    "slots": {},
-    "whenNotToUse": "Use a ki-calendar for the interactive schedule itself.",
-    "whenToUse": "Supply calendar events in HTML or in a guarded UI spec."
   },
   "ki-card": {
     "description": "A card surface for grouping related content, with an optional primary link or action.",
@@ -951,10 +851,7 @@ export const catalogGuidance: CatalogGuidance = {
       "decorative": "Hide the media from assistive technology when it conveys no information.",
       "fallback-label": "Localizable fallback label. An informative fallback appends the image's\ndescription, when available, to this label.",
       "fit": "Cover fills the frame. Contain preserves the whole image in it.",
-      "lightbox": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
-      "lightbox-item": "Stable ID of the item within the referenced gallery.",
       "loading": "Native loading hint. Use eager for a critical image above the fold.",
-      "open-image-label": "Localizable invoker name. The image description replaces {alt}.",
       "radius": "Corner radius of the media frame.",
       "ratio": "An explicit ratio reserves the same frame before load and on failure.\nAuto reserves 16:9 first and uses the intrinsic ratio after load.",
       "src": "Relative or HTTP(S) image URL. Refused sources are left unloaded."
@@ -962,7 +859,7 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {
       "caption": "Optional visible context displayed below the media in a figcaption."
     },
-    "whenNotToUse": "for a background decoration, a video, or an interactive\ncontrol unrelated to viewing an image. Use lightbox to open a gallery.",
+    "whenNotToUse": "for a background decoration, a video, or an interactive\ncontrol. Use a separate control to open or otherwise act on an image.",
     "whenToUse": "to show a photo, illustration, or diagram with a predictable\nlayout. Supply task-relevant alt text, or mark purely decorative media as\ndecorative. Set an explicit ratio when the layout must stay fixed."
   },
   "ki-indicator": {
@@ -1011,42 +908,6 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.",
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
-  },
-  "ki-lightbox": {
-    "description": "A modal viewer for a gallery of images.",
-    "events": {
-      "ki-image-change": "Reports the active index when the person navigates."
-    },
-    "props": {
-      "close-label": "Localized close action.",
-      "counter-label": "Localized counter. Supply {index} and {count}.",
-      "download-label": "Localized download action.",
-      "index": "Zero-based index of the active image.",
-      "label": "Accessible fallback when the image has no description.",
-      "next-label": "Localized next action.",
-      "open": "Show the modal viewer.",
-      "previous-label": "Localized previous action.",
-      "thumbnails-label": "Localized name of the image strip.",
-      "zoom-in-label": "Localized zoom-in action.",
-      "zoom-out-label": "Localized zoom-out action."
-    },
-    "slots": {
-      "": "Direct ki-lightbox-item declarations, used when items is absent."
-    },
-    "whenNotToUse": "Use ki-image for inline media or ki-carousel to browse content in place.",
-    "whenToUse": "Show the full image and let people navigate, zoom, and download it."
-  },
-  "ki-lightbox-item": {
-    "description": "Declares an image and caption in a ki-lightbox.",
-    "events": {},
-    "props": {
-      "alt": "Image description and modal name.",
-      "caption": "Optional plain-text caption.",
-      "src": "Relative or HTTP(S) image URL."
-    },
-    "slots": {},
-    "whenNotToUse": "Use ki-image when the image belongs inline on the page.",
-    "whenToUse": "Supply a gallery image in HTML or in a guarded UI spec."
   },
   "ki-link": {
     "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
@@ -1492,6 +1353,53 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {},
     "whenNotToUse": "For an interactive countdown or a date that should always show an absolute value.",
     "whenToUse": "For timestamps whose distance from the present matters, such as timeline entries or recent changes."
+  },
+  "ki-rich-text-editor": {
+    "description": "A form field for writing formatted text with a compact keyboard-accessible toolbar.",
+    "events": {
+      "change": "Bubbles when focus leaves the editor after a user edit.",
+      "input": "Bubbles after a user edit with the current value already available."
+    },
+    "props": {
+      "apply-link-label": "Text of the action that applies the link.",
+      "bold-label": "Accessible label of the bold toggle.",
+      "bullet-list-label": "Accessible label of the bulleted list toggle.",
+      "cancel-link-label": "Text of the action that closes the link editor.",
+      "code-label": "Accessible label of the inline code toggle.",
+      "disabled": "Prevents all editing, removes focus and omits the value from forms.",
+      "error-text": "Replaces the default constraint message when an invalid answer is reported.",
+      "format": "Format used to read, write and submit value. Changing it converts the live draft.",
+      "heading-label": "Accessible heading action label. The placeholder {level} is replaced with the heading level.",
+      "help-text": "Text shown beneath the editor and read as its description.",
+      "html-label": "Footer label when the field serializes HTML.",
+      "italic-label": "Accessible label of the italic toggle.",
+      "label": "Visible label and accessible name of the multiline textbox.",
+      "link-error-label": "Error shown when a link address is unavailable under the URL policy.",
+      "link-label": "Accessible label of the link action.",
+      "link-url-label": "Visible label of the link URL input.",
+      "markdown-label": "Footer label when the field serializes Markdown.",
+      "maxlength": "Soft maximum measured in UTF-16 code units of plain text, including line breaks.\nLonger drafts stay editable and fail form validation.",
+      "maxlength-label": "Validation message for too much text.",
+      "name": "Key used in form data.",
+      "ordered-list-label": "Accessible label of the numbered list toggle.",
+      "paragraph-label": "Accessible label of the paragraph action.",
+      "placeholder": "Example or hint displayed in an empty editor.",
+      "quote-label": "Accessible label of the quote toggle.",
+      "readonly": "Keeps content focusable and selectable and submits it without validation.",
+      "redo-label": "Accessible label of the redo action.",
+      "remove-link-label": "Text of the action that removes the link.",
+      "required": "Requires visible text before submitting the form.",
+      "required-label": "Required-field validation message.",
+      "toolbar": "Ordered tools (bold, italic, code, p, h1–h6, ul, ol, blockquote, link, undo, redo), separated by spaces or commas. Use | to divide groups or an empty string to hide the toolbar.",
+      "toolbar-label": "Accessible name of the toolbar.",
+      "undo-label": "Accessible label of the undo action.",
+      "value": "Live sanitized document in the selected format. The value attribute supplies the reset default.",
+      "word-count-label": "Footer word count template. The placeholder {count} is replaced with the localized count.",
+      "word-count-singular-label": "Singular footer word count template. The placeholder {count} is replaced with the localized count."
+    },
+    "slots": {},
+    "whenNotToUse": "collect plain multi-line text (ki-textarea) or an agent prompt (ki-prompt-input).",
+    "whenToUse": "collect release notes, comments, or descriptions with marks, headings, lists, and links."
   },
   "ki-scroller": {
     "description": "A bounded scroll container that clips its content along one declared axis\nand replaces platform scrollbar chrome with a token-resolved indicator.",

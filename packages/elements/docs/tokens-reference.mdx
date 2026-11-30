@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2683
+The value tables list 571 semantic and 2656
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1107,38 +1107,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-badge-xs-padding-inline` | `0.375rem` | Inline padding at size xs (6px). |
 | `--ki-badge-xs-radius` | `6px` | Radius at size xs. |
 
-### `ki-board`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-board-drop-color` | `#bb4e2a` | Move destination marker. |
-| `--ki-board-lane-gap` | `0.75rem` | Space between lanes. |
-| `--ki-board-lane-min-inline` | `12rem` | Minimum lane width. |
-
-### `ki-board-card`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-board-card-bg` | `#ffffff` | Card surface. |
-| `--ki-board-card-border` | `rgba(24, 22, 19, 0.1)` | Card edge. |
-| `--ki-board-card-fg` | `#181613` | Card text. |
-| `--ki-board-card-padding` | `0.75rem` | Card inset. |
-| `--ki-board-card-radius` | `10px` | Card corner. |
-| `--ki-contrast-more-board-card-border` | `rgba(0, 0, 0, 0.48)` | Surface edge in more contrast. |
-
-### `ki-board-column`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-board-column-bg` | `#ffffff` | Lane surface. |
-| `--ki-board-column-border` | `rgba(24, 22, 19, 0.1)` | Lane edge. |
-| `--ki-board-column-count-fg` | `#5e5953` | Lane count text. |
-| `--ki-board-column-fg` | `#181613` | Lane text. |
-| `--ki-board-column-min-block` | `4rem` | Minimum lane height. |
-| `--ki-board-column-padding` | `1rem` | Lane inset. |
-| `--ki-board-column-radius` | `14px` | Lane corner. |
-| `--ki-contrast-more-board-column-border` | `rgba(0, 0, 0, 0.48)` | Surface edge in more contrast. |
-
 ### `ki-breadcrumb`
 
 | Token | Value (onmars light) | Description |
@@ -1484,25 +1452,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-group-radius` | `10px` | Logical outside radius of the toolbar frame. |
 | `--ki-button-group-seam-overlap` | `1px` | Shared-edge overlap between adjacent attached actions. |
 | `--ki-button-group-toolbar-gap` | `0.125rem` | Gap between toolbar actions. |
-
-### `ki-calendar`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-calendar-bg` | `#ffffff` | Calendar surface. |
-| `--ki-calendar-cell-min-block` | `4rem` | Minimum day height. |
-| `--ki-calendar-event-mark-size` | `0.375rem` | Event mark size. |
-| `--ki-calendar-fg` | `#181613` | Calendar text. |
-| `--ki-calendar-line-color` | `rgba(24, 22, 19, 0.1)` | Grid lines. |
-| `--ki-calendar-padding` | `1rem` | Calendar container inset. |
-| `--ki-calendar-radius` | `14px` | Grid corner. |
-| `--ki-calendar-series-1` | `#181613` | Event series 1. |
-| `--ki-calendar-series-2` | `#181613` | Event series 2. |
-| `--ki-calendar-series-3` | `#5e5953` | Event series 3. |
-| `--ki-calendar-series-4` | `#86827b` | Event series 4. |
-| `--ki-calendar-today-bg` | `#ffebe5` | Current day tint. |
-| `--ki-calendar-today-fg` | `#9a3715` | Current day text. |
-| `--ki-contrast-more-calendar-line-color` | `rgba(0, 0, 0, 0.48)` | Grid lines in more contrast. |
 
 ### `ki-card`
 
@@ -2421,16 +2370,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-grid-min` | `15rem` | Default minimum size of an automatic grid track. |
 | `--ki-stack-gap` | `0.5rem` | Default gap of a stack. |
 
-### `ki-lightbox`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-lightbox-max-inline` | `48rem` | Maximum viewer width. |
-| `--ki-lightbox-stage-bg` | `#f3f0eb` | Image stage surface. |
-| `--ki-lightbox-stage-radius` | `10px` | Image stage corner. |
-| `--ki-lightbox-thumb-ring` | `#86827b` | Current thumbnail ring. |
-| `--ki-lightbox-thumb-size` | `2.5rem` | Thumbnail width. |
-
 ### `ki-link`
 
 | Token | Value (onmars light) | Description |
@@ -2920,6 +2859,20 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-reasoning-shimmer-easing` | `cubic-bezier(0.42, 0, 0.58, 1)` | Easing into and out of the thinking highlight. |
 | `--ki-reasoning-shimmer-fg` | `#181613` | Readable highlight at the midpoint of the thinking shimmer. |
 | `--ki-reasoning-summary-gap` | `0.25rem` | Space between the summary text and glyphs and between separate step blocks. |
+
+### `ki-rich-text-editor`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-contrast-more-rich-text-editor-divider-color` | `rgba(0, 0, 0, 0.48)` | Rule with more contrast. |
+| `--ki-rich-text-editor-divider-color` | `rgba(24, 22, 19, 0.1)` | Toolbar and footer rule. |
+| `--ki-rich-text-editor-editable-min-size` | `7.5rem` | Minimum editor body height. |
+| `--ki-rich-text-editor-inline-code-radius` | `4px` | Inline code corner. |
+| `--ki-rich-text-editor-quote-divider-color` | `#86827b` | Quote rule. |
+| `--ki-rich-text-editor-radius` | `10px` | Editor frame corner. |
+| `--ki-rich-text-editor-rest-bg` | `#ffffff` | Resting fill. |
+| `--ki-rich-text-editor-rest-border` | `#86827b` | Resting frame outline. |
+| `--ki-rich-text-editor-rest-fg` | `#181613` | Resting text ink. |
 
 ### `ki-scroller`
 
@@ -4072,9 +4025,6 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-alert-neutral-border` | `--ki-contrast-more-alert-neutral-border` | `var(--ki-outline-strong)` |
 | `--ki-alert-success-border` | `--ki-contrast-more-alert-success-border` | `var(--ki-outline-strong)` |
 | `--ki-alert-warning-border` | `--ki-contrast-more-alert-warning-border` | `var(--ki-outline-strong)` |
-| `--ki-board-card-border` | `--ki-contrast-more-board-card-border` | `var(--ki-outline-strong)` |
-| `--ki-board-column-border` | `--ki-contrast-more-board-column-border` | `var(--ki-outline-strong)` |
-| `--ki-calendar-line-color` | `--ki-contrast-more-calendar-line-color` | `var(--ki-outline-strong)` |
 | `--ki-card-border-color` | `--ki-contrast-more-card-border-color` | `var(--ki-outline-strong)` |
 | `--ki-card-border-width` | `--ki-contrast-more-card-border-width` | `var(--ki-size-border-hairline)` |
 | `--ki-details-border` | `--ki-contrast-more-details-border` | `var(--ki-outline-strong)` |
@@ -4087,6 +4037,7 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-list-item-divider-color` | `--ki-contrast-more-list-item-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-outline-control` | `--ki-contrast-more-outline-control` | `var(--ki-inverse-white-alpha-64)` |
 | `--ki-outline-control-hover` | `--ki-contrast-more-outline-control-hover` | `var(--ki-inverse-white-alpha-72)` |
+| `--ki-rich-text-editor-divider-color` | `--ki-contrast-more-rich-text-editor-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-select-placeholder-fg` | `--ki-contrast-more-select-placeholder-fg` | `light-dark(var(--ki-text-supporting), var(--ki-inverse-white-alpha-80))` |
 | `--ki-tabs-divider-color` | `--ki-contrast-more-tabs-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-text-supporting` | `--ki-contrast-more-text-supporting` | `var(--ki-inverse-white-alpha-72)` |

@@ -1408,6 +1408,16 @@ function evaluateContext(theme, scheme, declarations) {
   // A translucent component cell composites over the page. Inline links
   // and rating glyphs can also sit directly on higher surface levels, including inside cards.
   // A component's -icon ink sits on its -bg at the non-text minimum.
+  const quoteRule = '--ki-rich-text-editor-quote-divider-color';
+  const marks = declarations.has(quoteRule)
+    ? [
+        {
+          text: quoteRule,
+          surface: '--ki-rich-text-editor-rest-bg',
+          minRatio: NON_TEXT_MIN_RATIO,
+        },
+      ]
+    : [];
   const icons = swept.flatMap(({ surface }) => {
     const ink = surface.replace(/-bg$/u, '-icon');
     return declarations.has(ink) ? [{ text: ink, surface, minRatio: NON_TEXT_MIN_RATIO }] : [];
@@ -1418,6 +1428,7 @@ function evaluateContext(theme, scheme, declarations) {
     ...MOBILE_NAV_STATE_PAIRS,
     ...swept,
     ...icons,
+    ...marks,
   ]) {
     const text = parseColor(resolveCustomProperty(pair.text, declarations));
     const rawSurface = parseColor(resolveCustomProperty(pair.surface, declarations));

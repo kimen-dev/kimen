@@ -5,6 +5,9 @@ const SUPPORTED_SCHEMES: ReadonlySet<string> = new Set(['http', 'https']);
 /** Renderer-owned scope for URLs inside Markdown content. */
 export const MARKDOWN_ORIGINS_ATTRIBUTE = 'data-ki-markdown-origins';
 
+/** Renderer-owned scope for URLs inside rich-text editor values. */
+export const RICH_TEXT_ORIGINS_ATTRIBUTE = 'data-ki-rich-text-origins';
+
 /** A C0 control or space, or a DEL/C1 control: what URL parsers trim or drop. */
 function isControlOrSpace(code: number): boolean {
   return code <= 0x20 || (code >= 0x7f && code <= 0x9f);
@@ -32,11 +35,11 @@ export function offendingScheme(value: string): string | null {
 }
 
 /**
- * An unambiguous absolute HTTP(S) URL, or null. An absolute
+ * The origin of an unambiguous absolute HTTP(S) URL, or null. An absolute
  * URL must start with http:// or https:// and cannot contain inner whitespace
  * or control characters. The browser's URL parser resolves its origin.
  */
-function absoluteHttpUrl(value: string): URL | null {
+export function absoluteHttpOrigin(value: string): string | null {
   let start = 0;
   let end = value.length;
   while (start < end && value.charCodeAt(start) <= 0x20) {
@@ -55,19 +58,8 @@ function absoluteHttpUrl(value: string): URL | null {
     return null;
   }
   try {
-    return new URL(trimmed);
+    return new URL(trimmed).origin;
   } catch {
     return null;
   }
-}
-
-/** Origin of an absolute HTTP(S) resource. */
-export function absoluteHttpOrigin(value: string): string | null {
-  return absoluteHttpUrl(value)?.origin ?? null;
-}
-
-/** Absolute, credential-free HTTPS URL for a sandboxed artifact preview. */
-export function artifactPreviewUrl(value: string): string | undefined {
-  const url = absoluteHttpUrl(value);
-  return url?.protocol === 'https:' && !url.username && !url.password ? url.href : undefined;
 }
