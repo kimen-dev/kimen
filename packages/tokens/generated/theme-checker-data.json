@@ -889,6 +889,14 @@
     ["color-info-800",1],
     ["color-info-900",1],
     ["color-info-950",1],
+    ["color-picker-area-block-size",10,"rem"],
+    ["color-picker-black",9],
+    ["color-picker-editor-width",10,"rem"],
+    ["color-picker-gap",10,"rem"],
+    ["color-picker-swatch-size",10,"rem"],
+    ["color-picker-thumb-radius",10,"px"],
+    ["color-picker-trigger-border",9],
+    ["color-picker-white",9],
     ["color-success-100",1],
     ["color-success-200",1],
     ["color-success-300",1],
@@ -1457,6 +1465,8 @@
     ["font-weight-display-medium",0],
     ["font-weight-display-normal",0],
     ["font-weight-display-semibold",0],
+    ["form-field-min",10,"rem"],
+    ["form-gap",10,"rem"],
     ["format-date-font-family",8],
     ["format-number-font-family",8],
     ["foundation-onmars-v1-dialog-bg-image",0],
@@ -3325,6 +3335,8 @@
     ["time-input-option-radius",10,"px"],
     ["time-input-selected-bg",9],
     ["time-input-selected-fg",9],
+    ["time-slot-picker-gap",10,"rem"],
+    ["time-slot-picker-slot-width",10,"rem"],
     ["timeline-dot-backdrop-filter",8],
     ["timeline-dot-bg",9],
     ["timeline-dot-bg-image",8],
@@ -3585,7 +3597,10 @@
     ["video-play-size",2,"rem"],
     ["video-scrim-color",1],
     ["video-scrim-padding",2,"rem"],
-    ["video-scrim-radius",2,"px"]
+    ["video-scrim-radius",2,"px"],
+    ["wizard-footer-border",9],
+    ["wizard-gap",10,"rem"],
+    ["wizard-step-gap",10,"rem"]
   ],
   "onmars": {
     "actions": [
@@ -4643,6 +4658,11 @@
       ["code-input-error-border","var(--ki-outline-danger-high-em)"],
       ["code-input-font-size","var(--ki-typography-size-title-2)"],
       ["code-input-touch-font-size","var(--ki-layout-spacing-3xl)"],
+      ["color-picker-gap","var(--ki-layout-spacing-xl)"],
+      ["color-picker-editor-width","var(--ki-popover-max-width)"],
+      ["color-picker-area-block-size","var(--ki-scale-control-vertical-length)"],
+      ["color-picker-swatch-size","var(--ki-layout-spacing-7xl)"],
+      ["color-picker-thumb-radius","var(--ki-switch-thumb-radius)"],
       ["combobox-field-height","var(--ki-layout-spacing-12xl)"],
       ["combobox-input-basis","var(--ki-layout-spacing-16xl)"],
       ["combobox-input-touch-font-size","var(--ki-layout-spacing-3xl)"],
@@ -4836,6 +4856,8 @@
       ["file-upload-row-radius","var(--ki-radius-component-md)"],
       ["file-upload-error-fg","var(--ki-text-danger-high-em)"],
       ["file-upload-error-border","var(--ki-outline-danger-med-em)"],
+      ["form-gap","var(--ki-layout-spacing-3xl)"],
+      ["form-field-min","var(--ki-menu-min-inline-size)"],
       ["icon-button-xs-size","var(--ki-space-7xl)"],
       ["icon-button-xs-icon-size","var(--ki-space-3xl)"],
       ["icon-button-xs-spinner-size","var(--ki-space-3xl)"],
@@ -5631,6 +5653,8 @@
       ["time-input-option-height","var(--ki-floating-list-option-min-block-size)"],
       ["time-input-option-radius","var(--ki-corner-popup-option)"],
       ["time-input-option-padding-inline","var(--ki-layout-spacing-md)"],
+      ["time-slot-picker-gap","var(--ki-layout-spacing-md)"],
+      ["time-slot-picker-slot-width","var(--ki-layout-spacing-21xl)"],
       ["timeline-dot-size","var(--ki-layout-spacing-9xl)"],
       ["timeline-dot-radius","var(--ki-corner-activity-mark)"],
       ["timeline-dot-icon-size","var(--ki-layout-spacing-2xl)"],
@@ -5756,7 +5780,9 @@
       ["video-play-border-width","var(--ki-size-border-hairline)"],
       ["video-play-shadow","0var(--ki-shadow-distance-1)var(--ki-shadow-distance-1)var(--ki-shadow-spread-1)var(--ki-elevation-shadow),0var(--ki-shadow-distance-2)var(--ki-shadow-distance-2)var(--ki-shadow-spread-2)var(--ki-elevation-shadow),0var(--ki-shadow-distance-3)var(--ki-shadow-distance-3)var(--ki-shadow-spread-3)var(--ki-elevation-shadow),0var(--ki-shadow-distance-4)var(--ki-shadow-distance-4)var(--ki-shadow-spread-4)var(--ki-elevation-shadow),0var(--ki-shadow-distance-5)var(--ki-shadow-distance-5)var(--ki-shadow-spread-5)var(--ki-elevation-shadow),0var(--ki-shadow-distance-6)var(--ki-shadow-distance-6)var(--ki-shadow-spread-6)var(--ki-elevation-shadow),var(--ki-shadow-inner-primary-default)"],
       ["video-focus-ring-width","var(--ki-focus-ring-width)"],
-      ["video-focus-ring-offset","var(--ki-focus-ring-offset)"]
+      ["video-focus-ring-offset","var(--ki-focus-ring-offset)"],
+      ["wizard-step-gap","var(--ki-layout-spacing-3xl)"],
+      ["wizard-gap","var(--ki-layout-spacing-7xl)"]
     ]
   }
 }

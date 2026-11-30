@@ -1,0 +1,12 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from '../ki-wizard-step.stories';
+
+<Meta of={Stories} />
+
+# WizardStep
+
+<Canvas of={Stories.Playground} />
+
+Place steps directly inside `ki-wizard`. Provide a stable `step-id` or HTML
+`id`, a label, and either authored controls or a `schema` property. The wizard
+manages visibility and focuses the heading when this step becomes active.

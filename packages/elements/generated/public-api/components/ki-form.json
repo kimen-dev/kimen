@@ -1,0 +1,450 @@
+{
+  "component": {
+    "attributes": {
+      "cancel-label": {
+        "default": "'Cancel'",
+        "deprecatedSince": null,
+        "description": "Label for the schema-form cancel action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "cancelled-label": {
+        "default": "'Request cancelled'",
+        "deprecatedSince": null,
+        "description": "Announcement after cancelling the request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "choose-label": {
+        "default": "'Choose'",
+        "deprecatedSince": null,
+        "description": "Placeholder for a schema choice menu.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "decline-label": {
+        "default": "'Decline'",
+        "deprecatedSince": null,
+        "description": "Label for the schema-form decline action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "declined-label": {
+        "default": "'Request declined'",
+        "deprecatedSince": null,
+        "description": "Announcement after declining the request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "errors-label": {
+        "default": "'Check the following fields'",
+        "deprecatedSince": null,
+        "description": "Error summary heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "field-grid": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Arrange fields in columns when space permits.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional form heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "integer-label": {
+        "default": "'Enter a whole number.'",
+        "deprecatedSince": null,
+        "description": "Error shown when a schema integer contains a fraction.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "message": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting text above the fields.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "reset-label": {
+        "default": "'Reset'",
+        "deprecatedSince": null,
+        "description": "Label for the authored-form reset action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "show-actions": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Show the form footer and its actions.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "submit-label": {
+        "default": "'Submit'",
+        "deprecatedSince": null,
+        "description": "Label for the submit action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "submitted-label": {
+        "default": "'Form submitted'",
+        "deprecatedSince": null,
+        "description": "Announcement after a successful submission.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-form-field-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum field column width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-form-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between fields.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-title-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height title 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-title-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size title 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A native form with a field grid, accessible errors, and optional schema-driven fields.",
+    "events": {
+      "ki-respond": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Schema form outcome. Only an accepted response carries answers.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiFormResponse>"
+      },
+      "ki-submit": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Valid submission with native data, including repeated names and files.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiFormSubmission>"
+      }
+    },
+    "methods": {
+      "getFormData": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Snapshot of the native form's current successful controls.",
+        "parameters": [],
+        "replacement": null,
+        "required": false,
+        "signature": "getFormData() => Promise<FormData>",
+        "type": "Promise<FormData>"
+      },
+      "validate": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Check every control and show the summary. Focus the first error by default.",
+        "parameters": [
+          {
+            "default": null,
+            "name": "focus",
+            "optional": false,
+            "rest": false,
+            "type": "boolean"
+          }
+        ],
+        "replacement": null,
+        "required": false,
+        "signature": "validate(focus: boolean) => Promise<boolean>",
+        "type": "Promise<boolean>"
+      }
+    },
+    "parts": {},
+    "properties": {
+      "cancelLabel": {
+        "default": "'Cancel'",
+        "deprecatedSince": null,
+        "description": "Label for the schema-form cancel action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "cancelledLabel": {
+        "default": "'Request cancelled'",
+        "deprecatedSince": null,
+        "description": "Announcement after cancelling the request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "chooseLabel": {
+        "default": "'Choose'",
+        "deprecatedSince": null,
+        "description": "Placeholder for a schema choice menu.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "declineLabel": {
+        "default": "'Decline'",
+        "deprecatedSince": null,
+        "description": "Label for the schema-form decline action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "declinedLabel": {
+        "default": "'Request declined'",
+        "deprecatedSince": null,
+        "description": "Announcement after declining the request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "errorsLabel": {
+        "default": "'Check the following fields'",
+        "deprecatedSince": null,
+        "description": "Error summary heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "fieldGrid": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Arrange fields in columns when space permits.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional form heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "integerLabel": {
+        "default": "'Enter a whole number.'",
+        "deprecatedSince": null,
+        "description": "Error shown when a schema integer contains a fraction.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "message": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting text above the fields.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "resetLabel": {
+        "default": "'Reset'",
+        "deprecatedSince": null,
+        "description": "Label for the authored-form reset action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "schema": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field definitions used in schema mode.",
+        "replacement": null,
+        "required": false,
+        "type": "KiFormSchema | undefined"
+      },
+      "showActions": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Show the form footer and its actions.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "submitLabel": {
+        "default": "'Submit'",
+        "deprecatedSince": null,
+        "description": "Label for the submit action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "submittedLabel": {
+        "default": "'Form submitted'",
+        "deprecatedSince": null,
+        "description": "Announcement after a successful submission.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current schema answers. Assign an object to override the field defaults.",
+        "replacement": null,
+        "required": false,
+        "type": "undefined | { [x: string]: Scalar; }"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Form fields and fieldsets in document order.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Custom actions that replace the built-in footer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-form.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-form.d.ts",
+    "symbols": {
+      "KiForm": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiForm extends Components.KiForm, HTMLElement {\n}\nexport const KiForm: {\n    prototype: KiForm;\n    new (): KiForm;\n};"
+      },
+      "KiFormResponse": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiFormResponse = {\n    action: 'accept';\n    content: KiFormContent;\n} | {\n    action: 'decline' | 'cancel';\n};"
+      },
+      "KiFormSubmission": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiFormSubmission {\n    formData: FormData;\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-form.js"
+  }
+}

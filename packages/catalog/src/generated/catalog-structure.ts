@@ -524,6 +524,35 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-color-picker": {
+      "description": "",
+      "activationEvent": "ki-change",
+      "events": {
+        "ki-change": ""
+      },
+      "props": {
+        "area-label": {"type":"string","description":"","default":"Saturation and brightness"},
+        "area-value-label": {"type":"string","description":"","default":"Saturation {saturation}%, brightness {brightness}%"},
+        "choose-label": {"type":"string","description":"","default":"Choose a colour"},
+        "disabled": {"type":"boolean","description":"","default":false},
+        "format": {"type":"enum","values":["hex","hsl","oklch","rgb"],"description":"","default":"hex"},
+        "hue-label": {"type":"string","description":"","default":"Hue"},
+        "inline": {"type":"boolean","description":"","default":false},
+        "input-label": {"type":"string","description":"","default":"Hex or OKLCH"},
+        "invalid-label": {"type":"string","description":"","default":"Enter a colour such as #bc4c26 or oklch(0.6 0.16 38)."},
+        "label": {"type":"string","description":"","default":"Colour","required":true},
+        "name": {"type":"string","description":""},
+        "required": {"type":"boolean","description":"","default":false},
+        "required-label": {"type":"string","description":"","default":"Choose a colour."},
+        "swatches": {"type":"string","description":"","default":""},
+        "swatches-label": {"type":"string","description":"","default":"Swatches"},
+        "value": {"type":"string","description":"","default":""}
+      },
+      "slots": {},
+      "tag": "ki-color-picker",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-combobox": {
       "description": "",
       "activationEvent": "change",
@@ -883,6 +912,36 @@ export const catalogStructure: Catalog = {
         "help": ""
       },
       "tag": "ki-file-upload",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-form": {
+      "description": "",
+      "activationEvent": "ki-submit",
+      "events": {
+        "ki-submit": ""
+      },
+      "props": {
+        "cancel-label": {"type":"string","description":"","default":"Cancel"},
+        "cancelled-label": {"type":"string","description":"","default":"Request cancelled"},
+        "choose-label": {"type":"string","description":"","default":"Choose"},
+        "decline-label": {"type":"string","description":"","default":"Decline"},
+        "declined-label": {"type":"string","description":"","default":"Request declined"},
+        "errors-label": {"type":"string","description":"","default":"Check the following fields"},
+        "field-grid": {"type":"boolean","description":"","default":false},
+        "heading": {"type":"string","description":""},
+        "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
+        "message": {"type":"string","description":""},
+        "reset-label": {"type":"string","description":"","default":"Reset"},
+        "show-actions": {"type":"boolean","description":"","default":true},
+        "submit-label": {"type":"string","description":"","default":"Submit"},
+        "submitted-label": {"type":"string","description":"","default":"Form submitted"}
+      },
+      "slots": {
+        "": "",
+        "actions": ""
+      },
+      "tag": "ki-form",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -2049,6 +2108,35 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-time-slot-picker": {
+      "description": "",
+      "activationEvent": "ki-confirm",
+      "events": {
+        "ki-confirm": ""
+      },
+      "props": {
+        "confirm-label": {"type":"string","description":"","default":"Confirm"},
+        "day-label": {"type":"string","description":"","default":"Day"},
+        "disabled": {"type":"boolean","description":"","default":false},
+        "duration": {"type":"number","description":"","default":30,"minimum":1},
+        "empty-label": {"type":"string","description":"","default":"No available times"},
+        "invalid-label": {"type":"string","description":"","default":"Choose an available time."},
+        "label": {"type":"string","description":"","default":"Choose a time","required":true},
+        "locale": {"type":"string","description":""},
+        "name": {"type":"string","description":""},
+        "required": {"type":"boolean","description":"","default":false},
+        "slots-json": {"type":"string","description":"","required":true},
+        "slots-label": {"type":"string","description":"","default":"Times on {date}"},
+        "time-zone": {"type":"string","description":"","default":"UTC"},
+        "time-zone-label": {"type":"string","description":"","default":"Time zone"},
+        "time-zones": {"type":"string","description":"","default":""},
+        "value": {"type":"string","description":"","default":""}
+      },
+      "slots": {},
+      "tag": "ki-time-slot-picker",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-timeline": {
       "description": "",
       "events": {},
@@ -2261,6 +2349,53 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-video",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-wizard": {
+      "description": "",
+      "activationEvent": "ki-finish",
+      "events": {
+        "ki-finish": ""
+      },
+      "props": {
+        "back-label": {"type":"string","description":"","default":"Back"},
+        "choose-label": {"type":"string","description":"","default":"Choose"},
+        "count-label": {"type":"string","description":"","default":"Step {current} of {total}"},
+        "current": {"type":"string","description":""},
+        "current-label": {"type":"string","description":"","default":"Current"},
+        "done-label": {"type":"string","description":"","default":"Completed"},
+        "error-label": {"type":"string","description":"","default":"Check this step"},
+        "finish-label": {"type":"string","description":"","default":"Finish"},
+        "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
+        "label": {"type":"string","description":"","default":"Setup","required":true},
+        "linear": {"type":"boolean","description":"","default":true},
+        "next-label": {"type":"string","description":"","default":"Next"},
+        "status-label": {"type":"string","description":""},
+        "upcoming-label": {"type":"string","description":"","default":"Not started"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-wizard",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-wizard-step": {
+      "description": "",
+      "events": {},
+      "props": {
+        "active": {"type":"boolean","description":"","default":true},
+        "choose-label": {"type":"string","description":"","default":"Choose"},
+        "description": {"type":"string","description":""},
+        "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
+        "label": {"type":"string","description":"","required":true},
+        "step-id": {"type":"string","description":""}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-wizard-step",
       "whenNotToUse": "",
       "whenToUse": ""
     },

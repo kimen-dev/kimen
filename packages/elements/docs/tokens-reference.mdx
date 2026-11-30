@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 571 semantic and 2662
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1700,6 +1700,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-code-input-selection-fg` | `#181613` | Ink of a selected code character. |
 | `--ki-code-input-touch-font-size` | `1rem` | Minimum native input text size on a coarse pointer. |
 
+### `ki-color-picker`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-color-picker-area-block-size` | `8rem` | Colour area height. |
+| `--ki-color-picker-black` | `#000000` | Opaque black for the colour area. |
+| `--ki-color-picker-editor-width` | `20rem` | Colour editor width. |
+| `--ki-color-picker-gap` | `0.75rem` | Colour editor spacing. |
+| `--ki-color-picker-swatch-size` | `1.5rem` | Palette tile size. |
+| `--ki-color-picker-thumb-radius` | `6px` | Hue grip corners. |
+| `--ki-color-picker-trigger-border` | `#86827b` | Colour field outline. |
+| `--ki-color-picker-white` | `#ffffff` | Opaque white for the colour area. |
+
 ### `ki-combobox`
 
 | Token | Value (onmars light) | Description |
@@ -2136,6 +2149,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-file-upload-row-border` | `rgba(24, 22, 19, 0.1)` | Boundary of a file row without an error. |
 | `--ki-file-upload-row-fg` | `#181613` | File names, row action icons and the field label. |
 | `--ki-file-upload-row-radius` | `10px` | File row corner radius. |
+
+### `ki-form`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-form-field-min` | `14rem` | Minimum field column width. |
+| `--ki-form-gap` | `1rem` | Space between fields. |
 
 ### `ki-format`
 
@@ -3709,6 +3729,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-time-input-selected-bg` | `#ffebe5` | Background of the committed suggestion. |
 | `--ki-time-input-selected-fg` | `#9a3715` | Text and check mark of the committed suggestion. |
 
+### `ki-time-slot-picker`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-time-slot-picker-gap` | `0.5rem` | Space between times. |
+| `--ki-time-slot-picker-slot-width` | `5.5rem` | Minimum column width. |
+
 ### `ki-timeline`
 
 | Token | Value (onmars light) | Description |
@@ -3968,6 +3995,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-video-scrim-color` | `rgba(0, 0, 0, 0.05)` | Scheme-aware tint behind the play control, with 5% black in light mode and 5% white in dark mode. |
 | `--ki-video-scrim-padding` | `1rem` | dimension used by the video component for the scrim clearance around the play container: Space/3xl, the exact variable bound as the Size=md Play halo padding (16px on every side). |
 | `--ki-video-scrim-radius` | `28px` | 28px corner radius of the scrim behind the play control. |
+
+### `ki-wizard`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-wizard-footer-border` | `#86827b` | Rule above wizard actions. |
+| `--ki-wizard-gap` | `1.5rem` | Space between wizard regions. |
+
+### `ki-wizard-step`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-wizard-step-gap` | `1rem` | Space between step fields. |
 
 ## Preference modes
 

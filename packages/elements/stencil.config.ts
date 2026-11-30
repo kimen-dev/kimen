@@ -10,6 +10,7 @@ import { compactButtonPalette } from './scripts/compact-button-palette';
 import { componentChunkNames } from './scripts/component-chunk-names.mjs';
 import { readComponentFormBindings } from './scripts/component-metadata.mjs';
 import { glyphChunks } from './scripts/glyph-chunks';
+import { scopedStyles } from './scripts/scoped-styles.mjs';
 import { shareShadowStyles } from './scripts/share-shadow-styles';
 import { shortVdomKeys } from './scripts/short-vdom-keys.mjs';
 
@@ -44,6 +45,7 @@ export const config: Config = {
       // form-associated or not, and the per-component build keeps readable
       // chunk names, its runtime's among them, for the glyph prefix to wrap.
       booleanAttributes,
+      scopedStyles,
       componentChunkNames,
       ...(watch || (dev && !prod) ? [] : [shareShadowStyles(resolve(__dirname, 'src'))]),
       glyphChunks(resolve(__dirname, 'icons'), resolve(__dirname, 'src/utils/icon-registry.mjs')),

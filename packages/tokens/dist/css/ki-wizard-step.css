@@ -1,0 +1,4 @@
+:where(:root),
+:where([data-ki-theme]) {
+  --ki-wizard-step-gap:var(--ki-layout-spacing-3xl);
+}

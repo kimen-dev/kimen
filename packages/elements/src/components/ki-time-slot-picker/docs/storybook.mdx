@@ -1,0 +1,20 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from '../ki-time-slot-picker.stories';
+
+<Meta of={Stories} />
+
+# TimeSlotPicker
+
+<Canvas of={Stories.Playground} />
+
+Set `slots` in JavaScript or supply the same array as `slots-json` in
+declarative UIs. Use ISO starts and ends with an explicit offset. When an end
+is omitted, `duration` supplies the length in minutes. A booked time stays
+visible and cannot be selected. To switch display zones, list the offered
+IANA zones in `time-zones`.
+
+The arrows move focus among available slots, skipping booked times. Home
+and End move to the first and last available appointments. Enter or Space
+selects a slot. The summary announces the chosen range and zone.
+`ki-change` reports a new selection, `ki-confirm` reports confirmation, and
+native form data carries the selected start exactly as supplied.

@@ -1090,13 +1090,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-alert": [
           "ki-icon"
+        ],
+        "ki-form": [
+          "ki-alert"
         ]
       },
       "cssProperties": [
@@ -4772,7 +4777,10 @@
       "dependents": [
         "ki-confirmation",
         "ki-conversation",
-        "ki-pagination"
+        "ki-form",
+        "ki-pagination",
+        "ki-time-slot-picker",
+        "ki-wizard"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -4782,7 +4790,16 @@
         "ki-conversation": [
           "ki-button"
         ],
+        "ki-form": [
+          "ki-button"
+        ],
         "ki-pagination": [
+          "ki-button"
+        ],
+        "ki-time-slot-picker": [
+          "ki-button"
+        ],
+        "ki-wizard": [
           "ki-button"
         ]
       },
@@ -12897,6 +12914,819 @@
       ]
     },
     {
+      "filePath": "src/components/ki-color-picker/ki-color-picker.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-color-picker",
+      "docs": "A colour field with a palette, a two-dimensional area, and a hue slider.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Choose an accent or series colour with an optional preset palette."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use a choice control for a list of named options."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-change"
+        },
+        {
+          "name": "part",
+          "text": "trigger - Button that opens the colour editor."
+        },
+        {
+          "name": "part",
+          "text": "area - Saturation and brightness slider."
+        },
+        {
+          "name": "part",
+          "text": "swatch - One palette button."
+        },
+        {
+          "name": "cssprop",
+          "text": "--ki-color-picker-trigger-border - Outline of the trigger."
+        }
+      ],
+      "usage": {
+        "examples": "# Using ki-color-picker\n\nUse `value` for the current colour and `swatches` for a comma-separated\npalette. The editor accepts hex and space-separated opaque RGB, HSL and\nOKLCH. `format` selects the output representation for `ki-change` and\nnative form data. OKLCH colours outside sRGB are clipped to sRGB. Set `inline`\nto keep the colour editor visible.\n\nUse Left and Right for saturation and Up and Down for brightness. Hold Shift\nfor larger steps. The picker announces both dimensions, and the hue slider\nand swatches each have their own keyboard controls. Escape closes the popup\nand returns focus to the trigger.\n\n```html\n<ki-color-picker label=\"Accent colour\" name=\"accent\" value=\"#bc4c26\"\n  swatches=\"#bc4c26,#1a9a8a,#4a63c7\"></ki-color-picker>\n```\n"
+      },
+      "props": [
+        {
+          "name": "areaLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "area-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the colour area.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Saturation and brightness'"
+            }
+          ],
+          "default": "'Saturation and brightness'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "areaValueLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "area-value-label",
+          "reflectToAttr": false,
+          "docs": "Accessible value template for the area.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Saturation {saturation}%, brightness {brightness}%'"
+            }
+          ],
+          "default": "'Saturation {saturation}%, brightness {brightness}%'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "chooseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "choose-label",
+          "reflectToAttr": false,
+          "docs": "Placeholder until a colour is selected.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Choose a colour'"
+            }
+          ],
+          "default": "'Choose a colour'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "disabled",
+          "reflectToAttr": true,
+          "docs": "Disable keyboard and pointer interaction.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "format",
+          "type": "\"hex\" | \"hsl\" | \"oklch\" | \"rgb\"",
+          "complexType": {
+            "original": "KiColorPickerFormat",
+            "resolved": "\"hex\" | \"hsl\" | \"oklch\" | \"rgb\"",
+            "references": {
+              "KiColorPickerFormat": {
+                "location": "import",
+                "path": "./ki-color-picker.math",
+                "id": "src/components/ki-color-picker/ki-color-picker.math.ts::KiColorPickerFormat",
+                "referenceLocation": "KiColorPickerFormat"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "format",
+          "reflectToAttr": false,
+          "docs": "Representation used for changes and native form data.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'hex'"
+            }
+          ],
+          "default": "'hex'",
+          "values": [
+            {
+              "value": "hex",
+              "type": "string"
+            },
+            {
+              "value": "hsl",
+              "type": "string"
+            },
+            {
+              "value": "oklch",
+              "type": "string"
+            },
+            {
+              "value": "rgb",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "hueLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "hue-label",
+          "reflectToAttr": false,
+          "docs": "Visible and accessible label of the hue slider.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Hue'"
+            }
+          ],
+          "default": "'Hue'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "inline",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "inline",
+          "reflectToAttr": false,
+          "docs": "Render the editor in place.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "inputLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "input-label",
+          "reflectToAttr": false,
+          "docs": "Visible label of the colour text field.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Hex or OKLCH'"
+            }
+          ],
+          "default": "'Hex or OKLCH'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "invalidLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "invalid-label",
+          "reflectToAttr": false,
+          "docs": "Message for an invalid colour.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'"
+            }
+          ],
+          "default": "'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Visible label and name of the editor.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "'Colour'"
+            }
+          ],
+          "default": "'Colour'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "name",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "name",
+          "reflectToAttr": true,
+          "docs": "Form data key.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "required",
+          "reflectToAttr": true,
+          "docs": "A colour must be chosen before submitting.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "requiredLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "required-label",
+          "reflectToAttr": false,
+          "docs": "Message for a required colour left empty.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Choose a colour.'"
+            }
+          ],
+          "default": "'Choose a colour.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "swatches",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "swatches",
+          "reflectToAttr": false,
+          "docs": "Comma-separated hex palette.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "swatchesLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "swatches-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the palette.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Swatches'"
+            }
+          ],
+          "default": "'Swatches'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "value",
+          "reflectToAttr": false,
+          "docs": "Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-change",
+          "detail": "{ value: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ value: string }",
+            "resolved": "{ value: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "A user committed a new colour.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [
+        {
+          "event": "invalid",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "area",
+          "docs": "Saturation and brightness slider."
+        },
+        {
+          "name": "swatch",
+          "docs": "One palette button."
+        },
+        {
+          "name": "trigger",
+          "docs": "Button that opens the colour editor."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-slider",
+        "ki-input",
+        "ki-icon",
+        "ki-popover"
+      ],
+      "dependencyGraph": {
+        "ki-color-picker": [
+          "ki-slider",
+          "ki-input",
+          "ki-icon",
+          "ki-popover"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-color-picker-area-block-size",
+          "description": "Colour area height.",
+          "default": "var(--ki-scale-control-vertical-length)"
+        },
+        {
+          "name": "--ki-color-picker-black",
+          "description": "Opaque black for the colour area.",
+          "default": "var(--ki-surface-black)"
+        },
+        {
+          "name": "--ki-color-picker-editor-width",
+          "description": "Colour editor width.",
+          "default": "var(--ki-popover-max-width)"
+        },
+        {
+          "name": "--ki-color-picker-gap",
+          "description": "Colour editor spacing.",
+          "default": "var(--ki-layout-spacing-xl)"
+        },
+        {
+          "name": "--ki-color-picker-swatch-size",
+          "description": "Palette tile size.",
+          "default": "var(--ki-layout-spacing-7xl)"
+        },
+        {
+          "name": "--ki-color-picker-thumb-radius",
+          "description": "Hue grip corners.",
+          "default": "var(--ki-switch-thumb-radius)"
+        },
+        {
+          "name": "--ki-color-picker-trigger-border",
+          "description": "Colour field outline.",
+          "default": "var(--ki-select-rest-border)"
+        },
+        {
+          "name": "--ki-color-picker-white",
+          "description": "Opaque white for the colour area.",
+          "default": "var(--ki-surface-white)"
+        },
+        {
+          "name": "--ki-corner-control",
+          "description": "Deprecated alias kept for pre-Fase-1 consumers; use ki.radius.md.",
+          "default": "var(--ki-radius-md)"
+        },
+        {
+          "name": "--ki-corner-feature-tile-xs",
+          "description": "Corner radius of an extra-small square feature tile.",
+          "default": "var(--ki-radius-component-xs)"
+        },
+        {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-outline-control",
+          "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+          "default": "light-dark(#86827b,#7f7c77)",
+          "material3Default": "light-dark(#79747e,#938f99)"
+        },
+        {
+          "name": "--ki-outline-hairline-width",
+          "description": "Width of a hairline component surface edge.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-select-border-width",
+          "description": "Width of the trigger border (1px). Keep the border color visible against surrounding surfaces.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-select-disabled-bg",
+          "description": "color used by the select component for disabled background.",
+          "default": "var(--ki-surface-disabled-base-em)"
+        },
+        {
+          "name": "--ki-select-disabled-border",
+          "description": "Border color of a disabled trigger.",
+          "default": "var(--ki-outline-base-em)",
+          "material3Default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-select-disabled-fg",
+          "description": "Text color of a disabled trigger.",
+          "default": "var(--ki-text-base-em)",
+          "material3Default": "var(--ki-outline-strong)"
+        },
+        {
+          "name": "--ki-select-font-size",
+          "description": "dimension used by the select component for font size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-select-height",
+          "description": "dimension used by the select component for height.",
+          "default": "var(--ki-space-12xl)",
+          "material3Default": "var(--ki-space-14xl)"
+        },
+        {
+          "name": "--ki-select-hover-bg",
+          "description": "Trigger fill on hover, beneath the hover wash.",
+          "default": "var(--ki-select-rest-bg)",
+          "material3Default": "var(--ki-surface-s3)"
+        },
+        {
+          "name": "--ki-select-label-font-size",
+          "description": "Label font size (13px).",
+          "default": "var(--ki-typography-size-body-1)",
+          "material3Default": "var(--ki-typography-size-caption-1)"
+        },
+        {
+          "name": "--ki-select-label-font-weight",
+          "description": "font weight used by the select component for label font weight.",
+          "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-select-label-gap",
+          "description": "dimension used by the select component for label gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-select-label-line-height",
+          "description": "Label line height (20px).",
+          "default": "var(--ki-typography-line-height-para)",
+          "material3Default": "var(--ki-typography-line-height-caption-1)"
+        },
+        {
+          "name": "--ki-select-line-height",
+          "description": "Trigger value line height (24px).",
+          "default": "var(--ki-typography-line-height-body-1)"
+        },
+        {
+          "name": "--ki-select-padding-inline",
+          "description": "dimension used by the select component for padding inline.",
+          "default": "var(--ki-space-lg)"
+        },
+        {
+          "name": "--ki-select-radius",
+          "description": "10px trigger corner radius, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-md)",
+          "material3Default": "var(--ki-radius-component-xs)"
+        },
+        {
+          "name": "--ki-select-rest-bg",
+          "description": "Resting trigger background. The default adapts to the color scheme.",
+          "default": "var(--ki-surface-special-light-s0-dark-s1)",
+          "material3Default": "var(--ki-surface-s2)"
+        },
+        {
+          "name": "--ki-select-rest-fg",
+          "description": "color used by the select component for rest foreground.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-slider-radius",
+          "description": "Corner radius of the rail and midpoint tick.",
+          "default": "var(--ki-corner-activity-mark)"
+        },
+        {
+          "name": "--ki-slider-thumb-size",
+          "description": "Diameter of the visible grip within the pointer target.",
+          "default": "var(--ki-glyph-size-md)"
+        },
+        {
+          "name": "--ki-surface-hover-overlay",
+          "description": "semantic color for surface hover overlay.",
+          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+        },
+        {
+          "name": "--ki-surface-pressed-overlay-inverse",
+          "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
+          "default": "light-dark(var(--ki-color-black-5),var(--ki-color-white-5))",
+          "material3Default": "var(--ki-color-black-5)"
+        },
+        {
+          "name": "--ki-text-danger-high-em",
+          "description": "semantic color for text danger high em.",
+          "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
+          "material3Default": "light-dark(#8c1d18,#f2b8b5)"
+        },
+        {
+          "name": "--ki-text-high-em",
+          "description": "semantic color for text high em.",
+          "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+          "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-size-body-2",
+          "description": "semantic dimension for typography size body 2.",
+          "default": "var(--ki-font-size-body-2)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-combobox/ki-combobox.tsx",
       "encapsulation": "shadow",
       "tag": "ki-combobox",
@@ -17818,13 +18648,22 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form",
+        "ki-wizard-step"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-date-picker": [
           "ki-icon"
+        ],
+        "ki-form": [
+          "ki-date-picker"
+        ],
+        "ki-wizard-step": [
+          "ki-date-picker"
         ]
       },
       "cssProperties": [
@@ -23787,6 +24626,737 @@
       ]
     },
     {
+      "filePath": "src/components/ki-form/ki-form.tsx",
+      "encapsulation": "scoped",
+      "tag": "ki-form",
+      "docs": "A native form with a field grid, accessible errors, and optional schema-driven fields.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Group authored controls or request a small set of typed answers."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use ki-wizard for a sequence of separately validated steps."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-submit"
+        },
+        {
+          "name": "slot",
+          "text": "- Form fields and fieldsets in document order."
+        },
+        {
+          "name": "slot",
+          "text": "actions - Custom actions that replace the built-in footer."
+        },
+        {
+          "name": "cssprop",
+          "text": "--ki-form-gap - Space between fields and sections."
+        },
+        {
+          "name": "cssprop",
+          "text": "--ki-form-field-min - Minimum column width in a multi-column grid."
+        }
+      ],
+      "usage": {
+        "examples": "# Using ki-form\n\nUse named native or Kimen fields in the default slot. Use fieldsets with legends\nto group related controls. Set `field-grid` to arrange direct fields in columns.\nThe built-in Submit and Reset buttons use the native form. To customize them,\nprovide an element in the `actions` slot with submit and reset controls.\n\nAn invalid submission announces a summary and focuses the first invalid field.\nA valid `ki-submit` supplies `event.detail.formData`, including repeated field\nnames and files. In a guarded spec, bind an action to the form and use\n`collect` to name which field nodes supply action data.\n\nFor schema mode, set the `schema` property to an object schema with scalar\nfields and optional defaults. Set `value` to supply initial answers. Accepting\nthe form also emits `ki-respond` with typed answers in `content`. Decline and\nCancel return their respective actions without content.\n\n```html\n<ki-form heading=\"Contact details\" message=\"Tell us where to send the receipt.\" field-grid>\n  <ki-input label=\"Name\" name=\"name\" value=\"Alex\" required></ki-input>\n  <ki-input label=\"Email\" name=\"email\" type=\"email\" required></ki-input>\n</ki-form>\n```\n"
+      },
+      "props": [
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "cancel-label",
+          "reflectToAttr": false,
+          "docs": "Label for the schema-form cancel action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Cancel'"
+            }
+          ],
+          "default": "'Cancel'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "cancelledLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "cancelled-label",
+          "reflectToAttr": false,
+          "docs": "Announcement after cancelling the request.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Request cancelled'"
+            }
+          ],
+          "default": "'Request cancelled'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "chooseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "choose-label",
+          "reflectToAttr": false,
+          "docs": "Placeholder for a schema choice menu.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Choose'"
+            }
+          ],
+          "default": "'Choose'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "declineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "decline-label",
+          "reflectToAttr": false,
+          "docs": "Label for the schema-form decline action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Decline'"
+            }
+          ],
+          "default": "'Decline'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "declinedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "declined-label",
+          "reflectToAttr": false,
+          "docs": "Announcement after declining the request.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Request declined'"
+            }
+          ],
+          "default": "'Request declined'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "errors-label",
+          "reflectToAttr": false,
+          "docs": "Error summary heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Check the following fields'"
+            }
+          ],
+          "default": "'Check the following fields'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "fieldGrid",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "field-grid",
+          "reflectToAttr": false,
+          "docs": "Arrange fields in columns when space permits.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Optional form heading.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "integerLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "integer-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when a schema integer contains a fraction.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Enter a whole number.'"
+            }
+          ],
+          "default": "'Enter a whole number.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "message",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "message",
+          "reflectToAttr": false,
+          "docs": "Supporting text above the fields.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "resetLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "reset-label",
+          "reflectToAttr": false,
+          "docs": "Label for the authored-form reset action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Reset'"
+            }
+          ],
+          "default": "'Reset'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "schema",
+          "type": "KiFormSchema | undefined",
+          "complexType": {
+            "original": "KiFormSchema",
+            "resolved": "KiFormSchema | undefined",
+            "references": {
+              "KiFormSchema": {
+                "location": "import",
+                "path": "./ki-form.schema",
+                "id": "src/components/ki-form/ki-form.schema.tsx::KiFormSchema",
+                "referenceLocation": "KiFormSchema"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Field definitions used in schema mode.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "KiFormSchema"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "showActions",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "show-actions",
+          "reflectToAttr": false,
+          "docs": "Show the form footer and its actions.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "submit-label",
+          "reflectToAttr": false,
+          "docs": "Label for the submit action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Submit'"
+            }
+          ],
+          "default": "'Submit'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "submittedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "submitted-label",
+          "reflectToAttr": false,
+          "docs": "Announcement after a successful submission.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Form submitted'"
+            }
+          ],
+          "default": "'Form submitted'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "value",
+          "type": "undefined | { [x: string]: Scalar; }",
+          "complexType": {
+            "original": "KiFormContent",
+            "resolved": "undefined | { [x: string]: Scalar; }",
+            "references": {
+              "KiFormContent": {
+                "location": "import",
+                "path": "./ki-form.schema",
+                "id": "src/components/ki-form/ki-form.schema.tsx::KiFormContent",
+                "referenceLocation": "KiFormContent"
+              }
+            }
+          },
+          "mutable": true,
+          "reflectToAttr": false,
+          "docs": "Current schema answers. Assign an object to override the field defaults.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "undefined"
+            },
+            {
+              "type": "{ [x: string]: Scalar; }"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "getFormData",
+          "returns": {
+            "type": "Promise<FormData>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<FormData>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "FormData": {
+                "location": "global",
+                "id": "global::FormData"
+              }
+            },
+            "return": "Promise<FormData>"
+          },
+          "signature": "getFormData() => Promise<FormData>",
+          "parameters": [],
+          "docs": "Snapshot of the native form's current successful controls.",
+          "docsTags": []
+        },
+        {
+          "name": "validate",
+          "returns": {
+            "type": "Promise<boolean>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(focus?: boolean) => Promise<boolean>",
+            "parameters": [
+              {
+                "name": "focus",
+                "type": "boolean",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<boolean>"
+          },
+          "signature": "validate(focus?: boolean) => Promise<boolean>",
+          "parameters": [
+            {
+              "name": "focus",
+              "type": "boolean",
+              "docs": ""
+            }
+          ],
+          "docs": "Check every control and show the summary. Focus the first error by default.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "ki-respond",
+          "detail": "{ action: \"accept\"; content: KiFormContent; } | { action: \"cancel\" | \"decline\"; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiFormResponse",
+            "resolved": "{ action: \"accept\"; content: KiFormContent; } | { action: \"cancel\" | \"decline\"; }",
+            "references": {
+              "KiFormResponse": {
+                "location": "local",
+                "path": "src/components/ki-form/ki-form.tsx",
+                "id": "src/components/ki-form/ki-form.tsx::KiFormResponse"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Schema form outcome. Only an accepted response carries answers.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-submit",
+          "detail": "KiFormSubmission",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiFormSubmission",
+            "resolved": "KiFormSubmission",
+            "references": {
+              "KiFormSubmission": {
+                "location": "local",
+                "path": "src/components/ki-form/ki-form.tsx",
+                "id": "src/components/ki-form/ki-form.tsx::KiFormSubmission"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Valid submission with native data, including repeated names and files.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [
+        {
+          "event": "ki-change",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Form fields and fieldsets in document order."
+        },
+        {
+          "name": "actions",
+          "docs": "Custom actions that replace the built-in footer."
+        }
+      ],
+      "parts": [],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-button",
+        "ki-alert",
+        "ki-radio-group",
+        "ki-radio",
+        "ki-select",
+        "ki-option",
+        "ki-switch",
+        "ki-number-input",
+        "ki-date-picker",
+        "ki-textarea",
+        "ki-input"
+      ],
+      "dependencyGraph": {
+        "ki-form": [
+          "ki-button",
+          "ki-alert",
+          "ki-radio-group",
+          "ki-radio",
+          "ki-select",
+          "ki-option",
+          "ki-switch",
+          "ki-number-input",
+          "ki-date-picker",
+          "ki-textarea",
+          "ki-input"
+        ],
+        "ki-alert": [
+          "ki-icon"
+        ],
+        "ki-number-input": [
+          "ki-icon"
+        ],
+        "ki-date-picker": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-form-field-min",
+          "description": "Minimum field column width.",
+          "default": "var(--ki-menu-min-inline-size)"
+        },
+        {
+          "name": "--ki-form-gap",
+          "description": "Space between fields.",
+          "default": "var(--ki-layout-spacing-3xl)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-text-high-em",
+          "description": "semantic color for text high em.",
+          "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+          "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-line-height-title-2",
+          "description": "semantic dimension for typography line height title 2.",
+          "default": "var(--ki-font-line-height-title-2)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-title-2",
+          "description": "semantic dimension for typography size title 2.",
+          "default": "var(--ki-font-size-title-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-format-date/ki-format-date.tsx",
       "encapsulation": "shadow",
       "tag": "ki-format-date",
@@ -24668,6 +26238,7 @@
         "ki-audio",
         "ki-breadcrumb",
         "ki-carousel",
+        "ki-color-picker",
         "ki-combobox",
         "ki-conversation",
         "ki-copy-button",
@@ -24717,6 +26288,9 @@
           "ki-icon"
         ],
         "ki-carousel": [
+          "ki-icon"
+        ],
+        "ki-color-picker": [
           "ki-icon"
         ],
         "ki-combobox": [
@@ -29127,9 +30701,23 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-color-picker",
+        "ki-form",
+        "ki-wizard-step"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-color-picker": [
+          "ki-input"
+        ],
+        "ki-form": [
+          "ki-input"
+        ],
+        "ki-wizard-step": [
+          "ki-input"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -35219,13 +36807,22 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form",
+        "ki-wizard-step"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-number-input": [
           "ki-icon"
+        ],
+        "ki-form": [
+          "ki-number-input"
+        ],
+        "ki-wizard-step": [
+          "ki-number-input"
         ]
       },
       "cssProperties": [
@@ -35593,9 +37190,23 @@
       ],
       "parts": [],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form",
+        "ki-time-slot-picker",
+        "ki-wizard-step"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-form": [
+          "ki-option"
+        ],
+        "ki-time-slot-picker": [
+          "ki-option"
+        ],
+        "ki-wizard-step": [
+          "ki-option"
+        ]
+      },
       "cssProperties": []
     },
     {
@@ -36746,9 +38357,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-color-picker"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-color-picker": [
+          "ki-popover"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",
@@ -38461,9 +40078,19 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form",
+        "ki-wizard-step"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-form": [
+          "ki-radio"
+        ],
+        "ki-wizard-step": [
+          "ki-radio"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
@@ -39212,9 +40839,19 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form",
+        "ki-wizard-step"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-form": [
+          "ki-radio-group"
+        ],
+        "ki-wizard-step": [
+          "ki-radio-group"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-radio-group-gap",
@@ -42165,9 +43802,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-time-slot-picker"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-time-slot-picker": [
+          "ki-segment"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -42498,9 +44141,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-time-slot-picker"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-time-slot-picker": [
+          "ki-segmented-control"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",
@@ -43014,9 +44663,23 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form",
+        "ki-time-slot-picker",
+        "ki-wizard-step"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-form": [
+          "ki-select"
+        ],
+        "ki-time-slot-picker": [
+          "ki-select"
+        ],
+        "ki-wizard-step": [
+          "ki-select"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -45631,9 +47294,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-color-picker"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-color-picker": [
+          "ki-slider"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
@@ -48096,9 +49765,15 @@
       ],
       "parts": [],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-wizard"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-wizard": [
+          "ki-step"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
@@ -48561,13 +50236,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-wizard"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-stepper": [
           "ki-icon"
+        ],
+        "ki-wizard": [
+          "ki-stepper"
         ]
       },
       "cssProperties": [
@@ -49629,9 +51309,19 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form",
+        "ki-wizard-step"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-form": [
+          "ki-switch"
+        ],
+        "ki-wizard-step": [
+          "ki-switch"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
@@ -52548,9 +54238,19 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-form",
+        "ki-wizard-step"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-form": [
+          "ki-textarea"
+        ],
+        "ki-wizard-step": [
+          "ki-textarea"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -54279,6 +55979,832 @@
           "name": "--ki-typography-weight-body-normal",
           "description": "semantic font weight for typography weight body normal.",
           "default": "var(--ki-font-weight-body-normal)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-time-slot-picker/ki-time-slot-picker.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-time-slot-picker",
+      "docs": "Available appointments organized by date in a named time zone.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Offer a known set of booking times or meeting windows."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use ki-date-picker or ki-time-input for unrestricted entry."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-confirm"
+        },
+        {
+          "name": "part",
+          "text": "slots - Group of slots for the displayed day."
+        },
+        {
+          "name": "part",
+          "text": "slot - A selectable or booked time."
+        },
+        {
+          "name": "part",
+          "text": "summary - Live range and time-zone summary."
+        },
+        {
+          "name": "cssprop",
+          "text": "--ki-time-slot-picker-gap - Space between appointment buttons."
+        }
+      ],
+      "usage": {
+        "examples": "# Using ki-time-slot-picker\n\nSet `slots` in JavaScript or supply the same array as `slots-json` in\ndeclarative UIs. Use ISO starts and ends with an explicit offset. When an end\nis omitted, `duration` supplies the length in minutes. A booked time stays\nvisible and cannot be selected. To switch display zones, list the offered\nIANA zones in `time-zones`.\n\nThe arrows move focus among available slots, skipping booked times. Home\nand End move to the first and last available appointments. Enter or Space\nselects a slot. The summary announces the chosen range and zone.\n`ki-change` reports a new selection, `ki-confirm` reports confirmation, and\nnative form data carries the selected start exactly as supplied.\n\n```html\n<ki-time-slot-picker label=\"Book a demo\" name=\"appointment\" locale=\"en-GB\"\n  time-zone=\"Europe/Madrid\" time-zones=\"Europe/Madrid,UTC\" duration=\"30\"\n  slots-json='[{\"start\":\"2026-12-01T08:00:00Z\",\"available\":true},{\"start\":\"2026-12-01T08:30:00Z\",\"available\":false},{\"start\":\"2026-12-01T09:00:00Z\",\"available\":true},{\"start\":\"2026-12-01T09:30:00Z\",\"available\":true},{\"start\":\"2026-12-02T09:00:00Z\",\"available\":true},{\"start\":\"2026-12-03T09:00:00Z\",\"available\":false}]'></ki-time-slot-picker>\n```\n"
+      },
+      "props": [
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "confirm-label",
+          "reflectToAttr": false,
+          "docs": "Label for the confirmation action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Confirm'"
+            }
+          ],
+          "default": "'Confirm'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "dayLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "day-label",
+          "reflectToAttr": false,
+          "docs": "Label for the day selector.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Day'"
+            }
+          ],
+          "default": "'Day'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "disabled",
+          "reflectToAttr": true,
+          "docs": "Disable the picker.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "duration",
+          "reflectToAttr": false,
+          "docs": "Length in minutes for appointments without an explicit end.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "1"
+            },
+            {
+              "name": "default",
+              "text": "30"
+            }
+          ],
+          "default": "30",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "empty-label",
+          "reflectToAttr": false,
+          "docs": "Message when there are no available times.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No available times'"
+            }
+          ],
+          "default": "'No available times'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "invalidLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "invalid-label",
+          "reflectToAttr": false,
+          "docs": "Message for a required selection or a slot that is no longer available.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Choose an available time.'"
+            }
+          ],
+          "default": "'Choose an available time.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Heading and accessible name of the picker.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "'Choose a time'"
+            }
+          ],
+          "default": "'Choose a time'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "locale",
+          "reflectToAttr": false,
+          "docs": "Locale for displayed dates and times, or the document's language.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "name",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "name",
+          "reflectToAttr": true,
+          "docs": "Form data key.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "required",
+          "reflectToAttr": true,
+          "docs": "An appointment must be selected.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "slots",
+          "type": "readonly KiTimeSlot[] | undefined",
+          "complexType": {
+            "original": "readonly KiTimeSlot[]",
+            "resolved": "readonly KiTimeSlot[] | undefined",
+            "references": {
+              "KiTimeSlot": {
+                "location": "import",
+                "path": "./ki-time-slot-picker.schedule",
+                "id": "src/components/ki-time-slot-picker/ki-time-slot-picker.schedule.ts::KiTimeSlot",
+                "referenceLocation": "KiTimeSlot"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Appointments offered by the host. Takes precedence over slots-json.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "readonly KiTimeSlot[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "slotsJson",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "slots-json",
+          "reflectToAttr": false,
+          "docs": "JSON array of appointments for declarative UIs.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "slotsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "slots-label",
+          "reflectToAttr": false,
+          "docs": "Group label template. Include {date} for the full selected date.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Times on {date}'"
+            }
+          ],
+          "default": "'Times on {date}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "time-zone",
+          "reflectToAttr": true,
+          "docs": "IANA time zone for display.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'UTC'"
+            }
+          ],
+          "default": "'UTC'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timeZoneLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "time-zone-label",
+          "reflectToAttr": false,
+          "docs": "Label for the time-zone selector.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Time zone'"
+            }
+          ],
+          "default": "'Time zone'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timeZones",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "time-zones",
+          "reflectToAttr": false,
+          "docs": "Comma-separated IANA time zones offered by the selector.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "value",
+          "reflectToAttr": false,
+          "docs": "Selected ISO start, including its original offset.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-change",
+          "detail": "{ value: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ value: string }",
+            "resolved": "{ value: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "A user selected a different appointment.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-confirm",
+          "detail": "{ value: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ value: string }",
+            "resolved": "{ value: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "A user confirmed the selected start.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [
+        {
+          "event": "invalid",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "slot",
+          "docs": "A selectable or booked time."
+        },
+        {
+          "name": "slots",
+          "docs": "Group of slots for the displayed day."
+        },
+        {
+          "name": "summary",
+          "docs": "Live range and time-zone summary."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-select",
+        "ki-option",
+        "ki-segmented-control",
+        "ki-segment",
+        "ki-button"
+      ],
+      "dependencyGraph": {
+        "ki-time-slot-picker": [
+          "ki-select",
+          "ki-option",
+          "ki-segmented-control",
+          "ki-segment",
+          "ki-button"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-border-width",
+          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "0.0625rem"
+        },
+        {
+          "name": "--ki-button-font-family",
+          "description": "font family used by the button component for font family.",
+          "default": "var(--ki-typography-family-body)"
+        },
+        {
+          "name": "--ki-button-font-weight",
+          "description": "font weight used by the button component for font weight.",
+          "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-button-outline-hover-bg",
+          "description": "Background of the hovered outline variant.",
+          "default": "var(--ki-surface-s1)",
+          "material3Default": "var(--ki-surface-s2)"
+        },
+        {
+          "name": "--ki-button-outline-hover-border",
+          "description": "Border of the hovered outline variant.",
+          "default": "var(--ki-outline-control-hover)"
+        },
+        {
+          "name": "--ki-button-outline-hover-fg",
+          "description": "Ink of the hovered outline variant.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-button-outline-rest-bg",
+          "description": "Background of the outline variant at rest.",
+          "default": "var(--ki-surface-transparent)"
+        },
+        {
+          "name": "--ki-button-outline-rest-border",
+          "description": "Visible outline of the outline variant at rest.",
+          "default": "var(--ki-outline-control)"
+        },
+        {
+          "name": "--ki-button-outline-rest-fg",
+          "description": "Foreground of the outline variant at rest.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-button-outline-selected-bg",
+          "description": "Background of the selected outline button toggle.",
+          "default": "var(--ki-surface-inverse-white)"
+        },
+        {
+          "name": "--ki-button-outline-selected-border",
+          "description": "Border of the selected outline toggle.",
+          "default": "var(--ki-outline-none)"
+        },
+        {
+          "name": "--ki-button-outline-selected-fg",
+          "description": "Foreground of the selected outline button toggle.",
+          "default": "var(--ki-text-inverse-black)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-disabled-fg",
+          "description": "color used by the button component for secondary neutral disabled foreground.",
+          "default": "var(--ki-text-muted)"
+        },
+        {
+          "name": "--ki-button-sm-font-size",
+          "description": "dimension used by the button component for sm font size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-button-sm-height",
+          "description": "dimension used by the button component for sm height.",
+          "default": "var(--ki-space-10xl)"
+        },
+        {
+          "name": "--ki-button-sm-line-height",
+          "description": "dimension used by the button component for sm line height.",
+          "default": "var(--ki-typography-line-height-body-1)"
+        },
+        {
+          "name": "--ki-button-sm-padding-inline",
+          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-button-toggle-selected-radius",
+          "description": "Pill shape for a selected text toggle button.",
+          "default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-card-bg",
+          "description": "Card background. Keep it distinct from the inset media surface.",
+          "default": "var(--ki-surface-special-light-s0-dark-s1)",
+          "material3Default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-card-body-padding",
+          "description": "dimension used by the card component for body padding.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-card-fg",
+          "description": "color used by the card component for foreground.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-card-outlined-border",
+          "description": "Boundary colour for an outlined card.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-card-outlined-border-width",
+          "description": "Hairline width for an outlined card.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-card-radius",
+          "description": "16px card corner radius. Increase it for larger cards.",
+          "default": "var(--ki-radius-component-xl)",
+          "material3Default": "var(--ki-radius-component-lg)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-spacing-3xl",
+          "description": "The 3xl spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-surface-pressed-overlay-inverse",
+          "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
+          "default": "light-dark(var(--ki-color-black-5),var(--ki-color-white-5))",
+          "material3Default": "var(--ki-color-black-5)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-time-slot-picker-gap",
+          "description": "Space between times.",
+          "default": "var(--ki-layout-spacing-md)"
+        },
+        {
+          "name": "--ki-time-slot-picker-slot-width",
+          "description": "Minimum column width.",
+          "default": "var(--ki-layout-spacing-21xl)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-title-2",
+          "description": "semantic dimension for typography line height title 2.",
+          "default": "var(--ki-font-line-height-title-2)"
+        },
+        {
+          "name": "--ki-typography-size-body-2",
+          "description": "semantic dimension for typography size body 2.",
+          "default": "var(--ki-font-size-body-2)"
+        },
+        {
+          "name": "--ki-typography-size-title-2",
+          "description": "semantic dimension for typography size title 2.",
+          "default": "var(--ki-font-size-title-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
         }
       ]
     },
@@ -59087,6 +61613,1068 @@
           "default": "var(--ki-radius-component-6xl)"
         }
       ]
+    },
+    {
+      "filePath": "src/components/ki-wizard/ki-wizard.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-wizard",
+      "docs": "An ordered form with step-by-step validation and progress.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Guide a person through a setup or other multi-step task."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use ki-form for one short form or ki-stepper for passive progress."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-finish"
+        },
+        {
+          "name": "slot",
+          "text": "- Direct ki-wizard-step children in task order."
+        },
+        {
+          "name": "part",
+          "text": "footer - Progress text and navigation actions."
+        },
+        {
+          "name": "cssprop",
+          "text": "--ki-wizard-footer-border - Rule above the navigation."
+        }
+      ],
+      "usage": {
+        "examples": "# Using ki-wizard\n\nGive each direct step a stable `step-id` and a visible label. Read or set\n`current` to identify a step. Back preserves entered answers. Next checks the\ncurrent step in linear mode. Finish validates every step and emits their native\nentries as `event.detail.formData` on `ki-finish`. If an earlier step has an\nerror, the wizard returns to that step and focuses the first invalid field.\n\nThe active step is a named region. Navigation focuses the new heading and\nthe status text reports progress. Set `steps` in JavaScript to supply an\nordered array of IDs and labels with optional field schemas.\n\nIn a guarded spec, author steps as child nodes and bind Finish with\n`collect` to identify the fields included in the action.\n\n```html\n<ki-wizard label=\"Set up a workspace\">\n  <ki-wizard-step step-id=\"workspace\" label=\"Workspace\" description=\"Give your workspace a name.\">\n    <ki-input name=\"workspace\" label=\"Name\" value=\"Studio\" required></ki-input>\n  </ki-wizard-step>\n  <ki-wizard-step step-id=\"review\" label=\"Review\">Check the workspace settings.</ki-wizard-step>\n</ki-wizard>\n```\n"
+      },
+      "props": [
+        {
+          "name": "backLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "back-label",
+          "reflectToAttr": false,
+          "docs": "Text for the back action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Back'"
+            }
+          ],
+          "default": "'Back'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "chooseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "choose-label",
+          "reflectToAttr": false,
+          "docs": "Placeholder for a generated schema choice menu.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Choose'"
+            }
+          ],
+          "default": "'Choose'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "count-label",
+          "reflectToAttr": false,
+          "docs": "Step count with {current} and {total} placeholders.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Step {current} of {total}'"
+            }
+          ],
+          "default": "'Step {current} of {total}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "current",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "current",
+          "reflectToAttr": true,
+          "docs": "Active step identifier. Defaults to the first step.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "currentLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "current-label",
+          "reflectToAttr": false,
+          "docs": "Progress label for the current step.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Current'"
+            }
+          ],
+          "default": "'Current'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "doneLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "done-label",
+          "reflectToAttr": false,
+          "docs": "Progress label for a completed step.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Completed'"
+            }
+          ],
+          "default": "'Completed'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-label",
+          "reflectToAttr": false,
+          "docs": "Progress label for an invalid step.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Check this step'"
+            }
+          ],
+          "default": "'Check this step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "finishLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "finish-label",
+          "reflectToAttr": false,
+          "docs": "Text for the finish action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Finish'"
+            }
+          ],
+          "default": "'Finish'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "integerLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "integer-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when a generated schema integer contains a fraction.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Enter a whole number.'"
+            }
+          ],
+          "default": "'Enter a whole number.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Name of the progress indicator.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "'Setup'"
+            }
+          ],
+          "default": "'Setup'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "linear",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "linear",
+          "reflectToAttr": false,
+          "docs": "Require a valid current step before moving forward.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Text for the next action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next'"
+            }
+          ],
+          "default": "'Next'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "statusLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "status-label",
+          "reflectToAttr": false,
+          "docs": "Optional localized trailing status, such as a saved-draft message.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "steps",
+          "type": "readonly KiWizardItem[] | undefined",
+          "complexType": {
+            "original": "readonly KiWizardItem[]",
+            "resolved": "readonly KiWizardItem[] | undefined",
+            "references": {
+              "KiWizardItem": {
+                "location": "local",
+                "path": "src/components/ki-wizard/ki-wizard.tsx",
+                "id": "src/components/ki-wizard/ki-wizard.tsx::KiWizardItem"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Steps with generated fields. Omit to use authored steps.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "readonly KiWizardItem[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "upcomingLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "upcoming-label",
+          "reflectToAttr": false,
+          "docs": "Progress label for an incomplete step.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Not started'"
+            }
+          ],
+          "default": "'Not started'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-finish",
+          "detail": "KiFormSubmission",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiFormSubmission",
+            "resolved": "KiFormSubmission",
+            "references": {
+              "KiFormSubmission": {
+                "location": "import",
+                "path": "../ki-form/ki-form",
+                "id": "src/components/ki-form/ki-form.tsx::KiFormSubmission",
+                "referenceLocation": "KiFormSubmission"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Emitted with the native form entries of every step once all are valid.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-step-change",
+          "detail": "{ current: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ current: string }",
+            "resolved": "{ current: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Emitted after the user moves to another step.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Direct ki-wizard-step children in task order."
+        }
+      ],
+      "parts": [
+        {
+          "name": "footer",
+          "docs": "Progress text and navigation actions."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-stepper",
+        "ki-step",
+        "ki-wizard-step",
+        "ki-button"
+      ],
+      "dependencyGraph": {
+        "ki-wizard": [
+          "ki-stepper",
+          "ki-step",
+          "ki-wizard-step",
+          "ki-button"
+        ],
+        "ki-stepper": [
+          "ki-icon"
+        ],
+        "ki-wizard-step": [
+          "ki-radio-group",
+          "ki-radio",
+          "ki-select",
+          "ki-option",
+          "ki-switch",
+          "ki-number-input",
+          "ki-date-picker",
+          "ki-textarea",
+          "ki-input"
+        ],
+        "ki-number-input": [
+          "ki-icon"
+        ],
+        "ki-date-picker": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-card-bg",
+          "description": "Card background. Keep it distinct from the inset media surface.",
+          "default": "var(--ki-surface-special-light-s0-dark-s1)",
+          "material3Default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-card-body-padding",
+          "description": "dimension used by the card component for body padding.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-card-fg",
+          "description": "color used by the card component for foreground.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-card-footer-padding",
+          "description": "dimension used by the card component for footer padding.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-card-outlined-border",
+          "description": "Boundary colour for an outlined card.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-card-outlined-border-width",
+          "description": "Hairline width for an outlined card.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-card-radius",
+          "description": "16px card corner radius. Increase it for larger cards.",
+          "default": "var(--ki-radius-component-xl)",
+          "material3Default": "var(--ki-radius-component-lg)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-outline-hairline-width",
+          "description": "Width of a hairline component surface edge.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-2",
+          "description": "semantic dimension for typography line height body 2.",
+          "default": "var(--ki-font-line-height-body-2)"
+        },
+        {
+          "name": "--ki-typography-size-body-2",
+          "description": "semantic dimension for typography size body 2.",
+          "default": "var(--ki-font-size-body-2)"
+        },
+        {
+          "name": "--ki-wizard-footer-border",
+          "description": "Rule above wizard actions.",
+          "default": "var(--ki-outline-control)"
+        },
+        {
+          "name": "--ki-wizard-gap",
+          "description": "Space between wizard regions.",
+          "default": "var(--ki-layout-spacing-7xl)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-wizard-step/ki-wizard-step.tsx",
+      "encapsulation": "scoped",
+      "tag": "ki-wizard-step",
+      "docs": "A named form step for a wizard.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Place directly inside ki-wizard. Supply a label and either fields or a schema."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use ki-form for a standalone form."
+        },
+        {
+          "name": "slot",
+          "text": "- Authored fields in this step."
+        },
+        {
+          "name": "cssprop",
+          "text": "--ki-wizard-step-gap - Space between the heading, help, and fields."
+        }
+      ],
+      "usage": {
+        "examples": "# Using ki-wizard-step\n\nPlace steps directly inside `ki-wizard`. Provide a stable `step-id` or HTML\n`id`, a label, and either authored controls or a `schema` property. The wizard\nmanages visibility and focuses the heading when this step becomes active.\n\n```html\n<ki-wizard label=\"Set up a workspace\">\n  <ki-wizard-step step-id=\"workspace\" label=\"Workspace\" description=\"Give your workspace a name.\">\n    <ki-input name=\"workspace\" label=\"Name\" value=\"Studio\" required></ki-input>\n  </ki-wizard-step>\n  <ki-wizard-step step-id=\"review\" label=\"Review\">Check the workspace settings.</ki-wizard-step>\n</ki-wizard>\n```\n"
+      },
+      "props": [
+        {
+          "name": "active",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "active",
+          "reflectToAttr": false,
+          "docs": "Visibility managed by the owning wizard.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "chooseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "choose-label",
+          "reflectToAttr": false,
+          "docs": "Placeholder for a schema choice menu.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Choose'"
+            }
+          ],
+          "default": "'Choose'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": false,
+          "docs": "Supporting text below the heading.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "integerLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "integer-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when a schema integer contains a fraction.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Enter a whole number.'"
+            }
+          ],
+          "default": "'Enter a whole number.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": true,
+          "docs": "Step label and region heading.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "schema",
+          "type": "KiFormSchema | undefined",
+          "complexType": {
+            "original": "KiFormSchema",
+            "resolved": "KiFormSchema | undefined",
+            "references": {
+              "KiFormSchema": {
+                "location": "import",
+                "path": "../ki-form/ki-form.schema",
+                "id": "src/components/ki-form/ki-form.schema.tsx::KiFormSchema",
+                "referenceLocation": "KiFormSchema"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Optional schema to use in place of authored fields.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "KiFormSchema"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepId",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "step-id",
+          "reflectToAttr": true,
+          "docs": "Stable identifier used by ki-wizard.current. An HTML id is also accepted.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "focusStep",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(invalid?: boolean) => Promise<void>",
+            "parameters": [
+              {
+                "name": "invalid",
+                "type": "boolean",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "focusStep(invalid?: boolean) => Promise<void>",
+          "parameters": [
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "docs": ""
+            }
+          ],
+          "docs": "Move focus to the heading or the first invalid field.",
+          "docsTags": []
+        },
+        {
+          "name": "getFormData",
+          "returns": {
+            "type": "Promise<FormData>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<FormData>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "FormData": {
+                "location": "global",
+                "id": "global::FormData"
+              }
+            },
+            "return": "Promise<FormData>"
+          },
+          "signature": "getFormData() => Promise<FormData>",
+          "parameters": [],
+          "docs": "Get the step's current native form entries.",
+          "docsTags": []
+        },
+        {
+          "name": "validate",
+          "returns": {
+            "type": "Promise<boolean>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<boolean>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<boolean>"
+          },
+          "signature": "validate() => Promise<boolean>",
+          "parameters": [],
+          "docs": "Check the step and remember its first invalid field.",
+          "docsTags": []
+        }
+      ],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Authored fields in this step."
+        }
+      ],
+      "parts": [],
+      "states": [],
+      "dependents": [
+        "ki-wizard"
+      ],
+      "dependencies": [
+        "ki-radio-group",
+        "ki-radio",
+        "ki-select",
+        "ki-option",
+        "ki-switch",
+        "ki-number-input",
+        "ki-date-picker",
+        "ki-textarea",
+        "ki-input"
+      ],
+      "dependencyGraph": {
+        "ki-wizard-step": [
+          "ki-radio-group",
+          "ki-radio",
+          "ki-select",
+          "ki-option",
+          "ki-switch",
+          "ki-number-input",
+          "ki-date-picker",
+          "ki-textarea",
+          "ki-input"
+        ],
+        "ki-number-input": [
+          "ki-icon"
+        ],
+        "ki-date-picker": [
+          "ki-icon"
+        ],
+        "ki-wizard": [
+          "ki-wizard-step"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-text-high-em",
+          "description": "semantic color for text high em.",
+          "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+          "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-line-height-title-2",
+          "description": "semantic dimension for typography line height title 2.",
+          "default": "var(--ki-font-line-height-title-2)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-title-2",
+          "description": "semantic dimension for typography size title 2.",
+          "default": "var(--ki-font-size-title-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
+        },
+        {
+          "name": "--ki-wizard-step-gap",
+          "description": "Space between step fields.",
+          "default": "var(--ki-layout-spacing-3xl)"
+        }
+      ]
     }
   ],
   "typeLibrary": {
@@ -59299,6 +62887,26 @@
       "declaration": "export interface KiFileActionDetail {\n  file: KiFile;\n}",
       "docstring": "",
       "path": "src/components/ki-file-upload/ki-file-upload.tsx"
+    },
+    "src/components/ki-form/ki-form.schema.tsx::KiFormSchema": {
+      "declaration": "export interface KiFormSchema {\n  readonly type: 'object';\n  readonly properties: Readonly<Record<string, KiFormField>>;\n  readonly required?: readonly string[];\n}",
+      "docstring": "",
+      "path": "src/components/ki-form/ki-form.schema.tsx"
+    },
+    "src/components/ki-form/ki-form.schema.tsx::KiFormContent": {
+      "declaration": "export type KiFormContent = Record<string, Scalar>;",
+      "docstring": "",
+      "path": "src/components/ki-form/ki-form.schema.tsx"
+    },
+    "src/components/ki-form/ki-form.tsx::KiFormSubmission": {
+      "declaration": "export interface KiFormSubmission {\n  formData: FormData;\n}",
+      "docstring": "",
+      "path": "src/components/ki-form/ki-form.tsx"
+    },
+    "src/components/ki-form/ki-form.tsx::KiFormResponse": {
+      "declaration": "export type KiFormResponse =\n  | { action: 'accept'; content: KiFormContent }\n  | { action: 'decline' | 'cancel' };",
+      "docstring": "",
+      "path": "src/components/ki-form/ki-form.tsx"
     },
     "src/components/ki-icon/ki-icon.tsx::KiIconSize": {
       "declaration": "export type KiIconSize = 'sm' | 'md' | 'lg' | 'inherit';",
@@ -59645,6 +63253,11 @@
       "docstring": "",
       "path": "src/components/ki-tree/ki-tree.tsx"
     },
+    "src/components/ki-wizard/ki-wizard.tsx::KiWizardItem": {
+      "declaration": "export interface KiWizardItem {\n  readonly id: string;\n  readonly label: string;\n  readonly description?: string;\n  readonly schema?: KiFormSchema;\n}",
+      "docstring": "",
+      "path": "src/components/ki-wizard/ki-wizard.tsx"
+    },
     "src/components/ki-alert/ki-alert.tone.ts::KiAlertTone": {
       "declaration": "export type KiAlertTone = 'neutral' | 'success' | 'danger' | 'info' | 'warning';",
       "docstring": "",
@@ -59655,10 +63268,20 @@
       "docstring": "",
       "path": "src/components/ki-tooltip/ki-tooltip.position.ts"
     },
+    "src/components/ki-color-picker/ki-color-picker.math.ts::KiColorPickerFormat": {
+      "declaration": "export type KiColorPickerFormat = 'hex' | 'rgb' | 'hsl' | 'oklch';",
+      "docstring": "",
+      "path": "src/components/ki-color-picker/ki-color-picker.math.ts"
+    },
     "src/components/ki-combobox/ki-combobox.options.ts::ComboboxFilter": {
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
       "path": "src/components/ki-combobox/ki-combobox.options.ts"
+    },
+    "src/components/ki-time-slot-picker/ki-time-slot-picker.schedule.ts::KiTimeSlot": {
+      "declaration": "export interface KiTimeSlot {\n  readonly start: string;\n  readonly end?: string | undefined;\n  readonly available: boolean;\n}",
+      "docstring": "",
+      "path": "src/components/ki-time-slot-picker/ki-time-slot-picker.schedule.ts"
     },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",

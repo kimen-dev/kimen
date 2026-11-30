@@ -76,6 +76,7 @@ methods, CSS custom properties and examples.
 - [ki-citation](https://kimen.dev/llms/ki-citation.md): Next to a claim supported by a `ki-source` in the same document or shadow root.
 - [ki-code-block](https://kimen.dev/llms/ki-code-block.md): display a multiline example, generated code or a tool result that readers should be able to inspect and copy.
 - [ki-code-input](https://kimen.dev/llms/ki-code-input.md): Collect a one-time code of four to eight characters for sign-in or verification.
+- [ki-color-picker](https://kimen.dev/llms/ki-color-picker.md): Choose an accent or series colour with an optional preset palette.
 - [ki-combobox](https://kimen.dev/llms/ki-combobox.md): choose from a long list of options, let people search an option source, or allow multiple selections that remain visible as tags.
 - [ki-confirmation](https://kimen.dev/llms/ki-confirmation.md): Show the exact action and the details a person needs before granting permission.
 - [ki-conversation](https://kimen.dev/llms/ki-conversation.md): Display chronological user, assistant and event messages.
@@ -92,6 +93,7 @@ methods, CSS custom properties and examples.
 - [ki-fab-menu-item](https://kimen.dev/llms/ki-fab-menu-item.md): as a direct child of ki-fab-menu, with a short, visible action label.
 - [ki-feature-icon](https://kimen.dev/llms/ki-feature-icon.md): Place a decorative icon beside the visible heading of a feature, empty state or settings section.
 - [ki-file-upload](https://kimen.dev/llms/ki-file-upload.md): collect local attachments, media or imports, and optionally show application-managed upload progress and results.
+- [ki-form](https://kimen.dev/llms/ki-form.md): Group authored controls or request a small set of typed answers.
 - [ki-format-date](https://kimen.dev/llms/ki-format-date.md): For raw date and timestamp values in tables, records and prose.
 - [ki-format-number](https://kimen.dev/llms/ki-format-number.md): For numeric data, currency amounts, ratios and measurements in content.
 - [ki-grid](https://kimen.dev/llms/ki-grid.md): lay out items on responsive tracks with consistent token spacing.
@@ -151,6 +153,7 @@ methods, CSS custom properties and examples.
 - [ki-tabs](https://kimen.dev/llms/ki-tabs.md): switch between small sets of peer views inside the same page, with one visible panel at a time.
 - [ki-textarea](https://kimen.dev/llms/ki-textarea.md): free-form text longer than one line, such as comments, descriptions, messages, delivery notes, or addresses when paired with a matching `autocomplete` purpose.
 - [ki-time-input](https://kimen.dev/llms/ki-time-input.md): collect an exact time of day or offer regular appointment slots.
+- [ki-time-slot-picker](https://kimen.dev/llms/ki-time-slot-picker.md): Offer a known set of booking times or meeting windows.
 - [ki-timeline](https://kimen.dev/llms/ki-timeline.md): present chronological events with independently readable summaries, optional times and details, including new entries in a live feed.
 - [ki-timeline-item](https://kimen.dev/llms/ki-timeline-item.md): describe an activity, audit, or run event inside a ki-timeline.
 - [ki-toast](https://kimen.dev/llms/ki-toast.md): confirm an action that happened elsewhere on screen ("Changes saved", "Link copied"), report a background result ("Export ready"), or offer a quick undo.
@@ -162,6 +165,8 @@ methods, CSS custom properties and examples.
 - [ki-tree](https://kimen.dev/llms/ki-tree.md): browse nested files, categories or an outline, select items in a hierarchy, or navigate through linked destinations.
 - [ki-tree-item](https://kimen.dev/llms/ki-tree-item.md): label a file, category or destination in a hierarchy.
 - [ki-video](https://kimen.dev/llms/ki-video.md): playable content the person deliberately chooses to watch — product tours, talks, tutorials, announcements — presented as a poster with one play control.
+- [ki-wizard](https://kimen.dev/llms/ki-wizard.md): Guide a person through a setup or other multi-step task.
+- [ki-wizard-step](https://kimen.dev/llms/ki-wizard-step.md): Place directly inside ki-wizard.
 
 ## Generative UI
 
