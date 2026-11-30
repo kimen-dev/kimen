@@ -1,9 +1,29 @@
+---
+title: ki-data-table
+description: Search, sort, filter and act on records in a keyboard-operable data grid.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
 ## Display and act on records
 
 Use `ki-data-table` for records that people need to search, filter, sort or
 act on. Supply a caption, columns with unique keys, and rows with stable
 string IDs. Assign arrays and objects as element properties, or supply
 their JSON text in HTML attributes and catalog specs.
+
+<Demo code={`<ki-data-table
+  caption="Deployments"
+  search-label="Search deployments"
+  page-size="2"
+  selectable
+  row-actions='["Inspect"]'
+  bulk-actions='["Export"]'
+  sticky-header
+  columns='[{"key":"service","label":"Service","sortable":true},{"key":"duration","label":"Duration","type":"number","unit":"s","sortable":true}]'
+  rows='[{"id":"billing","service":"Billing API","duration":142},{"id":"search","service":"Search index","duration":418},{"id":"auth","service":"Auth service","duration":63}]'
+></ki-data-table>`} />
 
 ```html
 <ki-data-table
@@ -63,3 +83,12 @@ Tab moves on to the next control after the grid.
 Translate the `*-label` props for the search, selection, empty state, and
 pagination. Use `density="compact"` for shorter rows and `sticky-header`
 to keep headers visible within the scroll frame.
+
+
+## API reference
+
+<CemApi tag="ki-data-table" />
+
+## Workshop
+
+[Open ki-data-table in Storybook](/storybook/?path=/docs/docs-components-ki-data-table--docs)
