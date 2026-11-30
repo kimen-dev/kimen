@@ -62,6 +62,29 @@ type ScaleMeasureChannel = MeasureChannel & { zero?: boolean };
 
 export type ChartChannel = CategoryChannel | DateChannel | ScaleMeasureChannel;
 export type ChartOrientation = (typeof chartOrientations)[number];
+export interface ChartLine extends ChartField {
+  label: string;
+}
+
+export type ChartDomain = readonly [number, number];
+
+export interface ChartMarker {
+  label: string;
+  value: number;
+}
+
+export interface ChartSankeyNode {
+  id: string;
+  label: string;
+  column: number;
+}
+
+export interface ChartSankeyLink {
+  source: string;
+  target: string;
+  value: number;
+}
+
 export type ChartSourceResolver = (source: string) => readonly ChartDatum[] | undefined;
 
 export interface ChartStatus {
@@ -79,6 +102,15 @@ interface ChartProfiles {
   'chart-measure': MeasureChannel;
   'chart-scale-measure': ScaleMeasureChannel;
   'chart-field': ChartField;
+  'chart-quantity': NumberChannel;
+  'chart-line': ChartLine;
+  'chart-domain': ChartDomain;
+  'chart-axes': readonly string[];
+  'chart-markers': readonly ChartMarker[];
+  'chart-nodes': readonly ChartSankeyNode[];
+  'chart-links': readonly ChartSankeyLink[];
+  'bin-count': number;
+  'positive-number': number;
   orientation: ChartOrientation;
   boolean: boolean;
   string: string;

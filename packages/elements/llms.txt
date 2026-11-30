@@ -61,7 +61,7 @@ methods, CSS custom properties and examples.
 - [ki-card](llms/ki-card.md): group related media, a title, supporting text and actions into one scannable surface.
 - [ki-carousel](llms/ki-carousel.md): show a short set of related highlights, onboarding steps or media panels.
 - [ki-carousel-item](llms/ki-carousel-item.md): supply a single slide to a ki-carousel.
-- [ki-chart](llms/ki-chart.md): Compare categories, show a trend, relate two measures or show parts of a whole.
+- [ki-chart](llms/ki-chart.md): Compare categories, trends, relationships, distributions, scores or flows.
 - [ki-checkbox](llms/ki-checkbox.md): selecting one or more independent options that a form submits later, including a "select all" parent that presents partial selection with `indeterminate`.
 - [ki-checkbox-group](llms/ki-checkbox-group.md): people may select several visible options that share a question, form field, and optional selection limits.
 - [ki-chip](llms/ki-chip.md): apply independent filters, represent values selected in an entry field, or offer a small contextual action alongside content.
@@ -101,7 +101,6 @@ methods, CSS custom properties and examples.
 - [ki-menu-group](llms/ki-menu-group.md): name a set of related actions or scope exclusive radio items in a menu.
 - [ki-menu-item](llms/ki-menu-item.md): a command, independent checkbox action, or exclusive radio action in a menu.
 - [ki-message](llms/ki-message.md): Display an entry in ki-conversation.
-- [ki-meter](llms/ki-meter.md): Show usage, quota, score or a measured level against a target.
 - [ki-mobile-nav](llms/ki-mobile-nav.md): Place after the main content of a narrow layout.
 - [ki-mobile-nav-item](llms/ki-mobile-nav-item.md): Place directly in ki-mobile-nav.
 - [ki-note](llms/ki-note.md): Add a short constraint, tip or consequence next to the content it explains.

@@ -5,7 +5,7 @@ import { chartColor } from './chart-data';
 import { numericAxis, type PlotContext, type PlotTarget } from './chart-layout';
 import { extent, magnitudeOf, stackSegments } from './chart-math';
 
-function barPath(width: number, length: number, rounded: boolean): string {
+export function barPath(width: number, length: number, rounded: boolean): string {
   const radius = rounded ? Math.min(4, width / 2, length) : 0;
   if (length <= 0 || width <= 0) return '';
   return `M0,0V${String(-length + radius)}Q0,${String(-length)} ${String(radius)},${String(-length)}H${String(width - radius)}Q${String(width)},${String(-length)} ${String(width)},${String(-length + radius)}V0Z`;
@@ -17,7 +17,8 @@ export function drawBar(
   horizontal: boolean,
   stacked: boolean,
   highlight?: string,
-): ChartPlot {
+  additionalMeasures: readonly number[] = [],
+): ChartPlot & { measureAt: (value: number) => number } {
   const { bands, series, rtl, height, xText, yText, yTick } = context;
   const measures = bands.flatMap((band) => band.values.map(({ value }) => value));
   const exceedsRange =
@@ -51,7 +52,10 @@ export function drawBar(
     }));
   });
   const domain = extent(
-    placed.flatMap((band) => band.map(({ end }) => end)),
+    [
+      ...placed.flatMap((band) => band.map(({ end }) => end)),
+      ...additionalMeasures.map((value) => value / divisor),
+    ],
     true,
   );
   const initialFrame = plotFrame({ ...context, yTick: tick }, domain);
@@ -206,5 +210,5 @@ export function drawBar(
           y: height - 6,
         }),
       );
-  return { marks, targets, grid, width };
+  return { marks, targets, grid, width, measureAt: (value) => measure(value / divisor) };
 }

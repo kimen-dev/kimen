@@ -1,6 +1,6 @@
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
-import { chartExamples, chartExampleType } from './chart-example';
+import { advancedCharts, chartExamples, chartExampleType } from './chart-example';
 
 interface Args {
   example: keyof typeof chartExamples;
@@ -19,6 +19,8 @@ export const Playground: StoryObj<Args> = {
       type: chartExampleType(example),
       heading: 'Agent activity',
       description: 'Platform activity grew through Thursday.',
-      ...chartExamples[example],
+      ...(Object.hasOwn(advancedCharts, example)
+        ? advancedCharts[example as keyof typeof advancedCharts]
+        : chartExamples[example]),
     }),
 };

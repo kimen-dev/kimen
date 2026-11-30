@@ -1,24 +1,13 @@
 import {
   chartContracts,
+  chartLimits,
   chartOrientations,
   chartUnits,
+  histogramScale,
   measurementTones,
+  radarAxesMatch,
+  sankeyProblem,
 } from './generated/chart-contract.js';
-
-/** The finite set of structured values supported by the built-in chart contracts. */
-export type ChartPropKind =
-  | 'chart-data'
-  | 'chart-channel'
-  | 'chart-measure'
-  | 'chart-category'
-  | 'chart-position'
-  | 'chart-scale-measure'
-  | 'chart-field'
-  | 'chart-color'
-  | 'chart-period'
-  | 'chart-statuses'
-  | 'meter-thresholds'
-  | 'sparkline-values';
 
 export const chartPropKinds = [
   'chart-data',
@@ -32,15 +21,43 @@ export const chartPropKinds = [
   'chart-period',
   'chart-statuses',
   'meter-thresholds',
+  'chart-quantity',
+  'chart-line',
+  'chart-domain',
+  'chart-axes',
+  'chart-markers',
+  'chart-nodes',
+  'chart-links',
   'sparkline-values',
 ] as const;
+
+export type ChartPropKind =
+  | 'chart-data'
+  | 'chart-channel'
+  | 'chart-measure'
+  | 'chart-category'
+  | 'chart-position'
+  | 'chart-scale-measure'
+  | 'chart-field'
+  | 'chart-color'
+  | 'chart-period'
+  | 'chart-statuses'
+  | 'meter-thresholds'
+  | 'chart-quantity'
+  | 'chart-line'
+  | 'chart-domain'
+  | 'chart-axes'
+  | 'chart-markers'
+  | 'chart-nodes'
+  | 'chart-links'
+  | 'sparkline-values';
 
 /** JSON Schema vocabulary used by the built-in structured chart profiles. */
 export type ChartPropShape =
   | { type: 'string'; enum?: readonly string[]; pattern?: string }
-  | { type: 'number' | 'integer'; minimum?: number; maximum?: number }
+  | { type: 'number' | 'integer'; minimum?: number; maximum?: number; exclusiveMinimum?: number }
   | { type: 'boolean' | 'null' }
-  | { type: 'array'; items: ChartPropShape; minItems?: number }
+  | { type: 'array'; items: ChartPropShape; minItems?: number; maxItems?: number }
   | {
       type: 'object';
       properties: Record<string, ChartPropShape>;
@@ -120,6 +137,14 @@ const date = channel(
 const position: ChartPropShape = { anyOf: [category, number, date] };
 
 const field = object({ field: nonBlank }, ['field']);
+const finite: ChartPropShape = { type: 'number' };
+const positive: ChartPropShape = { type: 'number', exclusiveMinimum: 0 };
+const list = (items: ChartPropShape, minItems: number, maxItems: number): ChartPropShape => ({
+  type: 'array',
+  items,
+  minItems,
+  maxItems,
+});
 
 const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-data': {
@@ -167,6 +192,32 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
       ['at', 'tone', 'status'],
     ),
   },
+  'chart-quantity': number,
+  'chart-line': object({ field: nonBlank, label: nonBlank }, ['field', 'label']),
+  'chart-domain': list(finite, 2, 2),
+  'chart-axes': list(nonBlank, chartLimits.minAxes, chartLimits.maxAxes),
+  'chart-markers': list(
+    object({ label: nonBlank, value: finite }, ['label', 'value']),
+    0,
+    chartLimits.markers,
+  ),
+  'chart-nodes': list(
+    object(
+      {
+        id: nonBlank,
+        label: nonBlank,
+        column: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+      },
+      ['id', 'label', 'column'],
+    ),
+    2,
+    chartLimits.nodes,
+  ),
+  'chart-links': list(
+    object({ source: nonBlank, target: nonBlank, value: positive }, ['source', 'target', 'value']),
+    1,
+    chartLimits.links,
+  ),
   'sparkline-values': {
     anyOf: [
       { type: 'array', minItems: 2, items: { type: 'number' } },
@@ -200,6 +251,7 @@ function accepts(data: unknown, shape: ChartPropShape): boolean {
         typeof data === 'number' &&
         Number.isFinite(data) &&
         (shape.type !== 'integer' || Number.isInteger(data)) &&
+        (shape.exclusiveMinimum === undefined || data > shape.exclusiveMinimum) &&
         (shape.minimum === undefined || data >= shape.minimum) &&
         (shape.maximum === undefined || data <= shape.maximum)
       );
@@ -207,6 +259,7 @@ function accepts(data: unknown, shape: ChartPropShape): boolean {
       return (
         Array.isArray(data) &&
         data.length >= (shape.minItems ?? 0) &&
+        data.length <= (shape.maxItems ?? Infinity) &&
         data.every((item) => accepts(item, shape.items))
       );
     case 'object':
@@ -231,6 +284,11 @@ export function acceptsChartProp(data: unknown, kind: ChartPropKind): boolean {
   )
     return false;
   if (!accepts(data, shapes[kind])) return false;
+  if (kind === 'chart-axes') return radarAxesMatch(data as string[]);
+  if (kind === 'chart-domain') {
+    const [low, high] = data as [number, number];
+    return low < high;
+  }
   if (data === null || typeof data !== 'object' || !Object.hasOwn(data, 'format')) return true;
   const { type, format } = data as { type: string; format: Record<string, unknown> };
   try {
@@ -275,15 +333,25 @@ const chartOptions = {
   string: text(),
   boolean: { type: 'boolean' },
   orientation: enumeration(...chartOrientations),
+  'bin-count': { type: 'integer', minimum: 1, maximum: chartLimits.bins },
+  'positive-number': positive,
 } satisfies Record<string, ChartPropShape>;
 
-export type ChartPlotProfile = ChartPropKind | 'string' | 'boolean' | 'orientation';
+export type ChartPlotProfile =
+  | ChartPropKind
+  | 'string'
+  | 'boolean'
+  | 'orientation'
+  | 'bin-count'
+  | 'positive-number';
 
 export function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape {
   switch (profile) {
     case 'string':
     case 'boolean':
     case 'orientation':
+    case 'bin-count':
+    case 'positive-number':
       return structuredClone(chartOptions[profile]);
     default:
       return chartPropSchema(profile);
@@ -295,6 +363,8 @@ export function acceptsChartPlotProp(value: unknown, profile: ChartPlotProfile):
     case 'string':
     case 'boolean':
     case 'orientation':
+    case 'bin-count':
+    case 'positive-number':
       return accepts(value, chartOptions[profile]);
     default:
       return acceptsChartProp(
@@ -302,6 +372,61 @@ export function acceptsChartPlotProp(value: unknown, profile: ChartPlotProfile):
         profile,
       );
   }
+}
+
+/** Cross-property checks after required props and individual profiles pass. */
+export function chartPlotProblem(
+  type: unknown,
+  props: Readonly<Record<string, unknown>>,
+): { name: string; message: string } | undefined {
+  const prop = (name: ChartPropKind, key: string) => {
+    const value = props[key];
+    return typeof value === 'string' ? readChartProp(value, name) : undefined;
+  };
+  if (type === 'sankey') {
+    const nodes = prop('chart-nodes', 'nodes') as Parameters<typeof sankeyProblem>[0];
+    const links = prop('chart-links', 'links') as Parameters<typeof sankeyProblem>[1];
+    const name = sankeyProblem(nodes, links);
+    if (name === 'nodes') return { name, message: 'Sankey node IDs must be unique' };
+    if (name === 'links')
+      return {
+        name,
+        message: 'Sankey links must connect declared nodes in increasing column order',
+      };
+  }
+
+  if (type !== 'histogram' && type !== 'radar') return undefined;
+  const data = prop('chart-data', 'data') as { rows?: readonly Record<string, unknown>[] };
+  const x = prop('chart-channel', 'x') as { field: string };
+  const column = () =>
+    (data.rows ?? []).map((row) => (Object.hasOwn(row, x.field) ? row[x.field] : undefined));
+  if (type === 'radar' && data.rows) {
+    const axes = prop('chart-axes', 'axes') as readonly string[];
+    if (
+      !radarAxesMatch(
+        axes,
+        column().filter((value) => value !== null && value !== undefined),
+      )
+    )
+      return { name: 'axes', message: 'Radar axes must match the inline x categories' };
+  }
+  if (type === 'histogram' && typeof props['bin-width'] === 'number') {
+    const domain = prop('chart-domain', 'domain') as readonly [number, number] | undefined;
+    let [low, high] = domain ?? [Infinity, -Infinity];
+    if (!domain) {
+      for (const value of column()) {
+        if (typeof value !== 'number') continue;
+        low = Math.min(low, value);
+        high = Math.max(high, value);
+      }
+    }
+    if (low < high && !histogramScale(low, high, props['bin-width']))
+      return {
+        name: 'bin-width',
+        message: `Histogram width may produce at most ${String(chartLimits.bins)} bins`,
+      };
+  }
+  return undefined;
 }
 
 /** The renderer may write only these built-in element properties as structured data. */
@@ -315,6 +440,12 @@ export function chartProperty(tag: unknown, name: string): ChartPropKind | undef
   if (name === 'statuses') return 'chart-statuses';
   if (name === 'size' || name === 'label' || name === 'href-field' || name === 'summary')
     return 'chart-field';
+  if (name === 'line') return 'chart-line';
+  if (name === 'domain') return 'chart-domain';
+  if (name === 'axes') return 'chart-axes';
+  if (name === 'markers') return 'chart-markers';
+  if (name === 'nodes') return 'chart-nodes';
+  if (name === 'links') return 'chart-links';
   return undefined;
 }
 

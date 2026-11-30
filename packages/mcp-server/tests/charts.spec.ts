@@ -125,3 +125,85 @@ it('renders the new charts in a plain MCP host with their values and colors', as
     await server.close();
   }
 });
+
+it('renders inline Sankey nodes and flows as a static chart image', async () => {
+  const server = await connect();
+  try {
+    const result = await server.client.callTool({
+      name: 'kimen_render_spec',
+      arguments: {
+        spec: {
+          version: 1,
+          root: {
+            component: 'ki-chart',
+            props: {
+              type: 'sankey',
+              heading: 'Request outcomes',
+              description: 'Every request was resolved.',
+              nodes: [
+                { id: 'a', label: 'Intake', column: 0 },
+                { id: 'b', label: 'Resolved', column: 1 },
+              ],
+              links: [{ source: 'a', target: 'b', value: 100 }],
+            },
+          },
+        },
+      },
+    });
+    expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+    const blocks = result.content as { type: string; mimeType?: string; data?: string }[];
+    const svg = Buffer.from(
+      blocks.find(({ type }) => type === 'image')?.data ?? '',
+      'base64',
+    ).toString();
+    expect(svg).toContain('class="flow"');
+    expect(svg).toContain('Intake 100');
+    expect(svg).toContain('Resolved 100');
+    expect(svg).not.toMatch(/NaN|Infinity|<script/);
+  } finally {
+    await server.close();
+  }
+});
+
+it('renders inline radar spokes in axes order for a plain MCP client', async () => {
+  const server = await connect();
+  const axes = ['Quality', 'Coverage', 'Cost', 'Speed', 'Reliability'];
+  try {
+    const result = await server.client.callTool({
+      name: 'kimen_render_spec',
+      arguments: {
+        spec: {
+          version: 1,
+          root: {
+            component: 'ki-chart',
+            props: {
+              type: 'radar',
+              heading: 'Model evaluation',
+              description: 'Model B leads on every score.',
+              axes,
+              data: {
+                rows: [...axes].reverse().flatMap((score) => [
+                  { score, model: 'A', value: 40 },
+                  { score, model: 'B', value: 70 },
+                ]),
+              },
+              x: { field: 'score', type: 'ordinal' },
+              y: { field: 'value', type: 'quantitative' },
+              color: { field: 'model' },
+            },
+          },
+        },
+      },
+    });
+    expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+    const blocks = result.content as { type: string; data?: string }[];
+    const svg = Buffer.from(
+      blocks.find(({ type }) => type === 'image')?.data ?? '',
+      'base64',
+    ).toString();
+    const labels = [...svg.matchAll(/<text[^>]+>([^<]+)<\/text>/g)].map(([, text]) => text);
+    expect(labels.filter((label) => axes.includes(label ?? ''))).toEqual(axes);
+  } finally {
+    await server.close();
+  }
+});

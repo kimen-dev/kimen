@@ -6,12 +6,14 @@ export interface PlotTarget {
   title: string;
   text?: string;
   values: Datum[];
+  extra?: readonly { label: string; text: string }[];
   summary?: { value: number | undefined; share: number };
   box?: readonly [number, number, number, number];
   arc?: { center: Point; inner: number; outer: number; start: number; end: number };
 }
 
 export interface PlotContext {
+  locale?: string | undefined;
   width: number;
   height: number;
   rtl: boolean;

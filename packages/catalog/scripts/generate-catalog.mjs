@@ -326,6 +326,12 @@ export function deriveCatalog(
             'chart-period',
             'chart-statuses',
             'meter-thresholds',
+            'chart-axes',
+            'chart-domain',
+            'chart-line',
+            'chart-links',
+            'chart-markers',
+            'chart-nodes',
             'sparkline-values',
           ].includes(member.catalogStructured)
         ) {

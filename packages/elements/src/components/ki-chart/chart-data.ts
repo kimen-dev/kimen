@@ -45,7 +45,7 @@ export function aggregate(
   return Number.isFinite(result) ? result : undefined;
 }
 
-function read(row: ChartDatum, field: string): ChartValue | undefined {
+export function readDatum(row: ChartDatum, field: string): ChartValue | undefined {
   return Object.hasOwn(row, field) ? row[field] : undefined;
 }
 
@@ -65,7 +65,8 @@ export function prepareData(
   otherLabel: string,
 ): PreparedChartData {
   const seriesBySlot = new Map<number, Series>();
-  const seriesLimit = type === 'scatter' ? 3 : 8;
+  const slotOffset = type === 'combo' && color ? 2 : 1;
+  const seriesLimit = type === 'scatter' ? 3 : 9 - slotOffset;
   const groups = new Map<ChartValue, Band>();
   const collected = new Map<Datum, number[]>();
   const yOperation = y.type === 'quantitative' ? y.aggregate : undefined;
@@ -73,12 +74,13 @@ export function prepareData(
   const xOperation = x.type === 'quantitative' ? x.aggregate : undefined;
 
   for (const row of rows) {
-    const category = chartValue(read(row, x.field), x);
-    const value = yOperation === 'count' ? 1 : chartValue(read(row, y.field), y);
+    const category = chartValue(readDatum(row, x.field), x);
+    const value = yOperation === 'count' ? 1 : chartValue(readDatum(row, y.field), y);
     if (category === undefined) continue;
 
-    const rawKey = type === 'donut' ? category : color ? (read(row, color.field) ?? null) : null;
-    if (slots.size < seriesLimit && !slots.has(rawKey)) slots.set(rawKey, slots.size + 1);
+    const rawKey =
+      type === 'donut' ? category : color ? (readDatum(row, color.field) ?? null) : null;
+    if (slots.size < seriesLimit && !slots.has(rawKey)) slots.set(rawKey, slots.size + slotOffset);
     const slot = slots.get(rawKey) ?? 0;
     let series = seriesBySlot.get(slot);
     if (!series) {

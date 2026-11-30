@@ -1,6 +1,22 @@
 {
   "component": {
     "attributes": {
+      "bin-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive histogram interval width. Takes precedence over bins.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "bins": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Histogram bin count when bin-width is omitted. Defaults to 10.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
       "center-label": {
         "default": null,
         "deprecatedSince": null,
@@ -17,10 +33,18 @@
         "required": false,
         "type": "string"
       },
-      "dense-label": {
-        "default": "'This chart has too many cells to plot. Open View data to read the values.'",
+      "conversion-label": {
+        "default": "'Continue'",
         "deprecatedSince": null,
-        "description": "Message for a matrix too large to plot.",
+        "description": "Funnel conversion label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "count-label": {
+        "default": "'Count'",
+        "deprecatedSince": null,
+        "description": "Histogram count column label.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -31,6 +55,14 @@
         "description": "Finding the chart communicates.",
         "replacement": null,
         "required": true,
+        "type": "string"
+      },
+      "drop-off-label": {
+        "default": "'Drop-off'",
+        "deprecatedSince": null,
+        "description": "Funnel drop-off label.",
+        "replacement": null,
+        "required": false,
         "type": "string"
       },
       "empty-label": {
@@ -65,18 +97,10 @@
         "required": false,
         "type": "string"
       },
-      "high-label": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Heatmap scale caption at the highest value. Defaults to the formatted maximum.",
-        "replacement": null,
-        "required": false,
-        "type": "string | undefined"
-      },
       "highlight": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Bar or bar-list category to emphasize in a single series.",
+        "description": "Bar or funnel category to emphasize, or Sankey node ID or name.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -97,26 +121,18 @@
         "required": false,
         "type": "string"
       },
-      "low-label": {
+      "max": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Heatmap scale caption at the lowest value. Defaults to the formatted minimum.",
+        "description": "Positive upper endpoint of the radar scale. Defaults to 100.",
         "replacement": null,
         "required": false,
-        "type": "string | undefined"
+        "type": "number | undefined"
       },
       "missing-value-label": {
         "default": "'—'",
         "deprecatedSince": null,
         "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
-        "replacement": null,
-        "required": false,
-        "type": "string"
-      },
-      "no-data-label": {
-        "default": "'No data'",
-        "deprecatedSince": null,
-        "description": "Words for an unreported matrix coordinate. Defaults to No data.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -137,10 +153,34 @@
         "required": false,
         "type": "string"
       },
+      "range-label": {
+        "default": "'Range'",
+        "deprecatedSince": null,
+        "description": "Histogram range column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "reference-label": {
+        "default": "'Reference value'",
+        "deprecatedSince": null,
+        "description": "Histogram reference measurement column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "share-label": {
         "default": "'Share'",
         "deprecatedSince": null,
-        "description": "Donut share column label. Defaults to Share.",
+        "description": "Share label for donut, funnel and Sankey. Defaults to Share.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "source-label": {
+        "default": "'Source'",
+        "deprecatedSince": null,
+        "description": "Sankey source column label.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -152,6 +192,14 @@
         "replacement": null,
         "required": false,
         "type": "boolean"
+      },
+      "target-label": {
+        "default": "'Target'",
+        "deprecatedSince": null,
+        "description": "Sankey destination column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "total-label": {
         "default": "'Total'",
@@ -167,7 +215,15 @@
         "description": "Plot form.",
         "replacement": null,
         "required": true,
-        "type": "\"area\" | \"bar\" | \"bar-list\" | \"donut\" | \"heatmap\" | \"line\" | \"scatter\" | \"tracker\""
+        "type": "\"area\" | \"bar\" | \"combo\" | \"donut\" | \"funnel\" | \"histogram\" | \"line\" | \"radar\" | \"sankey\" | \"scatter\""
+      },
+      "value-label": {
+        "default": "'Value'",
+        "deprecatedSince": null,
+        "description": "Sankey flow volume column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "view-data-label": {
         "default": "'View data'",
@@ -307,14 +363,6 @@
         "required": false,
         "type": null
       },
-      "--ki-chart-1": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Rust series.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-chart-area-opacity": {
         "default": null,
         "deprecatedSince": null,
@@ -419,14 +467,6 @@
         "required": false,
         "type": null
       },
-      "--ki-chart-neutral": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Neutral series.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-chart-padding": {
         "default": null,
         "deprecatedSince": null,
@@ -439,22 +479,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Chart corner.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-chart-ranked-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Ranked row corner.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-chart-ranked-row-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Ranked row height.",
         "replacement": null,
         "required": false,
         "type": null
@@ -535,22 +559,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-link-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Accent ink for primary links.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-link-underline-thickness-hover": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Underline thickness under a hover-capable pointer.",
         "replacement": null,
         "required": false,
         "type": null
@@ -819,13 +827,29 @@
       }
     },
     "properties": {
-      "allowedUrlOrigins": {
+      "axes": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy.",
+        "description": "Ordered radar score names. List each of the five to eight x categories once.",
         "replacement": null,
         "required": false,
         "type": "readonly string[] | undefined"
+      },
+      "binWidth": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive histogram interval width. Takes precedence over bins.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "bins": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Histogram bin count when bin-width is omitted. Defaults to 10.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
       },
       "centerLabel": {
         "default": null,
@@ -846,10 +870,26 @@
       "color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Series or tracker status field, or quantitative heatmap measure.",
+        "description": "Field that identifies the series. Omit for a single series.",
         "replacement": null,
         "required": false,
-        "type": "ChartField | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } | undefined"
+        "type": "ChartField | undefined"
+      },
+      "conversionLabel": {
+        "default": "'Continue'",
+        "deprecatedSince": null,
+        "description": "Funnel conversion label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "countLabel": {
+        "default": "'Count'",
+        "deprecatedSince": null,
+        "description": "Histogram count column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "data": {
         "default": null,
@@ -859,20 +899,28 @@
         "required": false,
         "type": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }"
       },
-      "denseLabel": {
-        "default": "'This chart has too many cells to plot. Open View data to read the values.'",
-        "deprecatedSince": null,
-        "description": "Message for a matrix too large to plot.",
-        "replacement": null,
-        "required": false,
-        "type": "string"
-      },
       "description": {
         "default": null,
         "deprecatedSince": null,
         "description": "Finding the chart communicates.",
         "replacement": null,
         "required": true,
+        "type": "string"
+      },
+      "domain": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fixed, increasing histogram endpoints. Values outside are excluded.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly [number, number] | undefined"
+      },
+      "dropOffLabel": {
+        "default": "'Drop-off'",
+        "deprecatedSince": null,
+        "description": "Funnel drop-off label.",
+        "replacement": null,
+        "required": false,
         "type": "string"
       },
       "emptyLabel": {
@@ -907,29 +955,13 @@
         "required": false,
         "type": "string"
       },
-      "highLabel": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Heatmap scale caption at the highest value. Defaults to the formatted maximum.",
-        "replacement": null,
-        "required": false,
-        "type": "string | undefined"
-      },
       "highlight": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Bar or bar-list category to emphasize in a single series.",
+        "description": "Bar or funnel category to emphasize, or Sankey node ID or name.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
-      },
-      "hrefField": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Bar-list field containing optional HTTP(S) or relative destinations.",
-        "replacement": null,
-        "required": false,
-        "type": "ChartField | undefined"
       },
       "keyboardLabel": {
         "default": "'Use the arrow keys to inspect values. Press Enter to select a value.'",
@@ -955,13 +987,37 @@
         "required": false,
         "type": "string"
       },
-      "lowLabel": {
+      "line": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Heatmap scale caption at the lowest value. Defaults to the formatted minimum.",
+        "description": "Combo overlay field and label. It inherits the bar measure’s unit and format.",
         "replacement": null,
         "required": false,
-        "type": "string | undefined"
+        "type": "ChartLine | undefined"
+      },
+      "links": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive Sankey flows between IDs in increasing column order.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly ChartSankeyLink[] | undefined"
+      },
+      "markers": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Histogram reference values with short labels.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly ChartMarker[] | undefined"
+      },
+      "max": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive upper endpoint of the radar scale. Defaults to 100.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
       },
       "missingValueLabel": {
         "default": "'—'",
@@ -971,13 +1027,13 @@
         "required": false,
         "type": "string"
       },
-      "noDataLabel": {
-        "default": "'No data'",
+      "nodes": {
+        "default": null,
         "deprecatedSince": null,
-        "description": "Words for an unreported matrix coordinate. Defaults to No data.",
+        "description": "Sankey nodes with unique IDs, names and zero-based columns.",
         "replacement": null,
         "required": false,
-        "type": "string"
+        "type": "readonly ChartSankeyNode[] | undefined"
       },
       "orientation": {
         "default": "'vertical'",
@@ -995,6 +1051,22 @@
         "required": false,
         "type": "string"
       },
+      "rangeLabel": {
+        "default": "'Range'",
+        "deprecatedSince": null,
+        "description": "Histogram range column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "referenceLabel": {
+        "default": "'Reference value'",
+        "deprecatedSince": null,
+        "description": "Histogram reference measurement column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "resolveSource": {
         "default": null,
         "deprecatedSince": null,
@@ -1006,7 +1078,7 @@
       "shareLabel": {
         "default": "'Share'",
         "deprecatedSince": null,
-        "description": "Donut share column label. Defaults to Share.",
+        "description": "Share label for donut, funnel and Sankey. Defaults to Share.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -1019,6 +1091,14 @@
         "required": false,
         "type": "ChartField | undefined"
       },
+      "sourceLabel": {
+        "default": "'Source'",
+        "deprecatedSince": null,
+        "description": "Sankey source column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "stacked": {
         "default": "false",
         "deprecatedSince": null,
@@ -1027,21 +1107,13 @@
         "required": false,
         "type": "boolean"
       },
-      "statuses": {
-        "default": null,
+      "targetLabel": {
+        "default": "'Target'",
         "deprecatedSince": null,
-        "description": "Tracker status keys, visible labels and semantic tones.",
+        "description": "Sankey destination column label.",
         "replacement": null,
         "required": false,
-        "type": "readonly ChartStatus[] | undefined"
-      },
-      "summary": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Tracker field containing a short summary for each row.",
-        "replacement": null,
-        "required": false,
-        "type": "ChartField | undefined"
+        "type": "string"
       },
       "totalLabel": {
         "default": "'Total'",
@@ -1057,7 +1129,15 @@
         "description": "Plot form.",
         "replacement": null,
         "required": true,
-        "type": "\"area\" | \"bar\" | \"bar-list\" | \"donut\" | \"heatmap\" | \"line\" | \"scatter\" | \"tracker\""
+        "type": "\"area\" | \"bar\" | \"combo\" | \"donut\" | \"funnel\" | \"histogram\" | \"line\" | \"radar\" | \"sankey\" | \"scatter\""
+      },
+      "valueLabel": {
+        "default": "'Value'",
+        "deprecatedSince": null,
+        "description": "Sankey flow volume column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "viewDataLabel": {
         "default": "'View data'",
@@ -1078,7 +1158,7 @@
       "y": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Measure channel, or row category for a heatmap or tracker.",
+        "description": "Measure channel. Use the same unit across every series.",
         "replacement": null,
         "required": false,
         "type": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined"

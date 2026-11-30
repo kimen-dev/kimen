@@ -1,21 +1,24 @@
-import { drawBarList, prepareBarList } from './chart-bar-list';
+import { drawBarList } from './chart-bar-list';
 import { drawBar } from './chart-bar';
-import { prepareData, type PreparedChartData } from './chart-data';
+import { drawCombo } from './chart-combo';
+import type { PreparedChartData } from './chart-data';
+import { drawFunnel } from './chart-funnel';
+import { drawHistogram } from './chart-histogram';
+import { chartLabels, type ChartModel } from './chart-model';
+import { drawRadar } from './chart-radar';
+import { drawSankey } from './chart-sankey';
 import { drawDonut, type DonutModel } from './chart-donut';
 import { channelFormatter } from './chart-format';
-import { drawGrid, gridHeight, prepareGrid, type GridData } from './chart-grid';
+import { drawGrid, gridHeight } from './chart-grid';
 import type { PlotContext, PlotTarget } from './chart-layout';
 import { drawTrend } from './chart-line';
 import { drawScatter } from './chart-scatter';
 import type { SvgChild } from './chart-svg';
 import type {
   ChartChannel,
-  ChartDatum,
   ChartField,
   ChartOrientation,
-  ChartStatus,
   ChartType,
-  ChartValue,
   MeasureChannel,
 } from './chart-types';
 
@@ -28,51 +31,11 @@ export interface PlotOptions {
   size?: ChartField | undefined;
   label?: ChartField | undefined;
   color?: ChartField | MeasureChannel | undefined;
-  allowedUrlOrigins?: readonly string[] | undefined;
-  hrefField?: ChartField | undefined;
-  statuses?: readonly ChartStatus[] | undefined;
-  summary?: ChartField | undefined;
   noDataLabel?: string | undefined;
   missingValueLabel?: string | undefined;
-}
-
-export interface PlotData extends PreparedChartData {
-  grid?: GridData;
-}
-
-export function preparePlotData(
-  rows: readonly ChartDatum[],
-  options: PlotOptions,
-  x: ChartChannel,
-  y: ChartChannel,
-  slots: Map<ChartValue, number>,
-  other: string,
-): PlotData | undefined {
-  const { type, color } = options;
-  if (type === 'heatmap' || type === 'tracker') {
-    if (
-      !color ||
-      (type === 'heatmap' && !('type' in color)) ||
-      (type === 'tracker' && !Array.isArray(options.statuses))
-    )
-      return undefined;
-    return {
-      bands: [],
-      series: [],
-      grid: prepareGrid(
-        rows,
-        x,
-        y,
-        color,
-        type === 'tracker' ? options.statuses : undefined,
-        options.summary,
-      ),
-    };
-  }
-  if (y.type !== 'quantitative') return undefined;
-  return type === 'bar-list'
-    ? prepareBarList(rows, x, y, options.hrefField, options.allowedUrlOrigins)
-    : prepareData(rows, type, x, y, color, slots, other);
+  shareLabel?: string | undefined;
+  conversionLabel?: string | undefined;
+  dropOffLabel?: string | undefined;
 }
 
 export interface ChartPlot {
@@ -87,12 +50,19 @@ export function plotHeight(
   type: ChartType,
   orientation: ChartOrientation | undefined,
   bands: number,
-  grid?: GridData,
+  model?: ChartModel,
 ): number {
-  if (grid) return gridHeight(grid, type === 'tracker');
+  if (model?.grid) return gridHeight(model.grid, type === 'tracker');
   if (type === 'bar-list') return bands * 36;
   if (type === 'donut') return 168;
   if (type === 'scatter') return 210;
+  if (type === 'funnel') return Math.max(50, bands * 54 - 10);
+  if (type === 'radar') return 264;
+  if (type === 'sankey')
+    return Math.max(
+      222,
+      ...(model?.sankey?.columns ?? []).map((column) => column.length * 24 + 12),
+    );
   return type === 'bar' && orientation === 'horizontal' ? Math.max(200, 39 + bands * 28) : 200;
 }
 
@@ -107,6 +77,7 @@ export function plotContext(
 ): PlotContext {
   return {
     ...model,
+    locale,
     width,
     height,
     rtl,
@@ -124,9 +95,9 @@ export function drawPlot(
   y: ChartChannel,
   active: number,
   donut?: DonutModel,
-  grid?: GridData,
-  locale?: string,
+  model?: ChartModel,
 ): ChartPlot | undefined {
+  const grid = model?.grid;
   const continuous = x.type === 'quantitative' || x.type === 'temporal';
   const zero = y.type === 'quantitative' && y.zero !== false;
   switch (options.type) {
@@ -140,7 +111,7 @@ export function drawPlot(
             options.type === 'tracker',
             options.noDataLabel ?? '',
             'type' in (options.color ?? {})
-              ? channelFormatter(options.color as MeasureChannel, locale)
+              ? channelFormatter(options.color as MeasureChannel, context.locale)
               : String,
           )
         : undefined;
@@ -170,6 +141,47 @@ export function drawPlot(
         options.label?.field,
         x.zero === true,
       );
+    case 'funnel': {
+      const percent = new Intl.NumberFormat(context.locale, {
+        style: 'percent',
+        maximumFractionDigits: 0,
+      });
+      return drawFunnel(
+        context,
+        active,
+        options.highlight,
+        (value) => percent.format(value),
+        options.shareLabel ?? chartLabels.shareLabel,
+        options.conversionLabel ?? chartLabels.conversionLabel,
+        options.dropOffLabel ?? chartLabels.dropOffLabel,
+      );
+    }
+    case 'histogram':
+      return (
+        model?.histogram &&
+        drawHistogram(
+          context,
+          model.histogram.bins,
+          model.histogram.markers,
+          active,
+          channelFormatter(x, context.locale, 'precise'),
+        )
+      );
+    case 'combo':
+      return (
+        model?.overlay &&
+        drawCombo(
+          context,
+          model.overlay,
+          active,
+          options.stacked === true,
+          options.missingValueLabel ?? '—',
+        )
+      );
+    case 'radar':
+      return model?.radarMax === undefined ? undefined : drawRadar(context, model.radarMax, active);
+    case 'sankey':
+      return model?.sankey && drawSankey(context, model.sankey, active, options.highlight);
     case 'donut':
       return donut?.parts.length
         ? drawDonut(

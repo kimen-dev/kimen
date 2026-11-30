@@ -71,6 +71,7 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
       return 'a structured chart position channel';
     case 'chart-scale-measure':
     case 'chart-measure':
+    case 'chart-quantity':
       return '{"field":"value","type":"quantitative"}';
     case 'chart-color':
     case 'chart-field':
@@ -79,6 +80,18 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
       return '[{"key":"ok","label":"Operational","tone":"success"}]';
     case 'meter-thresholds':
       return '[{"at":90,"tone":"warning","status":"Near limit"}]';
+    case 'chart-axes':
+      return '["Speed","Quality","Cost","Coverage","Reliability"]';
+    case 'chart-domain':
+      return '[0,100]';
+    case 'chart-line':
+      return '{"field":"average","label":"Moving average"}';
+    case 'chart-markers':
+      return '[{"label":"Median","value":50}]';
+    case 'chart-nodes':
+      return '[{"id":"a","label":"Intake","column":0},{"id":"b","label":"Resolved","column":1}]';
+    case 'chart-links':
+      return '[{"source":"a","target":"b","value":12}]';
     case 'sparkline-values':
       return '1,2,3';
   }
