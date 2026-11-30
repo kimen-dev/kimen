@@ -335,6 +335,43 @@ describe('the server’s verdict on glyphs is the document’s', () => {
 
 describe('a subset changes the weight of the document, not how it looks', () => {
   it.each([
+    { profile: FORM_PROFILE, spec: formSpec, tag: 'ki-card', part: '[part="card"]' },
+    { profile: DATA_PROFILE, spec: tableSpec, tag: 'ki-table' },
+  ])(
+    'S12 repaints the mounted «$profile.name» document when the host changes theme',
+    async (row) => {
+      const mounted = await embed(row.profile.document);
+      const { bridge, mount, view } = mounted;
+      await deliver(mounted, row.spec);
+      const paintTarget = (): Element | null => {
+        const root = mount.querySelector(row.tag);
+        return row.part ? (root?.shadowRoot?.querySelector(row.part) ?? null) : root;
+      };
+      await expect.poll(paintTarget).not.toBeNull();
+      const element = paintTarget();
+      if (element === null) throw new Error(`Missing paint target for ${row.tag}`);
+
+      await browserCommands.emulateReducedMotion('reduce');
+      try {
+        await frames(view);
+        const background = (): string => view.getComputedStyle(element).backgroundColor;
+        const light = background();
+        expect(light).not.toBe('rgba(0, 0, 0, 0)');
+
+        await bridge.sendHostContextChange({ theme: 'dark' });
+        await expect.poll(background).not.toBe(light);
+        expect(background()).not.toBe('rgba(0, 0, 0, 0)');
+
+        await bridge.sendHostContextChange({ theme: 'light' });
+        await expect.poll(background).toBe(light);
+        expect(element.isConnected).toBe(true);
+      } finally {
+        await browserCommands.emulateReducedMotion(null);
+      }
+    },
+  );
+
+  it.each([
     ['light', false],
     ['dark', false],
     ['light', true],

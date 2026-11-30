@@ -13,6 +13,8 @@ import { join } from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
 import { catalogData, NATIVE_PRIMITIVE_TAGS } from '@kimen/catalog';
+import { transformSync } from 'esbuild';
+import { CSSMediaRule, type CSSRule, CSSStyleRule, Window } from 'happy-dom';
 import { describe, expect, it } from 'vitest';
 
 import { generateSurfaceDocument, resolveSubset } from '../scripts/surface-documents.mjs';
@@ -64,33 +66,56 @@ const declaredTokens = (style: string): string[] =>
 
 const fullStyle = inlineElement(SURFACE_DOCUMENT, 'style');
 const fullTokens = new Set(declaredTokens(fullStyle));
+const { CSSStyleSheet } = new Window();
+
+function* tokenDeclarations(rules: readonly CSSRule[], media = ''): Generator<string> {
+  for (const rule of rules) {
+    if (rule instanceof CSSMediaRule) {
+      yield* tokenDeclarations(rule.cssRules, `${media}@media ${rule.conditionText} `);
+    } else if (rule instanceof CSSStyleRule) {
+      const { selectorText, style } = rule;
+      for (let index = 0; index < style.length; index += 1) {
+        const name = style.item(index);
+        if (/^--_?ki-/u.test(name)) {
+          const priority = style.getPropertyPriority(name) === 'important' ? ' !important' : '';
+          yield `${media}${selectorText} { ${name}: ${style.getPropertyValue(name)}${priority} }`;
+        }
+      }
+    }
+  }
+}
+
+function stylesheetRules(css: string): readonly CSSRule[] {
+  const sheet = new CSSStyleSheet();
+  // The CSSOM parser needs whitespace after @media, which minification removes.
+  sheet.replaceSync(transformSync(css, { loader: 'css' }).code);
+  return sheet.cssRules;
+}
 
 function expectTokenCoverage(document: string, components: readonly string[]): void {
-  const supplied = new Set(declaredTokens(inlineElement(document, 'style')));
+  const inlineStyle = inlineElement(document, 'style');
+  const supplied = new Set(declaredTokens(inlineStyle));
   // The actual script includes the compiled styles of internal children too.
   const reads = Array.from(
     inlineElement(document, 'script').matchAll(/var\(\s*(--_?ki-[a-z0-9-]+)(?=[\s,)])/gu),
     ([, name = '']) => name,
   );
-  expect([...new Set(reads)].filter((name) => fullTokens.has(name) && !supplied.has(name))).toEqual(
-    [],
-  );
+  const knownReads = [...new Set(reads)].filter((name) => fullTokens.has(name));
+  expect(knownReads.length, 'compiled token reads from the full token set').toBeGreaterThan(0);
+  expect(knownReads.filter((name) => !supplied.has(name))).toEqual([]);
 
   // Spec 166's sheets also cover aliases and names built dynamically at runtime.
-  const sheets = [
-    'core.css',
-    'base.css',
-    'ki-skeleton.css',
-    ...components.filter((tag) => tag.startsWith('ki-')).map((tag) => `${tag}.css`),
-  ];
-  const required = new Set(
-    [...new Set(sheets)].flatMap((file) =>
-      declaredTokens(
-        readFileSync(new URL(`../../tokens/dist/css/${file}`, import.meta.url), 'utf8'),
-      ),
-    ),
-  );
-  expect(supplied).toEqual(required);
+  const tags = [...new Set(['ki-skeleton', ...components.filter((tag) => tag.startsWith('ki-'))])];
+  const sheets = ['core.css', ...tags.sort().map((tag) => `${tag}.css`), 'base.css'];
+  const source = sheets
+    .map((file) => readFileSync(new URL(`../../tokens/dist/css/${file}`, import.meta.url), 'utf8'))
+    .join('\n');
+  // The minifier can combine selectors and rules across the individual sheets.
+  const required = transformSync(source, { loader: 'css', minify: true }).code;
+  expect(
+    new Set(tokenDeclarations(stylesheetRules(inlineStyle))),
+    'required token declarations',
+  ).toEqual(new Set(tokenDeclarations(stylesheetRules(required))));
 }
 
 const spec = (root: unknown): unknown => ({ actions: [], root, version: 1 });
@@ -179,6 +204,31 @@ describe('a subset surface is a predeclared document of its own', () => {
 
   it.each(PROFILES)('embeds every token the «$name» document reads', ({ components, document }) => {
     expectTokenCoverage(document, components);
+  });
+
+  it('rejects a data document with no compiled token reads', () => {
+    const { document, components } = DATA_PROFILE;
+    const withoutScript = document.replace(
+      /<script>[\s\S]*?<\/script>/u,
+      '<script>void 0</script>',
+    );
+
+    expect(() => {
+      expectTokenCoverage(withoutScript, components);
+    }).toThrow('compiled token reads');
+  });
+
+  it('rejects a form document missing the card’s OS contrast declarations', () => {
+    const { document, components } = FORM_PROFILE;
+    const withoutContrast = document.replace(
+      /(@media\(prefers-contrast:more\)\{:root,:where\(\[data-ki-theme\]\)\{)--ki-card-border-color:[^;]+;--ki-card-border-width:[^}]+/u,
+      '$1',
+    );
+
+    expect(withoutContrast).not.toBe(document);
+    expect(() => {
+      expectTokenCoverage(withoutContrast, components);
+    }).toThrow('required token declarations');
   });
 
   it.each(PROFILES)('ships less inline CSS in «$name» than the full sheet', ({ document }) => {
