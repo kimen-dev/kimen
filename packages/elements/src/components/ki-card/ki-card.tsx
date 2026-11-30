@@ -218,21 +218,19 @@ export class KiCard {
     if (event.defaultPrevented) {
       return;
     }
-    const trigger = this.authored
-      ? anchorChild(this.host, 'header')
-      : this.host.shadowRoot?.querySelector<HTMLAnchorElement | HTMLButtonElement>(
-          '[part="trigger"]',
-        );
+    const { authored, host } = this;
+    const trigger = authored
+      ? anchorChild(host, 'header')
+      : host.shadowRoot?.querySelector<HTMLAnchorElement | HTMLButtonElement>('[part="trigger"]');
     if (!trigger) {
       return;
     }
 
     const path = event.composedPath();
     const fromTitle = path.includes(trigger);
-    if (this.authored && fromTitle) {
-      return;
-    }
-    if (!fromTitle) {
+    if (fromTitle) {
+      if (authored) return;
+    } else {
       // The visible regions sit above the stretched trigger so native
       // selection and controls get the original pointer event.
       if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -244,26 +242,25 @@ export class KiCard {
       }
     }
 
-    const selection = this.host.ownerDocument.getSelection();
+    const selection = host.ownerDocument.getSelection();
     if (
       event.detail > 0 &&
-      selection &&
-      !selection.isCollapsed &&
-      (this.host.contains(selection.anchorNode) || this.host.contains(selection.focusNode))
+      selection?.isCollapsed === false &&
+      (host.contains(selection.anchorNode) || host.contains(selection.focusNode))
     ) {
       if (fromTitle) event.preventDefault();
       return;
     }
 
-    if (trigger instanceof HTMLButtonElement) {
+    if (authored) {
+      // The forwarded anchor click bubbles through the card.
+      event.stopPropagation();
+      trigger.click();
+    } else if (trigger instanceof HTMLButtonElement) {
       this.kiActivate.emit();
     } else if (!fromTitle) {
-      if (this.authored) {
-        trigger.click();
-      } else {
-        // Keep delegated clicks on generated links inside the shadow root.
-        trigger.dispatchEvent(new MouseEvent('click', { cancelable: true }));
-      }
+      // Keep delegated clicks on generated links inside the shadow root.
+      trigger.dispatchEvent(new MouseEvent('click', { cancelable: true }));
     }
   };
 

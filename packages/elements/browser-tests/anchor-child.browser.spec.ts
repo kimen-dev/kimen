@@ -135,14 +135,10 @@ function paint(element: HTMLElement, outline = getComputedStyle(element)): strin
 function recordedClick(fixture: HTMLElement, anchor: HTMLAnchorElement) {
   const clicks: { target: EventTarget | null; href: string }[] = [];
   // Prevent navigation after the component and menu have handled the click.
-  fixture.addEventListener(
-    'click',
-    (event) => {
-      event.preventDefault();
-      clicks.push({ target: event.target, href: anchor.href });
-    },
-    { once: true },
-  );
+  fixture.addEventListener('click', (event) => {
+    event.preventDefault();
+    clicks.push({ target: event.target, href: anchor.href });
+  });
   return clicks;
 }
 
@@ -428,7 +424,9 @@ it('S10 selects authored card body text and follows the link once on a plain cli
       <a slot="header" href="#authored-card-project">Project</a>
       <p>Read the project overview here.</p>
     </ki-card>`);
-  const link = anchorIn(fixture, '#authored-card-project');
+  const card = fixture.querySelector('ki-card');
+  if (!card) throw new Error('Authored card did not render');
+  const link = anchorIn(card, '#authored-card-project');
   const paragraph = page.getByText('Read the project overview here.', { exact: true }).element();
   const followed = vi.fn();
   link.addEventListener('click', followed);
@@ -441,6 +439,7 @@ it('S10 selects authored card body text and follows the link once on a plain cli
   const y = line.top - block.top + line.height / 2;
   const start = { x: line.left - block.left + 1, y };
   const end = { x: line.right - block.left - 1, y };
+  const listeners = new AbortController();
   try {
     await userEvent.pointer([
       { target: paragraph, coords: start, keys: '[MouseLeft>]' },
@@ -452,10 +451,21 @@ it('S10 selects authored card body text and follows the link once on a plain cli
     expect(location.href).toBe(startUrl);
 
     document.getSelection()?.removeAllRanges();
+    const cardClicks: (EventTarget | null)[] = [];
+    const documentClicks: (EventTarget | null)[] = [];
+    const navigations = vi.fn();
+    const options = { signal: listeners.signal };
+    card.addEventListener('click', (event) => cardClicks.push(event.target), options);
+    document.addEventListener('click', (event) => documentClicks.push(event.target), options);
+    window.addEventListener('hashchange', navigations, options);
     await page.elementLocator(paragraph).click({ position: start });
     await expect.poll(() => location.hash).toBe('#authored-card-project');
+    await expect.poll(() => navigations.mock.calls.length).toBe(1);
     expect(followed).toHaveBeenCalledTimes(1);
+    expect(cardClicks).toEqual([link]);
+    expect(documentClicks).toEqual([link]);
   } finally {
+    listeners.abort();
     document.getSelection()?.removeAllRanges();
     if (location.href !== startUrl) history.replaceState(history.state, '', startUrl);
   }
