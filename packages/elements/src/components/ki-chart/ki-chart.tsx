@@ -661,7 +661,7 @@ export class KiChart {
               })
         : undefined);
     const Heading = `h${String([2, 3, 4, 5, 6].includes(this.headingLevel) ? this.headingLevel : 3)}`;
-    const details = ({ values, summary, text, rowSummary }: PlotTarget) => {
+    const details = ({ values, summary, text, rowSummary, extra }: PlotTarget) => {
       if (text !== undefined)
         return [text, rowSummary]
           .filter((entry): entry is string => entry !== undefined)
