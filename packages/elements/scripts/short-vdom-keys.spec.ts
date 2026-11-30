@@ -255,6 +255,26 @@ describe('the built modules', () => {
       .filter((name) => pattern.test(name))
       .map((name) => join(directory, name));
 
+  async function lazyComponentCode(entry: string, tag: string): Promise<string> {
+    const code = await readFile(entry, 'utf8');
+    const source = ts.createSourceFile(entry, code, ts.ScriptTarget.Latest);
+    const exportName = tag.replaceAll('-', '_');
+    // A component shared with a dynamic import can live behind a lazy entry re-export.
+    for (const statement of source.statements) {
+      if (
+        ts.isExportDeclaration(statement) &&
+        statement.moduleSpecifier &&
+        ts.isStringLiteral(statement.moduleSpecifier) &&
+        statement.exportClause &&
+        ts.isNamedExports(statement.exportClause) &&
+        statement.exportClause.elements.some(({ name }) => name.text === exportName)
+      ) {
+        return readFile(join(lazy, statement.moduleSpecifier.text), 'utf8');
+      }
+    }
+    return code;
+  }
+
   /** The string keys a component's source writes, in JSX or to h(), through TypeScript's parser. */
   function authoredKeys(tag: string): string[] {
     const path = join(packageRoot, 'src/components', tag, `${tag}.tsx`);
@@ -296,7 +316,7 @@ describe('the built modules', () => {
     let shortened = 0;
     for (const entry of entries) {
       const tag = entry.slice(lazy.length + 1, -'.entry.js'.length);
-      const keys = stringKeys(await readFile(entry, 'utf8'));
+      const keys = stringKeys(await lazyComponentCode(entry, tag));
       const short = keys.filter((key) => SHORT_KEY.test(key));
       const remaining = keys.filter((key) => !SHORT_KEY.test(key));
       for (const key of authoredKeys(tag)) {
