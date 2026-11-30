@@ -69,6 +69,19 @@ test('S13 the page stylesheet styles native links before ki-link registration', 
   assert.match(link, /color: var\(--ki-link-fg,/u);
 });
 
+test('unregistered ki-link anchors use tokenized underline geometry and honor hover mode', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const link = css.match(/ki-link:not\(:defined\) > a\[href\]\)\s*\{([^}]+)\}/u)?.[1];
+  assert.ok(link);
+  assert.match(link, /text-decoration-thickness: var\(--ki-link-underline-thickness\)/u);
+  assert.match(link, /text-underline-offset: var\(--ki-link-underline-offset\)/u);
+  assert.match(
+    css,
+    /ki-link:not\(:defined\)\[underline="hover"\] > a\[href\]:not\(:hover, :focus-visible\)\)\s*\{\s*text-decoration-line: none;/u,
+  );
+});
+
 /** A composition as the emitter sees it: name -> emitted expression + resolved value. */
 const composition = (entries) =>
   new Map(

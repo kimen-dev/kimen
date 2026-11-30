@@ -243,7 +243,7 @@ export default defineConfig({
                 contentType: 'text/html',
                 body: `<!doctype html><html lang="en"><title>Script-free navigation</title>
                   <style>${pageCss}</style>
-                  <main><ki-link style="--ki-link-fg: rgb(10, 20, 30)">
+                  <main><ki-link style="--ki-link-fg: rgb(10, 20, 30); --ki-link-underline-thickness: 2px; --ki-link-underline-offset: 3px">
                     <a href="#catalog">Catalog contract</a>
                   </ki-link><section id="catalog">Catalog</section></main>
                   <script>customElements.define('ki-link', class extends HTMLElement {})</script>`,
@@ -258,6 +258,8 @@ export default defineConfig({
                 registered: element.parentElement?.matches(':defined'),
                 color: style.color,
                 underline: style.textDecorationLine,
+                thickness: style.textDecorationThickness,
+                offset: style.textUnderlineOffset,
               };
             });
             await link.click();

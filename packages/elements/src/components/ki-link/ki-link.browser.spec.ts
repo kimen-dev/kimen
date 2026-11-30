@@ -19,7 +19,13 @@ const media = commands as unknown as {
 };
 const nativeLinkCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
-  followScriptFreeLink: () => Promise<{ registered: boolean; color: string; underline: string }>;
+  followScriptFreeLink: () => Promise<{
+    registered: boolean;
+    color: string;
+    underline: string;
+    thickness: string;
+    offset: string;
+  }>;
 };
 
 beforeAll(() => {
@@ -300,6 +306,8 @@ it('S13 follows a styled native link with JavaScript disabled', async () => {
     registered: false,
     color: 'rgb(10, 20, 30)',
     underline: 'underline',
+    thickness: '2px',
+    offset: '3px',
   });
 });
 

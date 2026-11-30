@@ -343,10 +343,18 @@ const pageContractCss = `:root {
 
 :where(ki-link:not(:defined) > a[href]) {
   color: var(--ki-link-fg, var(--ki-text-primary-high-em));
+  text-decoration-thickness: var(--ki-link-underline-thickness);
+  text-underline-offset: var(--ki-link-underline-offset);
 }
 
 :where(ki-link:not(:defined)[variant="neutral"] > a[href]) {
   color: var(--ki-link-neutral-fg, var(--ki-text-high-em));
+}
+
+@media (hover: hover) {
+  :where(ki-link:not(:defined)[underline="hover"] > a[href]:not(:hover, :focus-visible)) {
+    text-decoration-line: none;
+  }
 }
 
 :where(ki-confirmation > dl:has(> dt)) {
