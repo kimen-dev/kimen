@@ -7,7 +7,17 @@ import '../../../icons/minimize-2.js';
 import '../../../icons/sparkles.js';
 import '../../../icons/square.js';
 import '../../../icons/wand-sparkles.js';
-import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import {
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Method,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
@@ -20,10 +30,15 @@ import {
 } from './ki-writing-assistant.model';
 
 interface Editor extends HTMLElement {
-  value: string;
-  readOnly?: boolean;
-  readonly?: boolean;
+  value: string | undefined;
+  readOnly?: boolean | undefined;
+  readonly?: boolean | undefined;
 }
+interface DraftContext {
+  editor: Editor;
+  draft: string;
+}
+
 interface Version {
   text: string;
   accepted: boolean;
@@ -79,7 +94,10 @@ export class KiWritingAssistant {
   /** Lock the attached editor while the application prepares a suggestion. */
   @Prop() loading = false;
 
-  /** Proposed plain-text rewrite. An empty string proposes clearing the field. */
+  /**
+   * Direct plain-text rewrite. An empty string proposes clearing the field.
+   * For async actions, deliver the result with completeSuggestion and its request ID.
+   */
   @Prop({ mutable: true }) suggestion: string | undefined;
 
   /** Name of the writing actions menu. */
@@ -145,9 +163,9 @@ export class KiWritingAssistant {
   /** Name of the provenance popover. */
   @Prop() aiPopoverLabel = 'About this content';
 
-  /** The writer requests an action with the current draft and optional choice. */
+  /** The writer requests an action with the current draft, correlation ID and optional choice. */
   @Event({ eventName: 'ki-writing-action', cancelable: false })
-  writingAction!: EventEmitter<{ id: string; option?: string; value: string }>;
+  writingAction!: EventEmitter<{ id: string; option?: string; value: string; requestId: number }>;
 
   /** The writer requests cancellation of the current operation. */
   @Event({ eventName: 'ki-writing-stop', cancelable: false })
@@ -173,6 +191,7 @@ export class KiWritingAssistant {
   @State() private lastAction = '';
   @State() private acceptedDraft = false;
   @State() private hasEditor = false;
+  @State() private proposal: (DraftContext & { value: string }) | undefined;
 
   private editor: Editor | undefined;
   private observer?: MutationObserver;
@@ -180,6 +199,10 @@ export class KiWritingAssistant {
   private restoreEditor: (() => void) | undefined;
   private menu: HTMLKiMenuElement | undefined;
   private reopenMenu = false;
+  private nextRequestId = 0;
+  private pending: (DraftContext & { id: number }) | undefined;
+  private requireRequestId = false;
+  private focusAfterRender: 'stop' | 'return' | undefined;
 
   connectedCallback(): void {
     this.observer = new MutationObserver(this.bindEditor);
@@ -194,9 +217,28 @@ export class KiWritingAssistant {
 
   componentWillLoad(): void {
     this.setHistory();
+    this.updateSuggestion();
   }
 
   componentDidRender(): void {
+    const focus = this.focusAfterRender;
+    this.focusAfterRender = undefined;
+    if (focus) {
+      requestAnimationFrame(() => {
+        if (!this.host.isConnected || this.loading !== (focus === 'stop')) return;
+        const root = this.host.getRootNode();
+        if (
+          (root instanceof Document || root instanceof ShadowRoot) &&
+          root.activeElement &&
+          root.activeElement !== this.host &&
+          root.activeElement !== this.host.ownerDocument.body
+        )
+          return;
+        const stop = this.host.shadowRoot?.getElementById('stop');
+        if (focus === 'stop' && stop) focusThroughShadow(stop);
+        else if (focus === 'return') this.returnFocus();
+      });
+    }
     if (!this.reopenMenu || !this.menu || this.loading) return;
     this.reopenMenu = false;
     this.menu.open = true;
@@ -218,7 +260,14 @@ export class KiWritingAssistant {
   }
 
   @Watch('loading')
-  protected updateLock(): void {
+  protected loadingChanged(): void {
+    if (this.host.shadowRoot?.activeElement) {
+      this.focusAfterRender = this.loading ? 'stop' : 'return';
+    }
+    this.updateLock();
+  }
+
+  private updateLock(): void {
     if (!this.loading) {
       this.restoreEditor?.();
       this.restoreEditor = undefined;
@@ -228,17 +277,16 @@ export class KiWritingAssistant {
     if (!editor || this.restoreEditor) return;
     if (editor.localName.includes('-') && !customElements.get(editor.localName)) return;
     const busy = editor.getAttribute('aria-busy');
-    const readonly = editor.readonly;
-    const readOnly = editor.readOnly;
+    const property =
+      'readonly' in editor ? 'readonly' : 'readOnly' in editor ? 'readOnly' : undefined;
+    const value = property && editor[property];
     const editable = editor.getAttribute('contenteditable');
-    if ('readonly' in editor) editor.readonly = true;
-    else if ('readOnly' in editor) editor.readOnly = true;
+    if (property) editor[property] = true;
     else if (editable !== null) editor.setAttribute('contenteditable', 'false');
     editor.setAttribute('aria-busy', 'true');
     this.restoreEditor = () => {
-      if (readonly !== undefined) editor.readonly = readonly;
-      if (readOnly !== undefined) editor.readOnly = readOnly;
-      if (editable !== null) editor.setAttribute('contenteditable', editable);
+      if (property) editor[property] = value;
+      else if (editable !== null) editor.setAttribute('contenteditable', editable);
       if (busy === null) editor.removeAttribute('aria-busy');
       else editor.setAttribute('aria-busy', busy);
     };
@@ -274,14 +322,24 @@ export class KiWritingAssistant {
       () => {
         if (events.signal.aborted) return;
         this.readDraft();
+        this.updateSuggestion();
         this.updateLock();
       },
       () => undefined,
     );
+    this.updateSuggestion();
     this.updateLock();
   };
 
   private releaseEditor(): void {
+    if (this.editor) {
+      this.invalidateRequest();
+      this.clearSuggestion();
+      this.actionGroup = undefined;
+      this.lastAction = '';
+      this.reopenMenu = false;
+      if (this.menu) this.menu.open = false;
+    }
     this.editorEvents?.abort();
     this.restoreEditor?.();
     this.restoreEditor = undefined;
@@ -292,7 +350,56 @@ export class KiWritingAssistant {
     const text = this.editor?.value ?? '';
     if (this.draft !== text) this.acceptedDraft = false;
     this.draft = text;
+    if (this.pending && !this.matchesDraft(this.pending)) this.invalidateRequest();
+    if (this.proposal && !this.matchesDraft(this.proposal)) this.clearSuggestion();
   };
+
+  private matchesDraft(context: DraftContext): boolean {
+    return context.editor === this.editor && context.draft === (context.editor.value ?? '');
+  }
+
+  private invalidateRequest(): void {
+    if (this.pending) this.requireRequestId = true;
+    this.pending = undefined;
+  }
+
+  private clearSuggestion(): void {
+    this.proposal = undefined;
+    this.suggestion = undefined;
+  }
+
+  @Watch('suggestion')
+  protected updateSuggestion(): void {
+    const value = this.suggestion;
+    const editor = this.editor;
+    if (value === undefined) {
+      this.proposal = undefined;
+    } else if (editor && typeof editor.value === 'string' && this.proposal?.value !== value) {
+      if (this.pending && !this.matchesDraft(this.pending)) this.invalidateRequest();
+      if (this.requireRequestId) {
+        this.clearSuggestion();
+        return;
+      }
+      this.proposal = { editor, draft: editor.value, value };
+      this.pending = undefined;
+    }
+  }
+
+  /**
+   * Deliver an action result. Returns false if the request no longer belongs
+   * to the attached editor and its current draft.
+   */
+  @Method()
+  completeSuggestion(requestId: number, value: string): Promise<boolean> {
+    const request = this.pending;
+    if (request?.id !== requestId || !this.matchesDraft(request)) {
+      return Promise.resolve(false);
+    }
+    this.pending = undefined;
+    this.proposal = { editor: request.editor, draft: request.draft, value };
+    this.suggestion = value;
+    return Promise.resolve(true);
+  }
 
   private applyDraft(text: string, accepted: boolean): void {
     if (!this.editor) return;
@@ -322,7 +429,7 @@ export class KiWritingAssistant {
     }
     const entry = this.history[version - 1];
     if (!entry || !this.editor) return false;
-    this.history[this.index] = { text: this.editor.value, accepted: this.acceptedDraft };
+    this.history[this.index] = { text: this.editor.value ?? '', accepted: this.acceptedDraft };
     this.index = version - 1;
     this.applyDraft(entry.text, entry.accepted);
     this.versionChanged.emit({ version, value: entry.text });
@@ -344,29 +451,38 @@ export class KiWritingAssistant {
   };
 
   private readonly accept = (): void => {
-    const value = this.suggestion;
-    const editor = this.editor;
-    if (value === undefined || !editor || this.loading) return;
+    const proposal = this.proposal;
+    if (!proposal || this.loading) return;
+    if (!this.matchesDraft(proposal)) {
+      this.clearSuggestion();
+      return;
+    }
+    const { editor, value } = proposal;
+    this.clearSuggestion();
     if (!this.count) {
       const history = [...this.history];
-      history[this.index] = { text: editor.value, accepted: this.acceptedDraft };
+      history[this.index] = { text: editor.value ?? '', accepted: this.acceptedDraft };
       this.history = [...history, { text: value, accepted: true }];
       this.index = this.history.length - 1;
     }
     this.applyDraft(value, true);
-    this.suggestion = undefined;
     focusThroughShadow(editor);
     this.accepted.emit({ value });
   };
 
   private readonly reject = (): void => {
-    if (this.suggestion === undefined) return;
-    const value = this.suggestion;
-    this.suggestion = undefined;
-    const trigger = this.host.shadowRoot?.getElementById('actions');
-    if (trigger) focusThroughShadow(trigger);
+    const value = this.proposal?.value;
+    if (value === undefined) return;
+    this.clearSuggestion();
+    this.returnFocus();
     this.rejected.emit({ value });
   };
+
+  private returnFocus(): void {
+    const trigger = this.host.shadowRoot?.querySelector<HTMLKiIconButtonElement>('#actions');
+    if (trigger && !trigger.disabled) focusThroughShadow(trigger);
+    else if (this.editor) focusThroughShadow(this.editor);
+  }
 
   private get availableActions(): readonly KiWritingAction[] {
     return (
@@ -393,7 +509,8 @@ export class KiWritingAssistant {
     const index = Number(event.detail.value);
     const group = this.actionGroup;
     const action = group ?? this.availableActions[index];
-    if (!action) return;
+    const editor = this.editor;
+    if (!action || !editor || this.loading) return;
     const option = group?.options?.[index - 1];
     if (group && index === 0) {
       this.actionGroup = undefined;
@@ -407,23 +524,31 @@ export class KiWritingAssistant {
     }
     this.actionGroup = undefined;
     this.lastAction = option?.label ?? action.label;
+    this.invalidateRequest();
+    this.clearSuggestion();
+    const id = ++this.nextRequestId;
+    const draft = editor.value ?? '';
+    this.pending = { id, editor, draft };
     this.writingAction.emit({
       id: action.id,
-      value: this.editor?.value ?? this.draft,
+      requestId: id,
+      value: draft,
       ...(option ? { option: option.id } : {}),
     });
   };
 
   private readonly stop = (): void => {
+    this.invalidateRequest();
     this.writingStop.emit();
   };
 
   render() {
     const group = this.actionGroup;
+    const proposal = this.proposal;
     const comparison =
-      this.suggestion === undefined
-        ? undefined
-        : rewriteDiff(this.editor?.value ?? this.draft, this.suggestion);
+      proposal && this.matchesDraft(proposal)
+        ? rewriteDiff(proposal.draft, proposal.value)
+        : undefined;
     const options: readonly KiWritingOption[] = group
       ? [{ id: 'back', label: this.backLabel }, ...(group.options ?? [])]
       : this.availableActions;
@@ -439,7 +564,13 @@ export class KiWritingAssistant {
                 <span class="action" role="status">
                   {this.writingLabel}
                 </span>,
-                <ki-button size="xs" variant="secondary" type="button" onClick={this.stop}>
+                <ki-button
+                  id="stop"
+                  size="xs"
+                  variant="secondary"
+                  type="button"
+                  onClick={this.stop}
+                >
                   <ki-icon slot="start" name="square" />
                   {this.stopLabel}
                 </ki-button>,

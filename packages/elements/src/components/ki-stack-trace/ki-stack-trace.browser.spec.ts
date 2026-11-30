@@ -61,14 +61,20 @@ it('S3: names the frame list and copy button', async () => {
 
 it('S4: links the permitted source and leaves an unsupported destination inert', async () => {
   const trace = mount();
-  trace.trace += '\n    at other (src/other.ts:12:1)';
-  trace.resolveFrameHref = (frame) =>
-    frame.file === 'src/run.ts' ? '/source/run.ts#L4' : 'data:text/plain,blocked';
+  trace.trace +=
+    '\n    at Object.<anonymous> (/repo/Test (copy)/index.cjs:4:2)\n    at async file:///repo/app.mjs:4:2';
+  const resolve = vi.fn((frame: { file: string; line: number }) => {
+    if (frame.file === '/repo/Test (copy)/index.cjs')
+      return `/source/index.cjs#L${String(frame.line)}`;
+    return 'data:text/plain,blocked';
+  });
+  trace.resolveFrameHref = resolve;
   await expect
-    .element(page.getByRole('link', { name: 'src/run.ts:4:8' }))
-    .toHaveAttribute('href', '/source/run.ts#L4');
-  await expect.element(page.getByText(/src\/other.ts:12:1/)).toBeVisible();
-  await expect.element(page.getByRole('link', { name: /other.ts/ })).not.toBeInTheDocument();
+    .element(page.getByRole('link', { name: '/repo/Test (copy)/index.cjs:4:2' }))
+    .toHaveAttribute('href', '/source/index.cjs#L4');
+  await expect.element(page.getByText(/file:\/\/\/repo\/app.mjs:4:2/u)).toBeVisible();
+  await expect.element(page.getByRole('link', { name: /app.mjs/u })).not.toBeInTheDocument();
+  expect(resolve).toHaveBeenCalledWith({ file: 'file:///repo/app.mjs', line: 4, column: 2 });
 });
 
 it('S5: repaints trace text from its foreground token', async () => {

@@ -35,55 +35,88 @@ function mount() {
   return voice;
 }
 
-it('S1: emits the local recording and stops the input track', async () => {
-  const track = { stop: vi.fn() };
-  vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockResolvedValue({
-    getTracks: () => [track],
-    getAudioTracks: () => [track],
-  } as unknown as MediaStream);
-  class Recorder extends EventTarget {
-    state = 'inactive';
-    mimeType = 'audio/webm';
-    start() {
-      this.state = 'recording';
+it.each(['finish', 'cancel', 'disconnect'] as const)(
+  'S1: releases the microphone on %s and delivers bytes only on finish',
+  async (outcome) => {
+    const track = { stop: vi.fn() };
+    vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockResolvedValue({
+      getTracks: () => [track],
+      getAudioTracks: () => [track],
+    } as unknown as MediaStream);
+    let finish!: () => void;
+    class Recorder extends EventTarget {
+      state = 'inactive';
+      mimeType = 'audio/webm';
+      start() {
+        this.state = 'recording';
+      }
+      stop() {
+        this.state = 'inactive';
+        finish = () => {
+          this.dispatchEvent(new BlobEvent('dataavailable', { data: new Blob(['voice']) }));
+          this.dispatchEvent(new Event('stop'));
+        };
+      }
     }
-    stop() {
-      this.state = 'inactive';
-      this.dispatchEvent(new BlobEvent('dataavailable', { data: new Blob(['voice']) }));
-      this.dispatchEvent(new Event('stop'));
+    vi.stubGlobal('MediaRecorder', Recorder);
+    const voice = mount();
+    const recording = vi.fn();
+    voice.addEventListener('ki-recording', recording);
+    await page.getByRole('button', { name: 'Start dictation' }).click();
+    await page.getByRole('button', { name: 'Stop dictation' }).click();
+    await expect.element(page.getByRole('status')).toHaveTextContent('Transcribing');
+    expect(recording).not.toHaveBeenCalled();
+    if (outcome === 'cancel') voice.state = 'idle';
+    if (outcome === 'disconnect') voice.remove();
+    finish();
+    expect(track.stop).toHaveBeenCalledOnce();
+    if (outcome === 'finish') {
+      expect(recording).toHaveBeenCalledOnce();
+      const event = recording.mock.calls[0]?.[0] as CustomEvent<{ blob: Blob }>;
+      expect(await event.detail.blob.text()).toBe('voice');
+      expect(event.detail.blob.type).toBe('audio/webm');
+    } else {
+      expect(recording).not.toHaveBeenCalled();
     }
-  }
-  vi.stubGlobal('MediaRecorder', Recorder);
-  const voice = mount();
-  const recording = vi.fn();
-  voice.addEventListener('ki-recording', recording);
-  await page.getByRole('button', { name: 'Start dictation' }).click();
-  await page.getByRole('button', { name: 'Stop dictation' }).click();
-  const event = recording.mock.calls[0]?.[0] as CustomEvent<{ blob: Blob }> | undefined;
-  expect(event?.detail.blob).toBeInstanceOf(Blob);
-  expect(track.stop).toHaveBeenCalledOnce();
-});
+  },
+);
 
 it('S2: Enter stops delegated capture', async () => {
   const voice = mount();
   voice.capture = 'host';
-  voice.state = 'listening';
-  const requested = vi.fn();
+  const requested = vi.fn((event: Event) => {
+    const { action } = (event as CustomEvent<{ action: string }>).detail;
+    voice.state = action === 'start' ? 'listening' : 'transcribing';
+  });
   voice.addEventListener('ki-record-request', requested);
+  const start = page.getByRole('button', { name: 'Start dictation' });
+  await expect.element(start).toBeVisible();
+  (start.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  expect(requested).toHaveBeenNthCalledWith(
+    1,
+    expect.objectContaining({ detail: { action: 'start', maxDuration: 0 } }),
+  );
   const button = page.getByRole('button', { name: 'Stop dictation' });
   await expect.element(button).toBeVisible();
-  (button.element() as HTMLElement).focus();
+  await expect.element(button).toHaveFocus();
   await userEvent.keyboard('{Enter}');
-  expect(requested).toHaveBeenCalledWith(
+  expect(requested).toHaveBeenNthCalledWith(
+    2,
     expect.objectContaining({ detail: { action: 'stop', maxDuration: 0 } }),
   );
+  await expect.element(page.getByRole('status')).toHaveTextContent('Transcribing');
 });
 
 it('S3: announces processing in a live status', async () => {
   const voice = mount();
+  const status = page.getByRole('status');
+  await expect.element(page.getByRole('button', { name: 'Start dictation' })).toBeEnabled();
+  await expect.element(status).toHaveTextContent(/^$/u);
+  const mountedStatus = status.element();
   voice.state = 'transcribing';
-  await expect.element(page.getByText('Transcribing', { exact: true })).toBeVisible();
-  expect(voice.shadowRoot?.querySelector('[role="status"]')?.textContent).toBe('Transcribing');
+  await expect.element(status).toHaveTextContent(/^Transcribing$/u);
+  expect(status.element()).toBe(mountedStatus);
   await expectAccessible(fixture);
 });
 
@@ -108,7 +141,7 @@ it('S5: requests host capture when MediaRecorder is unavailable', async () => {
   );
 });
 
-it('S6: appends returned words without sending the prompt', async () => {
+it('S6 S8: appends repeated returned words without sending the prompt', async () => {
   const prompt = document.createElement('ki-prompt-input');
   prompt.id = 'dictated-prompt';
   prompt.label = 'Prompt';
@@ -118,8 +151,29 @@ it('S6: appends returned words without sending the prompt', async () => {
   prompt.addEventListener('ki-submit', submitted);
   const voice = mount();
   voice.setAttribute('for', prompt.id);
+  voice.capture = 'host';
+  const field = page.getByRole('textbox', { name: 'Prompt' });
+  await expect.element(field).toHaveValue('Today');
+  const requested = vi.fn((event: Event) => {
+    const { action } = (event as CustomEvent<{ action: string }>).detail;
+    voice.state = action === 'start' ? 'listening' : 'transcribing';
+  });
+  voice.addEventListener('ki-record-request', requested);
+  const capture = async () => {
+    await page.getByRole('button', { name: 'Start dictation' }).click();
+    await page.getByRole('button', { name: 'Stop dictation' }).click();
+    await expect.element(page.getByRole('status')).toHaveTextContent('Transcribing');
+  };
+  await capture();
   voice.transcript = 'we test';
-  await expect.poll(() => prompt.value).toBe('Today we test');
+  await expect.element(field).toHaveValue('Today we test');
+  await field.fill('');
+  await capture();
+  await voice.deliverTranscript('we test');
+  await expect.element(field).toHaveValue('we test');
+  await expect.element(page.getByRole('button', { name: 'Start dictation' })).toBeEnabled();
+  await field.fill('we test again');
+  expect(prompt.value).toBe('we test again');
   expect(submitted).not.toHaveBeenCalled();
 });
 

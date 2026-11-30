@@ -42,3 +42,9 @@ Feature: Dictation stays under the person’s control
     Given a themed listening control
     When the page changes the recording surface token
     Then the capsule displays the new surface colour
+
+  # S8
+  Scenario: Two captures can return the same words
+    Given a prompt cleared after receiving "yes" from dictation
+    When the host delivers "yes" for the next capture
+    Then the prompt contains "yes" and the microphone is ready again

@@ -14,6 +14,6 @@ voice.addEventListener('ki-record-request', ({ detail }) => {
   if (detail.action === 'start') voice.state = 'listening';
   else voice.state = 'transcribing';
 });
-// Set this after the application's transcription completes.
-voice.transcript = 'List yesterday’s failed runs.';
+// Call this after each transcription completes.
+await voice.deliverTranscript('List yesterday’s failed runs.');
 ```

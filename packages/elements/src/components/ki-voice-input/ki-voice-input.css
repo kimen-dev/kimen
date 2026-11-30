@@ -3,7 +3,7 @@
   max-inline-size: 100%;
   color: var(--ki-voice-input-status-fg);
   font:
-    var(--ki-typography-weight-body-medium) var(--ki-typography-size-body-1) /
+    var(--ki-typography-weight-body-normal) var(--ki-typography-size-body-1) /
     var(--ki-typography-line-height-body-1) var(--ki-typography-family-body);
 }
 
@@ -29,8 +29,8 @@
 }
 
 .listening {
-  padding: var(--ki-layout-spacing-xs);
-  padding-inline-start: var(--ki-layout-spacing-md);
+  padding: var(--ki-layout-spacing-xs) var(--ki-button-md-padding-inline);
+  border: var(--ki-layout-rule-width) solid var(--ki-outline-low-em);
   border-radius: var(--ki-voice-input-recording-radius);
   background: var(--ki-voice-input-recording-bg);
   color: var(--ki-voice-input-recording-fg);

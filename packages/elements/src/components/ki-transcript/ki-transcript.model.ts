@@ -51,29 +51,47 @@ function timestamp(value: string): number {
   );
 }
 
-export function parseWebVtt(source: string): KiTranscriptSegment[] {
-  const [header, ...blocks] = source
-    .trimStart()
-    .replace(/\r\n?/gu, '\n')
-    .split(/\n(?:[\t ]*\n)+/u);
-  if (!/^WEBVTT(?:[\t \n]|$)/u.test(header ?? '')) return [];
+const isBlank = (line: string | undefined): boolean => /^[\t ]*$/u.test(line ?? '');
 
-  const cues = blocks.flatMap((block): KiTranscriptSegment[] => {
-    const lines = block.split('\n');
-    if (/^(?:NOTE|STYLE|REGION)(?:[\t ]|$)/u.test(lines[0] ?? '')) return [];
-    const index = lines[0]?.includes('-->') ? 0 : 1;
-    const match = /^(\S+)[\t ]+-->[\t ]+(\S+)/u.exec(lines[index] ?? '');
-    if (!match) return [];
-    const start = timestamp(match[1] ?? '');
-    const end = timestamp(match[2] ?? '');
-    const payload = lines
-      .slice(index + 1)
-      .join('\n')
-      .trimEnd();
+function cueTimes(
+  line: string | undefined,
+): Pick<KiTranscriptSegment, 'start' | 'end'> | undefined {
+  const match = /^(\S+)[\t ]+-->[\t ]+(\S+)/u.exec(line ?? '');
+  if (!match) return undefined;
+  const start = timestamp(match[1] ?? '');
+  const end = timestamp(match[2] ?? '');
+  return Number.isFinite(start) && Number.isFinite(end) && end > start ? { start, end } : undefined;
+}
+
+export function parseWebVtt(source: string): KiTranscriptSegment[] {
+  const lines = source.trimStart().split(/\r\n?|\n/u);
+  if (!/^WEBVTT(?:[\t ]|$)/u.test(lines[0] ?? '')) return [];
+
+  const cues: KiTranscriptSegment[] = [];
+  let index = 1;
+  while (!isBlank(lines[index])) index += 1;
+  while (index < lines.length) {
+    if (isBlank(lines[index])) {
+      index += 1;
+      continue;
+    }
+    const direct = cueTimes(lines[index]);
+    const times = direct ?? cueTimes(lines[index + 1]);
+    if (!times) {
+      // Skip metadata and malformed blocks, but recover at a new timing line.
+      const metadata = /^(?:NOTE|STYLE|REGION)(?:[\t ]|$)/u.test(lines[index] ?? '');
+      index += 1;
+      while (!isBlank(lines[index]) && (metadata || !cueTimes(lines[index]))) index += 1;
+      continue;
+    }
+    index += direct ? 1 : 2;
+    const start = index;
+    while (!isBlank(lines[index]) && !cueTimes(lines[index])) index += 1;
+    const payload = lines.slice(start, index).join('\n').trimEnd();
     const voice = /^<v[\t ]+([^>]+)>/u.exec(payload);
     const speaker = voice?.[1]?.trim();
     const text = voice ? payload.slice(voice[0].length).replace(/<\/v>$/u, '') : payload;
-    return [{ start, end, text, ...(speaker ? { speaker } : {}) }];
-  });
-  return transcriptSegments(cues) ?? [];
+    cues.push({ ...times, text, ...(speaker ? { speaker } : {}) });
+  }
+  return cues.sort((a, b) => a.start - b.start);
 }

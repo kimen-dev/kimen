@@ -2,18 +2,18 @@
 
 ## Public contract
 
-Link by `for` to a same-root `ki-audio` or `ki-video`. Audio exposes additive `getCurrentTime()` and `seek(seconds)` methods. Video uses its authored native video. Seek changes position while preserving playback state. Timed segments can be provided as typed objects or JSON under the same name, or loaded from the URL-checked `src` WebVTT source. Inline segments take precedence. Overlapping cues choose the last cue that began and is still in range. Text, including WebVTT cue text, is plain text. Search matches cue text and speaker and copy includes all cues.
+Link by `for` to a same-root `ki-audio` or `ki-video`. Audio exposes additive `getCurrentTime()` and `seek(seconds)` methods. Video uses its authored native video. Seek waits for metadata when the source changes, then changes position while preserving playback state. Timed segments can be provided as typed objects or JSON under the same name, or loaded from the URL-checked `src` WebVTT source. Inline segments take precedence. Guarded transcripts in the offline MCP Apps surface require inline segments. Overlapping cues choose the last cue that began and is still in range. Text, including WebVTT cue text, is plain text. Search matches cue text and speaker and copy includes all cues.
 
 ## Derived from
 
-- Rows and current state derive from `ki-list-item`. Timestamp actions use `ki-button` ghost styling and `ki-audio` mono figures.
+- Rows, current tint and inline-start marker ink derive from `ki-list-item` selection. Timestamp actions use `ki-button` ghost styling and `ki-audio` mono figures.
 - Speaker identity uses `ki-avatar` xs. Tools use `ki-input` sm and `ki-copy-button`. The outer surface follows `ki-card`.
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S5 | |
+| Core behavior | S1, S4, S5, S7 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | N/A | Playback navigation does not submit form data. |
@@ -59,4 +59,10 @@ Feature: Read, search and seek a timed transcript
     Given a current cue
     When the page changes the selected row token
     Then the current cue displays the new surface colour
+
+  # S7
+  Scenario: An offline surface requires inline cues
+    Given a guarded transcript with only a WebVTT source
+    When the offline surface validates it
+    Then the surface refuses the transcript and asks for inline segments
 ```

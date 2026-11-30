@@ -6,7 +6,7 @@ Provide raw Node stack text in `trace`. Internal runtime and dependency frames a
 
 ## Derived from
 
-- Frame text follows `ki-code`, links derive from `ki-link`, and disclosure from `ki-button`.
+- Frame text follows `ki-code`, links derive from `ki-link`, and disclosure from the secondary sm `ki-button` with its paired height, corner and hairline.
 - Copy uses `ki-copy-button`. Folded frames use supporting text from the `ki-list-item` scale.
 
 ## Scenario Family Coverage

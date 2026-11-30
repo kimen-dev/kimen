@@ -6,7 +6,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 Review suggestions and revisit accepted drafts alongside an editor.
 
-Place the toolbar below the editor and set `for` to its ID in the same root. Use a `ki-textarea`, `ki-input`, or a custom editor with a writable string `value` and a compatible read-only property. Listen for `ki-writing-action` and pass the result back through `suggestion`. Set `loading` while a rewrite is in progress and handle `ki-writing-stop` to cancel it.
+Place the toolbar below the editor and set `for` to its ID in the same root. Use a `ki-textarea`, `ki-input`, or a custom editor with a writable string `value` and a compatible read-only property. Listen for `ki-writing-action` and pass the result to `completeSuggestion(requestId, text)` using the request ID in the event detail. Use `suggestion` to supply a comparison directly. Set `loading` while a rewrite is in progress and handle `ki-writing-stop` to cancel it.
 
 The editor changes when the person accepts a suggestion. The assistant shows the original and suggested text and retains each accepted draft. Use Previous or Next, Ctrl/Command+Shift+Z or Ctrl/Command+Y to browse. Set `versions` to an array to seed history or a count to manage history in the application. In count mode, update `version` and the editor on `ki-writing-version`.
 

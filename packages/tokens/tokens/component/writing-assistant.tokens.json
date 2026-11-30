@@ -2,11 +2,11 @@
   "ki": {
     "writing-assistant": {
       "toolbar-bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.card.bg}",
         "$description": "Toolbar bg."
       },
       "toolbar-fg": {
-        "$value": "{ki.text.high-em}",
+        "$value": "{ki.card.fg}",
         "$description": "Toolbar fg."
       },
       "hairline-color": {

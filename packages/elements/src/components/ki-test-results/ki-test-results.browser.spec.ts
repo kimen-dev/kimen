@@ -91,7 +91,13 @@ it('S4: filters tests without changing the report totals', async () => {
   await page.getByRole('button', { name: 'Skipped', exact: true }).click();
   await expect.element(page.getByText('Skipped test', { exact: true })).toBeVisible();
   await expect.element(page.getByText('Failing test', { exact: true })).not.toBeInTheDocument();
-  expect(page.getByRole('list', { name: 'Summary' }).element().textContent).toContain('failed');
+  await expect.element(page.getByText('Passing test', { exact: true })).not.toBeInTheDocument();
+  const totals = page.getByRole('list', { name: 'Summary' }).getByRole('listitem').elements();
+  expect(totals.map((entry) => entry.textContent.trim().replace(/\s+/gu, ' '))).toEqual([
+    '1 passed',
+    '1 failed',
+    '1 skipped',
+  ]);
 });
 
 it('S5: repaints the failure from its surface token', async () => {

@@ -2,18 +2,18 @@
 
 ## Public contract
 
-The state API retains `idle`, `listening` and `transcribing` and adds `permission` and `denied`. The start control is the only microphone permission entry point. Local capture returns a Blob to a DOM event and stops all tracks when finished or detached. The host can delegate capture, provide a normalized level and seconds, and write the returned transcript to the identified `ki-prompt-input` through the `transcript` prop. No submission is triggered. A finite positive `max-duration` limits local capture and is reported to delegated capture. Local audio never crosses the catalog action boundary.
+The state API retains `idle`, `listening` and `transcribing` and adds `permission` and `denied`. The start control is the only microphone permission entry point. Local capture returns a Blob to a DOM event and stops all tracks when finished or detached. The host can delegate capture, provide a normalized level and seconds, and write the returned transcript to the identified `ki-prompt-input` through the `transcript` prop. No submission is triggered. Hosts that deliver capture results in JavaScript can call `deliverTranscript(text)` for each result, including consecutive identical text. A finite positive `max-duration` limits local capture and is reported to delegated capture. Local audio never crosses the catalog action boundary.
 
 ## Derived from
 
-- Start and stop use `ki-icon-button`. Recording uses the `ki-card` surface scale, a `ki-status` danger dot and the `ki-progress` meter scale with the primary accent.
+- Start and stop use `ki-icon-button`. Recording uses the `ki-card` surface, corner and hairline, a `ki-status` danger dot and the `ki-progress` track and ink fill.
 - Permission and processing use `ki-spinner`. Denial uses `ki-status` support text. The timer takes numeric typography from `ki-audio`.
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S5, S6 | |
+| Core behavior | S1, S4, S5, S6, S8 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | N/A | It updates the prompt, which owns form submission. |
@@ -66,4 +66,10 @@ Feature: Dictation stays under the person’s control
     Given a themed listening control
     When the page changes the recording surface token
     Then the capsule displays the new surface colour
+
+  # S8
+  Scenario: Two captures can return the same words
+    Given a prompt cleared after receiving "yes" from dictation
+    When the host delivers "yes" for the next capture
+    Then the prompt contains "yes" and the microphone is ready again
 ```

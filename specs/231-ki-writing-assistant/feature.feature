@@ -41,3 +41,9 @@ Feature: Review suggestions and keep writing history
     Given a writing assistant toolbar
     When the page changes the toolbar surface token
     Then the toolbar displays the new surface colour
+
+  # S8
+  Scenario: A late rewrite stays with its original draft
+    Given an outstanding rewrite request and a different attached editor
+    When the first editor’s response arrives
+    Then the comparison stays closed and the new editor keeps its draft

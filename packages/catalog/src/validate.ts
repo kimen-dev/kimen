@@ -526,6 +526,7 @@ interface CheckContext {
   readonly allowedUrlOrigins: readonly string[] | undefined;
   /** Whether the node sits below a table cell, at any depth (158 D3). */
   readonly insideCell?: boolean;
+  readonly inlineTranscriptsOnly?: boolean | undefined;
 }
 
 /**
@@ -985,6 +986,31 @@ export function ownEntry<T>(
   return record !== undefined && Object.hasOwn(record, name) ? record[name] : undefined;
 }
 
+function hasInlineTranscript(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  try {
+    const segments: unknown = JSON.parse(value);
+    return (
+      Array.isArray(segments) &&
+      segments.some((segment: unknown) => {
+        if (segment === null || typeof segment !== 'object') return false;
+        const { start, end, text } = segment as Record<string, unknown>;
+        return (
+          typeof start === 'number' &&
+          Number.isFinite(start) &&
+          start >= 0 &&
+          typeof end === 'number' &&
+          Number.isFinite(end) &&
+          end > start &&
+          typeof text === 'string'
+        );
+      })
+    );
+  } catch {
+    return false;
+  }
+}
+
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
   const { entries, issues, scope } = context;
   checkId(node, path, scope.ids, issues);
@@ -1022,6 +1048,18 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
   }
   if (entry !== undefined) {
     checkRequiredProps(node, entry, path, issues);
+    if (
+      context.inlineTranscriptsOnly === true &&
+      node.component === 'ki-transcript' &&
+      !hasInlineTranscript(ownEntry(node.props, 'segments'))
+    ) {
+      issues.push({
+        code: 'missing-required-prop',
+        message: 'ki-transcript requires inline segments on this offline surface',
+        path: `${path}.props.segments`,
+        value: 'segments',
+      });
+    }
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
     }
@@ -1137,6 +1175,8 @@ export interface ValidationContext {
    * are rejected, and an entry in any other form matches nothing.
    */
   readonly allowedUrlOrigins?: readonly string[] | undefined;
+  /** Require inline cues when transcripts cannot fetch their source. */
+  readonly inlineTranscriptsOnly?: boolean | undefined;
 }
 
 /**
@@ -1188,6 +1228,7 @@ export function validatePlainData(
     declaredActions: new Set(parsed.data.actions ?? []),
     entries: (context.catalog ?? builtInCatalog).components,
     issues,
+    inlineTranscriptsOnly: context.inlineTranscriptsOnly,
     scope: nodeScope,
   });
   if (scope === undefined) {

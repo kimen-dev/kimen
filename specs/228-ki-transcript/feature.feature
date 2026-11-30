@@ -35,3 +35,9 @@ Feature: Read, search and seek a timed transcript
     Given a current cue
     When the page changes the selected row token
     Then the current cue displays the new surface colour
+
+  # S7
+  Scenario: An offline surface requires inline cues
+    Given a guarded transcript with only a WebVTT source
+    When the offline surface validates it
+    Then the surface refuses the transcript and asks for inline segments

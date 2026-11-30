@@ -28,3 +28,20 @@ describe('timed transcript data', () => {
     expect(currentCue(cues ?? [], 10)).toBeUndefined();
   });
 });
+
+it('reads a cue named STYLE alongside an actual STYLE block', () => {
+  expect(
+    parseWebVtt(
+      'WEBVTT\n\nSTYLE\n::cue { color: lime }\n\nSTYLE\n00:01.000 --> 00:02.000\n<v Ana>First',
+    ),
+  ).toEqual([{ start: 1, end: 2, speaker: 'Ana', text: 'First' }]);
+});
+
+it('recovers at a timing line without a blank separator', () => {
+  expect(
+    parseWebVtt('WEBVTT\n\n00:01.000 --> 00:02.000\nFirst\n00:02.000 --> 00:03.000\nSecond'),
+  ).toEqual([
+    { start: 1, end: 2, text: 'First' },
+    { start: 2, end: 3, text: 'Second' },
+  ]);
+});

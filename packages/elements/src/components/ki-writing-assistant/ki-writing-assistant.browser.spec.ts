@@ -42,11 +42,18 @@ function mount() {
 
 it('S1: commits a rewrite on accept and restores the original on Previous', async () => {
   const { field, assistant } = mount();
+  const editor = page.getByRole('textbox', { name: 'Release summary' });
+  await expect.element(editor).toHaveValue('Original text');
+  const accepted = vi.fn();
+  field.addEventListener('input', accepted);
   assistant.suggestion = 'Revised text';
   await page.getByRole('button', { name: 'Accept suggestion' }).click();
-  await expect.poll(() => field.value).toBe('Revised text');
+  await expect.element(editor).toHaveValue('Revised text');
+  await expect.element(editor).toHaveFocus();
+  await expect.element(page.getByRole('status').getByText('Version 2 of 2')).toBeInTheDocument();
+  expect(accepted).toHaveBeenCalledOnce();
   await page.getByRole('button', { name: 'Previous version' }).click();
-  await expect.poll(() => field.value).toBe('Original text');
+  await expect.element(editor).toHaveValue('Original text');
 });
 
 it('S2: keyboard shortcuts move backwards and forwards in history', async () => {
@@ -62,45 +69,77 @@ it('S2: keyboard shortcuts move backwards and forwards in history', async () => 
   await expect.element(editor).toHaveValue('Next');
 });
 
-it('S3: marks and locks the editor while keeping Stop reachable', async () => {
+it('S3: keyboard selection transfers focus to Stop while busy and restores it afterwards', async () => {
   const { field, assistant } = mount();
-  assistant.loading = true;
-  await expect.element(page.getByRole('button', { name: 'Stop' })).toBeEnabled();
-  await expect.poll(() => field.readonly).toBe(true);
+  const stopped = vi.fn(() => {
+    assistant.loading = false;
+  });
+  assistant.addEventListener('ki-writing-stop', stopped);
+  assistant.addEventListener('ki-writing-action', () => {
+    assistant.loading = true;
+  });
+  const trigger = page.getByRole('button', { name: 'Writing assistant' });
+  await expect.element(trigger).toBeEnabled();
+  (trigger.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  const action = page.getByRole('menuitem', { name: 'Improve writing' });
+  await expect.element(action).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  const stop = page.getByRole('button', { name: 'Stop' });
+  await expect.element(stop).toHaveFocus();
+  expect(field.readonly).toBe(true);
   expect(field.getAttribute('aria-busy')).toBe('true');
   await expectAccessible(fixture);
-  assistant.loading = false;
-  await expect.poll(() => field.readonly).toBe(false);
+  await userEvent.keyboard('{Enter}');
+  expect(stopped).toHaveBeenCalledOnce();
+  await expect.element(trigger).toHaveFocus();
+  expect(field.readonly).toBe(false);
   expect(field.hasAttribute('aria-busy')).toBe(false);
 });
 
-it('S4: dismisses a rejected suggestion without changing the field', async () => {
-  const { field, assistant } = mount();
+it('S4: rejecting from the keyboard with no actions dismisses the comparison and focuses the draft', async () => {
+  const { assistant } = mount();
+  assistant.actions = [];
   assistant.suggestion = 'Revised text';
-  await page.getByRole('button', { name: 'Reject suggestion' }).click();
-  expect(field.value).toBe('Original text');
-  await expect.element(page.getByText('Revised text', { exact: true })).not.toBeInTheDocument();
+  const rejected = vi.fn();
+  assistant.addEventListener('ki-writing-reject', rejected);
+  const reject = page.getByRole('button', { name: 'Reject suggestion' });
+  await expect.element(reject).toBeEnabled();
+  (reject.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  const editor = page.getByRole('textbox', { name: 'Release summary' });
+  await expect.element(editor).toHaveValue('Original text');
+  await expect.element(editor).toHaveFocus();
+  await expect
+    .element(page.getByRole('region', { name: 'Suggested rewrite' }))
+    .not.toBeInTheDocument();
+  expect(rejected).toHaveBeenCalledWith(
+    expect.objectContaining({ detail: { value: 'Revised text' } }),
+  );
 });
 
 it('S5: requests a length action with current editor text', async () => {
   const { assistant } = mount();
   const action = vi.fn();
   assistant.addEventListener('ki-writing-action', action);
+  await page.getByRole('textbox', { name: 'Release summary' }).fill('Edited draft');
   await page.getByRole('button', { name: 'Writing assistant' }).click();
   await page.getByRole('menuitem', { name: 'Make it shorter' }).click();
-  expect(action).toHaveBeenCalledWith(
-    expect.objectContaining({
-      detail: { id: 'shorter', value: 'Original text' },
-    }),
-  );
+  const detail = (action.mock.lastCall?.[0] as CustomEvent<unknown> | undefined)?.detail;
+  expect(detail).toMatchObject({ id: 'shorter', value: 'Edited draft' });
 });
 
 it('S6: displays both sides as literal text', async () => {
   const { assistant } = mount();
   assistant.suggestion = '<b>Revised text</b>';
-  await expect.element(page.getByText('Original text', { exact: true })).toBeVisible();
-  await expect.element(page.getByText('<b>Revised text</b>', { exact: true })).toBeVisible();
-  expect(assistant.shadowRoot?.querySelector('ins b')).toBeNull();
+  const comparison = page.getByRole('region', { name: 'Suggested rewrite' });
+  await expect.element(comparison.getByText('Original', { exact: true })).toBeVisible();
+  await expect.element(comparison.getByText('Suggested rewrite', { exact: true })).toBeVisible();
+  const original = comparison.getByText('Original', { exact: true }).element();
+  const rewrite = comparison.getByText('Suggested rewrite', { exact: true }).element();
+  expect(original.parentElement?.textContent).toContain('Original text');
+  expect(rewrite.parentElement?.textContent).toContain('<b>Revised text</b>');
+  expect(assistant.shadowRoot?.querySelector('[part="comparison"] b')).toBeNull();
 });
 
 it('S7: repaints the toolbar from its surface token', async () => {
@@ -109,16 +148,87 @@ it('S7: repaints the toolbar from its surface token', async () => {
   expectTokenPaint(assistant, 'toolbar', '--ki-writing-assistant-toolbar-bg', 'backgroundColor');
 });
 
-it('reports a tone option with its parent action', async () => {
+it('S5: reports a tone option with its parent action', async () => {
   const { assistant } = mount();
   const action = vi.fn();
   assistant.addEventListener('ki-writing-action', action);
+  await page.getByRole('textbox', { name: 'Release summary' }).fill('Edited draft');
   await page.getByRole('button', { name: 'Writing assistant' }).click();
   await page.getByRole('menuitem', { name: 'Change tone' }).click();
   await page.getByRole('menuitem', { name: 'Friendly' }).click();
-  expect(action).toHaveBeenCalledWith(
-    expect.objectContaining({
-      detail: { id: 'tone', option: 'friendly', value: 'Original text' },
-    }),
-  );
+  const detail = (action.mock.lastCall?.[0] as CustomEvent<unknown> | undefined)?.detail;
+  expect(detail).toMatchObject({ id: 'tone', option: 'friendly', value: 'Edited draft' });
+});
+
+it.each(['finish', 'disconnect'] as const)(
+  'restores an undefined readonly property on %s',
+  async (outcome) => {
+    const editor = document.createElement('div') as HTMLDivElement & {
+      value: string;
+      readonly?: boolean | undefined;
+    };
+    editor.id = 'custom-editor';
+    editor.value = 'Custom draft';
+    editor.readonly = undefined;
+    editor.setAttribute('aria-busy', 'false');
+    fixture.append(editor);
+    const { assistant } = mount();
+    assistant.target = editor.id;
+    await expect.element(page.getByRole('button', { name: 'Writing assistant' })).toBeEnabled();
+    assistant.loading = true;
+    await expect.poll(() => editor.readonly).toBe(true);
+    if (outcome === 'disconnect') assistant.remove();
+    else assistant.loading = false;
+    await expect.poll(() => editor.readonly).toBeUndefined();
+    expect(editor.getAttribute('aria-busy')).toBe('false');
+  },
+);
+
+it('S8: ignores a late response from an earlier editor and accepts only the new draft’s rewrite', async () => {
+  const { assistant, field } = mount();
+  const second = document.createElement('ki-textarea');
+  second.id = 'second-editor';
+  second.label = 'Second editor';
+  second.value = 'Second draft';
+  fixture.append(second);
+  const request = vi.fn();
+  assistant.addEventListener('ki-writing-action', request);
+  const shorter = async () => {
+    await page.getByRole('button', { name: 'Writing assistant' }).click();
+    await page.getByRole('menuitem', { name: 'Make it shorter' }).click();
+    return (request.mock.lastCall?.[0] as CustomEvent<{ requestId: number }>).detail.requestId;
+  };
+  const old = await shorter();
+  assistant.loading = true;
+  assistant.target = second.id;
+  assistant.loading = false;
+  const current = await shorter();
+  assistant.suggestion = 'Old rewrite';
+  expect(await assistant.completeSuggestion(old, 'Old rewrite')).toBe(false);
+  await expect
+    .element(page.getByRole('button', { name: 'Accept suggestion' }))
+    .not.toBeInTheDocument();
+  expect(await assistant.completeSuggestion(current, 'Second rewrite')).toBe(true);
+  await page.getByRole('button', { name: 'Accept suggestion' }).click();
+  await expect
+    .element(page.getByRole('textbox', { name: 'Second editor' }))
+    .toHaveValue('Second rewrite');
+  expect(field.value).toBe('Original text');
+});
+
+it('invalidates a visible rewrite when the writer changes the requested draft', async () => {
+  const { assistant } = mount();
+  let requestId = 0;
+  assistant.addEventListener('ki-writing-action', (event) => {
+    requestId = (event as CustomEvent<{ requestId: number }>).detail.requestId;
+  });
+  await page.getByRole('button', { name: 'Writing assistant' }).click();
+  await page.getByRole('menuitem', { name: 'Make it shorter' }).click();
+  expect(await assistant.completeSuggestion(requestId, 'Short rewrite')).toBe(true);
+  await expect.element(page.getByRole('button', { name: 'Accept suggestion' })).toBeEnabled();
+  await page.getByRole('textbox', { name: 'Release summary' }).fill('Changed draft');
+  await expect
+    .element(page.getByRole('button', { name: 'Accept suggestion' }))
+    .not.toBeInTheDocument();
+  expect(await assistant.completeSuggestion(requestId, 'Late rewrite')).toBe(false);
 });

@@ -280,6 +280,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
   // result before anything paints or applies, with the spec's own declaration
   // first and this option as the fallback, exactly as the guarded renderer.
   const preflightOptions: PreflightOptions = {
+    inlineTranscriptsOnly: true,
     ...budgets,
     ...(options.catalogSchemaVersion !== undefined
       ? { catalogSchemaVersion: options.catalogSchemaVersion }
@@ -448,6 +449,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
         report({ detail: diagnostic.message, reason: diagnostic.rule, value: diagnostic.value });
       },
       surface: mount,
+      inlineTranscriptsOnly: true,
       ...budgets,
     });
     const root = isRecord(spec) ? spec['root'] : undefined;

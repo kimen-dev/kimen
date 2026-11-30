@@ -12,3 +12,5 @@ Read and search a transcript synchronized with a recording.
 <ki-audio id="meeting" src="/media/meeting.mp3"></ki-audio>
 <ki-transcript for="meeting" src="/media/meeting.vtt" searchable></ki-transcript>
 ```
+
+For a guarded MCP Apps surface, supply inline `segments`.

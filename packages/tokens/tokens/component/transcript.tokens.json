@@ -28,6 +28,10 @@
       "time-link-color": {
         "$value": "{ki.link.fg}",
         "$description": "Time link color."
+      },
+      "current-marker-color": {
+        "$description": "Current marker color.",
+        "$value": "{ki.list.item.selected-fg}"
       }
     }
   }

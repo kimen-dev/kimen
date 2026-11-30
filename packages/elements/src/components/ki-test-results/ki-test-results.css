@@ -2,7 +2,7 @@
   display: block;
   min-inline-size: 0;
   font:
-    var(--ki-typography-weight-body-medium) var(--ki-typography-size-body-1) /
+    var(--ki-typography-weight-body-normal) var(--ki-typography-size-body-1) /
     var(--ki-typography-line-height-body-1) var(--ki-typography-family-body);
 }
 
@@ -103,7 +103,7 @@ ul {
 }
 
 [part~="failure"] {
-  border-radius: var(--ki-button-sm-radius);
+  border-radius: var(--ki-alert-radius);
   background: var(--ki-test-results-failure-danger-bg);
   color: var(--ki-test-results-failure-danger-fg);
 }

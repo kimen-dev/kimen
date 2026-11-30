@@ -36,13 +36,13 @@ button {
   align-items: center;
   gap: var(--ki-layout-spacing-xs);
   min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
-  padding-inline: var(--ki-layout-spacing-md);
-  border: 0;
+  padding-inline: var(--ki-button-sm-padding-inline);
+  border: var(--ki-layout-rule-width) solid var(--ki-button-secondary-neutral-rest-border);
   border-radius: var(--ki-button-sm-radius);
   background: var(--ki-button-secondary-neutral-rest-bg);
   color: var(--ki-button-secondary-neutral-rest-fg);
   font:
-    var(--ki-typography-weight-body-semibold) var(--ki-button-sm-font-size) /
+    var(--ki-typography-weight-body-medium) var(--ki-button-sm-font-size) /
     var(--ki-button-sm-line-height) var(--ki-typography-family-body);
   cursor: pointer;
 }
@@ -67,7 +67,9 @@ button[aria-expanded="true"] ki-icon {
 
 @media (prefers-reduced-motion: no-preference) {
   button {
-    transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
   }
 
   button:is(:active, [data-ki-pressed]) {

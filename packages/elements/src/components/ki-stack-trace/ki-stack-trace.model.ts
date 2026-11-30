@@ -21,10 +21,19 @@ export function parseStackTrace(trace: string): TraceLine[] {
     .trimEnd()
     .split(/\r\n?|\n/u)
     .map((raw) => {
-      const match = /^(\s*at\s+(?:[^()]+ \()?)((?:[^()]+?):(\d+):(\d+))(\)?)$/u.exec(raw);
-      if (!match) return { raw, internal: /^\s*at\s+.*\bnode:internal\b/u.test(raw) };
-      const [, before = '', label = '', line = '', column = '', after = ''] = match;
-      const file = label.slice(0, -`:${line}:${column}`.length);
+      const prefix = /^\s*at[\t ]+(?:async[\t ]+)?/u.exec(raw)?.[0];
+      if (!prefix) return { raw, internal: false };
+      const frame = raw.slice(prefix.length);
+      const wrapper = frame.endsWith(')') ? frame.indexOf(' (') : -1;
+      const before = wrapper === -1 ? prefix : prefix + frame.slice(0, wrapper + 2);
+      const after = wrapper === -1 ? '' : ')';
+      const label = raw.slice(before.length, raw.length - after.length);
+      const match = /^(.+):(\d+):(\d+)$/u.exec(label);
+      const file = match?.[1];
+      if (!file || file.startsWith('eval at ') || file.endsWith(', <anonymous>')) {
+        return { raw, internal: /\bnode:internal\b/u.test(frame) };
+      }
+      const [, , line, column] = match;
       const internal = file.startsWith('node:') || /(?:^|[/\\])node_modules[/\\]/u.test(file);
       return {
         raw,

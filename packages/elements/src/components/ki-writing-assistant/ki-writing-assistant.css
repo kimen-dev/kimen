@@ -2,7 +2,7 @@
   display: block;
   min-inline-size: 0;
   font:
-    var(--ki-typography-weight-body-medium) var(--ki-typography-size-caption-2) /
+    var(--ki-typography-weight-body-normal) var(--ki-typography-size-body-1) /
     var(--ki-typography-line-height-body-1) var(--ki-typography-family-body);
 }
 
@@ -15,7 +15,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--ki-layout-spacing-xs);
-  padding: var(--ki-layout-spacing-xs) var(--ki-layout-spacing-md);
+  padding: var(--ki-layout-spacing-xs) var(--ki-button-sm-padding-inline);
   border-block-start: var(--ki-layout-rule-width) solid var(--ki-writing-assistant-hairline-color);
   background: var(--ki-writing-assistant-toolbar-bg);
   color: var(--ki-writing-assistant-toolbar-fg);
@@ -24,7 +24,7 @@
 .action {
   flex: 1;
   color: var(--ki-text-med-em);
-  font-weight: var(--ki-typography-weight-body-semibold);
+  font-weight: var(--ki-typography-weight-body-medium);
   overflow-wrap: anywhere;
 }
 
@@ -38,7 +38,11 @@
 [part="comparison"] {
   display: grid;
   gap: var(--ki-layout-spacing-xs);
-  padding: var(--ki-layout-spacing-md);
+  padding: var(--ki-card-body-padding);
+  border: var(--ki-layout-rule-width) solid var(--ki-outline-low-em);
+  border-radius: var(--ki-card-radius);
+  background: var(--ki-card-bg);
+  color: var(--ki-card-fg);
 }
 
 .original,

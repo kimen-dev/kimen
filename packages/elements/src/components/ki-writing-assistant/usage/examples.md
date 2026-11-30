@@ -9,6 +9,8 @@ Review suggestions and revisit accepted drafts alongside an editor.
 
 ```js
 assistant.addEventListener('ki-writing-action', ({ detail }) => {
-  requestRewrite(detail.id, detail.value, detail.option);
+  void requestRewrite(detail.id, detail.value, detail.option).then((text) =>
+    assistant.completeSuggestion(detail.requestId, text),
+  );
 });
 ```

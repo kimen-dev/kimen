@@ -2,15 +2,15 @@
   "ki": {
     "voice-input": {
       "recording-bg": {
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.card.bg}",
         "$description": "Recording bg."
       },
       "recording-fg": {
-        "$value": "{ki.text.high-em}",
+        "$value": "{ki.card.fg}",
         "$description": "Recording fg."
       },
       "recording-radius": {
-        "$value": "{ki.button.md.radius}",
+        "$value": "{ki.card.radius}",
         "$description": "Recording radius."
       },
       "recording-danger-dot-color": {
@@ -22,7 +22,7 @@
         "$description": "Meter track color."
       },
       "meter-fill-color": {
-        "$value": "{ki.text.primary-high-em}",
+        "$value": "{ki.progress.indicator.color}",
         "$description": "Meter fill color."
       },
       "status-fg": {

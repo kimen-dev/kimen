@@ -30,7 +30,7 @@
         "$description": "Danger mark color."
       },
       "skipped-color": {
-        "$value": "{ki.outline.med-em}",
+        "$value": "{ki.text.med-em}",
         "$description": "Skipped color."
       }
     }

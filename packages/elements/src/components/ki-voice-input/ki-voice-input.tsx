@@ -1,6 +1,16 @@
 import '../../../icons/mic.js';
 import '../../../icons/square.js';
-import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import {
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Method,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import { formatPlaybackTime } from '../ki-audio/ki-audio.media';
 
@@ -59,7 +69,7 @@ export class KiVoiceInput {
    */
   @Prop() elapsed = 0;
 
-  /** Returned text to append to the linked prompt and announce. */
+  /** Returned text to append to the linked prompt. Use deliverTranscript for each capture result. */
   @Prop() transcript?: string;
 
   /** Name of the action that starts dictation. */
@@ -118,6 +128,13 @@ export class KiVoiceInput {
     if (this.active && (state === 'idle' || state === 'denied')) this.releaseCapture(this.active);
   }
 
+  /** Append one capture result and return to idle, even when consecutive results match. */
+  @Method()
+  deliverTranscript(text: string): Promise<void> {
+    this.addWords(text.trim());
+    return Promise.resolve();
+  }
+
   @Watch('transcript')
   @Watch('target')
   protected appendTranscript(): void {
@@ -126,16 +143,23 @@ export class KiVoiceInput {
       this.appliedTranscript = undefined;
       return;
     }
+    if (words !== this.appliedTranscript && this.addWords(words)) this.appliedTranscript = words;
+  }
+
+  private addWords(words: string): boolean {
     const prompt = this.target && resolveOverlayAnchor(this.host, this.target);
-    if (!prompt || prompt.localName !== 'ki-prompt-input' || words === this.appliedTranscript)
-      return;
+    if (!prompt || prompt.localName !== 'ki-prompt-input') return false;
+    this.state = 'idle';
+    if (!words) {
+      this.feedback = undefined;
+      return false;
+    }
     const field = prompt as HTMLKiPromptInputElement;
     const existing = field.value ?? '';
-    this.appliedTranscript = words;
     field.value = existing && !/\s$/u.test(existing) ? `${existing} ${words}` : existing + words;
-    this.state = 'idle';
     this.feedback = 'added';
     field.dispatchEvent(new globalThis.Event('input', { bubbles: true, composed: true }));
+    return true;
   }
 
   private get durationLimit(): number {

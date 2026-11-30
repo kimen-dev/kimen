@@ -2,7 +2,7 @@
   display: block;
   min-inline-size: 0;
   font:
-    var(--ki-typography-weight-body-medium) var(--ki-typography-size-body-1) /
+    var(--ki-typography-weight-body-normal) var(--ki-typography-size-body-1) /
     var(--ki-typography-line-height-body-1) var(--ki-typography-family-body);
 }
 
@@ -58,11 +58,13 @@ li {
   border-radius: var(--ki-button-sm-radius);
 }
 
-li:hover {
+li:has(button):not([aria-current="true"]):hover {
   background: var(--ki-transcript-cue-hover-color);
 }
 
-li[aria-current] {
+li[aria-current="true"] {
+  border-inline-start: var(--ki-focus-ring-width) solid var(--ki-transcript-current-marker-color);
+  padding-inline-start: calc(var(--ki-layout-spacing-md) - var(--ki-focus-ring-width));
   background: var(--ki-transcript-current-bg);
   color: var(--ki-transcript-current-fg);
 }
@@ -80,6 +82,8 @@ li[aria-current] {
 
 p {
   margin: 0;
+  font-size: var(--ki-typography-size-body-2);
+  line-height: var(--ki-typography-line-height-para);
   white-space: pre-wrap;
 }
 
@@ -88,18 +92,18 @@ p {
   align-self: flex-start;
   color: var(--ki-transcript-time-link-color);
   font:
-    var(--ki-typography-weight-body-medium) var(--ki-typography-size-caption-2) /
-    var(--ki-typography-line-height-body-1) var(--ki-typography-family-mono);
+    var(--ki-typography-weight-body-medium) var(--ki-button-xs-font-size) /
+    var(--ki-button-xs-line-height) var(--ki-typography-family-mono);
 }
 
-[aria-current] [part="time"] {
+[aria-current="true"] [part="time"] {
   color: inherit;
 }
 
 button {
   min-inline-size: var(--ki-density-target-min);
-  min-block-size: var(--ki-density-target-min);
-  padding-inline: var(--ki-layout-spacing-xs);
+  min-block-size: max(var(--ki-button-xs-height), var(--ki-density-target-min));
+  padding-inline: var(--ki-button-xs-padding-inline);
   border: 0;
   border-radius: var(--ki-button-xs-radius);
   background: none;
@@ -112,7 +116,7 @@ button:hover {
 }
 
 button:is(:active, [data-ki-pressed]) {
-  background: var(--ki-surface-s3);
+  background: var(--ki-surface-hover-overlay);
 }
 
 button:focus-visible {
@@ -123,7 +127,9 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   button {
-    transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
   }
 
   button:is(:active, [data-ki-pressed]) {
@@ -132,7 +138,7 @@ button:focus-visible {
 }
 
 @media (forced-colors: active) {
-  li[aria-current] {
-    outline: var(--ki-focus-ring-width) solid Highlight;
+  li[aria-current="true"] {
+    border-inline-start-color: CanvasText;
   }
 }

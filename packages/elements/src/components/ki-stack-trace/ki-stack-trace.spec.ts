@@ -20,3 +20,24 @@ it('parses Node project, Windows and runtime frames while keeping their raw line
   expect(frames[3]).toMatchObject({ file: 'node:internal/tasks', internal: true });
   expect(frames[4]?.file).toBeUndefined();
 });
+
+it('extracts locations with path parentheses and from bare async frames', () => {
+  const trace = [
+    '    at Object.<anonymous> (/repo/Test (copy)/index.cjs:4:2)',
+    '    at async file:///repo/app.mjs:4:2',
+  ].join('\n');
+  expect(parseStackTrace(trace)).toMatchObject([
+    {
+      before: '    at Object.<anonymous> (',
+      label: '/repo/Test (copy)/index.cjs:4:2',
+      after: ')',
+      location: { file: '/repo/Test (copy)/index.cjs', line: 4, column: 2 },
+    },
+    {
+      before: '    at async ',
+      label: 'file:///repo/app.mjs:4:2',
+      after: '',
+      location: { file: 'file:///repo/app.mjs', line: 4, column: 2 },
+    },
+  ]);
+});
