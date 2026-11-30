@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "981a3a677de1fc804a2db080461c1b54c091b572fd7e8d1397582a2d04a0aad2",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "ac1a0e8237148c6d02be464c482fa91fb2b118bbffc4e4024e7d93057fbf51ab",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "424dba0982d636ae87f14c50142bf512da137dd8250d84ad6e10374be2e070c7",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "c85e0f4a10e071ff4090a45b3f6be21a15284014b13d4d747c77346fd40a3e10"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Declare the combined component and loader type exports after merging ki-data-table with the overlays.",
+  "release": "major",
+  "schemaVersion": 2
+}
