@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
 
 import { componentTags, defineAllComponents } from './all-components';
-import { expectAccessible, userAgentControls } from './axe';
+import { expectAccessible, parkPointer, userAgentControls } from './axe';
 import {
   applyTextSpacing,
   clippedText,
@@ -174,6 +174,7 @@ describe('contracts when the theme or scheme changes at runtime', () => {
     '%s restyles live exactly like a fresh mount, with nothing left stale',
     async (component) => {
       try {
+        await parkPointer();
         await browserCommands.emulateReducedMotion('no-preference');
         applyCombination(defaultCombination);
         await mountGallery(component);
