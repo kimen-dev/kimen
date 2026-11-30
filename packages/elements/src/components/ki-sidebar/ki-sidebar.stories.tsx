@@ -33,7 +33,7 @@ export const Playground: Story = {
       ),
       h(
         'ki-icon-button',
-        { slot: 'footer', variant: 'ghost', label: 'Account: Ana Garcia' },
+        { slot: 'footer', variant: 'quaternary', label: 'Account: Ana Garcia' },
         h('ki-icon', { name: 'circle-user' }),
       ),
     ),
