@@ -26,7 +26,11 @@ const buttonCases = [
 
 const blockCases = [
   ['badge', '<ki-badge size="sm">New</ki-badge>', byPart('badge')],
-  ['spinner', '<ki-spinner label="Loading"></ki-spinner>', byPart('ring')],
+  [
+    'spinner',
+    '<ki-spinner label="Loading"></ki-spinner>',
+    (el: HTMLElement) => el.getAttribute('role') === 'status',
+  ],
   ['AI label', '<ki-ai-label></ki-ai-label>', byPart('label')],
   [
     'AI label with explanation',
