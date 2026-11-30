@@ -118,7 +118,18 @@ async function waitForShadowRender(root: ParentNode): Promise<void> {
  * what it paints is everybody's.
  */
 function paint(root: Element): string[] {
-  return paintedElements(root).flatMap((element, index) => {
+  const elements = paintedElements(root);
+  // Reduced motion still leaves some feedback, such as a busy spinner, running.
+  // Sample both mounts at the same phase while keeping their animation styles.
+  for (const element of elements) {
+    for (const animation of element.getAnimations()) {
+      if (animation.effect?.getTiming().iterations === Infinity) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+    }
+  }
+  return elements.flatMap((element, index) => {
     const style = getComputedStyle(element);
     const label = `${String(index)} ${element.localName}${element.getAttribute('part') === null ? '' : `::part(${element.getAttribute('part') ?? ''})`}`;
     const lines: string[] = [];

@@ -18,7 +18,7 @@ import type { Catalog } from '@kimen/catalog';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { createKimenSurfaceResource, KIMEN_ACTION_TOOL } from '../src/index.js';
+import { createKimenSurfaceResource, defineKimenSurface, KIMEN_ACTION_TOOL } from '../src/index.js';
 import {
   confirmSurface,
   type Fixture,
@@ -170,9 +170,11 @@ const rendering = (host: Host): { background: string; scheme: string } => {
 // Read through the published Catalog shape, where every constraint field is
 // optional, instead of the literal type of the generated data.
 const catalog: Catalog = catalogData;
+const INVENTORY_EDITOR_ID = 'sample-editor';
 
 function minimalNode(tag: string): {
   component: string;
+  id?: string;
   props: Record<string, boolean | number | string>;
 } {
   const props: Record<string, boolean | number | string> = {};
@@ -198,6 +200,19 @@ function minimalNode(tag: string): {
   if (tag === 'ki-image') {
     // An informative image needs alt text; the decorative form needs none.
     props['decorative'] = true;
+  }
+  if (tag === 'ki-test-results') {
+    props['suites'] = '[]';
+  }
+  if (tag === 'ki-transcript') {
+    // The packaged document uses inline cues because its CSP blocks fetching a transcript.
+    props['segments'] = JSON.stringify([{ start: 0, end: 1, text: 'Sample' }]);
+  }
+  if (tag === 'ki-writing-assistant') {
+    props['for'] = INVENTORY_EDITOR_ID;
+  }
+  if (tag === 'ki-textarea') {
+    return { component: tag, id: INVENTORY_EDITOR_ID, props };
   }
   return { component: tag, props };
 }
@@ -302,19 +317,18 @@ describe('the delivered document is a complete Kimen surface', () => {
     const tags = Object.keys(catalogData.components).filter(
       (tag) => !NATIVE_PRIMITIVE_TAGS.includes(tag),
     );
+    const spec = {
+      actions: [],
+      root: {
+        component: 'ki-card',
+        slots: { '': tags.map((tag) => minimalNode(tag)) },
+      },
+      version: 1,
+    };
+    expect(defineKimenSurface().validate(spec)).toMatchObject({ ok: true });
+
     const host = await embed();
-
-    host.send(
-      toolResult({
-        actions: [],
-        root: {
-          component: 'ki-card',
-          slots: { '': tags.map((tag) => minimalNode(tag)) },
-        },
-        version: 1,
-      }),
-    );
-
+    host.send(toolResult(spec));
     const { view } = host;
     await expect
       .poll(() => view.document.querySelectorAll('ki-card > *'))

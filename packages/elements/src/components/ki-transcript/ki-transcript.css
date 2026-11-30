@@ -89,7 +89,11 @@ p {
   color: var(--ki-transcript-time-link-color);
   font:
     var(--ki-typography-weight-body-medium) var(--ki-button-xs-font-size) /
-    var(--ki-button-xs-line-height) var(--ki-typography-family-mono);
+    var(--ki-button-xs-line-height) var(--ki-typography-family-body);
+}
+
+span[part="time"] {
+  font-family: var(--ki-typography-family-mono);
 }
 
 [aria-current="true"] [part="time"] {
@@ -103,7 +107,6 @@ button {
   border: 0;
   border-radius: var(--ki-button-xs-radius);
   background: none;
-  font-family: inherit;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   text-decoration: underline;
