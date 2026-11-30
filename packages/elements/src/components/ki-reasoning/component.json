@@ -8,10 +8,10 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 25
+      "raw": 45
     },
     "mcpServer": {
-      "raw": 13834
+      "raw": 13854
     },
     "tokenStylesheets": {
       "onmars": 33
