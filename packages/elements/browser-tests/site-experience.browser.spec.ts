@@ -626,7 +626,7 @@ const APPROVED_LANDING = {
   lede: [518.4, 305.1, 736, 93],
   actions: [518.4, 418.1, 864, 42],
   note: [518.4, 480.1, 864, 24],
-  preview: [518.4, 552.1, 432, 307],
+  preview: [518.4, 552.1, 432, 303],
   // From the top of the theme bands.
   bands: [0, 0, 1440, 920],
   band: [0, 1, 1440, 918],
