@@ -1,13 +1,16 @@
 // @spec:220-ki-time-slot-picker
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
-import { expectAccessible } from '../../../browser-tests/axe';
+import { commands, page, userEvent } from 'vitest/browser';
+import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-time-slot-picker.js';
 
 const style = document.createElement('style');
 const fixture = document.createElement('main');
 const start = '2026-12-01T09:00:00Z';
+const browserCommands = commands as unknown as {
+  emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+};
 beforeAll(() => {
   defineCustomElement();
   style.textContent = tokensCss;
@@ -199,3 +202,25 @@ it('uses the disabled button surface for booked times', async () => {
     getComputedStyle(reference).backgroundColor,
   );
 });
+
+it.skipIf(!matchMedia('(hover: hover)').matches)(
+  'keeps the selected slot surface under its hover overlay',
+  async () => {
+    mount(start);
+    const selected = slot('10:00');
+    await expect.element(selected).toHaveAttribute('aria-pressed', 'true');
+    try {
+      await parkPointer();
+      await browserCommands.emulateReducedMotion('reduce');
+      const { backgroundColor } = getComputedStyle(selected.element());
+      await userEvent.hover(selected.element());
+      await expect
+        .poll(() => getComputedStyle(selected.element()).backgroundImage)
+        .not.toBe('none');
+      expect(getComputedStyle(selected.element()).backgroundColor).toBe(backgroundColor);
+    } finally {
+      await parkPointer();
+      await browserCommands.emulateReducedMotion(null);
+    }
+  },
+);

@@ -66,7 +66,7 @@ header h2 {
 }
 
 @media (hover: hover) {
-  [part="slot"]:hover:not(:disabled) {
+  [part="slot"]:hover:not(:disabled, [aria-pressed="true"]) {
     border-color: var(--ki-button-outline-hover-border);
     background-color: var(--ki-button-outline-hover-bg);
     color: var(--ki-button-outline-hover-fg);
