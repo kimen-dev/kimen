@@ -29,7 +29,7 @@ stylesheet is available at `@kimen/tokens/css/anchor-button.css`.
   padding, state layers and the focus ring. The pressed dip respects reduced
   motion, and forced colors use the system palette. The anchor uses size-token
   geometry, including compact and touch density and the extended pointer target,
-  and an immediate pressed dip.
+  and the same hover, focus and press transitions as the button.
 - Disabled, loading and toggle belong to action controls. This stylesheet
   styles navigation links.
 
@@ -41,7 +41,7 @@ stylesheet is available at `@kimen/tokens/css/anchor-button.css`.
 | Keyboard path | S2, S5 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | N/A | Native links navigate and never participate in form submission. |
-| Theming | S6, S7 | |
+| Theming | S6, S7, S8 | |
 
 ## Gherkin scenarios
 
@@ -96,4 +96,11 @@ Feature: Native navigation with the Kimen button appearance
     When the reader uses a control in that region
     Then the link and button have the same painted height
     And a small link in a touch region can be reached outside its painted box
+
+  # S8
+  Scenario: The link follows the button's motion settings
+    Given a link and a Kimen button with the same appearance
+    When the reader changes their motion preference
+    Then both use the same transitions when motion is permitted
+    And both update immediately when reduced motion is requested
 ```

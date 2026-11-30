@@ -9,6 +9,9 @@ const ANCHOR_BUTTON_SHARED_TOKENS = new Set([
   // The density sizing and hit area mirror ki-button.css and ki-button.surface.css.
   '--ki-density-control-offset',
   '--ki-density-target-min',
+  // The micro-motion mirrors ki-button.surface.css.
+  '--ki-motion-duration-fast',
+  '--ki-motion-easing-out',
 ]);
 const ANCHOR_BUTTON_MEDIA = new Set([
   '@media (hover: hover)',

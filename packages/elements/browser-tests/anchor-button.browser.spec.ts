@@ -14,7 +14,7 @@ import { buttonSizes, buttonVariants } from './visual/fixtures';
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
-  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+  emulateReducedMotion: (value: 'no-preference' | 'reduce' | null) => Promise<void>;
   nativeAnchorWithoutJavaScript: (css: string) => Promise<{
     appearance: [display: string, decoration: string, fill: string];
     destination: string;
@@ -362,14 +362,42 @@ it.each(contexts)(
 
 it('S5 scales to 0.98 when motion is permitted', async () => {
   const { native, control } = await mount(region(), 'primary');
-  await whilePressed('#native-cta', () => {
-    expect(new DOMMatrix(getComputedStyle(native).transform).a).toBeCloseTo(0.98, 4);
-  });
-  await whilePressed('#reference-cta [part="button"]', async () => {
-    await expect
-      .poll(() => new DOMMatrix(getComputedStyle(control).transform).a)
-      .toBeCloseTo(0.98, 4);
-  });
+  try {
+    await browserCommands.emulateReducedMotion('no-preference');
+    await whilePressed('#native-cta', async () => {
+      await expect
+        .poll(() => new DOMMatrix(getComputedStyle(native).transform).a)
+        .toBeCloseTo(0.98, 4);
+    });
+    await whilePressed('#reference-cta [part="button"]', async () => {
+      await expect
+        .poll(() => new DOMMatrix(getComputedStyle(control).transform).a)
+        .toBeCloseTo(0.98, 4);
+    });
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it.each(['onmars', 'material3'])('S8 follows button motion in %s', async (theme) => {
+  const { native, control } = await mount(region(theme), 'primary');
+  const transition = (element: HTMLElement) => {
+    const { transitionDuration, transitionProperty, transitionTimingFunction } =
+      getComputedStyle(element);
+    return { transitionDuration, transitionProperty, transitionTimingFunction };
+  };
+  try {
+    await browserCommands.emulateReducedMotion('no-preference');
+    await expect.poll(() => transition(control).transitionDuration).not.toBe('0s');
+    expect(transition(control).transitionProperty).toBe('background-color, box-shadow, transform');
+    expect(transition(native)).toEqual(transition(control));
+
+    await browserCommands.emulateReducedMotion('reduce');
+    await expect.poll(() => transition(control).transitionDuration).toBe('0s');
+    await expect.poll(() => transition(native).transitionDuration).toBe('0s');
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
 });
 
 it('S5 S6 matches a native link button in forced colors', async () => {

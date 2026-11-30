@@ -401,6 +401,12 @@ a[href][data-ki-button]:where(:active:not([data-ki-button="outline"])) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  a[href][data-ki-button] {
+    transition-duration: var(--ki-motion-duration-fast);
+    transition-property: background-color, box-shadow, transform;
+    transition-timing-function: var(--ki-motion-easing-out);
+  }
+
   a[href][data-ki-button]:where(:active) {
     transform: scale(0.98);
   }

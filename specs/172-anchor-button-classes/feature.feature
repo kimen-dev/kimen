@@ -48,3 +48,10 @@ Feature: Native navigation with the Kimen button appearance
     When the reader uses a control in that region
     Then the link and button have the same painted height
     And a small link in a touch region can be reached outside its painted box
+
+  # S8
+  Scenario: The link follows the button's motion settings
+    Given a link and a Kimen button with the same appearance
+    When the reader changes their motion preference
+    Then both use the same transitions when motion is permitted
+    And both update immediately when reduced motion is requested
