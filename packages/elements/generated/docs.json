@@ -33910,6 +33910,10 @@
           "docs": "Destination URL. Relative paths and fragments use native anchor resolution.",
           "docsTags": [
             {
+              "name": "catalogRequired",
+              "text": "Required for the generated control in guarded specs."
+            },
+            {
               "name": "format",
               "text": "url"
             }

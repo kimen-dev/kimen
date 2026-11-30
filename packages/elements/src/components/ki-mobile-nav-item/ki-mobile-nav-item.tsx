@@ -35,6 +35,7 @@ export class KiMobileNavItem {
 
   /**
    * Destination URL. Relative paths and fragments use native anchor resolution.
+   * @catalogRequired Required for the generated control in guarded specs.
    * @format url
    */
   @Prop() href?: string;

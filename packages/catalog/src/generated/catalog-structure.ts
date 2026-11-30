@@ -1224,7 +1224,7 @@ export const catalogStructure: Catalog = {
         "count": {"type":"number","description":""},
         "count-label": {"type":"string","description":"","default":"{count} new"},
         "current": {"type":"boolean","description":"","default":false},
-        "href": {"type":"string","description":"","format":"url"},
+        "href": {"type":"string","description":"","required":true,"format":"url"},
         "icon-name": {"type":"string","description":"","required":true}
       },
       "slots": {

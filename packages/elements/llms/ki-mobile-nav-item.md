@@ -69,7 +69,7 @@ badge and is announced as “Inbox, 125 unread”. A zero count hides the badge.
 - `count` (number | undefined): Optional count of new items. Only finite counts of at least one are shown. The painted count is abbreviated above 99.
 - `count-label` (string, default '{count} new'): Localized suffix for the link name. Use {count} for the full rounded count.
 - `current` (boolean, default false): Marks this link as the current page.
-- `href` (string | undefined, URL): Destination URL. Relative paths and fragments use native anchor resolution.
+- `href` (string | undefined, required, URL): Destination URL. Relative paths and fragments use native anchor resolution.
 - `icon-name` (string, required): Registered icon name. The visible destination text supplies the link name.
 
 ## Slots

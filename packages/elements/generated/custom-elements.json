@@ -27686,6 +27686,8 @@
                 "text": "string | undefined"
               },
               "description": "Destination URL. Relative paths and fragments use native anchor resolution.",
+              "required": true,
+              "catalogRequired": true,
               "format": "url"
             },
             {
@@ -27744,6 +27746,7 @@
               "description": "Destination URL. Relative paths and fragments use native anchor resolution.",
               "attribute": "href",
               "reflects": false,
+              "required": true,
               "format": "url"
             },
             {

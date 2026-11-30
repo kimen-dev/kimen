@@ -2858,6 +2858,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly href: {
           readonly type: "string";
           readonly description: "Destination URL. Relative paths and fragments use native anchor resolution.";
+          readonly required: true;
           readonly format: "url";
         };
         readonly "icon-name": {

@@ -2708,6 +2708,7 @@ export namespace Components {
         "current": boolean;
         /**
           * Destination URL. Relative paths and fragments use native anchor resolution.
+          * @catalogRequired Required for the generated control in guarded specs.
           * @format url
          */
         "href"?: string;
@@ -10163,6 +10164,7 @@ declare namespace LocalJSX {
         "current"?: boolean;
         /**
           * Destination URL. Relative paths and fragments use native anchor resolution.
+          * @catalogRequired Required for the generated control in guarded specs.
           * @format url
          */
         "href"?: string;
