@@ -1,8 +1,10 @@
 // @spec:185-ki-data-table
 import { type ActionEvent, renderUiSpec } from '@kimen/catalog';
 import { afterEach, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { createKimenSurfaceResource } from '../src/index.js';
 
+const frameTitle = 'DataTable surface';
 const props = {
   caption: 'Deployments',
   columns: '[{"key":"service","label":"Service","type":"text"}]',
@@ -19,6 +21,7 @@ afterEach(() => {
 async function surfacePage(): Promise<HTMLElement> {
   const iframe = document.createElement('iframe');
   frame = iframe;
+  iframe.title = frameTitle;
   iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
   iframe.srcdoc = createKimenSurfaceResource('data-table').text;
   document.body.append(iframe);
@@ -45,18 +48,12 @@ it('S16 a guarded spec renders a real grid and reports its declared selection an
     { surface, onAction },
   );
   expect(outcome.ok).toBe(true);
-  const grid = surface.querySelector('ki-data-table');
-  const content = () => grid?.shadowRoot?.querySelector('table[role="grid"]');
-  await expect
-    .poll(() => content()?.querySelector('th[scope="row"]')?.textContent)
-    .toBe('Billing API');
-  const checkbox = () => content()?.querySelector<HTMLElement>('tbody ki-checkbox');
-  await expect.poll(() => !!checkbox()?.shadowRoot?.querySelector('input')).toBe(true);
-  checkbox()?.click();
-  const activate = () =>
-    content()?.querySelector('tbody ki-button')?.shadowRoot?.querySelector('button');
-  await expect.poll(() => !!activate()).toBe(true);
-  activate()?.click();
+  const grid = page
+    .frameLocator(page.getByTitle(frameTitle))
+    .getByRole('grid', { name: 'Deployments' });
+  const header = grid.getByRole('rowheader', { name: 'Billing API', exact: true });
+  await grid.getByRole('checkbox', { name: 'Select Billing API', exact: true }).click();
+  await header.getByRole('button', { name: 'Billing API', exact: true }).click();
   expect(onAction.mock.calls.map(([event]) => [event.action, event.data])).toEqual([
     ['selected', { keys: ['api'] }],
     ['inspect', { key: 'api' }],

@@ -384,7 +384,7 @@ it('S9: viewport keys move across several compact rows after a tall record', asy
 });
 
 it('S9: arrows navigate from a focused row-header button without adding a tab stop', async () => {
-  mount({ activatable: true });
+  mount({ activatable: true, selectable: true });
   const after = document.createElement('input');
   fixture.appendChild(after);
   await grid().getByRole('button', { name: 'Billing API' }).click();
@@ -415,8 +415,11 @@ it('S12: Escape returns to the row menu trigger and Tab leaves the grid', async 
 it('S13: uses the record key to name an activation button for an empty trend', async () => {
   const element = mount({
     activatable: true,
-    columns: [{ key: 'trend', label: 'Trend', type: 'trend' }],
-    rows: [{ id: 'api', trend: [] }],
+    columns: [
+      { key: 'trend', label: 'Trend', type: 'trend' },
+      { key: 'deployment', label: 'Deployment' },
+    ],
+    rows: [{ id: 'api', trend: [], deployment: 'Billing API' }],
   });
   const activation = report(element, 'ki-row-activate');
   const header = grid().getByRole('rowheader', { name: 'api', exact: true });

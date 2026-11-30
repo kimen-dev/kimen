@@ -871,9 +871,10 @@ export class KiDataTable {
                     class="ki-table-selection"
                     {...this.cellProps(0, 0, 'selection', current)}
                   >
+                    {/* Write the attribute on each control host to exclude its shadow tree from Tab. */}
                     <ki-checkbox
                       size="sm"
-                      tabIndex={-1}
+                      tabindex="-1"
                       aria-label={this.selectAllLabel}
                       disabled={!view.rows.length}
                       checked={checkedPage}
@@ -954,7 +955,7 @@ export class KiDataTable {
                       >
                         <ki-checkbox
                           size="sm"
-                          tabIndex={-1}
+                          tabindex="-1"
                           aria-label={fill(this.rowSelectionLabel, { row: name })}
                           checked={selected.has(row.id)}
                           onChange={() => {
@@ -988,7 +989,7 @@ export class KiDataTable {
                               type="button"
                               size="sm"
                               variant="quaternary"
-                              tabIndex={-1}
+                              tabindex="-1"
                               onClick={() => this.rowActivate.emit({ key: row.id })}
                             >
                               {typeof value === 'string' ? label : (value ?? label)}
@@ -1005,7 +1006,7 @@ export class KiDataTable {
                           id={actionId}
                           variant="quaternary"
                           size="xs"
-                          tabIndex={-1}
+                          tabindex="-1"
                           label={fill(this.rowActionsLabel, { row: name })}
                         >
                           <ki-icon name="ellipsis" aria-hidden="true" />
