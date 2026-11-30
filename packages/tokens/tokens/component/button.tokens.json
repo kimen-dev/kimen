@@ -8,7 +8,7 @@
         },
         "padding-inline": {
           "$value": "{ki.space.sm}",
-          "$description": "dimension used by the button component for xs padding inline."
+          "$description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px)."
         },
         "gap": {
           "$value": "{ki.space.xs}",
@@ -46,7 +46,7 @@
         },
         "padding-inline": {
           "$value": "{ki.space.md}",
-          "$description": "dimension used by the button component for sm padding inline."
+          "$description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px)."
         },
         "gap": {
           "$value": "{ki.space.sm}",
@@ -84,7 +84,7 @@
         },
         "padding-inline": {
           "$value": "{ki.space.lg}",
-          "$description": "dimension used by the button component for md padding inline."
+          "$description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px)."
         },
         "gap": {
           "$value": "{ki.space.sm}",
@@ -122,7 +122,7 @@
         },
         "padding-inline": {
           "$value": "{ki.space.xl}",
-          "$description": "dimension used by the button component for lg padding inline."
+          "$description": "Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px)."
         },
         "gap": {
           "$value": "{ki.space.sm}",
@@ -160,7 +160,7 @@
         },
         "padding-inline": {
           "$value": "{ki.space.2xl}",
-          "$description": "Inline padding at size xl (14px)."
+          "$description": "Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px)."
         },
         "gap": {
           "$value": "{ki.space.md}",
@@ -201,7 +201,7 @@
       },
       "padding-block": {
         "$value": "{ki.space.xs}",
-        "$description": "4px block padding shared across button sizes."
+        "$description": "Block inset from the outer edge to the content (4px), including the border."
       },
       "label-padding-inline": {
         "$value": "{ki.space.xs}",
@@ -1356,7 +1356,7 @@
       },
       "border-width": {
         "$value": "{ki.size.border.hairline}",
-        "$description": "Width of the button border (1px when enabled)."
+        "$description": "Border width (1px when enabled), drawn inside the padding so the label stays in place."
       },
       "outline": {
         "rest": {

@@ -85222,7 +85222,7 @@
           "--ki-button-border-width": {
             "default": "1px",
             "deprecatedSince": null,
-            "description": "Width of the button border (1px when enabled).",
+            "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
             "replacement": null,
             "required": false,
             "type": null
@@ -85812,7 +85812,7 @@
           "--ki-button-lg-padding-inline": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the button component for lg padding inline.",
+            "description": "Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px).",
             "replacement": null,
             "required": false,
             "type": null
@@ -85884,7 +85884,7 @@
           "--ki-button-md-padding-inline": {
             "default": "0.625rem",
             "deprecatedSince": null,
-            "description": "dimension used by the button component for md padding inline.",
+            "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
             "replacement": null,
             "required": false,
             "type": null
@@ -85980,7 +85980,7 @@
           "--ki-button-padding-block": {
             "default": "0.25rem",
             "deprecatedSince": null,
-            "description": "4px block padding shared across button sizes.",
+            "description": "Block inset from the outer edge to the content (4px), including the border.",
             "replacement": null,
             "required": false,
             "type": null
@@ -87092,7 +87092,7 @@
           "--ki-button-sm-padding-inline": {
             "default": "0.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the button component for sm padding inline.",
+            "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
             "replacement": null,
             "required": false,
             "type": null
@@ -87580,7 +87580,7 @@
           "--ki-button-xl-padding-inline": {
             "default": "0.875rem",
             "deprecatedSince": null,
-            "description": "Inline padding at size xl (14px).",
+            "description": "Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px).",
             "replacement": null,
             "required": false,
             "type": null
@@ -87652,7 +87652,7 @@
           "--ki-button-xs-padding-inline": {
             "default": "0.375rem",
             "deprecatedSince": null,
-            "description": "dimension used by the button component for xs padding inline.",
+            "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
             "replacement": null,
             "required": false,
             "type": null
@@ -88750,7 +88750,7 @@
           "--ki-chip-grip-inset": {
             "default": "0.25rem",
             "deprecatedSince": null,
-            "description": "Leading inset for the reorder grip.",
+            "description": "Leading inset from the inner border edge to the reorder grip.",
             "replacement": null,
             "required": false,
             "type": null
@@ -88846,7 +88846,7 @@
           "--ki-chip-inset": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "Default inline padding of a compact pill.",
+            "description": "Default compact pill inline padding, measured from the inner edge of the border.",
             "replacement": null,
             "required": false,
             "type": null
@@ -88854,7 +88854,7 @@
           "--ki-chip-inset-action": {
             "default": "0.25rem",
             "deprecatedSince": null,
-            "description": "Trailing inset beside a pill action.",
+            "description": "Trailing inset from the inner border edge beside a pill action.",
             "replacement": null,
             "required": false,
             "type": null
@@ -88862,7 +88862,7 @@
           "--ki-chip-inset-sm": {
             "default": "0.5rem",
             "deprecatedSince": null,
-            "description": "Small inline padding of a compact pill.",
+            "description": "Small compact pill inline padding, measured from the inner edge of the border.",
             "replacement": null,
             "required": false,
             "type": null
@@ -102923,7 +102923,7 @@
           "--ki-sources-summary-border-width": {
             "default": "1px",
             "deprecatedSince": null,
-            "description": "Edge width of the source-count control.",
+            "description": "Border width drawn inside the source-count control's padding.",
             "replacement": null,
             "required": false,
             "type": null
@@ -103019,7 +103019,7 @@
           "--ki-sources-summary-padding-inline": {
             "default": "0.5rem",
             "deprecatedSince": null,
-            "description": "Inline inset of the source-count control.",
+            "description": "Border-inclusive inline inset. The count adds --ki-sources-summary-label-padding-inline at the start.",
             "replacement": null,
             "required": false,
             "type": null
@@ -109886,5 +109886,5 @@
       }
     }
   },
-  "surfaceSha256": "df8eda4acfc7d75a9d8c7cfc65824ccb9c2a93943eb3857179cbdfb4bf458e13"
+  "surfaceSha256": "56d1f68a3709202dd7624742ee35935d1709acb9d9602e8c56835f97e61fc06b"
 }

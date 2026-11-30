@@ -3713,7 +3713,7 @@
             },
             {
               "name": "--ki-button-border-width",
-              "description": "Width of the button border (1px when enabled).",
+              "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
               "default": "var(--ki-size-border-hairline)",
               "material3Default": "0.0625rem"
             },
@@ -4005,7 +4005,7 @@
             },
             {
               "name": "--ki-button-lg-padding-inline",
-              "description": "dimension used by the button component for lg padding inline.",
+              "description": "Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-xl)"
             },
             {
@@ -4051,7 +4051,7 @@
             },
             {
               "name": "--ki-button-md-padding-inline",
-              "description": "dimension used by the button component for md padding inline.",
+              "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-lg)"
             },
             {
@@ -4113,7 +4113,7 @@
             },
             {
               "name": "--ki-button-padding-block",
-              "description": "4px block padding shared across button sizes.",
+              "description": "Block inset from the outer edge to the content (4px), including the border.",
               "default": "var(--ki-space-xs)"
             },
             {
@@ -4851,7 +4851,7 @@
             },
             {
               "name": "--ki-button-sm-padding-inline",
-              "description": "dimension used by the button component for sm padding inline.",
+              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-md)"
             },
             {
@@ -5183,7 +5183,7 @@
             },
             {
               "name": "--ki-button-xl-padding-inline",
-              "description": "Inline padding at size xl (14px).",
+              "description": "Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-2xl)"
             },
             {
@@ -5229,7 +5229,7 @@
             },
             {
               "name": "--ki-button-xs-padding-inline",
-              "description": "dimension used by the button component for xs padding inline.",
+              "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-sm)"
             },
             {
@@ -9021,7 +9021,7 @@
             },
             {
               "name": "--ki-chip-grip-inset",
-              "description": "Leading inset for the reorder grip.",
+              "description": "Leading inset from the inner border edge to the reorder grip.",
               "default": "var(--ki-control-compact-pill-inset-action)"
             },
             {
@@ -9061,17 +9061,17 @@
             },
             {
               "name": "--ki-chip-inset",
-              "description": "Default inline padding of a compact pill.",
+              "description": "Default compact pill inline padding, measured from the inner edge of the border.",
               "default": "var(--ki-control-compact-pill-inset)"
             },
             {
               "name": "--ki-chip-inset-action",
-              "description": "Trailing inset beside a pill action.",
+              "description": "Trailing inset from the inner border edge beside a pill action.",
               "default": "var(--ki-control-compact-pill-inset-action)"
             },
             {
               "name": "--ki-chip-inset-sm",
-              "description": "Small inline padding of a compact pill.",
+              "description": "Small compact pill inline padding, measured from the inner edge of the border.",
               "default": "var(--ki-control-compact-pill-inset-sm)"
             },
             {
@@ -12459,7 +12459,7 @@
             },
             {
               "name": "--ki-button-border-width",
-              "description": "Width of the button border (1px when enabled).",
+              "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
               "default": "var(--ki-size-border-hairline)",
               "material3Default": "0.0625rem"
             },
@@ -12691,7 +12691,7 @@
             },
             {
               "name": "--ki-button-lg-padding-inline",
-              "description": "dimension used by the button component for lg padding inline.",
+              "description": "Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-xl)"
             },
             {
@@ -12737,7 +12737,7 @@
             },
             {
               "name": "--ki-button-md-padding-inline",
-              "description": "dimension used by the button component for md padding inline.",
+              "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-lg)"
             },
             {
@@ -12799,7 +12799,7 @@
             },
             {
               "name": "--ki-button-padding-block",
-              "description": "4px block padding shared across button sizes.",
+              "description": "Block inset from the outer edge to the content (4px), including the border.",
               "default": "var(--ki-space-xs)"
             },
             {
@@ -13349,7 +13349,7 @@
             },
             {
               "name": "--ki-button-sm-padding-inline",
-              "description": "dimension used by the button component for sm padding inline.",
+              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-md)"
             },
             {
@@ -13597,7 +13597,7 @@
             },
             {
               "name": "--ki-button-xl-padding-inline",
-              "description": "Inline padding at size xl (14px).",
+              "description": "Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-2xl)"
             },
             {
@@ -13643,7 +13643,7 @@
             },
             {
               "name": "--ki-button-xs-padding-inline",
-              "description": "dimension used by the button component for xs padding inline.",
+              "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
               "default": "var(--ki-space-sm)"
             },
             {
@@ -20417,7 +20417,7 @@
             },
             {
               "name": "--ki-button-border-width",
-              "description": "Width of the button border (1px when enabled).",
+              "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
               "default": "var(--ki-size-border-hairline)",
               "material3Default": "0.0625rem"
             },
@@ -37640,7 +37640,7 @@
             },
             {
               "name": "--ki-sources-summary-border-width",
-              "description": "Edge width of the source-count control.",
+              "description": "Border width drawn inside the source-count control's padding.",
               "default": "var(--ki-size-border-hairline)",
               "material3Default": "var(--ki-space-zero)"
             },
@@ -37708,7 +37708,7 @@
             },
             {
               "name": "--ki-sources-summary-padding-inline",
-              "description": "Inline inset of the source-count control.",
+              "description": "Border-inclusive inline inset. The count adds --ki-sources-summary-label-padding-inline at the start.",
               "default": "var(--ki-space-md)",
               "material3Default": "var(--ki-space-zero)"
             },

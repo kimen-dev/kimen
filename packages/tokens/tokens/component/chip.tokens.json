@@ -15,19 +15,19 @@
       },
       "inset": {
         "$value": "{ki.control.compact-pill.inset}",
-        "$description": "Default inline padding of a compact pill."
+        "$description": "Default compact pill inline padding, measured from the inner edge of the border."
       },
       "inset-sm": {
         "$value": "{ki.control.compact-pill.inset-sm}",
-        "$description": "Small inline padding of a compact pill."
+        "$description": "Small compact pill inline padding, measured from the inner edge of the border."
       },
       "inset-action": {
         "$value": "{ki.control.compact-pill.inset-action}",
-        "$description": "Trailing inset beside a pill action."
+        "$description": "Trailing inset from the inner border edge beside a pill action."
       },
       "grip-inset": {
         "$value": "{ki.control.compact-pill.inset-action}",
-        "$description": "Leading inset for the reorder grip."
+        "$description": "Leading inset from the inner border edge to the reorder grip."
       },
       "gap": {
         "$value": "{ki.control.compact-pill.gap}",

@@ -230,7 +230,7 @@
       "--ki-sources-summary-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Edge width of the source-count control.",
+        "description": "Border width drawn inside the source-count control's padding.",
         "replacement": null,
         "required": false,
         "type": null
@@ -326,7 +326,7 @@
       "--ki-sources-summary-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Inline inset of the source-count control.",
+        "description": "Border-inclusive inline inset. The count adds --ki-sources-summary-label-padding-inline at the start.",
         "replacement": null,
         "required": false,
         "type": null

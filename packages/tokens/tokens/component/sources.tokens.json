@@ -23,11 +23,11 @@
       },
       "summary-border-width": {
         "$value": "{ki.size.border.hairline}",
-        "$description": "Edge width of the source-count control."
+        "$description": "Border width drawn inside the source-count control's padding."
       },
       "summary-padding-inline": {
         "$value": "{ki.space.md}",
-        "$description": "Inline inset of the source-count control."
+        "$description": "Border-inclusive inline inset. The count adds --ki-sources-summary-label-padding-inline at the start."
       },
       "summary-label-padding-inline": {
         "$value": "{ki.space.xs}",

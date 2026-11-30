@@ -78,7 +78,7 @@
       "--ki-button-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Width of the button border (1px when enabled).",
+        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
         "replacement": null,
         "required": false,
         "type": null
@@ -446,7 +446,7 @@
       "--ki-button-lg-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for lg padding inline.",
+        "description": "Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -518,7 +518,7 @@
       "--ki-button-md-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for md padding inline.",
+        "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -614,7 +614,7 @@
       "--ki-button-padding-block": {
         "default": null,
         "deprecatedSince": null,
-        "description": "4px block padding shared across button sizes.",
+        "description": "Block inset from the outer edge to the content (4px), including the border.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1438,7 +1438,7 @@
       "--ki-button-sm-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for sm padding inline.",
+        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1798,7 +1798,7 @@
       "--ki-button-xl-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Inline padding at size xl (14px).",
+        "description": "Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1870,7 +1870,7 @@
       "--ki-button-xs-padding-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the button component for xs padding inline.",
+        "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
         "replacement": null,
         "required": false,
         "type": null

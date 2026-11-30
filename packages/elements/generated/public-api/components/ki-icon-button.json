@@ -118,7 +118,7 @@
       "--ki-button-border-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Width of the button border (1px when enabled).",
+        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
         "replacement": null,
         "required": false,
         "type": null

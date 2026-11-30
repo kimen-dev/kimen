@@ -80,7 +80,7 @@ None.
 ## Other CSS custom properties
 
 - `--ki-button-backdrop-filter`: Complete backdrop filter for button and icon-button variants; none in onmars v2. Default: `var(--ki-effect-component-backdrop-filter)`.
-- `--ki-button-border-width`: Width of the button border (1px when enabled). Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
 - `--ki-button-focus-ring-color`: color used by the button component for focus ring color. Default: `var(--ki-focus-ring-color)`.
 - `--ki-button-focus-ring-offset`: dimension used by the button component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.
 - `--ki-button-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: `var(--ki-focus-primary)`.
@@ -120,7 +120,7 @@ None.
 - `--ki-button-lg-icon-size`: dimension used by the button component for lg icon size. Default: `var(--ki-space-5xl)`.
 - `--ki-button-lg-line-height`: dimension used by the button component for lg line height. Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-button-lg-min-target`: dimension used by the button component for lg min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-lg-padding-inline`: dimension used by the button component for lg padding inline. Default: `var(--ki-space-xl)`.
+- `--ki-button-lg-padding-inline`: Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-xl)`.
 - `--ki-button-lg-radius`: Corner radius for lg buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-lg-spinner-size`: 20px loading spinner for lg buttons. It takes the place of the button content. Default: `var(--ki-space-5xl)`.
 - `--ki-button-md-font-size`: dimension used by the button component for md font size. Default: `var(--ki-typography-size-body-1)`.
@@ -129,10 +129,10 @@ None.
 - `--ki-button-md-icon-size`: dimension used by the button component for md icon size. Default: `var(--ki-space-4xl)`.
 - `--ki-button-md-line-height`: dimension used by the button component for md line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-button-md-min-target`: dimension used by the button component for md min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-md-padding-inline`: dimension used by the button component for md padding inline. Default: `var(--ki-space-lg)`.
+- `--ki-button-md-padding-inline`: Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-lg)`.
 - `--ki-button-md-radius`: Corner radius for md buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-md-spinner-size`: 18px loading spinner for md buttons. It takes the place of the button content. Default: `var(--ki-space-4xl)`.
-- `--ki-button-padding-block`: 4px block padding shared across button sizes. Default: `var(--ki-space-xs)`.
+- `--ki-button-padding-block`: Block inset from the outer edge to the content (4px), including the border. Default: `var(--ki-space-xs)`.
 - `--ki-button-primary-danger-hover-bg`: Fill of the danger primary button on hover. The overlay supplies the visible hover change. Default: `var(--ki-surface-danger-high-em)`.
 - `--ki-button-primary-danger-hover-border`: Top and inline border color of the danger primary button on hover. Transparent in Onmars v2. Default: onmars `var(--ki-outline-primary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-button-primary-danger-hover-fg`: color used by the button component for primary danger hover foreground. Default: `var(--ki-text-primary-on-danger)`.
@@ -211,7 +211,7 @@ None.
 - `--ki-button-sm-icon-size`: dimension used by the button component for sm icon size. Default: `var(--ki-space-3xl)`.
 - `--ki-button-sm-line-height`: dimension used by the button component for sm line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-button-sm-min-target`: dimension used by the button component for sm min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-sm-padding-inline`: dimension used by the button component for sm padding inline. Default: `var(--ki-space-md)`.
+- `--ki-button-sm-padding-inline`: Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-md)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-sm-spinner-size`: 16px loading spinner for sm buttons. It takes the place of the button content. Default: `var(--ki-space-3xl)`.
 - `--ki-button-spinner-duration`: duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. Default: `1600ms`.
@@ -256,7 +256,7 @@ None.
 - `--ki-button-xl-icon-size`: dimension used by the button component for xl icon size. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xl-line-height`: dimension used by the button component for xl line height. Default: `var(--ki-typography-line-height-title-2)`.
 - `--ki-button-xl-min-target`: dimension used by the button component for xl min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-xl-padding-inline`: Inline padding at size xl (14px). Default: `var(--ki-space-2xl)`.
+- `--ki-button-xl-padding-inline`: Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-2xl)`.
 - `--ki-button-xl-radius`: Corner radius for xl buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xl-spinner-size`: 24px loading spinner for xl buttons. It takes the place of the button content. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
@@ -265,7 +265,7 @@ None.
 - `--ki-button-xs-icon-size`: Icon size at size xs (14px). Default: `var(--ki-space-2xl)`.
 - `--ki-button-xs-line-height`: dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-button-xs-min-target`: dimension used by the button component for xs min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-xs-padding-inline`: dimension used by the button component for xs padding inline. Default: `var(--ki-space-sm)`.
+- `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xs-spinner-size`: 14px loading spinner for xs buttons. It takes the place of the button content. Default: `var(--ki-space-2xl)`.
 - `--ki-copy-button-success-bg`: Contrast ground for the success glyph on filled primary copy buttons. Default: `var(--ki-surface-success-low-em)`.

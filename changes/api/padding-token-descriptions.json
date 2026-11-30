@@ -1,0 +1,50 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-button/cssProperties/--ki-button-border-width": "34891076b8a49d26abda83a64cc07bc3bd15638757d8ac9574eb38ffb071fe56",
+    "/packages/@kimen~1elements/components/ki-button/cssProperties/--ki-button-lg-padding-inline": "38413f7b1fbdfde1a606d6032876b8ab8b2be89ccab107ec852df024976f9a98",
+    "/packages/@kimen~1elements/components/ki-button/cssProperties/--ki-button-md-padding-inline": "1879271ca15803e7ced0e15a19c0efecfd1b4c178f2280e71a4f24ddef62dd07",
+    "/packages/@kimen~1elements/components/ki-button/cssProperties/--ki-button-padding-block": "c4b49d708839d162876f3f6e1f858405e29ba463a2c0e4040da10a73467124b3",
+    "/packages/@kimen~1elements/components/ki-button/cssProperties/--ki-button-sm-padding-inline": "0ab5624a4c3a5ea143874c92af71e9b3e2256dcbb98b63dc494cd587da155565",
+    "/packages/@kimen~1elements/components/ki-button/cssProperties/--ki-button-xl-padding-inline": "3e6a0ae7837a1f7874aaf191624f9792932262068707d9c30d14b3f5151af4e7",
+    "/packages/@kimen~1elements/components/ki-button/cssProperties/--ki-button-xs-padding-inline": "ed24f7599ad8f9bafd8978acd41e3c1b24f112c98f975e4009912f10bdd5b887",
+    "/packages/@kimen~1elements/components/ki-chip/cssProperties/--ki-chip-grip-inset": "d7743f00ee37cbbef6e83d68397cc5970fc18626c67304f7b2040224a3f2f50f",
+    "/packages/@kimen~1elements/components/ki-chip/cssProperties/--ki-chip-inset": "43a0c647e494be342844b032824fb61bb0f24dbe493d6c39b3c71bc407d7d99c",
+    "/packages/@kimen~1elements/components/ki-chip/cssProperties/--ki-chip-inset-action": "76f2c826d4a8512605d8128e71754fe82288c88f3e26896978358aa228029a41",
+    "/packages/@kimen~1elements/components/ki-chip/cssProperties/--ki-chip-inset-sm": "d1e2c10c778e6f0583220de813d494ded60678617bd21d5049535dc6cb87e3f8",
+    "/packages/@kimen~1elements/components/ki-copy-button/cssProperties/--ki-button-border-width": "34891076b8a49d26abda83a64cc07bc3bd15638757d8ac9574eb38ffb071fe56",
+    "/packages/@kimen~1elements/components/ki-copy-button/cssProperties/--ki-button-lg-padding-inline": "38413f7b1fbdfde1a606d6032876b8ab8b2be89ccab107ec852df024976f9a98",
+    "/packages/@kimen~1elements/components/ki-copy-button/cssProperties/--ki-button-md-padding-inline": "1879271ca15803e7ced0e15a19c0efecfd1b4c178f2280e71a4f24ddef62dd07",
+    "/packages/@kimen~1elements/components/ki-copy-button/cssProperties/--ki-button-padding-block": "c4b49d708839d162876f3f6e1f858405e29ba463a2c0e4040da10a73467124b3",
+    "/packages/@kimen~1elements/components/ki-copy-button/cssProperties/--ki-button-sm-padding-inline": "0ab5624a4c3a5ea143874c92af71e9b3e2256dcbb98b63dc494cd587da155565",
+    "/packages/@kimen~1elements/components/ki-copy-button/cssProperties/--ki-button-xl-padding-inline": "3e6a0ae7837a1f7874aaf191624f9792932262068707d9c30d14b3f5151af4e7",
+    "/packages/@kimen~1elements/components/ki-copy-button/cssProperties/--ki-button-xs-padding-inline": "ed24f7599ad8f9bafd8978acd41e3c1b24f112c98f975e4009912f10bdd5b887",
+    "/packages/@kimen~1elements/components/ki-icon-button/cssProperties/--ki-button-border-width": "34891076b8a49d26abda83a64cc07bc3bd15638757d8ac9574eb38ffb071fe56",
+    "/packages/@kimen~1elements/components/ki-sources/cssProperties/--ki-sources-summary-border-width": "092f33133f455620b44ad7366db781bceb945c268a636fe6781ce63741c246f1",
+    "/packages/@kimen~1elements/components/ki-sources/cssProperties/--ki-sources-summary-padding-inline": "03a2672c62c1e529ea68fe1560b1d57a3dce4675d9036f60b39084d25fbf426c",
+    "/packages/@kimen~1tokens/tokens/--ki-button-border-width/description": "e6ce45d01fae1934aac734abb76737f7f59b11a0cb2124c69e0c6b5c5a0291bb",
+    "/packages/@kimen~1tokens/tokens/--ki-button-lg-padding-inline/description": "5f98ad535fc5d37ecacc347475693a6f1eace4c5948384c30afee0d8e26e144e",
+    "/packages/@kimen~1tokens/tokens/--ki-button-md-padding-inline/description": "29267cf6d23489898e7f384252d5cb7beb2266e78220a494258e00c29d06aa09",
+    "/packages/@kimen~1tokens/tokens/--ki-button-padding-block": "13d5b0306fcfdb052c4d4c9c6c0743137d55968e7b6879aadcc3b2c721934417",
+    "/packages/@kimen~1tokens/tokens/--ki-button-sm-padding-inline/description": "bf10b85152b196f075cc901671e844faea9dc4f7421256fd80191aaf412b1f8b",
+    "/packages/@kimen~1tokens/tokens/--ki-button-xl-padding-inline/description": "84893ae702aee01f937fcc654ffadfdc692b020ee260190a626f9d55da0a4328",
+    "/packages/@kimen~1tokens/tokens/--ki-button-xs-padding-inline/description": "7a88196a39f688a5d1815d4ac54b2571a4e0483ad16e7e728d48ca8fe69c2cea",
+    "/packages/@kimen~1tokens/tokens/--ki-chip-grip-inset": "e36c95cae582fad9676a2283db3d74b930db1b44ecd292527f415e811d8e61b8",
+    "/packages/@kimen~1tokens/tokens/--ki-chip-inset": "e6938e18a5789e81ccda3d226e29fdb749fe662ef381c3c770e852368b993199",
+    "/packages/@kimen~1tokens/tokens/--ki-chip-inset-action": "cebeabfaee1fdb109938752c441f5fb9b35915666dd3e0ee1845973f95b04a2c",
+    "/packages/@kimen~1tokens/tokens/--ki-chip-inset-sm": "e52ca9458fbc62f69270a47088fa8268419d4f90616a84dce21740c5590d111a",
+    "/packages/@kimen~1tokens/tokens/--ki-sources-summary-border-width": "0707067ecece4a90f5213bda29566b0792234a097a82444016aa0350ec228685",
+    "/packages/@kimen~1tokens/tokens/--ki-sources-summary-padding-inline": "3d61b07ef30d721878696373452dffc8c62a9ea3fb0b20827dd031db50bdae3d"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Clarify padding and border descriptions on existing tokens. The gate binds these descriptions to token additions relative to its baseline.",
+  "release": "minor",
+  "schemaVersion": 2
+}

@@ -190,7 +190,7 @@
       "--ki-chip-grip-inset": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Leading inset for the reorder grip.",
+        "description": "Leading inset from the inner border edge to the reorder grip.",
         "replacement": null,
         "required": false,
         "type": null
@@ -254,7 +254,7 @@
       "--ki-chip-inset": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Default inline padding of a compact pill.",
+        "description": "Default compact pill inline padding, measured from the inner edge of the border.",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-chip-inset-action": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Trailing inset beside a pill action.",
+        "description": "Trailing inset from the inner border edge beside a pill action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -270,7 +270,7 @@
       "--ki-chip-inset-sm": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Small inline padding of a compact pill.",
+        "description": "Small compact pill inline padding, measured from the inner edge of the border.",
         "replacement": null,
         "required": false,
         "type": null
