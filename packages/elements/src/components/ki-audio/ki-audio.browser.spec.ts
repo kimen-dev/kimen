@@ -1,7 +1,8 @@
 // @spec:125-ki-audio
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { commands, page, server, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-audio.js';
 
@@ -9,13 +10,14 @@ const browser = commands as unknown as {
   emulateColorScheme: (scheme: 'light' | 'dark' | null) => Promise<void>;
   emulateForcedColors: (value: 'active' | 'none' | null) => Promise<void>;
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+  followScriptFreeLink: (kind: 'transcript') => Promise<{ registered: boolean }>;
 };
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = `${tokensCss}\n${material3Css}`;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -376,6 +378,117 @@ it('S9 renders the transcript URL as a named link', async () => {
 
   await expect.element(transcript).toHaveAttribute('href', '/ep4/transcript');
   await expect.element(transcript).toBeVisible();
+});
+
+it('S14 follows the authored transcript with JavaScript disabled', async () => {
+  expect(await browser.followScriptFreeLink('transcript')).toMatchObject({ registered: false });
+});
+
+it('S15 exposes only the authored transcript link with its own name and destination', async () => {
+  fixture.innerHTML = `<ki-audio title="Interview" transcript-href="#wrong">
+    <a slot="transcript" href="#interview" rel="help">Interview transcript</a>
+  </ki-audio><section id="interview">Interview transcript text</section>`;
+  const host = required(fixture.querySelector('ki-audio'));
+  const native = required(host.querySelector('a'));
+  await expect.poll(() => native.assignedSlot?.name).toBe('transcript');
+  expect(native.assignedSlot?.getRootNode()).toBe(host.shadowRoot);
+  expect(host.shadowRoot?.querySelector('a')).toBeNull();
+  expect(native.rel).toBe('help');
+  const link = page.getByRole('group', { name: 'Interview' }).getByRole('link');
+  await expect.element(link).toHaveAccessibleName('Interview transcript');
+  await expect.element(link).toHaveAttribute('href', '#interview');
+  const url = location.href;
+  try {
+    await link.click();
+    await expect.poll(() => location.hash).toBe('#interview');
+  } finally {
+    history.replaceState(history.state, '', url);
+  }
+});
+
+const transcriptTab =
+  server.browser === 'webkit' && server.platform === 'darwin' ? '{Alt>}{Tab}{/Alt}' : '{Tab}';
+
+it('S16 gives the authored transcript exactly one keyboard stop', async () => {
+  fixture.innerHTML = `<input aria-label="Before transcript">
+    <ki-audio transcript-href="#wrong"><a slot="transcript" href="#interview">Transcript</a></ki-audio>
+    <input aria-label="After transcript">`;
+  const native = required(fixture.querySelector('ki-audio > a'));
+  await expect.poll(() => native.assignedSlot?.name).toBe('transcript');
+  fixture.querySelector('input')?.focus();
+  await userEvent.keyboard(transcriptTab);
+  expect(document.activeElement).toBe(native);
+  expect(native.matches(':focus-visible')).toBe(true);
+  await userEvent.keyboard(transcriptTab);
+  expect(document.activeElement).toBe(fixture.querySelector('[aria-label="After transcript"]'));
+});
+
+function transcriptPaint(link: HTMLElement) {
+  const style = getComputedStyle(link);
+  return {
+    color: style.color,
+    fontSize: style.fontSize,
+    lineHeight: style.lineHeight,
+    underline: style.textDecorationLine,
+    thickness: style.textDecorationThickness,
+    offset: style.textUnderlineOffset,
+    targetHeight: link.getBoundingClientRect().height,
+    minInlineSize: style.minInlineSize,
+    outline: style.outlineStyle,
+    outlineColor: style.outlineColor,
+    outlineWidth: style.outlineWidth,
+    outlineOffset: style.outlineOffset,
+  };
+}
+
+it.each(['onmars', 'material3'])(
+  'S17 paints the authored and generated transcript links alike in %s',
+  async (theme) => {
+    await browser.emulateReducedMotion('reduce');
+    try {
+      fixture.innerHTML = `<div data-ki-theme="${theme}">
+        <input aria-label="Start">
+        <ki-audio transcript-href="#interview"></ki-audio>
+        <ki-audio><a slot="transcript" href="#interview">Read the transcript</a></ki-audio>
+      </div>`;
+      const native = required(fixture.querySelector<HTMLAnchorElement>('ki-audio > a'));
+      await expect.poll(() => native.assignedSlot?.name).toBe('transcript');
+      const host = required(fixture.querySelector<HTMLElement>('ki-audio[transcript-href]'));
+      const generated = part(host, 'transcript');
+      fixture.querySelector('input')?.focus();
+      await userEvent.keyboard(transcriptTab);
+      expect(host.shadowRoot?.activeElement).toBe(generated);
+      const focused = transcriptPaint(generated);
+      expect(focused.outline).toBe('solid');
+      expect(focused.underline).toBe('underline');
+      expect(focused.targetHeight).toBeGreaterThanOrEqual(24);
+      await userEvent.keyboard(transcriptTab);
+      expect(document.activeElement).toBe(native);
+      expect(transcriptPaint(native)).toEqual(focused);
+    } finally {
+      await browser.emulateReducedMotion(null);
+    }
+  },
+);
+
+it('S18 restores the attribute link when the authored transcript loses its destination', async () => {
+  const host = await mount({ 'transcript-href': '#fallback' });
+  const native = document.createElement('a');
+  native.slot = 'transcript';
+  native.href = '#interview';
+  native.textContent = 'Interview transcript';
+  host.append(native);
+  await expect.poll(() => native.assignedSlot?.name).toBe('transcript');
+  expect(host.shadowRoot?.querySelector('a')).toBeNull();
+  native.removeAttribute('href');
+  const generated = page.getByRole('link', { name: 'Read the transcript' });
+  await expect.element(generated).toHaveAttribute('href', '#fallback');
+  expect(native.assignedSlot).toBeNull();
+  native.href = '#interview';
+  await expect.poll(() => native.assignedSlot?.name).toBe('transcript');
+  native.removeAttribute('slot');
+  await expect.element(generated).toHaveAttribute('href', '#fallback');
+  expect(native.assignedSlot).toBeNull();
 });
 
 it('S10 forwards playback updates and restores Play at the end', async () => {

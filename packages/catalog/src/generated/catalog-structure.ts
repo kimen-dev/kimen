@@ -175,7 +175,9 @@ export const catalogStructure: Catalog = {
         "transcript-label": {"type":"string","description":"","default":"Read the transcript"},
         "unmute-label": {"type":"string","description":"","default":"Unmute"}
       },
-      "slots": {},
+      "slots": {
+        "transcript": ""
+      },
       "tag": "ki-audio",
       "whenNotToUse": "",
       "whenToUse": ""
@@ -1021,7 +1023,6 @@ export const catalogStructure: Catalog = {
         "error-text": {"type":"string","description":""},
         "help-text": {"type":"string","description":""},
         "label": {"type":"string","description":"","required":true},
-        "label-hidden": {"type":"boolean","description":"","default":false},
         "label-hint": {"type":"string","description":""},
         "maxlength": {"type":"number","description":"","minimum":0,"maximum":2147483647},
         "minlength": {"type":"number","description":"","minimum":0,"maximum":2147483647},

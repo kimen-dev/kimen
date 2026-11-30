@@ -9,16 +9,18 @@ meaningful sounds in the transcript so a reader can follow the same content.
 Give each recording a unique title when several players share a page.
 
 ```html
-<ki-audio
-  src="/ep4.mp3"
-  title="Interview, episode 4"
-  transcript-href="/ep4/transcript"
-></ki-audio>
+<ki-audio src="/ep4.mp3" title="Interview, episode 4">
+  <a slot="transcript" href="/ep4/transcript">Read the transcript</a>
+</ki-audio>
 ```
+
+The authored anchor works without JavaScript and takes precedence over
+`transcript-href`. Use `transcript-href` in guarded specs, where the player
+creates the link with `transcript-label` after registration.
 
 `title` is the HTML attribute. Set `audioTitle` when assigning the Stencil
 property in JavaScript. Localize control labels through the label attributes,
-including `transcript-label` and `time-label`.
+including `time-label`.
 
 ## Observe playback
 

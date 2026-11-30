@@ -1,0 +1,20 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-audio/attributes/transcript-href": "3a7b7121a94544bade907c9850617b12c8e6e55c914cca79ed814bc01484263f",
+    "/packages/@kimen~1elements/components/ki-audio/attributes/transcript-label": "d372dca795f614524bd97ae2d6e62aa6d10f1eaa712d5759d5fb3aa1751875fa",
+    "/packages/@kimen~1elements/components/ki-audio/parts/transcript": "28bcb79b18be682c714538f4b4473c47350ded87f91b24c39d6ea0a8694dae97",
+    "/packages/@kimen~1elements/components/ki-audio/properties/transcriptHref": "3a7b7121a94544bade907c9850617b12c8e6e55c914cca79ed814bc01484263f",
+    "/packages/@kimen~1elements/components/ki-audio/properties/transcriptLabel": "d372dca795f614524bd97ae2d6e62aa6d10f1eaa712d5759d5fb3aa1751875fa",
+    "/packages/@kimen~1elements/components/ki-audio/slots/transcript": "444aab8ee130bedc2245c5c712c296bcd0720a61ccc40039974229f9d33856a0"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Project an authored transcript link in ki-audio and use the transcript URL as the fallback.",
+  "release": "major",
+  "schemaVersion": 2
+}

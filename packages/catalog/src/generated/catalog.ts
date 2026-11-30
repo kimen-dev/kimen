@@ -332,12 +332,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "transcript-href": {
           readonly type: "string";
-          readonly description: "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.";
+          readonly description: "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.\nAn authored anchor in the transcript slot takes precedence.";
           readonly format: "url";
         };
         readonly "transcript-label": {
           readonly type: "string";
-          readonly description: "Text of the transcript link.";
+          readonly description: "Text of the link created from transcript-href.";
           readonly default: "Read the transcript";
         };
         readonly "unmute-label": {
@@ -346,7 +346,9 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "Unmute";
         };
       };
-      readonly slots: {};
+      readonly slots: {
+        readonly transcript: "One direct a[href] for script-free HTML. Use transcript-href in guarded specs.";
+      };
       readonly tag: "ki-audio";
       readonly whenNotToUse: "show video (use ki-video), play an ambient loop or start playback automatically, or record audio.";
       readonly whenToUse: "play a voice note, interview, or other prerecorded audio that a person deliberately starts. Provide a title and the equivalent text transcript URL when available.";

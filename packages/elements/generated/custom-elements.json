@@ -1337,7 +1337,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.",
+              "description": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.\nAn authored anchor in the transcript slot takes precedence.",
               "format": "url"
             },
             {
@@ -1347,7 +1347,7 @@
                 "text": "string"
               },
               "default": "'Read the transcript'",
-              "description": "Text of the transcript link."
+              "description": "Text of the link created from transcript-href."
             },
             {
               "name": "unmute-label",
@@ -1488,7 +1488,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.",
+              "description": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.\nAn authored anchor in the transcript slot takes precedence.",
               "attribute": "transcript-href",
               "reflects": false,
               "format": "url"
@@ -1501,7 +1501,7 @@
                 "text": "string"
               },
               "default": "'Read the transcript'",
-              "description": "Text of the transcript link.",
+              "description": "Text of the link created from transcript-href.",
               "attribute": "transcript-label",
               "reflects": false
             },
@@ -1548,7 +1548,12 @@
               "description": "Forwarded when the native playback position is updated."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "transcript",
+              "description": "One direct a[href] for script-free HTML. Use transcript-href in guarded specs."
+            }
+          ],
           "cssParts": [
             {
               "name": "mute",
@@ -1592,7 +1597,7 @@
             },
             {
               "name": "transcript",
-              "description": "Transcript link."
+              "description": "Link created from transcript-href."
             }
           ],
           "cssProperties": [

@@ -228,47 +228,55 @@ export default defineConfig({
         },
       },
       commands: {
-        followScriptFreeLink: defineBrowserCommand(async ({ page }) => {
-          const browser = page.context().browser();
-          if (!browser) throw new Error('The script-free fixture needs a browser context');
-          const context = await browser.newContext({ javaScriptEnabled: false });
-          const url = 'https://kimen-script-free.test/';
-          const pageCss = readFileSync(
-            new URL('../tokens/dist/css/base.css', import.meta.url),
-            'utf8',
-          );
-          try {
-            await context.route(url, (route) =>
-              route.fulfill({
-                contentType: 'text/html',
-                body: `<!doctype html><html lang="en"><title>Script-free navigation</title>
-                  <style>${pageCss}</style>
-                  <main><ki-link style="--ki-link-fg: rgb(10, 20, 30); --ki-link-underline-thickness: 2px; --ki-link-underline-offset: 3px">
-                    <a href="#catalog">Catalog contract</a>
-                  </ki-link><section id="catalog">Catalog</section></main>
-                  <script>customElements.define('ki-link', class extends HTMLElement {})</script>`,
-              }),
+        followScriptFreeLink: defineBrowserCommand(
+          async ({ page }, kind: 'catalog' | 'transcript' = 'catalog') => {
+            const browser = page.context().browser();
+            if (!browser) throw new Error('The script-free fixture needs a browser context');
+            const context = await browser.newContext({ javaScriptEnabled: false });
+            const url = 'https://kimen-script-free.test/';
+            const isTranscript = kind === 'transcript';
+            const tag = isTranscript ? 'ki-audio' : 'ki-link';
+            const name = isTranscript ? 'Read the transcript' : 'Catalog contract';
+            const markup = isTranscript
+              ? `<ki-audio title="Interview" transcript-href="#wrong"><a href="#transcript" slot="transcript">${name}</a></ki-audio>`
+              : `<ki-link style="--ki-link-fg: rgb(10, 20, 30); --ki-link-underline-thickness: 2px; --ki-link-underline-offset: 3px">
+                <a href="#catalog">${name}</a>
+              </ki-link>`;
+            const pageCss = readFileSync(
+              new URL('../tokens/dist/css/base.css', import.meta.url),
+              'utf8',
             );
-            const scriptFreePage = await context.newPage();
-            await scriptFreePage.goto(url);
-            const link = scriptFreePage.getByRole('link', { name: 'Catalog contract' });
-            const paint = await link.evaluate((element) => {
-              const style = getComputedStyle(element);
-              return {
-                registered: element.parentElement?.matches(':defined'),
-                color: style.color,
-                underline: style.textDecorationLine,
-                thickness: style.textDecorationThickness,
-                offset: style.textUnderlineOffset,
-              };
-            });
-            await link.click();
-            await scriptFreePage.waitForURL(`${url}#catalog`);
-            return paint;
-          } finally {
-            await context.close();
-          }
-        }),
+            try {
+              await context.route(url, (route) =>
+                route.fulfill({
+                  contentType: 'text/html',
+                  body: `<!doctype html><html lang="en"><title>Script-free navigation</title>
+                  <style>${pageCss}</style>
+                  <main>${markup}<section id="${kind}">Destination</section></main>
+                  <script>customElements.define('${tag}', class extends HTMLElement {})</script>`,
+                }),
+              );
+              const scriptFreePage = await context.newPage();
+              await scriptFreePage.goto(url);
+              const link = scriptFreePage.getByRole('link', { name });
+              const paint = await link.evaluate((element) => {
+                const style = getComputedStyle(element);
+                return {
+                  registered: element.parentElement?.matches(':defined'),
+                  color: style.color,
+                  underline: style.textDecorationLine,
+                  thickness: style.textDecorationThickness,
+                  offset: style.textUnderlineOffset,
+                };
+              });
+              await link.click();
+              await scriptFreePage.waitForURL(`${url}#${kind}`);
+              return paint;
+            } finally {
+              await context.close();
+            }
+          },
+        ),
         pressAndReleasePointer: defineBrowserCommand(
           async ({ page, iframe }, start: { x: number; y: number }, end = start) => {
             const bounds = await iframe.owner().boundingBox();

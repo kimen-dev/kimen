@@ -22,6 +22,7 @@ function safeUrl(value?: string): string | undefined {
  *
  * @whenToUse play a voice note, interview, or other prerecorded audio that a person deliberately starts. Provide a title and the equivalent text transcript URL when available.
  * @whenNotToUse show video (use ki-video), play an ambient loop or start playback automatically, or record audio.
+ * @slot transcript - One direct a[href] for script-free HTML. Use transcript-href in guarded specs.
  * @part player - The named group and themed surface.
  * @part title - Visible recording title.
  * @part play - Play and pause control.
@@ -31,7 +32,7 @@ function safeUrl(value?: string): string | undefined {
  * @part time - Elapsed and total time readouts.
  * @part speed - Native playback-rate picker.
  * @part mute - Mute and unmute control.
- * @part transcript - Transcript link.
+ * @part transcript - Link created from transcript-href.
  * @part status - Playback failure message.
  */
 @Component({
@@ -53,6 +54,7 @@ export class KiAudio {
 
   /**
    * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.
+   * An authored anchor in the transcript slot takes precedence.
    * @format url
    */
   @Prop() transcriptHref?: string;
@@ -84,7 +86,7 @@ export class KiAudio {
   /** Accessible label for the playback-rate picker. @default 'Playback speed' */
   @Prop() speedLabel = 'Playback speed';
 
-  /** Text of the transcript link. @default 'Read the transcript' */
+  /** Text of the link created from transcript-href. @default 'Read the transcript' */
   @Prop() transcriptLabel = 'Read the transcript';
 
   /** Message shown if playback cannot start or the recording fails to load. @default 'Audio could not be played' */
@@ -108,20 +110,38 @@ export class KiAudio {
   @State() private muted = false;
   @State() private rate = 1;
   @State() private failed = false;
+  @State() private hasNativeTranscript = false;
 
   private media: HTMLAudioElement | undefined;
   private playRequest: Promise<void> | undefined;
   private choices: number[] = [];
+  private transcriptObserver?: MutationObserver;
+
+  connectedCallback(): void {
+    this.syncTranscript();
+    this.transcriptObserver = new MutationObserver(this.syncTranscript);
+    this.transcriptObserver.observe(this.host, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['href', 'slot'],
+    });
+  }
 
   componentWillLoad(): void {
     this.updateRates(this.rates);
   }
 
   disconnectedCallback(): void {
+    this.transcriptObserver?.disconnect();
     this.playRequest = undefined;
     if (this.media && !this.media.paused) this.media.pause();
     this.playing = false;
   }
+
+  private syncTranscript = (): void => {
+    this.hasNativeTranscript =
+      this.host.querySelector(':scope > a[href][slot="transcript"]') !== null;
+  };
 
   @Watch('src')
   protected resetSource(value: string, previous: string): void {
@@ -387,10 +407,14 @@ export class KiAudio {
             </button>
           </div>
         </div>
-        {transcript && (
-          <a part="transcript" tabindex={0} href={transcript}>
-            {this.transcriptLabel}
-          </a>
+        {this.hasNativeTranscript ? (
+          <slot name="transcript" />
+        ) : (
+          transcript && (
+            <a part="transcript" tabindex={0} href={transcript}>
+              {this.transcriptLabel}
+            </a>
+          )
         )}
         {this.failed && (
           <div part="status" role="alert">

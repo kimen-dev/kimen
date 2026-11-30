@@ -342,12 +342,12 @@ export namespace Components {
          */
         "timeLabel"?: string;
         /**
-          * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.
+          * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL. An authored anchor in the transcript slot takes precedence.
           * @format url
          */
         "transcriptHref"?: string;
         /**
-          * Text of the transcript link.
+          * Text of the link created from transcript-href.
           * @default 'Read the transcript'
          */
         "transcriptLabel": string;
@@ -7575,12 +7575,12 @@ declare namespace LocalJSX {
          */
         "timeLabel"?: string;
         /**
-          * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.
+          * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL. An authored anchor in the transcript slot takes precedence.
           * @format url
          */
         "transcriptHref"?: string;
         /**
-          * Text of the transcript link.
+          * Text of the link created from transcript-href.
           * @default 'Read the transcript'
          */
         "transcriptLabel"?: string;
