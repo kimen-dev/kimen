@@ -7,7 +7,7 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [Unreleased]
+## [0.7.2] - 2026-11-30
 
 ### Added
 
@@ -30,6 +30,7 @@ are generated through [the release pull request](./docs/releasing.md).
 - Theme-checker suggestions use the matching font-size token for a bare line-height ratio and the default unit for other dimensions, including letter spacing.
 - Wrapped TopNav link text aligns with the brand, linked logo-and-name brands center vertically, and coarse-pointer targets also cover disclosure and app-bar overflow links.
 - Buttons, choices, status indicators, and select triggers avoid an extra line box. Trailing switches center in list rows, explicitly sized copy buttons fill their hosts, and button status text stays within the control height.
+- integrator feedback for 0.7.2 — links without JavaScript, label-hidden, top-nav, inline controls ([#690](https://github.com/kimen-dev/kimen/pull/690))
 
 ### Docs
 

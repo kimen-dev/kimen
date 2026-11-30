@@ -5,10 +5,21 @@
   --_ki-editor-label: var(--ki-textarea-rest-label-fg);
   --_ki-editor-placeholder: var(--ki-textarea-rest-placeholder-fg);
   --_ki-editor-support: var(--ki-text-supporting);
+  --_ki-editor-target-min: var(--ki-density-target-min);
+  --_ki-editor-control-size: max(
+    var(--_ki-editor-target-min),
+    calc(var(--ki-button-sm-height) + var(--ki-density-control-offset))
+  );
 
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_ki-editor-target-min: max(var(--ki-density-target-min), var(--ki-layout-touch-target));
+  }
 }
 
 :host([hidden]) {
@@ -103,16 +114,16 @@ button {
 
   display: inline-grid;
   place-items: center;
-  min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
-  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--_ki-editor-control-size);
+  min-inline-size: var(--_ki-editor-target-min);
   border: 0;
   border-radius: var(--ki-button-sm-radius);
-  padding-inline: var(--ki-button-sm-padding-inline);
+  padding-inline: var(--ki-layout-spacing-xl);
   background-color: var(--ki-button-quaternary-neutral-rest-bg);
   color: var(--ki-button-quaternary-neutral-rest-fg);
   font: inherit;
   font-size: var(--ki-button-sm-font-size);
-  font-weight: var(--ki-typography-weight-body-semibold);
+  font-weight: var(--ki-button-font-weight);
 }
 
 button:disabled {
@@ -135,7 +146,7 @@ button:enabled:is(:active, [data-ki-pressed]) {
 }
 
 button.tool {
-  inline-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
+  inline-size: var(--_ki-editor-control-size);
   padding: 0;
 }
 
@@ -248,6 +259,12 @@ button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
   color: var(--ki-link-fg);
 }
 
+@media (hover: hover) {
+  :host([readonly]) [part="editor"] a:hover {
+    color: var(--ki-link-hover-fg);
+  }
+}
+
 :host(:disabled) [part="editor"] :is(a, blockquote, code) {
   color: inherit;
 }
@@ -305,8 +322,8 @@ button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
 .address input {
   box-sizing: border-box;
   min-inline-size: 0;
-  min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
-  padding-inline: var(--ki-button-sm-padding-inline);
+  min-block-size: var(--_ki-editor-control-size);
+  padding-inline: var(--ki-layout-spacing-xl);
   border: var(--ki-input-border-width) solid var(--ki-input-rest-border);
   border-radius: var(--ki-button-sm-radius);
   background-color: var(--ki-input-rest-bg);

@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.9.0";
   readonly components: {
@@ -3600,192 +3600,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "For an interactive countdown or a date that should always show an absolute value.";
       readonly whenToUse: "For timestamps whose distance from the present matters, such as timeline entries or recent changes.";
     };
-    readonly "ki-rich-text-editor": {
-      readonly description: "A form field for writing formatted text with a compact keyboard-accessible toolbar.";
-      readonly events: {
-        readonly change: "Bubbles when focus leaves the editor after a user edit.";
-        readonly input: "Bubbles after a user edit with the current value already available.";
-      };
-      readonly props: {
-        readonly "apply-link-label": {
-          readonly type: "string";
-          readonly description: "Text of the action that applies the link.";
-          readonly default: "Apply link";
-        };
-        readonly "bold-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the bold toggle.";
-          readonly default: "Bold";
-        };
-        readonly "bullet-list-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the bulleted list toggle.";
-          readonly default: "Bulleted list";
-        };
-        readonly "cancel-link-label": {
-          readonly type: "string";
-          readonly description: "Text of the action that closes the link editor.";
-          readonly default: "Cancel";
-        };
-        readonly "code-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the inline code toggle.";
-          readonly default: "Inline code";
-        };
-        readonly disabled: {
-          readonly type: "boolean";
-          readonly description: "Prevents all editing, removes focus and omits the value from forms.";
-          readonly default: false;
-        };
-        readonly "error-text": {
-          readonly type: "string";
-          readonly description: "Replaces the default constraint message when an invalid answer is reported.";
-        };
-        readonly format: {
-          readonly type: "enum";
-          readonly values: readonly ["html", "markdown"];
-          readonly description: "Format used to read, write and submit value. Changing it converts the live draft.";
-          readonly default: "html";
-        };
-        readonly "heading-label": {
-          readonly type: "string";
-          readonly description: "Accessible heading action label. The placeholder {level} is replaced with the heading level.";
-          readonly default: "Heading {level}";
-        };
-        readonly "help-text": {
-          readonly type: "string";
-          readonly description: "Text shown beneath the editor and read as its description.";
-        };
-        readonly "html-label": {
-          readonly type: "string";
-          readonly description: "Footer label when the field serializes HTML.";
-          readonly default: "Value: HTML";
-        };
-        readonly "italic-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the italic toggle.";
-          readonly default: "Italic";
-        };
-        readonly label: {
-          readonly type: "string";
-          readonly description: "Visible label and accessible name of the multiline textbox.";
-          readonly required: true;
-        };
-        readonly "link-error-label": {
-          readonly type: "string";
-          readonly description: "Error shown when a link address is unavailable under the URL policy.";
-          readonly default: "Enter an allowed link address.";
-        };
-        readonly "link-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the link action.";
-          readonly default: "Link";
-        };
-        readonly "link-url-label": {
-          readonly type: "string";
-          readonly description: "Visible label of the link URL input.";
-          readonly default: "Link address";
-        };
-        readonly "markdown-label": {
-          readonly type: "string";
-          readonly description: "Footer label when the field serializes Markdown.";
-          readonly default: "Value: Markdown";
-        };
-        readonly maxlength: {
-          readonly type: "number";
-          readonly description: "Soft maximum measured in UTF-16 code units of plain text, including line breaks.\nLonger drafts stay editable and fail form validation.";
-          readonly minimum: 0;
-          readonly maximum: 2147483647;
-        };
-        readonly "maxlength-label": {
-          readonly type: "string";
-          readonly description: "Validation message for too much text.";
-          readonly default: "Shorten the text to fit the character limit.";
-        };
-        readonly name: {
-          readonly type: "string";
-          readonly description: "Key used in form data.";
-        };
-        readonly "ordered-list-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the numbered list toggle.";
-          readonly default: "Numbered list";
-        };
-        readonly "paragraph-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the paragraph action.";
-          readonly default: "Paragraph";
-        };
-        readonly placeholder: {
-          readonly type: "string";
-          readonly description: "Example or hint displayed in an empty editor.";
-        };
-        readonly "quote-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the quote toggle.";
-          readonly default: "Quote";
-        };
-        readonly readonly: {
-          readonly type: "boolean";
-          readonly description: "Keeps content focusable and selectable and submits it without validation.";
-          readonly default: false;
-        };
-        readonly "redo-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the redo action.";
-          readonly default: "Redo";
-        };
-        readonly "remove-link-label": {
-          readonly type: "string";
-          readonly description: "Text of the action that removes the link.";
-          readonly default: "Remove link";
-        };
-        readonly required: {
-          readonly type: "boolean";
-          readonly description: "Requires visible text before submitting the form.";
-          readonly default: false;
-        };
-        readonly "required-label": {
-          readonly type: "string";
-          readonly description: "Required-field validation message.";
-          readonly default: "Enter text.";
-        };
-        readonly toolbar: {
-          readonly type: "string";
-          readonly description: "Ordered tools (bold, italic, code, p, h1–h6, ul, ol, blockquote, link, undo, redo), separated by spaces or commas. Use | to divide groups or an empty string to hide the toolbar.";
-          readonly default: "bold italic | p h2 ul ol blockquote | link code | undo redo";
-        };
-        readonly "toolbar-label": {
-          readonly type: "string";
-          readonly description: "Accessible name of the toolbar.";
-          readonly default: "Formatting";
-        };
-        readonly "undo-label": {
-          readonly type: "string";
-          readonly description: "Accessible label of the undo action.";
-          readonly default: "Undo";
-        };
-        readonly value: {
-          readonly type: "string";
-          readonly description: "Live sanitized document in the selected format. The value attribute supplies the reset default.";
-          readonly default: "";
-        };
-        readonly "word-count-label": {
-          readonly type: "string";
-          readonly description: "Footer word count template. The placeholder {count} is replaced with the localized count.";
-          readonly default: "{count} words";
-        };
-        readonly "word-count-singular-label": {
-          readonly type: "string";
-          readonly description: "Singular footer word count template. The placeholder {count} is replaced with the localized count.";
-          readonly default: "{count} word";
-        };
-      };
-      readonly slots: {};
-      readonly tag: "ki-rich-text-editor";
-      readonly whenNotToUse: "collect plain multi-line text (ki-textarea) or an agent prompt (ki-prompt-input).";
-      readonly whenToUse: "collect release notes, comments, or descriptions with marks, headings, lists, and links.";
-    };
     readonly "ki-scroller": {
       readonly description: "A bounded scroll container that clips its content along one declared axis\nand replaces platform scrollbar chrome with a token-resolved indicator.";
       readonly events: {};
@@ -5557,5 +5371,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };
