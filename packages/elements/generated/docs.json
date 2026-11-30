@@ -1922,6 +1922,12 @@
           "default": "var(--ki-card-border-color)"
         },
         {
+          "name": "--ki-app-shell-fallback-header-height",
+          "description": "Built-in top bar height.",
+          "default": "var(--ki-app-shell-header-height)",
+          "material3Default": "var(--ki-app-bar-height)"
+        },
+        {
           "name": "--ki-app-shell-fg",
           "description": "Application text.",
           "default": "var(--ki-text-high-em)"
@@ -1973,9 +1979,62 @@
           "default": "var(--ki-text-primary-high-em)"
         },
         {
+          "name": "--ki-link-font-family",
+          "description": "Body typeface used by link text.",
+          "default": "var(--ki-typography-family-body)"
+        },
+        {
+          "name": "--ki-link-font-weight",
+          "description": "Link weight. Defaults to the surrounding text weight.",
+          "default": "inherit"
+        },
+        {
+          "name": "--ki-link-hover-fg",
+          "description": "Primary hover ink. Defaults to the resting ink.",
+          "default": "inherit"
+        },
+        {
+          "name": "--ki-link-radius",
+          "description": "Corner radius used by the link focus outline.",
+          "default": "var(--ki-corner-inline)"
+        },
+        {
+          "name": "--ki-link-underline-offset",
+          "description": "Space between link text and its underline.",
+          "default": "var(--ki-typography-underline-offset)"
+        },
+        {
+          "name": "--ki-link-underline-thickness",
+          "description": "Resting underline thickness.",
+          "default": "var(--ki-typography-underline-thickness)"
+        },
+        {
+          "name": "--ki-link-underline-thickness-hover",
+          "description": "Underline thickness under a hover-capable pointer.",
+          "default": "var(--ki-typography-underline-thickness-hover)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
           "name": "--ki-outline-hairline-width",
           "description": "Width of a hairline component surface edge.",
           "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-surface-hover-overlay",
+          "description": "semantic color for surface hover overlay.",
+          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
         },
         {
           "name": "--ki-typography-family-display",
@@ -1986,6 +2045,11 @@
           "name": "--ki-typography-line-height-heading-3",
           "description": "semantic dimension for typography line height heading 3.",
           "default": "var(--ki-font-line-height-heading-3)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
         },
         {
           "name": "--ki-typography-size-heading-3",
@@ -5283,7 +5347,6 @@
       "dependents": [
         "ki-confirmation",
         "ki-conversation",
-        "ki-filter-bar",
         "ki-pagination"
       ],
       "dependencies": [],
@@ -5292,9 +5355,6 @@
           "ki-button"
         ],
         "ki-conversation": [
-          "ki-button"
-        ],
-        "ki-filter-bar": [
           "ki-button"
         ],
         "ki-pagination": [
@@ -11009,6 +11069,32 @@
           "setter": false
         },
         {
+          "name": "removeAriaLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "remove-aria-label",
+          "reflectToAttr": false,
+          "docs": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "removeLabel",
           "type": "string",
           "complexType": {
@@ -11321,14 +11407,10 @@
       ],
       "states": [],
       "dependents": [
-        "ki-filter-bar",
         "ki-prompt-input"
       ],
       "dependencies": [],
       "dependencyGraph": {
-        "ki-filter-bar": [
-          "ki-chip"
-        ],
         "ki-prompt-input": [
           "ki-chip"
         ]
@@ -11869,15 +11951,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-filter-bar"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-filter-bar": [
-          "ki-chip-group"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-chip-group-font-family",
@@ -24348,7 +24424,7 @@
         }
       ],
       "usage": {
-        "examples": "# Filter runs by status and time\n\n```html\n<ki-filter-bar id=\"filters\" label=\"Filter runs\" search-label=\"Search runs\"></ki-filter-bar>\n<script type=\"module\">\n  const bar = document.querySelector('#filters');\n  bar.filters = [\n    {\n      key: 'status',\n      label: 'Status',\n      multiple: true,\n      options: [\n        { value: 'passed', label: 'Passed' },\n        { value: 'failed', label: 'Failed' },\n      ],\n    },\n  ];\n  bar.timeRanges = [\n    { value: 'all', label: 'Any time' },\n    { value: 'week', label: 'Last 7 days' },\n  ];\n  bar.value = { status: ['failed'] };\n  bar.addEventListener('ki-filter-change', ({ detail }) => {\n    bar.results = updateRuns(detail.value);\n  });\n</script>\n```\n\n`updateRuns` is the application's data filter and returns the number of matches. Clearing restores an empty search and the first time range.\n\nIn HTML and guarded specs, provide the same data in the `filters`, `time-ranges` and `value` attributes as JSON strings.\n"
+        "examples": "# Filter runs by status and time\n\n```html\n<ki-filter-bar id=\"filters\" label=\"Filter runs\" search-label=\"Search runs\"></ki-filter-bar>\n<script type=\"module\">\n  const bar = document.querySelector('#filters');\n  bar.filters = [\n    {\n      key: 'status',\n      label: 'Status',\n      multiple: true,\n      options: [\n        { value: 'passed', label: 'Passed' },\n        { value: 'failed', label: 'Failed' },\n      ],\n    },\n  ];\n  bar.timeRanges = [\n    { value: 'all', label: 'Any time' },\n    { value: 'week', label: 'Last 7 days' },\n  ];\n  bar.value = { status: ['failed'] };\n  bar.addEventListener('ki-filter-change', ({ detail }) => {\n    bar.results = updateRuns(detail.value);\n  });\n</script>\n```\n\n`updateRuns` is the application's data filter and returns the number of matches. Clearing restores an empty search and the first time range.\n\nIn HTML and guarded specs, provide the same data in the `filters`, `time-ranges` and `value` attributes as JSON strings.\n\nFive or fewer time ranges use a segmented track. Use the same options format for longer lists, which render as a select.\n"
       },
       "props": [
         {
@@ -24660,7 +24736,7 @@
           },
           "mutable": false,
           "reflectToAttr": false,
-          "docs": "Segmented time choices. The first is the unfiltered range.",
+          "docs": "Time choices. Up to five use a segmented track. The first is the unfiltered range.",
           "docsTags": [],
           "values": [
             {
@@ -24718,7 +24794,7 @@
           },
           "mutable": true,
           "reflectToAttr": false,
-          "docs": "Applied search, timeRange and menu values. User edits replace this snapshot.",
+          "docs": "Applied search, timeRange and menu values. Reads resolve against the latest choices.",
           "docsTags": [],
           "values": [
             {
@@ -24733,8 +24809,8 @@
           ],
           "optional": false,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true
         },
         {
           "name": "valueJson",
@@ -24812,28 +24888,11 @@
       "dependents": [],
       "dependencies": [
         "ki-input",
-        "ki-icon",
-        "ki-button",
-        "ki-menu",
-        "ki-menu-item",
-        "ki-segmented-control",
-        "ki-segment",
-        "ki-chip-group",
-        "ki-chip"
+        "ki-icon"
       ],
       "dependencyGraph": {
         "ki-filter-bar": [
           "ki-input",
-          "ki-icon",
-          "ki-button",
-          "ki-menu",
-          "ki-menu-item",
-          "ki-segmented-control",
-          "ki-segment",
-          "ki-chip-group",
-          "ki-chip"
-        ],
-        "ki-menu": [
           "ki-icon"
         ]
       },
@@ -24866,7 +24925,8 @@
         {
           "name": "--ki-filter-bar-padding-block",
           "description": "Block inset.",
-          "default": "var(--ki-space-xl)"
+          "default": "var(--ki-space-3xl)",
+          "material3Default": "var(--ki-space-xl)"
         },
         {
           "name": "--ki-filter-bar-padding-inline",
@@ -33237,18 +33297,13 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-filter-bar"
-      ],
+      "dependents": [],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-menu": [
           "ki-icon"
-        ],
-        "ki-filter-bar": [
-          "ki-menu"
         ]
       },
       "cssProperties": [
@@ -33819,15 +33874,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-filter-bar"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-filter-bar": [
-          "ki-menu-item"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -43303,15 +43352,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-filter-bar"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-filter-bar": [
-          "ki-segment"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -43642,15 +43685,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-filter-bar"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-filter-bar": [
-          "ki-segmented-control"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",

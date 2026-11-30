@@ -346,6 +346,7 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "disabled": "Prevents activation, removal and moving the chip.",
       "removable": "Gives an input chip a trailing remove button and keyboard deletion.",
+      "remove-aria-label": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.",
       "remove-label": "Localized action prefix in the remove button's accessible name, followed by the chip label.",
       "reorder-help": "Localized tooltip and accessible description for the reorder grip.",
       "reorder-label": "Localized action prefix in the grip's accessible name, followed by the chip label.",

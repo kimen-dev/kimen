@@ -66,6 +66,7 @@ Use assist for a contextual action. Handle `ki-activate` in application code.
 
 - `disabled` (boolean, default false): Prevents activation, removal and moving the chip.
 - `removable` (boolean, default false): Gives an input chip a trailing remove button and keyboard deletion.
+- `remove-aria-label` (string | undefined): Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.
 - `remove-label` (string, default 'Remove'): Localized action prefix in the remove button's accessible name, followed by the chip label.
 - `reorder-help` (string, default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'): Localized tooltip and accessible description for the reorder grip.
 - `reorder-label` (string, default 'Move'): Localized action prefix in the grip's accessible name, followed by the chip label.

@@ -940,6 +940,10 @@ export namespace Components {
          */
         "removable": boolean;
         /**
+          * Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.
+         */
+        "removeAriaLabel"?: string;
+        /**
           * Localized action prefix in the remove button's accessible name, followed by the chip label.
           * @default 'Remove'
          */
@@ -2081,7 +2085,7 @@ export namespace Components {
          */
         "timeRangeLabel": string;
         /**
-          * Segmented time choices. The first is the unfiltered range.
+          * Time choices. Up to five use a segmented track. The first is the unfiltered range.
          */
         "timeRanges"?: readonly KiFilterOption[];
         /**
@@ -2089,7 +2093,7 @@ export namespace Components {
          */
         "timeRangesJson"?: string;
         /**
-          * Applied search, timeRange and menu values. User edits replace this snapshot.
+          * Applied search, timeRange and menu values. Reads resolve against the latest choices.
          */
         "value": KiFilterValue | undefined;
         /**
@@ -8448,6 +8452,10 @@ declare namespace LocalJSX {
          */
         "removable"?: boolean;
         /**
+          * Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.
+         */
+        "removeAriaLabel"?: string;
+        /**
           * Localized action prefix in the remove button's accessible name, followed by the chip label.
           * @default 'Remove'
          */
@@ -9677,7 +9685,7 @@ declare namespace LocalJSX {
          */
         "timeRangeLabel"?: string;
         /**
-          * Segmented time choices. The first is the unfiltered range.
+          * Time choices. Up to five use a segmented track. The first is the unfiltered range.
          */
         "timeRanges"?: readonly KiFilterOption[];
         /**
@@ -9685,7 +9693,7 @@ declare namespace LocalJSX {
          */
         "timeRangesJson"?: string;
         /**
-          * Applied search, timeRange and menu values. User edits replace this snapshot.
+          * Applied search, timeRange and menu values. Reads resolve against the latest choices.
          */
         "value"?: KiFilterValue | undefined;
         /**
@@ -13073,6 +13081,7 @@ declare namespace LocalJSX {
         "size": KiChipSize;
         "disabled": boolean;
         "removeLabel": string;
+        "removeAriaLabel": string;
         "reorderLabel": string;
         "reorderHelp": string;
     }

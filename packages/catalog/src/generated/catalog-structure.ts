@@ -454,6 +454,7 @@ export const catalogStructure: Catalog = {
       "props": {
         "disabled": {"type":"boolean","description":"","default":false},
         "removable": {"type":"boolean","description":"","default":false},
+        "remove-aria-label": {"type":"string","description":""},
         "remove-label": {"type":"string","description":"","default":"Remove"},
         "reorder-help": {"type":"string","description":"","default":"Use Alt+Left or Alt+Right, or press this grip and then another to move the chip."},
         "reorder-label": {"type":"string","description":"","default":"Move"},

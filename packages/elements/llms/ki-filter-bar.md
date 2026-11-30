@@ -44,6 +44,8 @@ Use a chip group for one quick filter, or a full query builder for expressions.
 
 In HTML and guarded specs, provide the same data in the `filters`, `time-ranges` and `value` attributes as JSON strings.
 
+Five or fewer time ranges use a segmented track. Use the same options format for longer lists, which render as a select.
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-filter-bar`: the default, only the tokens ki-filter-bar needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -91,7 +93,7 @@ None.
 - `--ki-filter-bar-divider-color`: Row divider. Default: `var(--ki-card-border-color)`.
 - `--ki-filter-bar-fg`: Supporting text. Default: `var(--ki-text-med-em)`.
 - `--ki-filter-bar-gap`: Control spacing. Default: `var(--ki-space-xl)`.
-- `--ki-filter-bar-padding-block`: Block inset. Default: `var(--ki-space-xl)`.
+- `--ki-filter-bar-padding-block`: Block inset. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-xl)`.
 - `--ki-filter-bar-padding-inline`: Inline inset. Default: `var(--ki-space-3xl)`.
 - `--ki-filter-bar-radius`: Surface corner. Default: `var(--ki-card-radius)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.

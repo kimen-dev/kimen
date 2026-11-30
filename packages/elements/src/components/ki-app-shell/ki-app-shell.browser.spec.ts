@@ -137,16 +137,16 @@ it('S4 mounts a narrow shell with no intermediate desktop navigation', async () 
   const shell = mount({ width: 380, connect: false });
   const root = shell.shadowRoot;
   if (!root) throw new Error('Shell has no shadow root');
-  const added: Node[] = [];
+  const rendered: Node[] = [];
   const observer = new MutationObserver((records) => {
-    added.push(...records.flatMap((record) => Array.from(record.addedNodes)));
+    rendered.push(...records.flatMap((record) => [...record.addedNodes, ...record.removedNodes]));
   });
   observer.observe(root, { subtree: true, childList: true });
   try {
     fixture.append(shell);
     await expect.element(trigger()).toBeVisible();
     expect(
-      added.some(
+      rendered.some(
         (node) =>
           node instanceof Element &&
           (node.matches('[part="navigation"]') || node.querySelector('[part="navigation"]')),

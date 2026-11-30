@@ -524,14 +524,14 @@ export declare interface KiCheckboxGroup extends Components.KiCheckboxGroup {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiChip,
-  inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value']
+  inputs: ['disabled', 'removable', 'removeAriaLabel', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value']
 })
 @Component({
   selector: 'ki-chip',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value'],
+  inputs: ['disabled', 'removable', 'removeAriaLabel', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value'],
 })
 export class KiChip {
   protected el: HTMLKiChipElement;

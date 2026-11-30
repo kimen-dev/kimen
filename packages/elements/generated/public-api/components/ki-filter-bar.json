@@ -310,7 +310,7 @@
       "timeRanges": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Segmented time choices. The first is the unfiltered range.",
+        "description": "Time choices. Up to five use a segmented track. The first is the unfiltered range.",
         "replacement": null,
         "required": false,
         "type": "readonly KiFilterOption[] | undefined"
@@ -326,7 +326,7 @@
       "value": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Applied search, timeRange and menu values. User edits replace this snapshot.",
+        "description": "Applied search, timeRange and menu values. Reads resolve against the latest choices.",
         "replacement": null,
         "required": false,
         "type": "readonly string[] | string | undefined"

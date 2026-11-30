@@ -1063,6 +1063,7 @@
   --ki-app-shell-bg:var(--ki-surface-base);
   --ki-app-shell-fg:var(--ki-text-high-em);
   --ki-app-shell-divider-color:var(--ki-card-border-color);
+  --ki-app-shell-fallback-header-height:var(--ki-app-shell-header-height);
   --ki-app-shell-header-height:var(--ki-button-xl-height);
   --ki-app-shell-header-padding:var(--ki-space-3xl);
   --ki-app-shell-content-padding:var(--ki-space-7xl);
@@ -2056,7 +2057,7 @@
   --ki-filter-bar-divider-color:var(--ki-card-border-color);
   --ki-filter-bar-radius:var(--ki-card-radius);
   --ki-filter-bar-gap:var(--ki-space-xl);
-  --ki-filter-bar-padding-block:var(--ki-space-xl);
+  --ki-filter-bar-padding-block:var(--ki-space-3xl);
   --ki-filter-bar-padding-inline:var(--ki-space-3xl);
   --ki-format-date-font-family:var(--ki-typography-family-body);
   --ki-format-number-font-family:var(--ki-typography-family-body);

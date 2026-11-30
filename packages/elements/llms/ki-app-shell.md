@@ -108,6 +108,7 @@ None.
 - `--ki-app-shell-bg`: Application surface. Default: `var(--ki-surface-base)`.
 - `--ki-app-shell-content-padding`: Content inset. Default: `var(--ki-space-7xl)`.
 - `--ki-app-shell-divider-color`: Region divider. Default: `var(--ki-card-border-color)`.
+- `--ki-app-shell-fallback-header-height`: Built-in top bar height. Default: onmars `var(--ki-app-shell-header-height)`, material3 `var(--ki-app-bar-height)`.
 - `--ki-app-shell-fg`: Application text. Default: `var(--ki-text-high-em)`.
 - `--ki-app-shell-header-height`: Header minimum height. Default: `var(--ki-button-xl-height)`.
 - `--ki-app-shell-header-padding`: Header inset. Default: `var(--ki-space-3xl)`.
@@ -118,8 +119,19 @@ None.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-link-fg`: Accent ink for primary links. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-link-font-family`: Body typeface used by link text. Default: `var(--ki-typography-family-body)`.
+- `--ki-link-font-weight`: Link weight. Defaults to the surrounding text weight. Default: `inherit`.
+- `--ki-link-hover-fg`: Primary hover ink. Defaults to the resting ink. Default: `inherit`.
+- `--ki-link-radius`: Corner radius used by the link focus outline. Default: `var(--ki-corner-inline)`.
+- `--ki-link-underline-offset`: Space between link text and its underline. Default: `var(--ki-typography-underline-offset)`.
+- `--ki-link-underline-thickness`: Resting underline thickness. Default: `var(--ki-typography-underline-thickness)`.
+- `--ki-link-underline-thickness-hover`: Underline thickness under a hover-capable pointer. Default: `var(--ki-typography-underline-thickness-hover)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
 - `--ki-typography-family-display`: semantic font family for typography family display. Default: `var(--ki-font-family-display)`.
 - `--ki-typography-line-height-heading-3`: semantic dimension for typography line height heading 3. Default: `var(--ki-font-line-height-heading-3)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-heading-3`: semantic dimension for typography size heading 3. Default: `var(--ki-font-size-heading-3)`.
 - `--ki-typography-weight-display-medium`: semantic font weight for typography weight display medium. Default: `var(--ki-font-weight-display-medium)`.

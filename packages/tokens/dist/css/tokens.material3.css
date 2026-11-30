@@ -352,6 +352,7 @@
   --ki-alert-warning-bg:var(--ki-surface-s4);
   --ki-alert-warning-border:var(--ki-outline-high-em);
   --ki-alert-card-shadow:0 0 0 0 var(--ki-color-transparent-black);
+  --ki-app-shell-fallback-header-height:var(--ki-app-bar-height);
   --ki-audio-bg:var(--ki-surface-raised);
   --ki-audio-border:var(--ki-outline-low-em);
   --ki-audio-radius:var(--ki-corner-media-panel);
@@ -571,6 +572,7 @@
   --ki-fab-padding-inline-end:var(--ki-layout-spacing-4xl);
   --ki-fab-padding-block:var(--ki-fab-gap);
   --ki-fab-state-easing:var(--ki-motion-easing-out);
+  --ki-filter-bar-padding-block:var(--ki-space-xl);
   --ki-icon-button-outline-hover-bg:var(--ki-surface-s2);
   --ki-icon-button-ghost-selected-bg:var(--ki-surface-primary-high-em);
   --ki-indicator-gap:var(--ki-space-md);

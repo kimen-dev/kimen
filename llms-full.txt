@@ -530,6 +530,7 @@ CSS custom properties:
 - `--ki-app-shell-bg`: Application surface. Default: `var(--ki-surface-base)`.
 - `--ki-app-shell-content-padding`: Content inset. Default: `var(--ki-space-7xl)`.
 - `--ki-app-shell-divider-color`: Region divider. Default: `var(--ki-card-border-color)`.
+- `--ki-app-shell-fallback-header-height`: Built-in top bar height. Default: onmars `var(--ki-app-shell-header-height)`, material3 `var(--ki-app-bar-height)`.
 - `--ki-app-shell-fg`: Application text. Default: `var(--ki-text-high-em)`.
 - `--ki-app-shell-header-height`: Header minimum height. Default: `var(--ki-button-xl-height)`.
 - `--ki-app-shell-header-padding`: Header inset. Default: `var(--ki-space-3xl)`.
@@ -540,9 +541,20 @@ CSS custom properties:
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-link-fg`: Accent ink for primary links. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-link-font-family`: Body typeface used by link text. Default: `var(--ki-typography-family-body)`.
+- `--ki-link-font-weight`: Link weight. Defaults to the surrounding text weight. Default: `inherit`.
+- `--ki-link-hover-fg`: Primary hover ink. Defaults to the resting ink. Default: `inherit`.
+- `--ki-link-radius`: Corner radius used by the link focus outline. Default: `var(--ki-corner-inline)`.
+- `--ki-link-underline-offset`: Space between link text and its underline. Default: `var(--ki-typography-underline-offset)`.
+- `--ki-link-underline-thickness`: Resting underline thickness. Default: `var(--ki-typography-underline-thickness)`.
+- `--ki-link-underline-thickness-hover`: Underline thickness under a hover-capable pointer. Default: `var(--ki-typography-underline-thickness-hover)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
 - `--ki-typography-family-display`: semantic font family for typography family display. Default: `var(--ki-font-family-display)`.
 - `--ki-typography-line-height-heading-3`: semantic dimension for typography line height heading 3. Default: `var(--ki-font-line-height-heading-3)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-heading-3`: semantic dimension for typography size heading 3. Default: `var(--ki-font-size-heading-3)`.
 - `--ki-typography-weight-display-medium`: semantic font weight for typography weight display medium. Default: `var(--ki-font-weight-display-medium)`.
 
@@ -2470,6 +2482,7 @@ Use assist for a contextual action. Handle `ki-activate` in application code.
 Attributes:
 - `disabled` (boolean, default false): Prevents activation, removal and moving the chip.
 - `removable` (boolean, default false): Gives an input chip a trailing remove button and keyboard deletion.
+- `remove-aria-label` (string | undefined): Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.
 - `remove-label` (string, default 'Remove'): Localized action prefix in the remove button's accessible name, followed by the chip label.
 - `reorder-help` (string, default 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'): Localized tooltip and accessible description for the reorder grip.
 - `reorder-label` (string, default 'Move'): Localized action prefix in the grip's accessible name, followed by the chip label.
@@ -5197,6 +5210,8 @@ Examples:
 
 In HTML and guarded specs, provide the same data in the `filters`, `time-ranges` and `value` attributes as JSON strings.
 
+Five or fewer time ranges use a segmented track. Use the same options format for longer lists, which render as a select.
+
 Attributes:
 - `applied-label` (string, default 'Applied filters'): Accessible name of the applied filter collection.
 - `clear-label` (string, default 'Clear all'): Label of the clear action.
@@ -5229,7 +5244,7 @@ CSS custom properties:
 - `--ki-filter-bar-divider-color`: Row divider. Default: `var(--ki-card-border-color)`.
 - `--ki-filter-bar-fg`: Supporting text. Default: `var(--ki-text-med-em)`.
 - `--ki-filter-bar-gap`: Control spacing. Default: `var(--ki-space-xl)`.
-- `--ki-filter-bar-padding-block`: Block inset. Default: `var(--ki-space-xl)`.
+- `--ki-filter-bar-padding-block`: Block inset. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-xl)`.
 - `--ki-filter-bar-padding-inline`: Inline inset. Default: `var(--ki-space-3xl)`.
 - `--ki-filter-bar-radius`: Surface corner. Default: `var(--ki-card-radius)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.

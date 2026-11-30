@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.9.0";
   readonly components: {
@@ -959,6 +959,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "boolean";
           readonly description: "Gives an input chip a trailing remove button and keyboard deletion.";
           readonly default: false;
+        };
+        readonly "remove-aria-label": {
+          readonly type: "string";
+          readonly description: "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.";
         };
         readonly "remove-label": {
           readonly type: "string";
@@ -5494,5 +5498,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };

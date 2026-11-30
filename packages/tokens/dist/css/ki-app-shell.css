@@ -3,6 +3,7 @@
   --ki-app-shell-bg:var(--ki-surface-base);
   --ki-app-shell-fg:var(--ki-text-high-em);
   --ki-app-shell-divider-color:var(--ki-card-border-color);
+  --ki-app-shell-fallback-header-height:var(--ki-app-shell-header-height);
   --ki-app-shell-header-height:var(--ki-button-xl-height);
   --ki-app-shell-header-padding:var(--ki-space-3xl);
   --ki-app-shell-content-padding:var(--ki-space-7xl);

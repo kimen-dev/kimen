@@ -91,6 +91,14 @@
         "required": false,
         "type": null
       },
+      "--ki-app-shell-fallback-header-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Built-in top bar height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-app-shell-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -171,10 +179,90 @@
         "required": false,
         "type": null
       },
+      "--ki-link-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Body typeface used by link text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Link weight. Defaults to the surrounding text weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Primary hover ink. Defaults to the resting ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius used by the link focus outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-underline-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between link text and its underline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-underline-thickness": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting underline thickness.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-underline-thickness-hover": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Underline thickness under a hover-capable pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-outline-hairline-width": {
         "default": null,
         "deprecatedSince": null,
         "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
         "replacement": null,
         "required": false,
         "type": null
@@ -191,6 +279,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic dimension for typography line height heading 3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
         "replacement": null,
         "required": false,
         "type": null

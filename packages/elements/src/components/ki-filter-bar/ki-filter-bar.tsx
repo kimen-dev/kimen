@@ -1,3 +1,4 @@
+import '../../../icons/chevron-down.js';
 import '../../../icons/search.js';
 import { Component, Event, h, Prop, State, Watch } from '@stencil/core';
 import { focusThroughShadow } from '../../utils/shadow-focus';
@@ -117,7 +118,6 @@ export class KiFilterBar {
   @State() private authoredValue: KiFilterValue | string | undefined;
 
   private search: HTMLKiInputElement | undefined;
-  private menuGlyphReady = false;
 
   private get menus(): KiFilterDefinition[] {
     return readFilters(this.filters ?? this.filtersJson);
@@ -139,13 +139,6 @@ export class KiFilterBar {
       if (!customElements.get(Menu)) pending.push(import('../ki-menu/ki-menu').then(register));
       if (!customElements.get(MenuItem)) {
         pending.push(import('../ki-menu-item/ki-menu-item').then(register));
-      }
-      if (!this.menuGlyphReady) {
-        pending.push(
-          import('../../../icons/chevron-down.js').then(() => {
-            this.menuGlyphReady = true;
-          }),
-        );
       }
     }
     if (ranges.length > SEGMENT_LIMIT) {
