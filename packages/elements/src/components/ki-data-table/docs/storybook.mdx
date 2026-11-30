@@ -1,0 +1,25 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as DataTableStories from '../ki-data-table.stories';
+
+<Meta of={DataTableStories} />
+
+# Data table
+
+The Deployments story lets you combine text search with status filters.
+Sort the duration column, select records on different pages, and use the
+bulk bar or a row menu to act on those records.
+
+<Canvas of={DataTableStories.Deployments} />
+<Controls of={DataTableStories.Deployments} />
+
+Enter the grid with Tab. Move with arrows and test Home, End, Ctrl+Home,
+Ctrl+End, Page Up and Page Down. Space operates the current checkbox,
+Shift+Space toggles a record from any of its cells, and Ctrl+A selects the
+current page. Open a row menu with F2 and close it with Escape.
+
+Compact Loading retains the records while showing decorative placeholders.
+Empty shows the zero-record state. In Deployments, search for an unmatched
+service to see the clear-filters action.
+
+<Canvas of={DataTableStories.CompactLoading} />
+<Canvas of={DataTableStories.Empty} />

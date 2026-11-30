@@ -24,6 +24,8 @@ import { ComboboxFilter } from "./components/ki-combobox/ki-combobox.options";
 import { KiConfirmationState, KiConfirmationTone } from "./components/ki-confirmation/ki-confirmation";
 import { KiCopyButtonVariant } from "./components/ki-copy-button/ki-copy-button";
 import { KiCounterTone } from "./components/ki-counter/ki-counter";
+import { KiDataTableBulkAction, KiDataTableColumn, KiDataTableFilter, KiDataTableQuery, KiDataTableRow, KiDataTableRowAction, KiDataTableRowActivation, KiDataTableTone } from "./components/ki-data-table/ki-data-table.model";
+import { KiTableDensity, KiTableSelectionDetail } from "./components/ki-table/ki-table";
 import { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates";
 import { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 import { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
@@ -67,7 +69,7 @@ import { KiStepState } from "./components/ki-step/ki-step";
 import { KiStepperOrientation } from "./components/ki-stepper/ki-stepper";
 import { KiSuggestionsComposer, KiSuggestionsMode, KiSuggestionsVariant } from "./components/ki-suggestions/ki-suggestions";
 import { KiSwitchSize } from "./components/ki-switch/ki-switch";
-import { KiTableDensity, KiTableSelectionDetail, KiTableSortDetail } from "./components/ki-table/ki-table";
+import { KiTableDensity as KiTableDensity1, KiTableSelectionDetail as KiTableSelectionDetail1, KiTableSortDetail } from "./components/ki-table/ki-table";
 import { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 import { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
 import { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
@@ -101,6 +103,8 @@ export { ComboboxFilter } from "./components/ki-combobox/ki-combobox.options";
 export { KiConfirmationState, KiConfirmationTone } from "./components/ki-confirmation/ki-confirmation";
 export { KiCopyButtonVariant } from "./components/ki-copy-button/ki-copy-button";
 export { KiCounterTone } from "./components/ki-counter/ki-counter";
+export { KiDataTableBulkAction, KiDataTableColumn, KiDataTableFilter, KiDataTableQuery, KiDataTableRow, KiDataTableRowAction, KiDataTableRowActivation, KiDataTableTone } from "./components/ki-data-table/ki-data-table.model";
+export { KiTableDensity, KiTableSelectionDetail } from "./components/ki-table/ki-table";
 export { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates";
 export { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 export { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
@@ -144,7 +148,7 @@ export { KiStepState } from "./components/ki-step/ki-step";
 export { KiStepperOrientation } from "./components/ki-stepper/ki-stepper";
 export { KiSuggestionsComposer, KiSuggestionsMode, KiSuggestionsVariant } from "./components/ki-suggestions/ki-suggestions";
 export { KiSwitchSize } from "./components/ki-switch/ki-switch";
-export { KiTableDensity, KiTableSelectionDetail, KiTableSortDetail } from "./components/ki-table/ki-table";
+export { KiTableDensity as KiTableDensity1, KiTableSelectionDetail as KiTableSelectionDetail1, KiTableSortDetail } from "./components/ki-table/ki-table";
 export { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 export { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
 export { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
@@ -1393,6 +1397,204 @@ export namespace Components {
           * @default undefined
          */
         "value"?: number;
+    }
+    /**
+     * An interactive record grid with search, filtering, sorting, page navigation and selection.
+     * @whenToUse Let people find and act on records with shared fields, such as deployments or invoices.
+     * Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
+     * @whenNotToUse Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
+     * @catalogAction ki-row-activate
+     */
+    interface KiDataTable {
+        /**
+          * Name of the trailing action column.
+          * @default 'Actions'
+         */
+        "actionsLabel": string;
+        /**
+          * Makes the row header an activation button and enables Enter on data cells.
+          * @default false
+         */
+        "activatable": boolean;
+        /**
+          * Action names offered when rows are selected. Pass an array of strings or its JSON text.
+          * @attributeType string
+          * @default []
+         */
+        "bulkActions": readonly string[] | string;
+        /**
+          * Accessible label of the bulk actions region.
+          * @default 'Bulk actions'
+         */
+        "bulkActionsLabel": string;
+        /**
+          * Accessible grid name and visible caption.
+          * @catalogRequired 
+          * @default ''
+         */
+        "caption": string;
+        /**
+          * Clears the active search and filter.
+          * @default 'Clear filters'
+         */
+        "clearFiltersLabel": string;
+        /**
+          * Clears every selected record.
+          * @default 'Clear selection'
+         */
+        "clearSelectionLabel": string;
+        /**
+          * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
+          * @attributeType string
+          * @catalogRequired 
+          * @default []
+         */
+        "columns": readonly KiDataTableColumn[] | string;
+        /**
+          * Compact pagination template containing {page} and {pages}.
+          * @default 'Page {page} of {pages}'
+         */
+        "compactPageLabel": string;
+        /**
+          * Uses the compact row height when set to compact.
+          * @default 'default'
+         */
+        "density": KiTableDensity;
+        /**
+          * Supporting guidance when search or filters return no rows.
+          * @default 'Check the spelling or remove a filter.'
+         */
+        "emptyDescriptionLabel": string;
+        /**
+          * Empty view heading and status when the query returns no rows.
+          * @default 'No matching rows'
+         */
+        "emptyLabel": string;
+        /**
+          * One filter group, {key,label,options}, where options is an array of strings.
+          * @attributeType string
+         */
+        "filter"?: KiDataTableFilter | string;
+        /**
+          * Grid name when no visible caption is supplied.
+          * @default 'Data table'
+         */
+        "gridLabel": string;
+        /**
+          * Keeps the grid busy and shows decorative placeholder rows.
+          * @default false
+         */
+        "loading": boolean;
+        /**
+          * Polite status while records are loading.
+          * @default 'Loading records'
+         */
+        "loadingLabel": string;
+        /**
+          * Name of the next-page button.
+          * @default 'Next page'
+         */
+        "nextPageLabel": string;
+        /**
+          * Page button template containing {page}.
+          * @default 'Page {page}'
+         */
+        "pageLabel": string;
+        /**
+          * Number of records on each page, clamped to 1–100.
+          * @minimum 1
+          * @maximum 100
+          * @default 5
+         */
+        "pageSize": number;
+        /**
+          * Name of the pagination navigation landmark.
+          * @default 'Table pages'
+         */
+        "paginationLabel": string;
+        /**
+          * Name of the previous-page button.
+          * @default 'Previous page'
+         */
+        "previousPageLabel": string;
+        /**
+          * Polite result range with {from}, {to} and {total} replaced by localized counts.
+          * @default 'Showing {from}–{to} of {total}'
+         */
+        "resultCountLabel": string;
+        /**
+          * Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
+          * @attributeType string
+          * @default []
+         */
+        "rowActions": readonly string[] | string;
+        /**
+          * Row menu trigger name with {row} replaced by the row name.
+          * @default 'Actions for {row}'
+         */
+        "rowActionsLabel": string;
+        /**
+          * Checkbox name with {row} replaced by the row name.
+          * @default 'Select {row}'
+         */
+        "rowSelectionLabel": string;
+        /**
+          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
+          * @attributeType string
+          * @catalogRequired 
+          * @default []
+         */
+        "rows": readonly KiDataTableRow[] | string;
+        /**
+          * Accessible search field name.
+          * @default 'Search records'
+         */
+        "searchLabel": string;
+        /**
+          * Placeholder displayed in the empty search field.
+          * @default 'Search'
+         */
+        "searchPlaceholderLabel": string;
+        /**
+          * Name of the current-page selection checkbox.
+          * @default 'Select all rows on this page'
+         */
+        "selectAllLabel": string;
+        /**
+          * Adds a checkbox column. The header checkbox manages the current page.
+          * @default false
+         */
+        "selectable": boolean;
+        /**
+          * Polite count with {count} replaced by the number of selected records.
+          * @default '{count} selected'
+         */
+        "selectionCountLabel": string;
+        /**
+          * Report queries instead of filtering, sorting and paginating the supplied rows.
+          * @default false
+         */
+        "server": boolean;
+        /**
+          * Keeps column headers visible inside a vertically constrained frame.
+          * @default false
+         */
+        "stickyHeader": boolean;
+        /**
+          * Maps status text to neutral, info, success, warning or danger badge tones.
+          * @attributeType string
+         */
+        "tones"?: Readonly<Record<string, KiDataTableTone>> | string;
+        /**
+          * Total matching records in server mode, across all pages.
+          * @minimum 0
+         */
+        "total"?: number;
+        /**
+          * Text alternative for a trend with {values} replaced by the localized values.
+          * @default 'Trend: {values}'
+         */
+        "trendLabel": string;
     }
     /**
      * A locale-aware date field with an anchored keyboard-operable calendar.
@@ -4305,7 +4507,7 @@ export namespace Components {
           * Row density. Default measures 48px and compact measures 40px at a 16px root on desktop.
           * @default 'default'
          */
-        "density": KiTableDensity;
+        "density": KiTableDensity1;
         /**
           * Makes the native table busy and adds a decorative loading row after the current records.
           * @default false
@@ -5073,6 +5275,10 @@ export interface KiCopyButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiCopyButtonElement;
 }
+export interface KiDataTableCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiDataTableElement;
+}
 export interface KiDatePickerCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiDatePickerElement;
@@ -5737,6 +5943,34 @@ declare global {
     var HTMLKiCounterElement: {
         prototype: HTMLKiCounterElement;
         new (): HTMLKiCounterElement;
+    };
+    interface HTMLKiDataTableElementEventMap {
+        "ki-query-change": KiDataTableQuery;
+        "ki-selection-change": KiTableSelectionDetail;
+        "ki-bulk-action": KiDataTableBulkAction;
+        "ki-row-action": KiDataTableRowAction;
+        "ki-row-activate": KiDataTableRowActivation;
+    }
+    /**
+     * An interactive record grid with search, filtering, sorting, page navigation and selection.
+     * @whenToUse Let people find and act on records with shared fields, such as deployments or invoices.
+     * Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
+     * @whenNotToUse Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
+     * @catalogAction ki-row-activate
+     */
+    interface HTMLKiDataTableElement extends Components.KiDataTable, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiDataTableElementEventMap>(type: K, listener: (this: HTMLKiDataTableElement, ev: KiDataTableCustomEvent<HTMLKiDataTableElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiDataTableElementEventMap>(type: K, listener: (this: HTMLKiDataTableElement, ev: KiDataTableCustomEvent<HTMLKiDataTableElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiDataTableElement: {
+        prototype: HTMLKiDataTableElement;
+        new (): HTMLKiDataTableElement;
     };
     interface HTMLKiDatePickerElementEventMap {
         "ki-change": DatePickerChangeDetail;
@@ -6978,7 +7212,7 @@ declare global {
     };
     interface HTMLKiTableElementEventMap {
         "ki-sort": KiTableSortDetail;
-        "ki-selection-change": KiTableSelectionDetail;
+        "ki-selection-change": KiTableSelectionDetail1;
     }
     /**
      * A scrollable frame for a native data table with optional sorting and selection.
@@ -7350,6 +7584,7 @@ declare global {
         "ki-conversation": HTMLKiConversationElement;
         "ki-copy-button": HTMLKiCopyButtonElement;
         "ki-counter": HTMLKiCounterElement;
+        "ki-data-table": HTMLKiDataTableElement;
         "ki-date-picker": HTMLKiDatePickerElement;
         "ki-details": HTMLKiDetailsElement;
         "ki-dialog": HTMLKiDialogElement;
@@ -8769,6 +9004,224 @@ declare namespace LocalJSX {
           * @default undefined
          */
         "value"?: number;
+    }
+    /**
+     * An interactive record grid with search, filtering, sorting, page navigation and selection.
+     * @whenToUse Let people find and act on records with shared fields, such as deployments or invoices.
+     * Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
+     * @whenNotToUse Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
+     * @catalogAction ki-row-activate
+     */
+    interface KiDataTable {
+        /**
+          * Name of the trailing action column.
+          * @default 'Actions'
+         */
+        "actionsLabel"?: string;
+        /**
+          * Makes the row header an activation button and enables Enter on data cells.
+          * @default false
+         */
+        "activatable"?: boolean;
+        /**
+          * Action names offered when rows are selected. Pass an array of strings or its JSON text.
+          * @attributeType string
+          * @default []
+         */
+        "bulkActions"?: readonly string[] | string;
+        /**
+          * Accessible label of the bulk actions region.
+          * @default 'Bulk actions'
+         */
+        "bulkActionsLabel"?: string;
+        /**
+          * Accessible grid name and visible caption.
+          * @catalogRequired 
+          * @default ''
+         */
+        "caption"?: string;
+        /**
+          * Clears the active search and filter.
+          * @default 'Clear filters'
+         */
+        "clearFiltersLabel"?: string;
+        /**
+          * Clears every selected record.
+          * @default 'Clear selection'
+         */
+        "clearSelectionLabel"?: string;
+        /**
+          * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
+          * @attributeType string
+          * @catalogRequired 
+          * @default []
+         */
+        "columns"?: readonly KiDataTableColumn[] | string;
+        /**
+          * Compact pagination template containing {page} and {pages}.
+          * @default 'Page {page} of {pages}'
+         */
+        "compactPageLabel"?: string;
+        /**
+          * Uses the compact row height when set to compact.
+          * @default 'default'
+         */
+        "density"?: KiTableDensity;
+        /**
+          * Supporting guidance when search or filters return no rows.
+          * @default 'Check the spelling or remove a filter.'
+         */
+        "emptyDescriptionLabel"?: string;
+        /**
+          * Empty view heading and status when the query returns no rows.
+          * @default 'No matching rows'
+         */
+        "emptyLabel"?: string;
+        /**
+          * One filter group, {key,label,options}, where options is an array of strings.
+          * @attributeType string
+         */
+        "filter"?: KiDataTableFilter | string;
+        /**
+          * Grid name when no visible caption is supplied.
+          * @default 'Data table'
+         */
+        "gridLabel"?: string;
+        /**
+          * Keeps the grid busy and shows decorative placeholder rows.
+          * @default false
+         */
+        "loading"?: boolean;
+        /**
+          * Polite status while records are loading.
+          * @default 'Loading records'
+         */
+        "loadingLabel"?: string;
+        /**
+          * Name of the next-page button.
+          * @default 'Next page'
+         */
+        "nextPageLabel"?: string;
+        /**
+          * A bulk action name and the selected record keys.
+         */
+        "onKi-bulk-action"?: (event: KiDataTableCustomEvent<KiDataTableBulkAction>) => void;
+        /**
+          * Server-mode request carrying the complete current search, filters, sort and page.
+         */
+        "onKi-query-change"?: (event: KiDataTableCustomEvent<KiDataTableQuery>) => void;
+        /**
+          * A row menu action name and the record key.
+         */
+        "onKi-row-action"?: (event: KiDataTableCustomEvent<KiDataTableRowAction>) => void;
+        /**
+          * The key of the activated record. Enable with activatable.
+         */
+        "onKi-row-activate"?: (event: KiDataTableCustomEvent<KiDataTableRowActivation>) => void;
+        /**
+          * Selected record keys after a user changes the selection.
+         */
+        "onKi-selection-change"?: (event: KiDataTableCustomEvent<KiTableSelectionDetail>) => void;
+        /**
+          * Page button template containing {page}.
+          * @default 'Page {page}'
+         */
+        "pageLabel"?: string;
+        /**
+          * Number of records on each page, clamped to 1–100.
+          * @minimum 1
+          * @maximum 100
+          * @default 5
+         */
+        "pageSize"?: number;
+        /**
+          * Name of the pagination navigation landmark.
+          * @default 'Table pages'
+         */
+        "paginationLabel"?: string;
+        /**
+          * Name of the previous-page button.
+          * @default 'Previous page'
+         */
+        "previousPageLabel"?: string;
+        /**
+          * Polite result range with {from}, {to} and {total} replaced by localized counts.
+          * @default 'Showing {from}–{to} of {total}'
+         */
+        "resultCountLabel"?: string;
+        /**
+          * Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
+          * @attributeType string
+          * @default []
+         */
+        "rowActions"?: readonly string[] | string;
+        /**
+          * Row menu trigger name with {row} replaced by the row name.
+          * @default 'Actions for {row}'
+         */
+        "rowActionsLabel"?: string;
+        /**
+          * Checkbox name with {row} replaced by the row name.
+          * @default 'Select {row}'
+         */
+        "rowSelectionLabel"?: string;
+        /**
+          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
+          * @attributeType string
+          * @catalogRequired 
+          * @default []
+         */
+        "rows"?: readonly KiDataTableRow[] | string;
+        /**
+          * Accessible search field name.
+          * @default 'Search records'
+         */
+        "searchLabel"?: string;
+        /**
+          * Placeholder displayed in the empty search field.
+          * @default 'Search'
+         */
+        "searchPlaceholderLabel"?: string;
+        /**
+          * Name of the current-page selection checkbox.
+          * @default 'Select all rows on this page'
+         */
+        "selectAllLabel"?: string;
+        /**
+          * Adds a checkbox column. The header checkbox manages the current page.
+          * @default false
+         */
+        "selectable"?: boolean;
+        /**
+          * Polite count with {count} replaced by the number of selected records.
+          * @default '{count} selected'
+         */
+        "selectionCountLabel"?: string;
+        /**
+          * Report queries instead of filtering, sorting and paginating the supplied rows.
+          * @default false
+         */
+        "server"?: boolean;
+        /**
+          * Keeps column headers visible inside a vertically constrained frame.
+          * @default false
+         */
+        "stickyHeader"?: boolean;
+        /**
+          * Maps status text to neutral, info, success, warning or danger badge tones.
+          * @attributeType string
+         */
+        "tones"?: Readonly<Record<string, KiDataTableTone>> | string;
+        /**
+          * Total matching records in server mode, across all pages.
+          * @minimum 0
+         */
+        "total"?: number;
+        /**
+          * Text alternative for a trend with {values} replaced by the localized values.
+          * @default 'Trend: {values}'
+         */
+        "trendLabel"?: string;
     }
     /**
      * A locale-aware date field with an anchored keyboard-operable calendar.
@@ -11859,7 +12312,7 @@ declare namespace LocalJSX {
           * Row density. Default measures 48px and compact measures 40px at a 16px root on desktop.
           * @default 'default'
          */
-        "density"?: KiTableDensity;
+        "density"?: KiTableDensity1;
         /**
           * Makes the native table busy and adds a decorative loading row after the current records.
           * @default false
@@ -11868,7 +12321,7 @@ declare namespace LocalJSX {
         /**
           * A person changes selection with a checkbox. The event supplies the selected data-key values in displayed order.
          */
-        "onKi-selection-change"?: (event: KiTableCustomEvent<KiTableSelectionDetail>) => void;
+        "onKi-selection-change"?: (event: KiTableCustomEvent<KiTableSelectionDetail1>) => void;
         /**
           * A person activates a sortable column. Use the key and direction to sort records and move aria-sort to the active header. The event is a request.
          */
@@ -12863,6 +13316,44 @@ declare namespace LocalJSX {
         "tone": KiCounterTone;
         "for": string;
     }
+    interface KiDataTableAttributes {
+        "caption": string;
+        "columns": readonly KiDataTableColumn[] | string;
+        "rows": readonly KiDataTableRow[] | string;
+        "filter": KiDataTableFilter | string;
+        "bulkActions": readonly string[] | string;
+        "rowActions": readonly string[] | string;
+        "tones": Readonly<Record<string, KiDataTableTone>> | string;
+        "pageSize": number;
+        "total": number;
+        "server": boolean;
+        "selectable": boolean;
+        "activatable": boolean;
+        "density": KiTableDensity;
+        "stickyHeader": boolean;
+        "loading": boolean;
+        "gridLabel": string;
+        "searchLabel": string;
+        "searchPlaceholderLabel": string;
+        "selectAllLabel": string;
+        "rowSelectionLabel": string;
+        "bulkActionsLabel": string;
+        "selectionCountLabel": string;
+        "clearSelectionLabel": string;
+        "actionsLabel": string;
+        "rowActionsLabel": string;
+        "trendLabel": string;
+        "resultCountLabel": string;
+        "loadingLabel": string;
+        "emptyLabel": string;
+        "emptyDescriptionLabel": string;
+        "clearFiltersLabel": string;
+        "paginationLabel": string;
+        "previousPageLabel": string;
+        "nextPageLabel": string;
+        "pageLabel": string;
+        "compactPageLabel": string;
+    }
     interface KiDatePickerAttributes {
         "label": string;
         "helpText": string;
@@ -13610,6 +14101,7 @@ declare namespace LocalJSX {
         "ki-conversation": Omit<KiConversation, keyof KiConversationAttributes> & { [K in keyof KiConversation & keyof KiConversationAttributes]?: KiConversation[K] } & { [K in keyof KiConversation & keyof KiConversationAttributes as `attr:${K}`]?: KiConversationAttributes[K] } & { [K in keyof KiConversation & keyof KiConversationAttributes as `prop:${K}`]?: KiConversation[K] };
         "ki-copy-button": Omit<KiCopyButton, keyof KiCopyButtonAttributes> & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes]?: KiCopyButton[K] } & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes as `attr:${K}`]?: KiCopyButtonAttributes[K] } & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes as `prop:${K}`]?: KiCopyButton[K] };
         "ki-counter": Omit<KiCounter, keyof KiCounterAttributes> & { [K in keyof KiCounter & keyof KiCounterAttributes]?: KiCounter[K] } & { [K in keyof KiCounter & keyof KiCounterAttributes as `attr:${K}`]?: KiCounterAttributes[K] } & { [K in keyof KiCounter & keyof KiCounterAttributes as `prop:${K}`]?: KiCounter[K] };
+        "ki-data-table": Omit<KiDataTable, keyof KiDataTableAttributes> & { [K in keyof KiDataTable & keyof KiDataTableAttributes]?: KiDataTable[K] } & { [K in keyof KiDataTable & keyof KiDataTableAttributes as `attr:${K}`]?: KiDataTableAttributes[K] } & { [K in keyof KiDataTable & keyof KiDataTableAttributes as `prop:${K}`]?: KiDataTable[K] };
         "ki-date-picker": Omit<KiDatePicker, keyof KiDatePickerAttributes> & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes]?: KiDatePicker[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `attr:${K}`]?: KiDatePickerAttributes[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `prop:${K}`]?: KiDatePicker[K] } & OneOf<"label", KiDatePicker["label"], KiDatePickerAttributes["label"]>;
         "ki-details": Omit<KiDetails, keyof KiDetailsAttributes> & { [K in keyof KiDetails & keyof KiDetailsAttributes]?: KiDetails[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `attr:${K}`]?: KiDetailsAttributes[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `prop:${K}`]?: KiDetails[K] };
         "ki-dialog": Omit<KiDialog, keyof KiDialogAttributes> & { [K in keyof KiDialog & keyof KiDialogAttributes]?: KiDialog[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `attr:${K}`]?: KiDialogAttributes[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `prop:${K}`]?: KiDialog[K] } & OneOf<"heading", KiDialog["heading"], KiDialogAttributes["heading"]>;
@@ -13952,6 +14444,14 @@ declare module "@stencil/core" {
              * row (use text or ki-badge), or an announcement that needs its own semantics.
              */
             "ki-counter": LocalJSX.IntrinsicElements["ki-counter"] & JSXBase.HTMLAttributes<HTMLKiCounterElement>;
+            /**
+             * An interactive record grid with search, filtering, sorting, page navigation and selection.
+             * @whenToUse Let people find and act on records with shared fields, such as deployments or invoices.
+             * Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
+             * @whenNotToUse Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
+             * @catalogAction ki-row-activate
+             */
+            "ki-data-table": LocalJSX.IntrinsicElements["ki-data-table"] & JSXBase.HTMLAttributes<HTMLKiDataTableElement>;
             /**
              * A locale-aware date field with an anchored keyboard-operable calendar.
              * @whenToUse Choose a nearby date or date range when the weekday matters, such as

@@ -92,7 +92,16 @@ export interface KimenActionTool {
       readonly action: { readonly type: 'string' };
       readonly data: {
         readonly type: 'object';
-        readonly additionalProperties: { readonly type: readonly string[] };
+        readonly additionalProperties: {
+          readonly anyOf: readonly [
+            { readonly type: readonly string[] },
+            {
+              readonly type: 'array';
+              readonly items: { readonly type: readonly string[] };
+              readonly maxItems: number;
+            },
+          ];
+        };
       };
       readonly id: { readonly type: 'string'; readonly pattern: string };
       readonly revision: { readonly type: 'integer'; readonly minimum: 0 };
@@ -125,7 +134,12 @@ export function declareActionTool(name = 'surface'): KimenActionTool {
       properties: {
         action: { type: 'string' },
         data: {
-          additionalProperties: { type: ['boolean', 'number', 'string'] },
+          additionalProperties: {
+            anyOf: [
+              { type: ['boolean', 'number', 'string'] },
+              { type: 'array', items: { type: ['boolean', 'number', 'string'] }, maxItems: 100 },
+            ],
+          },
           type: 'object',
         },
         id: { pattern: NODE_ID_GRAMMAR.source, type: 'string' },

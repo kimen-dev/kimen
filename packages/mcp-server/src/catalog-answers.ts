@@ -36,6 +36,7 @@ export interface ComponentDescription extends ComponentSummary {
   readonly props: CatalogEntry['props'];
   readonly slots: CatalogEntry['slots'];
   readonly events: CatalogEntry['events'];
+  readonly actionDetails?: NonNullable<CatalogEntry['actionDetails']>;
   readonly tokens: readonly TokenHook[];
   readonly parts: readonly ThemingHook[];
 }
@@ -78,6 +79,7 @@ export function describeComponent(tag: string): ComponentDescription | undefined
   return {
     description: entry.description,
     events: entry.events,
+    ...(entry.actionDetails === undefined ? {} : { actionDetails: entry.actionDetails }),
     parts: theming?.parts ?? [],
     props: entry.props,
     slots: entry.slots,

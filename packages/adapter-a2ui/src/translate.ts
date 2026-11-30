@@ -558,6 +558,34 @@ export const BUILDERS: Readonly<Record<string, Builder>> = {
       ),
     ];
   },
+  DataTable: (it) => {
+    const props: Record<string, string | boolean | number> = { caption: it.text('caption') };
+    for (const property of ['columns', 'rows']) {
+      const raw = it.body[property];
+      const value: unknown = Array.isArray(raw) ? raw : it.value(property);
+      if (value === undefined && raw !== undefined) return [];
+      if (typeof value !== 'string' && !Array.isArray(value)) {
+        throw it.malformed(property, `DataTable ${property} must be an array or JSON array text`);
+      }
+      props[property] = typeof value === 'string' ? value : JSON.stringify(value);
+    }
+    const size = it.value('pageSize');
+    if (size !== undefined) {
+      if (typeof size !== 'number' || !Number.isInteger(size) || size < 1) {
+        throw it.malformed('pageSize', 'DataTable pageSize must be a positive integer');
+      }
+      props['page-size'] = size;
+    }
+    const selectable = it.value('selectable');
+    if (selectable !== undefined) {
+      if (typeof selectable !== 'boolean') {
+        throw it.malformed('selectable', 'DataTable selectable must be a boolean');
+      }
+      props['selectable'] = selectable;
+    }
+    if (it.body['action'] !== undefined) props['activatable'] = true;
+    return [it.action(node('ki-data-table', props, []))];
+  },
   Card: (it) => [node('ki-card', {}, it.child('child'))],
   CheckBox: (it) => {
     const label = it.text('label');

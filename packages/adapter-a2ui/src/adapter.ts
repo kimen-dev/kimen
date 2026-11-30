@@ -17,7 +17,7 @@
  * updated component, data-model paths can never address a prototype, and no
  * agent request ever runs a renderer function.
  */
-import type { ActionEvent, RenderBudgets } from '@kimen/catalog';
+import type { ActionData, ActionEvent, RenderBudgets } from '@kimen/catalog';
 import { renderUiSpec } from '@kimen/catalog';
 
 import { A2UI_V1_RESERVED_TYPE, forbiddenReason } from './coverage.js';
@@ -265,7 +265,12 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
     return failure(diagnostic);
   };
 
-  const dispatch = (surfaceId: string, state: SurfaceState, binding: ActionBinding): void => {
+  const dispatch = (
+    surfaceId: string,
+    state: SurfaceState,
+    binding: ActionBinding,
+    detail: ActionData | undefined,
+  ): void => {
     if (options.onAction === undefined) {
       return;
     }
@@ -289,7 +294,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
     }
     const surfacesData = { [surfaceId]: state.dataModel };
     const base = {
-      context,
+      context: { ...context, ...detail },
       name: binding.name,
       sourceComponentId: binding.componentId,
       surfaceId,
@@ -399,7 +404,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
           }
           const binding = bindings.get(event.path);
           if (binding !== undefined) {
-            dispatch(surfaceId, state, binding);
+            dispatch(surfaceId, state, binding, event.detail);
           }
         },
         // The first action the surface's action-rate budget holds (spec 162):

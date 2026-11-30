@@ -302,7 +302,7 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   const configPath = fileURLToPath(new URL('packages/tokens/.size-limit.mjs', root));
   const { default: entries } = await import(configPath);
   const limitOf = (name) => entries.find((entry) => entry.name === name)?.limit;
-  assert.equal(limitOf('onmars tokens stylesheet'), '20173 B');
+  assert.equal(limitOf('onmars tokens stylesheet'), '20289 B');
   assert.equal(limitOf('material3 tokens stylesheet'), '6652 B');
   assert.equal(limitOf('page contract stylesheet'), '400 B');
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
@@ -315,9 +315,10 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     tags.map((tag) => `tag sheet ${tag}`),
   );
   assert.equal(limitOf('tag sheet ki-markdown'), '2547 B');
+  assert.equal(limitOf('tag sheet ki-data-table'), '4869 B');
   assert.ok(
     tagEntries
-      .filter(({ name }) => name !== 'tag sheet ki-markdown')
+      .filter(({ name }) => !['tag sheet ki-markdown', 'tag sheet ki-data-table'].includes(name))
       .every(({ limit }) => limit === '2200 B'),
   );
   // A page is measured as one bundle of exactly the sheets it loads.

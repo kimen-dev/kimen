@@ -54,6 +54,7 @@
         "size-limit/**/*.{ts,tsx}"
       ],
       "project": ["**/*.{ts,tsx,mjs}", "!**/*.d.ts"],
+      "ignoreDependencies": ["kimen-optional"],
       "stencil": false
     },
     "site/docs": {
