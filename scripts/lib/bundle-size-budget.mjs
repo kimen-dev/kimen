@@ -272,13 +272,18 @@ const PAGE_PATTERN_SHARED_DELTAS = {
 
 // Spec 263 measured after merging fb8b3ad3. These are overruns of the
 // inherited ceilings: 776 / 219 B (raw / Brotli) for the full document,
-// 476 and 459 B raw for data and form, and 1,704 / 478 B for kimen-mcp.
-// Add 64 B on raised Brotli ceilings for CI compression variance.
+// 476 and 459 B raw for data and form, and 1,704 / 650 B for kimen-mcp.
+// The compacted kimen-mcp binary measures 3,125,236 / 647,680 / 491,446 B.
+// Add 64 B on raised MCP Brotli ceilings for CI compression variance.
+// The compacted GenUI host measures 126,795 / 29,783 / 26,229 B on macOS
+// against 126,324 / 29,624 / 26,045 B on that same base. Its deltas preserve
+// the inherited headroom for the shared validation and ARIA paths.
 const KIMEN_A2UI_LIVE_SHARED_DELTAS = {
   mcpApps: { raw: 776, brotli: 283 },
   mcpAppsData: { raw: 476 },
   mcpAppsForm: { raw: 459 },
-  mcpServer: { raw: 1_704, brotli: 542 },
+  mcpServer: { raw: 1_704, brotli: 714 },
+  genuiHost: { raw: 471, gzip: 159, brotli: 184 },
 };
 
 // Lot L9 on fb8b3ad3, measured with bundled zlib to match Linux CI.

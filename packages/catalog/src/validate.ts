@@ -325,7 +325,7 @@ function snapshotPlainData(
     value: unknown;
     path: string;
     depth: number;
-    inert?: boolean;
+    inert: boolean;
     assign: (clone: unknown) => void;
   }[] = [
     {
@@ -333,6 +333,7 @@ function snapshotPlainData(
         rootHolder.data = clone;
       },
       depth: 0,
+      inert: false,
       path: labels.root,
       value: input,
     },
@@ -426,7 +427,7 @@ function snapshotPlainData(
             clone[childIndex] = childClone;
           },
           depth: depth + 1,
-          ...(inert === true ? { inert: true } : {}),
+          inert,
           path: `${path}[${String(index)}]`,
           value: child ?? null,
         });
@@ -454,7 +455,7 @@ function snapshotPlainData(
           });
           break;
         }
-        if (FORBIDDEN_KEYS.has(key) && inert !== true) {
+        if (FORBIDDEN_KEYS.has(key) && !inert) {
           issues.push({
             code: 'forbidden-key',
             message: `forbidden key "${key}" is not allowed in ${labels.surface}`,
@@ -487,10 +488,9 @@ function snapshotPlainData(
             }
           },
           depth: depth + 1,
-          ...(inert === true ||
-          (depth === 1 && ownEntry(labels.inertData, path.slice(labels.root.length + 1)) === key)
-            ? { inert: true }
-            : {}),
+          inert:
+            inert ||
+            (depth === 1 && ownEntry(labels.inertData, path.slice(labels.root.length + 1)) === key),
           path: `${path}.${key}`,
           value: descriptor.value,
         });
@@ -1283,30 +1283,16 @@ function hasInlineTranscript(value: unknown): boolean {
 }
 
 const ARIA_TEXT: CatalogPropConstraint = { type: 'string', description: '' };
-const ARIA_HIDDEN: CatalogPropConstraint = {
-  type: 'enum',
-  values: ['true', 'false'],
-  description: '',
-};
-const ARIA_LIVE: CatalogPropConstraint = {
-  type: 'enum',
-  values: ['off', 'polite', 'assertive'],
-  description: '',
+const ARIA_PROPS: Readonly<Record<string, CatalogPropConstraint>> = {
+  'aria-label': ARIA_TEXT,
+  'aria-description': ARIA_TEXT,
+  'aria-hidden': { type: 'enum', values: ['true', 'false'], description: '' },
+  'aria-live': { type: 'enum', values: ['off', 'polite', 'assertive'], description: '' },
 };
 
 /** Global accessibility semantics written only as guarded ARIA attributes. */
 export function ariaProp(name: string): CatalogPropConstraint | undefined {
-  switch (name) {
-    case 'aria-label':
-    case 'aria-description':
-      return ARIA_TEXT;
-    case 'aria-hidden':
-      return ARIA_HIDDEN;
-    case 'aria-live':
-      return ARIA_LIVE;
-    default:
-      return undefined;
-  }
+  return ownEntry(ARIA_PROPS, name);
 }
 
 /** Validates a catalog prop before any bindings or component references are resolved. */
