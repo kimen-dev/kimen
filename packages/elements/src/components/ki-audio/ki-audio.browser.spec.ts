@@ -7,6 +7,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-audio.js';
 
 const browser = commands as unknown as {
+  ariaSnapshot: (selector: string) => Promise<string>;
   emulateColorScheme: (scheme: 'light' | 'dark' | null) => Promise<void>;
   emulateForcedColors: (value: 'active' | 'none' | null) => Promise<void>;
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
@@ -394,8 +395,10 @@ it('S15 exposes only the authored transcript link with its own name and destinat
   expect(native.assignedSlot?.getRootNode()).toBe(host.shadowRoot);
   expect(host.shadowRoot?.querySelector('a')).toBeNull();
   expect(native.rel).toBe('help');
-  const link = page.getByRole('group', { name: 'Interview' }).getByRole('link');
-  await expect.element(link).toHaveAccessibleName('Interview transcript');
+  const tree = await browser.ariaSnapshot('ki-audio');
+  expect(tree.match(/^\s*- link\b/gmu)).toHaveLength(1);
+  expect(tree).toMatch(/- group "Interview":[\s\S]*- link "Interview transcript"/u);
+  const link = page.getByRole('link', { name: 'Interview transcript', exact: true });
   await expect.element(link).toHaveAttribute('href', '#interview');
   const url = location.href;
   try {
