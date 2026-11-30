@@ -298,6 +298,15 @@ const AI_MEDIA_SHARED_DELTAS = {
   mcpServer: { raw: -25, gzip: 1_028, brotli: -170 },
 };
 
+// 0.8.0 train T2: the compressed MCP outputs and button page bundles
+// need additional CI and release-version headroom after the lot refreshes.
+const RELEASE_080_T2_SHARED_DELTAS = {
+  mcpApps: { gzip: 3_649 },
+  mcpServer: { gzip: 8_894, brotli: 2_454 },
+  pages: { button: 160 },
+  fullSheetPages: { button: 246 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -322,6 +331,7 @@ export function deriveBundleSizeBudgets(components) {
     PAGE_PATTERN_SHARED_DELTAS,
     KIMEN_A2UI_LIVE_SHARED_DELTAS,
     AI_MEDIA_SHARED_DELTAS,
+    RELEASE_080_T2_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

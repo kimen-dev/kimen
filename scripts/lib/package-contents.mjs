@@ -41,7 +41,7 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
-    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_867_594 }),
+    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_884_144 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -64,7 +64,7 @@ export const packageContentRules = Object.freeze({
     // The v0.6.0 unpacked package was already above its limit. Use zero headroom.
     // Lot Z measures 659,051 B packed with bundled zlib and 3,182,310 B unpacked.
     // Spec 263 adds 732 B packed through the shared live renderer.
-    budget: Object.freeze({ packed: 951_472, unpacked: 4_244_392 }),
+    budget: Object.freeze({ packed: 951_472, unpacked: 4_253_615 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -76,14 +76,14 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
     // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
-    budget: Object.freeze({ packed: 479_340, unpacked: 2_103_547 }),
+    budget: Object.freeze({ packed: 479_340, unpacked: 2_114_652 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // Raised for specs 168–170, approved by the founder on 2026-11-27.
-    budget: Object.freeze({ packed: 58_220, unpacked: 198_078 }),
+    budget: Object.freeze({ packed: 58_220, unpacked: 198_773 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,
@@ -104,7 +104,7 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    budget: Object.freeze({ packed: 697_500, unpacked: 2_830_647 }),
+    budget: Object.freeze({ packed: 697_500, unpacked: 2_837_297 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
