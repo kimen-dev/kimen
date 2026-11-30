@@ -182,7 +182,11 @@ function computedStyles(view: Window, root: Element): string[] {
   const lines: string[] = [];
   const visit = (element: Element, path: string): void => {
     const style = view.getComputedStyle(element);
-    const properties = Array.from({ length: style.length }, (_, index) => style.item(index));
+    // Compare what the elements paint. Engines can also enumerate inherited
+    // custom properties, which include tokens for unrelated components in full.
+    const properties = Array.from({ length: style.length }, (_, index) => style.item(index)).filter(
+      (property) => !property.startsWith('--'),
+    );
     lines.push(
       `${path} ${properties
         .sort()
@@ -330,9 +334,51 @@ describe('the server’s verdict on glyphs is the document’s', () => {
 });
 
 describe('a subset changes the weight of the document, not how it looks', () => {
-  it.each(['light', 'dark'] as const)(
-    'S12 paints a form card with the same computed styles as the full document (%s)',
-    async (theme) => {
+  it.each([
+    { profile: FORM_PROFILE, spec: formSpec, tag: 'ki-card', part: '[part="card"]' },
+    { profile: DATA_PROFILE, spec: tableSpec, tag: 'ki-table' },
+  ])(
+    'S12 repaints the mounted «$profile.name» document when the host changes theme',
+    async (row) => {
+      const mounted = await embed(row.profile.document);
+      const { bridge, mount, view } = mounted;
+      await deliver(mounted, row.spec);
+      const paintTarget = (): Element | null => {
+        const root = mount.querySelector(row.tag);
+        return row.part ? (root?.shadowRoot?.querySelector(row.part) ?? null) : root;
+      };
+      await expect.poll(paintTarget).not.toBeNull();
+      const element = paintTarget();
+      if (element === null) throw new Error(`Missing paint target for ${row.tag}`);
+
+      await browserCommands.emulateReducedMotion('reduce');
+      try {
+        await frames(view);
+        const background = (): string => view.getComputedStyle(element).backgroundColor;
+        const light = background();
+        expect(light).not.toBe('rgba(0, 0, 0, 0)');
+
+        await bridge.sendHostContextChange({ theme: 'dark' });
+        await expect.poll(background).not.toBe(light);
+        expect(background()).not.toBe('rgba(0, 0, 0, 0)');
+
+        await bridge.sendHostContextChange({ theme: 'light' });
+        await expect.poll(background).toBe(light);
+        expect(element.isConnected).toBe(true);
+      } finally {
+        await browserCommands.emulateReducedMotion(null);
+      }
+    },
+  );
+
+  it.each([
+    ['light', false],
+    ['dark', false],
+    ['light', true],
+    ['dark', true],
+  ] as const)(
+    'S12 paints a form card like the full document (scheme %s, more contrast %s)',
+    async (theme, moreContrast) => {
       // The card's entrance animation would be read at a different moment in
       // each frame; without motion both settle on their final styles.
       await browserCommands.emulateReducedMotion('reduce');
@@ -340,6 +386,11 @@ describe('a subset changes the weight of the document, not how it looks', () => 
         await parkPointer();
         const form = await embed(FORM_PROFILE.document, theme);
         const full = await embed(SURFACE_DOCUMENT, theme);
+        if (moreContrast) {
+          for (const { view } of [form, full]) {
+            view.document.documentElement.setAttribute('data-ki-contrast', 'more');
+          }
+        }
 
         await deliver(form, formSpec);
         await deliver(full, formSpec);
