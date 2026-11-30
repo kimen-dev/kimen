@@ -33,6 +33,17 @@ const VISUAL_SPEC = /^ki-[a-z0-9-]+\.visual(?:\.dark)?\.browser\.spec\.ts$/u;
 const ENGINES = RELEASE_BROWSER_ENGINES;
 const DISARMED_NOTICE = 'visual gate DISARMED — bootstrap pending, see README';
 
+// These children provide data to the visible component's gallery.
+const PARENT_GALLERIES = new Map([
+  ['ki-calendar-event', 'ki-calendar'],
+  ['ki-command', 'ki-command-palette'],
+  ['ki-lightbox-item', 'ki-lightbox'],
+  ['ki-notification', 'ki-notification-center'],
+  ['ki-tour-step', 'ki-tour'],
+]);
+
+const specsFor = (tag) => [`${tag}.visual.browser.spec.ts`, `${tag}.visual.dark.browser.spec.ts`];
+
 function parseArmedMarker(content) {
   const value = content.trim();
   if (value !== 'true' && value !== 'false') {
@@ -170,18 +181,26 @@ test('an armed visual gate keeps every committed linux baseline', async () => {
   );
 });
 
-test('every discovered component has a light and dark visual spec', async () => {
+test('every visible component has a light and dark visual spec', async () => {
   const [components, specFiles] = await Promise.all([
     discoverComponents({ workspaceRoot: repositoryRoot }),
     visualSpecFiles(),
   ]);
   const specs = new Set(specFiles);
-  const missing = components.flatMap(({ tag }) =>
-    [`${tag}.visual.browser.spec.ts`, `${tag}.visual.dark.browser.spec.ts`].filter(
-      (spec) => !specs.has(spec),
-    ),
-  );
+  const missing = components
+    .filter(({ tag }) => !PARENT_GALLERIES.has(tag))
+    .flatMap(({ tag }) => specsFor(tag).filter((spec) => !specs.has(spec)));
   assert.deepEqual(missing, [], `missing visual specs:\n${missing.join('\n')}`);
+});
+
+test('data-only children appear in their parent gallery and have no standalone visual spec', async () => {
+  const specs = new Set(await visualSpecFiles());
+  for (const [child, parent] of PARENT_GALLERIES) {
+    const gallery = await readFile(join(componentsDirectory, parent, 'gallery.ts'), 'utf8');
+    assert.match(gallery, new RegExp(`<${child}[\\s>]`, 'u'));
+    for (const spec of specsFor(parent)) assert.ok(specs.has(spec), `missing ${spec}`);
+    for (const spec of specsFor(child)) assert.ok(!specs.has(spec), `unexpected ${spec}`);
+  }
 });
 
 test('a disarmed visual gate is a documented bootstrap, not a silent hole', async () => {
