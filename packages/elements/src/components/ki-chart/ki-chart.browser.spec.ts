@@ -340,14 +340,15 @@ it('keeps keyboard selection stable during pointer preview and lets Escape dismi
   const mon = plot.querySelector('path.bar')?.getBoundingClientRect();
   if (!mon) throw new Error('No Monday mark');
   const position = { x: mon.x + mon.width / 2 - plot.getBoundingClientRect().x, y: 17 };
+  const tooltipTitle = () =>
+    expect.poll(() => chart.shadowRoot?.querySelector('[part="tooltip"] strong')?.textContent);
   plot.focus();
   await userEvent.keyboard('{End}');
   await announcement(chart).toContain('Thu');
+  await tooltipTitle().toBe('Thu');
   await page.elementLocator(plot).hover({ position });
-  await count(chart, '[part="tooltip"]').toBe(1);
-  const tooltip = page.elementLocator(part(chart, 'tooltip'));
-  const monday = tooltip.getByText('Mon', { exact: true });
-  await expect.element(monday).toBeVisible();
+  await tooltipTitle().toBe('Mon');
+  await expect.element(part(chart, 'tooltip')).toBeVisible();
   await announcement(chart).toContain('Thu');
   await userEvent.keyboard('{Enter}');
   expect(select.mock.calls[0]?.[0]).toMatchObject({
@@ -355,8 +356,9 @@ it('keeps keyboard selection stable during pointer preview and lets Escape dismi
   });
   const button = chart.shadowRoot?.querySelector<HTMLElement>('.disclosure button');
   button?.focus();
-  await tooltip.hover();
-  await expect.element(monday).toBeVisible();
+  await page.elementLocator(part(chart, 'tooltip')).hover();
+  await tooltipTitle().toBe('Mon');
+  await expect.element(part(chart, 'tooltip')).toBeVisible();
   await userEvent.keyboard('{Escape}');
   await count(chart, '[part="tooltip"]').toBe(0);
   expect(chart.shadowRoot?.activeElement).toBe(button);
