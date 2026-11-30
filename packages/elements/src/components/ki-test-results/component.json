@@ -6,5 +6,40 @@
     "hoverWitness": false
   },
   "catalog": true,
-  "catalogAction": "ki-rerun-failed"
+  "catalogAction": "ki-rerun-failed",
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 10521,
+      "gzip": 2747,
+      "brotli": 2099
+    },
+    "mcpServer": {
+      "raw": 16246,
+      "gzip": 4315,
+      "brotli": 2820
+    },
+    "mcpAppsData": {
+      "raw": 472,
+      "gzip": 68,
+      "brotli": 82
+    },
+    "mcpAppsForm": {
+      "raw": 472,
+      "gzip": 72,
+      "brotli": 97
+    },
+    "tokenStylesheets": {
+      "onmars": 32
+    },
+    "fullSheetPages": {
+      "button": 8,
+      "tenComponents": 8
+    },
+    "marginal": {
+      "brotli": 9777
+    },
+    "worstCase": {
+      "brotli": 16227
+    }
+  }
 }
