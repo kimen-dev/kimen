@@ -64,13 +64,9 @@ it('renders guarded voice, transcript, test, stack and writing data literally', 
     ['ki-stack-trace', '[part="frames"]'],
     ['ki-writing-assistant', 'ins'],
   ]) {
-    const shadow = surface.querySelector(component)?.shadowRoot;
-    await expect
-      .poll(
-        () => surface.querySelector(component)?.shadowRoot?.querySelector(selector)?.textContent,
-      )
-      .toContain(literal);
-    expect((shadow ?? surface.querySelector(component)?.shadowRoot)?.querySelector('b')).toBeNull();
+    const content = () => surface.querySelector(component)?.shadowRoot?.querySelector(selector);
+    await expect.poll(() => content()?.textContent).toContain(literal);
+    expect(content()?.querySelector('b')).toBeNull();
   }
   await expect
     .poll(() =>
