@@ -72,18 +72,12 @@
   cursor: pointer;
 }
 
-[data-clickable] > [part="header"] > slot {
+[data-generated-trigger] > [part="header"] > slot {
   display: none;
 }
 
-.title {
-  margin: 0;
-  font-family: var(--ki-card-title-family);
-  font-size: var(--ki-typography-size-title-1);
-  line-height: var(--ki-typography-line-height-title-1);
-}
-
-[part="trigger"] {
+[part="trigger"],
+slot[name="header"]::slotted(a[href]) {
   padding: 0;
   border: 0;
   background: none;
@@ -94,18 +88,38 @@
   cursor: pointer;
 }
 
-[part="trigger"]::after {
+.title,
+slot[name="header"]::slotted(a[href]) {
+  margin: 0;
+  font-family: var(--ki-card-title-family);
+  font-size: var(--ki-typography-size-title-1);
+  line-height: var(--ki-typography-line-height-title-1);
+}
+
+slot[name="header"]::slotted(a[href]) {
+  --_ki-card-link-layer: 0;
+
+  font-weight: var(--ki-typography-weight-body-bold);
+}
+
+/* CSS Scoping allows tree-abiding pseudo-elements after ::slotted().
+   The stretched pseudo-element gives the whole surface native hit testing. */
+[part="trigger"]::after,
+/* stylelint-disable-next-line selector-no-invalid */
+slot[name="header"]::slotted(a[href])::after {
   position: absolute;
-  z-index: -1;
+  z-index: var(--_ki-card-link-layer, -1);
   inset: 0;
   content: "";
 }
 
-[part="trigger"]:focus-visible {
+[part="trigger"]:focus-visible,
+slot[name="header"]::slotted(a[href]:focus-visible) {
   outline: none;
 }
 
-[part="card"]:has([part="trigger"]:focus-visible) {
+[part="card"]:has([part="trigger"]:focus-visible),
+:host(:has(> a[slot="header"][href]:focus-visible)) [part="card"] {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -220,7 +234,8 @@ slot[name="media"]::slotted(video) {
     border: thin solid CanvasText;
   }
 
-  [part="card"]:has([part="trigger"]:focus-visible) {
+  [part="card"]:has([part="trigger"]:focus-visible),
+  :host(:has(> a[slot="header"][href]:focus-visible)) [part="card"] {
     outline-color: Highlight;
   }
 }

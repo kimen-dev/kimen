@@ -4,7 +4,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "A nonempty destination renders a native link and preserves relative URL resolution.",
+        "description": "A nonempty destination renders a native link after registration. A\ndirect author anchor takes precedence and keeps its own attributes.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -422,7 +422,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "A nonempty destination renders a native link and preserves relative URL resolution.",
+        "description": "A nonempty destination renders a native link after registration. A\ndirect author anchor takes precedence and keeps its own attributes.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -456,7 +456,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The visible action label.",
+        "description": "The visible action label or a direct native anchor.",
         "replacement": null,
         "required": false,
         "type": null

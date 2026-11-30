@@ -142,17 +142,17 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current."
   },
   "ki-breadcrumb-item": {
-    "description": "One declarative level in a breadcrumb path.\n\nPlace one native a[href] in the default slot to link before registration.\nThat anchor owns its destination, link attributes and aria-current. The host\nhref and current apply to the text-label mode after registration.",
+    "description": "One declarative level in a breadcrumb path.",
     "events": {},
     "props": {
       "current": "Explicitly marks the final level as current. The owning breadcrumb treats\nits final level as current by position, including when this marker is omitted.",
-      "href": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page."
+      "href": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page."
     },
     "slots": {
-      "": "A native destination or a text label for the breadcrumb."
+      "": "Plain-text label mirrored by the owning breadcrumb."
     },
     "whenNotToUse": "render a standalone link or display an interactive control inside the label.",
-    "whenToUse": "declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation."
+    "whenToUse": "declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page."
   },
   "ki-button": {
     "description": "A token-styled action button with native button semantics.",
@@ -207,15 +207,15 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-activate": "Fires once when the user activates an action card by pointer or keyboard."
     },
     "props": {
-      "href": "Destination for the card's title link. Supply a text heading in the\nheader slot. A nonblank href takes precedence over interactive.",
+      "href": "Destination for the card's title link. Supply a text heading in the\nheader slot. A nonblank href takes precedence over interactive.\nLinks after registration. A direct header anchor takes precedence.",
       "interactive": "Gives a titled card a primary button that emits ki-activate. Use href\nfor navigation. Keep other actions in separate controls in the card.",
       "variant": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment."
     },
     "slots": {
       "": "Body region for supporting text or arbitrary composed content.",
       "footer": "Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.",
-      "header": "Title region. Supply one nonempty text heading at the surrounding document level for a clickable card.",
-      "media": "Leading visual region for an image, video or illustration."
+      "header": "Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.",
+      "media": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the whole card. Supply passive content in the other regions.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
     },
     "whenNotToUse": "as a form field, fieldset, page landmark, section replacement\nor nested card. Use a standalone button or link for a control without\nsupporting content.",
     "whenToUse": "group related media, a title, supporting text and actions into\none scannable surface. Set `href` for navigation or `interactive` for a\ndeclared action. Give a clickable card one text heading in the header\nslot and place secondary controls in the body or footer."
@@ -651,17 +651,18 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "collapse-on-scroll": "Compact an extended FAB on viewport scroll down and restore on scroll up.",
       "extended": "Show the action label next to its icon.",
-      "href": "A nonempty destination renders an anchor. Relative URLs and fragments retain native resolution.",
+      "href": "A nonempty destination renders an anchor after registration. Relative URLs\nand fragments retain native resolution. A direct child anchor takes precedence.",
       "icon-name": "Registered Lucide name. Import the icon module before rendering. The icon slot takes precedence.",
-      "label": "Accessible name of the action. Also the visible text in the extended state.",
+      "label": "Accessible name of the generated action. Also its visible text in the extended state.",
       "position": "Fixed sits at the viewport's block-end inline-end corner. Reserve page clearance there.",
       "size": "Square footprint when icon-only, and minimum size when extended.",
       "variant": "Surface and ink: strong primary, tinted secondary or raised surface."
     },
     "slots": {
+      "": "Direct native link. Use a short label or give an icon-only link an aria-label.",
       "icon": "Decorative, noninteractive icon replacing the named glyph."
     },
-    "whenNotToUse": "for secondary or destructive actions, for multiple actions on the same screen, or on a desktop screen that already has a visible primary ki-button.",
+    "whenNotToUse": "for secondary or destructive actions, for multiple actions on the same screen, or on a desktop screen that already has a visible primary ki-button.\nFor static pages, search engines and agents, use a direct `<a href=\"/compose\">Compose</a>`.\nThe anchor owns navigation and its accessible name. An icon-only link may\nuse aria-label. The href attribute on ki-fab links after registration.",
     "whenToUse": "give a mobile screen one primary action, such as composing a draft or creating a project. Supply a descriptive label and a registered icon or decorative icon slot. Reserve page clearance for fixed placement, and leave the action binding unset for native link navigation."
   },
   "ki-fab-menu": {
@@ -690,15 +691,15 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-select": "Local command selection for a direct action binding. Links use native navigation."
     },
     "props": {
-      "href": "A nonempty destination renders a native link and preserves relative URL resolution.",
+      "href": "A nonempty destination renders a native link after registration. A\ndirect author anchor takes precedence and keeps its own attributes.",
       "icon-name": "Registered Lucide glyph. Import the desired icon before rendering.",
       "value": "Stable selection identifier. When omitted, the menu reports the trimmed visible label.",
       "variant": "Color variant of this action. The default uses the theme's menu action palette."
     },
     "slots": {
-      "": "The visible action label."
+      "": "The visible action label or a direct native anchor."
     },
-    "whenNotToUse": "for a standalone action, a form control, or a container of interactive content.",
+    "whenNotToUse": "for a standalone action, a form control, or a container of interactive content.\nFor static pages, search engines and agents, put a direct `<a href=\"/events/new\">New event</a>`\nin the label slot. It is a native link before registration. Inside the\nregistered menu it receives menuitem semantics and arrow-key focus.",
     "whenToUse": "as a direct child of ki-fab-menu, with a short, visible action label."
   },
   "ki-feature-icon": {
@@ -943,7 +944,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "settings, contacts, results, navigation or visible choices composed\nfrom primary text, supporting text and optional media. Name interactive lists."
   },
   "ki-list-item": {
-    "description": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.\n\nFor static navigation in a non-selection list, put one native a[href] in\nthe default slot. It works before registration and owns its link attributes\nand name. The host href only applies to the generated link.",
+    "description": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.",
     "events": {},
     "props": {
       "disabled": "Excludes this option from focus, selection by the user, and form data.",
@@ -953,7 +954,7 @@ export const catalogGuidance: CatalogGuidance = {
       "value": "Submitted option value. The primary row text supplies the default."
     },
     "slots": {
-      "": "Primary text line or native destination.",
+      "": "Primary text line.",
       "end": "Trailing media, meta text or the only control of a settings row.",
       "secondary": "Supporting text below the primary line. Its presence\nselects the multi-line min-height token.",
       "start": "Leading media such as an icon, avatar or image."
@@ -1068,7 +1069,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "Place after the main content of a narrow layout. Supply three to five direct ki-mobile-nav-item children and mark the current page on its item. The host reserves room for the bar in normal flow."
   },
   "ki-mobile-nav-item": {
-    "description": "An icon and visible label for one mobile navigation destination.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
+    "description": "An icon and visible label for one mobile navigation destination.",
     "events": {},
     "props": {
       "count": "Optional count of new items. Only finite counts of at least one are shown.\nThe painted count is abbreviated above 99.",
@@ -1078,7 +1079,7 @@ export const catalogGuidance: CatalogGuidance = {
       "icon-name": "Registered icon name. The visible destination text supplies the link name."
     },
     "slots": {
-      "": "The native destination or its visible label."
+      "": "Visible destination text. Use plain text or noninteractive phrasing content."
     },
     "whenNotToUse": "For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.",
     "whenToUse": "Place directly in ki-mobile-nav. Register a decorative icon and supply a short visible text label. Leave the catalog click action unset for native navigation."
@@ -1152,7 +1153,7 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "boundaries": "Number of pages to display at each end of the numbered list.",
       "compact-label": "Localized stepper label template. Include {page} and {pages}.",
-      "href-template": "Relative or HTTP(S) URL template for native navigation. Place {page} in\nthe path, query or fragment, for example \"?page={page}\".",
+      "href-template": "Relative or HTTP(S) URL template for native navigation. Place {page} in\nthe path, query or fragment, for example \"?page={page}\".\nThe generated controls link after registration. Authored direct links\ntake precedence over the template and all generated controls.",
       "label": "Accessible name of the navigation landmark. Distinguish multiple result sets.",
       "load-more-label": "Localized visible label for the button that appends results.",
       "next-label": "Localized accessible name of the control that requests the next page.",
@@ -1166,8 +1167,12 @@ export const catalogGuidance: CatalogGuidance = {
       "total": "Total result count in load-more mode. Required with shown for the count.",
       "variant": "Numbered pages, a previous/next stepper, or a button to append results.\nNumbered pages switch to the stepper below 480 CSS pixels of available width."
     },
-    "slots": {},
-    "whenNotToUse": "short lists that fit in one view or the steps of a task.",
+    "slots": {
+      "": "Direct numbered page links in reading order.",
+      "next": "Optional direct link to the next page.",
+      "previous": "Optional direct link to the previous page."
+    },
+    "whenNotToUse": "short lists that fit in one view or the steps of a task.\nFor static pages, search engines and agents, supply direct anchors, for\nexample `<a href=\"?page=2\" aria-current=\"page\">2</a>`. Set href, labels\nand any current-page state on the links themselves. The authored links\nwrap in place and navigate without a page-change event.",
     "whenToUse": "paged tables, search results or long lists. Use compact for\na previous/next stepper and load-more to append results in place."
   },
   "ki-popover": {
@@ -1497,7 +1502,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "give related sidebar destinations a common heading."
   },
   "ki-sidebar-item": {
-    "description": "One destination in a sidebar.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
+    "description": "One destination in a sidebar.",
     "events": {},
     "props": {
       "count": "Positive unread count. Fractional values round down.",
@@ -1507,7 +1512,7 @@ export const catalogGuidance: CatalogGuidance = {
       "icon-name": "Name of a registered Lucide glyph. Import its per-icon entry point first."
     },
     "slots": {
-      "": "The destination as a native anchor, text or static inline content.",
+      "": "The destination name as text or static inline content.",
       "start": "One decorative icon that overrides icon-name. SVGs use the sidebar icon size."
     },
     "whenNotToUse": "for commands, nested controls, or standalone links outside the sidebar.",
@@ -1559,13 +1564,15 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "Declares one named web source for a `ki-sources` list.",
     "events": {},
     "props": {
-      "href": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname.",
+      "href": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
       "snippet": "Optional plain-text excerpt displayed in the source card.",
       "source-id": "Source identifier in this document or shadow root. Overrides the native\nHTML `id` when set. Use this value in guarded specs and in citation refs.",
-      "title": "Required plain-text source title. In HTML use the `title` attribute."
+      "title": "Plain-text title of the generated source link. In HTML use the `title`\nattribute. A direct anchor supplies its own visible and accessible name."
     },
-    "slots": {},
-    "whenNotToUse": "For standalone links outside a source list; use `ki-link`.",
+    "slots": {
+      "": "Direct native source link. Use a named HTTP(S) or relative web link."
+    },
+    "whenNotToUse": "For standalone links outside a source list; use `ki-link`.\nFor static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`. Its name and\ndestination take precedence over the title and href on ki-source.",
     "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`href` and `title`; in guarded specs provide `source-id`, `href` and\n`title`. Use the same identifier on any citation of the source."
   },
   "ki-sources": {
@@ -1647,13 +1654,13 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "description": "Optional supporting text displayed below the label.",
-      "href": "Destination for a completed step. Omit for a passive step.",
+      "href": "Destination for a completed step. Omit for a passive step.\nLinks after registration. A direct label anchor takes precedence.",
       "state": "The step's progress state. Mark the active step as current."
     },
     "slots": {
-      "": "The visible label. Use text or passive inline markup."
+      "": "The visible label. Use a direct native anchor for navigation, or passive text and markup."
     },
-    "whenNotToUse": "Standalone or with interactive content in the label.\nA completed step can make the label itself a link.",
+    "whenNotToUse": "Standalone or with extra interactive controls in the label.\nFor static pages, search engines and agents, use `<a href=\"#account\">Account</a>`\nas the direct step label. The anchor owns the destination and its attributes.",
     "whenToUse": "Place directly inside ki-stepper in task order. Its default slot\nis the step label and its properties describe the step to the owning list."
   },
   "ki-stepper": {
@@ -2021,7 +2028,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "browse nested files, categories or an outline, select items in\na hierarchy, or navigate through linked destinations."
   },
   "ki-tree-item": {
-    "description": "An item or expandable branch inside a ki-tree.\n\nFor static pages, use a direct native a[href] as the default-slot row\nlabel. It works before registration, owns its link attributes and receives\nthe tree's keyboard focus. The host href only applies to the generated link.",
+    "description": "An item or expandable branch inside a ki-tree.",
     "events": {
       "ki-collapse": "Emitted when an existing branch collapses, also when `expanded` is\ncleared: it can fire without a gesture.",
       "ki-expand": "Emitted when an existing branch expands, also when `expanded` is set: it\ncan fire without a gesture.",
@@ -2037,7 +2044,7 @@ export const catalogGuidance: CatalogGuidance = {
       "selected": "Selected state. The tree keeps it in sync with single selection or fully checked branches."
     },
     "slots": {
-      "": "The row label or native destination, and directly nested ki-tree-item children."
+      "": "The row label and directly nested ki-tree-item children."
     },
     "whenNotToUse": "standalone controls, form checkboxes, or a row with other\ninteractive descendants.",
     "whenToUse": "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch."

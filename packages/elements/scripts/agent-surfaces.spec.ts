@@ -654,6 +654,13 @@ describe('agent surfaces', () => {
     component.props = [
       { ...variant, required: true },
       { ...variant, attr: 'tone', name: 'tone', required: false },
+      {
+        ...variant,
+        attr: 'title',
+        name: 'title',
+        required: false,
+        docsTags: [{ name: 'catalogRequired', text: '' }],
+      },
     ];
 
     const declaration = buildManifest(docs).modules[0].declarations[0];
@@ -661,6 +668,8 @@ describe('agent surfaces', () => {
     const members = declaration.members as { name: string; required?: boolean }[];
     expect(attributes.find((attribute) => attribute.name === 'variant')?.required).toBe(true);
     expect(members.find((member) => member.name === 'variant')?.required).toBe(true);
+    expect(attributes.find((attribute) => attribute.name === 'title')?.required).toBe(true);
+    expect(members.find((member) => member.name === 'title')?.required).toBe(true);
     // Optional props carry no key at all: absence is the default, and a
     // `required: false` on every attribute would churn the whole manifest.
     expect(attributes.find((attribute) => attribute.name === 'tone')).not.toHaveProperty(

@@ -1,4 +1,6 @@
 :host {
+  --_ki-fab-item-icon-ink: var(--ki-fab-menu-item-fg);
+
   display: contents;
   font-family: var(--ki-fab-menu-item-font-family);
 }
@@ -7,7 +9,8 @@
   display: none;
 }
 
-[part="control"] {
+[part="control"],
+::slotted(a[href]) {
   --_ki-fab-item-rest-bg: var(--ki-fab-menu-item-bg);
   --_ki-fab-item-ink: var(--ki-fab-menu-item-fg);
   --_ki-fab-item-hover-bg: var(--ki-fab-menu-item-hover-bg);
@@ -51,37 +54,77 @@
   font-size: var(--ki-fab-menu-item-icon-size);
 }
 
+.authored {
+  position: relative;
+}
+
+.authored [part="icon"] {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--ki-fab-menu-item-padding-start);
+  translate: 0 -50%;
+  pointer-events: none;
+  color: var(--_ki-fab-item-icon-ink);
+}
+
+::slotted(a[href]) {
+  display: block;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+
+.has-icon ::slotted(a[href]) {
+  padding-inline-start: calc(
+    var(--ki-fab-menu-item-padding-start) +
+    var(--ki-fab-menu-item-icon-size) +
+    var(--ki-fab-menu-item-content-gap)
+  );
+}
+
 .label {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 
-[part="control"]:focus-visible {
+[part="control"]:focus-visible,
+::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
 
 @media (pointer: coarse) {
-  [part="control"] {
+  [part="control"],
+  ::slotted(a[href]) {
     --_ki-fab-item-target-min: max(var(--ki-density-target-min), var(--ki-fab-coarse-min-size));
   }
 }
 
 @media (hover: hover) {
-  [part="control"]:hover {
+  [part="control"]:hover,
+  ::slotted(a[href]:hover) {
     --_ki-fab-item-state-bg: var(--_ki-fab-item-hover-bg);
     --_ki-fab-item-overlay: var(--_ki-fab-item-hover-overlay);
     --_ki-fab-item-shadow: var(--ki-fab-menu-item-hover-shadow);
   }
 }
 
-[part="control"]:is(:active, [data-ki-pressed]) {
+[part="control"]:is(:active, [data-ki-pressed]),
+::slotted(a[href]:active) {
   --_ki-fab-item-state-bg: var(--_ki-fab-item-active-bg);
   --_ki-fab-item-overlay: var(--_ki-fab-item-active-overlay);
   --_ki-fab-item-shadow: var(--ki-fab-menu-item-shadow);
 }
 
-:host([variant="primary"]) [part="control"] {
+:host([variant="primary"]) {
+  --_ki-fab-item-icon-ink: var(--ki-fab-menu-item-primary-fg);
+}
+
+:host([variant="surface"]) {
+  --_ki-fab-item-icon-ink: var(--ki-fab-menu-item-surface-fg);
+}
+
+:host([variant="primary"]) [part="control"],
+:host([variant="primary"]) ::slotted(a[href]) {
   --_ki-fab-item-rest-bg: var(--ki-fab-menu-item-primary-bg);
   --_ki-fab-item-ink: var(--ki-fab-menu-item-primary-fg);
   --_ki-fab-item-hover-bg: var(--ki-fab-menu-item-primary-hover-bg);
@@ -90,7 +133,8 @@
   --_ki-fab-item-active-overlay: var(--ki-fab-menu-item-primary-active-overlay);
 }
 
-:host([variant="surface"]) [part="control"] {
+:host([variant="surface"]) [part="control"],
+:host([variant="surface"]) ::slotted(a[href]) {
   --_ki-fab-item-rest-bg: var(--ki-fab-menu-item-surface-bg);
   --_ki-fab-item-ink: var(--ki-fab-menu-item-surface-fg);
   --_ki-fab-item-hover-bg: var(--ki-fab-menu-item-surface-hover-bg);
@@ -100,30 +144,36 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [part="control"] {
+  [part="control"],
+  ::slotted(a[href]) {
     transition-property: background-color, box-shadow, transform;
     transition-duration: var(--ki-motion-duration-fast);
     transition-timing-function: var(--ki-fab-state-easing, var(--ki-motion-easing-out));
   }
 
-  [part="control"]:is(:active, [data-ki-pressed]) {
+  [part="control"]:is(:active, [data-ki-pressed]),
+  :host(:has(> a[href]:active)) .authored {
     transform: scale(0.98);
   }
 }
 
 @media (forced-colors: active) {
-  [part="control"] {
+  [part="control"],
+  ::slotted(a[href]) {
     border: var(--ki-fab-forced-colors-border-width) solid ButtonBorder;
     background-color: ButtonFace;
     background-image: none;
     color: ButtonText;
   }
 
-  a[part="control"] {
+  .authored [part="icon"],
+  a[part="control"],
+  ::slotted(a[href]) {
     color: LinkText;
   }
 
   [part="control"]:focus-visible,
+  ::slotted(a[href]:is(:focus-visible, :active)),
   [part="control"]:is(:active, [data-ki-pressed]) {
     outline: var(--ki-focus-ring-width) solid Highlight;
     outline-offset: var(--ki-focus-ring-offset);

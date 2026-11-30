@@ -26,5 +26,13 @@ export default {
     row(`
       <ki-fab label="Projects" icon-name="plus" variant="surface" href="/projects" extended></ki-fab>
     `),
+    row(`
+      <ki-fab icon-name="plus" variant="surface" extended>
+        <a href="/projects">Projects</a>
+      </ki-fab>
+      <ki-fab icon-name="pencil">
+        <a href="/messages/new" aria-label="Compose"></a>
+      </ki-fab>
+    `),
   ].join(''),
 } satisfies VisualGallery;

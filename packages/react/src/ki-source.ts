@@ -14,7 +14,7 @@ import type { StencilReactComponent } from './runtime.js';
 
 export type KiSourceEvents = NonNullable<unknown>;
 
-export const KiSource: StencilReactComponent<KiSourceElement, KiSourceEvents, Components.KiSource, 'href' | 'sourceTitle'> = /*@__PURE__*/ createComponent<KiSourceElement, KiSourceEvents, Components.KiSource, 'href' | 'sourceTitle'>({
+export const KiSource: StencilReactComponent<KiSourceElement, KiSourceEvents, Components.KiSource> = /*@__PURE__*/ createComponent<KiSourceElement, KiSourceEvents, Components.KiSource>({
     tagName: 'ki-source',
     elementClass: KiSourceElement,
     events: {} as KiSourceEvents,

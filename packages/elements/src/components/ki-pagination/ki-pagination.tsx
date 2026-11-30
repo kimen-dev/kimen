@@ -1,7 +1,10 @@
-import { Component, Element, Event, type EventEmitter, h, Prop } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
 
 import '../../../icons/chevron-right.js';
+import { isAnchorChild, observeAnchorChildren } from '../../utils/anchor-child';
 import { nonnegativeInteger, pageHref, pageItems, paginationState } from './ki-pagination.model';
+
+const ANCHOR_SLOTS = ['', 'previous', 'next'];
 
 /**
  * Controls for moving among pages of results or appending the next batch.
@@ -9,7 +12,15 @@ import { nonnegativeInteger, pageHref, pageItems, paginationState } from './ki-p
  * @whenToUse paged tables, search results or long lists. Use compact for
  * a previous/next stepper and load-more to append results in place.
  * @whenNotToUse short lists that fit in one view or the steps of a task.
+ * For static pages, search engines and agents, supply direct anchors, for
+ * example `<a href="?page=2" aria-current="page">2</a>`. Set href, labels
+ * and any current-page state on the links themselves. The authored links
+ * wrap in place and navigate without a page-change event.
  * @catalogAction ki-page-change
+ *
+ * @slot - Direct numbered page links in reading order.
+ * @slot previous - Optional direct link to the previous page.
+ * @slot next - Optional direct link to the next page.
  *
  * @part navigation - Named navigation landmark.
  * @part list - Ordered list of pages in the numbered variant.
@@ -75,6 +86,8 @@ export class KiPagination {
   /**
    * Relative or HTTP(S) URL template for native navigation. Place {page} in
    * the path, query or fragment, for example "?page={page}".
+   * The generated controls link after registration. Authored direct links
+   * take precedence over the template and all generated controls.
    * @format url
    */
   @Prop() hrefTemplate?: string;
@@ -107,6 +120,22 @@ export class KiPagination {
 
   /** Requests another batch. Append results in place and update shown. */
   @Event({ eventName: 'ki-load-more', cancelable: false }) loadMore!: EventEmitter<void>;
+
+  @State() private authored = false;
+
+  private observer?: MutationObserver;
+
+  connectedCallback(): void {
+    this.observer = observeAnchorChildren(this.host, () => {
+      this.authored = Array.from(this.host.children).some((child) =>
+        isAnchorChild(child, ANCHOR_SLOTS),
+      );
+    });
+  }
+
+  disconnectedCallback(): void {
+    this.observer?.disconnect();
+  }
 
   #requestPage(event: MouseEvent, page: number): void {
     if (
@@ -239,6 +268,17 @@ export class KiPagination {
   }
 
   render() {
+    if (this.authored) {
+      return (
+        <nav part="navigation" aria-label={this.label}>
+          <div part="list" class={{ compact: this.variant === 'compact' }}>
+            <slot name="previous" />
+            <slot />
+            <slot name="next" />
+          </div>
+        </nav>
+      );
+    }
     const { page, pages } = paginationState(this.page, this.pages);
     const more = this.variant === 'load-more';
     if (!more && !pages) return null;

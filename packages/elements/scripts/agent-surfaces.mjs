@@ -890,13 +890,13 @@ function managedSlotsFor(component) {
     .filter((slot) => slot !== null);
 }
 
-// A prop declared with `!` in the component class is required by contract;
-// Stencil's docs-json records it as `required: true`. The manifest carries
-// the flag only when set (a Kimen extension field, like whenToUse), so the
-// catalog can reject a spec that omits the prop (spec 027 S15/S16) without a
-// second analysis pass over component source (Art. I).
+// The manifest carries the required flag only when set (spec 027 S15/S16).
+// @catalogRequired keeps a prop required in guarded specs when HTML can
+// provide it another way, such as supplying a native anchor in a slot.
 function requiredFlag(prop) {
-  return prop.required === true ? true : undefined;
+  return prop.required === true || prop.docsTags?.some((tag) => tag.name === 'catalogRequired')
+    ? true
+    : undefined;
 }
 
 // @deprecatedValue keeps the literal in the component contract while the

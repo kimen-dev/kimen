@@ -10,6 +10,10 @@ a previous/next stepper and load-more to append results in place.
 ## When not to use
 
 short lists that fit in one view or the steps of a task.
+For static pages, search engines and agents, supply direct anchors, for
+example `<a href="?page=2" aria-current="page">2</a>`. Set href, labels
+and any current-page state on the links themselves. The authored links
+wrap in place and navigate without a page-change event.
 
 ## Examples
 
@@ -89,6 +93,22 @@ count. Set `previous-label`, `next-label`, and `load-more-label` for
 translated controls. Use `page-label`, `compact-label`, and `status-label`
 with the named placeholders to translate the generated text.
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Provide direct numbered anchors in the default slot and optional direct anchors in `previous` and `next`. Author the links in reading order and omit unavailable directions. Set the labels and `aria-current="page"` on the anchors. Links wrap in narrow layouts and remain available in the same order. They use native navigation without `ki-page-change`. They replace the generated controls and their configuration, including `href-template`, which generates working links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-pagination label="Search results pages">
+  <a slot="previous" href="?page=1" rel="prev">Previous</a>
+  <a href="?page=1" aria-label="Page 1">1</a>
+  <a href="?page=2" aria-label="Page 2" aria-current="page">2</a>
+  <a href="?page=3" aria-label="Page 3">3</a>
+  <a slot="next" href="?page=3" rel="next">Next</a>
+</ki-pagination>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-pagination`: the default, only the tokens ki-pagination needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -100,7 +120,7 @@ with the named placeholders to translate the generated text.
 
 - `boundaries` (number, default 1, minimum 0, maximum 10): Number of pages to display at each end of the numbered list.
 - `compact-label` (string, default 'Page {page} of {pages}'): Localized stepper label template. Include {page} and {pages}.
-- `href-template` (string | undefined, URL): Relative or HTTP(S) URL template for native navigation. Place {page} in the path, query or fragment, for example "?page={page}".
+- `href-template` (string | undefined, URL): Relative or HTTP(S) URL template for native navigation. Place {page} in the path, query or fragment, for example "?page={page}". The generated controls link after registration. Authored direct links take precedence over the template and all generated controls.
 - `label` (string, default 'Pagination'): Accessible name of the navigation landmark. Distinguish multiple result sets.
 - `load-more-label` (string, default 'Load more'): Localized visible label for the button that appends results.
 - `next-label` (string, default 'Next page'): Localized accessible name of the control that requests the next page.
@@ -116,7 +136,9 @@ with the named placeholders to translate the generated text.
 
 ## Slots
 
-None.
+- (default): Direct numbered page links in reading order.
+- `next`: Optional direct link to the next page.
+- `previous`: Optional direct link to the previous page.
 
 ## Parts
 

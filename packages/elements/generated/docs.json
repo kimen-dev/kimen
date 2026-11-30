@@ -3910,11 +3910,11 @@
       "filePath": "src/components/ki-breadcrumb-item/ki-breadcrumb-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-breadcrumb-item",
-      "docs": "One declarative level in a breadcrumb path.\n\nPlace one native a[href] in the default slot to link before registration.\nThat anchor owns its destination, link attributes and aria-current. The host\nhref and current apply to the text-label mode after registration.",
+      "docs": "One declarative level in a breadcrumb path.",
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation."
+          "text": "declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page."
         },
         {
           "name": "whenNotToUse",
@@ -3922,11 +3922,11 @@
         },
         {
           "name": "slot",
-          "text": "- A native destination or a text label for the breadcrumb."
+          "text": "- Plain-text label mirrored by the owning breadcrumb."
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item><a href=\"/workspace\">Workspace</a></ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n\nLeave the final level as plain text to present it as the current page. A final level containing an anchor keeps its authored destination. When overflow contains native anchors, the popup retains link semantics and supports arrow keys, Home, End and Escape.\n\nPlace each item directly inside a breadcrumb. Use the item's text for its\nlabel and add `href` to link to an ancestor page. A level without\n`href` provides context as text. Put the current page last.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item href=\"/workspace\">Workspace</ki-breadcrumb-item>\n  <ki-breadcrumb-item>Administration</ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n"
+        "examples": "Place each item directly inside a breadcrumb. Use the item's text for its\nlabel and add `href` to link to an ancestor page. A level without\n`href` provides context as text. Put the current page last.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item href=\"/workspace\">Workspace</ki-breadcrumb-item>\n  <ki-breadcrumb-item>Administration</ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n"
       },
       "props": [
         {
@@ -3969,7 +3969,7 @@
           "mutable": false,
           "attr": "href",
           "reflectToAttr": true,
-          "docs": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page.",
+          "docs": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page.",
           "docsTags": [
             {
               "name": "format",
@@ -3997,7 +3997,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "A native destination or a text label for the breadcrumb."
+          "docs": "Plain-text label mirrored by the owning breadcrumb."
         }
       ],
       "parts": [],
@@ -4007,80 +4007,9 @@
       "dependencyGraph": {},
       "cssProperties": [
         {
-          "name": "--ki-breadcrumb-bg",
-          "description": "Transparent backing for ancestor text and the overflow trigger.",
-          "default": "var(--ki-surface-transparent)"
-        },
-        {
-          "name": "--ki-breadcrumb-current-bg",
-          "description": "Transparent backing for the current level.",
-          "default": "var(--ki-surface-transparent)"
-        },
-        {
-          "name": "--ki-breadcrumb-current-fg",
-          "description": "Emphasized foreground of the current level.",
-          "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-breadcrumb-fg",
-          "description": "Medium-emphasis ink for ancestors and the overflow trigger, strengthened in more-contrast mode.",
-          "default": "var(--ki-text-supporting)"
-        },
-        {
-          "name": "--ki-breadcrumb-hover-fg",
-          "description": "Foreground for the active overflow trigger and highlighted overflow links.",
-          "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-breadcrumb-padding-block",
-          "description": "Block inset of a level label.",
-          "default": "var(--ki-layout-spacing-xxs)"
-        },
-        {
-          "name": "--ki-breadcrumb-padding-inline",
-          "description": "Inline inset of a level label.",
-          "default": "var(--ki-layout-spacing-xs)"
-        },
-        {
-          "name": "--ki-breadcrumb-radius",
-          "description": "Radius of the overflow trigger and level focus outlines.",
-          "default": "var(--ki-corner-inline)"
-        },
-        {
-          "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-          "default": "var(--ki-size-target-min)"
-        },
-        {
-          "name": "--ki-focus-ring-color",
-          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-          "default": "light-dark(#bb4e2a,#c5735a)",
-          "material3Default": "var(--ki-outline-primary-high-em)"
-        },
-        {
-          "name": "--ki-focus-ring-offset",
-          "description": "Gap between a focusable component and its keyboard focus ring.",
-          "default": "var(--ki-space-xxs)"
-        },
-        {
-          "name": "--ki-focus-ring-width",
-          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-          "default": "var(--ki-space-xxs)"
-        },
-        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
-        },
-        {
-          "name": "--ki-typography-underline-offset",
-          "description": "Gap between text and its underline.",
-          "default": "var(--ki-size-text-decoration-offset)"
-        },
-        {
-          "name": "--ki-typography-weight-body-medium",
-          "description": "semantic font weight for typography weight body medium.",
-          "default": "var(--ki-font-weight-body-medium)"
         }
       ]
     },
@@ -7484,11 +7413,11 @@
         },
         {
           "name": "slot",
-          "text": "media - Leading visual region for an image, video or illustration."
+          "text": "media - Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the whole card. Supply passive content in the other regions.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
         },
         {
           "name": "slot",
-          "text": "header - Title region. Supply one nonempty text heading at the surrounding document level for a clickable card."
+          "text": "header - Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger."
         },
         {
           "name": "slot",
@@ -7524,7 +7453,7 @@
         }
       ],
       "usage": {
-        "examples": "The four regions — `media`, `header`, default body and `footer`; supply the heading element yourself, because plain text in the `header` slot carries no heading semantics:\n\n```html\n<ki-card>\n  <img slot=\"media\" src=\"/telemetry.png\" alt=\"Orbit trajectory plot\" />\n  <h3 slot=\"header\">Mission telemetry</h3>\n  <p>Latest downlink completed at 14:02 UTC. All systems nominal.</p>\n  <ki-button slot=\"footer\" type=\"button\" variant=\"secondary\">View details</ki-button>\n</ki-card>\n```\n\nAny subset of regions works — a text-only card is valid:\n\n```html\n<ki-card>\n  <h3 slot=\"header\">Storage almost full</h3>\n  <p>You are using 92% of your plan. Consider archiving old projects.</p>\n</ki-card>\n```\n\nPlace independent actions in the `footer` slot.\n\n```html\n<ki-card>\n  <h3 slot=\"header\">Invite your team</h3>\n  <p>Collaborators can review specs and approve merges.</p>\n  <ki-button slot=\"footer\" type=\"button\" variant=\"primary\">Invite</ki-button>\n  <ki-button slot=\"footer\" type=\"button\" variant=\"ghost\">Later</ki-button>\n</ki-card>\n```\n\nUse `href` for a primary destination. Use `interactive` to emit the\n`ki-activate` action event. Supply a single text heading for either option\nand keep secondary controls in their own slot content.\n\n```html\n<ki-card href=\"/incidents/42\" variant=\"outlined\">\n  <h3 slot=\"header\">Search index rebuild</h3>\n  <p>Scheduled for midnight.</p>\n  <ki-button slot=\"footer\" type=\"button\" variant=\"secondary\">Bookmark</ki-button>\n</ki-card>\n\n<ki-card interactive variant=\"filled\">\n  <h3 slot=\"header\">Preview monthly report</h3>\n  <p>Review the new report before publishing it.</p>\n</ki-card>\n```\n"
+        "examples": "The four regions — `media`, `header`, default body and `footer`; supply the heading element yourself, because plain text in the `header` slot carries no heading semantics:\n\n```html\n<ki-card>\n  <img slot=\"media\" src=\"/telemetry.png\" alt=\"Orbit trajectory plot\" />\n  <h3 slot=\"header\">Mission telemetry</h3>\n  <p>Latest downlink completed at 14:02 UTC. All systems nominal.</p>\n  <ki-button slot=\"footer\" type=\"button\" variant=\"secondary\">View details</ki-button>\n</ki-card>\n```\n\nAny subset of regions works — a text-only card is valid:\n\n```html\n<ki-card>\n  <h3 slot=\"header\">Storage almost full</h3>\n  <p>You are using 92% of your plan. Consider archiving old projects.</p>\n</ki-card>\n```\n\nPlace independent actions in the `footer` slot.\n\n```html\n<ki-card>\n  <h3 slot=\"header\">Invite your team</h3>\n  <p>Collaborators can review specs and approve merges.</p>\n  <ki-button slot=\"footer\" type=\"button\" variant=\"primary\">Invite</ki-button>\n  <ki-button slot=\"footer\" type=\"button\" variant=\"ghost\">Later</ki-button>\n</ki-card>\n```\n\nUse `href` for a primary destination. Use `interactive` to emit the\n`ki-activate` action event. Supply a single text heading for either option\nand keep secondary controls in their own slot content.\n\n```html\n<ki-card href=\"/incidents/42\" variant=\"outlined\">\n  <h3 slot=\"header\">Search index rebuild</h3>\n  <p>Scheduled for midnight.</p>\n  <ki-button slot=\"footer\" type=\"button\" variant=\"secondary\">Bookmark</ki-button>\n</ki-card>\n\n<ki-card interactive variant=\"filled\">\n  <h3 slot=\"header\">Preview monthly report</h3>\n  <p>Review the new report before publishing it.</p>\n</ki-card>\n```\n\n## Native links for static pages\n\nUse the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot and keep the other regions passive. The whole card activates that link after registration. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.\n\nPut native link attributes such as `target`, `rel` and `download` on the anchor itself.\n\n```html\n<ki-card variant=\"outlined\">\n  <a slot=\"header\" href=\"/projects\" aria-current=\"page\">Projects</a>\n  <p>Browse active and archived work.</p>\n</ki-card>\n```\n"
       },
       "props": [
         {
@@ -7538,7 +7467,7 @@
           "mutable": false,
           "attr": "href",
           "reflectToAttr": false,
-          "docs": "Destination for the card's title link. Supply a text heading in the\nheader slot. A nonblank href takes precedence over interactive.",
+          "docs": "Destination for the card's title link. Supply a text heading in the\nheader slot. A nonblank href takes precedence over interactive.\nLinks after registration. A direct header anchor takes precedence.",
           "docsTags": [
             {
               "name": "format",
@@ -7666,11 +7595,11 @@
         },
         {
           "name": "header",
-          "docs": "Title region. Supply one nonempty text heading at the surrounding document level for a clickable card."
+          "docs": "Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger."
         },
         {
           "name": "media",
-          "docs": "Leading visual region for an image, video or illustration."
+          "docs": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the whole card. Supply passive content in the other regions.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
         }
       ],
       "parts": [
@@ -7926,6 +7855,11 @@
           "name": "--ki-typography-size-title-1",
           "description": "semantic dimension for typography size title 1.",
           "default": "var(--ki-font-size-title-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-bold",
+          "description": "semantic font weight for typography weight body bold.",
+          "default": "var(--ki-font-weight-body-bold)"
         }
       ]
     },
@@ -20355,7 +20289,11 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "for secondary or destructive actions, for multiple actions on the same screen, or on a desktop screen that already has a visible primary ki-button."
+          "text": "for secondary or destructive actions, for multiple actions on the same screen, or on a desktop screen that already has a visible primary ki-button.\nFor static pages, search engines and agents, use a direct `<a href=\"/compose\">Compose</a>`.\nThe anchor owns navigation and its accessible name. An icon-only link may\nuse aria-label. The href attribute on ki-fab links after registration."
+        },
+        {
+          "name": "slot",
+          "text": "- Direct native link. Use a short label or give an icon-only link an aria-label."
         },
         {
           "name": "slot",
@@ -20379,7 +20317,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-fab\n\nUse one FAB for the primary action of a screen. Give it a localized `label`\nin every layout. Import each Lucide glyph before mounting a FAB that names it.\nUse the native `click` event to call your application's action handler.\n\n```js\nimport '@kimen/elements/icons/pencil';\nimport { defineCustomElement } from '@kimen/elements/ki-fab';\n\ndefineCustomElement();\n\ndocument.querySelector('#compose')?.addEventListener('click', openComposer);\n```\n\n```html\n<ki-fab id=\"compose\" label=\"Compose\" icon-name=\"pencil\"></ki-fab>\n```\n\nUse `href` when activation takes the user to a destination. To supply a custom\nglyph, use the `icon` slot with decorative, noninteractive content.\n\n```html\n<ki-fab label=\"New project\" href=\"/projects/new\" variant=\"primary\" extended>\n  <svg slot=\"icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M5 12h14M12 5v14\"></path>\n  </svg>\n</ki-fab>\n```\n\nPlace a fixed FAB after the main content so its tab stop follows the page's\ncontrols. Reserve bottom space so the last item can scroll above it. Set\n`--ki-fab-mobile-nav-block-size` to the height of the fixed navigation when\npresent, excluding the safe area.\n\n```html\n<main class=\"compose-page\">\n  <!-- Page content -->\n</main>\n<ki-fab label=\"Compose\" icon-name=\"pencil\" position=\"fixed\" extended collapse-on-scroll></ki-fab>\n```\n\n```css\n:root {\n  --ki-fab-mobile-nav-block-size: var(--app-mobile-nav-height, 0px);\n  --compose-clearance: calc(\n    var(--ki-fab-size) + 2 * var(--ki-fab-offset) +\n      var(--ki-fab-mobile-nav-block-size) + env(safe-area-inset-bottom, 0px)\n  );\n  scroll-padding-block-end: var(--compose-clearance);\n}\n\n.compose-page {\n  padding-block-end: var(--compose-clearance);\n}\n```\n\nThe clearance above uses the default `md` size. Adjust it for a larger FAB\nand use the actual expanded height if the label wraps. The label hides as the\nuser scrolls down the document and reappears on upward scroll. The native\ncontrol retains its accessible name and focus.\n"
+        "examples": "# Using ki-fab\n\nUse one FAB for the primary action of a screen. Give it a localized `label`\nin every layout. Import each Lucide glyph before mounting a FAB that names it.\nUse the native `click` event to call your application's action handler.\n\n```js\nimport '@kimen/elements/icons/pencil';\nimport { defineCustomElement } from '@kimen/elements/ki-fab';\n\ndefineCustomElement();\n\ndocument.querySelector('#compose')?.addEventListener('click', openComposer);\n```\n\n```html\n<ki-fab id=\"compose\" label=\"Compose\" icon-name=\"pencil\"></ki-fab>\n```\n\nUse `href` when activation takes the user to a destination. To supply a custom\nglyph, use the `icon` slot with decorative, noninteractive content.\n\n```html\n<ki-fab label=\"New project\" href=\"/projects/new\" variant=\"primary\" extended>\n  <svg slot=\"icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M5 12h14M12 5v14\"></path>\n  </svg>\n</ki-fab>\n```\n\nPlace a fixed FAB after the main content so its tab stop follows the page's\ncontrols. Reserve bottom space so the last item can scroll above it. Set\n`--ki-fab-mobile-nav-block-size` to the height of the fixed navigation when\npresent, excluding the safe area.\n\n```html\n<main class=\"compose-page\">\n  <!-- Page content -->\n</main>\n<ki-fab label=\"Compose\" icon-name=\"pencil\" position=\"fixed\" extended collapse-on-scroll></ki-fab>\n```\n\n```css\n:root {\n  --ki-fab-mobile-nav-block-size: var(--app-mobile-nav-height, 0px);\n  --compose-clearance: calc(\n    var(--ki-fab-size) + 2 * var(--ki-fab-offset) +\n      var(--ki-fab-mobile-nav-block-size) + env(safe-area-inset-bottom, 0px)\n  );\n  scroll-padding-block-end: var(--compose-clearance);\n}\n\n.compose-page {\n  padding-block-end: var(--compose-clearance);\n}\n```\n\nThe clearance above uses the default `md` size. Adjust it for a larger FAB\nand use the actual expanded height if the label wraps. The label hides as the\nuser scrolls down the document and reappears on upward scroll. The native\ncontrol retains its accessible name and focus.\n\n## Native links for static pages\n\nUse the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. The anchor owns the visible and accessible label and destination, superseding `label` and `href` on the FAB. For the icon-only layout, omit `extended` and give the anchor an accessible name via its text or `aria-label`. The `href` attribute form links after registration.\n\nPut native link attributes such as `target`, `rel` and `download` on the anchor itself.\n\n```html\n<ki-fab icon-name=\"pencil\" extended>\n  <a href=\"/messages/new\">Compose</a>\n</ki-fab>\n```\n"
       },
       "props": [
         {
@@ -20451,7 +20389,7 @@
           "mutable": false,
           "attr": "href",
           "reflectToAttr": false,
-          "docs": "A nonempty destination renders an anchor. Relative URLs and fragments retain native resolution.",
+          "docs": "A nonempty destination renders an anchor after registration. Relative URLs\nand fragments retain native resolution. A direct child anchor takes precedence.",
           "docsTags": [
             {
               "name": "format",
@@ -20499,24 +20437,32 @@
         },
         {
           "name": "label",
-          "type": "string",
+          "type": "string | undefined",
           "complexType": {
             "original": "string",
-            "resolved": "string",
+            "resolved": "string | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible name of the action. Also the visible text in the extended state.",
-          "docsTags": [],
+          "docs": "Accessible name of the generated action. Also its visible text in the extended state.",
+          "docsTags": [
+            {
+              "name": "catalogRequired",
+              "text": "Required for the generated control in guarded specs."
+            }
+          ],
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
             }
           ],
-          "optional": false,
-          "required": true,
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -20654,6 +20600,10 @@
       "listeners": [],
       "styles": [],
       "slots": [
+        {
+          "name": "",
+          "docs": "Direct native link. Use a short label or give an icon-only link an aria-label."
+        },
         {
           "name": "icon",
           "docs": "Decorative, noninteractive icon replacing the named glyph."
@@ -21723,11 +21673,11 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "for a standalone action, a form control, or a container of interactive content."
+          "text": "for a standalone action, a form control, or a container of interactive content.\nFor static pages, search engines and agents, put a direct `<a href=\"/events/new\">New event</a>`\nin the label slot. It is a native link before registration. Inside the\nregistered menu it receives menuitem semantics and arrow-key focus."
         },
         {
           "name": "slot",
-          "text": "- The visible action label."
+          "text": "- The visible action label or a direct native anchor."
         },
         {
           "name": "part",
@@ -21739,7 +21689,7 @@
         }
       ],
       "usage": {
-        "examples": "# Floating action menu item examples\n\nPlace commands and links directly inside a menu and supply visible labels.\n\n```html\n<ki-fab-menu label=\"Create\">\n  <ki-fab-menu-item value=\"message\">New message</ki-fab-menu-item>\n  <ki-fab-menu-item href=\"/events/new\">New event</ki-fab-menu-item>\n</ki-fab-menu>\n```\n\nThe command reports `message` through the parent menu's `ki-select` event.\nThe link reports `New event` and follows its native destination.\n"
+        "examples": "# Floating action menu item examples\n\nPlace commands and links directly inside a menu and supply visible labels.\n\n```html\n<ki-fab-menu label=\"Create\">\n  <ki-fab-menu-item value=\"message\">New message</ki-fab-menu-item>\n  <ki-fab-menu-item href=\"/events/new\">New event</ki-fab-menu-item>\n</ki-fab-menu>\n```\n\nThe command reports `message` through the parent menu's `ki-select` event.\nThe link reports `New event` and follows its native destination.\n\n## Native links for static pages\n\nUse the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. Its URL takes precedence over the item’s `href`, which links after registration. Before registration it is an ordinary link. Inside the registered menu, the component sets the anchor’s role to `menuitem` and its `tabindex` to `-1`. Open the menu with Enter or an arrow key, move with the arrows, activate with Enter or Space, and use Escape to return to the trigger.\n\nPut native link attributes such as `target`, `rel` and `download` on the anchor itself.\n\n```html\n<ki-fab-menu label=\"Create\">\n  <ki-fab-menu-item><a href=\"/messages/new\">New message</a></ki-fab-menu-item>\n  <ki-fab-menu-item><a href=\"/events/new\">New event</a></ki-fab-menu-item>\n</ki-fab-menu>\n```\n"
       },
       "props": [
         {
@@ -21753,7 +21703,7 @@
           "mutable": false,
           "attr": "href",
           "reflectToAttr": false,
-          "docs": "A nonempty destination renders a native link and preserves relative URL resolution.",
+          "docs": "A nonempty destination renders a native link after registration. A\ndirect author anchor takes precedence and keeps its own attributes.",
           "docsTags": [
             {
               "name": "format",
@@ -21900,7 +21850,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The visible action label."
+          "docs": "The visible action label or a direct native anchor."
         }
       ],
       "parts": [
@@ -30645,7 +30595,7 @@
       "filePath": "src/components/ki-list-item/ki-list-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-list-item",
-      "docs": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.\n\nFor static navigation in a non-selection list, put one native a[href] in\nthe default slot. It works before registration and owns its link attributes\nand name. The host href only applies to the generated link.",
+      "docs": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -30661,7 +30611,7 @@
         },
         {
           "name": "slot",
-          "text": "- Primary text line or native destination."
+          "text": "- Primary text line."
         },
         {
           "name": "slot",
@@ -30721,7 +30671,7 @@
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item>\n    <a href=\"/settings/account\">Account</a>\n    <span slot=\"secondary\">Name, email and password</span>\n  </ki-list-item>\n</ki-list>\n```\n\nUse this markup in a list with selection off. Keep the start, secondary and end slots free of interactive controls. The native anchor supplies the link name.\n\nValid only as a child of `ki-list`; the default slot is the primary text line:\n\n```html\n<ki-list>\n  <ki-list-item>Release 1.4 shipped</ki-list-item>\n</ki-list>\n```\n\n`secondary` adds a supporting line below the primary text; its presence selects the multi-line min-height token:\n\n```html\n<ki-list>\n  <ki-list-item>\n    Backups\n    <span slot=\"secondary\">Last run 2 hours ago</span>\n  </ki-list-item>\n</ki-list>\n```\n\n`start` leads with media and `end` trails with meta or a slotted control; media beside the visible primary text is decorative (unlabeled avatar, empty `alt`), while an unlabeled trailing control receives its name from the row:\n\n```html\n<ki-list label=\"Contacts\">\n  <ki-list-item>\n    <ki-avatar slot=\"start\" initials=\"GH\" size=\"sm\"></ki-avatar>\n    Grace Hopper\n    <span slot=\"secondary\">Compilers and COBOL</span>\n    <ki-icon-button slot=\"end\" size=\"sm\" label=\"Edit Grace Hopper\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1-4L16 5l3 3L8 19l-4 1z\" fill=\"currentColor\" /></svg>\n    </ki-icon-button>\n  </ki-list-item>\n</ki-list>\n```\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item href=\"/settings/account\">\n    Account\n    <span slot=\"secondary\">Name, email, password</span>\n  </ki-list-item>\n</ki-list>\n```\n"
+        "examples": "Valid only as a child of `ki-list`; the default slot is the primary text line:\n\n```html\n<ki-list>\n  <ki-list-item>Release 1.4 shipped</ki-list-item>\n</ki-list>\n```\n\n`secondary` adds a supporting line below the primary text; its presence selects the multi-line min-height token:\n\n```html\n<ki-list>\n  <ki-list-item>\n    Backups\n    <span slot=\"secondary\">Last run 2 hours ago</span>\n  </ki-list-item>\n</ki-list>\n```\n\n`start` leads with media and `end` trails with meta or a slotted control; media beside the visible primary text is decorative (unlabeled avatar, empty `alt`), while an unlabeled trailing control receives its name from the row:\n\n```html\n<ki-list label=\"Contacts\">\n  <ki-list-item>\n    <ki-avatar slot=\"start\" initials=\"GH\" size=\"sm\"></ki-avatar>\n    Grace Hopper\n    <span slot=\"secondary\">Compilers and COBOL</span>\n    <ki-icon-button slot=\"end\" size=\"sm\" label=\"Edit Grace Hopper\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1-4L16 5l3 3L8 19l-4 1z\" fill=\"currentColor\" /></svg>\n    </ki-icon-button>\n  </ki-list-item>\n</ki-list>\n```\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item href=\"/settings/account\">\n    Account\n    <span slot=\"secondary\">Name, email, password</span>\n  </ki-list-item>\n</ki-list>\n```\n"
       },
       "props": [
         {
@@ -30890,23 +30840,12 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [
-        {
-          "event": "focusin",
-          "capture": false,
-          "passive": false
-        },
-        {
-          "event": "focusout",
-          "capture": false,
-          "passive": false
-        }
-      ],
+      "listeners": [],
       "styles": [],
       "slots": [
         {
           "name": "",
-          "docs": "Primary text line or native destination."
+          "docs": "Primary text line."
         },
         {
           "name": "end",
@@ -33705,7 +33644,7 @@
       "filePath": "src/components/ki-mobile-nav-item/ki-mobile-nav-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-mobile-nav-item",
-      "docs": "An icon and visible label for one mobile navigation destination.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
+      "docs": "An icon and visible label for one mobile navigation destination.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -33717,7 +33656,7 @@
         },
         {
           "name": "slot",
-          "text": "- The native destination or its visible label."
+          "text": "- Visible destination text. Use plain text or noninteractive phrasing content."
         },
         {
           "name": "part",
@@ -33733,7 +33672,7 @@
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<style>\n  .sr-only {\n    position: absolute;\n    inline-size: var(--ki-typography-visually-hidden-size);\n    block-size: var(--ki-typography-visually-hidden-size);\n    clip-path: inset(50%);\n    overflow: hidden;\n    white-space: nowrap;\n  }\n</style>\n<ki-mobile-nav label=\"Main\">\n  <ki-mobile-nav-item icon-name=\"house\">\n    <a href=\"/home\" aria-current=\"page\">Home</a>\n  </ki-mobile-nav-item>\n  <ki-mobile-nav-item icon-name=\"search\"><a href=\"/search\">Search</a></ki-mobile-nav-item>\n  <ki-mobile-nav-item icon-name=\"inbox\" count=\"3\">\n    <a href=\"/inbox\">Inbox<span class=\"sr-only\">, 3 new</span></a>\n  </ki-mobile-nav-item>\n</ki-mobile-nav>\n```\n\nRegister the icons used in the bar. Write the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count.\n\n# Using ki-mobile-nav-item\n\nUse a short label, a registered icon and a destination URL for each native\nlink inside `ki-mobile-nav`.\n\n```html\n<ki-mobile-nav-item href=\"/\" icon-name=\"house\" current>Home</ki-mobile-nav-item>\n<ki-mobile-nav-item href=\"/inbox\" icon-name=\"inbox\" count=\"125\" count-label=\"{count} unread\">\n  Inbox\n</ki-mobile-nav-item>\n```\n\nMark the active destination with `current`. The second link shows `99+` in the\nbadge and is announced as “Inbox, 125 unread”. A zero count hides the badge.\n"
+        "examples": "# Using ki-mobile-nav-item\n\nUse a short label, a registered icon and a destination URL for each native\nlink inside `ki-mobile-nav`.\n\n```html\n<ki-mobile-nav-item href=\"/\" icon-name=\"house\" current>Home</ki-mobile-nav-item>\n<ki-mobile-nav-item href=\"/inbox\" icon-name=\"inbox\" count=\"125\" count-label=\"{count} unread\">\n  Inbox\n</ki-mobile-nav-item>\n```\n\nMark the active destination with `current`. The second link shows `99+` in the\nbadge and is announced as “Inbox, 125 unread”. A zero count hides the badge.\n"
       },
       "props": [
         {
@@ -33827,10 +33766,10 @@
         },
         {
           "name": "href",
-          "type": "string | undefined",
+          "type": "string",
           "complexType": {
             "original": "string",
-            "resolved": "string | undefined",
+            "resolved": "string",
             "references": {}
           },
           "mutable": false,
@@ -33846,13 +33785,10 @@
           "values": [
             {
               "type": "string"
-            },
-            {
-              "type": "undefined"
             }
           ],
-          "optional": true,
-          "required": false,
+          "optional": false,
+          "required": true,
           "getter": false,
           "setter": false
         },
@@ -33882,23 +33818,12 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [
-        {
-          "event": "focusin",
-          "capture": false,
-          "passive": false
-        },
-        {
-          "event": "focusout",
-          "capture": false,
-          "passive": false
-        }
-      ],
+      "listeners": [],
       "styles": [],
       "slots": [
         {
           "name": "",
-          "docs": "The native destination or its visible label."
+          "docs": "Visible destination text. Use plain text or noninteractive phrasing content."
         }
       ],
       "parts": [
@@ -35535,11 +35460,23 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "short lists that fit in one view or the steps of a task."
+          "text": "short lists that fit in one view or the steps of a task.\nFor static pages, search engines and agents, supply direct anchors, for\nexample `<a href=\"?page=2\" aria-current=\"page\">2</a>`. Set href, labels\nand any current-page state on the links themselves. The authored links\nwrap in place and navigate without a page-change event."
         },
         {
           "name": "catalogAction",
           "text": "ki-page-change"
+        },
+        {
+          "name": "slot",
+          "text": "- Direct numbered page links in reading order."
+        },
+        {
+          "name": "slot",
+          "text": "previous - Optional direct link to the previous page."
+        },
+        {
+          "name": "slot",
+          "text": "next - Optional direct link to the next page."
         },
         {
           "name": "part",
@@ -35579,7 +35516,7 @@
         }
       ],
       "usage": {
-        "examples": "# Pagination examples\n\nImport `@kimen/tokens/css/core` and `@kimen/tokens/css/ki-pagination`, and\nregister the element with `defineCustomElement` from\n`@kimen/elements/components/ki-pagination.js`.\n\n## Replace a results page\n\n```html\n<h2 id=\"results-heading\" tabindex=\"-1\">Results page 1</h2>\n<ul id=\"results\"><li>Mercury</li><li>Venus</li></ul>\n<ki-pagination id=\"results-pages\" page=\"1\" pages=\"2\" label=\"Planet results pages\"></ki-pagination>\n\n<script type=\"module\">\n  const pages = [['Mercury', 'Venus'], ['Earth', 'Mars']];\n  const pager = document.getElementById('results-pages');\n  const heading = document.getElementById('results-heading');\n  const results = document.getElementById('results');\n\n  pager.addEventListener('ki-page-change', ({ detail: { page } }) => {\n    const items = pages[page - 1].map((name) => {\n      const item = document.createElement('li');\n      item.textContent = name;\n      return item;\n    });\n    results.replaceChildren(...items);\n    heading.textContent = `Results page ${page}`;\n    pager.page = page;\n    heading.focus();\n  });\n</script>\n```\n\nWhen fetching asynchronously, update `page` and move focus after the\nrequested results render. Keep the heading programmatically focusable.\n\n## Let the server render each page\n\n```html\n<ki-pagination page=\"5\" pages=\"12\" href-template=\"?page={page}\"\n  label=\"Search results pages\"></ki-pagination>\n```\n\nPlace `{page}` in the path, query, or fragment of a relative or HTTP(S) URL.\nThe generated anchors support browser link actions. The catalog applies\nits URL policy. For a guarded page action, use numbered or compact pagination\nin button mode.\n\n## Append results and announce the count\n\n```html\n<ul id=\"recent-results\"><li>Mercury</li><li>Venus</li></ul>\n<ki-pagination id=\"recent-pagination\" variant=\"load-more\" shown=\"2\" total=\"4\"\n  label=\"More planets\"></ki-pagination>\n\n<script type=\"module\">\n  const pager = document.getElementById('recent-pagination');\n  const results = document.getElementById('recent-results');\n\n  pager.addEventListener('ki-load-more', () => {\n    const items = ['Earth', 'Mars'].map((name) => {\n      const item = document.createElement('li');\n      item.textContent = name;\n      return item;\n    });\n    results.append(...items);\n    pager.shown = results.childElementCount;\n  });\n</script>\n```\n\nThe last update keeps the same button in place and announces the final\ncount. Set `previous-label`, `next-label`, and `load-more-label` for\ntranslated controls. Use `page-label`, `compact-label`, and `status-label`\nwith the named placeholders to translate the generated text.\n"
+        "examples": "# Pagination examples\n\nImport `@kimen/tokens/css/core` and `@kimen/tokens/css/ki-pagination`, and\nregister the element with `defineCustomElement` from\n`@kimen/elements/components/ki-pagination.js`.\n\n## Replace a results page\n\n```html\n<h2 id=\"results-heading\" tabindex=\"-1\">Results page 1</h2>\n<ul id=\"results\"><li>Mercury</li><li>Venus</li></ul>\n<ki-pagination id=\"results-pages\" page=\"1\" pages=\"2\" label=\"Planet results pages\"></ki-pagination>\n\n<script type=\"module\">\n  const pages = [['Mercury', 'Venus'], ['Earth', 'Mars']];\n  const pager = document.getElementById('results-pages');\n  const heading = document.getElementById('results-heading');\n  const results = document.getElementById('results');\n\n  pager.addEventListener('ki-page-change', ({ detail: { page } }) => {\n    const items = pages[page - 1].map((name) => {\n      const item = document.createElement('li');\n      item.textContent = name;\n      return item;\n    });\n    results.replaceChildren(...items);\n    heading.textContent = `Results page ${page}`;\n    pager.page = page;\n    heading.focus();\n  });\n</script>\n```\n\nWhen fetching asynchronously, update `page` and move focus after the\nrequested results render. Keep the heading programmatically focusable.\n\n## Let the server render each page\n\n```html\n<ki-pagination page=\"5\" pages=\"12\" href-template=\"?page={page}\"\n  label=\"Search results pages\"></ki-pagination>\n```\n\nPlace `{page}` in the path, query, or fragment of a relative or HTTP(S) URL.\nThe generated anchors support browser link actions. The catalog applies\nits URL policy. For a guarded page action, use numbered or compact pagination\nin button mode.\n\n## Append results and announce the count\n\n```html\n<ul id=\"recent-results\"><li>Mercury</li><li>Venus</li></ul>\n<ki-pagination id=\"recent-pagination\" variant=\"load-more\" shown=\"2\" total=\"4\"\n  label=\"More planets\"></ki-pagination>\n\n<script type=\"module\">\n  const pager = document.getElementById('recent-pagination');\n  const results = document.getElementById('recent-results');\n\n  pager.addEventListener('ki-load-more', () => {\n    const items = ['Earth', 'Mars'].map((name) => {\n      const item = document.createElement('li');\n      item.textContent = name;\n      return item;\n    });\n    results.append(...items);\n    pager.shown = results.childElementCount;\n  });\n</script>\n```\n\nThe last update keeps the same button in place and announces the final\ncount. Set `previous-label`, `next-label`, and `load-more-label` for\ntranslated controls. Use `page-label`, `compact-label`, and `status-label`\nwith the named placeholders to translate the generated text.\n\n## Native links for static pages\n\nUse the authored anchor for static pages, search engines, and agents that read HTML. Provide direct numbered anchors in the default slot and optional direct anchors in `previous` and `next`. Author the links in reading order and omit unavailable directions. Set the labels and `aria-current=\"page\"` on the anchors. Links wrap in narrow layouts and remain available in the same order. They use native navigation without `ki-page-change`. They replace the generated controls and their configuration, including `href-template`, which generates working links after registration.\n\nPut native link attributes such as `target`, `rel` and `download` on the anchor itself.\n\n```html\n<ki-pagination label=\"Search results pages\">\n  <a slot=\"previous\" href=\"?page=1\" rel=\"prev\">Previous</a>\n  <a href=\"?page=1\" aria-label=\"Page 1\">1</a>\n  <a href=\"?page=2\" aria-label=\"Page 2\" aria-current=\"page\">2</a>\n  <a href=\"?page=3\" aria-label=\"Page 3\">3</a>\n  <a slot=\"next\" href=\"?page=3\" rel=\"next\">Next</a>\n</ki-pagination>\n```\n"
       },
       "props": [
         {
@@ -35659,7 +35596,7 @@
           "mutable": false,
           "attr": "href-template",
           "reflectToAttr": false,
-          "docs": "Relative or HTTP(S) URL template for native navigation. Place {page} in\nthe path, query or fragment, for example \"?page={page}\".",
+          "docs": "Relative or HTTP(S) URL template for native navigation. Place {page} in\nthe path, query or fragment, for example \"?page={page}\".\nThe generated controls link after registration. Authored direct links\ntake precedence over the template and all generated controls.",
           "docsTags": [
             {
               "name": "format",
@@ -36088,7 +36025,20 @@
       ],
       "listeners": [],
       "styles": [],
-      "slots": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Direct numbered page links in reading order."
+        },
+        {
+          "name": "next",
+          "docs": "Optional direct link to the next page."
+        },
+        {
+          "name": "previous",
+          "docs": "Optional direct link to the previous page."
+        }
+      ],
       "parts": [
         {
           "name": "compact",
@@ -44230,7 +44180,7 @@
       "filePath": "src/components/ki-sidebar-item/ki-sidebar-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-sidebar-item",
-      "docs": "One destination in a sidebar.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
+      "docs": "One destination in a sidebar.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -44242,7 +44192,7 @@
         },
         {
           "name": "slot",
-          "text": "- The destination as a native anchor, text or static inline content."
+          "text": "- The destination name as text or static inline content."
         },
         {
           "name": "slot",
@@ -44266,7 +44216,7 @@
         }
       ],
       "usage": {
-        "examples": "\n## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<style>\n  .sr-only {\n    position: absolute;\n    inline-size: var(--ki-typography-visually-hidden-size);\n    block-size: var(--ki-typography-visually-hidden-size);\n    clip-path: inset(50%);\n    overflow: hidden;\n    white-space: nowrap;\n  }\n</style>\n<ki-sidebar label=\"Workspace\">\n  <ki-sidebar-item icon-name=\"inbox\" count=\"3\">\n    <a href=\"/inbox\" aria-current=\"page\">Inbox<span class=\"sr-only\">, 3 new</span></a>\n  </ki-sidebar-item>\n</ki-sidebar>\n```\n\nWrite the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count. The rail tooltip also includes the authored count text.\n# Sidebar item example\n\nLoad `@kimen/elements/icons/inbox` to use the named icon.\n\n```html\n<ki-sidebar label=\"Main\" collapsed>\n  <ki-sidebar-item href=\"/inbox\" icon-name=\"inbox\" count=\"12\" current>Inbox</ki-sidebar-item>\n</ki-sidebar>\n```\n"
+        "examples": "# Sidebar item example\n\nLoad `@kimen/elements/icons/inbox` to use the named icon.\n\n```html\n<ki-sidebar label=\"Main\" collapsed>\n  <ki-sidebar-item href=\"/inbox\" icon-name=\"inbox\" count=\"12\" current>Inbox</ki-sidebar-item>\n</ki-sidebar>\n```\n"
       },
       "props": [
         {
@@ -44413,23 +44363,12 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [
-        {
-          "event": "focusin",
-          "capture": false,
-          "passive": false
-        },
-        {
-          "event": "focusout",
-          "capture": false,
-          "passive": false
-        }
-      ],
+      "listeners": [],
       "styles": [],
       "slots": [
         {
           "name": "",
-          "docs": "The destination as a native anchor, text or static inline content."
+          "docs": "The destination name as text or static inline content."
         },
         {
           "name": "start",
@@ -45741,26 +45680,34 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "For standalone links outside a source list; use `ki-link`."
+          "text": "For standalone links outside a source list; use `ki-link`.\nFor static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`. Its name and\ndestination take precedence over the title and href on ki-source."
+        },
+        {
+          "name": "slot",
+          "text": "- Direct native source link. Use a named HTTP(S) or relative web link."
         }
       ],
       "usage": {
-        "examples": "# Using ki-source\n\nDeclare a source directly inside the default slot of `ki-sources`.\n\n```html\n<ki-sources open>\n  <ki-source id=\"methods\" href=\"/methods\" title=\"Study design\" snippet=\"How the study ran.\"></ki-source>\n</ki-sources>\n```\n\nUse a unique identifier in the current document or shadow root. In a\nguarded spec, use the `source-id` prop instead of the native `id`. The\ndisclosure displays the hostname from the resolved URL.\n"
+        "examples": "# Using ki-source\n\nDeclare a source directly inside the default slot of `ki-sources`.\n\n```html\n<ki-sources open>\n  <ki-source id=\"methods\" href=\"/methods\" title=\"Study design\" snippet=\"How the study ran.\"></ki-source>\n</ki-sources>\n```\n\nUse a unique identifier in the current document or shadow root. In a\nguarded spec, use the `source-id` prop instead of the native `id`. The\ndisclosure displays the hostname from the resolved URL.\n\n## Native links for static pages\n\nUse the authored anchor for static pages, search engines, and agents that read HTML. Use a direct anchor in the default slot, with visible text or an accessible label and an HTTP(S) or relative destination. `id` (or `source-id`) still identifies the source for citations. The anchor supplies the name and destination in place of the source’s `title` and `href`. The attribute form links after registration.\n\nPut native link attributes such as `target`, `rel` and `download` on the anchor itself.\n\n```html\n<ki-sources open>\n  <ki-source id=\"study\" snippet=\"Methods and results\">\n    <a href=\"https://example.org/study\">Study report</a>\n  </ki-source>\n</ki-sources>\n```\n"
       },
       "props": [
         {
           "name": "href",
-          "type": "string",
+          "type": "string | undefined",
           "complexType": {
             "original": "string",
-            "resolved": "string",
+            "resolved": "string | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "href",
           "reflectToAttr": true,
-          "docs": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname.",
+          "docs": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
           "docsTags": [
+            {
+              "name": "catalogRequired",
+              "text": "Required for the generated control in guarded specs."
+            },
             {
               "name": "format",
               "text": "url"
@@ -45769,10 +45716,13 @@
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
             }
           ],
-          "optional": false,
-          "required": true,
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -45840,24 +45790,32 @@
         },
         {
           "name": "sourceTitle",
-          "type": "string",
+          "type": "string | undefined",
           "complexType": {
             "original": "string",
-            "resolved": "string",
+            "resolved": "string | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "title",
           "reflectToAttr": true,
-          "docs": "Required plain-text source title. In HTML use the `title` attribute.",
-          "docsTags": [],
+          "docs": "Plain-text title of the generated source link. In HTML use the `title`\nattribute. A direct anchor supplies its own visible and accessible name.",
+          "docsTags": [
+            {
+              "name": "catalogRequired",
+              "text": "Required for the generated control in guarded specs."
+            }
+          ],
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
             }
           ],
-          "optional": false,
-          "required": true,
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         }
@@ -45866,13 +45824,44 @@
       "events": [],
       "listeners": [],
       "styles": [],
-      "slots": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Direct native source link. Use a named HTTP(S) or relative web link."
+        }
+      ],
       "parts": [],
       "states": [],
       "dependents": [],
       "dependencies": [],
       "dependencyGraph": {},
       "cssProperties": [
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-source-card-border-width",
+          "description": "Border width of a source card.",
+          "default": "var(--ki-source-reference-hairline)"
+        },
+        {
+          "name": "--ki-source-card-radius",
+          "description": "Corner radius of a source card.",
+          "default": "var(--ki-source-reference-card-radius)"
+        },
         {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
@@ -47809,11 +47798,11 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "Standalone or with interactive content in the label.\nA completed step can make the label itself a link."
+          "text": "Standalone or with extra interactive controls in the label.\nFor static pages, search engines and agents, use `<a href=\"#account\">Account</a>`\nas the direct step label. The anchor owns the destination and its attributes."
         },
         {
           "name": "slot",
-          "text": "- The visible label. Use text or passive inline markup."
+          "text": "- The visible label. Use a direct native anchor for navigation, or passive text and markup."
         },
         {
           "name": "cssprop",
@@ -47825,7 +47814,7 @@
         }
       ],
       "usage": {
-        "examples": "# Step examples\n\nPlace each step directly inside a `ki-stepper`. Use plain text or passive\ninline markup for the label and `description` for supporting text.\n\n```html\n<ki-stepper label=\"Checkout progress\" orientation=\"vertical\">\n  <ki-step state=\"done\" href=\"/checkout/address\">Address</ki-step>\n  <ki-step state=\"current\" description=\"Confirm the billing address.\">Billing</ki-step>\n  <ki-step>Review</ki-step>\n</ki-stepper>\n```\n"
+        "examples": "# Step examples\n\nPlace each step directly inside a `ki-stepper`. Use plain text or passive\ninline markup for the label and `description` for supporting text.\n\n```html\n<ki-stepper label=\"Checkout progress\" orientation=\"vertical\">\n  <ki-step state=\"done\" href=\"/checkout/address\">Address</ki-step>\n  <ki-step state=\"current\" description=\"Confirm the billing address.\">Billing</ki-step>\n  <ki-step>Review</ki-step>\n</ki-stepper>\n```\n\n## Native links for static pages\n\nUse the authored anchor for static pages, search engines, and agents that read HTML. Use a direct anchor in the default slot. The anchor’s destination takes precedence over the step’s `href`. Its own `aria-current` is preserved, and `state` still controls the progress marker and current-step summary. The completed step’s `href` attribute form links after registration. Open the disclosure in a compact stepper to reach the link after registration.\n\nPut native link attributes such as `target`, `rel` and `download` on the anchor itself.\n\n```html\n<ki-stepper label=\"Workspace setup\" orientation=\"vertical\">\n  <ki-step state=\"done\"><a href=\"/setup/account\">Account</a></ki-step>\n  <ki-step state=\"current\">Review</ki-step>\n</ki-stepper>\n```\n"
       },
       "props": [
         {
@@ -47865,7 +47854,7 @@
           "mutable": false,
           "attr": "href",
           "reflectToAttr": true,
-          "docs": "Destination for a completed step. Omit for a passive step.",
+          "docs": "Destination for a completed step. Omit for a passive step.\nLinks after registration. A direct label anchor takes precedence.",
           "docsTags": [
             {
               "name": "format",
@@ -47941,7 +47930,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The visible label. Use text or passive inline markup."
+          "docs": "The visible label. Use a direct native anchor for navigation, or passive text and markup."
         }
       ],
       "parts": [],
@@ -47950,6 +47939,32 @@
       "dependencies": [],
       "dependencyGraph": {},
       "cssProperties": [
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-stepper-label-bg",
+          "description": "Default backing of a step label.",
+          "default": "var(--ki-surface-transparent)"
+        },
         {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
@@ -58198,7 +58213,7 @@
       "filePath": "src/components/ki-tree-item/ki-tree-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-tree-item",
-      "docs": "An item or expandable branch inside a ki-tree.\n\nFor static pages, use a direct native a[href] as the default-slot row\nlabel. It works before registration, owns its link attributes and receives\nthe tree's keyboard focus. The host href only applies to the generated link.",
+      "docs": "An item or expandable branch inside a ki-tree.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -58210,7 +58225,7 @@
         },
         {
           "name": "slot",
-          "text": "- The row label or native destination, and directly nested ki-tree-item children."
+          "text": "- The row label and directly nested ki-tree-item children."
         },
         {
           "name": "managedSlot",
@@ -58238,7 +58253,7 @@
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\n```html\n<ki-tree label=\"Documentation\" selection=\"none\">\n  <ki-tree-item>\n    <a href=\"/guides\">Guides</a>\n    <ki-tree-item><a href=\"/guides/setup\">Setup</a></ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nThe tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.\n\nWhen a row is disabled, the registered tree marks the authored link as disabled and blocks activation. Without JavaScript, the anchor works like any link.\n\n# Tree item examples\n\nPlace each item directly in a `ki-tree` or another `ki-tree-item`. Put the\nlabel text before the child items. A disabled item stays in the tree's\narrow-key sequence and cannot be activated.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item disabled>Archived code</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nImport the decorative glyph before the tree mounts if you set `icon-name`.\n\n```js\nimport '@kimen/elements/icons/file-code';\n```\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item icon-name=\"file-code\">ki-dialog.ts</ki-tree-item>\n</ki-tree>\n```\n"
+        "examples": "# Tree item examples\n\nPlace each item directly in a `ki-tree` or another `ki-tree-item`. Put the\nlabel text before the child items. A disabled item stays in the tree's\narrow-key sequence and cannot be activated.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item disabled>Archived code</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nImport the decorative glyph before the tree mounts if you set `icon-name`.\n\n```js\nimport '@kimen/elements/icons/file-code';\n```\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item icon-name=\"file-code\">ki-dialog.ts</ki-tree-item>\n</ki-tree>\n```\n"
       },
       "props": [
         {
@@ -58504,23 +58519,12 @@
           "docsTags": []
         }
       ],
-      "listeners": [
-        {
-          "event": "focusin",
-          "capture": false,
-          "passive": false
-        },
-        {
-          "event": "focusout",
-          "capture": false,
-          "passive": false
-        }
-      ],
+      "listeners": [],
       "styles": [],
       "slots": [
         {
           "name": "",
-          "docs": "The row label or native destination, and directly nested ki-tree-item children."
+          "docs": "The row label and directly nested ki-tree-item children."
         }
       ],
       "parts": [

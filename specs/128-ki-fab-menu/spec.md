@@ -1,5 +1,7 @@
 # Feature specification · Floating action menu
 
+**2026-11-30 founder decision (Y8).** Static navigation uses an authored native anchor. Component registration adds the themed layout and keyboard integration.
+
 **2026-11-27 founder decision (F4).** The gate-driven.dev integrator report led to one boolean attribute rule. An absent attribute uses the property default. A present attribute is true unless its value is exactly `"false"`.
 
 **Branch** `feat/415-ki-fab-menu`  
@@ -191,17 +193,47 @@ Feature: Floating action menu
       | control          |
       | menu trigger     |
       | command action   |
+
+  # S25
+  Scenario: The authored link owns navigation
+    Given a floating menu with a direct link named "New event" in an item
+    When the reader activates the linked menu item
+    Then the authored link opens the event destination
+
+  # S26
+  Scenario: The authored link follows the keyboard path
+    Given a floating menu with a direct link named "New event" in an item
+    When the reader navigates with the keyboard
+    Then arrow keys reach the link, Space activates it and Escape closes the menu
+
+  # S27
+  Scenario: The authored link exposes its name and state
+    Given a floating menu with a direct link named "New event" in an item
+    When assistive technology reads the navigation
+    Then menu item "New event" keeps the authored name
+
+  # S28
+  Scenario: The authored link matches the themed link treatment
+    Given a floating menu with a direct link named "New event" in an item
+    When the link is displayed in onmars or Material 3
+    Then the linked item uses the same floating menu appearance as a generated link
+
+  # S29
+  Scenario: The authored destination is available before registration
+    Given a floating menu with a direct link named "New event" in an item
+    When the page loads without JavaScript
+    Then the link is readable and available to follow
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1–S5, S17–S19 | |
-| Keyboard path | S6–S10, S24 | |
-| Assistive-tech outcome | S11 | |
+| Core behavior | S1–S5, S17–S19, S25, S29 | |
+| Keyboard path | S6–S10, S24, S26 | |
+| Assistive-tech outcome | S11, S27 | |
 | Form participation | N/A | The actions are commands and native links. Buttons use `type="button"` and the component contributes no form value. |
-| Theming | S12–S16, S20–S23 | |
+| Theming | S12–S16, S20–S23, S28 | |
 
 ## Requirements
 

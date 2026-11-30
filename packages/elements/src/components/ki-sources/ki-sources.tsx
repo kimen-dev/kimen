@@ -48,6 +48,7 @@ export class KiSources {
   @State() private sources: NumberedSource[] = [];
 
   private disconnect: (() => void) | undefined;
+  private readonly assignedSlots = new Map<HTMLElement, string>();
 
   connectedCallback(): void {
     this.disconnect = connectSources(this.host, { update: this.update, reveal: this.reveal });
@@ -55,9 +56,27 @@ export class KiSources {
 
   disconnectedCallback(): void {
     this.disconnect?.();
+    this.assignSourceSlots([]);
+  }
+
+  private assignSourceSlots(sources: NumberedSource[]): void {
+    const assigned = new Map(
+      sources.flatMap(({ authored, id }) =>
+        authored ? [[authored.element, `source-${id}`] as const] : [],
+      ),
+    );
+    for (const [element, slot] of this.assignedSlots) {
+      if (!assigned.has(element) && element.slot === slot) element.removeAttribute('slot');
+    }
+    this.assignedSlots.clear();
+    for (const [element, slot] of assigned) {
+      if (element.slot !== slot) element.slot = slot;
+      this.assignedSlots.set(element, slot);
+    }
   }
 
   private update = (sources: NumberedSource[]): void => {
+    this.assignSourceSlots(sources);
     if (
       sources.length !== this.sources.length ||
       sources.some((source, index) => !sameSource(source, this.sources[index]))
@@ -68,9 +87,9 @@ export class KiSources {
 
   private reveal = (id: string): boolean => {
     const disclosure = this.host.shadowRoot?.querySelector('details');
-    const target = disclosure?.querySelector<HTMLAnchorElement>(
-      `[data-source-id="${CSS.escape(id)}"]`,
-    );
+    const target =
+      this.sources.find((source) => source.id === id)?.authored?.anchor ??
+      disclosure?.querySelector<HTMLAnchorElement>(`[data-source-id="${CSS.escape(id)}"]`);
     if (!disclosure || !target || this.host.hidden) {
       return false;
     }
@@ -93,6 +112,47 @@ export class KiSources {
     }
   };
 
+  private renderSource(source: NumberedSource) {
+    const number = (
+      <span part="number" aria-hidden="true">
+        {source.number}
+      </span>
+    );
+    const descriptionId = `details-${String(source.number)}`;
+    const description = (
+      <span class="description">
+        <span part="title">
+          {source.authored ? <slot name={`source-${source.id}`} /> : source.title}
+        </span>
+        <span class="details" id={descriptionId} aria-hidden={source.authored ? undefined : 'true'}>
+          <span part="domain">{source.domain}</span>
+          {source.snippet && <span part="snippet">{source.snippet}</span>}
+        </span>
+      </span>
+    );
+    return (
+      <li key={source.id}>
+        {source.authored ? (
+          <div part="source" class="authored">
+            {number}
+            {description}
+          </div>
+        ) : (
+          <a
+            part="source"
+            data-source-id={source.id}
+            href={source.href}
+            aria-describedby={descriptionId}
+            tabIndex={0}
+          >
+            {number}
+            {description}
+          </a>
+        )}
+      </li>
+    );
+  }
+
   render() {
     const count = this.sources.length;
     const template =
@@ -111,31 +171,7 @@ export class KiSources {
           {summary}
           <ki-icon key="chevron" class="chevron" name="chevron-down" aria-hidden="true" />
         </summary>
-        <ol part="list">
-          {this.sources.map((source) => (
-            <li key={source.id}>
-              <a
-                part="source"
-                data-source-id={source.id}
-                href={source.href}
-                aria-describedby={`details-${String(source.number)}`}
-                tabIndex={0}
-              >
-                <span part="number" aria-hidden="true">
-                  {source.number}
-                </span>
-                <span class="description">
-                  <span part="title">{source.title}</span>
-                  {/* Keep metadata in the directly referenced description. */}
-                  <span class="details" id={`details-${String(source.number)}`} aria-hidden="true">
-                    <span part="domain">{source.domain}</span>
-                    {source.snippet && <span part="snippet">{source.snippet}</span>}
-                  </span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
+        <ol part="list">{this.sources.map((source) => this.renderSource(source))}</ol>
       </details>,
     ];
   }

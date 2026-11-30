@@ -66,3 +66,33 @@ Feature: Card
     When a card with media enters the page
     Then the card renders fully opaque in place without an entrance animation
     And its hover elevation and media emphasis apply without transitions
+
+  # S10
+  Scenario: The authored link owns navigation
+    Given a card with a direct header link named "Project"
+    When the reader activates the card surface
+    Then the authored link opens the project destination
+
+  # S11
+  Scenario: The authored link follows the keyboard path
+    Given a card with a direct header link named "Project"
+    When the reader navigates with the keyboard
+    Then the next Tab reaches the header link once
+
+  # S12
+  Scenario: The authored link exposes its name and state
+    Given a card with a direct header link named "Project"
+    When assistive technology reads the navigation
+    Then link "Project" carries its authored current-page state
+
+  # S13
+  Scenario: The authored link matches the themed link treatment
+    Given a card with a direct header link named "Project"
+    When the link is displayed in onmars or Material 3
+    Then the linked card uses the same surface and focus appearance as a generated title link
+
+  # S14
+  Scenario: The authored destination is available before registration
+    Given a card with a direct header link named "Project"
+    When the page loads without JavaScript
+    Then the link is readable and available to follow

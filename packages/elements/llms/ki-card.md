@@ -65,6 +65,19 @@ and keep secondary controls in their own slot content.
 </ki-card>
 ```
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot and keep the other regions passive. The whole card activates that link after registration. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-card variant="outlined">
+  <a slot="header" href="/projects" aria-current="page">Projects</a>
+  <p>Browse active and archived work.</p>
+</ki-card>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-card`: the default, only the tokens ki-card needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -74,7 +87,7 @@ and keep secondary controls in their own slot content.
 
 ## Attributes
 
-- `href` (string | undefined, URL): Destination for the card's title link. Supply a text heading in the header slot. A nonblank href takes precedence over interactive.
+- `href` (string | undefined, URL): Destination for the card's title link. Supply a text heading in the header slot. A nonblank href takes precedence over interactive. Links after registration. A direct header anchor takes precedence.
 - `interactive` (boolean | undefined, default false): Gives a titled card a primary button that emits ki-activate. Use href for navigation. Keep other actions in separate controls in the card.
 - `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
 
@@ -82,8 +95,8 @@ and keep secondary controls in their own slot content.
 
 - (default): Body region for supporting text or arbitrary composed content.
 - `footer`: Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.
-- `header`: Title region. Supply one nonempty text heading at the surrounding document level for a clickable card.
-- `media`: Leading visual region for an image, video or illustration.
+- `header`: Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.
+- `media`: Leading visual region for an image, video or illustration. For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`. The native link covers the whole card. Supply passive content in the other regions. The authored anchor owns navigation and current state, taking precedence over href and interactive.
 
 ## Parts
 
@@ -146,3 +159,4 @@ None.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-title-1`: semantic dimension for typography line height title 1. Default: `var(--ki-font-line-height-title-1)`.
 - `--ki-typography-size-title-1`: semantic dimension for typography size title 1. Default: `var(--ki-font-size-title-1)`.
+- `--ki-typography-weight-body-bold`: semantic font weight for typography weight body bold. Default: `var(--ki-font-weight-body-bold)`.

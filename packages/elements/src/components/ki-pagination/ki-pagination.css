@@ -50,7 +50,8 @@ ol {
   }
 }
 
-.item {
+.item,
+::slotted(a[href]) {
   all: unset;
   box-sizing: border-box;
   padding-inline: var(--ki-pagination-gap);
@@ -63,6 +64,7 @@ ol {
 }
 
 .item,
+::slotted(a[href]),
 [part="gap"] {
   --_item-size: max(var(--ki-density-target-min), var(--ki-pagination-item-size));
 
@@ -72,7 +74,8 @@ ol {
   min-block-size: var(--_item-size);
 }
 
-.compact a.item {
+.compact a.item,
+.compact ::slotted(a[href]:is([slot="previous"], [slot="next"])) {
   background-color: var(--ki-pagination-item-hover-bg);
   color: var(--ki-pagination-item-hover-fg);
 }
@@ -93,18 +96,21 @@ nav:dir(rtl) [part="next"] ki-icon {
 }
 
 @media (hover: hover) {
-  .item:not([aria-current]):hover {
+  .item:not([aria-current]):hover,
+  ::slotted(a[href]:not([aria-current]):hover) {
     background-color: var(--ki-pagination-item-hover-bg);
     color: var(--ki-pagination-item-hover-fg);
   }
 }
 
-.item[aria-current="page"] {
+.item[aria-current="page"],
+::slotted(a[href][aria-current="page"]) {
   background-color: var(--ki-pagination-current-bg);
   color: var(--ki-pagination-current-fg);
 }
 
-.item:focus-visible {
+.item:focus-visible,
+::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -121,13 +127,15 @@ nav:dir(rtl) [part="next"] ki-icon {
 }
 
 @media (forced-colors: active) {
-  .item[aria-current="page"] {
+  .item[aria-current="page"],
+  ::slotted(a[href][aria-current="page"]) {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
   }
 
-  .item:focus-visible {
+  .item:focus-visible,
+  ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
   }
 }

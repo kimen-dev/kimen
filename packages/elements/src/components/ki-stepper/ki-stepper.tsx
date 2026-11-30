@@ -2,6 +2,7 @@ import '../../../icons/check.js';
 import '../../../icons/chevron-down.js';
 import '../../../icons/circle-alert.js';
 import { Component, Element, Prop, State, h } from '@stencil/core';
+import { anchorChild } from '../../utils/anchor-child';
 import type { KiStepState } from '../ki-step/ki-step';
 import { formatStepSummary, resolveStepState } from './ki-stepper.state';
 
@@ -12,6 +13,8 @@ interface Step {
   slot: string;
   state: KiStepState;
   href: string | undefined;
+  authored: boolean;
+  authoredCurrent: boolean;
   description: string | null;
 }
 
@@ -129,7 +132,9 @@ export class KiStepper {
       if (
         records.some(
           ({ target, type }) =>
-            target === this.host || (type === 'attributes' && target.parentNode === this.host),
+            target === this.host ||
+            target.parentNode === this.host ||
+            (type === 'attributes' && target.parentNode?.parentNode === this.host),
         )
       ) {
         this.syncSteps();
@@ -137,7 +142,7 @@ export class KiStepper {
     });
     this.observer.observe(this.host, {
       attributes: true,
-      attributeFilter: ['state', 'href', 'description', 'hidden'],
+      attributeFilter: ['state', 'href', 'description', 'hidden', 'aria-current', 'slot'],
       childList: true,
       subtree: true,
     });
@@ -163,12 +168,15 @@ export class KiStepper {
         slot = `step-${String(++nextSlotId)}`;
         this.slotByStep.set(element, slot);
       }
-      element.slot = slot;
+      if (element.slot !== slot) element.slot = slot;
+      const anchor = anchorChild(element);
       steps.push({
         element,
         slot,
         state,
-        href: state === 'done' ? element.getAttribute('href')?.trim() : undefined,
+        authored: anchor !== undefined,
+        authoredCurrent: anchor?.hasAttribute('aria-current') === true,
+        href: !anchor && state === 'done' ? element.getAttribute('href')?.trim() : undefined,
         description: element.getAttribute('description'),
       });
     }
@@ -203,7 +211,7 @@ export class KiStepper {
         key={step.slot}
         part="step"
         data-state={step.state}
-        aria-current={step.state === 'current' ? 'step' : undefined}
+        aria-current={step.state === 'current' && !step.authoredCurrent ? 'step' : undefined}
       >
         <span part="marker" aria-hidden="true">
           {glyph ? <ki-icon name={glyph} /> : <span>{index + 1}</span>}
@@ -214,7 +222,9 @@ export class KiStepper {
               {label}
             </a>
           ) : (
-            <span part="title">{label}</span>
+            <span part="title" class={{ authored: step.authored }}>
+              {label}
+            </span>
           )}
           {step.description && <span part="description">{step.description}</span>}
         </span>

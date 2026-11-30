@@ -108,3 +108,33 @@ Feature: ki-pagination navigates paged results
     Given onmars pagination with an available next page
     When the application displays the numbered or compact layout
     Then the chevron is the medium icon-button size and is centered in its control
+
+  # S16
+  Scenario: The authored link owns navigation
+    Given pagination with authored previous, numbered and next links
+    When the reader follows the next-page link
+    Then the authored next link opens its destination without generating extra controls
+
+  # S17
+  Scenario: The authored link follows the keyboard path
+    Given pagination with authored previous, numbered and next links
+    When the reader navigates with the keyboard
+    Then Tab reaches the authored links once each in reading order
+
+  # S18
+  Scenario: The authored link exposes its name and state
+    Given pagination with authored previous, numbered and next links
+    When assistive technology reads the navigation
+    Then the page links keep their names and the current page is exposed
+
+  # S19
+  Scenario: The authored link matches the themed link treatment
+    Given pagination with authored previous, numbered and next links
+    When the link is displayed in onmars or Material 3
+    Then authored page links use the same states and colors as generated page links
+
+  # S20
+  Scenario: The authored destination is available before registration
+    Given pagination with authored previous, numbered and next links
+    When the page loads without JavaScript
+    Then the link is readable and available to follow

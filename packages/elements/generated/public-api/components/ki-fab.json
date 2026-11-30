@@ -20,7 +20,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "A nonempty destination renders an anchor. Relative URLs and fragments retain native resolution.",
+        "description": "A nonempty destination renders an anchor after registration. Relative URLs\nand fragments retain native resolution. A direct child anchor takes precedence.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -36,10 +36,10 @@
       "label": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Accessible name of the action. Also the visible text in the extended state.",
+        "description": "Accessible name of the generated action. Also its visible text in the extended state.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       },
       "position": {
         "default": "'static'",
@@ -598,7 +598,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "A nonempty destination renders an anchor. Relative URLs and fragments retain native resolution.",
+        "description": "A nonempty destination renders an anchor after registration. Relative URLs\nand fragments retain native resolution. A direct child anchor takes precedence.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -614,10 +614,10 @@
       "label": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Accessible name of the action. Also the visible text in the extended state.",
+        "description": "Accessible name of the generated action. Also its visible text in the extended state.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       },
       "position": {
         "default": "'static'",
@@ -645,6 +645,14 @@
       }
     },
     "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct native link. Use a short label or give an icon-only link an aria-label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "icon": {
         "default": null,
         "deprecatedSince": null,

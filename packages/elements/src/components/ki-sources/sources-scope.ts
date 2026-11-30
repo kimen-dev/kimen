@@ -1,3 +1,4 @@
+import { anchorChild } from '../../utils/anchor-child';
 import { orderSources, readSourceUrl, type SourceDestination } from './sources-model';
 
 const SOURCE = 'ki-source';
@@ -17,6 +18,7 @@ interface SourceDefinition extends SourceDestination {
   id: string;
   title: string;
   snippet: string;
+  authored?: { element: HTMLElement; anchor: HTMLAnchorElement };
 }
 
 export interface NumberedSource extends SourceDefinition {
@@ -55,7 +57,8 @@ export function sameSource(a: NumberedSource | undefined, b: NumberedSource | un
     a?.number === b?.number &&
     a?.href === b?.href &&
     a?.title === b?.title &&
-    a?.snippet === b?.snippet
+    a?.snippet === b?.snippet &&
+    a?.authored?.anchor === b?.authored?.anchor
   );
 }
 
@@ -72,14 +75,25 @@ function scopeFor(host: HTMLElement): SourcesScope | undefined {
   return scope;
 }
 
-function definitionFor(element: Element): SourceDefinition | undefined {
+function definitionFor(element: HTMLElement): SourceDefinition | undefined {
   const id = element.getAttribute('source-id') ?? element.id;
-  const title = element.getAttribute('title')?.trim();
-  const destination = readSourceUrl(element.getAttribute('href') ?? '', element.baseURI);
-  if (!id || !title || !destination) {
+  const anchor = anchorChild(element);
+  const label = anchor?.getAttribute('aria-label')?.trim();
+  const title = label?.length ? label : (anchor?.text ?? element.getAttribute('title'))?.trim();
+  const destination = readSourceUrl(
+    anchor?.href ?? element.getAttribute('href') ?? '',
+    element.baseURI,
+  );
+  if (!id || !title || !destination || (anchor && element.hidden)) {
     return undefined;
   }
-  return { id, title, snippet: element.getAttribute('snippet') ?? '', ...destination };
+  return {
+    id,
+    title,
+    snippet: element.getAttribute('snippet') ?? '',
+    ...destination,
+    ...(anchor ? { authored: { element, anchor } } : {}),
+  };
 }
 
 function containsSources(node: Node): boolean {
@@ -90,9 +104,9 @@ function containsSources(node: Node): boolean {
 }
 
 function affectsSources(record: MutationRecord): boolean {
-  if (record.type === 'attributes') {
-    return record.target instanceof Element && record.target.matches(SCOPE_ELEMENTS);
-  }
+  const target = record.target instanceof Element ? record.target : record.target.parentElement;
+  if (target?.closest(SOURCE)) return true;
+  if (record.type === 'attributes') return target?.matches(SCOPE_ELEMENTS) === true;
   return [...record.addedNodes, ...record.removedNodes].some(containsSources);
 }
 
@@ -112,7 +126,18 @@ class SourcesScope {
     this.observer.observe(root, {
       subtree: true,
       childList: true,
-      attributeFilter: ['id', 'source-id', 'ref', 'href', 'title', 'snippet'],
+      characterData: true,
+      attributeFilter: [
+        'id',
+        'source-id',
+        'ref',
+        'href',
+        'title',
+        'snippet',
+        'slot',
+        'hidden',
+        'aria-label',
+      ],
     });
   }
 
@@ -165,7 +190,9 @@ class SourcesScope {
       const definitions: SourceDefinition[] = [];
       for (const child of host.children) {
         const source =
-          child.localName === SOURCE && referenceGroup(child) === group
+          child instanceof HTMLElement &&
+          child.localName === SOURCE &&
+          referenceGroup(child) === group
             ? definitionFor(child)
             : undefined;
         if (source && !ownerById.has(source.id)) {

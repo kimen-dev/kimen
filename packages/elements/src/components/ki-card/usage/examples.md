@@ -45,3 +45,16 @@ and keep secondary controls in their own slot content.
   <p>Review the new report before publishing it.</p>
 </ki-card>
 ```
+
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot and keep the other regions passive. The whole card activates that link after registration. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-card variant="outlined">
+  <a slot="header" href="/projects" aria-current="page">Projects</a>
+  <p>Browse active and archived work.</p>
+</ki-card>
+```

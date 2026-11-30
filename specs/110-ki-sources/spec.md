@@ -1,5 +1,7 @@
 # Feature specification: Sources
 
+**2026-11-30 founder decision (Y8).** Static navigation uses an authored native anchor. Component registration adds the themed layout and keyboard integration.
+
 **2026-11-27 founder decision (F4).** The gate-driven.dev integrator report led to one boolean attribute rule for both builds. An absent attribute uses the property default. A present attribute is true unless its value is exactly `"false"`. The same parsing applies to markup and later writes.
 
 **Issue** #396
@@ -18,11 +20,11 @@ title, domain, and optional snippet.
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1–S6, S15, S16, S17 | Citation order, disclosure, previews, URL policy, streaming and isolated lists. |
-| Keyboard path | S7, S8 | Focus opens the preview, Escape dismisses it, Enter opens the list and focuses the source. |
-| Assistive-tech outcome | S9 | Link names, ordered list and axe. |
+| Core behavior | S1–S6, S15, S16, S17, S22, S26 | Citation order, disclosure, previews, URL policy, streaming and isolated lists. |
+| Keyboard path | S7, S8, S23 | Focus opens the preview, Escape dismisses it, Enter opens the list and focuses the source. |
+| Assistive-tech outcome | S9, S24 | Link names, ordered list and axe. |
 | Form participation | N/A | The elements display and navigate references. They have no value to submit, validate or reset. |
-| Theming | S10–S14, S18–S21 | Semantic overrides, RTL, forced colors, reduced motion, touch density and the onmars and Material 3 summary states. |
+| Theming | S10–S14, S18–S21, S25 | Semantic overrides, RTL, forced colors, reduced motion, touch density and the onmars and Material 3 summary states. |
 
 ## Interpretations
 
@@ -231,4 +233,34 @@ Feature: Sources
     When the summary is displayed
     Then it retains the native marker and body typography
     And the summary keeps its original size and surface across pointer states
+
+  # S22
+  Scenario: The authored link owns navigation
+    Given an expanded source list with a direct link named "Study" in a source
+    When the reader activates the source card
+    Then the authored link opens the study destination
+
+  # S23
+  Scenario: The authored link follows the keyboard path
+    Given an expanded source list with a direct link named "Study" in a source
+    When the reader navigates with the keyboard
+    Then Tab reaches the source link once and a citation can focus it
+
+  # S24
+  Scenario: The authored link exposes its name and state
+    Given an expanded source list with a direct link named "Study" in a source
+    When assistive technology reads the navigation
+    Then link "Study" has the authored name in the ordered sources
+
+  # S25
+  Scenario: The authored link matches the themed link treatment
+    Given an expanded source list with a direct link named "Study" in a source
+    When the link is displayed in onmars or Material 3
+    Then the source card uses the same surface and focus appearance as a generated source link
+
+  # S26
+  Scenario: The authored destination is available before registration
+    Given an expanded source list with a direct link named "Study" in a source
+    When the page loads without JavaScript
+    Then the link is readable and available to follow
 ```

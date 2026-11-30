@@ -2,3 +2,41 @@
   display: none;
   font-family: var(--ki-typography-family-body);
 }
+
+:host(:has(> a[href]:is(:not([slot]), [slot=""]))) {
+  display: contents;
+  font-family: inherit;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+::slotted(a[href]) {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+/* CSS Scoping allows tree-abiding pseudo-elements after ::slotted(). */
+/* stylelint-disable-next-line selector-no-invalid */
+::slotted(a[href])::after {
+  position: absolute;
+  inset: calc(-1 * var(--ki-source-card-border-width));
+  border-radius: var(--ki-source-card-radius);
+  content: "";
+}
+
+/* stylelint-disable-next-line selector-no-invalid */
+::slotted(a[href]:focus-visible)::after {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+}
+
+@media (forced-colors: active) {
+  /* stylelint-disable-next-line selector-no-invalid */
+  ::slotted(a[href]:focus-visible)::after {
+    outline-color: Highlight;
+  }
+}

@@ -1028,27 +1028,12 @@ CSS custom properties:
 
 ### ki-breadcrumb-item
 
-One declarative level in a breadcrumb path. Place one native a[href] in the default slot to link before registration. That anchor owns its destination, link attributes and aria-current. The host href and current apply to the text-label mode after registration.
+One declarative level in a breadcrumb path.
 
-When to use: declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation.
+When to use: declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page.
 When NOT to use: render a standalone link or display an interactive control inside the label.
 
 Examples:
-
-## Links that work before registration
-
-Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.
-
-Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
-
-```html
-<ki-breadcrumb label="Settings path">
-  <ki-breadcrumb-item><a href="/workspace">Workspace</a></ki-breadcrumb-item>
-  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>
-</ki-breadcrumb>
-```
-
-Leave the final level as plain text to present it as the current page. A final level containing an anchor keeps its authored destination. When overflow contains native anchors, the popup retains link semantics and supports arrow keys, Home, End and Escape.
 
 Place each item directly inside a breadcrumb. Use the item's text for its
 label and add `href` to link to an ancestor page. A level without
@@ -1064,10 +1049,10 @@ label and add `href` to link to an ancestor page. A level without
 
 Attributes:
 - `current` (boolean, default false): Explicitly marks the final level as current. The owning breadcrumb treats its final level as current by position, including when this marker is omitted.
-- `href` (string | undefined, URL): Native destination for an ancestor level. Leaves the label as text when omitted. The final text-label level is presented as the current page.
+- `href` (string | undefined, URL): Native destination for an ancestor level. Leaves the label as text when omitted. The final level never links away from the current page.
 
 Slots:
-- (default): A native destination or a text label for the breadcrumb.
+- (default): Plain-text label mirrored by the owning breadcrumb.
 
 Parts: none
 
@@ -1076,21 +1061,7 @@ Events: none
 Methods: none
 
 CSS custom properties:
-- `--ki-breadcrumb-bg`: Transparent backing for ancestor text and the overflow trigger. Default: `var(--ki-surface-transparent)`.
-- `--ki-breadcrumb-current-bg`: Transparent backing for the current level. Default: `var(--ki-surface-transparent)`.
-- `--ki-breadcrumb-current-fg`: Emphasized foreground of the current level. Default: `var(--ki-text-high-em)`.
-- `--ki-breadcrumb-fg`: Medium-emphasis ink for ancestors and the overflow trigger, strengthened in more-contrast mode. Default: `var(--ki-text-supporting)`.
-- `--ki-breadcrumb-hover-fg`: Foreground for the active overflow trigger and highlighted overflow links. Default: `var(--ki-text-high-em)`.
-- `--ki-breadcrumb-padding-block`: Block inset of a level label. Default: `var(--ki-layout-spacing-xxs)`.
-- `--ki-breadcrumb-padding-inline`: Inline inset of a level label. Default: `var(--ki-layout-spacing-xs)`.
-- `--ki-breadcrumb-radius`: Radius of the overflow trigger and level focus outlines. Default: `var(--ki-corner-inline)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
-- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
-- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-underline-offset`: Gap between text and its underline. Default: `var(--ki-size-text-decoration-offset)`.
-- `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
 
 ### ki-button
 
@@ -1733,16 +1704,29 @@ and keep secondary controls in their own slot content.
 </ki-card>
 ```
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot and keep the other regions passive. The whole card activates that link after registration. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-card variant="outlined">
+  <a slot="header" href="/projects" aria-current="page">Projects</a>
+  <p>Browse active and archived work.</p>
+</ki-card>
+```
+
 Attributes:
-- `href` (string | undefined, URL): Destination for the card's title link. Supply a text heading in the header slot. A nonblank href takes precedence over interactive.
+- `href` (string | undefined, URL): Destination for the card's title link. Supply a text heading in the header slot. A nonblank href takes precedence over interactive. Links after registration. A direct header anchor takes precedence.
 - `interactive` (boolean | undefined, default false): Gives a titled card a primary button that emits ki-activate. Use href for navigation. Keep other actions in separate controls in the card.
 - `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
 
 Slots:
 - (default): Body region for supporting text or arbitrary composed content.
 - `footer`: Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.
-- `header`: Title region. Supply one nonempty text heading at the surrounding document level for a clickable card.
-- `media`: Leading visual region for an image, video or illustration.
+- `header`: Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.
+- `media`: Leading visual region for an image, video or illustration. For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`. The native link covers the whole card. Supply passive content in the other regions. The authored anchor owns navigation and current state, taking precedence over href and interactive.
 
 Parts:
 - `body`: Body region wrapper around the default slot.
@@ -1800,6 +1784,7 @@ CSS custom properties:
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-title-1`: semantic dimension for typography line height title 1. Default: `var(--ki-font-line-height-title-1)`.
 - `--ki-typography-size-title-1`: semantic dimension for typography size title 1. Default: `var(--ki-font-size-title-1)`.
+- `--ki-typography-weight-body-bold`: semantic font weight for typography weight body bold. Default: `var(--ki-font-weight-body-bold)`.
 
 ### ki-carousel
 
@@ -4290,6 +4275,9 @@ The primary action of a screen, as an icon or an extended control with a visible
 
 When to use: give a mobile screen one primary action, such as composing a draft or creating a project. Supply a descriptive label and a registered icon or decorative icon slot. Reserve page clearance for fixed placement, and leave the action binding unset for native link navigation.
 When NOT to use: for secondary or destructive actions, for multiple actions on the same screen, or on a desktop screen that already has a visible primary ki-button.
+For static pages, search engines and agents, use a direct `<a href="/compose">Compose</a>`.
+The anchor owns navigation and its accessible name. An icon-only link may
+use aria-label. The href attribute on ki-fab links after registration.
 
 Examples:
 
@@ -4355,17 +4343,30 @@ and use the actual expanded height if the label wraps. The label hides as the
 user scrolls down the document and reappears on upward scroll. The native
 control retains its accessible name and focus.
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. The anchor owns the visible and accessible label and destination, superseding `label` and `href` on the FAB. For the icon-only layout, omit `extended` and give the anchor an accessible name via its text or `aria-label`. The `href` attribute form links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-fab icon-name="pencil" extended>
+  <a href="/messages/new">Compose</a>
+</ki-fab>
+```
+
 Attributes:
 - `collapse-on-scroll` (boolean, default false): Compact an extended FAB on viewport scroll down and restore on scroll up.
 - `extended` (boolean, default false): Show the action label next to its icon.
-- `href` (string | undefined, URL): A nonempty destination renders an anchor. Relative URLs and fragments retain native resolution.
+- `href` (string | undefined, URL): A nonempty destination renders an anchor after registration. Relative URLs and fragments retain native resolution. A direct child anchor takes precedence.
 - `icon-name` (string | undefined): Registered Lucide name. Import the icon module before rendering. The icon slot takes precedence.
-- `label` (string, required): Accessible name of the action. Also the visible text in the extended state.
+- `label` (string | undefined, required): Accessible name of the generated action. Also its visible text in the extended state.
 - `position` ("fixed" | "static", default 'static'): Fixed sits at the viewport's block-end inline-end corner. Reserve page clearance there.
 - `size` ("lg" | "md" | "xl", default 'md'): Square footprint when icon-only, and minimum size when extended.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Surface and ink: strong primary, tinted secondary or raised surface.
 
 Slots:
+- (default): Direct native link. Use a short label or give an icon-only link an aria-label.
 - `icon`: Decorative, noninteractive icon replacing the named glyph.
 
 Parts:
@@ -4566,6 +4567,9 @@ A labeled command or native link within a floating action menu.
 
 When to use: as a direct child of ki-fab-menu, with a short, visible action label.
 When NOT to use: for a standalone action, a form control, or a container of interactive content.
+For static pages, search engines and agents, put a direct `<a href="/events/new">New event</a>`
+in the label slot. It is a native link before registration. Inside the
+registered menu it receives menuitem semantics and arrow-key focus.
 
 Examples:
 
@@ -4583,14 +4587,27 @@ Place commands and links directly inside a menu and supply visible labels.
 The command reports `message` through the parent menu's `ki-select` event.
 The link reports `New event` and follows its native destination.
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. Its URL takes precedence over the item’s `href`, which links after registration. Before registration it is an ordinary link. Inside the registered menu, the component sets the anchor’s role to `menuitem` and its `tabindex` to `-1`. Open the menu with Enter or an arrow key, move with the arrows, activate with Enter or Space, and use Escape to return to the trigger.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-fab-menu label="Create">
+  <ki-fab-menu-item><a href="/messages/new">New message</a></ki-fab-menu-item>
+  <ki-fab-menu-item><a href="/events/new">New event</a></ki-fab-menu-item>
+</ki-fab-menu>
+```
+
 Attributes:
-- `href` (string | undefined, URL): A nonempty destination renders a native link and preserves relative URL resolution.
+- `href` (string | undefined, URL): A nonempty destination renders a native link after registration. A direct author anchor takes precedence and keeps its own attributes.
 - `icon-name` (string | undefined): Registered Lucide glyph. Import the desired icon before rendering.
 - `value` (string | undefined): Stable selection identifier. When omitted, the menu reports the trimmed visible label.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Color variant of this action. The default uses the theme's menu action palette.
 
 Slots:
-- (default): The visible action label.
+- (default): The visible action label or a direct native anchor.
 
 Parts:
 - `control`: The native action button or link.
@@ -6198,30 +6215,13 @@ CSS custom properties:
 
 ### ki-list-item
 
-A row inside `ki-list`, composed from leading media, primary text, optional secondary text and trailing content. For static navigation in a non-selection list, put one native a[href] in the default slot. It works before registration and owns its link attributes and name. The host href only applies to the generated link.
+A row inside `ki-list`, composed from leading media, primary text, optional secondary text and trailing content.
 
 When to use: as a direct child of `ki-list`, for a static entry, link,
 selection option, or a settings row with one control.
 When NOT to use: as a menu item, tabular row, or row with several actions.
 
 Examples:
-
-## Links that work before registration
-
-Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.
-
-Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
-
-```html
-<ki-list label="Settings">
-  <ki-list-item>
-    <a href="/settings/account">Account</a>
-    <span slot="secondary">Name, email and password</span>
-  </ki-list-item>
-</ki-list>
-```
-
-Use this markup in a list with selection off. Keep the start, secondary and end slots free of interactive controls. The native anchor supplies the link name.
 
 Valid only as a child of `ki-list`; the default slot is the primary text line:
 
@@ -6274,7 +6274,7 @@ Attributes:
 - `value` (string | undefined): Submitted option value. The primary row text supplies the default.
 
 Slots:
-- (default): Primary text line or native destination.
+- (default): Primary text line.
 - `end`: Trailing media, meta text or the only control of a settings row.
 - `secondary`: Supporting text below the primary line. Its presence selects the multi-line min-height token.
 - `start`: Leading media such as an icon, avatar or image.
@@ -6959,42 +6959,12 @@ CSS custom properties:
 
 ### ki-mobile-nav-item
 
-An icon and visible label for one mobile navigation destination. For static pages, put one native a[href] in the default slot. It works before registration and owns its link attributes, current state and name. The host href and current only apply to the generated link.
+An icon and visible label for one mobile navigation destination.
 
 When to use: Place directly in ki-mobile-nav. Register a decorative icon and supply a short visible text label. Leave the catalog click action unset for native navigation.
 When NOT to use: For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.
 
 Examples:
-
-## Links that work before registration
-
-Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.
-
-Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
-
-```html
-<style>
-  .sr-only {
-    position: absolute;
-    inline-size: var(--ki-typography-visually-hidden-size);
-    block-size: var(--ki-typography-visually-hidden-size);
-    clip-path: inset(50%);
-    overflow: hidden;
-    white-space: nowrap;
-  }
-</style>
-<ki-mobile-nav label="Main">
-  <ki-mobile-nav-item icon-name="house">
-    <a href="/home" aria-current="page">Home</a>
-  </ki-mobile-nav-item>
-  <ki-mobile-nav-item icon-name="search"><a href="/search">Search</a></ki-mobile-nav-item>
-  <ki-mobile-nav-item icon-name="inbox" count="3">
-    <a href="/inbox">Inbox<span class="sr-only">, 3 new</span></a>
-  </ki-mobile-nav-item>
-</ki-mobile-nav>
-```
-
-Register the icons used in the bar. Write the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count.
 
 # Using ki-mobile-nav-item
 
@@ -7015,11 +6985,11 @@ Attributes:
 - `count` (number | undefined): Optional count of new items. Only finite counts of at least one are shown. The painted count is abbreviated above 99.
 - `count-label` (string, default '{count} new'): Localized suffix for the link name. Use {count} for the full rounded count.
 - `current` (boolean, default false): Marks this link as the current page.
-- `href` (string | undefined, URL): Destination URL. Relative paths and fragments use native anchor resolution.
+- `href` (string, required, URL): Destination URL. Relative paths and fragments use native anchor resolution.
 - `icon-name` (string, required): Registered icon name. The visible destination text supplies the link name.
 
 Slots:
-- (default): The native destination or its visible label.
+- (default): Visible destination text. Use plain text or noninteractive phrasing content.
 
 Parts:
 - `indicator`: The icon holder and optional current destination pill.
@@ -7395,6 +7365,10 @@ Controls for moving among pages of results or appending the next batch.
 When to use: paged tables, search results or long lists. Use compact for
 a previous/next stepper and load-more to append results in place.
 When NOT to use: short lists that fit in one view or the steps of a task.
+For static pages, search engines and agents, supply direct anchors, for
+example `<a href="?page=2" aria-current="page">2</a>`. Set href, labels
+and any current-page state on the links themselves. The authored links
+wrap in place and navigate without a page-change event.
 
 Examples:
 
@@ -7474,10 +7448,26 @@ count. Set `previous-label`, `next-label`, and `load-more-label` for
 translated controls. Use `page-label`, `compact-label`, and `status-label`
 with the named placeholders to translate the generated text.
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Provide direct numbered anchors in the default slot and optional direct anchors in `previous` and `next`. Author the links in reading order and omit unavailable directions. Set the labels and `aria-current="page"` on the anchors. Links wrap in narrow layouts and remain available in the same order. They use native navigation without `ki-page-change`. They replace the generated controls and their configuration, including `href-template`, which generates working links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-pagination label="Search results pages">
+  <a slot="previous" href="?page=1" rel="prev">Previous</a>
+  <a href="?page=1" aria-label="Page 1">1</a>
+  <a href="?page=2" aria-label="Page 2" aria-current="page">2</a>
+  <a href="?page=3" aria-label="Page 3">3</a>
+  <a slot="next" href="?page=3" rel="next">Next</a>
+</ki-pagination>
+```
+
 Attributes:
 - `boundaries` (number, default 1, minimum 0, maximum 10): Number of pages to display at each end of the numbered list.
 - `compact-label` (string, default 'Page {page} of {pages}'): Localized stepper label template. Include {page} and {pages}.
-- `href-template` (string | undefined, URL): Relative or HTTP(S) URL template for native navigation. Place {page} in the path, query or fragment, for example "?page={page}".
+- `href-template` (string | undefined, URL): Relative or HTTP(S) URL template for native navigation. Place {page} in the path, query or fragment, for example "?page={page}". The generated controls link after registration. Authored direct links take precedence over the template and all generated controls.
 - `label` (string, default 'Pagination'): Accessible name of the navigation landmark. Distinguish multiple result sets.
 - `load-more-label` (string, default 'Load more'): Localized visible label for the button that appends results.
 - `next-label` (string, default 'Next page'): Localized accessible name of the control that requests the next page.
@@ -7491,7 +7481,10 @@ Attributes:
 - `total` (number | undefined, minimum 0): Total result count in load-more mode. Required with shown for the count.
 - `variant` ("compact" | "load-more" | "pages", default 'pages'): Numbered pages, a previous/next stepper, or a button to append results. Numbered pages switch to the stepper below 480 CSS pixels of available width.
 
-Slots: none
+Slots:
+- (default): Direct numbered page links in reading order.
+- `next`: Optional direct link to the next page.
+- `previous`: Optional direct link to the previous page.
 
 Parts:
 - `compact`: Current page and page count in the stepper.
@@ -9260,7 +9253,7 @@ CSS custom properties:
 
 ### ki-sidebar-item
 
-One destination in a sidebar. For static pages, put one native a[href] in the default slot. It works before registration and owns its link attributes, current state and name. The host href and current only apply to the generated link.
+One destination in a sidebar.
 
 When to use: link to a named destination in ki-sidebar or ki-sidebar-group.
 Register ki-tooltip once when using direct component imports for a rail.
@@ -9268,31 +9261,6 @@ When NOT to use: for commands, nested controls, or standalone links outside the 
 
 Examples:
 
-## Links that work before registration
-
-Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.
-
-Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
-
-```html
-<style>
-  .sr-only {
-    position: absolute;
-    inline-size: var(--ki-typography-visually-hidden-size);
-    block-size: var(--ki-typography-visually-hidden-size);
-    clip-path: inset(50%);
-    overflow: hidden;
-    white-space: nowrap;
-  }
-</style>
-<ki-sidebar label="Workspace">
-  <ki-sidebar-item icon-name="inbox" count="3">
-    <a href="/inbox" aria-current="page">Inbox<span class="sr-only">, 3 new</span></a>
-  </ki-sidebar-item>
-</ki-sidebar>
-```
-
-Write the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count. The rail tooltip also includes the authored count text.
 # Sidebar item example
 
 Load `@kimen/elements/icons/inbox` to use the named icon.
@@ -9311,7 +9279,7 @@ Attributes:
 - `icon-name` (string | undefined): Name of a registered Lucide glyph. Import its per-icon entry point first.
 
 Slots:
-- (default): The destination as a native anchor, text or static inline content.
+- (default): The destination name as text or static inline content.
 - `start`: One decorative icon that overrides icon-name. SVGs use the sidebar icon size.
 
 Parts:
@@ -9595,6 +9563,9 @@ When to use: As a direct child of `ki-sources`. In HTML provide an `id`,
 `href` and `title`; in guarded specs provide `source-id`, `href` and
 `title`. Use the same identifier on any citation of the source.
 When NOT to use: For standalone links outside a source list; use `ki-link`.
+For static pages, search engines and agents, give the source an id and a
+direct `<a href="https://example.org/study">Study</a>`. Its name and
+destination take precedence over the title and href on ki-source.
 
 Examples:
 
@@ -9612,13 +9583,28 @@ Use a unique identifier in the current document or shadow root. In a
 guarded spec, use the `source-id` prop instead of the native `id`. The
 disclosure displays the hostname from the resolved URL.
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Use a direct anchor in the default slot, with visible text or an accessible label and an HTTP(S) or relative destination. `id` (or `source-id`) still identifies the source for citations. The anchor supplies the name and destination in place of the source’s `title` and `href`. The attribute form links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-sources open>
+  <ki-source id="study" snippet="Methods and results">
+    <a href="https://example.org/study">Study report</a>
+  </ki-source>
+</ki-sources>
+```
+
 Attributes:
-- `href` (string, required, URL): Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname.
+- `href` (string | undefined, required, URL): Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes.
 - `snippet` (string | undefined): Optional plain-text excerpt displayed in the source card.
 - `source-id` (string | undefined): Source identifier in this document or shadow root. Overrides the native HTML `id` when set. Use this value in guarded specs and in citation refs.
-- `title` (string, required): Required plain-text source title. In HTML use the `title` attribute.
+- `title` (string | undefined, required): Plain-text title of the generated source link. In HTML use the `title` attribute. A direct anchor supplies its own visible and accessible name.
 
-Slots: none
+Slots:
+- (default): Direct native source link. Use a named HTTP(S) or relative web link.
 
 Parts: none
 
@@ -9627,6 +9613,11 @@ Events: none
 Methods: none
 
 CSS custom properties:
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-source-card-border-width`: Border width of a source card. Default: `var(--ki-source-reference-hairline)`.
+- `--ki-source-card-radius`: Corner radius of a source card. Default: `var(--ki-source-reference-card-radius)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
 ### ki-sources
@@ -10111,8 +10102,9 @@ One authored step in a Stepper.
 
 When to use: Place directly inside ki-stepper in task order. Its default slot
 is the step label and its properties describe the step to the owning list.
-When NOT to use: Standalone or with interactive content in the label.
-A completed step can make the label itself a link.
+When NOT to use: Standalone or with extra interactive controls in the label.
+For static pages, search engines and agents, use `<a href="#account">Account</a>`
+as the direct step label. The anchor owns the destination and its attributes.
 
 Examples:
 
@@ -10129,13 +10121,26 @@ inline markup for the label and `description` for supporting text.
 </ki-stepper>
 ```
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Use a direct anchor in the default slot. The anchor’s destination takes precedence over the step’s `href`. Its own `aria-current` is preserved, and `state` still controls the progress marker and current-step summary. The completed step’s `href` attribute form links after registration. Open the disclosure in a compact stepper to reach the link after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-stepper label="Workspace setup" orientation="vertical">
+  <ki-step state="done"><a href="/setup/account">Account</a></ki-step>
+  <ki-step state="current">Review</ki-step>
+</ki-stepper>
+```
+
 Attributes:
 - `description` (string | undefined): Optional supporting text displayed below the label.
-- `href` (string | undefined, URL): Destination for a completed step. Omit for a passive step.
+- `href` (string | undefined, URL): Destination for a completed step. Omit for a passive step. Links after registration. A direct label anchor takes precedence.
 - `state` ("current" | "done" | "error" | "upcoming", default 'upcoming'): The step's progress state. Mark the active step as current.
 
 Slots:
-- (default): The visible label. Use text or passive inline markup.
+- (default): The visible label. Use a direct native anchor for navigation, or passive text and markup.
 
 Parts: none
 
@@ -10144,6 +10149,11 @@ Events: none
 Methods: none
 
 CSS custom properties:
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-stepper-label-bg`: Default backing of a step label. Default: `var(--ki-surface-transparent)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
 ### ki-stepper
@@ -12510,7 +12520,7 @@ CSS custom properties:
 
 ### ki-tree-item
 
-An item or expandable branch inside a ki-tree. For static pages, use a direct native a[href] as the default-slot row label. It works before registration, owns its link attributes and receives the tree's keyboard focus. The host href only applies to the generated link.
+An item or expandable branch inside a ki-tree.
 
 When to use: label a file, category or destination in a hierarchy. Nest more
 ki-tree-item children for a branch.
@@ -12518,23 +12528,6 @@ When NOT to use: standalone controls, form checkboxes, or a row with other
 interactive descendants.
 
 Examples:
-
-## Links that work before registration
-
-Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.
-
-```html
-<ki-tree label="Documentation" selection="none">
-  <ki-tree-item>
-    <a href="/guides">Guides</a>
-    <ki-tree-item><a href="/guides/setup">Setup</a></ki-tree-item>
-  </ki-tree-item>
-</ki-tree>
-```
-
-The tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.
-
-When a row is disabled, the registered tree marks the authored link as disabled and blocks activation. Without JavaScript, the anchor works like any link.
 
 # Tree item examples
 
@@ -12574,7 +12567,7 @@ Attributes:
 - `selected` (boolean, default false): Selected state. The tree keeps it in sync with single selection or fully checked branches.
 
 Slots:
-- (default): The row label or native destination, and directly nested ki-tree-item children.
+- (default): The row label and directly nested ki-tree-item children.
 
 Parts:
 - `checkbox`: Check-state indicator and hit area in multiple selection.

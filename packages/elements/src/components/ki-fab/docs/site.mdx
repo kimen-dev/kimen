@@ -95,3 +95,15 @@ immediate.
 ## Workshop
 
 [Open ki-fab in Storybook](/storybook/?path=/docs/docs-components-ki-fab--docs)
+
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. The anchor owns the visible and accessible label and destination, superseding `label` and `href` on the FAB. For the icon-only layout, omit `extended` and give the anchor an accessible name via its text or `aria-label`. The `href` attribute form links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-fab icon-name="pencil" extended>
+  <a href="/messages/new">Compose</a>
+</ki-fab>
+```

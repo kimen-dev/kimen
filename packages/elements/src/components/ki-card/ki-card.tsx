@@ -1,5 +1,7 @@
 import { Component, Element, Event, type EventEmitter, Prop, State, h } from '@stencil/core';
 
+import { anchorChild } from '../../utils/anchor-child';
+
 import { type CardTitle, getCardHref, getCardTitle } from './card-interaction';
 
 type CardRegion = 'media' | 'header' | 'body' | 'footer';
@@ -54,7 +56,11 @@ function hasAssignedContent(slot: HTMLSlotElement): boolean {
  * supporting content.
  *
  * @slot media - Leading visual region for an image, video or illustration.
- * @slot header - Title region. Supply one nonempty text heading at the surrounding document level for a clickable card.
+ * For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`.
+ * The native link covers the whole card. Supply passive content in the other regions.
+ * The authored anchor owns navigation and current state, taking precedence over href and interactive.
+ *
+ * @slot header - Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.
  * @slot - Body region for supporting text or arbitrary composed content.
  * @slot footer - Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.
  * @part card - Card surface: background, border, radius, elevation and region gap.
@@ -84,6 +90,7 @@ export class KiCard {
   /**
    * Destination for the card's title link. Supply a text heading in the
    * header slot. A nonblank href takes precedence over interactive.
+   * Links after registration. A direct header anchor takes precedence.
    * @format url
    */
   @Prop() href?: string;
@@ -98,6 +105,8 @@ export class KiCard {
   /** Fires once when the user activates an action card by pointer or keyboard. */
   @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
   kiActivate!: EventEmitter<void>;
+
+  @State() private authored = false;
 
   @State() private title: CardTitle | undefined;
 
@@ -118,7 +127,7 @@ export class KiCard {
       this.syncAllRegions();
     });
     this.observer.observe(this.host, {
-      attributeFilter: ['aria-hidden', 'hidden'],
+      attributeFilter: ['aria-hidden', 'hidden', 'href', 'slot'],
       characterData: true,
       childList: true,
       subtree: true,
@@ -160,6 +169,7 @@ export class KiCard {
   }
 
   private syncAllRegions(): void {
+    this.authored = anchorChild(this.host, 'header') !== undefined;
     for (const region of this.slots.keys()) {
       this.syncRegion(region);
     }
@@ -269,13 +279,16 @@ export class KiCard {
   render() {
     const href = getCardHref(this.href);
     const primaryTitle =
-      this.title && (href || this.interactive) ? this.renderTitle(this.title, href) : undefined;
+      !this.authored && this.title && (href || this.interactive)
+        ? this.renderTitle(this.title, href)
+        : undefined;
 
     return (
       <div
         part="card"
         data-variant={this.variant}
-        data-clickable={primaryTitle ? '' : undefined}
+        data-clickable={primaryTitle || this.authored ? '' : undefined}
+        data-generated-trigger={primaryTitle ? '' : undefined}
         {...(primaryTitle ? { onClick: this.activateSurface } : {})}
       >
         {this.region('media', 'media')}

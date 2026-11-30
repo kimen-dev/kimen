@@ -20,7 +20,7 @@
       "href-template": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Relative or HTTP(S) URL template for native navigation. Place {page} in\nthe path, query or fragment, for example \"?page={page}\".",
+        "description": "Relative or HTTP(S) URL template for native navigation. Place {page} in\nthe path, query or fragment, for example \"?page={page}\".\nThe generated controls link after registration. Authored direct links\ntake precedence over the template and all generated controls.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -446,7 +446,7 @@
       "hrefTemplate": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Relative or HTTP(S) URL template for native navigation. Place {page} in\nthe path, query or fragment, for example \"?page={page}\".",
+        "description": "Relative or HTTP(S) URL template for native navigation. Place {page} in\nthe path, query or fragment, for example \"?page={page}\".\nThe generated controls link after registration. Authored direct links\ntake precedence over the template and all generated controls.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -548,7 +548,32 @@
         "type": "\"compact\" | \"load-more\" | \"pages\""
       }
     },
-    "slots": {}
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct numbered page links in reading order.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "next": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional direct link to the next page.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "previous": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional direct link to the previous page.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
   },
   "exports": {
     "deprecatedSince": null,
