@@ -1,0 +1,13 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-json-viewer" />
+
+# ki-json-viewer
+
+Use JSON Viewer for tool results and API responses. Pass a JSON value through the JavaScript `value` property, or pass serialized JSON through `json`. A direct child script with type `application/json` is also supported in authored HTML. The copy controls use JSON Pointer paths and serialize values as JSON. Branches show 25 children at a time and long strings reveal more on demand. Tab to a branch and press Enter or Space to toggle it.
+
+```html
+<ki-json-viewer label="Tool result" expand="2" json='{"tool":"search","input":{"query":"form"},"count":3,"partial":false,"error":null}'></ki-json-viewer>
+```
+
+Use `--ki-json-viewer-bg` and `--ki-json-viewer-fg` to theme the viewer surface and text.

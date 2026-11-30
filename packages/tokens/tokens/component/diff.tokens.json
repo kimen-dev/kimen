@@ -1,0 +1,36 @@
+{
+  "ki": {
+    "diff": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.code.bg}",
+        "$description": "Diff surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.code.fg}",
+        "$description": "Diff text."
+      },
+      "added-success-bg": {
+        "$type": "color",
+        "$value": "{ki.surface.success-tint}",
+        "$description": "Added line surface."
+      },
+      "added-success-fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Added line text."
+      },
+      "removed-danger-bg": {
+        "$type": "color",
+        "$value": "{ki.surface.danger-tint}",
+        "$description": "Removed line surface."
+      },
+      "removed-danger-fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Removed line text."
+      }
+    }
+  }
+}

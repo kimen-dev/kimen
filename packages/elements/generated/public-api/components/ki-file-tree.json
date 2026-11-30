@@ -1,0 +1,386 @@
+{
+  "component": {
+    "attributes": {
+      "added-label": {
+        "default": "'Added'",
+        "deprecatedSince": null,
+        "description": "Accessible status for added files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "added-marker-label": {
+        "default": "'A'",
+        "deprecatedSince": null,
+        "description": "Visible glyph for added files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "deleted-label": {
+        "default": "'Deleted'",
+        "deprecatedSince": null,
+        "description": "Accessible status for deleted files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "deleted-marker-label": {
+        "default": "'D'",
+        "deprecatedSince": null,
+        "description": "Visible glyph for deleted files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No files'",
+        "deprecatedSince": null,
+        "description": "Message when there is no file to show.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-preview-label": {
+        "default": "'No preview available'",
+        "deprecatedSince": null,
+        "description": "Message when the selected file has no supplied content.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "files-json": {
+        "default": "'[]'",
+        "deprecatedSince": null,
+        "description": "Serialized array of file records with path, status, size and optional content, language or highlight.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Project files'",
+        "deprecatedSince": null,
+        "description": "Header and accessible tree name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "modified-label": {
+        "default": "'Modified'",
+        "deprecatedSince": null,
+        "description": "Accessible status for modified files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "modified-marker-label": {
+        "default": "'M'",
+        "deprecatedSince": null,
+        "description": "Visible glyph for modified files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "preview": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Displays the selected source or the named preview slot.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "preview-label": {
+        "default": "'Preview'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the preview pane.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selected": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Selected relative path.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px card corner radius. Increase it for larger cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset of the source and leading caption edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-tree-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "File browser surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-tree-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "File browser text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-max-block-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maximum popup height, bounded by the viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Browse project paths with change badges and an optional source preview.",
+    "events": {
+      "ki-select": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emitted when the reader selects a file.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ path: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "files": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The file list and its header.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The outer surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "preview": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The pane for selected file content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "addedLabel": {
+        "default": "'Added'",
+        "deprecatedSince": null,
+        "description": "Accessible status for added files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "addedMarkerLabel": {
+        "default": "'A'",
+        "deprecatedSince": null,
+        "description": "Visible glyph for added files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "deletedLabel": {
+        "default": "'Deleted'",
+        "deprecatedSince": null,
+        "description": "Accessible status for deleted files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "deletedMarkerLabel": {
+        "default": "'D'",
+        "deprecatedSince": null,
+        "description": "Visible glyph for deleted files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No files'",
+        "deprecatedSince": null,
+        "description": "Message when there is no file to show.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyPreviewLabel": {
+        "default": "'No preview available'",
+        "deprecatedSince": null,
+        "description": "Message when the selected file has no supplied content.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "files": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Project-relative paths and optional text previews, supplied through JavaScript.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiFileTreeFile[] | undefined"
+      },
+      "filesJson": {
+        "default": "'[]'",
+        "deprecatedSince": null,
+        "description": "Serialized array of file records with path, status, size and optional content, language or highlight.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Project files'",
+        "deprecatedSince": null,
+        "description": "Header and accessible tree name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "modifiedLabel": {
+        "default": "'Modified'",
+        "deprecatedSince": null,
+        "description": "Accessible status for modified files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "modifiedMarkerLabel": {
+        "default": "'M'",
+        "deprecatedSince": null,
+        "description": "Visible glyph for modified files.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "preview": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Displays the selected source or the named preview slot.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "previewLabel": {
+        "default": "'Preview'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the preview pane.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selected": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Selected relative path.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "preview": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "An optional application-provided preview of the selected file.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-file-tree.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-file-tree.d.ts",
+    "symbols": {
+      "KiFileTree": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiFileTree extends Components.KiFileTree, HTMLElement {\n}\nexport const KiFileTree: {\n    prototype: KiFileTree;\n    new (): KiFileTree;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-file-tree.js"
+  }
+}

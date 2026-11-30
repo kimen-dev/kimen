@@ -1,0 +1,105 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+[part="frame"] {
+  background: var(--ki-diff-bg);
+  color: var(--ki-diff-fg);
+  border: var(--ki-code-border-width) solid var(--ki-code-border);
+  border-radius: var(--ki-code-radius);
+  font: var(--ki-code-font-size) / var(--ki-code-line-height) var(--ki-code-font-family);
+}
+
+[part="header"],
+[part="footer"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ki-layout-spacing-md);
+  padding: var(--ki-layout-spacing-sm) var(--ki-code-padding);
+  overflow-wrap: anywhere;
+}
+
+[part="header"] {
+  border-block-end: var(--ki-code-border-width) solid var(--ki-code-border);
+}
+
+[part="footer"] {
+  justify-content: end;
+  border-block-start: var(--ki-code-border-width) solid var(--ki-code-border);
+}
+
+[part="header"] bdi {
+  flex: 1 1 auto;
+  font-weight: var(--ki-typography-weight-body-semibold);
+}
+
+.added-total {
+  color: var(--ki-text-success-high-em);
+}
+
+.removed-total {
+  color: var(--ki-text-danger-high-em);
+}
+
+[part="scroll"] {
+  max-block-size: var(--ki-menu-max-block-size);
+  overflow: auto;
+}
+
+[part="scroll"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+td {
+  padding-inline: var(--ki-layout-spacing-xs);
+}
+
+.number,
+.mark {
+  inline-size: min-content;
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.source {
+  white-space: pre;
+  unicode-bidi: isolate;
+}
+
+.added,
+[data-change="added"] {
+  background: var(--ki-diff-added-success-bg);
+  color: var(--ki-diff-added-success-fg);
+}
+
+.removed,
+[data-change="removed"] {
+  background: var(--ki-diff-removed-danger-bg);
+  color: var(--ki-diff-removed-danger-fg);
+}
+
+.split-edge {
+  border-inline-start: var(--ki-code-border-width) solid var(--ki-code-border);
+}
+
+.sr {
+  position: absolute;
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+p {
+  margin: var(--ki-code-padding);
+}

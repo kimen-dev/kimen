@@ -1,0 +1,478 @@
+{
+  "component": {
+    "attributes": {
+      "command": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Command shown in the header and available to copy.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copied-label": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Clipboard success announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-error-label": {
+        "default": "\"Couldn't copy\"",
+        "deprecatedSince": null,
+        "description": "Clipboard failure announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-label": {
+        "default": "'Copy command'",
+        "deprecatedSince": null,
+        "description": "Name of the copy control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "duration": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Elapsed time in milliseconds.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "error-label": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Text for a failed command.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "exit-code": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Numeric exit status, when known.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "exit-label": {
+        "default": "'Exit'",
+        "deprecatedSince": null,
+        "description": "Prefix for the numeric exit code.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Terminal'",
+        "deprecatedSince": null,
+        "description": "Name of the frame.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "output": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Multiline transcript for HTML and catalog usage. The lines property takes precedence.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "output-label": {
+        "default": "'Output'",
+        "deprecatedSince": null,
+        "description": "Name of the scrollable transcript.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "running-label": {
+        "default": "'Running'",
+        "deprecatedSince": null,
+        "description": "Text for a running command.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "seconds-label": {
+        "default": "'s'",
+        "deprecatedSince": null,
+        "description": "Unit for the displayed duration.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "status": {
+        "default": "'running'",
+        "deprecatedSince": null,
+        "description": "Current execution state.",
+        "replacement": null,
+        "required": false,
+        "type": "\"error\" | \"running\" | \"success\""
+      },
+      "success-label": {
+        "default": "'Succeeded'",
+        "deprecatedSince": null,
+        "description": "Text for a successful command.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-code-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-comment": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting syntax ink for comments.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typeface for source and line numbers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact text size for caption and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-function": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Syntax ink for function names.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-keyword": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Syntax ink for keywords.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line box height for caption and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-number": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Syntax ink for numbers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset of the source and leading caption edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the figure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-string": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Syntax ink for strings.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-sm": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The sm spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-max-block-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maximum popup height, bounded by the viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-terminal-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transcript surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-terminal-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transcript text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-danger-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text danger high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Read-only terminal transcript with a command, exit state and ANSI foreground colors.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The transcript surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "header": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The command, status and copy control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "output": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The focusable scroll region.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "command": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Command shown in the header and available to copy.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copiedLabel": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Clipboard success announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyErrorLabel": {
+        "default": "\"Couldn't copy\"",
+        "deprecatedSince": null,
+        "description": "Clipboard failure announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyLabel": {
+        "default": "'Copy command'",
+        "deprecatedSince": null,
+        "description": "Name of the copy control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "duration": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Elapsed time in milliseconds.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "errorLabel": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Text for a failed command.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "exitCode": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Numeric exit status, when known.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "exitLabel": {
+        "default": "'Exit'",
+        "deprecatedSince": null,
+        "description": "Prefix for the numeric exit code.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Terminal'",
+        "deprecatedSince": null,
+        "description": "Name of the frame.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "lines": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lines to display. Replace the array to append streaming output.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly string[] | undefined"
+      },
+      "output": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Multiline transcript for HTML and catalog usage. The lines property takes precedence.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "outputLabel": {
+        "default": "'Output'",
+        "deprecatedSince": null,
+        "description": "Name of the scrollable transcript.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "runningLabel": {
+        "default": "'Running'",
+        "deprecatedSince": null,
+        "description": "Text for a running command.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "secondsLabel": {
+        "default": "'s'",
+        "deprecatedSince": null,
+        "description": "Unit for the displayed duration.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "status": {
+        "default": "'running'",
+        "deprecatedSince": null,
+        "description": "Current execution state.",
+        "replacement": null,
+        "required": false,
+        "type": "\"error\" | \"running\" | \"success\""
+      },
+      "successLabel": {
+        "default": "'Succeeded'",
+        "deprecatedSince": null,
+        "description": "Text for a successful command.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-terminal.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-terminal.d.ts",
+    "symbols": {
+      "KiTerminal": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiTerminal extends Components.KiTerminal, HTMLElement {\n}\nexport const KiTerminal: {\n    prototype: KiTerminal;\n    new (): KiTerminal;\n};"
+      },
+      "KiTerminalStatus": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiTerminalStatus = 'running' | 'success' | 'error';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-terminal.js"
+  }
+}

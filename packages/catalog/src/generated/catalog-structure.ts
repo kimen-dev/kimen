@@ -155,6 +155,43 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-artifact": {
+      "description": "",
+      "events": {
+        "ki-copy": "",
+        "ki-download": "",
+        "ki-open": "",
+        "ki-version-change": ""
+      },
+      "props": {
+        "code-label": {"type":"string","description":"","default":"Code"},
+        "copied-label": {"type":"string","description":"","default":"Copied"},
+        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy"},
+        "copy-label": {"type":"string","description":"","default":"Copy code"},
+        "download-label": {"type":"string","description":"","default":"Download"},
+        "empty-label": {"type":"string","description":"","default":"No content available"},
+        "heading": {"type":"string","description":"","default":"","required":true},
+        "kind": {"type":"string","description":"","default":""},
+        "label": {"type":"string","description":"","default":"Artifact"},
+        "next-label": {"type":"string","description":"","default":"Next version"},
+        "open-label": {"type":"string","description":"","default":"Open in a panel"},
+        "preview-label": {"type":"string","description":"","default":"Preview"},
+        "previous-label": {"type":"string","description":"","default":"Previous version"},
+        "src": {"type":"string","description":"","format":"url"},
+        "srcdoc": {"type":"string","description":"","format":"text"},
+        "version": {"type":"number","description":"","default":1},
+        "version-label": {"type":"string","description":"","default":"Version {version} of {versions}"},
+        "versions": {"type":"number","description":"","default":1},
+        "view": {"type":"enum","values":["code","preview"],"description":"","default":"preview"},
+        "view-label": {"type":"string","description":"","default":"Show"}
+      },
+      "slots": {
+        "preview": ""
+      },
+      "tag": "ki-artifact",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-audio": {
       "description": "",
       "events": {
@@ -714,6 +751,41 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-diff": {
+      "description": "",
+      "events": {
+        "ki-accept": "",
+        "ki-reject": ""
+      },
+      "props": {
+        "accept-label": {"type":"string","description":"","default":"Accept"},
+        "actions": {"type":"boolean","description":"","default":false},
+        "added-label": {"type":"string","description":"","default":"Added"},
+        "change-label": {"type":"string","description":"","default":"Change"},
+        "empty-label": {"type":"string","description":"","default":"No lines"},
+        "filename": {"type":"string","description":""},
+        "hide-context-label": {"type":"string","description":"","default":"Hide unchanged lines"},
+        "invalid-patch-label": {"type":"string","description":"","default":"Invalid unified patch"},
+        "label": {"type":"string","description":"","default":"Changes"},
+        "layout": {"type":"enum","values":["split","unified"],"description":"","default":"unified"},
+        "layout-label": {"type":"string","description":"","default":"Layout"},
+        "new": {"type":"string","description":"","default":""},
+        "new-line-label": {"type":"string","description":"","default":"New line"},
+        "old": {"type":"string","description":"","default":""},
+        "old-line-label": {"type":"string","description":"","default":"Old line"},
+        "patch": {"type":"string","description":""},
+        "reject-label": {"type":"string","description":"","default":"Reject"},
+        "removed-label": {"type":"string","description":"","default":"Removed"},
+        "show-context-label": {"type":"string","description":"","default":"Show unchanged lines"},
+        "source-label": {"type":"string","description":"","default":"Source"},
+        "split-label": {"type":"string","description":"","default":"Split"},
+        "unified-label": {"type":"string","description":"","default":"Unified"}
+      },
+      "slots": {},
+      "tag": "ki-diff",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-divider": {
       "description": "",
       "events": {},
@@ -843,6 +915,33 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-feature-icon",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-file-tree": {
+      "description": "",
+      "events": {
+        "ki-select": ""
+      },
+      "props": {
+        "added-label": {"type":"string","description":"","default":"Added"},
+        "added-marker-label": {"type":"string","description":"","default":"A"},
+        "deleted-label": {"type":"string","description":"","default":"Deleted"},
+        "deleted-marker-label": {"type":"string","description":"","default":"D"},
+        "empty-label": {"type":"string","description":"","default":"No files"},
+        "empty-preview-label": {"type":"string","description":"","default":"No preview available"},
+        "files-json": {"type":"string","description":"","default":"[]","required":true},
+        "label": {"type":"string","description":"","default":"Project files"},
+        "modified-label": {"type":"string","description":"","default":"Modified"},
+        "modified-marker-label": {"type":"string","description":"","default":"M"},
+        "preview": {"type":"boolean","description":"","default":false},
+        "preview-label": {"type":"string","description":"","default":"Preview"},
+        "selected": {"type":"string","description":"","default":""}
+      },
+      "slots": {
+        "preview": ""
+      },
+      "tag": "ki-file-tree",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1043,6 +1142,27 @@ export const catalogStructure: Catalog = {
         "start": ""
       },
       "tag": "ki-input",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-json-viewer": {
+      "description": "",
+      "events": {},
+      "props": {
+        "copied-label": {"type":"string","description":"","default":"Copied"},
+        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy"},
+        "copy-label": {"type":"string","description":"","default":"Copy value"},
+        "copy-path-label": {"type":"string","description":"","default":"Copy path"},
+        "copyable": {"type":"boolean","description":"","default":true},
+        "expand": {"type":"number","description":"","default":1},
+        "invalid-label": {"type":"string","description":"","default":"No valid JSON"},
+        "json": {"type":"string","description":"","required":true},
+        "label": {"type":"string","description":"","default":"JSON"},
+        "more-label": {"type":"string","description":"","default":"Show more"},
+        "root-label": {"type":"string","description":"","default":"Root"}
+      },
+      "slots": {},
+      "tag": "ki-json-viewer",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1985,6 +2105,31 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-tabs",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-terminal": {
+      "description": "",
+      "events": {},
+      "props": {
+        "command": {"type":"string","description":"","default":"","required":true},
+        "copied-label": {"type":"string","description":"","default":"Copied"},
+        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy"},
+        "copy-label": {"type":"string","description":"","default":"Copy command"},
+        "duration": {"type":"number","description":""},
+        "error-label": {"type":"string","description":"","default":"Failed"},
+        "exit-code": {"type":"number","description":""},
+        "exit-label": {"type":"string","description":"","default":"Exit"},
+        "label": {"type":"string","description":"","default":"Terminal"},
+        "output": {"type":"string","description":"","default":""},
+        "output-label": {"type":"string","description":"","default":"Output"},
+        "running-label": {"type":"string","description":"","default":"Running"},
+        "seconds-label": {"type":"string","description":"","default":"s"},
+        "status": {"type":"enum","values":["error","running","success"],"description":"","default":"running"},
+        "success-label": {"type":"string","description":"","default":"Succeeded"}
+      },
+      "slots": {},
+      "tag": "ki-terminal",
       "whenNotToUse": "",
       "whenToUse": ""
     },

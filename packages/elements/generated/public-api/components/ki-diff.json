@@ -1,0 +1,631 @@
+{
+  "component": {
+    "attributes": {
+      "accept-label": {
+        "default": "'Accept'",
+        "deprecatedSince": null,
+        "description": "Label of the acceptance action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "actions": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Offer Accept and Reject decisions for the host to handle.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "added-label": {
+        "default": "'Added'",
+        "deprecatedSince": null,
+        "description": "Accessible label of an addition marker.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "change-label": {
+        "default": "'Change'",
+        "deprecatedSince": null,
+        "description": "Label for a column containing change markers.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No lines'",
+        "deprecatedSince": null,
+        "description": "Message when neither source contains a line.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filename": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "File name displayed and reported with decisions.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "hide-context-label": {
+        "default": "'Hide unchanged lines'",
+        "deprecatedSince": null,
+        "description": "Label for folding an unchanged block again.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "invalid-patch-label": {
+        "default": "'Invalid unified patch'",
+        "deprecatedSince": null,
+        "description": "Message when the patch cannot be read.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Changes'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the change table and scroll region.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "layout": {
+        "default": "'unified'",
+        "deprecatedSince": null,
+        "description": "Current table layout. Can be changed through the built-in layout chooser.",
+        "replacement": null,
+        "required": false,
+        "type": "\"split\" | \"unified\""
+      },
+      "layout-label": {
+        "default": "'Layout'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the layout chooser.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "new": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Revised source text. Ignored when a patch is provided.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "new-line-label": {
+        "default": "'New line'",
+        "deprecatedSince": null,
+        "description": "Label for the revised line-number column.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "old": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Original source text. Ignored when a patch is provided.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "old-line-label": {
+        "default": "'Old line'",
+        "deprecatedSince": null,
+        "description": "Label for the original line-number column.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "patch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "An optional unified patch for a single file, including its hunk headers.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "reject-label": {
+        "default": "'Reject'",
+        "deprecatedSince": null,
+        "description": "Label of the rejection action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "removed-label": {
+        "default": "'Removed'",
+        "deprecatedSince": null,
+        "description": "Accessible label of a removal marker.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "show-context-label": {
+        "default": "'Show unchanged lines'",
+        "deprecatedSince": null,
+        "description": "Label for revealing an unchanged block.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "source-label": {
+        "default": "'Source'",
+        "deprecatedSince": null,
+        "description": "Label for a column containing source.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "split-label": {
+        "default": "'Split'",
+        "deprecatedSince": null,
+        "description": "Label of the split option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unified-label": {
+        "default": "'Unified'",
+        "deprecatedSince": null,
+        "description": "Label of the unified option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-code-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typeface for source and line numbers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact text size for caption and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line box height for caption and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset of the source and leading caption edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the figure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diff-added-success-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added line surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diff-added-success-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added line text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diff-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Diff surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diff-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Diff text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diff-removed-danger-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Removed line surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diff-removed-danger-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Removed line text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-sm": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The sm spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-max-block-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maximum popup height, bounded by the viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-danger-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text danger high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-success-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text success high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Review line changes in a unified table or paired old and new columns.",
+    "events": {
+      "ki-accept": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emitted when a reader accepts the proposed changes.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ filename?: string }>"
+      },
+      "ki-reject": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emitted when a reader rejects the proposed changes.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ filename?: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "footer": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Accept and Reject controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The diff surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "header": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Filename, change totals and layout chooser.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "scroll": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The named table scroll region.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "acceptLabel": {
+        "default": "'Accept'",
+        "deprecatedSince": null,
+        "description": "Label of the acceptance action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "actions": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Offer Accept and Reject decisions for the host to handle.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "addedLabel": {
+        "default": "'Added'",
+        "deprecatedSince": null,
+        "description": "Accessible label of an addition marker.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "changeLabel": {
+        "default": "'Change'",
+        "deprecatedSince": null,
+        "description": "Label for a column containing change markers.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No lines'",
+        "deprecatedSince": null,
+        "description": "Message when neither source contains a line.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filename": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "File name displayed and reported with decisions.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "hideContextLabel": {
+        "default": "'Hide unchanged lines'",
+        "deprecatedSince": null,
+        "description": "Label for folding an unchanged block again.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "invalidPatchLabel": {
+        "default": "'Invalid unified patch'",
+        "deprecatedSince": null,
+        "description": "Message when the patch cannot be read.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Changes'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the change table and scroll region.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "layout": {
+        "default": "'unified'",
+        "deprecatedSince": null,
+        "description": "Current table layout. Can be changed through the built-in layout chooser.",
+        "replacement": null,
+        "required": false,
+        "type": "\"split\" | \"unified\""
+      },
+      "layoutLabel": {
+        "default": "'Layout'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the layout chooser.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "new": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Revised source text. Ignored when a patch is provided.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "newLineLabel": {
+        "default": "'New line'",
+        "deprecatedSince": null,
+        "description": "Label for the revised line-number column.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "old": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Original source text. Ignored when a patch is provided.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "oldLineLabel": {
+        "default": "'Old line'",
+        "deprecatedSince": null,
+        "description": "Label for the original line-number column.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "patch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "An optional unified patch for a single file, including its hunk headers.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "rejectLabel": {
+        "default": "'Reject'",
+        "deprecatedSince": null,
+        "description": "Label of the rejection action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "removedLabel": {
+        "default": "'Removed'",
+        "deprecatedSince": null,
+        "description": "Accessible label of a removal marker.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "showContextLabel": {
+        "default": "'Show unchanged lines'",
+        "deprecatedSince": null,
+        "description": "Label for revealing an unchanged block.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "sourceLabel": {
+        "default": "'Source'",
+        "deprecatedSince": null,
+        "description": "Label for a column containing source.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "splitLabel": {
+        "default": "'Split'",
+        "deprecatedSince": null,
+        "description": "Label of the split option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unifiedLabel": {
+        "default": "'Unified'",
+        "deprecatedSince": null,
+        "description": "Label of the unified option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-diff.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-diff.d.ts",
+    "symbols": {
+      "KiDiff": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiDiff extends Components.KiDiff, HTMLElement {\n}\nexport const KiDiff: {\n    prototype: KiDiff;\n    new (): KiDiff;\n};"
+      },
+      "KiDiffLayout": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiDiffLayout = 'unified' | 'split';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-diff.js"
+  }
+}

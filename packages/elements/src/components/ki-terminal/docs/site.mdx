@@ -1,0 +1,21 @@
+---
+title: ki-terminal
+description: Read a command transcript and its exit state.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Set `output` to multiline text in HTML or update the JavaScript `lines` array as output arrives. ANSI foreground colors map to the theme. The output is a named, keyboard-focusable region. Completion announces the exit status while the reader can inspect the transcript at their own pace. The copy button copies the command. Specify duration in milliseconds.
+
+<Demo code={`<ki-terminal command="npm run build" status="success" exit-code="0" duration="8400" output="Compiling&#10;Built the application."></ki-terminal>`} />
+
+Use `--ki-terminal-bg` and `--ki-terminal-fg` to theme the viewer surface and text.
+
+## API reference
+
+<CemApi tag="ki-terminal" />
+
+## Workshop
+
+[Open ki-terminal in Storybook](/storybook/?path=/docs/docs-components-ki-terminal--docs)

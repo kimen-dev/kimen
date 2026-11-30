@@ -1,0 +1,21 @@
+---
+title: ki-file-tree
+description: Browse project paths and preview source.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Supply project-relative paths and optional change statuses through `files` or the serialized `files-json` attribute. Select a file to receive `ki-select` with its path. The file tree uses arrow keys to browse folders and Space or Enter to select a row. Set `preview` and provide file content for an inline code block, or supply an application preview in the named slot.
+
+<Demo code={`<ki-file-tree selected="src/main.ts" preview files-json='[{"path":"src/main.ts","status":"modified","content":"const limit = 8;","highlight":"1"},{"path":"src/chart.ts","status":"added"},{"path":"README.md","status":"deleted"}]'></ki-file-tree>`} />
+
+Use `--ki-file-tree-bg` and `--ki-file-tree-fg` to theme the viewer surface and text.
+
+## API reference
+
+<CemApi tag="ki-file-tree" />
+
+## Workshop
+
+[Open ki-file-tree in Storybook](/storybook/?path=/docs/docs-components-ki-file-tree--docs)

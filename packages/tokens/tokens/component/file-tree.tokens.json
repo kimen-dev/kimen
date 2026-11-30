@@ -1,0 +1,16 @@
+{
+  "ki": {
+    "file-tree": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.card.bg}",
+        "$description": "File browser surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.card.fg}",
+        "$description": "File browser text."
+      }
+    }
+  }
+}

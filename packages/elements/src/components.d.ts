@@ -7,6 +7,7 @@
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { KiAiLabelSize } from "./components/ki-ai-label/ki-ai-label";
 import { KiAlertTone } from "./components/ki-alert/ki-alert.tone.js";
+import { KiArtifactAction, KiArtifactView } from "./components/ki-artifact/ki-artifact";
 import { KiAvatarSize } from "./components/ki-avatar/ki-avatar";
 import { KiAvatarSize as KiAvatarSize1 } from "./components/ki-avatar/ki-avatar";
 import { KiBadgeSize, KiBadgeTone } from "./components/ki-badge/ki-badge";
@@ -28,6 +29,7 @@ import { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates
 import { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 import { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
 import { KiDialogCloseDetail } from "./components/ki-dialog/ki-dialog";
+import { KiDiffLayout } from "./components/ki-diff/ki-diff";
 import { KiDividerOrientation } from "./components/ki-divider/ki-divider";
 import { KiDrawerCloseDetail, KiDrawerPlacement } from "./components/ki-drawer/ki-drawer";
 import { KiFabPosition, KiFabSize, KiFabVariant } from "./components/ki-fab/ki-fab";
@@ -35,6 +37,7 @@ import { KiFabPosition as KiFabPosition1, KiFabVariant as KiFabVariant1 } from "
 import { KiFabMenuSelectDetail } from "./components/ki-fab-menu/ki-fab-menu";
 import { KiFabMenuSelectDetail as KiFabMenuSelectDetail1 } from "./components/ki-fab-menu/ki-fab-menu";
 import { KiFeatureIconShape, KiFeatureIconSize, KiFeatureIconTone } from "./components/ki-feature-icon/ki-feature-icon";
+import { KiFileTreeFile } from "./components/ki-file-tree/file-hierarchy";
 import { KiFile, KiFileActionDetail, KiFilesAddDetail } from "./components/ki-file-upload/ki-file-upload";
 import { KiLayoutGap } from "./utils/layout-gap";
 import { KiIconSize } from "./components/ki-icon/ki-icon";
@@ -70,6 +73,7 @@ import { KiSwitchSize } from "./components/ki-switch/ki-switch";
 import { KiTableDensity, KiTableSelectionDetail, KiTableSortDetail } from "./components/ki-table/ki-table";
 import { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 import { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
+import { KiTerminalStatus } from "./components/ki-terminal/ki-terminal";
 import { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
 import { KiTimeInputChangeDetail } from "./components/ki-time-input/ki-time-input";
 import { TimelineOrder } from "./components/ki-timeline/ki-timeline.time";
@@ -84,6 +88,7 @@ import { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 import { KiTreeSelection } from "./components/ki-tree/ki-tree";
 export { KiAiLabelSize } from "./components/ki-ai-label/ki-ai-label";
 export { KiAlertTone } from "./components/ki-alert/ki-alert.tone.js";
+export { KiArtifactAction, KiArtifactView } from "./components/ki-artifact/ki-artifact";
 export { KiAvatarSize } from "./components/ki-avatar/ki-avatar";
 export { KiAvatarSize as KiAvatarSize1 } from "./components/ki-avatar/ki-avatar";
 export { KiBadgeSize, KiBadgeTone } from "./components/ki-badge/ki-badge";
@@ -105,6 +110,7 @@ export { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates
 export { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 export { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
 export { KiDialogCloseDetail } from "./components/ki-dialog/ki-dialog";
+export { KiDiffLayout } from "./components/ki-diff/ki-diff";
 export { KiDividerOrientation } from "./components/ki-divider/ki-divider";
 export { KiDrawerCloseDetail, KiDrawerPlacement } from "./components/ki-drawer/ki-drawer";
 export { KiFabPosition, KiFabSize, KiFabVariant } from "./components/ki-fab/ki-fab";
@@ -112,6 +118,7 @@ export { KiFabPosition as KiFabPosition1, KiFabVariant as KiFabVariant1 } from "
 export { KiFabMenuSelectDetail } from "./components/ki-fab-menu/ki-fab-menu";
 export { KiFabMenuSelectDetail as KiFabMenuSelectDetail1 } from "./components/ki-fab-menu/ki-fab-menu";
 export { KiFeatureIconShape, KiFeatureIconSize, KiFeatureIconTone } from "./components/ki-feature-icon/ki-feature-icon";
+export { KiFileTreeFile } from "./components/ki-file-tree/file-hierarchy";
 export { KiFile, KiFileActionDetail, KiFilesAddDetail } from "./components/ki-file-upload/ki-file-upload";
 export { KiLayoutGap } from "./utils/layout-gap";
 export { KiIconSize } from "./components/ki-icon/ki-icon";
@@ -147,6 +154,7 @@ export { KiSwitchSize } from "./components/ki-switch/ki-switch";
 export { KiTableDensity, KiTableSelectionDetail, KiTableSortDetail } from "./components/ki-table/ki-table";
 export { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 export { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
+export { KiTerminalStatus } from "./components/ki-terminal/ki-terminal";
 export { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
 export { KiTimeInputChangeDetail } from "./components/ki-time-input/ki-time-input";
 export { TimelineOrder } from "./components/ki-timeline/ki-timeline.time";
@@ -283,6 +291,114 @@ export namespace Components {
           * @default 'neutral'
          */
         "tone": KiAlertTone | (string & {});
+    }
+    /**
+     * Frame a versioned artifact with preview, original source and host actions.
+     * @whenToUse present a generated page, document, chart or component that has revisions.
+     * @whenNotToUse present a short source snippet or a file without preview controls.
+     */
+    interface KiArtifact {
+        /**
+          * Label of the source option.
+          * @default 'Code'
+         */
+        "codeLabel": string;
+        /**
+          * Clipboard success announcement.
+          * @default 'Copied'
+         */
+        "copiedLabel": string;
+        /**
+          * Clipboard failure announcement.
+          * @default "Couldn't copy"
+         */
+        "copyErrorLabel": string;
+        /**
+          * Name of the clipboard control.
+          * @default 'Copy code'
+         */
+        "copyLabel": string;
+        /**
+          * Name of the download control.
+          * @default 'Download'
+         */
+        "downloadLabel": string;
+        /**
+          * Message when the selected pane has no supplied content.
+          * @default 'No content available'
+         */
+        "emptyLabel": string;
+        /**
+          * Artifact title displayed in the header and used to name the region.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading": string;
+        /**
+          * Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
+          * @default ''
+         */
+        "kind": string;
+        /**
+          * Localized name when the artifact has no heading.
+          * @default 'Artifact'
+         */
+        "label": string;
+        /**
+          * Name of the next revision control.
+          * @default 'Next version'
+         */
+        "nextLabel": string;
+        /**
+          * Name of the open control.
+          * @default 'Open in a panel'
+         */
+        "openLabel": string;
+        /**
+          * Label of the preview option and prefix of the iframe title.
+          * @default 'Preview'
+         */
+        "previewLabel": string;
+        /**
+          * Name of the previous revision control.
+          * @default 'Previous version'
+         */
+        "previousLabel": string;
+        /**
+          * Optional HTTPS URL for a sandboxed preview.
+          * @format url
+         */
+        "src"?: string;
+        /**
+          * Original source text, displayed literally in code and fallback preview.
+          * @format text
+         */
+        "srcdoc"?: string;
+        /**
+          * Selected revision, starting at one. Changing revision asks the host to replace the content.
+          * @default 1
+         */
+        "version": number;
+        /**
+          * Revision announcement template. Use {version} and {versions} for the numbers.
+          * @default 'Version {version} of {versions}'
+         */
+        "versionLabel": string;
+        /**
+          * Number of available revisions.
+          * @default 1
+         */
+        "versions": number;
+        /**
+          * Pane currently visible.
+          * @default 'preview'
+         */
+        "view": KiArtifactView;
+        /**
+          * Accessible name of the view selector.
+          * @default 'Show'
+         */
+        "viewLabel": string;
     }
     /**
      * A recording player with play, pause, a seek timeline, elapsed and total time,
@@ -1578,6 +1694,121 @@ export namespace Components {
         "show": () => Promise<void>;
     }
     /**
+     * Review line changes in a unified table or paired old and new columns.
+     * @whenToUse review a proposed edit to one text file.
+     * @whenNotToUse display an entire source file or edit it inline.
+     */
+    interface KiDiff {
+        /**
+          * Label of the acceptance action.
+          * @default 'Accept'
+         */
+        "acceptLabel": string;
+        /**
+          * Offer Accept and Reject decisions for the host to handle.
+          * @default false
+         */
+        "actions": boolean;
+        /**
+          * Accessible label of an addition marker.
+          * @default 'Added'
+         */
+        "addedLabel": string;
+        /**
+          * Label for a column containing change markers.
+          * @default 'Change'
+         */
+        "changeLabel": string;
+        /**
+          * Message when neither source contains a line.
+          * @default 'No lines'
+         */
+        "emptyLabel": string;
+        /**
+          * File name displayed and reported with decisions.
+         */
+        "filename"?: string;
+        /**
+          * Label for folding an unchanged block again.
+          * @default 'Hide unchanged lines'
+         */
+        "hideContextLabel": string;
+        /**
+          * Message when the patch cannot be read.
+          * @default 'Invalid unified patch'
+         */
+        "invalidPatchLabel": string;
+        /**
+          * Accessible name of the change table and scroll region.
+          * @default 'Changes'
+         */
+        "label": string;
+        /**
+          * Current table layout. Can be changed through the built-in layout chooser.
+          * @default 'unified'
+         */
+        "layout": KiDiffLayout;
+        /**
+          * Accessible name of the layout chooser.
+          * @default 'Layout'
+         */
+        "layoutLabel": string;
+        /**
+          * Revised source text. Ignored when a patch is provided.
+          * @default ''
+         */
+        "new": string;
+        /**
+          * Label for the revised line-number column.
+          * @default 'New line'
+         */
+        "newLineLabel": string;
+        /**
+          * Original source text. Ignored when a patch is provided.
+          * @default ''
+         */
+        "old": string;
+        /**
+          * Label for the original line-number column.
+          * @default 'Old line'
+         */
+        "oldLineLabel": string;
+        /**
+          * An optional unified patch for a single file, including its hunk headers.
+         */
+        "patch"?: string;
+        /**
+          * Label of the rejection action.
+          * @default 'Reject'
+         */
+        "rejectLabel": string;
+        /**
+          * Accessible label of a removal marker.
+          * @default 'Removed'
+         */
+        "removedLabel": string;
+        /**
+          * Label for revealing an unchanged block.
+          * @default 'Show unchanged lines'
+         */
+        "showContextLabel": string;
+        /**
+          * Label for a column containing source.
+          * @default 'Source'
+         */
+        "sourceLabel": string;
+        /**
+          * Label of the split option.
+          * @default 'Split'
+         */
+        "splitLabel": string;
+        /**
+          * Label of the unified option.
+          * @default 'Unified'
+         */
+        "unifiedLabel": string;
+    }
+    /**
      * A static, decorative rule that visually separates adjacent content.
      * @whenToUse visually separate adjacent content when spacing alone is not
      * enough: grouped settings sections, toolbar action groups, distinct
@@ -1847,6 +2078,83 @@ export namespace Components {
           * @default 'neutral'
          */
         "tone": KiFeatureIconTone;
+    }
+    /**
+     * Browse project paths with change badges and an optional source preview.
+     * @whenToUse inspect a set of files produced or changed by an agent.
+     * @whenNotToUse browse a general hierarchy or compare two revisions of one file.
+     */
+    interface KiFileTree {
+        /**
+          * Accessible status for added files.
+          * @default 'Added'
+         */
+        "addedLabel": string;
+        /**
+          * Visible glyph for added files.
+          * @default 'A'
+         */
+        "addedMarkerLabel": string;
+        /**
+          * Accessible status for deleted files.
+          * @default 'Deleted'
+         */
+        "deletedLabel": string;
+        /**
+          * Visible glyph for deleted files.
+          * @default 'D'
+         */
+        "deletedMarkerLabel": string;
+        /**
+          * Message when there is no file to show.
+          * @default 'No files'
+         */
+        "emptyLabel": string;
+        /**
+          * Message when the selected file has no supplied content.
+          * @default 'No preview available'
+         */
+        "emptyPreviewLabel": string;
+        /**
+          * Project-relative paths and optional text previews, supplied through JavaScript.
+         */
+        "files"?: readonly KiFileTreeFile[];
+        /**
+          * Serialized array of file records with path, status, size and optional content, language or highlight.
+          * @catalogRequired 
+          * @default '[]'
+         */
+        "filesJson": string;
+        /**
+          * Header and accessible tree name.
+          * @default 'Project files'
+         */
+        "label": string;
+        /**
+          * Accessible status for modified files.
+          * @default 'Modified'
+         */
+        "modifiedLabel": string;
+        /**
+          * Visible glyph for modified files.
+          * @default 'M'
+         */
+        "modifiedMarkerLabel": string;
+        /**
+          * Displays the selected source or the named preview slot.
+          * @default false
+         */
+        "preview": boolean;
+        /**
+          * Accessible name of the preview pane.
+          * @default 'Preview'
+         */
+        "previewLabel": string;
+        /**
+          * Selected relative path.
+          * @default ''
+         */
+        "selected": string;
     }
     /**
      * A form-associated picker and drop zone with local selection validation and a
@@ -2368,6 +2676,72 @@ export namespace Components {
           * @default ''
          */
         "value": string;
+    }
+    /**
+     * Inspect a JSON value with foldable branches, syntax colors and clipboard controls.
+     * @whenToUse inspect nested tool results or API responses.
+     * @whenNotToUse display editable source or compare records in a table.
+     */
+    interface KiJsonViewer {
+        /**
+          * Clipboard success announcement.
+          * @default 'Copied'
+         */
+        "copiedLabel": string;
+        /**
+          * Clipboard failure announcement.
+          * @default "Couldn't copy"
+         */
+        "copyErrorLabel": string;
+        /**
+          * Name for the whole-value and per-member copy controls.
+          * @default 'Copy value'
+         */
+        "copyLabel": string;
+        /**
+          * Name for the JSON Pointer copy controls.
+          * @default 'Copy path'
+         */
+        "copyPathLabel": string;
+        /**
+          * Offer whole-value and per-member clipboard controls.
+          * @default true
+         */
+        "copyable": boolean;
+        /**
+          * Initially expanded levels, starting at the root.
+          * @default 1
+         */
+        "expand": number;
+        /**
+          * Message for invalid or missing JSON.
+          * @default 'No valid JSON'
+         */
+        "invalidLabel": string;
+        /**
+          * Serialized JSON input. Authored HTML may alternatively contain script[type="application/json"].
+          * @catalogRequired
+         */
+        "json"?: string;
+        /**
+          * Visible header and accessible viewer name.
+          * @default 'JSON'
+         */
+        "label": string;
+        /**
+          * Label for progressive disclosure of a large value.
+          * @default 'Show more'
+         */
+        "moreLabel": string;
+        /**
+          * Name for the root disclosure.
+          * @default 'Root'
+         */
+        "rootLabel": string;
+        /**
+          * A JSON value provided in JavaScript. Takes precedence over serialized input.
+         */
+        "value"?: unknown;
     }
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
@@ -4370,6 +4744,91 @@ export namespace Components {
         "variant"?: KiTabsVariant;
     }
     /**
+     * Read-only terminal transcript with a command, exit state and ANSI foreground colors.
+     * @whenToUse display live or completed output from a build, test or agent command.
+     * @whenNotToUse accept shell input or present editable source.
+     */
+    interface KiTerminal {
+        /**
+          * Command shown in the header and available to copy.
+          * @catalogRequired 
+          * @default ''
+         */
+        "command": string;
+        /**
+          * Clipboard success announcement.
+          * @default 'Copied'
+         */
+        "copiedLabel": string;
+        /**
+          * Clipboard failure announcement.
+          * @default "Couldn't copy"
+         */
+        "copyErrorLabel": string;
+        /**
+          * Name of the copy control.
+          * @default 'Copy command'
+         */
+        "copyLabel": string;
+        /**
+          * Elapsed time in milliseconds.
+         */
+        "duration"?: number;
+        /**
+          * Text for a failed command.
+          * @default 'Failed'
+         */
+        "errorLabel": string;
+        /**
+          * Numeric exit status, when known.
+         */
+        "exitCode"?: number;
+        /**
+          * Prefix for the numeric exit code.
+          * @default 'Exit'
+         */
+        "exitLabel": string;
+        /**
+          * Name of the frame.
+          * @default 'Terminal'
+         */
+        "label": string;
+        /**
+          * Lines to display. Replace the array to append streaming output.
+         */
+        "lines"?: readonly string[];
+        /**
+          * Multiline transcript for HTML and catalog usage. The lines property takes precedence.
+          * @default ''
+         */
+        "output": string;
+        /**
+          * Name of the scrollable transcript.
+          * @default 'Output'
+         */
+        "outputLabel": string;
+        /**
+          * Text for a running command.
+          * @default 'Running'
+         */
+        "runningLabel": string;
+        /**
+          * Unit for the displayed duration.
+          * @default 's'
+         */
+        "secondsLabel": string;
+        /**
+          * Current execution state.
+          * @default 'running'
+         */
+        "status": KiTerminalStatus;
+        /**
+          * Text for a successful command.
+          * @default 'Succeeded'
+         */
+        "successLabel": string;
+    }
+    /**
      * A token-styled multiline text field with native form semantics.
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
@@ -5025,6 +5484,10 @@ export interface KiAlertCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiAlertElement;
 }
+export interface KiArtifactCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiArtifactElement;
+}
 export interface KiAudioCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiAudioElement;
@@ -5085,6 +5548,10 @@ export interface KiDialogCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiDialogElement;
 }
+export interface KiDiffCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiDiffElement;
+}
 export interface KiDrawerCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiDrawerElement;
@@ -5096,6 +5563,10 @@ export interface KiFabMenuCustomEvent<T> extends CustomEvent<T> {
 export interface KiFabMenuItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiFabMenuItemElement;
+}
+export interface KiFileTreeCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiFileTreeElement;
 }
 export interface KiFileUploadCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5257,6 +5728,31 @@ declare global {
     var HTMLKiAlertElement: {
         prototype: HTMLKiAlertElement;
         new (): HTMLKiAlertElement;
+    };
+    interface HTMLKiArtifactElementEventMap {
+        "ki-version-change": KiArtifactAction;
+        "ki-copy": KiArtifactAction & { value: string };
+        "ki-download": KiArtifactAction;
+        "ki-open": KiArtifactAction;
+    }
+    /**
+     * Frame a versioned artifact with preview, original source and host actions.
+     * @whenToUse present a generated page, document, chart or component that has revisions.
+     * @whenNotToUse present a short source snippet or a file without preview controls.
+     */
+    interface HTMLKiArtifactElement extends Components.KiArtifact, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiArtifactElementEventMap>(type: K, listener: (this: HTMLKiArtifactElement, ev: KiArtifactCustomEvent<HTMLKiArtifactElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiArtifactElementEventMap>(type: K, listener: (this: HTMLKiArtifactElement, ev: KiArtifactCustomEvent<HTMLKiArtifactElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiArtifactElement: {
+        prototype: HTMLKiArtifactElement;
+        new (): HTMLKiArtifactElement;
     };
     interface HTMLKiAudioElementEventMap {
         "play": void;
@@ -5815,6 +6311,29 @@ declare global {
         prototype: HTMLKiDialogElement;
         new (): HTMLKiDialogElement;
     };
+    interface HTMLKiDiffElementEventMap {
+        "ki-accept": { filename?: string };
+        "ki-reject": { filename?: string };
+    }
+    /**
+     * Review line changes in a unified table or paired old and new columns.
+     * @whenToUse review a proposed edit to one text file.
+     * @whenNotToUse display an entire source file or edit it inline.
+     */
+    interface HTMLKiDiffElement extends Components.KiDiff, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiDiffElementEventMap>(type: K, listener: (this: HTMLKiDiffElement, ev: KiDiffCustomEvent<HTMLKiDiffElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiDiffElementEventMap>(type: K, listener: (this: HTMLKiDiffElement, ev: KiDiffCustomEvent<HTMLKiDiffElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiDiffElement: {
+        prototype: HTMLKiDiffElement;
+        new (): HTMLKiDiffElement;
+    };
     /**
      * A static, decorative rule that visually separates adjacent content.
      * @whenToUse visually separate adjacent content when spacing alone is not
@@ -5955,6 +6474,28 @@ declare global {
     var HTMLKiFeatureIconElement: {
         prototype: HTMLKiFeatureIconElement;
         new (): HTMLKiFeatureIconElement;
+    };
+    interface HTMLKiFileTreeElementEventMap {
+        "ki-select": { path: string };
+    }
+    /**
+     * Browse project paths with change badges and an optional source preview.
+     * @whenToUse inspect a set of files produced or changed by an agent.
+     * @whenNotToUse browse a general hierarchy or compare two revisions of one file.
+     */
+    interface HTMLKiFileTreeElement extends Components.KiFileTree, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiFileTreeElementEventMap>(type: K, listener: (this: HTMLKiFileTreeElement, ev: KiFileTreeCustomEvent<HTMLKiFileTreeElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiFileTreeElementEventMap>(type: K, listener: (this: HTMLKiFileTreeElement, ev: KiFileTreeCustomEvent<HTMLKiFileTreeElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiFileTreeElement: {
+        prototype: HTMLKiFileTreeElement;
+        new (): HTMLKiFileTreeElement;
     };
     interface HTMLKiFileUploadElementEventMap {
         "ki-files-add": KiFilesAddDetail;
@@ -6135,6 +6676,17 @@ declare global {
     var HTMLKiInputElement: {
         prototype: HTMLKiInputElement;
         new (): HTMLKiInputElement;
+    };
+    /**
+     * Inspect a JSON value with foldable branches, syntax colors and clipboard controls.
+     * @whenToUse inspect nested tool results or API responses.
+     * @whenNotToUse display editable source or compare records in a table.
+     */
+    interface HTMLKiJsonViewerElement extends Components.KiJsonViewer, HTMLStencilElement {
+    }
+    var HTMLKiJsonViewerElement: {
+        prototype: HTMLKiJsonViewerElement;
+        new (): HTMLKiJsonViewerElement;
     };
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
@@ -7032,6 +7584,17 @@ declare global {
         new (): HTMLKiTabsElement;
     };
     /**
+     * Read-only terminal transcript with a command, exit state and ANSI foreground colors.
+     * @whenToUse display live or completed output from a build, test or agent command.
+     * @whenNotToUse accept shell input or present editable source.
+     */
+    interface HTMLKiTerminalElement extends Components.KiTerminal, HTMLStencilElement {
+    }
+    var HTMLKiTerminalElement: {
+        prototype: HTMLKiTerminalElement;
+        new (): HTMLKiTerminalElement;
+    };
+    /**
      * A token-styled multiline text field with native form semantics.
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
@@ -7327,6 +7890,7 @@ declare global {
         "ki-accordion": HTMLKiAccordionElement;
         "ki-ai-label": HTMLKiAiLabelElement;
         "ki-alert": HTMLKiAlertElement;
+        "ki-artifact": HTMLKiArtifactElement;
         "ki-audio": HTMLKiAudioElement;
         "ki-avatar": HTMLKiAvatarElement;
         "ki-avatar-group": HTMLKiAvatarGroupElement;
@@ -7353,6 +7917,7 @@ declare global {
         "ki-date-picker": HTMLKiDatePickerElement;
         "ki-details": HTMLKiDetailsElement;
         "ki-dialog": HTMLKiDialogElement;
+        "ki-diff": HTMLKiDiffElement;
         "ki-divider": HTMLKiDividerElement;
         "ki-drawer": HTMLKiDrawerElement;
         "ki-empty-state": HTMLKiEmptyStateElement;
@@ -7360,6 +7925,7 @@ declare global {
         "ki-fab-menu": HTMLKiFabMenuElement;
         "ki-fab-menu-item": HTMLKiFabMenuItemElement;
         "ki-feature-icon": HTMLKiFeatureIconElement;
+        "ki-file-tree": HTMLKiFileTreeElement;
         "ki-file-upload": HTMLKiFileUploadElement;
         "ki-format-date": HTMLKiFormatDateElement;
         "ki-format-number": HTMLKiFormatNumberElement;
@@ -7369,6 +7935,7 @@ declare global {
         "ki-image": HTMLKiImageElement;
         "ki-indicator": HTMLKiIndicatorElement;
         "ki-input": HTMLKiInputElement;
+        "ki-json-viewer": HTMLKiJsonViewerElement;
         "ki-link": HTMLKiLinkElement;
         "ki-list": HTMLKiListElement;
         "ki-list-item": HTMLKiListItemElement;
@@ -7418,6 +7985,7 @@ declare global {
         "ki-tab-panel": HTMLKiTabPanelElement;
         "ki-table": HTMLKiTableElement;
         "ki-tabs": HTMLKiTabsElement;
+        "ki-terminal": HTMLKiTerminalElement;
         "ki-textarea": HTMLKiTextareaElement;
         "ki-time-input": HTMLKiTimeInputElement;
         "ki-timeline": HTMLKiTimelineElement;
@@ -7567,6 +8135,130 @@ declare namespace LocalJSX {
           * @default 'neutral'
          */
         "tone"?: KiAlertTone | (string & {});
+    }
+    /**
+     * Frame a versioned artifact with preview, original source and host actions.
+     * @whenToUse present a generated page, document, chart or component that has revisions.
+     * @whenNotToUse present a short source snippet or a file without preview controls.
+     */
+    interface KiArtifact {
+        /**
+          * Label of the source option.
+          * @default 'Code'
+         */
+        "codeLabel"?: string;
+        /**
+          * Clipboard success announcement.
+          * @default 'Copied'
+         */
+        "copiedLabel"?: string;
+        /**
+          * Clipboard failure announcement.
+          * @default "Couldn't copy"
+         */
+        "copyErrorLabel"?: string;
+        /**
+          * Name of the clipboard control.
+          * @default 'Copy code'
+         */
+        "copyLabel"?: string;
+        /**
+          * Name of the download control.
+          * @default 'Download'
+         */
+        "downloadLabel"?: string;
+        /**
+          * Message when the selected pane has no supplied content.
+          * @default 'No content available'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Artifact title displayed in the header and used to name the region.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading"?: string;
+        /**
+          * Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
+          * @default ''
+         */
+        "kind"?: string;
+        /**
+          * Localized name when the artifact has no heading.
+          * @default 'Artifact'
+         */
+        "label"?: string;
+        /**
+          * Name of the next revision control.
+          * @default 'Next version'
+         */
+        "nextLabel"?: string;
+        /**
+          * Emitted after source is copied successfully.
+         */
+        "onKi-copy"?: (event: KiArtifactCustomEvent<KiArtifactAction & { value: string }>) => void;
+        /**
+          * Emitted when the reader requests a download of the selected revision.
+         */
+        "onKi-download"?: (event: KiArtifactCustomEvent<KiArtifactAction>) => void;
+        /**
+          * Emitted when the reader requests opening the selected revision elsewhere.
+         */
+        "onKi-open"?: (event: KiArtifactCustomEvent<KiArtifactAction>) => void;
+        /**
+          * Emitted when a reader chooses another revision. Supply updated content for that revision.
+         */
+        "onKi-version-change"?: (event: KiArtifactCustomEvent<KiArtifactAction>) => void;
+        /**
+          * Name of the open control.
+          * @default 'Open in a panel'
+         */
+        "openLabel"?: string;
+        /**
+          * Label of the preview option and prefix of the iframe title.
+          * @default 'Preview'
+         */
+        "previewLabel"?: string;
+        /**
+          * Name of the previous revision control.
+          * @default 'Previous version'
+         */
+        "previousLabel"?: string;
+        /**
+          * Optional HTTPS URL for a sandboxed preview.
+          * @format url
+         */
+        "src"?: string;
+        /**
+          * Original source text, displayed literally in code and fallback preview.
+          * @format text
+         */
+        "srcdoc"?: string;
+        /**
+          * Selected revision, starting at one. Changing revision asks the host to replace the content.
+          * @default 1
+         */
+        "version"?: number;
+        /**
+          * Revision announcement template. Use {version} and {versions} for the numbers.
+          * @default 'Version {version} of {versions}'
+         */
+        "versionLabel"?: string;
+        /**
+          * Number of available revisions.
+          * @default 1
+         */
+        "versions"?: number;
+        /**
+          * Pane currently visible.
+          * @default 'preview'
+         */
+        "view"?: KiArtifactView;
+        /**
+          * Accessible name of the view selector.
+          * @default 'Show'
+         */
+        "viewLabel"?: string;
     }
     /**
      * A recording player with play, pause, a seek timeline, elapsed and total time,
@@ -8966,6 +9658,129 @@ declare namespace LocalJSX {
         "open"?: boolean;
     }
     /**
+     * Review line changes in a unified table or paired old and new columns.
+     * @whenToUse review a proposed edit to one text file.
+     * @whenNotToUse display an entire source file or edit it inline.
+     */
+    interface KiDiff {
+        /**
+          * Label of the acceptance action.
+          * @default 'Accept'
+         */
+        "acceptLabel"?: string;
+        /**
+          * Offer Accept and Reject decisions for the host to handle.
+          * @default false
+         */
+        "actions"?: boolean;
+        /**
+          * Accessible label of an addition marker.
+          * @default 'Added'
+         */
+        "addedLabel"?: string;
+        /**
+          * Label for a column containing change markers.
+          * @default 'Change'
+         */
+        "changeLabel"?: string;
+        /**
+          * Message when neither source contains a line.
+          * @default 'No lines'
+         */
+        "emptyLabel"?: string;
+        /**
+          * File name displayed and reported with decisions.
+         */
+        "filename"?: string;
+        /**
+          * Label for folding an unchanged block again.
+          * @default 'Hide unchanged lines'
+         */
+        "hideContextLabel"?: string;
+        /**
+          * Message when the patch cannot be read.
+          * @default 'Invalid unified patch'
+         */
+        "invalidPatchLabel"?: string;
+        /**
+          * Accessible name of the change table and scroll region.
+          * @default 'Changes'
+         */
+        "label"?: string;
+        /**
+          * Current table layout. Can be changed through the built-in layout chooser.
+          * @default 'unified'
+         */
+        "layout"?: KiDiffLayout;
+        /**
+          * Accessible name of the layout chooser.
+          * @default 'Layout'
+         */
+        "layoutLabel"?: string;
+        /**
+          * Revised source text. Ignored when a patch is provided.
+          * @default ''
+         */
+        "new"?: string;
+        /**
+          * Label for the revised line-number column.
+          * @default 'New line'
+         */
+        "newLineLabel"?: string;
+        /**
+          * Original source text. Ignored when a patch is provided.
+          * @default ''
+         */
+        "old"?: string;
+        /**
+          * Label for the original line-number column.
+          * @default 'Old line'
+         */
+        "oldLineLabel"?: string;
+        /**
+          * Emitted when a reader accepts the proposed changes.
+         */
+        "onKi-accept"?: (event: KiDiffCustomEvent<{ filename?: string }>) => void;
+        /**
+          * Emitted when a reader rejects the proposed changes.
+         */
+        "onKi-reject"?: (event: KiDiffCustomEvent<{ filename?: string }>) => void;
+        /**
+          * An optional unified patch for a single file, including its hunk headers.
+         */
+        "patch"?: string;
+        /**
+          * Label of the rejection action.
+          * @default 'Reject'
+         */
+        "rejectLabel"?: string;
+        /**
+          * Accessible label of a removal marker.
+          * @default 'Removed'
+         */
+        "removedLabel"?: string;
+        /**
+          * Label for revealing an unchanged block.
+          * @default 'Show unchanged lines'
+         */
+        "showContextLabel"?: string;
+        /**
+          * Label for a column containing source.
+          * @default 'Source'
+         */
+        "sourceLabel"?: string;
+        /**
+          * Label of the split option.
+          * @default 'Split'
+         */
+        "splitLabel"?: string;
+        /**
+          * Label of the unified option.
+          * @default 'Unified'
+         */
+        "unifiedLabel"?: string;
+    }
+    /**
      * A static, decorative rule that visually separates adjacent content.
      * @whenToUse visually separate adjacent content when spacing alone is not
      * enough: grouped settings sections, toolbar action groups, distinct
@@ -9247,6 +10062,87 @@ declare namespace LocalJSX {
           * @default 'neutral'
          */
         "tone"?: KiFeatureIconTone;
+    }
+    /**
+     * Browse project paths with change badges and an optional source preview.
+     * @whenToUse inspect a set of files produced or changed by an agent.
+     * @whenNotToUse browse a general hierarchy or compare two revisions of one file.
+     */
+    interface KiFileTree {
+        /**
+          * Accessible status for added files.
+          * @default 'Added'
+         */
+        "addedLabel"?: string;
+        /**
+          * Visible glyph for added files.
+          * @default 'A'
+         */
+        "addedMarkerLabel"?: string;
+        /**
+          * Accessible status for deleted files.
+          * @default 'Deleted'
+         */
+        "deletedLabel"?: string;
+        /**
+          * Visible glyph for deleted files.
+          * @default 'D'
+         */
+        "deletedMarkerLabel"?: string;
+        /**
+          * Message when there is no file to show.
+          * @default 'No files'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Message when the selected file has no supplied content.
+          * @default 'No preview available'
+         */
+        "emptyPreviewLabel"?: string;
+        /**
+          * Project-relative paths and optional text previews, supplied through JavaScript.
+         */
+        "files"?: readonly KiFileTreeFile[];
+        /**
+          * Serialized array of file records with path, status, size and optional content, language or highlight.
+          * @catalogRequired 
+          * @default '[]'
+         */
+        "filesJson"?: string;
+        /**
+          * Header and accessible tree name.
+          * @default 'Project files'
+         */
+        "label"?: string;
+        /**
+          * Accessible status for modified files.
+          * @default 'Modified'
+         */
+        "modifiedLabel"?: string;
+        /**
+          * Visible glyph for modified files.
+          * @default 'M'
+         */
+        "modifiedMarkerLabel"?: string;
+        /**
+          * Emitted when the reader selects a file.
+         */
+        "onKi-select"?: (event: KiFileTreeCustomEvent<{ path: string }>) => void;
+        /**
+          * Displays the selected source or the named preview slot.
+          * @default false
+         */
+        "preview"?: boolean;
+        /**
+          * Accessible name of the preview pane.
+          * @default 'Preview'
+         */
+        "previewLabel"?: string;
+        /**
+          * Selected relative path.
+          * @default ''
+         */
+        "selected"?: string;
     }
     /**
      * A form-associated picker and drop zone with local selection validation and a
@@ -9796,6 +10692,72 @@ declare namespace LocalJSX {
           * @default ''
          */
         "value"?: string;
+    }
+    /**
+     * Inspect a JSON value with foldable branches, syntax colors and clipboard controls.
+     * @whenToUse inspect nested tool results or API responses.
+     * @whenNotToUse display editable source or compare records in a table.
+     */
+    interface KiJsonViewer {
+        /**
+          * Clipboard success announcement.
+          * @default 'Copied'
+         */
+        "copiedLabel"?: string;
+        /**
+          * Clipboard failure announcement.
+          * @default "Couldn't copy"
+         */
+        "copyErrorLabel"?: string;
+        /**
+          * Name for the whole-value and per-member copy controls.
+          * @default 'Copy value'
+         */
+        "copyLabel"?: string;
+        /**
+          * Name for the JSON Pointer copy controls.
+          * @default 'Copy path'
+         */
+        "copyPathLabel"?: string;
+        /**
+          * Offer whole-value and per-member clipboard controls.
+          * @default true
+         */
+        "copyable"?: boolean;
+        /**
+          * Initially expanded levels, starting at the root.
+          * @default 1
+         */
+        "expand"?: number;
+        /**
+          * Message for invalid or missing JSON.
+          * @default 'No valid JSON'
+         */
+        "invalidLabel"?: string;
+        /**
+          * Serialized JSON input. Authored HTML may alternatively contain script[type="application/json"].
+          * @catalogRequired
+         */
+        "json"?: string;
+        /**
+          * Visible header and accessible viewer name.
+          * @default 'JSON'
+         */
+        "label"?: string;
+        /**
+          * Label for progressive disclosure of a large value.
+          * @default 'Show more'
+         */
+        "moreLabel"?: string;
+        /**
+          * Name for the root disclosure.
+          * @default 'Root'
+         */
+        "rootLabel"?: string;
+        /**
+          * A JSON value provided in JavaScript. Takes precedence over serialized input.
+         */
+        "value"?: unknown;
     }
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
@@ -11936,6 +12898,91 @@ declare namespace LocalJSX {
         "variant"?: KiTabsVariant;
     }
     /**
+     * Read-only terminal transcript with a command, exit state and ANSI foreground colors.
+     * @whenToUse display live or completed output from a build, test or agent command.
+     * @whenNotToUse accept shell input or present editable source.
+     */
+    interface KiTerminal {
+        /**
+          * Command shown in the header and available to copy.
+          * @catalogRequired 
+          * @default ''
+         */
+        "command"?: string;
+        /**
+          * Clipboard success announcement.
+          * @default 'Copied'
+         */
+        "copiedLabel"?: string;
+        /**
+          * Clipboard failure announcement.
+          * @default "Couldn't copy"
+         */
+        "copyErrorLabel"?: string;
+        /**
+          * Name of the copy control.
+          * @default 'Copy command'
+         */
+        "copyLabel"?: string;
+        /**
+          * Elapsed time in milliseconds.
+         */
+        "duration"?: number;
+        /**
+          * Text for a failed command.
+          * @default 'Failed'
+         */
+        "errorLabel"?: string;
+        /**
+          * Numeric exit status, when known.
+         */
+        "exitCode"?: number;
+        /**
+          * Prefix for the numeric exit code.
+          * @default 'Exit'
+         */
+        "exitLabel"?: string;
+        /**
+          * Name of the frame.
+          * @default 'Terminal'
+         */
+        "label"?: string;
+        /**
+          * Lines to display. Replace the array to append streaming output.
+         */
+        "lines"?: readonly string[];
+        /**
+          * Multiline transcript for HTML and catalog usage. The lines property takes precedence.
+          * @default ''
+         */
+        "output"?: string;
+        /**
+          * Name of the scrollable transcript.
+          * @default 'Output'
+         */
+        "outputLabel"?: string;
+        /**
+          * Text for a running command.
+          * @default 'Running'
+         */
+        "runningLabel"?: string;
+        /**
+          * Unit for the displayed duration.
+          * @default 's'
+         */
+        "secondsLabel"?: string;
+        /**
+          * Current execution state.
+          * @default 'running'
+         */
+        "status"?: KiTerminalStatus;
+        /**
+          * Text for a successful command.
+          * @default 'Succeeded'
+         */
+        "successLabel"?: string;
+    }
+    /**
      * A token-styled multiline text field with native form semantics.
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
@@ -12643,6 +13690,28 @@ declare namespace LocalJSX {
         "dismissLabel": string;
         "dismissed": boolean;
     }
+    interface KiArtifactAttributes {
+        "heading": string;
+        "kind": string;
+        "version": number;
+        "versions": number;
+        "view": KiArtifactView;
+        "src": string;
+        "srcdoc": string;
+        "label": string;
+        "viewLabel": string;
+        "previewLabel": string;
+        "codeLabel": string;
+        "versionLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "copyLabel": string;
+        "copiedLabel": string;
+        "copyErrorLabel": string;
+        "downloadLabel": string;
+        "openLabel": string;
+        "emptyLabel": string;
+    }
     interface KiAudioAttributes {
         "src": string;
         "audioTitle": string;
@@ -12900,6 +13969,30 @@ declare namespace LocalJSX {
         "confirmLabel": string;
         "closeLabel": string;
     }
+    interface KiDiffAttributes {
+        "old": string;
+        "new": string;
+        "patch": string;
+        "filename": string;
+        "layout": KiDiffLayout;
+        "actions": boolean;
+        "label": string;
+        "layoutLabel": string;
+        "unifiedLabel": string;
+        "splitLabel": string;
+        "oldLineLabel": string;
+        "newLineLabel": string;
+        "changeLabel": string;
+        "sourceLabel": string;
+        "addedLabel": string;
+        "removedLabel": string;
+        "showContextLabel": string;
+        "hideContextLabel": string;
+        "invalidPatchLabel": string;
+        "emptyLabel": string;
+        "acceptLabel": string;
+        "rejectLabel": string;
+    }
     interface KiDividerAttributes {
         "orientation": KiDividerOrientation;
     }
@@ -12956,6 +14049,21 @@ declare namespace LocalJSX {
         "tone": KiFeatureIconTone;
         "size": KiFeatureIconSize;
         "shape": KiFeatureIconShape;
+    }
+    interface KiFileTreeAttributes {
+        "filesJson": string;
+        "selected": string;
+        "preview": boolean;
+        "label": string;
+        "previewLabel": string;
+        "emptyLabel": string;
+        "emptyPreviewLabel": string;
+        "addedLabel": string;
+        "modifiedLabel": string;
+        "deletedLabel": string;
+        "addedMarkerLabel": string;
+        "modifiedMarkerLabel": string;
+        "deletedMarkerLabel": string;
     }
     interface KiFileUploadAttributes {
         "label": string;
@@ -13060,6 +14168,19 @@ declare namespace LocalJSX {
         "aiSuggestionText": string;
         "errorText": string;
         "customError": string;
+    }
+    interface KiJsonViewerAttributes {
+        "json": string;
+        "expand": number;
+        "label": string;
+        "copyable": boolean;
+        "rootLabel": string;
+        "copyLabel": string;
+        "copyPathLabel": string;
+        "moreLabel": string;
+        "invalidLabel": string;
+        "copiedLabel": string;
+        "copyErrorLabel": string;
     }
     interface KiLinkAttributes {
         "href": string;
@@ -13459,6 +14580,23 @@ declare namespace LocalJSX {
         "variant": KiTabsVariant;
         "iconLayout": KiTabsIconLayout;
     }
+    interface KiTerminalAttributes {
+        "command": string;
+        "status": KiTerminalStatus;
+        "exitCode": number;
+        "duration": number;
+        "output": string;
+        "label": string;
+        "outputLabel": string;
+        "copyLabel": string;
+        "copiedLabel": string;
+        "copyErrorLabel": string;
+        "runningLabel": string;
+        "successLabel": string;
+        "errorLabel": string;
+        "exitLabel": string;
+        "secondsLabel": string;
+    }
     interface KiTextareaAttributes {
         "appearance": 'default' | 'outlined' | 'filled';
         "maxlength": number;
@@ -13587,6 +14725,7 @@ declare namespace LocalJSX {
         "ki-accordion": Omit<KiAccordion, keyof KiAccordionAttributes> & { [K in keyof KiAccordion & keyof KiAccordionAttributes]?: KiAccordion[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `attr:${K}`]?: KiAccordionAttributes[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `prop:${K}`]?: KiAccordion[K] };
         "ki-ai-label": Omit<KiAiLabel, keyof KiAiLabelAttributes> & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes]?: KiAiLabel[K] } & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes as `attr:${K}`]?: KiAiLabelAttributes[K] } & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes as `prop:${K}`]?: KiAiLabel[K] };
         "ki-alert": Omit<KiAlert, keyof KiAlertAttributes> & { [K in keyof KiAlert & keyof KiAlertAttributes]?: KiAlert[K] } & { [K in keyof KiAlert & keyof KiAlertAttributes as `attr:${K}`]?: KiAlertAttributes[K] } & { [K in keyof KiAlert & keyof KiAlertAttributes as `prop:${K}`]?: KiAlert[K] };
+        "ki-artifact": Omit<KiArtifact, keyof KiArtifactAttributes> & { [K in keyof KiArtifact & keyof KiArtifactAttributes]?: KiArtifact[K] } & { [K in keyof KiArtifact & keyof KiArtifactAttributes as `attr:${K}`]?: KiArtifactAttributes[K] } & { [K in keyof KiArtifact & keyof KiArtifactAttributes as `prop:${K}`]?: KiArtifact[K] };
         "ki-audio": Omit<KiAudio, keyof KiAudioAttributes> & { [K in keyof KiAudio & keyof KiAudioAttributes]?: KiAudio[K] } & { [K in keyof KiAudio & keyof KiAudioAttributes as `attr:${K}`]?: KiAudioAttributes[K] } & { [K in keyof KiAudio & keyof KiAudioAttributes as `prop:${K}`]?: KiAudio[K] } & OneOf<"src", KiAudio["src"], KiAudioAttributes["src"]>;
         "ki-avatar": Omit<KiAvatar, keyof KiAvatarAttributes> & { [K in keyof KiAvatar & keyof KiAvatarAttributes]?: KiAvatar[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `attr:${K}`]?: KiAvatarAttributes[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `prop:${K}`]?: KiAvatar[K] };
         "ki-avatar-group": Omit<KiAvatarGroup, keyof KiAvatarGroupAttributes> & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes]?: KiAvatarGroup[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `attr:${K}`]?: KiAvatarGroupAttributes[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `prop:${K}`]?: KiAvatarGroup[K] };
@@ -13613,6 +14752,7 @@ declare namespace LocalJSX {
         "ki-date-picker": Omit<KiDatePicker, keyof KiDatePickerAttributes> & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes]?: KiDatePicker[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `attr:${K}`]?: KiDatePickerAttributes[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `prop:${K}`]?: KiDatePicker[K] } & OneOf<"label", KiDatePicker["label"], KiDatePickerAttributes["label"]>;
         "ki-details": Omit<KiDetails, keyof KiDetailsAttributes> & { [K in keyof KiDetails & keyof KiDetailsAttributes]?: KiDetails[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `attr:${K}`]?: KiDetailsAttributes[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `prop:${K}`]?: KiDetails[K] };
         "ki-dialog": Omit<KiDialog, keyof KiDialogAttributes> & { [K in keyof KiDialog & keyof KiDialogAttributes]?: KiDialog[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `attr:${K}`]?: KiDialogAttributes[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `prop:${K}`]?: KiDialog[K] } & OneOf<"heading", KiDialog["heading"], KiDialogAttributes["heading"]>;
+        "ki-diff": Omit<KiDiff, keyof KiDiffAttributes> & { [K in keyof KiDiff & keyof KiDiffAttributes]?: KiDiff[K] } & { [K in keyof KiDiff & keyof KiDiffAttributes as `attr:${K}`]?: KiDiffAttributes[K] } & { [K in keyof KiDiff & keyof KiDiffAttributes as `prop:${K}`]?: KiDiff[K] };
         "ki-divider": Omit<KiDivider, keyof KiDividerAttributes> & { [K in keyof KiDivider & keyof KiDividerAttributes]?: KiDivider[K] } & { [K in keyof KiDivider & keyof KiDividerAttributes as `attr:${K}`]?: KiDividerAttributes[K] } & { [K in keyof KiDivider & keyof KiDividerAttributes as `prop:${K}`]?: KiDivider[K] };
         "ki-drawer": Omit<KiDrawer, keyof KiDrawerAttributes> & { [K in keyof KiDrawer & keyof KiDrawerAttributes]?: KiDrawer[K] } & { [K in keyof KiDrawer & keyof KiDrawerAttributes as `attr:${K}`]?: KiDrawerAttributes[K] } & { [K in keyof KiDrawer & keyof KiDrawerAttributes as `prop:${K}`]?: KiDrawer[K] } & OneOf<"heading", KiDrawer["heading"], KiDrawerAttributes["heading"]>;
         "ki-empty-state": Omit<KiEmptyState, keyof KiEmptyStateAttributes> & { [K in keyof KiEmptyState & keyof KiEmptyStateAttributes]?: KiEmptyState[K] } & { [K in keyof KiEmptyState & keyof KiEmptyStateAttributes as `attr:${K}`]?: KiEmptyStateAttributes[K] } & { [K in keyof KiEmptyState & keyof KiEmptyStateAttributes as `prop:${K}`]?: KiEmptyState[K] } & OneOf<"heading", KiEmptyState["heading"], KiEmptyStateAttributes["heading"]>;
@@ -13620,6 +14760,7 @@ declare namespace LocalJSX {
         "ki-fab-menu": Omit<KiFabMenu, keyof KiFabMenuAttributes> & { [K in keyof KiFabMenu & keyof KiFabMenuAttributes]?: KiFabMenu[K] } & { [K in keyof KiFabMenu & keyof KiFabMenuAttributes as `attr:${K}`]?: KiFabMenuAttributes[K] } & { [K in keyof KiFabMenu & keyof KiFabMenuAttributes as `prop:${K}`]?: KiFabMenu[K] } & OneOf<"label", KiFabMenu["label"], KiFabMenuAttributes["label"]>;
         "ki-fab-menu-item": Omit<KiFabMenuItem, keyof KiFabMenuItemAttributes> & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes]?: KiFabMenuItem[K] } & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes as `attr:${K}`]?: KiFabMenuItemAttributes[K] } & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes as `prop:${K}`]?: KiFabMenuItem[K] };
         "ki-feature-icon": Omit<KiFeatureIcon, keyof KiFeatureIconAttributes> & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes]?: KiFeatureIcon[K] } & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes as `attr:${K}`]?: KiFeatureIconAttributes[K] } & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes as `prop:${K}`]?: KiFeatureIcon[K] };
+        "ki-file-tree": Omit<KiFileTree, keyof KiFileTreeAttributes> & { [K in keyof KiFileTree & keyof KiFileTreeAttributes]?: KiFileTree[K] } & { [K in keyof KiFileTree & keyof KiFileTreeAttributes as `attr:${K}`]?: KiFileTreeAttributes[K] } & { [K in keyof KiFileTree & keyof KiFileTreeAttributes as `prop:${K}`]?: KiFileTree[K] };
         "ki-file-upload": Omit<KiFileUpload, keyof KiFileUploadAttributes> & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes]?: KiFileUpload[K] } & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes as `attr:${K}`]?: KiFileUploadAttributes[K] } & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes as `prop:${K}`]?: KiFileUpload[K] };
         "ki-format-date": Omit<KiFormatDate, keyof KiFormatDateAttributes> & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes]?: KiFormatDate[K] } & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes as `attr:${K}`]?: KiFormatDateAttributes[K] } & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes as `prop:${K}`]?: KiFormatDate[K] };
         "ki-format-number": Omit<KiFormatNumber, keyof KiFormatNumberAttributes> & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes]?: KiFormatNumber[K] } & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes as `attr:${K}`]?: KiFormatNumberAttributes[K] } & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes as `prop:${K}`]?: KiFormatNumber[K] };
@@ -13629,6 +14770,7 @@ declare namespace LocalJSX {
         "ki-image": Omit<KiImage, keyof KiImageAttributes> & { [K in keyof KiImage & keyof KiImageAttributes]?: KiImage[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `attr:${K}`]?: KiImageAttributes[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `prop:${K}`]?: KiImage[K] } & OneOf<"src", KiImage["src"], KiImageAttributes["src"]>;
         "ki-indicator": Omit<KiIndicator, keyof KiIndicatorAttributes> & { [K in keyof KiIndicator & keyof KiIndicatorAttributes]?: KiIndicator[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `attr:${K}`]?: KiIndicatorAttributes[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `prop:${K}`]?: KiIndicator[K] } & OneOf<"label", KiIndicator["label"], KiIndicatorAttributes["label"]>;
         "ki-input": Omit<KiInput, keyof KiInputAttributes> & { [K in keyof KiInput & keyof KiInputAttributes]?: KiInput[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `attr:${K}`]?: KiInputAttributes[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `prop:${K}`]?: KiInput[K] } & OneOf<"label", KiInput["label"], KiInputAttributes["label"]>;
+        "ki-json-viewer": Omit<KiJsonViewer, keyof KiJsonViewerAttributes> & { [K in keyof KiJsonViewer & keyof KiJsonViewerAttributes]?: KiJsonViewer[K] } & { [K in keyof KiJsonViewer & keyof KiJsonViewerAttributes as `attr:${K}`]?: KiJsonViewerAttributes[K] } & { [K in keyof KiJsonViewer & keyof KiJsonViewerAttributes as `prop:${K}`]?: KiJsonViewer[K] };
         "ki-link": Omit<KiLink, keyof KiLinkAttributes> & { [K in keyof KiLink & keyof KiLinkAttributes]?: KiLink[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `attr:${K}`]?: KiLinkAttributes[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `prop:${K}`]?: KiLink[K] };
         "ki-list": Omit<KiList, keyof KiListAttributes> & { [K in keyof KiList & keyof KiListAttributes]?: KiList[K] } & { [K in keyof KiList & keyof KiListAttributes as `attr:${K}`]?: KiListAttributes[K] } & { [K in keyof KiList & keyof KiListAttributes as `prop:${K}`]?: KiList[K] };
         "ki-list-item": Omit<KiListItem, keyof KiListItemAttributes> & { [K in keyof KiListItem & keyof KiListItemAttributes]?: KiListItem[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `attr:${K}`]?: KiListItemAttributes[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `prop:${K}`]?: KiListItem[K] };
@@ -13678,6 +14820,7 @@ declare namespace LocalJSX {
         "ki-tab-panel": Omit<KiTabPanel, keyof KiTabPanelAttributes> & { [K in keyof KiTabPanel & keyof KiTabPanelAttributes]?: KiTabPanel[K] } & { [K in keyof KiTabPanel & keyof KiTabPanelAttributes as `attr:${K}`]?: KiTabPanelAttributes[K] } & { [K in keyof KiTabPanel & keyof KiTabPanelAttributes as `prop:${K}`]?: KiTabPanel[K] };
         "ki-table": Omit<KiTable, keyof KiTableAttributes> & { [K in keyof KiTable & keyof KiTableAttributes]?: KiTable[K] } & { [K in keyof KiTable & keyof KiTableAttributes as `attr:${K}`]?: KiTableAttributes[K] } & { [K in keyof KiTable & keyof KiTableAttributes as `prop:${K}`]?: KiTable[K] };
         "ki-tabs": Omit<KiTabs, keyof KiTabsAttributes> & { [K in keyof KiTabs & keyof KiTabsAttributes]?: KiTabs[K] } & { [K in keyof KiTabs & keyof KiTabsAttributes as `attr:${K}`]?: KiTabsAttributes[K] } & { [K in keyof KiTabs & keyof KiTabsAttributes as `prop:${K}`]?: KiTabs[K] };
+        "ki-terminal": Omit<KiTerminal, keyof KiTerminalAttributes> & { [K in keyof KiTerminal & keyof KiTerminalAttributes]?: KiTerminal[K] } & { [K in keyof KiTerminal & keyof KiTerminalAttributes as `attr:${K}`]?: KiTerminalAttributes[K] } & { [K in keyof KiTerminal & keyof KiTerminalAttributes as `prop:${K}`]?: KiTerminal[K] };
         "ki-textarea": Omit<KiTextarea, keyof KiTextareaAttributes> & { [K in keyof KiTextarea & keyof KiTextareaAttributes]?: KiTextarea[K] } & { [K in keyof KiTextarea & keyof KiTextareaAttributes as `attr:${K}`]?: KiTextareaAttributes[K] } & { [K in keyof KiTextarea & keyof KiTextareaAttributes as `prop:${K}`]?: KiTextarea[K] } & OneOf<"label", KiTextarea["label"], KiTextareaAttributes["label"]>;
         "ki-time-input": Omit<KiTimeInput, keyof KiTimeInputAttributes> & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes]?: KiTimeInput[K] } & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes as `attr:${K}`]?: KiTimeInputAttributes[K] } & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes as `prop:${K}`]?: KiTimeInput[K] } & OneOf<"label", KiTimeInput["label"], KiTimeInputAttributes["label"]>;
         "ki-timeline": Omit<KiTimeline, keyof KiTimelineAttributes> & { [K in keyof KiTimeline & keyof KiTimelineAttributes]?: KiTimeline[K] } & { [K in keyof KiTimeline & keyof KiTimelineAttributes as `attr:${K}`]?: KiTimelineAttributes[K] } & { [K in keyof KiTimeline & keyof KiTimelineAttributes as `prop:${K}`]?: KiTimeline[K] };
@@ -13732,6 +14875,12 @@ declare module "@stencil/core" {
              * `circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.
              */
             "ki-alert": LocalJSX.IntrinsicElements["ki-alert"] & JSXBase.HTMLAttributes<HTMLKiAlertElement>;
+            /**
+             * Frame a versioned artifact with preview, original source and host actions.
+             * @whenToUse present a generated page, document, chart or component that has revisions.
+             * @whenNotToUse present a short source snippet or a file without preview controls.
+             */
+            "ki-artifact": LocalJSX.IntrinsicElements["ki-artifact"] & JSXBase.HTMLAttributes<HTMLKiArtifactElement>;
             /**
              * A recording player with play, pause, a seek timeline, elapsed and total time,
              * playback speed, mute, and an optional transcript link.
@@ -13981,6 +15130,12 @@ declare module "@stencil/core" {
              */
             "ki-dialog": LocalJSX.IntrinsicElements["ki-dialog"] & JSXBase.HTMLAttributes<HTMLKiDialogElement>;
             /**
+             * Review line changes in a unified table or paired old and new columns.
+             * @whenToUse review a proposed edit to one text file.
+             * @whenNotToUse display an entire source file or edit it inline.
+             */
+            "ki-diff": LocalJSX.IntrinsicElements["ki-diff"] & JSXBase.HTMLAttributes<HTMLKiDiffElement>;
+            /**
              * A static, decorative rule that visually separates adjacent content.
              * @whenToUse visually separate adjacent content when spacing alone is not
              * enough: grouped settings sections, toolbar action groups, distinct
@@ -14051,6 +15206,12 @@ declare module "@stencil/core" {
              * @cssprop --ki-feature-icon-backdrop-filter - Optional filter applied behind the tile.
              */
             "ki-feature-icon": LocalJSX.IntrinsicElements["ki-feature-icon"] & JSXBase.HTMLAttributes<HTMLKiFeatureIconElement>;
+            /**
+             * Browse project paths with change badges and an optional source preview.
+             * @whenToUse inspect a set of files produced or changed by an agent.
+             * @whenNotToUse browse a general hierarchy or compare two revisions of one file.
+             */
+            "ki-file-tree": LocalJSX.IntrinsicElements["ki-file-tree"] & JSXBase.HTMLAttributes<HTMLKiFileTreeElement>;
             /**
              * A form-associated picker and drop zone with local selection validation and a
              * list of file upload outcomes.
@@ -14151,6 +15312,12 @@ declare module "@stencil/core" {
              * `input` event carries those.
              */
             "ki-input": LocalJSX.IntrinsicElements["ki-input"] & JSXBase.HTMLAttributes<HTMLKiInputElement>;
+            /**
+             * Inspect a JSON value with foldable branches, syntax colors and clipboard controls.
+             * @whenToUse inspect nested tool results or API responses.
+             * @whenNotToUse display editable source or compare records in a table.
+             */
+            "ki-json-viewer": LocalJSX.IntrinsicElements["ki-json-viewer"] & JSXBase.HTMLAttributes<HTMLKiJsonViewerElement>;
             /**
              * A native navigation link with Kimen ink, underline, and focus styles.
              * For script-free HTML, author a direct `<a href>` in the default slot.
@@ -14636,6 +15803,12 @@ declare module "@stencil/core" {
              * the tablist owns them; coordination, not authoring surface (spec 014).
              */
             "ki-tabs": LocalJSX.IntrinsicElements["ki-tabs"] & JSXBase.HTMLAttributes<HTMLKiTabsElement>;
+            /**
+             * Read-only terminal transcript with a command, exit state and ANSI foreground colors.
+             * @whenToUse display live or completed output from a build, test or agent command.
+             * @whenNotToUse accept shell input or present editable source.
+             */
+            "ki-terminal": LocalJSX.IntrinsicElements["ki-terminal"] & JSXBase.HTMLAttributes<HTMLKiTerminalElement>;
             /**
              * A token-styled multiline text field with native form semantics.
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,

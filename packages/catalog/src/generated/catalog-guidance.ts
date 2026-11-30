@@ -61,6 +61,42 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.",
     "whenToUse": "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling."
   },
+  "ki-artifact": {
+    "description": "Frame a versioned artifact with preview, original source and host actions.",
+    "events": {
+      "ki-copy": "Emitted after source is copied successfully.",
+      "ki-download": "Emitted when the reader requests a download of the selected revision.",
+      "ki-open": "Emitted when the reader requests opening the selected revision elsewhere.",
+      "ki-version-change": "Emitted when a reader chooses another revision. Supply updated content for that revision."
+    },
+    "props": {
+      "code-label": "Label of the source option.",
+      "copied-label": "Clipboard success announcement.",
+      "copy-error-label": "Clipboard failure announcement.",
+      "copy-label": "Name of the clipboard control.",
+      "download-label": "Name of the download control.",
+      "empty-label": "Message when the selected pane has no supplied content.",
+      "heading": "Artifact title displayed in the header and used to name the region.",
+      "kind": "Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.",
+      "label": "Localized name when the artifact has no heading.",
+      "next-label": "Name of the next revision control.",
+      "open-label": "Name of the open control.",
+      "preview-label": "Label of the preview option and prefix of the iframe title.",
+      "previous-label": "Name of the previous revision control.",
+      "src": "Optional HTTPS URL for a sandboxed preview.",
+      "srcdoc": "Original source text, displayed literally in code and fallback preview.",
+      "version": "Selected revision, starting at one. Changing revision asks the host to replace the content.",
+      "version-label": "Revision announcement template. Use {version} and {versions} for the numbers.",
+      "versions": "Number of available revisions.",
+      "view": "Pane currently visible.",
+      "view-label": "Accessible name of the view selector."
+    },
+    "slots": {
+      "preview": "Application-authored preview content used in place of URL or text."
+    },
+    "whenNotToUse": "present a short source snippet or a file without preview controls.",
+    "whenToUse": "present a generated page, document, chart or component that has revisions."
+  },
   "ki-audio": {
     "description": "A recording player with play, pause, a seek timeline, elapsed and total time,\nplayback speed, mute, and an optional transcript link.",
     "events": {
@@ -593,6 +629,40 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "non-blocking feedback (`ki-alert`, `ki-toast`),\nsupplementary hints (`ki-tooltip`), multi-step flows that need their own\npage, menus, or pickers.",
     "whenToUse": "destructive confirmations, blocking choices, and brief\ncritical input that must be resolved before returning to the page. Always\nprovide a `heading`, place actions in the `footer` slot, wire each\ndismissal to `close()` or a close command, and in destructive confirmations put `autofocus` on\nthe least destructive action. Use `fullscreen=\"compact\"` for longer tasks\nthat need the whole window on compact screens."
   },
+  "ki-diff": {
+    "description": "Review line changes in a unified table or paired old and new columns.",
+    "events": {
+      "ki-accept": "Emitted when a reader accepts the proposed changes.",
+      "ki-reject": "Emitted when a reader rejects the proposed changes."
+    },
+    "props": {
+      "accept-label": "Label of the acceptance action.",
+      "actions": "Offer Accept and Reject decisions for the host to handle.",
+      "added-label": "Accessible label of an addition marker.",
+      "change-label": "Label for a column containing change markers.",
+      "empty-label": "Message when neither source contains a line.",
+      "filename": "File name displayed and reported with decisions.",
+      "hide-context-label": "Label for folding an unchanged block again.",
+      "invalid-patch-label": "Message when the patch cannot be read.",
+      "label": "Accessible name of the change table and scroll region.",
+      "layout": "Current table layout. Can be changed through the built-in layout chooser.",
+      "layout-label": "Accessible name of the layout chooser.",
+      "new": "Revised source text. Ignored when a patch is provided.",
+      "new-line-label": "Label for the revised line-number column.",
+      "old": "Original source text. Ignored when a patch is provided.",
+      "old-line-label": "Label for the original line-number column.",
+      "patch": "An optional unified patch for a single file, including its hunk headers.",
+      "reject-label": "Label of the rejection action.",
+      "removed-label": "Accessible label of a removal marker.",
+      "show-context-label": "Label for revealing an unchanged block.",
+      "source-label": "Label for a column containing source.",
+      "split-label": "Label of the split option.",
+      "unified-label": "Label of the unified option."
+    },
+    "slots": {},
+    "whenNotToUse": "display an entire source file or edit it inline.",
+    "whenToUse": "review a proposed edit to one text file."
+  },
   "ki-divider": {
     "description": "A static, decorative rule that visually separates adjacent content.",
     "events": {},
@@ -717,6 +787,32 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "For an action (use ki-icon-button), a status (use ki-badge),\nor the sole label of a section.",
     "whenToUse": "Place a decorative icon beside the visible heading of a feature,\nempty state or settings section. The heading carries the meaning."
+  },
+  "ki-file-tree": {
+    "description": "Browse project paths with change badges and an optional source preview.",
+    "events": {
+      "ki-select": "Emitted when the reader selects a file."
+    },
+    "props": {
+      "added-label": "Accessible status for added files.",
+      "added-marker-label": "Visible glyph for added files.",
+      "deleted-label": "Accessible status for deleted files.",
+      "deleted-marker-label": "Visible glyph for deleted files.",
+      "empty-label": "Message when there is no file to show.",
+      "empty-preview-label": "Message when the selected file has no supplied content.",
+      "files-json": "Serialized array of file records with path, status, size and optional content, language or highlight.",
+      "label": "Header and accessible tree name.",
+      "modified-label": "Accessible status for modified files.",
+      "modified-marker-label": "Visible glyph for modified files.",
+      "preview": "Displays the selected source or the named preview slot.",
+      "preview-label": "Accessible name of the preview pane.",
+      "selected": "Selected relative path."
+    },
+    "slots": {
+      "preview": "An optional application-provided preview of the selected file."
+    },
+    "whenNotToUse": "browse a general hierarchy or compare two revisions of one file.",
+    "whenToUse": "inspect a set of files produced or changed by an agent."
   },
   "ki-file-upload": {
     "description": "A form-associated picker and drop zone with local selection validation and a\nlist of file upload outcomes.",
@@ -908,6 +1004,26 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.",
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
+  },
+  "ki-json-viewer": {
+    "description": "Inspect a JSON value with foldable branches, syntax colors and clipboard controls.",
+    "events": {},
+    "props": {
+      "copied-label": "Clipboard success announcement.",
+      "copy-error-label": "Clipboard failure announcement.",
+      "copy-label": "Name for the whole-value and per-member copy controls.",
+      "copy-path-label": "Name for the JSON Pointer copy controls.",
+      "copyable": "Offer whole-value and per-member clipboard controls.",
+      "expand": "Initially expanded levels, starting at the root.",
+      "invalid-label": "Message for invalid or missing JSON.",
+      "json": "Serialized JSON input. Authored HTML may alternatively contain script[type=\"application/json\"].",
+      "label": "Visible header and accessible viewer name.",
+      "more-label": "Label for progressive disclosure of a large value.",
+      "root-label": "Name for the root disclosure."
+    },
+    "slots": {},
+    "whenNotToUse": "display editable source or compare records in a table.",
+    "whenToUse": "inspect nested tool results or API responses."
   },
   "ki-link": {
     "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
@@ -1800,6 +1916,30 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "selecting form values\n(use `ki-radio-group`), page navigation (use links), step flows, or\nstandalone `ki-tab` / `ki-tab-panel` children outside this group.",
     "whenToUse": "switch between small sets of peer views inside the same page,\nwith one visible panel at a time. Use primary for the screen-level group\nand secondary inside content."
+  },
+  "ki-terminal": {
+    "description": "Read-only terminal transcript with a command, exit state and ANSI foreground colors.",
+    "events": {},
+    "props": {
+      "command": "Command shown in the header and available to copy.",
+      "copied-label": "Clipboard success announcement.",
+      "copy-error-label": "Clipboard failure announcement.",
+      "copy-label": "Name of the copy control.",
+      "duration": "Elapsed time in milliseconds.",
+      "error-label": "Text for a failed command.",
+      "exit-code": "Numeric exit status, when known.",
+      "exit-label": "Prefix for the numeric exit code.",
+      "label": "Name of the frame.",
+      "output": "Multiline transcript for HTML and catalog usage. The lines property takes precedence.",
+      "output-label": "Name of the scrollable transcript.",
+      "running-label": "Text for a running command.",
+      "seconds-label": "Unit for the displayed duration.",
+      "status": "Current execution state.",
+      "success-label": "Text for a successful command."
+    },
+    "slots": {},
+    "whenNotToUse": "accept shell input or present editable source.",
+    "whenToUse": "display live or completed output from a build, test or agent command."
   },
   "ki-textarea": {
     "description": "A token-styled multiline text field with native form semantics.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",

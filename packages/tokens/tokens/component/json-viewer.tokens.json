@@ -1,0 +1,16 @@
+{
+  "ki": {
+    "json-viewer": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.code.bg}",
+        "$description": "Viewer surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.code.fg}",
+        "$description": "Viewer text."
+      }
+    }
+  }
+}

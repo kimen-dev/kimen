@@ -1,0 +1,105 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+[part="frame"] {
+  padding: var(--ki-code-padding);
+  border: var(--ki-code-border-width) solid var(--ki-code-border);
+  border-radius: var(--ki-code-radius);
+  background: var(--ki-json-viewer-bg);
+  color: var(--ki-json-viewer-fg);
+}
+
+[part="header"],
+[part="row"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ki-layout-spacing-xs);
+}
+
+[part="header"] {
+  justify-content: space-between;
+  margin-block-end: var(--ki-layout-spacing-xs);
+  font-size: var(--ki-button-sm-font-size);
+  font-weight: var(--ki-typography-weight-body-semibold);
+}
+
+[part="row"] {
+  min-block-size: var(--ki-button-xs-height);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font: var(--ki-code-font-size) / var(--ki-code-line-height) var(--ki-code-font-family);
+  overflow-wrap: anywhere;
+}
+
+li > ul {
+  margin-inline-start: var(--ki-layout-spacing-xs);
+  padding-inline-start: var(--ki-layout-spacing-xs);
+  border-inline-start: var(--ki-code-border-width) solid var(--ki-code-border);
+}
+
+.disclosure {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ki-button-xs-radius);
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.disclosure:hover {
+  background: var(--ki-surface-hover-overlay);
+}
+
+.disclosure:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+}
+
+.disclosure ki-icon {
+  font-size: var(--ki-button-xs-icon-size);
+}
+
+.disclosure[aria-expanded="true"] ki-icon {
+  rotate: 90deg;
+}
+
+.disclosure[aria-expanded="false"]:dir(rtl) ki-icon {
+  scale: -1 1;
+}
+
+.key {
+  font-weight: var(--ki-typography-weight-body-semibold);
+}
+
+.summary {
+  color: var(--ki-code-comment);
+}
+
+.string {
+  color: var(--ki-code-string);
+}
+
+.number {
+  color: var(--ki-code-number);
+}
+
+.keyword {
+  color: var(--ki-code-keyword);
+}
+
+.clipboard {
+  display: inline-flex;
+  margin-inline-start: auto;
+}

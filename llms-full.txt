@@ -439,6 +439,102 @@ CSS custom properties:
 - `--ki-surface-special-light-s0-dark-s2`: semantic color for surface special light s0 dark s2. Default: `light-dark(var(--ki-surface-s0),var(--ki-surface-s2))`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
+### ki-artifact
+
+Frame a versioned artifact with preview, original source and host actions.
+
+When to use: present a generated page, document, chart or component that has revisions.
+When NOT to use: present a short source snippet or a file without preview controls.
+
+Examples:
+
+# ki-artifact examples
+
+Give the frame a heading and kind. Provide `srcdoc` for literal source, an HTTPS `src` for a sandboxed external preview, or use the preview slot for application-authored content. Respond to `ki-version-change` with the selected revision content. Handle `ki-copy`, `ki-download` and `ki-open` to integrate the controls with your application. The preview frame is titled and revision changes are announced.
+
+## Preview
+
+```html
+<ki-artifact heading="Launch week" kind="html" version="3" versions="3" srcdoc="&lt;h1&gt;Launch week&lt;/h1&gt;"><p slot="preview">Five new components, one a day.</p></ki-artifact>
+```
+
+## Code
+
+```html
+<ki-artifact heading="Launch week" kind="html" view="code" srcdoc="&lt;h1&gt;Launch week&lt;/h1&gt;"></ki-artifact>
+```
+
+## Empty
+
+```html
+<ki-artifact heading="Report"></ki-artifact>
+```
+
+Attributes:
+- `code-label` (string, default 'Code'): Label of the source option.
+- `copied-label` (string, default 'Copied'): Clipboard success announcement.
+- `copy-error-label` (string, default "Couldn't copy"): Clipboard failure announcement.
+- `copy-label` (string, default 'Copy code'): Name of the clipboard control.
+- `download-label` (string, default 'Download'): Name of the download control.
+- `empty-label` (string, default 'No content available'): Message when the selected pane has no supplied content.
+- `heading` (string, required, default ''): Artifact title displayed in the header and used to name the region.
+- `kind` (string, default ''): Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
+- `label` (string, default 'Artifact'): Localized name when the artifact has no heading.
+- `next-label` (string, default 'Next version'): Name of the next revision control.
+- `open-label` (string, default 'Open in a panel'): Name of the open control.
+- `preview-label` (string, default 'Preview'): Label of the preview option and prefix of the iframe title.
+- `previous-label` (string, default 'Previous version'): Name of the previous revision control.
+- `src` (string | undefined, URL): Optional HTTPS URL for a sandboxed preview.
+- `srcdoc` (string | undefined): Original source text, displayed literally in code and fallback preview.
+- `version` (number, default 1): Selected revision, starting at one. Changing revision asks the host to replace the content.
+- `version-label` (string, default 'Version {version} of {versions}'): Revision announcement template. Use {version} and {versions} for the numbers.
+- `versions` (number, default 1): Number of available revisions.
+- `view` ("code" | "preview", default 'preview'): Pane currently visible.
+- `view-label` (string, default 'Show'): Accessible name of the view selector.
+
+Slots:
+- `preview`: Application-authored preview content used in place of URL or text.
+
+Parts:
+- `body`: The preview or code pane.
+- `frame`: The outer artifact surface.
+- `header`: Type, title, version and controls.
+
+Events:
+- `ki-copy` (CustomEvent<KiArtifactAction & { value: string }>): Emitted after source is copied successfully.
+- `ki-download` (CustomEvent<KiArtifactAction>): Emitted when the reader requests a download of the selected revision.
+- `ki-open` (CustomEvent<KiArtifactAction>): Emitted when the reader requests opening the selected revision elsewhere.
+- `ki-version-change` (CustomEvent<KiArtifactAction>): Emitted when a reader chooses another revision. Supply updated content for that revision.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-artifact-bg`: Artifact surface. Default: `var(--ki-card-bg)`.
+- `--ki-artifact-fg`: Artifact text. Default: `var(--ki-card-fg)`.
+- `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
+- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-header-padding`: dimension used by the card component for header padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-code-bg`: Solid backing for the header and source. Default: `var(--ki-surface-s1)`.
+- `--ki-code-border`: Frame and header divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
+- `--ki-code-comment`: Supporting syntax ink for comments. Default: `var(--ki-text-supporting)`.
+- `--ki-code-fg`: Default source ink. Default: `var(--ki-text-high-em)`.
+- `--ki-code-font-family`: Typeface for source and line numbers. Default: `var(--ki-typography-family-mono)`.
+- `--ki-code-font-size`: Compact text size for caption and source. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-code-line-height`: Line box height for caption and source. Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-menu-max-block-size`: Maximum popup height, bounded by the viewport. Default: `var(--ki-menu-layout-block-max)`.
+- `--ki-surface-base`: Deprecated alias kept for pre-Fase-1 consumers; use ki.surface.s0. Default: onmars `light-dark(var(--ki-surface-s1),var(--ki-surface-s0))`, material3 `var(--ki-surface-s0)`.
+- `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+
 ### ki-audio
 
 A recording player with play, pause, a seek timeline, elapsed and total time, playback speed, mute, and an optional transcript link.
@@ -4031,6 +4127,112 @@ CSS custom properties:
 - `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
+### ki-diff
+
+Review line changes in a unified table or paired old and new columns.
+
+When to use: review a proposed edit to one text file.
+When NOT to use: display an entire source file or edit it inline.
+
+Examples:
+
+# ki-diff examples
+
+Provide `old` and `new` source or a single-file unified `patch` with hunk headers. Both layouts show the original and revised line numbers and label each addition or removal. Use the layout chooser to compare the revisions side by side or reveal folded context for more detail. Set `actions` to offer Accept and Reject and handle `ki-accept` and `ki-reject` in your application. For very large edits the comparison preserves common leading and trailing lines and shows the unmatched middle as a replacement.
+
+## Unified
+
+```html
+<ki-diff filename="palette.ts" old="const limit = 10;" new="const limit = 8;" actions></ki-diff>
+```
+
+## Split
+
+```html
+<ki-diff layout="split" filename="palette.ts" old="const limit = 10;" new="const limit = 8;"></ki-diff>
+```
+
+## Context
+
+```html
+<ki-diff old="old&#10;0&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;end" new="new&#10;0&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;end"></ki-diff>
+```
+
+## Empty
+
+```html
+<ki-diff></ki-diff>
+```
+
+## Invalid patch
+
+```html
+<ki-diff patch="invalid"></ki-diff>
+```
+
+Attributes:
+- `accept-label` (string, default 'Accept'): Label of the acceptance action.
+- `actions` (boolean, default false): Offer Accept and Reject decisions for the host to handle.
+- `added-label` (string, default 'Added'): Accessible label of an addition marker.
+- `change-label` (string, default 'Change'): Label for a column containing change markers.
+- `empty-label` (string, default 'No lines'): Message when neither source contains a line.
+- `filename` (string | undefined): File name displayed and reported with decisions.
+- `hide-context-label` (string, default 'Hide unchanged lines'): Label for folding an unchanged block again.
+- `invalid-patch-label` (string, default 'Invalid unified patch'): Message when the patch cannot be read.
+- `label` (string, default 'Changes'): Accessible name of the change table and scroll region.
+- `layout` ("split" | "unified", default 'unified'): Current table layout. Can be changed through the built-in layout chooser.
+- `layout-label` (string, default 'Layout'): Accessible name of the layout chooser.
+- `new` (string, default ''): Revised source text. Ignored when a patch is provided.
+- `new-line-label` (string, default 'New line'): Label for the revised line-number column.
+- `old` (string, default ''): Original source text. Ignored when a patch is provided.
+- `old-line-label` (string, default 'Old line'): Label for the original line-number column.
+- `patch` (string | undefined): An optional unified patch for a single file, including its hunk headers.
+- `reject-label` (string, default 'Reject'): Label of the rejection action.
+- `removed-label` (string, default 'Removed'): Accessible label of a removal marker.
+- `show-context-label` (string, default 'Show unchanged lines'): Label for revealing an unchanged block.
+- `source-label` (string, default 'Source'): Label for a column containing source.
+- `split-label` (string, default 'Split'): Label of the split option.
+- `unified-label` (string, default 'Unified'): Label of the unified option.
+
+Slots: none
+
+Parts:
+- `footer`: Accept and Reject controls.
+- `frame`: The diff surface.
+- `header`: Filename, change totals and layout chooser.
+- `scroll`: The named table scroll region.
+
+Events:
+- `ki-accept` (CustomEvent<{ filename?: string }>): Emitted when a reader accepts the proposed changes.
+- `ki-reject` (CustomEvent<{ filename?: string }>): Emitted when a reader rejects the proposed changes.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-code-border`: Frame and header divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
+- `--ki-code-font-family`: Typeface for source and line numbers. Default: `var(--ki-typography-family-mono)`.
+- `--ki-code-font-size`: Compact text size for caption and source. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-code-line-height`: Line box height for caption and source. Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-code-padding`: Inset of the source and leading caption edge. Default: `var(--ki-layout-spacing-xl)`.
+- `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
+- `--ki-diff-added-success-bg`: Added line surface. Default: `var(--ki-surface-success-tint)`.
+- `--ki-diff-added-success-fg`: Added line text. Default: `var(--ki-text-high-em)`.
+- `--ki-diff-bg`: Diff surface. Default: `var(--ki-code-bg)`.
+- `--ki-diff-fg`: Diff text. Default: `var(--ki-code-fg)`.
+- `--ki-diff-removed-danger-bg`: Removed line surface. Default: `var(--ki-surface-danger-tint)`.
+- `--ki-diff-removed-danger-fg`: Removed line text. Default: `var(--ki-text-high-em)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-sm`: The sm spacing step for a stack or grid gap. Default: `var(--ki-space-sm)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-menu-max-block-size`: Maximum popup height, bounded by the viewport. Default: `var(--ki-menu-layout-block-max)`.
+- `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
+- `--ki-text-success-high-em`: semantic color for text success high em. Default: `light-dark(var(--ki-color-success-700),var(--ki-color-success-300))`.
+- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+
 ### ki-divider
 
 A static, decorative rule that visually separates adjacent content.
@@ -4849,6 +5051,78 @@ CSS custom properties:
 - `--ki-feature-icon-xs-radius`: Corner radius of an extra-small square feature icon tile. Default: `var(--ki-corner-feature-tile-xs)`.
 - `--ki-feature-icon-xs-size`: Edge length of an extra-small feature icon tile. Default: `var(--ki-size-feature-tile-xs)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+
+### ki-file-tree
+
+Browse project paths with change badges and an optional source preview.
+
+When to use: inspect a set of files produced or changed by an agent.
+When NOT to use: browse a general hierarchy or compare two revisions of one file.
+
+Examples:
+
+# ki-file-tree examples
+
+Supply project-relative paths and optional change statuses through `files` or the serialized `files-json` attribute. Select a file to receive `ki-select` with its path. The file tree uses arrow keys to browse folders and Space or Enter to select a row. Set `preview` and provide file content for an inline code block, or supply an application preview in the named slot.
+
+## Preview
+
+```html
+<ki-file-tree selected="src/main.ts" preview files-json='[{"path":"src/main.ts","status":"modified","content":"const limit = 8;","highlight":"1"},{"path":"src/chart.ts","status":"added"},{"path":"README.md","status":"deleted"}]'></ki-file-tree>
+```
+
+## Collapsed
+
+```html
+<ki-file-tree files-json='[{"path":"src/main.ts"},{"path":"package.json"}]'></ki-file-tree>
+```
+
+## Empty
+
+```html
+<ki-file-tree files-json="[]"></ki-file-tree>
+```
+
+Attributes:
+- `added-label` (string, default 'Added'): Accessible status for added files.
+- `added-marker-label` (string, default 'A'): Visible glyph for added files.
+- `deleted-label` (string, default 'Deleted'): Accessible status for deleted files.
+- `deleted-marker-label` (string, default 'D'): Visible glyph for deleted files.
+- `empty-label` (string, default 'No files'): Message when there is no file to show.
+- `empty-preview-label` (string, default 'No preview available'): Message when the selected file has no supplied content.
+- `files-json` (string, required, default '[]'): Serialized array of file records with path, status, size and optional content, language or highlight.
+- `label` (string, default 'Project files'): Header and accessible tree name.
+- `modified-label` (string, default 'Modified'): Accessible status for modified files.
+- `modified-marker-label` (string, default 'M'): Visible glyph for modified files.
+- `preview` (boolean, default false): Displays the selected source or the named preview slot.
+- `preview-label` (string, default 'Preview'): Accessible name of the preview pane.
+- `selected` (string, default ''): Selected relative path.
+
+Slots:
+- `preview`: An optional application-provided preview of the selected file.
+
+Parts:
+- `files`: The file list and its header.
+- `frame`: The outer surface.
+- `preview`: The pane for selected file content.
+
+Events:
+- `ki-select` (CustomEvent<{ path: string }>): Emitted when the reader selects a file.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-code-border`: Frame and header divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
+- `--ki-code-padding`: Inset of the source and leading caption edge. Default: `var(--ki-layout-spacing-xl)`.
+- `--ki-file-tree-bg`: File browser surface. Default: `var(--ki-card-bg)`.
+- `--ki-file-tree-fg`: File browser text. Default: `var(--ki-card-fg)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-menu-max-block-size`: Maximum popup height, bounded by the viewport. Default: `var(--ki-menu-layout-block-max)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-file-upload
 
@@ -6095,6 +6369,93 @@ Other CSS custom properties:
 | — | — | readonly | `--ki-input-readonly-fg` | `var(--ki-text-high-em)` | color used by the input component for readonly foreground. |
 | — | — | readonly | `--ki-input-readonly-label-fg` | `var(--ki-text-supporting)` | Field label color when read-only. |
 | — | — | readonly | `--ki-input-readonly-placeholder-fg` | `var(--ki-text-supporting)` | Placeholder color while the field is read-only. Keep at least 4.5:1 contrast with the field fill. |
+
+### ki-json-viewer
+
+Inspect a JSON value with foldable branches, syntax colors and clipboard controls.
+
+When to use: inspect nested tool results or API responses.
+When NOT to use: display editable source or compare records in a table.
+
+Examples:
+
+# ki-json-viewer examples
+
+Use JSON Viewer for tool results and API responses. Pass a JSON value through the JavaScript `value` property, or pass serialized JSON through `json`. A direct child script with type `application/json` is also supported in authored HTML. The copy controls use JSON Pointer paths and serialize values as JSON. Branches show 25 children at a time and long strings reveal more on demand. Tab to a branch and press Enter or Space to toggle it.
+
+## Expanded
+
+```html
+<ki-json-viewer label="Tool result" expand="2" json='{"tool":"search","input":{"query":"form"},"count":3,"partial":false,"error":null}'></ki-json-viewer>
+```
+
+## Folded
+
+```html
+<ki-json-viewer label="Folded response" expand="0" json='[1,2,3]'></ki-json-viewer>
+```
+
+## Invalid
+
+```html
+<ki-json-viewer label="Invalid input" json="{"></ki-json-viewer>
+```
+
+## Large
+
+```html
+<ki-json-viewer label="Paged array" copyable="false" json='[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]'></ki-json-viewer>
+```
+
+Attributes:
+- `copied-label` (string, default 'Copied'): Clipboard success announcement.
+- `copy-error-label` (string, default "Couldn't copy"): Clipboard failure announcement.
+- `copy-label` (string, default 'Copy value'): Name for the whole-value and per-member copy controls.
+- `copy-path-label` (string, default 'Copy path'): Name for the JSON Pointer copy controls.
+- `copyable` (boolean, default true): Offer whole-value and per-member clipboard controls.
+- `expand` (number, default 1): Initially expanded levels, starting at the root.
+- `invalid-label` (string, default 'No valid JSON'): Message for invalid or missing JSON.
+- `json` (string | undefined, required): Serialized JSON input. Authored HTML may alternatively contain script[type="application/json"].
+- `label` (string, default 'JSON'): Visible header and accessible viewer name.
+- `more-label` (string, default 'Show more'): Label for progressive disclosure of a large value.
+- `root-label` (string, default 'Root'): Name for the root disclosure.
+
+Slots: none
+
+Parts:
+- `frame`: The viewer surface.
+- `header`: Title and whole-value copy control.
+- `row`: A value and its disclosure and clipboard controls.
+
+Events: none
+
+Methods: none
+
+CSS custom properties:
+- `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-icon-size`: Icon size at size xs (14px). Default: `var(--ki-space-2xl)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-code-border`: Frame and header divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
+- `--ki-code-comment`: Supporting syntax ink for comments. Default: `var(--ki-text-supporting)`.
+- `--ki-code-font-family`: Typeface for source and line numbers. Default: `var(--ki-typography-family-mono)`.
+- `--ki-code-font-size`: Compact text size for caption and source. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-code-keyword`: Syntax ink for keywords. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-code-line-height`: Line box height for caption and source. Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-code-number`: Syntax ink for numbers. Default: `var(--ki-text-warning-high-em)`.
+- `--ki-code-padding`: Inset of the source and leading caption edge. Default: `var(--ki-layout-spacing-xl)`.
+- `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
+- `--ki-code-string`: Syntax ink for strings. Default: `var(--ki-text-success-high-em)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-json-viewer-bg`: Viewer surface. Default: `var(--ki-code-bg)`.
+- `--ki-json-viewer-fg`: Viewer text. Default: `var(--ki-code-fg)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-link
 
@@ -11276,6 +11637,87 @@ Other CSS custom properties:
 | secondary | — | selected-rest | `--ki-tabs-secondary-selected-rest-fg` | `var(--ki-text-high-em)` | Selected secondary tab label foreground at rest. |
 | secondary | — | unselected-rest | `--ki-tabs-secondary-unselected-rest-bg` | onmars `var(--ki-transparent-inverse)`, material3 `var(--ki-surface-s0)` | Secondary tab background at rest. |
 | secondary | — | unselected-rest | `--ki-tabs-secondary-unselected-rest-fg` | `var(--ki-text-supporting)` | Secondary tab label foreground at rest. |
+
+### ki-terminal
+
+Read-only terminal transcript with a command, exit state and ANSI foreground colors.
+
+When to use: display live or completed output from a build, test or agent command.
+When NOT to use: accept shell input or present editable source.
+
+Examples:
+
+# ki-terminal examples
+
+Set `output` to multiline text in HTML or update the JavaScript `lines` array as output arrives. ANSI foreground colors map to the theme. The output is a named, keyboard-focusable region. Completion announces the exit status while the reader can inspect the transcript at their own pace. The copy button copies the command. Specify duration in milliseconds.
+
+## Success
+
+```html
+<ki-terminal command="npm run build" status="success" exit-code="0" duration="8400" output="Compiling&#10;Built the application."></ki-terminal>
+```
+
+## Running
+
+```html
+<ki-terminal command="npm test" output="Running tests…"></ki-terminal>
+```
+
+## Error
+
+```html
+<ki-terminal command="npm test" status="error" exit-code="1" output="&#27;[31mOne test failed.&#27;[0m"></ki-terminal>
+```
+
+Attributes:
+- `command` (string, required, default ''): Command shown in the header and available to copy.
+- `copied-label` (string, default 'Copied'): Clipboard success announcement.
+- `copy-error-label` (string, default "Couldn't copy"): Clipboard failure announcement.
+- `copy-label` (string, default 'Copy command'): Name of the copy control.
+- `duration` (number | undefined): Elapsed time in milliseconds.
+- `error-label` (string, default 'Failed'): Text for a failed command.
+- `exit-code` (number | undefined): Numeric exit status, when known.
+- `exit-label` (string, default 'Exit'): Prefix for the numeric exit code.
+- `label` (string, default 'Terminal'): Name of the frame.
+- `output` (string, default ''): Multiline transcript for HTML and catalog usage. The lines property takes precedence.
+- `output-label` (string, default 'Output'): Name of the scrollable transcript.
+- `running-label` (string, default 'Running'): Text for a running command.
+- `seconds-label` (string, default 's'): Unit for the displayed duration.
+- `status` ("error" | "running" | "success", default 'running'): Current execution state.
+- `success-label` (string, default 'Succeeded'): Text for a successful command.
+
+Slots: none
+
+Parts:
+- `frame`: The transcript surface.
+- `header`: The command, status and copy control.
+- `output`: The focusable scroll region.
+
+Events: none
+
+Methods: none
+
+CSS custom properties:
+- `--ki-code-border`: Frame and header divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
+- `--ki-code-comment`: Supporting syntax ink for comments. Default: `var(--ki-text-supporting)`.
+- `--ki-code-font-family`: Typeface for source and line numbers. Default: `var(--ki-typography-family-mono)`.
+- `--ki-code-font-size`: Compact text size for caption and source. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-code-function`: Syntax ink for function names. Default: `var(--ki-text-info-high-em)`.
+- `--ki-code-keyword`: Syntax ink for keywords. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-code-line-height`: Line box height for caption and source. Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-code-number`: Syntax ink for numbers. Default: `var(--ki-text-warning-high-em)`.
+- `--ki-code-padding`: Inset of the source and leading caption edge. Default: `var(--ki-layout-spacing-xl)`.
+- `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
+- `--ki-code-string`: Syntax ink for strings. Default: `var(--ki-text-success-high-em)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-sm`: The sm spacing step for a stack or grid gap. Default: `var(--ki-space-sm)`.
+- `--ki-menu-max-block-size`: Maximum popup height, bounded by the viewport. Default: `var(--ki-menu-layout-block-max)`.
+- `--ki-terminal-bg`: Transcript surface. Default: `var(--ki-code-bg)`.
+- `--ki-terminal-fg`: Transcript text. Default: `var(--ki-code-fg)`.
+- `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
 
 ### ki-textarea
 

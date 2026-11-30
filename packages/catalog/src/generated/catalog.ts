@@ -273,6 +273,125 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.";
       readonly whenToUse: "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling.";
     };
+    readonly "ki-artifact": {
+      readonly description: "Frame a versioned artifact with preview, original source and host actions.";
+      readonly events: {
+        readonly "ki-copy": "Emitted after source is copied successfully.";
+        readonly "ki-download": "Emitted when the reader requests a download of the selected revision.";
+        readonly "ki-open": "Emitted when the reader requests opening the selected revision elsewhere.";
+        readonly "ki-version-change": "Emitted when a reader chooses another revision. Supply updated content for that revision.";
+      };
+      readonly props: {
+        readonly "code-label": {
+          readonly type: "string";
+          readonly description: "Label of the source option.";
+          readonly default: "Code";
+        };
+        readonly "copied-label": {
+          readonly type: "string";
+          readonly description: "Clipboard success announcement.";
+          readonly default: "Copied";
+        };
+        readonly "copy-error-label": {
+          readonly type: "string";
+          readonly description: "Clipboard failure announcement.";
+          readonly default: "Couldn't copy";
+        };
+        readonly "copy-label": {
+          readonly type: "string";
+          readonly description: "Name of the clipboard control.";
+          readonly default: "Copy code";
+        };
+        readonly "download-label": {
+          readonly type: "string";
+          readonly description: "Name of the download control.";
+          readonly default: "Download";
+        };
+        readonly "empty-label": {
+          readonly type: "string";
+          readonly description: "Message when the selected pane has no supplied content.";
+          readonly default: "No content available";
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Artifact title displayed in the header and used to name the region.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly kind: {
+          readonly type: "string";
+          readonly description: "Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.";
+          readonly default: "";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Localized name when the artifact has no heading.";
+          readonly default: "Artifact";
+        };
+        readonly "next-label": {
+          readonly type: "string";
+          readonly description: "Name of the next revision control.";
+          readonly default: "Next version";
+        };
+        readonly "open-label": {
+          readonly type: "string";
+          readonly description: "Name of the open control.";
+          readonly default: "Open in a panel";
+        };
+        readonly "preview-label": {
+          readonly type: "string";
+          readonly description: "Label of the preview option and prefix of the iframe title.";
+          readonly default: "Preview";
+        };
+        readonly "previous-label": {
+          readonly type: "string";
+          readonly description: "Name of the previous revision control.";
+          readonly default: "Previous version";
+        };
+        readonly src: {
+          readonly type: "string";
+          readonly description: "Optional HTTPS URL for a sandboxed preview.";
+          readonly format: "url";
+        };
+        readonly srcdoc: {
+          readonly type: "string";
+          readonly description: "Original source text, displayed literally in code and fallback preview.";
+          readonly format: "text";
+        };
+        readonly version: {
+          readonly type: "number";
+          readonly description: "Selected revision, starting at one. Changing revision asks the host to replace the content.";
+          readonly default: 1;
+        };
+        readonly "version-label": {
+          readonly type: "string";
+          readonly description: "Revision announcement template. Use {version} and {versions} for the numbers.";
+          readonly default: "Version {version} of {versions}";
+        };
+        readonly versions: {
+          readonly type: "number";
+          readonly description: "Number of available revisions.";
+          readonly default: 1;
+        };
+        readonly view: {
+          readonly type: "enum";
+          readonly values: readonly ["code", "preview"];
+          readonly description: "Pane currently visible.";
+          readonly default: "preview";
+        };
+        readonly "view-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the view selector.";
+          readonly default: "Show";
+        };
+      };
+      readonly slots: {
+        readonly preview: "Application-authored preview content used in place of URL or text.";
+      };
+      readonly tag: "ki-artifact";
+      readonly whenNotToUse: "present a short source snippet or a file without preview controls.";
+      readonly whenToUse: "present a generated page, document, chart or component that has revisions.";
+    };
     readonly "ki-audio": {
       readonly description: "A recording player with play, pause, a seek timeline, elapsed and total time,\nplayback speed, mute, and an optional transcript link.";
       readonly events: {
@@ -1647,6 +1766,128 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "non-blocking feedback (`ki-alert`, `ki-toast`),\nsupplementary hints (`ki-tooltip`), multi-step flows that need their own\npage, menus, or pickers.";
       readonly whenToUse: "destructive confirmations, blocking choices, and brief\ncritical input that must be resolved before returning to the page. Always\nprovide a `heading`, place actions in the `footer` slot, wire each\ndismissal to `close()` or a close command, and in destructive confirmations put `autofocus` on\nthe least destructive action. Use `fullscreen=\"compact\"` for longer tasks\nthat need the whole window on compact screens.";
     };
+    readonly "ki-diff": {
+      readonly description: "Review line changes in a unified table or paired old and new columns.";
+      readonly events: {
+        readonly "ki-accept": "Emitted when a reader accepts the proposed changes.";
+        readonly "ki-reject": "Emitted when a reader rejects the proposed changes.";
+      };
+      readonly props: {
+        readonly "accept-label": {
+          readonly type: "string";
+          readonly description: "Label of the acceptance action.";
+          readonly default: "Accept";
+        };
+        readonly actions: {
+          readonly type: "boolean";
+          readonly description: "Offer Accept and Reject decisions for the host to handle.";
+          readonly default: false;
+        };
+        readonly "added-label": {
+          readonly type: "string";
+          readonly description: "Accessible label of an addition marker.";
+          readonly default: "Added";
+        };
+        readonly "change-label": {
+          readonly type: "string";
+          readonly description: "Label for a column containing change markers.";
+          readonly default: "Change";
+        };
+        readonly "empty-label": {
+          readonly type: "string";
+          readonly description: "Message when neither source contains a line.";
+          readonly default: "No lines";
+        };
+        readonly filename: {
+          readonly type: "string";
+          readonly description: "File name displayed and reported with decisions.";
+        };
+        readonly "hide-context-label": {
+          readonly type: "string";
+          readonly description: "Label for folding an unchanged block again.";
+          readonly default: "Hide unchanged lines";
+        };
+        readonly "invalid-patch-label": {
+          readonly type: "string";
+          readonly description: "Message when the patch cannot be read.";
+          readonly default: "Invalid unified patch";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Accessible name of the change table and scroll region.";
+          readonly default: "Changes";
+        };
+        readonly layout: {
+          readonly type: "enum";
+          readonly values: readonly ["split", "unified"];
+          readonly description: "Current table layout. Can be changed through the built-in layout chooser.";
+          readonly default: "unified";
+        };
+        readonly "layout-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the layout chooser.";
+          readonly default: "Layout";
+        };
+        readonly new: {
+          readonly type: "string";
+          readonly description: "Revised source text. Ignored when a patch is provided.";
+          readonly default: "";
+        };
+        readonly "new-line-label": {
+          readonly type: "string";
+          readonly description: "Label for the revised line-number column.";
+          readonly default: "New line";
+        };
+        readonly old: {
+          readonly type: "string";
+          readonly description: "Original source text. Ignored when a patch is provided.";
+          readonly default: "";
+        };
+        readonly "old-line-label": {
+          readonly type: "string";
+          readonly description: "Label for the original line-number column.";
+          readonly default: "Old line";
+        };
+        readonly patch: {
+          readonly type: "string";
+          readonly description: "An optional unified patch for a single file, including its hunk headers.";
+        };
+        readonly "reject-label": {
+          readonly type: "string";
+          readonly description: "Label of the rejection action.";
+          readonly default: "Reject";
+        };
+        readonly "removed-label": {
+          readonly type: "string";
+          readonly description: "Accessible label of a removal marker.";
+          readonly default: "Removed";
+        };
+        readonly "show-context-label": {
+          readonly type: "string";
+          readonly description: "Label for revealing an unchanged block.";
+          readonly default: "Show unchanged lines";
+        };
+        readonly "source-label": {
+          readonly type: "string";
+          readonly description: "Label for a column containing source.";
+          readonly default: "Source";
+        };
+        readonly "split-label": {
+          readonly type: "string";
+          readonly description: "Label of the split option.";
+          readonly default: "Split";
+        };
+        readonly "unified-label": {
+          readonly type: "string";
+          readonly description: "Label of the unified option.";
+          readonly default: "Unified";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-diff";
+      readonly whenNotToUse: "display an entire source file or edit it inline.";
+      readonly whenToUse: "review a proposed edit to one text file.";
+    };
     readonly "ki-divider": {
       readonly description: "A static, decorative rule that visually separates adjacent content.";
       readonly events: {};
@@ -1937,6 +2178,86 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-feature-icon";
       readonly whenNotToUse: "For an action (use ki-icon-button), a status (use ki-badge),\nor the sole label of a section.";
       readonly whenToUse: "Place a decorative icon beside the visible heading of a feature,\nempty state or settings section. The heading carries the meaning.";
+    };
+    readonly "ki-file-tree": {
+      readonly description: "Browse project paths with change badges and an optional source preview.";
+      readonly events: {
+        readonly "ki-select": "Emitted when the reader selects a file.";
+      };
+      readonly props: {
+        readonly "added-label": {
+          readonly type: "string";
+          readonly description: "Accessible status for added files.";
+          readonly default: "Added";
+        };
+        readonly "added-marker-label": {
+          readonly type: "string";
+          readonly description: "Visible glyph for added files.";
+          readonly default: "A";
+        };
+        readonly "deleted-label": {
+          readonly type: "string";
+          readonly description: "Accessible status for deleted files.";
+          readonly default: "Deleted";
+        };
+        readonly "deleted-marker-label": {
+          readonly type: "string";
+          readonly description: "Visible glyph for deleted files.";
+          readonly default: "D";
+        };
+        readonly "empty-label": {
+          readonly type: "string";
+          readonly description: "Message when there is no file to show.";
+          readonly default: "No files";
+        };
+        readonly "empty-preview-label": {
+          readonly type: "string";
+          readonly description: "Message when the selected file has no supplied content.";
+          readonly default: "No preview available";
+        };
+        readonly "files-json": {
+          readonly type: "string";
+          readonly description: "Serialized array of file records with path, status, size and optional content, language or highlight.";
+          readonly default: "[]";
+          readonly required: true;
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Header and accessible tree name.";
+          readonly default: "Project files";
+        };
+        readonly "modified-label": {
+          readonly type: "string";
+          readonly description: "Accessible status for modified files.";
+          readonly default: "Modified";
+        };
+        readonly "modified-marker-label": {
+          readonly type: "string";
+          readonly description: "Visible glyph for modified files.";
+          readonly default: "M";
+        };
+        readonly preview: {
+          readonly type: "boolean";
+          readonly description: "Displays the selected source or the named preview slot.";
+          readonly default: false;
+        };
+        readonly "preview-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the preview pane.";
+          readonly default: "Preview";
+        };
+        readonly selected: {
+          readonly type: "string";
+          readonly description: "Selected relative path.";
+          readonly default: "";
+        };
+      };
+      readonly slots: {
+        readonly preview: "An optional application-provided preview of the selected file.";
+      };
+      readonly tag: "ki-file-tree";
+      readonly whenNotToUse: "browse a general hierarchy or compare two revisions of one file.";
+      readonly whenToUse: "inspect a set of files produced or changed by an agent.";
     };
     readonly "ki-file-upload": {
       readonly description: "A form-associated picker and drop zone with local selection validation and a\nlist of file upload outcomes.";
@@ -2475,6 +2796,71 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-input";
       readonly whenNotToUse: "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.";
       readonly whenToUse: "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose.";
+    };
+    readonly "ki-json-viewer": {
+      readonly description: "Inspect a JSON value with foldable branches, syntax colors and clipboard controls.";
+      readonly events: {};
+      readonly props: {
+        readonly "copied-label": {
+          readonly type: "string";
+          readonly description: "Clipboard success announcement.";
+          readonly default: "Copied";
+        };
+        readonly "copy-error-label": {
+          readonly type: "string";
+          readonly description: "Clipboard failure announcement.";
+          readonly default: "Couldn't copy";
+        };
+        readonly "copy-label": {
+          readonly type: "string";
+          readonly description: "Name for the whole-value and per-member copy controls.";
+          readonly default: "Copy value";
+        };
+        readonly "copy-path-label": {
+          readonly type: "string";
+          readonly description: "Name for the JSON Pointer copy controls.";
+          readonly default: "Copy path";
+        };
+        readonly copyable: {
+          readonly type: "boolean";
+          readonly description: "Offer whole-value and per-member clipboard controls.";
+          readonly default: true;
+        };
+        readonly expand: {
+          readonly type: "number";
+          readonly description: "Initially expanded levels, starting at the root.";
+          readonly default: 1;
+        };
+        readonly "invalid-label": {
+          readonly type: "string";
+          readonly description: "Message for invalid or missing JSON.";
+          readonly default: "No valid JSON";
+        };
+        readonly json: {
+          readonly type: "string";
+          readonly description: "Serialized JSON input. Authored HTML may alternatively contain script[type=\"application/json\"].";
+          readonly required: true;
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Visible header and accessible viewer name.";
+          readonly default: "JSON";
+        };
+        readonly "more-label": {
+          readonly type: "string";
+          readonly description: "Label for progressive disclosure of a large value.";
+          readonly default: "Show more";
+        };
+        readonly "root-label": {
+          readonly type: "string";
+          readonly description: "Name for the root disclosure.";
+          readonly default: "Root";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-json-viewer";
+      readonly whenNotToUse: "display editable source or compare records in a table.";
+      readonly whenToUse: "inspect nested tool results or API responses.";
     };
     readonly "ki-link": {
       readonly description: "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.";
@@ -4614,6 +5000,91 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-tabs";
       readonly whenNotToUse: "selecting form values\n(use `ki-radio-group`), page navigation (use links), step flows, or\nstandalone `ki-tab` / `ki-tab-panel` children outside this group.";
       readonly whenToUse: "switch between small sets of peer views inside the same page,\nwith one visible panel at a time. Use primary for the screen-level group\nand secondary inside content.";
+    };
+    readonly "ki-terminal": {
+      readonly description: "Read-only terminal transcript with a command, exit state and ANSI foreground colors.";
+      readonly events: {};
+      readonly props: {
+        readonly command: {
+          readonly type: "string";
+          readonly description: "Command shown in the header and available to copy.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly "copied-label": {
+          readonly type: "string";
+          readonly description: "Clipboard success announcement.";
+          readonly default: "Copied";
+        };
+        readonly "copy-error-label": {
+          readonly type: "string";
+          readonly description: "Clipboard failure announcement.";
+          readonly default: "Couldn't copy";
+        };
+        readonly "copy-label": {
+          readonly type: "string";
+          readonly description: "Name of the copy control.";
+          readonly default: "Copy command";
+        };
+        readonly duration: {
+          readonly type: "number";
+          readonly description: "Elapsed time in milliseconds.";
+        };
+        readonly "error-label": {
+          readonly type: "string";
+          readonly description: "Text for a failed command.";
+          readonly default: "Failed";
+        };
+        readonly "exit-code": {
+          readonly type: "number";
+          readonly description: "Numeric exit status, when known.";
+        };
+        readonly "exit-label": {
+          readonly type: "string";
+          readonly description: "Prefix for the numeric exit code.";
+          readonly default: "Exit";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Name of the frame.";
+          readonly default: "Terminal";
+        };
+        readonly output: {
+          readonly type: "string";
+          readonly description: "Multiline transcript for HTML and catalog usage. The lines property takes precedence.";
+          readonly default: "";
+        };
+        readonly "output-label": {
+          readonly type: "string";
+          readonly description: "Name of the scrollable transcript.";
+          readonly default: "Output";
+        };
+        readonly "running-label": {
+          readonly type: "string";
+          readonly description: "Text for a running command.";
+          readonly default: "Running";
+        };
+        readonly "seconds-label": {
+          readonly type: "string";
+          readonly description: "Unit for the displayed duration.";
+          readonly default: "s";
+        };
+        readonly status: {
+          readonly type: "enum";
+          readonly values: readonly ["error", "running", "success"];
+          readonly description: "Current execution state.";
+          readonly default: "running";
+        };
+        readonly "success-label": {
+          readonly type: "string";
+          readonly description: "Text for a successful command.";
+          readonly default: "Succeeded";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-terminal";
+      readonly whenNotToUse: "accept shell input or present editable source.";
+      readonly whenToUse: "display live or completed output from a build, test or agent command.";
     };
     readonly "ki-textarea": {
       readonly description: "A token-styled multiline text field with native form semantics.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.";

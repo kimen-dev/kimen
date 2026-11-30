@@ -1,0 +1,13 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-diff" />
+
+# ki-diff
+
+Provide `old` and `new` source or a single-file unified `patch` with hunk headers. Both layouts show the original and revised line numbers and label each addition or removal. Use the layout chooser to compare the revisions side by side or reveal folded context for more detail. Set `actions` to offer Accept and Reject and handle `ki-accept` and `ki-reject` in your application. For very large edits the comparison preserves common leading and trailing lines and shows the unmatched middle as a replacement.
+
+```html
+<ki-diff filename="palette.ts" old="const limit = 10;" new="const limit = 8;" actions></ki-diff>
+```
+
+Use `--ki-diff-bg` and `--ki-diff-fg` to theme the viewer surface and text.

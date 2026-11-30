@@ -1,0 +1,16 @@
+{
+  "ki": {
+    "terminal": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.code.bg}",
+        "$description": "Transcript surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.code.fg}",
+        "$description": "Transcript text."
+      }
+    }
+  }
+}
