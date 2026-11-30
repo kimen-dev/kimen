@@ -60,6 +60,7 @@ export const componentFamilies = [
     components: [
       'breadcrumb',
       'breadcrumb-item',
+      'conversation-list',
       'indicator',
       'link',
       'mobile-nav',
@@ -83,8 +84,12 @@ export const componentFamilies = [
     components: [
       'ai-label',
       'alert',
+      'checkpoint',
+      'context-meter',
       'empty-state',
       'note',
+      'plan',
+      'plan-step',
       'progress',
       'reasoning',
       'skeleton',
@@ -125,6 +130,7 @@ export const componentFamilies = [
       'conversation',
       'counter',
       'feature-icon',
+      'file-card',
       'format-date',
       'format-number',
       'icon',
