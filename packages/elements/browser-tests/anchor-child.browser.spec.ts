@@ -24,10 +24,11 @@ import {
 const browserCommands = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+  ariaSnapshotByRole: (role: 'list', name: string) => Promise<string>;
 };
 
-const completedAccount =
-  'Account<span style="position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">, Completed</span>';
+const authoredStepper =
+  '<ki-stepper label="Setup" orientation="vertical"><ki-step state="done" href="#generated"><a href="#account">Account</a></ki-step><ki-step state="current">Review</ki-step></ki-stepper>';
 
 const cases = [
   {
@@ -44,12 +45,12 @@ const cases = [
   {
     tag: 'ki-step',
     scenarios: ['S13', 'S14', 'S15', 'S16', 'S17'],
-    markup: `<ki-stepper label="Setup" orientation="vertical"><ki-step state="done" href="#generated"><a href="#account">${completedAccount}</a></ki-step><ki-step state="current">Review</ki-step></ki-stepper>`,
+    markup: authoredStepper,
     generated:
       '<ki-stepper label="Setup" orientation="vertical"><ki-step state="done" href="#account">Account</ki-step><ki-step state="current">Review</ki-step></ki-stepper>',
     surfaceOwner: 'ki-stepper',
     surfacePart: 'title',
-    name: 'Account, Completed',
+    name: 'Account',
     href: '#account',
   },
   {
@@ -160,14 +161,13 @@ afterEach(() => {
 for (const testCase of cases) {
   const { tag, scenarios, markup, generated, name, href, surfaceOwner, surfacePart } = testCase;
   const menu = tag === 'ki-fab-menu-item';
-  const linkName = tag === 'ki-step' ? /^Account\s*, Completed$/u : name;
 
   describe(tag, () => {
     it(`${scenarios[0]} keeps the authored node and URL as the activation target`, async () => {
       const fixture = await mount(markup);
       if (menu) await page.getByRole('button', { name: 'Create' }).click();
       const anchor = anchorIn(fixture, href);
-      const link = page.getByRole(menu ? 'menuitem' : 'link', { name: linkName, exact: true });
+      const link = page.getByRole(menu ? 'menuitem' : 'link', { name, exact: true });
       expect(link.element()).toBe(anchor);
       const clicks = recordedClick(fixture, anchor);
       // The card and source surfaces also activate at their chrome edges.
@@ -234,7 +234,7 @@ for (const testCase of cases) {
           try {
             if (menu) await page.getByRole('button', { name: 'Create' }).click();
             const link = page.getByRole(menu ? 'menuitem' : 'link', {
-              name: linkName,
+              name,
               exact: true,
             });
             expect(link.element()).toBe(anchorIn(fixture, href));
@@ -271,7 +271,12 @@ for (const testCase of cases) {
               ? anchorIn(fixture, href)
               : (page
                   .getByRole(menu ? 'menuitem' : 'link', {
-                    name: tag === 'ki-pagination' ? 'Next page' : linkName,
+                    name:
+                      tag === 'ki-pagination'
+                        ? 'Next page'
+                        : tag === 'ki-step'
+                          ? /^Account\s*, Completed$/u
+                          : name,
                     exact: true,
                   })
                   .element() as HTMLElement);
@@ -367,20 +372,20 @@ for (const testCase of cases) {
       fallbackTitle.remove();
       host.append(...links);
       await expect
-        .element(page.getByRole(menu ? 'menuitem' : 'link', { name: linkName, exact: true }))
+        .element(page.getByRole(menu ? 'menuitem' : 'link', { name, exact: true }))
         .toBeVisible();
       anchor.removeAttribute('href');
       await expect
         .poll(() =>
           page
-            .getByRole(menu ? 'menuitem' : 'link', { name: linkName, exact: true })
+            .getByRole(menu ? 'menuitem' : 'link', { name, exact: true })
             .elements()
             .includes(anchor),
         )
         .toBe(false);
       anchor.setAttribute('href', href);
       await expect
-        .element(page.getByRole(menu ? 'menuitem' : 'link', { name: linkName, exact: true }))
+        .element(page.getByRole(menu ? 'menuitem' : 'link', { name, exact: true }))
         .toBeVisible();
     });
 
@@ -478,6 +483,14 @@ it('S13 matches the href card height and title typography with a heading in the 
   } finally {
     removeBase();
   }
+});
+
+it('S15 exposes the authored step name and one following state in reading order', async () => {
+  await mount(authoredStepper);
+  await expect.element(page.getByRole('link', { name: 'Account', exact: true })).toBeVisible();
+  const snapshot = await browserCommands.ariaSnapshotByRole('list', 'Setup');
+  expect(snapshot).toMatch(/link "Account"[\s\S]*Completed[\s\S]*Review/u);
+  expect(snapshot.match(/Completed/gu)).toHaveLength(1);
 });
 
 it('S15 activates a footer button without following the authored card link', async () => {
