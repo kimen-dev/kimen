@@ -62451,6 +62451,11 @@
       "docstring": "",
       "path": "src/components/ki-input/ki-input.tsx"
     },
+    "src/components/ki-lightbox/ki-lightbox.tsx::KiLightboxImage": {
+      "declaration": "export interface KiLightboxImage {\n  src: string;\n  alt: string;\n  caption?: string | undefined;\n}",
+      "docstring": "",
+      "path": "src/components/ki-lightbox/ki-lightbox.tsx"
+    },
     "src/components/ki-link/ki-link.tsx::KiLinkVariant": {
       "declaration": "export type KiLinkVariant = 'primary' | 'neutral';",
       "docstring": "",
@@ -62760,11 +62765,6 @@
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
       "path": "src/components/ki-combobox/ki-combobox.options.ts"
-    },
-    "src/components/ki-lightbox/ki-lightbox.tsx::KiLightboxImage": {
-      "declaration": "export interface KiLightboxImage {\n  src: string;\n  alt: string;\n  caption?: string | undefined;\n}",
-      "docstring": "",
-      "path": "src/components/ki-lightbox/ki-lightbox.tsx"
     },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",
