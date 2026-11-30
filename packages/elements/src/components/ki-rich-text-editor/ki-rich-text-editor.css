@@ -16,12 +16,6 @@
   font-family: var(--ki-typography-family-body);
 }
 
-@media (pointer: coarse) {
-  :host {
-    --_ki-editor-target-min: max(var(--ki-density-target-min), var(--ki-layout-touch-target));
-  }
-}
-
 :host([hidden]) {
   display: none;
 }
@@ -46,18 +40,6 @@
   color: var(--_ki-editor-fg);
   border: var(--ki-textarea-border-width) solid var(--_ki-editor-border);
   border-radius: var(--ki-rich-text-editor-radius);
-}
-
-@media (hover: hover) {
-  :host(:not(:disabled, [readonly], :state(user-invalid))) [part="field"]:hover {
-    --_ki-editor-border: var(--ki-textarea-hover-border);
-  }
-}
-
-[part="field"]:focus-within {
-  outline: var(--ki-textarea-focus-ring-width) solid var(--ki-textarea-focus-ring-color);
-  outline-offset: var(--ki-textarea-focus-ring-offset);
-  box-shadow: var(--ki-textarea-focus-ring-shadow);
 }
 
 :host([readonly]) {
@@ -108,20 +90,24 @@
   border-inline-start: var(--ki-divider-thickness) solid var(--ki-divider-color);
 }
 
+button,
+.address input {
+  min-block-size: var(--_ki-editor-control-size);
+  padding-inline: var(--ki-layout-spacing-xl);
+  font: inherit;
+}
+
 button {
   --_ki-editor-button-hover: var(--ki-button-quaternary-neutral-hover-bg);
   --_ki-editor-button-active: var(--ki-button-quaternary-neutral-active-bg);
 
   display: inline-grid;
   place-items: center;
-  min-block-size: var(--_ki-editor-control-size);
   min-inline-size: var(--_ki-editor-target-min);
   border: 0;
   border-radius: var(--ki-button-sm-radius);
-  padding-inline: var(--ki-layout-spacing-xl);
   background-color: var(--ki-button-quaternary-neutral-rest-bg);
   color: var(--ki-button-quaternary-neutral-rest-fg);
-  font: inherit;
   font-size: var(--ki-button-sm-font-size);
   font-weight: var(--ki-button-font-weight);
 }
@@ -131,21 +117,7 @@ button:disabled {
   color: var(--ki-button-quaternary-neutral-disabled-fg);
 }
 
-button:focus-visible {
-  outline: var(--ki-textarea-focus-ring-width) solid var(--ki-textarea-focus-ring-color);
-  outline-offset: var(--ki-textarea-focus-ring-offset);
-  box-shadow: var(--ki-textarea-focus-ring-shadow);
-}
-
-button:enabled:hover {
-  background-color: var(--_ki-editor-button-hover);
-}
-
-button:enabled:is(:active, [data-ki-pressed]) {
-  background-color: var(--_ki-editor-button-active);
-}
-
-button.tool {
+.tool {
   inline-size: var(--_ki-editor-control-size);
   padding: 0;
 }
@@ -155,24 +127,35 @@ button.tool {
   block-size: var(--ki-button-sm-icon-size);
 }
 
-button.tool[aria-pressed="true"]:enabled {
+.tool[aria-pressed="true"]:enabled {
   border-radius: var(--ki-button-toggle-selected-radius);
   background-color: var(--ki-icon-button-quaternary-selected-bg);
   color: var(--ki-icon-button-quaternary-selected-fg);
 }
 
-button.tool[aria-pressed="true"]:enabled:hover {
-  background-image: linear-gradient(
-    var(--ki-surface-hover-overlay),
-    var(--ki-surface-hover-overlay)
-  );
-}
+@media (hover: hover) {
+  :host(:not(:disabled, [readonly], :state(user-invalid))) [part="field"]:hover {
+    --_ki-editor-border: var(--ki-textarea-hover-border);
+  }
 
-button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
-  background-image: linear-gradient(
-    var(--ki-button-primary-active-overlay),
-    var(--ki-button-primary-active-overlay)
-  );
+  button:enabled:hover {
+    background-color: var(--_ki-editor-button-hover);
+  }
+
+  .tool[aria-pressed="true"]:enabled:hover {
+    background-image: linear-gradient(
+      var(--ki-surface-hover-overlay),
+      var(--ki-surface-hover-overlay)
+    );
+  }
+
+  :host([readonly]) [part="editor"] a:hover {
+    color: var(--ki-link-hover-fg);
+  }
+
+  .address input:hover {
+    border-color: var(--ki-input-hover-border);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -190,7 +173,7 @@ button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
 }
 
 @media (forced-colors: active) {
-  button.tool[aria-pressed="true"]:enabled:not(:focus-visible) {
+  .tool[aria-pressed="true"]:enabled:not(:focus-visible) {
     outline: var(--ki-outline-hairline-width) solid Highlight;
   }
 }
@@ -207,12 +190,6 @@ button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
   line-height: var(--ki-textarea-line-height);
   font-weight: var(--ki-textarea-font-weight);
   outline: none;
-}
-
-@media (pointer: coarse) {
-  [part="editor"] {
-    font-size: var(--ki-textarea-font-size-touch);
-  }
 }
 
 [part="editor"][data-empty]::before {
@@ -257,12 +234,6 @@ button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
 
 [part="editor"] a {
   color: var(--ki-link-fg);
-}
-
-@media (hover: hover) {
-  :host([readonly]) [part="editor"] a:hover {
-    color: var(--ki-link-hover-fg);
-  }
 }
 
 :host(:disabled) [part="editor"] :is(a, blockquote, code) {
@@ -322,25 +293,24 @@ button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
 .address input {
   box-sizing: border-box;
   min-inline-size: 0;
-  min-block-size: var(--_ki-editor-control-size);
-  padding-inline: var(--ki-layout-spacing-xl);
   border: var(--ki-input-border-width) solid var(--ki-input-rest-border);
   border-radius: var(--ki-button-sm-radius);
   background-color: var(--ki-input-rest-bg);
   color: var(--ki-input-rest-fg);
-  font: inherit;
   font-size: var(--ki-input-font-size);
   font-weight: var(--ki-input-font-weight);
   line-height: var(--ki-input-line-height);
 }
 
-@media (hover: hover) {
-  .address input:hover {
-    border-color: var(--ki-input-hover-border);
-  }
-}
-
 @media (pointer: coarse) {
+  :host {
+    --_ki-editor-target-min: max(var(--ki-density-target-min), var(--ki-layout-touch-target));
+  }
+
+  [part="editor"] {
+    font-size: var(--ki-textarea-font-size-touch);
+  }
+
   .address input {
     font-size: var(--ki-input-font-size-touch);
   }
@@ -364,9 +334,22 @@ button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
   position: absolute;
 }
 
+[part="field"]:focus-within,
+button:focus-visible,
 .address input:focus-visible,
 :host([readonly]) [part="editor"] a:focus-visible {
   outline: var(--ki-textarea-focus-ring-width) solid var(--ki-textarea-focus-ring-color);
   outline-offset: var(--ki-textarea-focus-ring-offset);
   box-shadow: var(--ki-textarea-focus-ring-shadow);
+}
+
+button:enabled:is(:active, [data-ki-pressed]) {
+  background-color: var(--_ki-editor-button-active);
+}
+
+.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
+  background-image: linear-gradient(
+    var(--ki-button-primary-active-overlay),
+    var(--ki-button-primary-active-overlay)
+  );
 }

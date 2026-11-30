@@ -42,7 +42,7 @@ export function ends({ anchor, focus }: Span): [Point, Point] {
     : [focus, anchor];
 }
 
-export function blockLength(block: Block): number {
+function blockLength(block: Block): number {
   return block.runs.reduce((length, run) => length + run.text.length, 0);
 }
 
