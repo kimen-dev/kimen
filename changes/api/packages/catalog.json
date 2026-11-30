@@ -85,7 +85,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type ChartPropShape = {\n    type: 'string';\n    enum?: readonly string[];\n    pattern?: string;\n} | {\n    type: 'number' | 'integer';\n    minimum?: number;\n    maximum?: number;\n} | {\n    type: 'boolean' | 'null';\n} | {\n    type: 'array';\n    items: ChartPropShape;\n    minItems?: number;\n} | {\n    type: 'object';\n    properties: Record<string, ChartPropShape>;\n    required: readonly string[];\n    additionalProperties: false | ChartPropShape;\n} | {\n    anyOf: readonly ChartPropShape[];\n};"
+          "signature": "export type ChartPropShape = {\n    type: 'string';\n    enum?: readonly string[];\n    pattern?: string;\n} | {\n    type: 'number' | 'integer';\n    minimum?: number;\n    maximum?: number;\n} | {\n    type: 'boolean' | 'null';\n} | {\n    type: 'array';\n    items: ChartPropShape;\n    minItems?: number;\n} | {\n    type: 'object';\n    properties: Record<string, ChartPropShape>;\n    required: readonly string[];\n    additionalProperties: false | ChartPropShape;\n    propertyNames?: ChartPropShape;\n    minProperties?: number;\n} | {\n    anyOf: readonly ChartPropShape[];\n};"
         },
         "DEFAULT_LIVE_BATCH_BUDGETS": {
           "kinds": [
