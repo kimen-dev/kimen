@@ -11,7 +11,7 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 6466,
+      "raw": 7473,
       "gzip": 1707,
       "brotli": 1224
     },
@@ -21,13 +21,22 @@
       "brotli": 1455
     },
     "tokenStylesheets": {
-      "onmars": 169
+      "onmars": 169,
+      "base": 50
     },
     "mcpAppsData": {
-      "raw": 92
+      "raw": 297
     },
     "mcpAppsForm": {
-      "raw": 92
+      "raw": 297
+    },
+    "pages": {
+      "button": 39,
+      "tenComponents": 37
+    },
+    "fullSheetPages": {
+      "button": 31,
+      "tenComponents": 31
     }
   }
 }
