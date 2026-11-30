@@ -82,6 +82,15 @@ test('unregistered ki-link anchors use tokenized underline geometry and honor ho
   );
 });
 
+test('the page stylesheet sizes and spaces an icon inside an authored ki-link anchor', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const icon = css.match(/:where\(ki-link > a\[href\] > ki-icon\)\s*\{([^}]+)\}/u)?.[1];
+  assert.ok(icon, 'The page stylesheet styles icons inside authored anchors');
+  assert.match(icon, /font-size: var\(--ki-link-icon-size\)/u);
+  assert.match(icon, /margin-inline-start: var\(--ki-link-icon-gap\)/u);
+});
+
 /** A composition as the emitter sees it: name -> emitted expression + resolved value. */
 const composition = (entries) =>
   new Map(

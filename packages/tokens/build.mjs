@@ -357,6 +357,12 @@ const pageContractCss = `:root {
   }
 }
 
+:where(ki-link > a[href] > ki-icon) {
+  font-size: var(--ki-link-icon-size);
+  margin-inline-start: var(--ki-link-icon-gap);
+  vertical-align: middle;
+}
+
 :where(ki-confirmation > dl:has(> dt)) {
   display: grid;
   grid-template-columns: fit-content(50%) minmax(0, 1fr);

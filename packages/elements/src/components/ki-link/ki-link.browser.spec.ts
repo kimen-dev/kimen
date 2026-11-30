@@ -489,3 +489,24 @@ it('S18 switches when a direct child gains or loses href and when it is removed'
     .toBeVisible();
   await anchor();
 });
+
+it('gives a ki-icon inside an authored anchor the same size and gap as the end slot', async () => {
+  await media.emulateReducedMotion('reduce');
+  try {
+    fixture.innerHTML = `<div style="--ki-link-icon-size: 20px; --ki-link-icon-gap: 6px">
+      <ki-link href="#catalog">Catalog <ki-icon slot="end" name="arrow-right"></ki-icon></ki-link>
+      <ki-link><a href="#catalog">Catalog <ki-icon name="arrow-right"></ki-icon></a></ki-link>
+    </div>`;
+    const authored = fixture.querySelector('ki-link > a > ki-icon');
+    const end = fixture.querySelector('ki-link > ki-icon');
+    const ink = (icon: typeof authored) => ({
+      width: icon?.shadowRoot?.querySelector('svg')?.getBoundingClientRect().width,
+      gap: icon && getComputedStyle(icon).marginInlineStart,
+      alignment: icon && getComputedStyle(icon).verticalAlign,
+    });
+    await expect.poll(() => ink(end)).toEqual({ width: 20, gap: '6px', alignment: 'middle' });
+    await expect.poll(() => ink(authored)).toEqual(ink(end));
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});
