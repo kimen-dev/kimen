@@ -84,40 +84,43 @@ function outcome(host: HTMLElement): string | undefined {
   return part(host, 'icon').querySelector('ki-icon')?.name;
 }
 
-it.each(['onmars', 'material3'])('S11 matches quaternary paint by default in %s', async (theme) => {
-  await browser.emulateReducedMotion('reduce');
+async function expectPaintWithReducedMotion(name: string): Promise<void> {
+  const copy = page.getByRole('button', { name });
+  const reference = page.getByRole('button', { name: 'Reference' });
+  await expect.element(copy).toBeVisible();
+  await expect.element(reference).toBeVisible();
+  const controls = [copy.element(), reference.element()];
+  const durations = () => controls.map((control) => getComputedStyle(control).transitionDuration);
+  // WebKit must have resolved both shadow styles before the preference changes.
+  durations();
   try {
-    fixture.setAttribute('data-ki-theme', theme);
+    await browser.emulateReducedMotion('reduce');
+    await expect.poll(durations).toEqual(['0s', '0s']);
+    await expectMatchingButtonPaint(copy, reference);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+}
+
+it.each(['onmars', 'material3'])('S11 matches quaternary paint by default in %s', async (theme) => {
+  fixture.setAttribute('data-ki-theme', theme);
+  try {
     await mount(
       '<ki-copy-button value="invite" label="Copy invite link"></ki-copy-button>' +
         '<ki-button variant="quaternary">Reference</ki-button>',
     );
-
-    await expectMatchingButtonPaint(
-      page.getByRole('button', { name: 'Copy invite link' }),
-      page.getByRole('button', { name: 'Reference' }),
-    );
+    await expectPaintWithReducedMotion('Copy invite link');
   } finally {
     fixture.removeAttribute('data-ki-theme');
-    await browser.emulateReducedMotion(null);
   }
 });
 
 it('uses ghost paint when explicitly requested', async () => {
-  await browser.emulateReducedMotion('reduce');
-  try {
-    await mount(
-      '<ki-copy-button value="invite" variant="ghost"></ki-copy-button>' +
-        '<ki-button variant="ghost">Reference</ki-button>',
-    );
-
-    await expectMatchingButtonPaint(
-      page.getByRole('button', { name: 'Copy' }),
-      page.getByRole('button', { name: 'Reference' }),
-    );
-  } finally {
-    await browser.emulateReducedMotion(null);
-  }
+  await mount(
+    '<ki-copy-button value="invite" variant="ghost"></ki-copy-button>' +
+      '<ki-button variant="ghost">Reference</ki-button>',
+  );
+  await expectPaintWithReducedMotion('Copy');
 });
 
 it('S1 copies the exact explicit value and emits a composed ki-copy event', async () => {
