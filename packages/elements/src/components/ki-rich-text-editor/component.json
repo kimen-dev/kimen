@@ -9,30 +9,30 @@
   "formBinding": "text",
   "sizeBudget": {
     "marginal": {
-      "brotli": 15713
+      "brotli": 15663
     },
     "worstCase": {
-      "brotli": 21943
+      "brotli": 21899
     },
     "mcpApps": {
-      "raw": 43143,
-      "gzip": 12319,
+      "raw": 42510,
+      "gzip": 12262,
       "brotli": 9325
     },
     "mcpAppsForm": {
-      "raw": 1091,
-      "gzip": 195,
-      "brotli": 107
+      "raw": 307,
+      "gzip": 84,
+      "brotli": 153
     },
     "mcpAppsData": {
-      "raw": 1091,
-      "gzip": 200,
-      "brotli": 161
+      "raw": 307,
+      "gzip": 97,
+      "brotli": 94
     },
     "mcpServer": {
-      "raw": 54005,
-      "gzip": 14181,
-      "brotli": 10905
+      "raw": 53372,
+      "gzip": 14117,
+      "brotli": 10535
     },
     "genuiHost": {
       "raw": 2527,
