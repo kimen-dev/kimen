@@ -155,6 +155,30 @@
         "required": false,
         "type": null
       },
+      "--ki-context-meter-series-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "First breakdown color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-context-meter-series-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Second breakdown color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-context-meter-series-3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Third breakdown color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-context-meter-track-color": {
         "default": null,
         "deprecatedSince": null,

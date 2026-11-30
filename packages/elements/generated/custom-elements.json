@@ -12785,6 +12785,21 @@
               "default": "var(--ki-surface-primary-med-em)"
             },
             {
+              "name": "--ki-context-meter-series-1",
+              "description": "First breakdown color.",
+              "default": "var(--ki-surface-primary-med-em)"
+            },
+            {
+              "name": "--ki-context-meter-series-2",
+              "description": "Second breakdown color.",
+              "default": "var(--ki-surface-secondary-med-em)"
+            },
+            {
+              "name": "--ki-context-meter-series-3",
+              "description": "Third breakdown color.",
+              "default": "var(--ki-surface-tertiary-med-em)"
+            },
+            {
               "name": "--ki-context-meter-track-color",
               "description": "Empty capacity track.",
               "default": "var(--ki-progress-track-color)"
@@ -32160,24 +32175,24 @@
               "default": "var(--ki-size-border-hairline)"
             },
             {
+              "name": "--ki-plan-step-danger-fg",
+              "description": "Failed mark ink.",
+              "default": "var(--ki-text-danger-high-em)"
+            },
+            {
               "name": "--ki-plan-step-detail-fg",
               "description": "Step detail ink.",
               "default": "var(--ki-text-med-em)"
             },
             {
-              "name": "--ki-plan-step-done-fg",
-              "description": "Completed mark ink.",
-              "default": "var(--ki-text-success-high-em)"
-            },
-            {
-              "name": "--ki-plan-step-failed-fg",
-              "description": "Failed mark ink.",
-              "default": "var(--ki-text-danger-high-em)"
-            },
-            {
               "name": "--ki-plan-step-pending-border",
               "description": "Pending mark outline.",
               "default": "var(--ki-outline-control)"
+            },
+            {
+              "name": "--ki-plan-step-success-fg",
+              "description": "Completed mark ink.",
+              "default": "var(--ki-text-success-high-em)"
             },
             {
               "name": "--ki-progress-linear-radius",

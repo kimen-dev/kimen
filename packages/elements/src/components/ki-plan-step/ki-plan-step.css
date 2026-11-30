@@ -32,11 +32,11 @@
 }
 
 :host([state="done"]) .marker {
-  color: var(--ki-plan-step-done-fg);
+  color: var(--ki-plan-step-success-fg);
 }
 
 :host([state="failed"]) .marker {
-  color: var(--ki-plan-step-failed-fg);
+  color: var(--ki-plan-step-danger-fg);
 }
 
 :host([state="running"]) .text {

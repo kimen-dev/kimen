@@ -1525,8 +1525,7 @@ export const catalogStructure: Catalog = {
       "description": "",
       "events": {
         "ki-stop": "",
-        "ki-submit": "",
-        "ki-suggest": ""
+        "ki-submit": ""
       },
       "props": {
         "accept": {"type":"string","description":"","default":""},

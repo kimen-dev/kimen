@@ -3285,6 +3285,9 @@ CSS custom properties:
 - `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-context-meter-mark-color`: Used capacity ring. Default: `var(--ki-surface-primary-med-em)`.
+- `--ki-context-meter-series-1`: First breakdown color. Default: `var(--ki-surface-primary-med-em)`.
+- `--ki-context-meter-series-2`: Second breakdown color. Default: `var(--ki-surface-secondary-med-em)`.
+- `--ki-context-meter-series-3`: Third breakdown color. Default: `var(--ki-surface-tertiary-med-em)`.
 - `--ki-context-meter-track-color`: Empty capacity track. Default: `var(--ki-progress-track-color)`.
 - `--ki-context-meter-trigger-fg`: Context trigger ink. Default: `var(--ki-button-quaternary-neutral-rest-fg)`.
 - `--ki-context-meter-warning-fg`: Threshold warning ink. Default: `var(--ki-text-warning-high-em)`.
@@ -8067,10 +8070,10 @@ CSS custom properties:
 - `--ki-button-md-icon-size`: dimension used by the button component for md icon size. Default: `var(--ki-space-4xl)`.
 - `--ki-button-xs-icon-size`: Icon size at size xs (14px). Default: `var(--ki-space-2xl)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-plan-step-danger-fg`: Failed mark ink. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-plan-step-detail-fg`: Step detail ink. Default: `var(--ki-text-med-em)`.
-- `--ki-plan-step-done-fg`: Completed mark ink. Default: `var(--ki-text-success-high-em)`.
-- `--ki-plan-step-failed-fg`: Failed mark ink. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-plan-step-pending-border`: Pending mark outline. Default: `var(--ki-outline-control)`.
+- `--ki-plan-step-success-fg`: Completed mark ink. Default: `var(--ki-text-success-high-em)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
 - `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
 - `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.

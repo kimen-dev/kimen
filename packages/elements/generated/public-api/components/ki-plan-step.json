@@ -91,6 +91,14 @@
         "required": false,
         "type": null
       },
+      "--ki-plan-step-danger-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Failed mark ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-plan-step-detail-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -99,26 +107,18 @@
         "required": false,
         "type": null
       },
-      "--ki-plan-step-done-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Completed mark ink.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-plan-step-failed-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Failed mark ink.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-plan-step-pending-border": {
         "default": null,
         "deprecatedSince": null,
         "description": "Pending mark outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-step-success-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Completed mark ink.",
         "replacement": null,
         "required": false,
         "type": null

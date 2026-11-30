@@ -1360,8 +1360,7 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "A multiline assistant composer with local file attachments and send and stop requests.",
     "events": {
       "ki-stop": "Requests that the application stop its streaming response.",
-      "ki-submit": "Requests a send with text, accepted files and any inserted tokens.",
-      "ki-suggest": "Requests host suggestions at the current caret. Call detail.respond with the matches."
+      "ki-submit": "Requests a send with text, accepted files and any inserted tokens."
     },
     "props": {
       "accept": "Comma-separated extensions or MIME types. Empty hides the attachment surface.",

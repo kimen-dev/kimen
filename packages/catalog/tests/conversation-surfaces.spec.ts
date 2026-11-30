@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { renderUiSpec, validateUiSpec } from '../src/index.js';
+import { catalogData, renderUiSpec, validateUiSpec } from '../src/index.js';
 
 const entries = [
   [
@@ -48,3 +48,10 @@ it.each(entries)(
     expect(validateUiSpec({ version: 1, root: { component, props: invalid } }).ok).toBe(false);
   },
 );
+
+it('keeps suggestion requests in the application and Send and Stop in the guarded catalog', () => {
+  expect(Object.keys(catalogData.components['ki-prompt-input'].events).sort()).toEqual([
+    'ki-stop',
+    'ki-submit',
+  ]);
+});

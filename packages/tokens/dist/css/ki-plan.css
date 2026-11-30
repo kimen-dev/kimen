@@ -361,8 +361,8 @@
   --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
   --ki-plan-step-detail-fg:var(--ki-text-med-em);
   --ki-plan-step-pending-border:var(--ki-outline-control);
-  --ki-plan-step-done-fg:var(--ki-text-success-high-em);
-  --ki-plan-step-failed-fg:var(--ki-text-danger-high-em);
+  --ki-plan-step-success-fg:var(--ki-text-success-high-em);
+  --ki-plan-step-danger-fg:var(--ki-text-danger-high-em);
   --ki-plan-bg:var(--ki-card-bg);
   --ki-plan-fg:var(--ki-text-high-em);
   --ki-plan-border:var(--ki-outline-low-em);

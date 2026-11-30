@@ -13,11 +13,6 @@ import {
 } from './ki-context-meter.data';
 
 const listRole = 'list';
-const series = [
-  'var(--ki-context-meter-series-1)',
-  'var(--ki-context-meter-series-2)',
-  'var(--ki-context-meter-series-3)',
-];
 
 /**
  * Context window usage with a warning and an inspectable token breakdown.
@@ -134,21 +129,15 @@ export class KiContextMeter {
             {segments.map((segment, index) => (
               <span
                 key={index}
-                style={{
-                  inlineSize: `${String((segment.value / capacity) * 100)}%`,
-                  '--_series': series[index % series.length],
-                }}
+                data-series={(index % 3) + 1}
+                style={{ inlineSize: `${String((segment.value / capacity) * 100)}%` }}
               />
             ))}
           </div>
           <ul role={listRole}>
             {segments.map((segment, index) => (
               <li key={index}>
-                <span
-                  class="swatch"
-                  aria-hidden="true"
-                  style={{ '--_series': series[index % series.length] }}
-                />
+                <span class="swatch" aria-hidden="true" data-series={(index % 3) + 1} />
                 <span dir="auto">{segment.label}</span>
                 <span>{format(segment.value)}</span>
               </li>

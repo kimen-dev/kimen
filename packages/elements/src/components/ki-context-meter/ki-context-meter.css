@@ -80,6 +80,18 @@
   background: var(--ki-context-meter-track-color);
 }
 
+[data-series="1"] {
+  --_series: var(--ki-context-meter-series-1);
+}
+
+[data-series="2"] {
+  --_series: var(--ki-context-meter-series-2);
+}
+
+[data-series="3"] {
+  --_series: var(--ki-context-meter-series-3);
+}
+
 [part="bar"] span,
 .swatch {
   background: var(--_series, var(--ki-context-meter-track-color));

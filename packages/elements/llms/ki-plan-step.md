@@ -63,10 +63,10 @@ None.
 - `--ki-button-md-icon-size`: dimension used by the button component for md icon size. Default: `var(--ki-space-4xl)`.
 - `--ki-button-xs-icon-size`: Icon size at size xs (14px). Default: `var(--ki-space-2xl)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-plan-step-danger-fg`: Failed mark ink. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-plan-step-detail-fg`: Step detail ink. Default: `var(--ki-text-med-em)`.
-- `--ki-plan-step-done-fg`: Completed mark ink. Default: `var(--ki-text-success-high-em)`.
-- `--ki-plan-step-failed-fg`: Failed mark ink. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-plan-step-pending-border`: Pending mark outline. Default: `var(--ki-outline-control)`.
+- `--ki-plan-step-success-fg`: Completed mark ink. Default: `var(--ki-text-success-high-em)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
 - `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
 - `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.

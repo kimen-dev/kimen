@@ -3661,7 +3661,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly events: {
         readonly "ki-stop": "Requests that the application stop its streaming response.";
         readonly "ki-submit": "Requests a send with text, accepted files and any inserted tokens.";
-        readonly "ki-suggest": "Requests host suggestions at the current caret. Call detail.respond with the matches.";
       };
       readonly props: {
         readonly accept: {
