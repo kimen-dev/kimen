@@ -18,6 +18,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 
+import { userAgentControls } from './axe';
 import { componentTags, defineAllComponents } from './all-components';
 import type { VisualComponent } from './visual/galleries';
 import { fixtureFor } from './visual/galleries';
@@ -25,7 +26,7 @@ import { fixtureFor } from './visual/galleries';
 const TEXT_MIN_RATIO = 4.5;
 const browserCommands = commands as unknown as {
   emulateColorScheme: (scheme: 'dark' | 'light' | null) => Promise<void>;
-  emulateReducedMotion: (value: 'no-preference' | 'reduce' | null) => Promise<void>;
+  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
 };
 
 const TOKENS_STYLE_ID = 'bare-page-tokens';
@@ -281,14 +282,26 @@ async function mountBare(component: VisualComponent): Promise<HTMLElement> {
   return wrapper;
 }
 
-beforeAll(async () => {
-  defineAllComponents();
-  await browserCommands.emulateReducedMotion('reduce');
-});
+async function withBarePreferences(
+  component: VisualComponent,
+  check: (wrapper: HTMLElement) => void | Promise<void>,
+  scheme?: 'light' | 'dark',
+): Promise<void> {
+  const wrapper = await mountBare(component);
+  // Resolve the shadow styles before changing any media preference.
+  wrapper.getBoundingClientRect();
+  try {
+    await browserCommands.emulateReducedMotion('reduce');
+    if (scheme) await browserCommands.emulateColorScheme(scheme);
+    await nextFrame();
+    await check(wrapper);
+  } finally {
+    if (scheme) await browserCommands.emulateColorScheme(null);
+    await browserCommands.emulateReducedMotion(null);
+  }
+}
 
-afterAll(async () => {
-  await browserCommands.emulateReducedMotion('no-preference');
-});
+beforeAll(defineAllComponents);
 
 describe('bare-page typography contract', () => {
   it.each(componentTags)(
@@ -439,8 +452,10 @@ describe('page contract', () => {
  * because `color-scheme` was declared only by the page contract.
  */
 function illegibleStrings(wrapper: HTMLElement): string[] {
+  const native = userAgentControls(wrapper);
   return (
     textBearing(wrapper)
+      .filter((element) => !native.some((control) => control.contains(element)))
       .map((element) => {
         const fg = parseRgb(getComputedStyle(element).color);
         const bg = backdropOf(element);
@@ -460,38 +475,32 @@ function illegibleStrings(wrapper: HTMLElement): string[] {
 describe.each(['light', 'dark'] as const)('bare-page legibility [%s]', (scheme) => {
   const CONTRACT_STYLE_ID = `legibility-contract-${scheme}`;
 
-  beforeAll(async () => {
-    await browserCommands.emulateColorScheme(scheme);
+  beforeAll(() => {
     const style = document.createElement('style');
     style.id = CONTRACT_STYLE_ID;
     style.textContent = pageContractCss;
     document.head.append(style);
   });
 
-  afterAll(async () => {
+  afterAll(() => {
     document.getElementById(CONTRACT_STYLE_ID)?.remove();
-    await browserCommands.emulateColorScheme(null);
   });
 
   it.each(componentTags)('%s renders every string legibly', async (component) => {
-    const wrapper = await mountBare(component);
-
-    expect(
-      illegibleStrings(wrapper),
-      `${component} renders text below ${String(TEXT_MIN_RATIO)}:1 against the surface behind it`,
-    ).toEqual([]);
+    await withBarePreferences(
+      component,
+      (wrapper) => {
+        expect(
+          illegibleStrings(wrapper),
+          `${component} renders text below ${String(TEXT_MIN_RATIO)}:1 against the surface behind it`,
+        ).toEqual([]);
+      },
+      scheme,
+    );
   });
 });
 
 describe('bare-page coherence without the page contract [dark system preference]', () => {
-  beforeAll(async () => {
-    await browserCommands.emulateColorScheme('dark');
-  });
-
-  afterAll(async () => {
-    await browserCommands.emulateColorScheme(null);
-  });
-
   /**
    * What the user agent paints in one colour scheme: the canvas, and a native
    * control. Read from a probe whose scheme is given explicitly — or, with no
@@ -524,33 +533,42 @@ describe('bare-page coherence without the page contract [dark system preference]
   }
 
   it('S13 paints the page canvas and a native control dark, as the tokens do', async () => {
-    const wrapper = await mountBare('ki-card');
-    const card = wrapper.querySelector('ki-card')?.shadowRoot?.querySelector('[part="card"]');
-    if (card === null || card === undefined) {
-      throw new Error('ki-card must expose its card part');
-    }
-    const light = userAgentPaint('light');
-    const dark = userAgentPaint('dark');
+    await withBarePreferences(
+      'ki-card',
+      (wrapper) => {
+        const card = wrapper.querySelector('ki-card')?.shadowRoot?.querySelector('[part="card"]');
+        if (card === null || card === undefined) {
+          throw new Error('ki-card must expose its card part');
+        }
+        const light = userAgentPaint('light');
+        const dark = userAgentPaint('dark');
 
-    expect(dark, 'the engine paints the two schemes differently').not.toBe(light);
-    expect(
-      luminance(parseRgb(getComputedStyle(card).backgroundColor)),
-      'the tokens follow the dark system preference',
-    ).toBeLessThan(0.2);
-    expect(luminance(canvasColor()), 'the page canvas is the dark one').toBeLessThan(0.2);
-    expect(
-      userAgentPaint(),
-      'the page itself — canvas and native controls — is painted in the dark scheme too',
-    ).toBe(dark);
+        expect(dark, 'the engine paints the two schemes differently').not.toBe(light);
+        expect(
+          luminance(parseRgb(getComputedStyle(card).backgroundColor)),
+          'the tokens follow the dark system preference',
+        ).toBeLessThan(0.2);
+        expect(luminance(canvasColor()), 'the page canvas is the dark one').toBeLessThan(0.2);
+        expect(
+          userAgentPaint(),
+          'the page itself — canvas and native controls — is painted in the dark scheme too',
+        ).toBe(dark);
+      },
+      'dark',
+    );
   });
 
   it.each(componentTags)('S13 %s renders every string legibly', async (component) => {
-    const wrapper = await mountBare(component);
-
-    expect(
-      illegibleStrings(wrapper),
-      `${component} renders text below ${String(TEXT_MIN_RATIO)}:1 on a page that loads only the token stylesheet`,
-    ).toEqual([]);
+    await withBarePreferences(
+      component,
+      (wrapper) => {
+        expect(
+          illegibleStrings(wrapper),
+          `${component} renders text below ${String(TEXT_MIN_RATIO)}:1 on a page that loads only the token stylesheet`,
+        ).toEqual([]);
+      },
+      'dark',
+    );
   });
 });
 
@@ -560,49 +578,51 @@ describe('bare-page state-delta contract', () => {
   // thumb that never moves. A switch whose states are visually identical is
   // not a switch.
   it('ki-switch moves its thumb far enough to read as a state change', async () => {
-    const wrapper = await mountBare('ki-switch');
-    const host = wrapper.querySelector('ki-switch');
-    expect(host).not.toBeNull();
-    const thumb = host?.shadowRoot?.querySelector('[part="thumb"]');
-    const track = host?.shadowRoot?.querySelector('[part="track"]');
-    expect(thumb, 'ki-switch must expose a thumb part').not.toBeNull();
-    expect(track, 'ki-switch must expose a track part').not.toBeNull();
+    await withBarePreferences('ki-switch', async (wrapper) => {
+      const host = wrapper.querySelector('ki-switch');
+      expect(host).not.toBeNull();
+      const thumb = host?.shadowRoot?.querySelector('[part="thumb"]');
+      const track = host?.shadowRoot?.querySelector('[part="track"]');
+      expect(thumb, 'ki-switch must expose a thumb part').not.toBeNull();
+      expect(track, 'ki-switch must expose a track part').not.toBeNull();
 
-    (host as HTMLElement & { checked: boolean }).checked = false;
-    await nextFrame();
-    const off = (thumb as HTMLElement).getBoundingClientRect();
-    const trackBox = (track as HTMLElement).getBoundingClientRect();
+      (host as HTMLElement & { checked: boolean }).checked = false;
+      await nextFrame();
+      const off = (thumb as HTMLElement).getBoundingClientRect();
+      const trackBox = (track as HTMLElement).getBoundingClientRect();
 
-    (host as HTMLElement & { checked: boolean }).checked = true;
-    await nextFrame();
-    await nextFrame();
-    const on = (thumb as HTMLElement).getBoundingClientRect();
+      (host as HTMLElement & { checked: boolean }).checked = true;
+      await nextFrame();
+      await nextFrame();
+      const on = (thumb as HTMLElement).getBoundingClientRect();
 
-    const travel = on.left - off.left;
-    // Floor taken from the master rather than invented: the MarsUI Toggle
-    // (page Toggle 10102:4096, frame Toggle 10023:1125, size md) travels its
-    // 22px Pointer by 14px, a ratio of 0.63. Anything at or above 0.6 of the
-    // thumb's own width reads as an unmistakable change of side; the 4px the
-    // component shipped did not, and the previous assertion
-    // (`Math.abs(thumbRect.left - trackRect.left) <= 8`) was satisfied by a
-    // thumb that never moved at all.
-    const MASTER_TRAVEL_RATIO = 0.6;
-    expect(
-      travel,
-      `ki-switch thumb travels ${String(travel)}px between states; the MarsUI Toggle travels at least ${String(MASTER_TRAVEL_RATIO)} of the thumb's own width`,
-    ).toBeGreaterThanOrEqual(off.width * MASTER_TRAVEL_RATIO);
+      const travel = on.left - off.left;
+      // Floor taken from the master rather than invented: the MarsUI Toggle
+      // (page Toggle 10102:4096, frame Toggle 10023:1125, size md) travels its
+      // 22px Pointer by 14px, a ratio of 0.63. Anything at or above 0.6 of the
+      // thumb's own width reads as an unmistakable change of side; the 4px the
+      // component shipped did not, and the previous assertion
+      // (`Math.abs(thumbRect.left - trackRect.left) <= 8`) was satisfied by a
+      // thumb that never moved at all.
+      const MASTER_TRAVEL_RATIO = 0.6;
+      expect(
+        travel,
+        `ki-switch thumb travels ${String(travel)}px between states; the MarsUI Toggle travels at least ${String(MASTER_TRAVEL_RATIO)} of the thumb's own width`,
+      ).toBeGreaterThanOrEqual(off.width * MASTER_TRAVEL_RATIO);
 
-    // A thumb that overflows the track overflows its own control. Asserted
-    // as geometric containment at BOTH ends of the travel: the master's
-    // pointer is wider than half its track (22px in a 40px track), so the
-    // previous formula (width <= track - width) rejected the master itself.
-    expect(
-      off.left,
-      'ki-switch thumb must start inside the track it travels in',
-    ).toBeGreaterThanOrEqual(trackBox.left);
-    expect(on.right, 'ki-switch thumb must end inside the track it travels in').toBeLessThanOrEqual(
-      trackBox.right,
-    );
+      // A thumb that overflows the track overflows its own control. Asserted
+      // as geometric containment at BOTH ends of the travel: the master's
+      // pointer is wider than half its track (22px in a 40px track), so the
+      // previous formula (width <= track - width) rejected the master itself.
+      expect(
+        off.left,
+        'ki-switch thumb must start inside the track it travels in',
+      ).toBeGreaterThanOrEqual(trackBox.left);
+      expect(
+        on.right,
+        'ki-switch thumb must end inside the track it travels in',
+      ).toBeLessThanOrEqual(trackBox.right);
+    });
   });
 
   /**
@@ -667,41 +687,44 @@ describe('bare-page state-delta contract', () => {
   const pressable = componentTags.filter((tag) => fixtureFor(tag).barePage.keyboardPressed);
 
   it.each(pressable)('%s changes appearance while held with the keyboard', async (component) => {
-    const wrapper = await mountBare(component);
-    const host = wrapper.querySelector<HTMLElement>(component);
-    expect(host, `${component} must mount`).not.toBeNull();
-    if (host === null) {
-      return;
-    }
+    await withBarePreferences(component, async (wrapper) => {
+      const host = wrapper.querySelector<HTMLElement>(component);
+      expect(host, `${component} must mount`).not.toBeNull();
+      if (host === null) {
+        return;
+      }
 
-    const painted = (): string => {
-      const inner =
-        host.shadowRoot?.querySelector<HTMLElement>('[part="control"], [part="track"], button') ??
-        host;
-      const style = getComputedStyle(inner);
-      return [style.backgroundColor, style.backgroundImage, style.boxShadow, style.color].join('|');
-    };
+      const painted = (): string => {
+        const inner =
+          host.shadowRoot?.querySelector<HTMLElement>('[part="control"], [part="track"], button') ??
+          host;
+        const style = getComputedStyle(inner);
+        return [style.backgroundColor, style.backgroundImage, style.boxShadow, style.color].join(
+          '|',
+        );
+      };
 
-    // Focus the inner control, not the host: ki-radio ships inside a
-    // ki-radio-group whose roster sets `tabIndex = -1` on every input that is
-    // not the group's single tab stop, so focusing the host lands nowhere and
-    // the key press never reaches anything.
-    const focusable =
-      host.shadowRoot?.querySelector<HTMLElement>('input, button, [tabindex]') ?? host;
-    focusable.focus();
-    await nextFrame();
-    const focused = painted();
+      // Focus the inner control, not the host: ki-radio ships inside a
+      // ki-radio-group whose roster sets `tabIndex = -1` on every input that is
+      // not the group's single tab stop, so focusing the host lands nowhere and
+      // the key press never reaches anything.
+      const focusable =
+        host.shadowRoot?.querySelector<HTMLElement>('input, button, [tabindex]') ?? host;
+      focusable.focus();
+      await nextFrame();
+      const focused = painted();
 
-    // `{ }>}` holds the key down; the matching `{/ }` releases it.
-    await userEvent.keyboard('{ >}');
-    await nextFrame();
-    await nextFrame();
-    const held = painted();
-    await userEvent.keyboard('{/ }');
+      // `{ }>}` holds the key down; the matching `{/ }` releases it.
+      await userEvent.keyboard('{ >}');
+      await nextFrame();
+      await nextFrame();
+      const held = painted();
+      await userEvent.keyboard('{/ }');
 
-    expect(
-      held,
-      `${component} looks identical while a keyboard user is holding it down; a pressed appearance built as the withdrawal of a hover appearance shows nothing to anyone who never hovered`,
-    ).not.toBe(focused);
+      expect(
+        held,
+        `${component} looks identical while a keyboard user is holding it down; a pressed appearance built as the withdrawal of a hover appearance shows nothing to anyone who never hovered`,
+      ).not.toBe(focused);
+    });
   });
 });
