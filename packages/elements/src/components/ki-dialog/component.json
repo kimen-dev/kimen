@@ -19,6 +19,12 @@
     },
     "tokenStylesheets": {
       "onmars": 1
+    },
+    "marginal": {
+      "brotli": 5720
+    },
+    "worstCase": {
+      "brotli": 12131
     }
   }
 }
