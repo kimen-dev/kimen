@@ -96,3 +96,9 @@ Feature: Card
     Given a card with a direct header link named "Project"
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # S15
+  Scenario: A footer control acts independently of the authored link
+    Given a card with a direct header link named "Project" and a footer button named "Bookmark"
+    When the reader clicks "Bookmark"
+    Then the footer action runs once and the reader stays on the current page

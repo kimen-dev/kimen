@@ -292,13 +292,19 @@ Feature: Card
     Given a card with a direct header link named "Project"
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # S15
+  Scenario: A footer control acts independently of the authored link
+    Given a card with a direct header link named "Project" and a footer button named "Bookmark"
+    When the reader clicks "Bookmark"
+    Then the footer action runs once and the reader stays on the current page
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S8, S10, S14 | |
+| Core behavior | S1, S2, S3, S8, S10, S14, S15 | |
 | Keyboard path | S4, S11 | |
 | Assistive-tech outcome | S5, S12 | |
 | Form participation | | The passive card holds no form value. See CardVariants S7 for activation inside a form. |

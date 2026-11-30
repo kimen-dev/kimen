@@ -61,7 +61,10 @@
 .authored [part="icon"] {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: var(--ki-fab-menu-item-padding-start);
+  inset-inline-start: calc(
+    var(--ki-fab-menu-item-padding-start) +
+    var(--ki-fab-menu-item-border-width)
+  );
   translate: 0 -50%;
   pointer-events: none;
   color: var(--_ki-fab-item-icon-ink);
@@ -151,8 +154,11 @@
     transition-timing-function: var(--ki-fab-state-easing, var(--ki-motion-easing-out));
   }
 
-  [part="control"]:is(:active, [data-ki-pressed]),
-  :host(:has(> a[href]:active)) .authored {
+  [part="control"]:is(:active, [data-ki-pressed]) {
+    transform: scale(0.98);
+  }
+
+  :host(:active) .authored {
     transform: scale(0.98);
   }
 }

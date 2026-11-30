@@ -6,10 +6,9 @@
   },
   "deltas": {
     "/packages/@kimen~1elements/components/ki-card/attributes/href": "bbb679ac3bcddc1743d6b4618d47fa3f174211ac2247ad616bbef71d3229a275",
-    "/packages/@kimen~1elements/components/ki-card/cssProperties/--ki-typography-weight-body-bold": "12c4ddeae8fecddccf446da19efa81cdce3fa6a58b8b124c2cf3652bc9d0e346",
     "/packages/@kimen~1elements/components/ki-card/properties/href": "bbb679ac3bcddc1743d6b4618d47fa3f174211ac2247ad616bbef71d3229a275",
     "/packages/@kimen~1elements/components/ki-card/slots/header/description": "65f1d226b1b98ba6e52f8fc18b6507368fed450639d508490a4c83c5a10479f9",
-    "/packages/@kimen~1elements/components/ki-card/slots/media/description": "816aeebd94c7961063c741482419fabde4b2786df289f4d43461425783693186",
+    "/packages/@kimen~1elements/components/ki-card/slots/media/description": "39dbcc987aacda9326a6905110ba65ec7c20ac56d1b7715c2261574e0a767ca5",
     "/packages/@kimen~1elements/components/ki-fab-menu-item/attributes/href": "6573fa1ef6e6968cdcd47a9e7ff3e3e85805044aa712abd4a70c71780e75f232",
     "/packages/@kimen~1elements/components/ki-fab-menu-item/properties/href": "6573fa1ef6e6968cdcd47a9e7ff3e3e85805044aa712abd4a70c71780e75f232",
     "/packages/@kimen~1elements/components/ki-fab-menu-item/slots/": "2ec67754146580e2a035d571e42c5b43d1e999f1ca936579669ef6cecf1585b4",
@@ -41,6 +40,7 @@
     "/packages/@kimen~1elements/components/ki-step/cssProperties/--ki-stepper-label-bg": "05b5d44f8ec8646cf65008fa677041548f23dc2c3ae33b2d2d502fecbfe32235",
     "/packages/@kimen~1elements/components/ki-step/properties/href": "de774b22c2cda03097775e81bdf5e2322ecc41d4fe4730da8271fd69a7ed6b80",
     "/packages/@kimen~1elements/components/ki-step/slots/": "527bacd0f0be9832be3d33307b207f92016663154e624ef2dcaf82175ac655f3",
+    "/packages/@kimen~1elements/modules/./symbols/KiCard": "218b04e0038a655ed4e153505cf7ecdb1a7aa15c6016688816333edcf845933c",
     "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "c8d9b8caeafa28acd00e618edbc4e8f3ae46976e720e5c1826eabf6b6f53510a",
     "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "9bc15730f2f5bb21d38470b5646f83b47ba02e709fb4e5ed440f54d6b4185db5",
     "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "879c79dbcbce36a52325733e492477dfb10cb0d2c83cccc6d2a891575b4f34e3",
@@ -52,7 +52,7 @@
     "@kimen/elements",
     "@kimen/tokens"
   ],
-  "reason": "Authored native anchors take precedence on link surfaces, floating actions, and pagination",
+  "reason": "Author native anchors for card, step, pagination, FAB, menu item and source. Restore browser focus and press feedback and keep card footer controls operable.",
   "release": "major",
   "schemaVersion": 2
 }

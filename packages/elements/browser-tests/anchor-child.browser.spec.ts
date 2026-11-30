@@ -6,7 +6,7 @@
 // @spec:128-ki-fab-menu
 import baseCss from '@kimen/tokens/css/base?raw';
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, server, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from './axe';
 import {
@@ -22,7 +22,11 @@ import {
 
 const browserCommands = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
+  emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
 };
+
+const completedAccount =
+  'Account<span style="position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">, Completed</span>';
 
 const cases = [
   {
@@ -39,21 +43,21 @@ const cases = [
   {
     tag: 'ki-step',
     scenarios: ['S13', 'S14', 'S15', 'S16', 'S17'],
-    markup:
-      '<ki-stepper label="Setup" orientation="vertical"><ki-step state="done" href="#generated"><a href="#account">Account</a></ki-step><ki-step state="current">Review</ki-step></ki-stepper>',
+    markup: `<ki-stepper label="Setup" orientation="vertical"><ki-step state="done" href="#generated"><a href="#account">${completedAccount}</a></ki-step><ki-step state="current">Review</ki-step></ki-stepper>`,
     generated:
       '<ki-stepper label="Setup" orientation="vertical"><ki-step state="done" href="#account">Account</ki-step><ki-step state="current">Review</ki-step></ki-stepper>',
     surfaceOwner: 'ki-stepper',
     surfacePart: 'title',
-    name: 'Account',
+    name: 'Account, Completed',
     href: '#account',
   },
   {
     tag: 'ki-pagination',
     scenarios: ['S16', 'S17', 'S18', 'S19', 'S20'],
     markup:
-      '<ki-pagination pages="3" page="2" href-template="?generated={page}"><a slot="previous" href="?page=1">Previous</a><a href="?page=2" aria-current="page">2</a><a slot="next" href="?page=3">Next</a></ki-pagination>',
-    generated: '<ki-pagination pages="3" page="2" href-template="?page={page}"></ki-pagination>',
+      '<ki-pagination style="inline-size: 40rem" pages="3" page="2" href-template="?generated={page}"><a slot="previous" href="?page=1">Previous</a><a href="?page=2" aria-current="page">2</a><a slot="next" href="?page=3">Next</a></ki-pagination>',
+    generated:
+      '<ki-pagination style="inline-size: 40rem" pages="3" page="2" href-template="?page={page}"></ki-pagination>',
     surfaceOwner: 'ki-pagination',
     surfacePart: 'next',
     name: 'Next',
@@ -63,8 +67,8 @@ const cases = [
     tag: 'ki-fab',
     scenarios: ['S25', 'S26', 'S27', 'S28', 'S29'],
     markup:
-      '<ki-fab extended label="Generated" icon-name="plus" href="#generated"><a href="#compose">Compose</a></ki-fab>',
-    generated: '<ki-fab extended label="Compose" icon-name="plus" href="#compose"></ki-fab>',
+      '<ki-fab label="Generated" icon-name="plus" href="#generated"><a href="#compose">Compose</a></ki-fab>',
+    generated: '<ki-fab label="Compose" icon-name="plus" href="#compose"></ki-fab>',
     surfaceOwner: 'ki-fab',
     surfacePart: 'control',
     name: 'Compose',
@@ -155,24 +159,28 @@ afterEach(() => {
 for (const testCase of cases) {
   const { tag, scenarios, markup, generated, name, href, surfaceOwner, surfacePart } = testCase;
   const menu = tag === 'ki-fab-menu-item';
+  const linkName = tag === 'ki-step' ? /^Account\s*, Completed$/u : name;
 
   describe(tag, () => {
     it(`${scenarios[0]} keeps the authored node and URL as the activation target`, async () => {
       const fixture = await mount(markup);
       if (menu) await page.getByRole('button', { name: 'Create' }).click();
       const anchor = anchorIn(fixture, href);
-      const link = page.getByRole(menu ? 'menuitem' : 'link', { name, exact: true });
+      const link = page.getByRole(menu ? 'menuitem' : 'link', { name: linkName, exact: true });
       expect(link.element()).toBe(anchor);
       const clicks = recordedClick(fixture, anchor);
       // The card and source surfaces also activate at their chrome edges.
       if (tag === 'ki-card' || tag === 'ki-source') {
         const surface = partIn(fixture, surfaceOwner, surfacePart);
         await page.elementLocator(surface).click({ position: { x: 5, y: 5 } });
+        if (tag === 'ki-card') expect(getComputedStyle(surface).outlineStyle).toBe('none');
       } else {
         await link.click();
       }
       expect(clicks).toEqual([{ target: anchor, href: new URL(href, anchor.baseURI).href }]);
-      expect(fixture.querySelector(tag)?.shadowRoot?.querySelector('a, button')).toBeNull();
+      const owner = tag === 'ki-step' ? fixture.querySelector('ki-stepper') : anchor.parentElement;
+      const selector = tag === 'ki-step' ? 'a[part="title"]' : 'a, button';
+      expect(owner?.shadowRoot?.querySelector(selector)).toBeNull();
     });
 
     it(`${scenarios[1]} follows the sequential or menu keyboard path`, async () => {
@@ -186,11 +194,13 @@ for (const testCase of cases) {
 
       if (menu) {
         await userEvent.keyboard('{ArrowDown}');
-        await expect.element(page.getByRole('menuitem', { name: 'New message' })).toHaveFocus();
+        const command = page.getByRole('menuitem', { name: 'New message' });
+        await expect.poll(() => command.element().matches(':focus')).toBe(true);
         await userEvent.keyboard('{ArrowDown}');
         await expect.poll(() => document.activeElement).toBe(anchor);
         await userEvent.keyboard('{Escape}');
-        await expect.element(page.getByRole('button', { name: 'Create' })).toHaveFocus();
+        const trigger = page.getByRole('button', { name: 'Create' });
+        await expect.poll(() => trigger.element().matches(':focus')).toBe(true);
         await userEvent.keyboard('{ArrowUp}');
         await expect.poll(() => document.activeElement).toBe(anchor);
         const clicks = recordedClick(fixture, anchor);
@@ -206,7 +216,10 @@ for (const testCase of cases) {
           await nextTab();
         }
         expect(document.activeElement).toBe(anchor);
+        const card = tag === 'ki-card' ? partIn(fixture, surfaceOwner, surfacePart) : undefined;
+        if (card) await expect.poll(() => getComputedStyle(card).outlineStyle).toBe('solid');
         await nextTab();
+        if (card) await expect.poll(() => getComputedStyle(card).outlineStyle).toBe('none');
       }
       await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
     });
@@ -219,8 +232,12 @@ for (const testCase of cases) {
           const fixture = await mount(markup);
           try {
             if (menu) await page.getByRole('button', { name: 'Create' }).click();
-            const link = page.getByRole(menu ? 'menuitem' : 'link', { name, exact: true });
+            const link = page.getByRole(menu ? 'menuitem' : 'link', {
+              name: linkName,
+              exact: true,
+            });
             expect(link.element()).toBe(anchorIn(fixture, href));
+            if (tag === 'ki-fab') expect(getComputedStyle(link.element()).fontSize).toBe('0px');
             if (tag === 'ki-card') expect(link.element().getAttribute('aria-current')).toBe('page');
             if (tag === 'ki-pagination')
               expect(anchorIn(fixture, '?page=2').getAttribute('aria-current')).toBe('page');
@@ -253,30 +270,43 @@ for (const testCase of cases) {
               ? anchorIn(fixture, href)
               : (page
                   .getByRole(menu ? 'menuitem' : 'link', {
-                    name:
-                      tag === 'ki-pagination' ? 'Next page' : tag === 'ki-step' ? /Account/u : name,
+                    name: tag === 'ki-pagination' ? 'Next page' : linkName,
+                    exact: true,
                   })
                   .element() as HTMLElement);
             const outline = () =>
               authored && tag === 'ki-source' ? getComputedStyle(link, '::after') : undefined;
             const rest = paint(surface, outline());
+            const titleWeight = tag === 'ki-card' ? getComputedStyle(link).fontWeight : undefined;
+            const icon = menu ? partIn(fixture, tag, 'icon') : undefined;
+            const iconInset = icon
+              ? icon.getBoundingClientRect().left - link.getBoundingClientRect().left
+              : undefined;
             await page.elementLocator(link).hover();
             const hover = paint(surface, outline());
             await parkPointer();
             if (menu) {
               await userEvent.keyboard('{ArrowDown}');
-              await expect.element(page.elementLocator(link)).toHaveFocus();
+              await expect.poll(() => link.matches(':focus')).toBe(true);
             } else {
               await nextTab();
               link.focus();
             }
             expect(link.matches(':focus-visible')).toBe(true);
-            return { rest, hover, focus: paint(surface, outline()) };
+            if (tag === 'ki-card') {
+              await expect.poll(() => getComputedStyle(surface).outlineStyle).toBe('solid');
+            }
+            return { rest, hover, focus: paint(surface, outline()), titleWeight, iconInset };
           } finally {
             fixture.remove();
           }
         };
-        expect(await sample(markup, true)).toEqual(await sample(generated, false));
+        const { iconInset: authoredInset, ...authoredPaint } = await sample(markup, true);
+        const { iconInset: generatedInset, ...generatedPaint } = await sample(generated, false);
+        expect(authoredPaint).toEqual(generatedPaint);
+        if (authoredInset !== undefined && generatedInset !== undefined) {
+          expect(authoredInset).toBeCloseTo(generatedInset, 1);
+        }
       }
     });
 
@@ -336,20 +366,20 @@ for (const testCase of cases) {
       fallbackTitle.remove();
       host.append(...links);
       await expect
-        .element(page.getByRole(menu ? 'menuitem' : 'link', { name, exact: true }))
+        .element(page.getByRole(menu ? 'menuitem' : 'link', { name: linkName, exact: true }))
         .toBeVisible();
       anchor.removeAttribute('href');
       await expect
         .poll(() =>
           page
-            .getByRole(menu ? 'menuitem' : 'link', { name, exact: true })
+            .getByRole(menu ? 'menuitem' : 'link', { name: linkName, exact: true })
             .elements()
             .includes(anchor),
         )
         .toBe(false);
       anchor.setAttribute('href', href);
       await expect
-        .element(page.getByRole(menu ? 'menuitem' : 'link', { name, exact: true }))
+        .element(page.getByRole(menu ? 'menuitem' : 'link', { name: linkName, exact: true }))
         .toBeVisible();
     });
 
@@ -367,18 +397,85 @@ for (const testCase of cases) {
           anchor.focus();
         }
         expect(anchor.matches(':focus-visible')).toBe(true);
-        const ring =
+        const ring = () =>
           tag === 'ki-card'
             ? getComputedStyle(partIn(fixture, surfaceOwner, surfacePart))
             : getComputedStyle(anchor, tag === 'ki-source' ? '::after' : null);
-        expect(ring.outlineStyle).toBe('solid');
-        expect(Number.parseFloat(ring.outlineWidth)).toBeGreaterThan(0);
+        await expect.poll(() => ring().outlineStyle).toBe('solid');
+        expect(Number.parseFloat(ring().outlineWidth)).toBeGreaterThan(0);
       } finally {
         await browserCommands.emulateForcedColors(null);
       }
     });
   });
 }
+
+it('S15 activates a footer button without following the authored card link', async () => {
+  const fixture = await mount(`
+    <ki-card>
+      <a slot="header" href="#project">Project</a>
+      <button slot="footer" type="button">Bookmark</button>
+    </ki-card>`);
+  const card = partIn(fixture, 'ki-card', 'card');
+  const button = page.getByRole('button', { name: 'Bookmark' }).element();
+  const bookmark = vi.fn();
+  button.addEventListener('click', bookmark);
+  const startUrl = location.href;
+  const bounds = card.getBoundingClientRect();
+  const target = button.getBoundingClientRect();
+  try {
+    await page.elementLocator(card).click({
+      position: {
+        x: target.left - bounds.left - card.clientLeft + target.width / 2,
+        y: target.top - bounds.top - card.clientTop + target.height / 2,
+      },
+    });
+    expect(bookmark).toHaveBeenCalledTimes(1);
+    expect(location.href).toBe(startUrl);
+  } finally {
+    if (location.href !== startUrl) history.replaceState(history.state, '', startUrl);
+  }
+});
+
+it.each(cases.filter(({ tag }) => tag === 'ki-fab' || tag === 'ki-fab-menu-item'))(
+  '$tag dips and releases while pressing its authored link',
+  async ({ tag, markup, href }) => {
+    const fixture = await mount(markup);
+    if (tag === 'ki-fab-menu-item') await page.getByRole('button', { name: 'Create' }).click();
+    const anchor = anchorIn(fixture, href);
+    const surface = partIn(fixture, tag, 'icon').parentElement;
+    if (!surface) throw new Error('Missing authored FAB surface');
+    anchor.addEventListener(
+      'click',
+      (event) => {
+        event.preventDefault();
+      },
+      { once: true },
+    );
+    await browserCommands.emulateReducedMotion('no-preference');
+    try {
+      const down = new Promise<void>((resolve) => {
+        anchor.addEventListener(
+          'pointerdown',
+          () => {
+            resolve();
+          },
+          { once: true },
+        );
+      });
+      const release = userEvent.click(anchor, { delay: 500 });
+      try {
+        await Promise.race([down, release]);
+        expect(getComputedStyle(surface).transform).toBe('matrix(0.98, 0, 0, 0.98, 0, 0)');
+      } finally {
+        await release;
+      }
+      expect(getComputedStyle(surface).transform).toBe('none');
+    } finally {
+      await browserCommands.emulateReducedMotion('reduce');
+    }
+  },
+);
 
 it('S14 keeps the compact disclosure operable with an authored step link', async () => {
   const fixture = await mount(`

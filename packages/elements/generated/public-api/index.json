@@ -113,7 +113,7 @@
                   "type",
                   "value"
                 ],
-                "signature": "export declare class KiCard {\n    variant?: 'default' | 'elevated' | 'filled' | 'outlined';\n    href?: string;\n    interactive?: boolean;\n    kiActivate: EventEmitter<void>;\n    connectedCallback(): void;\n    componentDidLoad(): void;\n    disconnectedCallback(): void;\n    render(): any;\n}"
+                "signature": "export declare class KiCard {\n    variant?: 'default' | 'elevated' | 'filled' | 'outlined';\n    href?: string;\n    interactive?: boolean;\n    kiActivate: EventEmitter<void>;\n    connectedCallback(): void;\n    componentDidLoad(): void;\n    disconnectedCallback(): void;\n    protected onFocusIn(event: FocusEvent): void;\n    protected onFocusOut(): void;\n    render(): any;\n}"
               },
               "KiCheckbox": {
                 "kinds": [
@@ -109962,5 +109962,5 @@
       }
     }
   },
-  "surfaceSha256": "c2939c3de988c6e59cf906d1969cca06a0460c0b0ba6ae7696223d877acf67d9"
+  "surfaceSha256": "157d06fde078885444c93465f94bcd43479088e26aa589915e0a9ff6cd57287c"
 }

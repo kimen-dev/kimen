@@ -99,7 +99,7 @@ slot[name="header"]::slotted(a[href]) {
 slot[name="header"]::slotted(a[href]) {
   --_ki-card-link-layer: 0;
 
-  font-weight: var(--ki-typography-weight-body-bold);
+  font-weight: bold;
 }
 
 /* CSS Scoping allows tree-abiding pseudo-elements after ::slotted().
@@ -118,8 +118,12 @@ slot[name="header"]::slotted(a[href]:focus-visible) {
   outline: none;
 }
 
-[part="card"]:has([part="trigger"]:focus-visible),
-:host(:has(> a[slot="header"][href]:focus-visible)) [part="card"] {
+[part="card"]:has([part="trigger"]:focus-visible) {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+}
+
+[part="card"][data-focus-visible] {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -155,6 +159,11 @@ slot[name="media"]::slotted(video) {
 
 [part="footer"] {
   padding-inline: var(--_ki-card-footer-padding);
+}
+
+[data-clickable]:not([data-generated-trigger]) [part="footer"] {
+  position: relative;
+  z-index: 1;
 }
 
 /* Reduced motion skips transitions and entrance animation while applying every end state. */
@@ -234,8 +243,11 @@ slot[name="media"]::slotted(video) {
     border: thin solid CanvasText;
   }
 
-  [part="card"]:has([part="trigger"]:focus-visible),
-  :host(:has(> a[slot="header"][href]:focus-visible)) [part="card"] {
+  [part="card"]:has([part="trigger"]:focus-visible) {
+    outline-color: Highlight;
+  }
+
+  [part="card"][data-focus-visible] {
     outline-color: Highlight;
   }
 }

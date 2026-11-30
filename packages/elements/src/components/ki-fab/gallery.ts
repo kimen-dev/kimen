@@ -31,7 +31,7 @@ export default {
         <a href="/projects">Projects</a>
       </ki-fab>
       <ki-fab icon-name="pencil">
-        <a href="/messages/new" aria-label="Compose"></a>
+        <a href="/messages/new">Compose</a>
       </ki-fab>
     `),
   ].join(''),

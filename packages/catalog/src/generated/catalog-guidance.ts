@@ -215,7 +215,7 @@ export const catalogGuidance: CatalogGuidance = {
       "": "Body region for supporting text or arbitrary composed content.",
       "footer": "Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.",
       "header": "Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.",
-      "media": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the whole card. Supply passive content in the other regions.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
+      "media": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the card surface and secondary controls go in the footer.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
     },
     "whenNotToUse": "as a form field, fieldset, page landmark, section replacement\nor nested card. Use a standalone button or link for a control without\nsupporting content.",
     "whenToUse": "group related media, a title, supporting text and actions into\none scannable surface. Set `href` for navigation or `interactive` for a\ndeclared action. Give a clickable card one text heading in the header\nslot and place secondary controls in the body or footer."

@@ -1,11 +1,6 @@
 :host {
-  display: none;
-  font-family: var(--ki-typography-family-body);
-}
-
-:host(:has(> a[href]:is(:not([slot]), [slot=""]))) {
   display: contents;
-  font-family: inherit;
+  font-family: var(--ki-typography-family-body);
 }
 
 :host([hidden]) {

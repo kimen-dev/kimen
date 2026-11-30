@@ -62,12 +62,12 @@ control retains its accessible name and focus.
 
 ## Native links for static pages
 
-Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. The anchor owns the visible and accessible label and destination, superseding `label` and `href` on the FAB. For the icon-only layout, omit `extended` and give the anchor an accessible name via its text or `aria-label`. The `href` attribute form links after registration.
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. The anchor owns the visible and accessible label and destination, superseding `label` and `href` on the FAB. Put visible text inside the anchor so readers can find the link before registration. For the icon-only layout, omit `extended`. Once registered, the FAB hides the text visually and keeps it as the link’s accessible name. The `href` attribute form links after registration.
 
 Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
 
 ```html
-<ki-fab icon-name="pencil" extended>
+<ki-fab icon-name="pencil">
   <a href="/messages/new">Compose</a>
 </ki-fab>
 ```

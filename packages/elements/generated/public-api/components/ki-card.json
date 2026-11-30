@@ -362,14 +362,6 @@
         "replacement": null,
         "required": false,
         "type": null
-      },
-      "--ki-typography-weight-body-bold": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic font weight for typography weight body bold.",
-        "replacement": null,
-        "required": false,
-        "type": null
       }
     },
     "description": "A card surface for grouping related content, with an optional primary link or action.",
@@ -488,7 +480,7 @@
       "media": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the whole card. Supply passive content in the other regions.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive.",
+        "description": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the card surface and secondary controls go in the footer.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive.",
         "replacement": null,
         "required": false,
         "type": null

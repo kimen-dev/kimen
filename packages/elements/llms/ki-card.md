@@ -67,7 +67,7 @@ and keep secondary controls in their own slot content.
 
 ## Native links for static pages
 
-Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot and keep the other regions passive. The whole card activates that link after registration. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot. After registration, it stretches over the card, including the body text. Place independent controls in the footer. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
 
 Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
 
@@ -75,6 +75,17 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 <ki-card variant="outlined">
   <a slot="header" href="/projects" aria-current="page">Projects</a>
   <p>Browse active and archived work.</p>
+</ki-card>
+```
+
+A generated link sits inside the heading you supply, such as an `h3`. A direct
+anchor supplies its own semantics. To expose a level-three heading with an
+authored link, put the heading inside the anchor so the anchor stays a direct
+child of the card.
+
+```html
+<ki-card>
+  <a slot="header" href="/projects"><h3>Projects</h3></a>
 </ki-card>
 ```
 
@@ -96,7 +107,7 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 - (default): Body region for supporting text or arbitrary composed content.
 - `footer`: Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.
 - `header`: Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.
-- `media`: Leading visual region for an image, video or illustration. For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`. The native link covers the whole card. Supply passive content in the other regions. The authored anchor owns navigation and current state, taking precedence over href and interactive.
+- `media`: Leading visual region for an image, video or illustration. For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`. The native link covers the card surface and secondary controls go in the footer. The authored anchor owns navigation and current state, taking precedence over href and interactive.
 
 ## Parts
 
@@ -159,4 +170,3 @@ None.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-title-1`: semantic dimension for typography line height title 1. Default: `var(--ki-font-line-height-title-1)`.
 - `--ki-typography-size-title-1`: semantic dimension for typography size title 1. Default: `var(--ki-font-size-title-1)`.
-- `--ki-typography-weight-body-bold`: semantic font weight for typography weight body bold. Default: `var(--ki-font-weight-body-bold)`.

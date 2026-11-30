@@ -1,4 +1,13 @@
-import { Component, Element, Event, type EventEmitter, Prop, State, h } from '@stencil/core';
+import {
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Listen,
+  Prop,
+  State,
+  h,
+} from '@stencil/core';
 
 import { anchorChild } from '../../utils/anchor-child';
 
@@ -57,7 +66,7 @@ function hasAssignedContent(slot: HTMLSlotElement): boolean {
  *
  * @slot media - Leading visual region for an image, video or illustration.
  * For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`.
- * The native link covers the whole card. Supply passive content in the other regions.
+ * The native link covers the card surface and secondary controls go in the footer.
  * The authored anchor owns navigation and current state, taking precedence over href and interactive.
  *
  * @slot header - Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.
@@ -107,6 +116,8 @@ export class KiCard {
   kiActivate!: EventEmitter<void>;
 
   @State() private authored = false;
+
+  @State() private authoredFocusVisible = false;
 
   @State() private title: CardTitle | undefined;
 
@@ -169,10 +180,23 @@ export class KiCard {
   }
 
   private syncAllRegions(): void {
-    this.authored = anchorChild(this.host, 'header') !== undefined;
+    const anchor = anchorChild(this.host, 'header');
+    this.authored = anchor !== undefined;
+    this.authoredFocusVisible = anchor?.matches(':focus-visible') ?? false;
     for (const region of this.slots.keys()) {
       this.syncRegion(region);
     }
+  }
+
+  @Listen('focusin')
+  protected onFocusIn(event: FocusEvent): void {
+    const anchor = anchorChild(this.host, 'header');
+    this.authoredFocusVisible = anchor === event.target && anchor.matches(':focus-visible');
+  }
+
+  @Listen('focusout')
+  protected onFocusOut(): void {
+    this.authoredFocusVisible = false;
   }
 
   private syncTitle(slot: HTMLSlotElement | undefined): void {
@@ -289,6 +313,7 @@ export class KiCard {
         data-variant={this.variant}
         data-clickable={primaryTitle || this.authored ? '' : undefined}
         data-generated-trigger={primaryTitle ? '' : undefined}
+        data-focus-visible={this.authoredFocusVisible ? '' : undefined}
         {...(primaryTitle ? { onClick: this.activateSurface } : {})}
       >
         {this.region('media', 'media')}

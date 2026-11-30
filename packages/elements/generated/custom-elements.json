@@ -6471,7 +6471,7 @@
             },
             {
               "name": "media",
-              "description": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the whole card. Supply passive content in the other regions.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
+              "description": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the card surface and secondary controls go in the footer.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
             }
           ],
           "cssParts": [
@@ -6723,11 +6723,6 @@
               "name": "--ki-typography-size-title-1",
               "description": "semantic dimension for typography size title 1.",
               "default": "var(--ki-font-size-title-1)"
-            },
-            {
-              "name": "--ki-typography-weight-body-bold",
-              "description": "semantic font weight for typography weight body bold.",
-              "default": "var(--ki-font-weight-body-bold)"
             }
           ]
         }
