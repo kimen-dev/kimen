@@ -206,7 +206,9 @@ it('S6 toggles a labelled compact data table and passes axe in the open state', 
   expect(button?.getAttribute('aria-expanded')).toBe('false');
   const target = button?.getAttribute('aria-controls') ?? '';
   expect(chart.shadowRoot?.getElementById(target)?.hidden).toBe(true);
-  button?.focus();
+  part(chart, 'plot').focus();
+  await userEvent.tab();
+  expect(chart.shadowRoot?.activeElement).toBe(button);
   await userEvent.keyboard(' ');
   await expect.element(host.getByRole('table', { name: 'Agent runs' })).toBeVisible();
   expect(chart.shadowRoot?.activeElement).toBe(button);

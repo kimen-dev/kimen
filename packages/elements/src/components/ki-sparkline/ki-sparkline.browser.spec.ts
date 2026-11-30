@@ -89,12 +89,19 @@ it('S5 resizes a fluid sparkline to fit the stat', async () => {
     .toBeLessThan(before);
   const svg = trend.shadowRoot?.querySelector('svg');
   const slot = fixture.querySelector('ki-stat')?.shadowRoot?.querySelector('slot[name="chart"]');
-  const container = slot?.parentElement?.getBoundingClientRect();
-  const image = svg?.getBoundingClientRect();
-  expect(container).toBeDefined();
-  expect(image?.width).toBeCloseTo(container?.width ?? 0);
-  expect(image?.left ?? 0).toBeGreaterThanOrEqual(container?.left ?? 1);
-  expect(image?.right ?? Infinity).toBeLessThanOrEqual((container?.right ?? 0) + 0.02);
+  const container = slot?.parentElement;
+  if (!container || !svg) throw new Error('The trend is outside the chart slot');
+  const box = container.getBoundingClientRect();
+  const image = svg.getBoundingClientRect();
+  const style = getComputedStyle(container);
+  const left =
+    box.left + Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.paddingLeft);
+  const right =
+    box.right - Number.parseFloat(style.borderRightWidth) - Number.parseFloat(style.paddingRight);
+  expect(image.width).toBeGreaterThan(0);
+  expect(image.left).toBeCloseTo(left, 1);
+  expect(image.right).toBeCloseTo(right, 1);
+  expect(svg.viewBox.baseVal.width).toBeCloseTo(image.width, 1);
 });
 
 it('S6 takes the dark step of the neutral series ink', async () => {
