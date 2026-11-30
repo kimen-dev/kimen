@@ -42,13 +42,19 @@ Feature: ki-user-menu opens account actions and scheme choices
     Given an open account menu with its last action focused
     When the user activates Sign out by keyboard
     Then the application receives the sign-out selection
+
+  # S7
+  Scenario: An account action is a plain menu item
+    Given the account menu contains Settings and an authored checkable action
+    When the user opens the account menu
+    Then Settings appears and the checkable action is omitted
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S6 |  |
+| Core behavior | S1, S2, S6, S7 |  |
 | Keyboard path | S4, S6 |  |
 | Assistive-tech outcome | S1, S3, S4 |  |
 | Form participation |  | No submitted form value. |
@@ -58,8 +64,10 @@ Feature: ki-user-menu opens account actions and scheme choices
 
 - Trigger and identity derive from `ki-avatar` and `ki-icon-button`.
 - Popup, rows and shortcut hints derive from `ki-menu` and `ki-menu-item`.
-- Exclusive scheme choices use the selected palette of `ki-segmented-control`.
+- Exclusive scheme choices derive from the XS button scale and the checked colours of `ki-radio`. A persistent outline distinguishes the checked choice.
 
 ## API decisions
 
 The avatar accepts an absolute HTTPS image URL, a relative image path, or initials. The guarded catalog uses the URL-policy-backed `avatar-src` and the plain-text `avatar-initials`; the convenience `avatar` property is available to authored pages. The theme group uses APG menuitemradio items within a labelled group, with menu navigation. `ki-select` reports `{ value }` for menu items, workspace, scheme choices, and sign out. The host app applies any theme, workspace or authentication changes.
+
+Additional account actions must be direct plain `ki-menu-item` children with omitted `type` or `type="item"`. Checkboxes and radios are excluded from the popup and rejected in guarded specs.

@@ -60,6 +60,18 @@ Feature: ki-command-palette finds and runs app commands
     Given a palette with Overview and Settings commands
     When the user searches for "billing"
     Then the palette exposes its empty-results message
+
+  # S10
+  Scenario: Editable controls keep their shortcuts
+    Given the document shortcut is enabled and a text editor has focus
+    When the user presses the palette shortcut
+    Then the editor keeps focus and the palette stays closed
+
+  # S11
+  Scenario: A command handler can move focus immediately
+    Given a command moves focus to a field on the page
+    When the user runs the command
+    Then the field receives focus during the command handler
 ```
 
 ## Scenario Family Coverage
@@ -67,7 +79,7 @@ Feature: ki-command-palette finds and runs app commands
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
 | Core behavior | S1, S5, S8, S9 |  |
-| Keyboard path | S2, S6, S7 |  |
+| Keyboard path | S2, S6, S7, S10, S11 |  |
 | Assistive-tech outcome | S3, S9 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S4 |  |
@@ -82,3 +94,5 @@ Feature: ki-command-palette finds and runs app commands
 ## API decisions
 
 Use the property-only `commands` array or `ki-command` children. Child identity is `value` to avoid reserving the document ID. Commands report `ki-command` with `{ id }`. The `setGlobalShortcut()` method explicitly enables the document shortcut (default chord `Mod+K`). Recent commands are in-memory for the instance. Built-in copy uses label props.
+
+The opt-in method accepts `setGlobalShortcut(true, { inEditable: true })` for applications that reserve the chord in editors. Shortcut activation ignores composition, including the IME key code fallback. Command events follow native close and focus restoration. Search highlights matched text and preserves non-Latin marks. Guarded children are direct `ki-command` declarations with nonblank text.

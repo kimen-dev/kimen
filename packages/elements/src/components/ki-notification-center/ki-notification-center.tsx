@@ -132,7 +132,7 @@ export class KiNotificationCenter {
 
   @State() private declarations: KiNotificationItem[] = [];
   @State() private readIds = new Set<string>();
-  @State() private announcement = '';
+  @State() private announcement = { text: '', revision: 0 };
 
   private overlay = new AnchoredOverlay();
   private panel: HTMLElement | undefined;
@@ -143,12 +143,14 @@ export class KiNotificationCenter {
   private anchorObserver: MutationObserver | undefined;
   private itemsObserver: MutationObserver | undefined;
   private overlayOptions = {
-    outsidePointer: true as true | Element,
+    outsidePointer: true as const,
+    escape: 'bubble' as const,
     position: anchoredOverlayPosition({
       placement: 'bottom-end',
       offset: (popup) => Number.parseFloat(getComputedStyle(popup).scrollMarginBlock) || 0,
     }),
-    onDismiss: () => {
+    onDismiss: (reason: string) => {
+      if (reason === 'escape') this.overlay.hide(true);
       this.open = false;
     },
   };
@@ -173,9 +175,6 @@ export class KiNotificationCenter {
       ],
     });
     this.readDeclarations();
-    const root = this.host.getRootNode();
-    this.overlayOptions.outsidePointer =
-      root instanceof ShadowRoot && root.mode === 'closed' ? root.host : true;
     this.connectAnchor();
   }
 
@@ -206,9 +205,13 @@ export class KiNotificationCenter {
   }
 
   @Watch('items')
-  protected resetReadState(): void {
-    this.readIds = new Set();
-    this.announcement = '';
+  protected reconcileReadState(): void {
+    const remaining = new Set(
+      (this.items ?? this.declarations)
+        .filter((item) => !item.read && this.readIds.has(item.id))
+        .map((item) => item.id),
+    );
+    if (remaining.size !== this.readIds.size) this.readIds = remaining;
   }
 
   private readDeclarations = (): void => {
@@ -232,7 +235,7 @@ export class KiNotificationCenter {
         };
       },
     );
-    if (!this.items) this.resetReadState();
+    if (!this.items) this.reconcileReadState();
   };
 
   private unbindAnchor(): void {
@@ -306,14 +309,6 @@ export class KiNotificationCenter {
     }
   };
 
-  private onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
-    event.preventDefault();
-    event.stopPropagation();
-    this.overlay.hide(true);
-    this.open = false;
-  };
-
   private unread(item: KiNotificationItem): boolean {
     return !item.read && !this.readIds.has(item.id);
   }
@@ -332,7 +327,10 @@ export class KiNotificationCenter {
     this.panel?.focus({ preventScroll: true });
     const readIds = unread.map((item) => item.id);
     this.readIds = new Set([...this.readIds, ...readIds]);
-    this.announcement = this.markedLabel.replace('{count}', String(readIds.length));
+    this.announcement = {
+      text: this.markedLabel.replace('{count}', String(readIds.length)),
+      revision: this.announcement.revision + 1,
+    };
     this.report({ value: 'mark-all-read', readIds });
   }
 
@@ -436,21 +434,19 @@ export class KiNotificationCenter {
             onClick={this.toggle}
             ref={(element) => {
               this.bell = element;
+              if (element && this.open) this.syncOpen();
             }}
           >
             <ki-icon name="bell" />
             <ki-counter slot="counter" tone="primary" value={unread.length} />
           </ki-icon-button>
         )}
-        {/* The dialog handles Escape from any of its descendants. */}
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
         <section
           part="panel"
           popover="manual"
           role="dialog"
           aria-labelledby="heading"
           tabIndex={-1}
-          onKeyDown={this.onKeyDown}
           ref={(element) => {
             this.panel = element;
           }}
@@ -531,7 +527,9 @@ export class KiNotificationCenter {
             </footer>
           )}
           <div role="status" class="announcement">
-            {this.announcement}
+            {this.announcement.text && (
+              <span key={this.announcement.revision}>{this.announcement.text}</span>
+            )}
           </div>
         </section>
       </div>

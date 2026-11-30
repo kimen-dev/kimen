@@ -5,6 +5,8 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-notification-center.js';
 
+import { defineCustomElement as defineNotification } from '../../../dist/components/ki-notification.js';
+
 import type { KiNotificationSelectDetail } from './ki-notification-center';
 
 const styles = document.createElement('style');
@@ -15,6 +17,7 @@ const media = commands as unknown as {
 
 beforeAll(() => {
   define0();
+  defineNotification();
   styles.textContent = tokensCss;
   document.head.append(styles);
   document.body.append(fixture);
@@ -82,7 +85,12 @@ it('S2: filters unread items with the keyboard', async () => {
 });
 
 it('S3: announces the new read state', async () => {
-  mount();
+  const center = mount();
+  center.addEventListener('ki-select', (event: CustomEvent<KiNotificationSelectDetail>) => {
+    center.items = center.items?.map((item) =>
+      event.detail.readIds?.includes(item.id) ? { ...item, read: true } : item,
+    );
+  });
   await open();
   await dialog().getByRole('button', { name: 'Mark all as read' }).click();
   await expect
@@ -134,4 +142,52 @@ it('S7: Escape returns focus to the external bell', async () => {
   const bell = page.getByRole('button', { name: 'Notifications', exact: true });
   await expect.element(bell).toHaveFocus();
   await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('retains declarative reads on append and updates the same-count live status again', async () => {
+  fixture.innerHTML =
+    '<ki-notification-center><ki-notification value="first" heading="First"></ki-notification></ki-notification-center>';
+  const center = fixture.querySelector('ki-notification-center');
+  await open();
+  const markAll = dialog().getByRole('button', { name: 'Mark all as read' });
+  const status = dialog().getByRole('status');
+  await markAll.click();
+  await expect.element(status).toHaveTextContent('Notifications marked as read: 1.');
+  const updates = vi.fn();
+  const observer = new MutationObserver(updates);
+  observer.observe(status.element(), { childList: true, characterData: true, subtree: true });
+  try {
+    center?.insertAdjacentHTML(
+      'beforeend',
+      '<ki-notification value="second" heading="Second"></ki-notification>',
+    );
+    await expect.element(dialog().getByRole('button', { name: 'Second, unread' })).toBeVisible();
+    await expect
+      .element(dialog().getByRole('button', { name: 'First', exact: true }))
+      .toBeVisible();
+    expect(updates).not.toHaveBeenCalled();
+
+    await markAll.click();
+    await expect
+      .element(dialog().getByRole('button', { name: 'Second', exact: true }))
+      .toBeVisible();
+    await expect.element(status).toHaveTextContent('Notifications marked as read: 1.');
+    expect(updates).toHaveBeenCalledTimes(1);
+  } finally {
+    observer.disconnect();
+  }
+});
+
+it('S9: keeps the open panel synchronized when switching to the built-in bell', async () => {
+  const center = mount(true);
+  await open();
+  center.removeAttribute('for');
+  const bell = page.getByRole('button', { name: /^Notifications.*1/ });
+  await expect.element(bell).toHaveAttribute('aria-expanded', 'true');
+  await expect.element(dialog()).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(bell).toHaveFocus();
+  await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
+  await bell.click();
+  await expect.element(dialog()).toBeVisible();
 });

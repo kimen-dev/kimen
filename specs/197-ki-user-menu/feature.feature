@@ -35,3 +35,9 @@ Feature: ki-user-menu opens account actions and scheme choices
     Given an open account menu with its last action focused
     When the user activates Sign out by keyboard
     Then the application receives the sign-out selection
+
+  # S7
+  Scenario: An account action is a plain menu item
+    Given the account menu contains Settings and an authored checkable action
+    When the user opens the account menu
+    Then Settings appears and the checkable action is omitted

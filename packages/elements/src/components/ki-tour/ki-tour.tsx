@@ -1,7 +1,11 @@
 import '../../../icons/x.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
 import {
+  activeOverlayModal,
   AnchoredOverlay,
+  isWithinOverlay,
+  overlayActiveElement,
+  overlayAncestors,
   resolveOverlayAnchor,
   setOverlayOpen,
 } from '../../utils/anchored-overlay';
@@ -99,6 +103,10 @@ export class KiTour {
   private spotlight: HTMLElement | undefined;
   private invoker: HTMLElement | undefined;
   private active: ResolvedStep | undefined;
+  private frame: number | undefined;
+  private intersection: IntersectionObserver | undefined;
+  private position: DOMRect | undefined;
+  private clipped = new Set<Element>();
   private overlay = new AnchoredOverlay();
   private overlayOptions = {
     position: anchoredOverlayPosition({
@@ -108,43 +116,94 @@ export class KiTour {
         if (!this.panel || !this.spotlight || !this.active) return;
         this.panel.dataset.placement = placement;
         this.panel.style.setProperty('--_arrow-center', `${String(inlineCenter)}px`);
-        const { top, left, width, height } = this.active.anchor.getBoundingClientRect();
+        this.position = this.active.anchor.getBoundingClientRect();
+        const { top, left, width, height } = this.position;
         this.spotlight.style.top = `${String(top)}px`;
         this.spotlight.style.left = `${String(left)}px`;
         this.spotlight.style.inlineSize = `${String(width)}px`;
         this.spotlight.style.blockSize = `${String(height)}px`;
       },
     }),
-    onDismiss: () => {
-      this.reconcile();
+    escape: 'bubble' as const,
+    onDismiss: (reason: string) => {
+      if (reason === 'escape') this.end('escape');
+      else this.reconcile();
     },
   };
 
   connectedCallback(): void {
     this.syncOpen();
-    if (this.panel) this.componentDidRender();
+    this.showStep();
   }
 
   componentDidRender(): void {
-    if (!this.open || !this.host.isConnected) return;
+    this.showStep();
+  }
+
+  private showStep(): void {
+    const { panel } = this;
+    if (!this.open || !panel?.isConnected) return;
     const step = this.resolved.find((candidate) => candidate.index === this.current);
-    const changed =
-      step && (step.index !== this.active?.index || step.anchor !== this.active.anchor);
-    if (!step || !this.panel) return;
-    this.active = step;
-    if (changed)
-      step.anchor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-    setOverlayOpen(this.spotlight, true);
-    if (this.overlay.show(this.panel, step.anchor, this.overlayOptions) && changed) {
-      this.panel.focus({ preventScroll: true });
+    const modal = activeOverlayModal(this.host.ownerDocument);
+    if (
+      !step ||
+      (modal && (!isWithinOverlay(panel, modal) || !isWithinOverlay(step.anchor, modal)))
+    ) {
+      this.hideSurfaces();
+      return;
     }
+    const changed = step.index !== this.active?.index || step.anchor !== this.active.anchor;
+    this.active = step;
+    if (!changed) return;
+    step.anchor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    setOverlayOpen(this.spotlight, true);
+    if (this.overlay.show(panel, step.anchor, this.overlayOptions)) {
+      panel.focus({ preventScroll: true });
+      this.watchClipping(step.anchor);
+    }
+  }
+
+  private watchClipping(anchor: Element): void {
+    this.intersection?.disconnect();
+    this.intersection = new IntersectionObserver(([entry]) => {
+      if (!entry || this.active?.anchor !== anchor || this.active.index !== this.current) return;
+      if (entry.isIntersecting && entry.intersectionRect.width && entry.intersectionRect.height)
+        return;
+      this.clipped.add(anchor);
+      this.reconcile();
+    });
+    this.intersection.observe(anchor);
+  }
+
+  private readonly trackStep = (): void => {
+    this.frame = undefined;
+    if (!this.open || !this.host.isConnected) return;
+    if (this.active && !this.available(this.active.anchor)) this.reconcile();
+    this.showStep();
+    const rect = this.active?.anchor.getBoundingClientRect();
+    const last = this.position;
+    if (
+      rect &&
+      (rect.x !== last?.x ||
+        rect.y !== last.y ||
+        rect.width !== last.width ||
+        rect.height !== last.height)
+    )
+      this.overlay.reposition();
+    this.frame = this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
+  };
+
+  private stopTracking(): void {
+    if (this.frame !== undefined)
+      this.host.ownerDocument.defaultView?.cancelAnimationFrame(this.frame);
+    this.frame = undefined;
+    this.clipped.clear();
   }
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
-    this.overlay.hide();
-    setOverlayOpen(this.spotlight, false);
-    this.active = undefined;
+    this.stopTracking();
+    this.hideSurfaces();
     this.invoker = undefined;
   }
 
@@ -152,12 +211,14 @@ export class KiTour {
   protected syncOpen(): void {
     this.observer?.disconnect();
     if (!this.open) {
+      this.stopTracking();
       this.closeSurfaces();
       return;
     }
     const root = this.host.getRootNode();
     if (!(root instanceof Document || root instanceof ShadowRoot)) return;
-    if (root.activeElement instanceof HTMLElement) this.invoker = root.activeElement;
+    const activeElement = overlayActiveElement(this.host.ownerDocument);
+    if (activeElement instanceof HTMLElement) this.invoker = activeElement;
     this.observer = new MutationObserver(this.reconcile);
     this.observer.observe(root, {
       subtree: true,
@@ -167,12 +228,27 @@ export class KiTour {
       attributeFilter: ['id', 'hidden', 'inert', 'for', 'heading'],
     });
     this.reconcile();
+    this.frame ??= this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
   }
 
   @Watch('steps')
   @Watch('current')
   protected updateStep(): void {
     if (this.open) this.reconcile();
+  }
+
+  private available(anchor: Element): boolean {
+    if (
+      !anchor.isConnected ||
+      this.clipped.has(anchor) ||
+      !anchor.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    )
+      return false;
+    for (const ancestor of overlayAncestors(anchor)) {
+      if (ancestor.hasAttribute('inert')) return false;
+    }
+    const { width, height } = anchor.getBoundingClientRect();
+    return width > 0 && height > 0;
   }
 
   private reconcile = (): void => {
@@ -186,11 +262,7 @@ export class KiTour {
       }));
     const resolved = declared.flatMap((step, index): ResolvedStep[] => {
       const anchor = step.target && resolveOverlayAnchor(this.host, step.target);
-      return anchor &&
-        !this.host.contains(anchor) &&
-        step.heading &&
-        !anchor.closest('[inert]') &&
-        anchor.checkVisibility({ visibilityProperty: true })
+      return anchor && !this.host.contains(anchor) && step.heading && this.available(anchor)
         ? [{ ...step, index, anchor }]
         : [];
     });
@@ -211,11 +283,18 @@ export class KiTour {
     else if (this.current !== next.index) this.current = next.index;
   };
 
-  private closeSurfaces(): void {
-    const target = this.active?.anchor;
+  private hideSurfaces(): void {
+    this.intersection?.disconnect();
+    this.intersection = undefined;
     this.overlay.hide();
     setOverlayOpen(this.spotlight, false);
     this.active = undefined;
+    this.position = undefined;
+  }
+
+  private closeSurfaces(): void {
+    const target = this.active?.anchor;
+    this.hideSurfaces();
     if (target instanceof HTMLElement && target.isConnected) focusThroughShadow(target);
     if (!target?.matches(':focus-within') && this.invoker?.isConnected)
       focusThroughShadow(this.invoker);
@@ -233,13 +312,6 @@ export class KiTour {
     this.value = step.target;
     this.stepChange.emit({ current: step.index, target: step.target });
   }
-
-  private onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
-    event.preventDefault();
-    event.stopPropagation();
-    this.end('escape');
-  };
 
   render() {
     const position = this.resolved.findIndex((step) => step.index === this.current);
@@ -259,16 +331,13 @@ export class KiTour {
             this.spotlight = element;
           }}
         />
-        {/* The dialog handles Escape from any of its descendants. */}
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
         <section
           part="panel"
           popover="manual"
           role="dialog"
           aria-labelledby="heading"
-          aria-describedby="description"
+          aria-describedby="description progress"
           tabIndex={-1}
-          onKeyDown={this.onKeyDown}
           ref={(element) => {
             this.panel = element;
           }}
@@ -276,7 +345,7 @@ export class KiTour {
           <span part="arrow" aria-hidden="true" />
           <div class="content">
             <div class="step-top">
-              <span part="progress" aria-hidden="true">
+              <span part="progress" id="progress">
                 {progress}
               </span>
               <ki-icon-button
@@ -299,6 +368,7 @@ export class KiTour {
             <div part="actions">
               <ki-indicator
                 label={this.indicatorLabel}
+                aria-hidden={this.resolved.length > 20 ? 'true' : undefined}
                 count={this.resolved.length}
                 current={position + 1}
               />

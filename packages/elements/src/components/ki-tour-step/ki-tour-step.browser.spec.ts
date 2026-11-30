@@ -28,13 +28,15 @@ it('S1: uses the authored target and accessible instructions', async () => {
     <ki-tour-step for="import" heading="Import data">Choose a CSV.</ki-tour-step>
   </ki-tour>`;
   const dialog = page.getByRole('dialog', { name: 'Import data' });
-  await expect.element(dialog).toHaveAccessibleDescription('Choose a CSV.');
+  await expect.element(dialog).toHaveAccessibleDescription('Choose a CSV. Step 1 of 1');
   const spotlight = fixture
     .querySelector('ki-tour')
     ?.shadowRoot?.querySelector('[part="spotlight"]');
   const target = page.getByRole('button', { name: 'Import' }).element();
-  expect(spotlight?.getBoundingClientRect().left).toBeCloseTo(
-    target.getBoundingClientRect().left,
-    1,
-  );
+  expect(spotlight?.matches(':popover-open')).toBe(true);
+  const actual = spotlight?.getBoundingClientRect();
+  const expected = target.getBoundingClientRect();
+  for (const edge of ['left', 'top', 'right', 'bottom'] as const) {
+    expect(actual?.[edge]).toBeCloseTo(expected[edge], 1);
+  }
 });

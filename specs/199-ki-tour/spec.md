@@ -54,14 +54,26 @@ Feature: ki-tour walks through features in place
     Given the final step of a tour is open
     When the user selects Finish
     Then the application receives the finish reason and the tour closes
+
+  # S9
+  Scenario: A sibling tour waits for a modal to close
+    Given a modal contains a target and the tour is mounted outside the modal
+    When the app starts that tour
+    Then the tour waits until the modal closes and resumes if the target is still available
+
+  # S10
+  Scenario: Escape on the target dismisses the tour first
+    Given a tour and its spotlighted target are inside an open modal
+    When the user presses Escape while focused on the target
+    Then the tour closes and the modal stays open
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S5, S6, S7, S8 |  |
-| Keyboard path | S2 |  |
+| Core behavior | S1, S5, S6, S7, S8, S9 |  |
+| Keyboard path | S2, S10 |  |
 | Assistive-tech outcome | S3 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S4 |  |
@@ -76,3 +88,5 @@ Feature: ki-tour walks through features in place
 ## API decisions
 
 `current` is a zero-based index into the authored sequence. Use the property-only `steps` array or `ki-tour-step` children. Target IDs resolve in the same tree. Navigation skips unavailable targets and close returns focus to the current target, or the invoker when the target cannot be focused. `ki-step-change` reports navigation and `ki-tour-end` reports why the tour ended. The spotlight and its clear scrim preserve non-modal behavior.
+
+While a modal is active, the tour renders only if both its panel and target are in that modal’s flat tree. Otherwise it waits until the modal closes, then resumes if a step is available. Escape dismisses the tour before its modal, including when focus is on the highlighted target. The spotlight follows the target’s visual position. A live target becoming hidden, fully clipped, or detached advances the tour or ends it as unavailable. The dialog description includes the actual step and total. Guarded tours accept direct `ki-tour-step` declarations.

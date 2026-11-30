@@ -76,7 +76,7 @@ h3 {
   gap: var(--ki-layout-spacing-xl);
   min-block-size: var(--ki-density-target-min);
   inline-size: 100%;
-  padding: var(--ki-layout-spacing-md);
+  padding: var(--ki-layout-spacing-md) var(--ki-layout-spacing-xl);
   border: 0;
   border-radius: var(--ki-list-item-interactive-radius);
   background: transparent;
@@ -90,6 +90,7 @@ h3 {
 [part="panel"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  box-shadow: var(--ki-focus-primary);
 }
 
 @media (hover: hover) {
@@ -103,6 +104,14 @@ h3 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .row-action,
+  .feed-action {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
   .row-action:is(:active, [data-ki-pressed]) {
     transform: scale(var(--ki-motion-scale-pressed));
   }
@@ -189,6 +198,7 @@ h3 {
 .feed-action:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 .feed-action:disabled {

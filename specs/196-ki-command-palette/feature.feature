@@ -53,3 +53,15 @@ Feature: ki-command-palette finds and runs app commands
     Given a palette with Overview and Settings commands
     When the user searches for "billing"
     Then the palette exposes its empty-results message
+
+  # S10
+  Scenario: Editable controls keep their shortcuts
+    Given the document shortcut is enabled and a text editor has focus
+    When the user presses the palette shortcut
+    Then the editor keeps focus and the palette stays closed
+
+  # S11
+  Scenario: A command handler can move focus immediately
+    Given a command moves focus to a field on the page
+    When the user runs the command
+    Then the field receives focus during the command handler

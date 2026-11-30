@@ -35,7 +35,7 @@ const themes = [
  *
  * @whenToUse Offer a signed-in identity, workspace, scheme choices, and account actions.
  * @whenNotToUse Object actions or a full settings page.
- * @slot - Additional ki-menu-item actions placed before Sign out.
+ * @slot - Direct plain ki-menu-item actions (type omitted or item) placed before Sign out.
  * @part trigger - Avatar button.
  * @part panel - Anchored account menu surface.
  * @part identity - Name and email header.
@@ -120,7 +120,10 @@ export class KiUserMenu {
       placement: 'bottom-end',
       offset: (popup) => Number.parseFloat(getComputedStyle(popup).scrollMarginBlock) || 0,
     }),
-    onDismiss: () => {
+    outsidePointer: true as const,
+    escape: 'bubble' as const,
+    onDismiss: (reason: string) => {
+      if (reason === 'escape') this.overlay.hide(true);
       this.open = false;
     },
   };
@@ -143,13 +146,7 @@ export class KiUserMenu {
     if (!panel || !trigger || !this.host.isConnected) return;
     if (this.open) {
       if (panel.matches(':popover-open')) return;
-      const root = this.host.getRootNode();
-      if (
-        this.overlay.show(panel, trigger, {
-          ...this.overlayOptions,
-          outsidePointer: root instanceof ShadowRoot && root.mode === 'closed' ? root.host : true,
-        })
-      ) {
+      if (this.overlay.show(panel, trigger, this.overlayOptions)) {
         this.focusItem(this.focusEdge);
       }
     } else {
@@ -166,7 +163,9 @@ export class KiUserMenu {
     const last = builtIn.pop();
     const slotted = (this.actions?.assignedElements({ flatten: true }) ?? []).filter(
       (child): child is HTMLKiMenuItemElement =>
-        child.localName === menuItemTag && !child.hasAttribute('hidden'),
+        child.localName === menuItemTag &&
+        !child.hasAttribute('hidden') &&
+        (!child.hasAttribute('type') || child.getAttribute('type') === 'item'),
     );
     return last ? [...builtIn, ...slotted, last] : [];
   }
@@ -209,11 +208,7 @@ export class KiUserMenu {
   private onMenuKeyDown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.isComposing) return;
     const intent = getVerticalKeyboardIntent(event.key);
-    if (event.key === 'Tab' || intent === 'close') {
-      if (intent === 'close') {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+    if (event.key === 'Tab') {
       this.closeWithFocus();
       return;
     }

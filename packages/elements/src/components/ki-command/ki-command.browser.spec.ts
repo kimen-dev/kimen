@@ -40,5 +40,5 @@ it('S1: presents a grouped declaration and reports its value on Enter', async ()
     .toBeVisible();
   await expect.element(page.getByRole('combobox')).toHaveFocus();
   await userEvent.keyboard('{Enter}');
-  expect(report).toHaveBeenCalledExactlyOnceWith({ id: 'settings' });
+  await expect.poll(() => report.mock.calls).toEqual([[{ id: 'settings' }]]);
 });

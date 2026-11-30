@@ -5,6 +5,8 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-tour.js';
 
+import { defineCustomElement as defineDialog } from '../../../dist/components/ki-dialog.js';
+
 import type { KiTourEndDetail, KiTourStepChangeDetail } from './ki-tour';
 
 const styles = document.createElement('style');
@@ -15,6 +17,7 @@ const media = commands as unknown as {
 
 beforeAll(() => {
   define0();
+  defineDialog();
   styles.textContent = tokensCss;
   document.head.append(styles);
   document.body.append(fixture);
@@ -47,11 +50,7 @@ it('S1: moves the spotlight to the next target', async () => {
   await page.getByRole('button', { name: 'Next' }).click();
   await expect.element(importDialog().getByText('Step 2 of 2')).toBeVisible();
   const target = page.getByRole('button', { name: 'Import', exact: true }).element();
-  const spotlight = tour.shadowRoot?.querySelector('[part="spotlight"]');
-  expect(spotlight?.getBoundingClientRect().left).toBeCloseTo(
-    target.getBoundingClientRect().left,
-    1,
-  );
+  expectSpotlight(tour, target);
 });
 
 it('S2: Escape restores focus to the current target', async () => {
@@ -61,15 +60,20 @@ it('S2: Escape restores focus to the current target', async () => {
   await expect.element(importDialog()).toHaveFocus();
   await userEvent.keyboard('{Escape}');
   await expect.element(page.getByRole('button', { name: 'Import', exact: true })).toHaveFocus();
+  await expect.element(importDialog()).not.toBeInTheDocument();
+  expect(tour.open).toBe(false);
 });
 
 it('S3: exposes a non-modal step with an accessible description and progress', async () => {
   const tour = mount();
   tour.current = 1;
   tour.open = true;
-  await expect.element(importDialog()).toHaveAccessibleDescription('Choose a CSV.');
+  await expect.element(importDialog()).toHaveAccessibleDescription('Choose a CSV. Step 2 of 2');
   await expect.element(importDialog()).not.toHaveAttribute('aria-modal', 'true');
-  await expect.element(importDialog().getByRole('img', { name: /Tour progress/ })).toBeVisible();
+  await expect.element(importDialog().getByText('Step 2 of 2')).toBeVisible();
+  await expect
+    .element(importDialog().getByRole('img', { name: 'Tour progress, 2 / 2' }))
+    .toBeVisible();
   await expectAccessible(fixture);
 });
 
@@ -118,6 +122,7 @@ it('S7: returns to the preceding step and reports its target', async () => {
   await page.getByRole('button', { name: 'Back' }).click();
   await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
   expect(report).toHaveBeenCalledExactlyOnceWith({ current: 0, target: 'create' });
+  expectSpotlight(tour, page.getByRole('button', { name: 'Create', exact: true }).element());
 });
 
 it('S8: finishes the final step and reports completion', async () => {
@@ -131,4 +136,118 @@ it('S8: finishes the final step and reports completion', async () => {
   await page.getByRole('button', { name: 'Finish' }).click();
   expect(report).toHaveBeenCalledExactlyOnceWith({ reason: 'finish', current: 1 });
   await expect.element(importDialog()).not.toBeInTheDocument();
+});
+
+function expectSpotlight(tour: HTMLKiTourElement, target: Element): void {
+  const spotlight = tour.shadowRoot?.querySelector('[part="spotlight"]');
+  expect(spotlight?.matches(':popover-open')).toBe(true);
+  const actual = spotlight?.getBoundingClientRect();
+  const expected = target.getBoundingClientRect();
+  for (const edge of ['left', 'top', 'right', 'bottom'] as const) {
+    expect(actual?.[edge]).toBeCloseTo(expected[edge], 1);
+  }
+}
+
+it('S9: defers a sibling tour anchored inside a modal and resumes when the modal closes', async () => {
+  fixture.innerHTML =
+    '<dialog><button id="modal-target" type="button">Modal target</button></dialog><ki-tour></ki-tour>';
+  const modal = fixture.querySelector('dialog');
+  const target = fixture.querySelector('button');
+  const tour = fixture.querySelector('ki-tour');
+  if (!modal || !target || !tour) throw new Error('Missing fixture');
+  // Keep the target visible after close so the deferred step can resume.
+  modal.style.display = 'block';
+  modal.showModal();
+  tour.steps = [{ target: 'modal-target', heading: 'Tour target', body: 'Instructions' }];
+  tour.open = true;
+  const panel = page.getByRole('dialog', { name: 'Tour target' });
+  await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
+  expect(tour.shadowRoot?.querySelector('[part="panel"]')?.matches(':popover-open')).toBe(false);
+  modal.close();
+  await expect.element(panel).toHaveFocus();
+});
+
+it('S10: dismisses the tour before its modal when Escape is pressed on the spotlighted target', async () => {
+  fixture.innerHTML =
+    '<ki-dialog heading="Settings"><button id="modal-target" type="button">Modal target</button><ki-tour></ki-tour></ki-dialog>';
+  const modal = fixture.querySelector('ki-dialog');
+  const tour = fixture.querySelector('ki-tour');
+  if (!modal || !tour) throw new Error('Missing fixture');
+  modal.open = true;
+  const target = page.getByRole('button', { name: 'Modal target' });
+  await expect.element(target).toBeVisible();
+  tour.steps = [{ target: 'modal-target', heading: 'Tour target', body: 'Instructions' }];
+  tour.open = true;
+  const panel = page.getByRole('dialog', { name: 'Tour target' });
+  await expect.element(panel).toHaveFocus();
+  await target.click();
+  await expect.element(target).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(panel).not.toBeInTheDocument();
+  expect(modal.open).toBe(true);
+  await expect.element(target).toHaveFocus();
+});
+
+it('follows a transformed ancestor and advances after the live target is removed', async () => {
+  const tour = mount();
+  const target = page.getByRole('button', { name: 'Create', exact: true }).element();
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = 'transition:transform 150ms linear';
+  target.before(wrapper);
+  wrapper.append(target);
+  tour.open = true;
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toHaveFocus();
+  expectSpotlight(tour, target);
+  wrapper.style.transform = 'translateX(100px)';
+  await expect.poll(() => wrapper.getAnimations().length).toBe(0);
+  await expect
+    .poll(() => {
+      const spotlight = tour.shadowRoot?.querySelector('[part="spotlight"]');
+      return Math.abs(
+        (spotlight?.getBoundingClientRect().left ?? 0) - target.getBoundingClientRect().left,
+      );
+    })
+    .toBeLessThan(0.1);
+  expectSpotlight(tour, target);
+  target.remove();
+  await expect.element(importDialog()).toHaveFocus();
+  expectSpotlight(tour, page.getByRole('button', { name: 'Import', exact: true }).element());
+});
+
+it.each(['hidden', 'clipped'])('ends when the active target becomes %s', async (mode) => {
+  const tour = mount();
+  tour.steps = tour.steps?.slice(0, 1);
+  const target = page.getByRole('button', { name: 'Create', exact: true }).element();
+  const scroller = document.createElement('div');
+  scroller.style.cssText = 'overflow:auto;block-size:60px';
+  const spacer = document.createElement('div');
+  spacer.style.blockSize = '240px';
+  target.before(scroller);
+  scroller.append(target, spacer);
+  const ended = vi.fn<(event: CustomEvent<KiTourEndDetail>) => void>();
+  tour.addEventListener('ki-tour-end', ended);
+  tour.open = true;
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toHaveFocus();
+  if (mode === 'hidden') {
+    const sheet = document.createElement('style');
+    sheet.textContent = '.tour-hidden { visibility: hidden }';
+    fixture.append(sheet);
+    target.classList.add('tour-hidden');
+  } else scroller.scrollTop = 100;
+  await expect.poll(() => tour.open).toBe(false);
+  expect(ended.mock.calls[0]?.[0].detail).toEqual({ reason: 'unavailable', current: 0 });
+});
+
+it('announces the true position and total in a long tour', async () => {
+  const tour = mount();
+  tour.steps = Array.from({ length: 21 }, (_, index) => ({
+    target: 'import',
+    heading: `Import ${String(index + 1)}`,
+    body: 'Choose a CSV.',
+  }));
+  tour.current = 20;
+  tour.open = true;
+  const panel = page.getByRole('dialog', { name: 'Import 21' });
+  await expect.element(panel).toHaveAccessibleDescription('Choose a CSV. Step 21 of 21');
+  await expect.element(panel.getByRole('img')).not.toBeInTheDocument();
 });

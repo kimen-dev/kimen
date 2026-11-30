@@ -47,3 +47,15 @@ Feature: ki-tour walks through features in place
     Given the final step of a tour is open
     When the user selects Finish
     Then the application receives the finish reason and the tour closes
+
+  # S9
+  Scenario: A sibling tour waits for a modal to close
+    Given a modal contains a target and the tour is mounted outside the modal
+    When the app starts that tour
+    Then the tour waits until the modal closes and resumes if the target is still available
+
+  # S10
+  Scenario: Escape on the target dismisses the tour first
+    Given a tour and its spotlighted target are inside an open modal
+    When the user presses Escape while focused on the target
+    Then the tour closes and the modal stays open

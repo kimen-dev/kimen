@@ -10,9 +10,21 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { overlayActiveElement, overlayFocusFallback } from '../../utils/anchored-overlay';
+import { focusThroughShadow } from '../../utils/shadow-focus';
 import { getVerticalKeyboardIntent } from '../../utils/keyboard-intent';
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import { rovingFocusIndex } from '../../utils/roving-focus';
-import { commandGroups, type KiCommandEntry, matchesShortcut } from './ki-command-palette.search';
+import {
+  commandGroups,
+  type KiCommandEntry,
+  type KiCommandMatch,
+  matchesShortcut,
+} from './ki-command-palette.search';
 
 export interface KiCommandDetail {
   /** Identifier of the command the user ran. */
@@ -20,6 +32,13 @@ export interface KiCommandDetail {
 }
 
 const RECENT_LIMIT = 5;
+
+function committingComposition(
+  event: Pick<KeyboardEvent, 'isComposing'> & { keyCode?: number },
+): boolean {
+  // Safari can report the keystroke that commits IME text as non-composing.
+  return event.isComposing || event.keyCode === 229;
+}
 
 /**
  * A modal keyboard entry point to application commands.
@@ -84,7 +103,7 @@ export class KiCommandPalette {
   /** Last command identifier. Writing it does not run a command. */
   @Prop({ mutable: true }) value = '';
 
-  /** Reports the selected command after initiating dismissal. */
+  /** Reports the selected command after the native modal closes and focus returns. */
   @Event({ eventName: 'ki-command', composed: true, bubbles: true, cancelable: false })
   command!: EventEmitter<KiCommandDetail>;
 
@@ -94,6 +113,11 @@ export class KiCommandPalette {
   private recent: string[] = [];
   private declarationObserver: MutationObserver | undefined;
   private globalShortcut = false;
+  private shortcutInEditable = false;
+  private dialog: HTMLKiDialogElement | undefined;
+  private invoker: HTMLElement | undefined;
+  private focusFallback: HTMLElement | undefined;
+  private pendingCommand: string | undefined;
   private shortcutListener: AbortController | undefined;
   private scrollSelection = false;
 
@@ -107,18 +131,26 @@ export class KiCommandPalette {
       attributeFilter: ['value', 'group', 'icon-name', 'shortcut'],
     });
     this.readCommands();
+    this.rememberInvoker();
     this.syncShortcut();
   }
 
   disconnectedCallback(): void {
     this.declarationObserver?.disconnect();
     this.shortcutListener?.abort();
+    this.pendingCommand = undefined;
+    this.invoker = undefined;
+    this.focusFallback = undefined;
   }
 
-  /** Enables or disables the document shortcut for trusted application code. */
+  /**
+   * Enables or disables the document shortcut for trusted application code.
+   * Set `inEditable` to reserve the chord inside inputs and editable surfaces.
+   */
   @Method()
-  setGlobalShortcut(enabled = true): Promise<void> {
+  setGlobalShortcut(enabled = true, options: { inEditable?: boolean } = {}): Promise<void> {
     this.globalShortcut = enabled;
+    this.shortcutInEditable = options.inEditable === true;
     this.syncShortcut();
     return Promise.resolve();
   }
@@ -133,6 +165,15 @@ export class KiCommandPalette {
   }
 
   @Watch('open')
+  protected rememberInvoker(): void {
+    this.resetSelection();
+    if (!this.open || this.dialog?.open) return;
+    this.pendingCommand = undefined;
+    const active = overlayActiveElement(this.host.ownerDocument);
+    this.invoker = active instanceof HTMLElement ? active : undefined;
+    this.focusFallback = active ? overlayFocusFallback(active) : undefined;
+  }
+
   @Watch('commands')
   protected resetSelection(): void {
     this.query = '';
@@ -168,7 +209,18 @@ export class KiCommandPalette {
       this.host.hidden ||
       event.defaultPrevented ||
       event.repeat ||
-      event.isComposing
+      committingComposition(event) ||
+      (!this.shortcutInEditable &&
+        event
+          .composedPath()
+          .some(
+            (target) =>
+              target instanceof HTMLElement &&
+              (target.isContentEditable ||
+                target.matches(
+                  'input:not([readonly]):not([type="button"]):not([type="submit"]), textarea:not([readonly]), select, [role="textbox"], [role="searchbox"]',
+                )),
+          ))
     )
       return;
     const apple = /Mac|iPhone|iPad|iPod/.test(
@@ -181,11 +233,31 @@ export class KiCommandPalette {
   };
 
   private select(id: string): void {
-    this.recent = [id, ...this.recent.filter((recentId) => recentId !== id)].slice(0, RECENT_LIMIT);
+    if (!this.open || this.pendingCommand !== undefined) return;
+    this.pendingCommand = id;
     this.open = false;
+  }
+
+  private onDialogClose = (event: CustomEvent): void => {
+    if (!this.dialog || event.target !== this.dialog || this.dialog.open) return;
+    this.open = false;
+    const doc = this.host.ownerDocument;
+    if (doc.activeElement === doc.body) {
+      for (const target of [this.invoker, this.focusFallback]) {
+        if (!target?.isConnected || !target.checkVisibility({ visibilityProperty: true })) continue;
+        focusThroughShadow(target);
+        if (doc.activeElement !== doc.body) break;
+      }
+    }
+    this.invoker = undefined;
+    this.focusFallback = undefined;
+    const id = this.pendingCommand;
+    this.pendingCommand = undefined;
+    if (id === undefined) return;
+    this.recent = [id, ...this.recent.filter((recentId) => recentId !== id)].slice(0, RECENT_LIMIT);
     this.value = id;
     this.command.emit({ id });
-  }
+  };
 
   private onInput = (event: InputEvent): void => {
     this.query = (event.currentTarget as HTMLInputElement).value;
@@ -194,7 +266,13 @@ export class KiCommandPalette {
   };
 
   private onKeyDown(event: KeyboardEvent, entries: KiCommandEntry[]): void {
-    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+    if (
+      committingComposition(event) ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
       return;
     const intent = getVerticalKeyboardIntent(event.key);
     if (intent === 'next' || intent === 'previous') {
@@ -219,6 +297,17 @@ export class KiCommandPalette {
       .map((key) => <kbd part="key">{key}</kbd>);
   }
 
+  private renderLabel({ label, matches }: KiCommandMatch) {
+    let from = 0;
+    const segments =
+      matches?.flatMap(([start, end]) => {
+        const prefix = label.slice(from, start);
+        from = end;
+        return [prefix, <mark key={start}>{label.slice(start, end)}</mark>];
+      }) ?? [];
+    return [...segments, label.slice(from)];
+  }
+
   render() {
     const groups = commandGroups(
       this.commands ?? this.declarations,
@@ -233,9 +322,10 @@ export class KiCommandPalette {
         heading={this.heading}
         closeOnBackdrop
         exportparts="dialog"
-        onKi-close={(event) => {
-          if (!(event.currentTarget as HTMLKiDialogElement).open) this.open = false;
+        ref={(element) => {
+          this.dialog = element;
         }}
+        onKi-close={this.onDialogClose}
       >
         <div part="search">
           <ki-icon name="search" aria-hidden="true" size="sm" />
@@ -262,6 +352,9 @@ export class KiCommandPalette {
             type="button"
             class="close"
             aria-label={this.closeLabel}
+            onKeyDown={startKeyboardPress}
+            onKeyUp={releaseKeyboardPress}
+            onBlur={endKeyboardPress}
             onClick={() => {
               this.open = false;
             }}
@@ -310,7 +403,7 @@ export class KiCommandPalette {
                     }}
                   >
                     {command.icon && <ki-icon name={command.icon} size="sm" aria-hidden="true" />}
-                    <span class="command-label">{command.label}</span>
+                    <span class="command-label">{this.renderLabel(command)}</span>
                     {command.shortcut && (
                       <span class="keys" aria-hidden="true">
                         {this.keys(command.shortcut)}

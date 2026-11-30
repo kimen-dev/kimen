@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { contrast, parseColor, surfaceOf } from '../../../browser-tests/modes';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-user-menu.js';
 import { defineCustomElement as define1 } from '../../../dist/components/ki-menu-item.js';
 
@@ -46,6 +47,7 @@ it('S1: shows the identity, workspace and sign-out action', async () => {
   mount('Acme Studio');
   await trigger().click();
   await expect.element(menu()).toBeVisible();
+  await expect.element(page.getByText('Mars', { exact: true })).toBeVisible();
   await expect.element(page.getByText('mars@example.com')).toBeVisible();
   await expect.element(menu().getByRole('menuitem', { name: 'Acme Studio' })).toBeVisible();
   await expect.element(menu().getByRole('menuitem').last()).toHaveTextContent('Sign out');
@@ -120,4 +122,43 @@ it('S6: activates the final action with the keyboard', async () => {
   await expect.element(menu().getByRole('menuitem', { name: 'Sign out' })).toHaveFocus();
   await userEvent.keyboard('{Enter}');
   expect(report).toHaveBeenCalledExactlyOnceWith({ value: 'sign-out' });
+});
+
+it('S7: excludes declarative and dynamically changed checkable account actions', async () => {
+  const account = mount();
+  account.insertAdjacentHTML(
+    'beforeend',
+    '<ki-menu-item value="pin" type="checkbox">Pin</ki-menu-item>',
+  );
+  await trigger().click();
+  await expect.element(menu().getByRole('menuitem', { name: 'Settings' })).toBeVisible();
+  await expect
+    .element(menu().getByRole('menuitemcheckbox', { name: 'Pin' }))
+    .not.toBeInTheDocument();
+
+  account.querySelector('[value="settings"]')?.setAttribute('type', 'radio');
+  await expect
+    .element(menu().getByRole('menuitemradio', { name: 'Settings' }))
+    .not.toBeInTheDocument();
+  account.querySelector('[value="settings"]')?.removeAttribute('type');
+  await expect.element(menu().getByRole('menuitem', { name: 'Settings' })).toBeVisible();
+});
+
+it.each(['light', 'dark'])('keeps an outline on the checked theme in %s', async (scheme) => {
+  const account = mount();
+  account.setAttribute('data-ki-color-scheme', scheme);
+  await trigger().click();
+  try {
+    await media.emulateReducedMotion('reduce');
+    const selected = menu().getByRole('menuitemradio', { name: 'System', checked: true });
+    const settings = menu().getByRole('menuitem', { name: 'Settings' });
+    settings.element().focus();
+    await expect.element(settings).toHaveFocus();
+    const element = selected.element();
+    const style = getComputedStyle(element);
+    expect(style.outlineStyle).toBe('solid');
+    expect(contrast(parseColor(style.outlineColor), surfaceOf(element))).toBeGreaterThanOrEqual(3);
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
 });

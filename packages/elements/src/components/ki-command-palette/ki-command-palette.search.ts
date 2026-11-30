@@ -11,22 +11,33 @@ export interface KiCommandEntry {
   shortcut?: string;
 }
 
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Mark}/gu, '');
+type MatchRange = [start: number, end: number];
+
+export interface KiCommandMatch extends KiCommandEntry {
+  matches?: MatchRange[];
 }
 
-function fuzzyMatch(label: string, query: string): boolean {
-  const searchable = normalize(label);
+const graphemes = new Intl.Segmenter();
+
+function normalize(text: string): string {
+  const lower = text.toLowerCase().normalize('NFC');
+  return /^\p{Script=Latin}/u.test(lower)
+    ? lower.normalize('NFD').replace(/\p{Mark}/gu, '')
+    : lower;
+}
+
+function fuzzyMatch(label: string, query: readonly string[]): MatchRange[] | null {
+  const ranges: MatchRange[] = [];
   let from = 0;
-  for (const character of query) {
-    const index = searchable.indexOf(character, from);
-    if (index < 0) return false;
-    from = index + character.length;
+  for (const { segment, index } of graphemes.segment(label)) {
+    if (normalize(segment) !== query[from]) continue;
+    const end = index + segment.length;
+    const previous = ranges.at(-1);
+    if (previous?.[1] === index) previous[1] = end;
+    else ranges.push([index, end]);
+    if (++from === query.length) return ranges;
   }
-  return true;
+  return null;
 }
 
 export function commandGroups(
@@ -34,11 +45,14 @@ export function commandGroups(
   query: string,
   recent: readonly string[],
   recentLabel: string,
-): Map<string, KiCommandEntry[]> {
-  const groups = new Map<string, KiCommandEntry[]>();
-  const normalized = normalize(query.trim());
-  const byId = new Map(commands.map((command) => [command.id, command]));
-  const recentEntries = normalized
+): Map<string, KiCommandMatch[]> {
+  const groups = new Map<string, KiCommandMatch[]>();
+  const normalized = Array.from(graphemes.segment(query.trim()), ({ segment }) =>
+    normalize(segment),
+  );
+  const usable = commands.filter(({ id, label }) => id.trim() && label.trim());
+  const byId = new Map(usable.map((command) => [command.id, command]));
+  const recentEntries = normalized.length
     ? []
     : recent.flatMap((id) => {
         const command = byId.get(id);
@@ -46,12 +60,13 @@ export function commandGroups(
       });
   const added = new Set(recentEntries.map((command) => command.id));
   if (recentEntries.length) groups.set(recentLabel, recentEntries);
-  for (const command of commands) {
-    if (!command.id || !command.label || added.has(command.id)) continue;
-    if (normalized && !fuzzyMatch(command.label, normalized)) continue;
+  for (const command of usable) {
+    if (added.has(command.id)) continue;
+    const matches = normalized.length ? fuzzyMatch(command.label, normalized) : undefined;
+    if (matches === null) continue;
     const group = command.group ?? '';
     const entries = groups.get(group) ?? [];
-    entries.push(command);
+    entries.push(matches ? { ...command, matches } : command);
     groups.set(group, entries);
     added.add(command.id);
   }

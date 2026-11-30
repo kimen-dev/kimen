@@ -54,13 +54,19 @@ Feature: ki-notification-center groups and filters recent events
     Given a notification center with a declarative Deployment item
     When the user opens the center
     Then Deployment is available as a notification
+
+  # S9
+  Scenario: An open feed follows a replacement bell
+    Given the notification center is open from an external bell
+    When the app switches to the built-in bell
+    Then the panel stays open and the built-in bell reports expanded
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S3, S4, S8 |  |
+| Core behavior | S1, S3, S4, S8, S9 |  |
 | Keyboard path | S2, S7 |  |
 | Assistive-tech outcome | S1, S3, S5 |  |
 | Form participation |  | No submitted form value. |
@@ -76,4 +82,6 @@ Feature: ki-notification-center groups and filters recent events
 
 ## API decisions
 
-Use a property-only `items` array or `ki-notification` children. `heading` is the alert title and `icon-name` names a glyph on declarative children. `group` and `mention` extend the item model for grouping and filtering. `ki-select` reports the row or action identifier, and reports bulk mark-read with the affected IDs. Local read state resets when the authored item source is replaced. The trigger is optional and its external ID is scoped to the same tree. Row actions are buttons, with application navigation handled by the selection event.
+Use a property-only `items` array or `ki-notification` children. `heading` is the alert title and `icon-name` names a glyph on declarative children. `group` and `mention` extend the item model for grouping and filtering. `ki-select` reports the row or action identifier, and reports bulk mark-read with the affected IDs. Pending local reads are retained for IDs still present in the feed. A removed item or a confirmed read clears its pending state. Each bulk action updates the live status independently of feed updates. The trigger is optional and its external ID is scoped to the same tree. Row actions are buttons, with application navigation handled by the selection event.
+
+Guarded feeds accept direct `ki-notification` declarations.

@@ -8,7 +8,21 @@ const commands = [
 ];
 
 it('matches normalized subsequences and keeps commands grouped', () => {
-  expect([...commandGroups(commands, 'stng', [], 'Recent')]).toEqual([['Go to', [commands[2]]]]);
+  expect([...commandGroups(commands, 'stng', [], 'Recent')]).toEqual([
+    [
+      'Go to',
+      [
+        {
+          ...commands[2],
+          matches: [
+            [0, 1],
+            [2, 3],
+            [5, 7],
+          ],
+        },
+      ],
+    ],
+  ]);
   expect([...commandGroups(commands, '', [], 'Recent').keys()]).toEqual(['Go to', 'Actions']);
 });
 
@@ -29,4 +43,16 @@ it.each([
 ] as const)('matches a complete shortcut chord %s', (chord, apple, given, expected) => {
   const event = { ctrlKey: false, altKey: false, metaKey: false, shiftKey: false, ...given };
   expect(matchesShortcut(chord, event, apple)).toBe(expected);
+});
+
+it('preserves vowel signs and includes only the intended Devanagari result', () => {
+  const entries = [
+    { id: 'yesterday', label: 'कल' },
+    { id: 'family', label: 'कुल' },
+  ];
+  expect(
+    commandGroups(entries, 'कुल', [], 'Recent')
+      .get('')
+      ?.map(({ id }) => id),
+  ).toEqual(['family']);
 });

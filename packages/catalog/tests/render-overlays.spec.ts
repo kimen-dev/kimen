@@ -103,3 +103,36 @@ it.each([
   expect(renderUiSpec({ version: 1, actions: ['pick'], root }, { surface }).ok).toBe(false);
   expect(surface.childElementCount).toBe(0);
 });
+
+it.each([
+  [palette, { component: 'ki-command', props: { value: 'blank' } }],
+  [palette, { component: 'ki-command', props: { value: 'blank' }, slots: { '': ['  '] } }],
+  [
+    palette,
+    {
+      component: 'ki-command',
+      props: { value: 'hidden', hidden: true },
+      slots: { '': ['Hidden'] },
+    },
+  ],
+  [palette, { component: 'ki-button', slots: { '': ['Ignored'] } }],
+  [palette, 'Ignored text'],
+  [account, { component: 'ki-menu-item', props: { value: 'pin', type: 'checkbox' } }],
+  [account, { component: 'ki-menu-item', props: { value: 'view', type: 'radio' } }],
+  [account, { component: 'ki-button', slots: { '': ['Ignored'] } }],
+  [notifications, { component: 'ki-button', slots: { '': ['Ignored'] } }],
+  [tour, { component: 'ki-button', slots: { '': ['Ignored'] } }],
+])('rejects unusable children in %s', (overlay, child) => {
+  const surface = document.createElement('main');
+  const root = {
+    component: 'div',
+    slots: {
+      '': [
+        { component: 'ki-button', id: 'import', slots: { '': ['Import'] } },
+        { ...overlay, slots: { '': [child] } },
+      ],
+    },
+  };
+  expect(renderUiSpec({ version: 1, actions: ['pick'], root }, { surface }).ok).toBe(false);
+  expect(surface.childElementCount).toBe(0);
+});

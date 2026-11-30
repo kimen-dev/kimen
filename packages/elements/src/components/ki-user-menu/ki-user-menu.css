@@ -26,7 +26,9 @@
 }
 
 [part="trigger"] {
-  border-radius: var(--ki-avatar-radius);
+  min-inline-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
+  min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
+  border-radius: var(--ki-button-sm-radius);
 }
 
 @media (hover: hover) {
@@ -37,8 +39,10 @@
 }
 
 [part="theme"] [aria-checked="true"] {
-  background: var(--ki-list-item-selected-bg);
-  color: var(--ki-list-item-selected-fg);
+  background: var(--ki-radio-selected-rest-bg);
+  color: var(--ki-radio-selected-rest-fg);
+  outline: var(--ki-focus-ring-width) solid currentcolor;
+  outline-offset: calc(-1 * var(--ki-focus-ring-width));
 }
 
 [part="trigger"]:focus-visible,
@@ -67,6 +71,11 @@
   font-family: var(--ki-menu-font-family);
   font-size: var(--ki-menu-font-size);
   line-height: var(--ki-typography-line-height-para);
+}
+
+::slotted(:not(ki-menu-item)),
+::slotted(ki-menu-item[type]:not([type="item"])) {
+  display: none;
 }
 
 [part="identity"] {
@@ -114,10 +123,24 @@
 
 [part="trigger"]:is(:active, [data-ki-pressed]),
 [part="theme"] button:is(:active, [data-ki-pressed]) {
-  background: var(--ki-surface-s3);
+  background: var(--ki-button-quaternary-neutral-active-bg);
+}
+
+@media (hover: hover) {
+  [part="theme"] [aria-checked="true"]:hover {
+    background: var(--ki-radio-selected-hover-bg);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  [part="trigger"],
+  [part="theme"] button {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
   [part="trigger"]:is(:active, [data-ki-pressed]),
   [part="theme"] button:is(:active, [data-ki-pressed]) {
     transform: scale(var(--ki-motion-scale-pressed));

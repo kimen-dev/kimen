@@ -47,3 +47,9 @@ Feature: ki-notification-center groups and filters recent events
     Given a notification center with a declarative Deployment item
     When the user opens the center
     Then Deployment is available as a notification
+
+  # S9
+  Scenario: An open feed follows a replacement bell
+    Given the notification center is open from an external bell
+    When the app switches to the built-in bell
+    Then the panel stays open and the built-in bell reports expanded
