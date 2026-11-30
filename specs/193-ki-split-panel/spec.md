@@ -10,7 +10,7 @@ The separator’s button opens a menu with the configured minimum and maximum, p
 
 ## Derived from
 
-The separator divider uses `ki-divider`. The rounded grip comes from the `ki-switch` thumb and the active boundary from the control outline. The separator’s accessible range includes zero for a collapsed start pane and extends to 100 when the end pane is collapsed. Home and End reach the expanded limits. The compact trigger uses `ki-icon-button` xs quaternary, and its actions use `ki-menu` and `ki-menu-item`. Panes use the surrounding `ki-card` surface without an added frame.
+The separator divider uses `ki-divider`. The rounded grip comes from the `ki-switch` thumb and the active boundary from the control outline. The separator’s accessible range includes zero for a collapsed start pane and extends to 100 when the end pane is collapsed. Home and End reach the expanded limits. The native trigger uses the `ki-icon-button` xs quaternary tokens, and its actions use `ki-menu` and `ki-menu-item`. Panes use the surrounding `ki-card` surface without an added frame.
 
 ## Scenario family coverage
 

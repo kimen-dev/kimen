@@ -139,6 +139,78 @@
       }
     },
     "cssProperties": {
+      "--ki-button-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Icon size at size xs (14px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,

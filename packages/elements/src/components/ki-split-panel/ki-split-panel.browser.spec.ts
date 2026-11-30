@@ -118,8 +118,14 @@ it('S6: chooses every labeled preset and collapses or restores either pane by cl
   host.addEventListener('ki-resize', (event) => {
     detail((event as CustomEvent<unknown>).detail);
   });
+  const trigger = page.getByRole('button', { name: 'Split options' });
+  await expect.element(trigger).toBeVisible();
+  const button = trigger.element().getBoundingClientRect();
+  const separator = handle().element().getBoundingClientRect();
+  expect(separator.height).toBeGreaterThanOrEqual(24);
+  expect(separator.top).toBeGreaterThanOrEqual(button.bottom - 0.1);
   const choose = async (label: string) => {
-    await page.getByRole('button', { name: 'Split options' }).click();
+    await trigger.click();
     await page.getByRole('menuitem', { name: label, exact: true }).click();
   };
   for (const [label, value] of [

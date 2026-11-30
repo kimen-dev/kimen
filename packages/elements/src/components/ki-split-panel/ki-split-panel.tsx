@@ -2,6 +2,11 @@ import '../../../icons/ellipsis.js';
 
 import { Component, Element, Event, Prop, h, type EventEmitter } from '@stencil/core';
 
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
 import { splitPosition } from './split-position';
 
@@ -335,15 +340,18 @@ export class KiSplitPanel {
       ['end', this.collapsedAtEnd ? this.restoreEndLabel : this.collapseEndLabel],
     ] as const;
     return [
-      <ki-icon-button
+      <button
         id={MENU_TRIGGER}
         part="menu-trigger"
-        size="xs"
-        variant="quaternary"
-        label={this.menuLabel}
+        type="button"
+        tabIndex={0}
+        aria-label={this.menuLabel}
+        onKeyDown={startKeyboardPress}
+        onKeyUp={releaseKeyboardPress}
+        onBlur={endKeyboardPress}
       >
-        <ki-icon name="ellipsis" />
-      </ki-icon-button>,
+        <ki-icon name="ellipsis" aria-hidden="true" />
+      </button>,
       <ki-menu anchor={MENU_TRIGGER} onKi-select={this.choosePosition}>
         {presets.map(([value, label]) => (
           <ki-menu-item key={value} value={value}>

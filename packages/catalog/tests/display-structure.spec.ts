@@ -99,6 +99,7 @@ const misplacedChildren: {
   component: string;
   props?: UiSpec['root']['props'];
   child: UiSpec['root'] | string;
+  prefix?: string[];
   remedy: RegExp;
 }[] = [
   {
@@ -115,6 +116,8 @@ const misplacedChildren: {
   },
   {
     component: 'ki-show-more',
+    props: { lines: 1 },
+    prefix: ['The rollout is complete in all three regions. '.repeat(12)],
     child: { component: 'ki-button', slots: { '': ['Clipped action'] } },
     remedy: /noninteractive/u,
   },
@@ -133,18 +136,19 @@ const misplacedChildren: {
 
 it.each(misplacedChildren)(
   'rejects misplaced children of $component with a remedy',
-  ({ component, props, child, remedy }) => {
+  ({ component, props, child, prefix = [], remedy }) => {
     const result = renderUiSpec(
-      { version: 1, root: { component, props: props ?? {}, slots: { '': [child] } } },
+      { version: 1, root: { component, props: props ?? {}, slots: { '': [...prefix, child] } } },
       { surface },
     );
     expect(result.ok).toBe(false);
+    const childPath = `root.slots.[${String(prefix.length)}]`;
     expect(result.diagnostics[0]).toMatchObject({
       rule: 'invalid-child',
       path:
         typeof child !== 'string' && child.component === 'div'
-          ? 'root.slots.[0].slots.[0]'
-          : 'root.slots.[0]',
+          ? `${childPath}.slots.[0]`
+          : childPath,
     });
     expect(result.diagnostics[0]?.message).toMatch(remedy);
     expect(surface.childElementCount).toBe(0);
@@ -153,12 +157,18 @@ it.each(misplacedChildren)(
 
 it.each(misplacedChildren.filter(({ child }) => typeof child !== 'string'))(
   'S6: rejects a live insertion into $component and preserves the prior revision',
-  ({ component, props, child, remedy }) => {
+  ({ component, props, child, prefix = [], remedy }) => {
     if (typeof child === 'string') throw new Error('Insertion requires a node');
     const live = createLiveSurface({ surface });
     expect(
-      live.apply({ ops: [{ op: 'insert', node: { component, props: props ?? {}, id: 'output' } }] })
-        .ok,
+      live.apply({
+        ops: [
+          {
+            op: 'insert',
+            node: { component, props: props ?? {}, id: 'output', slots: { '': prefix } },
+          },
+        ],
+      }).ok,
     ).toBe(true);
     const result = live.apply({
       ops: [{ op: 'insert', parent: 'output', node: { ...child, id: 'misplaced' } }],
@@ -170,6 +180,7 @@ it.each(misplacedChildren.filter(({ child }) => typeof child !== 'string'))(
     });
     expect(result.diagnostics[0]?.message).toMatch(remedy);
     expect(surface.firstElementChild?.children).toHaveLength(0);
+    expect(surface.textContent).toBe(prefix.join(''));
   },
 );
 

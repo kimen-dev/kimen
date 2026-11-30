@@ -50342,25 +50342,6 @@
                   "--ki-button-xs-radius",
                   "--ki-button-xs-spinner-size",
                   "--ki-contrast-more-divider-color",
-                  "--ki-counter-backdrop-filter",
-                  "--ki-counter-bg",
-                  "--ki-counter-bg-image",
-                  "--ki-counter-dot-size",
-                  "--ki-counter-fg",
-                  "--ki-counter-font-family",
-                  "--ki-counter-font-size",
-                  "--ki-counter-font-weight",
-                  "--ki-counter-neutral-bg",
-                  "--ki-counter-neutral-fg",
-                  "--ki-counter-padding-inline",
-                  "--ki-counter-primary-bg",
-                  "--ki-counter-primary-fg",
-                  "--ki-counter-radius",
-                  "--ki-counter-ring",
-                  "--ki-counter-ring-width",
-                  "--ki-counter-size",
-                  "--ki-counter-success-bg",
-                  "--ki-counter-success-fg",
                   "--ki-divider-color",
                   "--ki-divider-radius",
                   "--ki-divider-spacing",
@@ -112417,5 +112398,5 @@
       }
     }
   },
-  "surfaceSha256": "c081e876cc5177c475371d7d47424efc1c4153f952496de9c0c36dd41c67a4f9"
+  "surfaceSha256": "201a6994d393b6dcc670d7703204af4101a3488341bb920b02016cab3cf09d41"
 }

@@ -39861,6 +39861,58 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-button-border-width",
+              "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+              "default": "var(--ki-size-border-hairline)",
+              "material3Default": "0.0625rem"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-active-bg",
+              "description": "Fill of a pressed quaternary neutral button.",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-active-fg",
+              "description": "Ink of a pressed quaternary neutral button.",
+              "default": "var(--ki-text-supporting)",
+              "material3Default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-hover-bg",
+              "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-hover-fg",
+              "description": "Neutral quaternary button text color on hover.",
+              "default": "var(--ki-text-supporting)",
+              "material3Default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-rest-bg",
+              "description": "color used by the button component for quaternary neutral rest background.",
+              "default": "var(--ki-transparent-inverse)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-rest-fg",
+              "description": "Neutral quaternary button text color at rest.",
+              "default": "var(--ki-text-supporting)",
+              "material3Default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-button-xs-icon-size",
+              "description": "Icon size at size xs (14px).",
+              "default": "var(--ki-space-2xl)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
               "name": "--ki-density-target-min",
               "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
               "default": "var(--ki-size-target-min)"
