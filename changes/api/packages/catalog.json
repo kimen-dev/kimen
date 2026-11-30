@@ -13,13 +13,13 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type ActionData = Readonly<Record<string, ActionScalar | readonly ActionScalar[]>>;"
+          "signature": "export type ActionData = Readonly<Record<string, ActionScalarValue | Readonly<Record<string, ActionScalarValue>> | null>>;"
         },
         "ActionDetailField": {
           "kinds": [
             "type"
           ],
-          "signature": "interface ActionDetailField {\n    readonly type: 'boolean' | 'number' | 'string' | 'scalar';\n    readonly optional?: boolean;\n    readonly maxLength?: number;\n    readonly maxItems?: number;\n}"
+          "signature": "export type ActionDetailField = ScalarDetailField | {\n    readonly type: 'object';\n    readonly optional?: boolean;\n    readonly nullable?: boolean;\n    readonly fields: Readonly<Record<string, ScalarDetailField>>;\n};"
         },
         "ActionDetails": {
           "kinds": [
@@ -38,6 +38,12 @@
             "type"
           ],
           "signature": "export type ActionScalar = boolean | number | string;"
+        },
+        "ActionScalarValue": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionScalarValue = ActionScalar | readonly ActionScalar[];"
         },
         "BlockDescription": {
           "kinds": [
@@ -121,7 +127,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type ChartPropShape = {\n    type: 'string';\n    enum?: readonly string[];\n    pattern?: string;\n} | {\n    type: 'number' | 'integer';\n    minimum?: number;\n    maximum?: number;\n    exclusiveMinimum?: number;\n} | {\n    type: 'boolean' | 'null';\n} | {\n    type: 'array';\n    items: ChartPropShape;\n    minItems?: number;\n    maxItems?: number;\n} | {\n    type: 'object';\n    properties: Record<string, ChartPropShape>;\n    required: readonly string[];\n    additionalProperties: false | ChartPropShape;\n} | {\n    anyOf: readonly ChartPropShape[];\n};"
+          "signature": "export type ChartPropShape = {\n    type: 'string';\n    enum?: readonly string[];\n    pattern?: string;\n} | {\n    type: 'number' | 'integer';\n    minimum?: number;\n    maximum?: number;\n    exclusiveMinimum?: number;\n} | {\n    type: 'boolean' | 'null';\n} | {\n    type: 'array';\n    items: ChartPropShape;\n    minItems?: number;\n    maxItems?: number;\n} | {\n    type: 'object';\n    properties: Record<string, ChartPropShape>;\n    required: readonly string[];\n    additionalProperties: false | ChartPropShape;\n    propertyNames?: ChartPropShape;\n    minProperties?: number;\n} | {\n    anyOf: readonly ChartPropShape[];\n};"
         },
         "DEFAULT_LIVE_BATCH_BUDGETS": {
           "kinds": [
@@ -272,6 +278,12 @@
             "type"
           ],
           "signature": "interface RenderResult {\n    readonly ok: boolean;\n    readonly diagnostics: readonly RenderDiagnostic[];\n}"
+        },
+        "ScalarDetailField": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ScalarDetailField {\n    readonly type: 'boolean' | 'number' | 'string' | 'scalar' | 'positive-integer';\n    readonly optional?: boolean;\n    readonly maxLength?: number;\n    readonly maxItems?: number;\n    readonly values?: readonly string[];\n}"
         },
         "StreamingRenderer": {
           "kinds": [

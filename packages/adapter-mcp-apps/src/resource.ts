@@ -74,6 +74,22 @@ export function declareToolSurface(name = 'surface'): {
   return { ui: { resourceUri: surfaceResourceUri(name) } };
 }
 
+function actionDataSchema(): KimenActionTool['inputSchema']['properties']['data'] {
+  const scalar = { type: ['boolean', 'number', 'string'] } as const;
+  const array = { type: 'array', items: scalar, maxItems: 100 } as const;
+  return {
+    type: 'object',
+    additionalProperties: {
+      anyOf: [
+        scalar,
+        array,
+        { type: 'object', additionalProperties: { anyOf: [scalar, array] }, maxProperties: 16 },
+        { type: 'null' },
+      ],
+    },
+  } as const;
+}
+
 /**
  * The app-only tool that receives every declared action of a Kimen surface
  * (spec 030 S6). Register it on the same MCP server as the surface tool and
@@ -100,6 +116,21 @@ export interface KimenActionTool {
               readonly items: { readonly type: readonly string[] };
               readonly maxItems: number;
             },
+            {
+              readonly type: 'object';
+              readonly additionalProperties: {
+                readonly anyOf: readonly [
+                  { readonly type: readonly string[] },
+                  {
+                    readonly type: 'array';
+                    readonly items: { readonly type: readonly string[] };
+                    readonly maxItems: number;
+                  },
+                ];
+              };
+              readonly maxProperties: number;
+            },
+            { readonly type: 'null' },
           ];
         };
       };
@@ -133,15 +164,7 @@ export function declareActionTool(name = 'surface'): KimenActionTool {
       additionalProperties: false,
       properties: {
         action: { type: 'string' },
-        data: {
-          additionalProperties: {
-            anyOf: [
-              { type: ['boolean', 'number', 'string'] },
-              { type: 'array', items: { type: ['boolean', 'number', 'string'] }, maxItems: 100 },
-            ],
-          },
-          type: 'object',
-        },
+        data: actionDataSchema(),
         id: { pattern: NODE_ID_GRAMMAR.source, type: 'string' },
         revision: { minimum: 0, type: 'integer' },
       },

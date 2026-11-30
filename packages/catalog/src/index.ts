@@ -40,6 +40,8 @@ export type {
   ActionDetailField,
   ActionDetails,
   ActionScalar,
+  ActionScalarValue,
+  ScalarDetailField,
 } from './action-detail.js';
 export {
   type BlockDescription,

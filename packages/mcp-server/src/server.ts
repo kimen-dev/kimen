@@ -39,6 +39,10 @@ import { cut, judgeSpec, type SpecReport } from './verdict.js';
 const SURFACE_NAME = 'surface';
 const SURFACE = createKimenSurfaceResource(SURFACE_NAME);
 const actionScalar = z.union([z.boolean(), z.number(), z.string()]);
+const actionArray = z.array(actionScalar).max(100);
+const actionFields = z
+  .record(z.string(), z.union([actionScalar, actionArray]))
+  .refine((fields) => Object.keys(fields).length <= 16, 'At most 16 action fields');
 const ACTION_TOOL = declareActionTool(SURFACE_NAME);
 
 /** Read-only, repeatable, and touching nothing outside the server (FR-015). */
@@ -276,7 +280,7 @@ export function createKimenServer(): McpServer {
           // budget bounds it. The declared-action memory is the authority.
           action: z.string().min(1).max(VALIDATION_MAX_BYTES),
           data: z
-            .record(z.string(), z.union([actionScalar, z.array(actionScalar).max(100)]))
+            .record(z.string(), z.union([actionScalar, actionArray, actionFields, z.null()]))
             .optional(),
           // Spec 157: the bound node's id and the page revision. Accepted and
           // ignored: this server answers with full specs only, and the relay

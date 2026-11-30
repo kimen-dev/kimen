@@ -394,12 +394,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
     const id = nextId++;
     // A copy: the relay (spec 040) carries exactly what this request carried,
     // even if the caller changes its object before the server answers.
-    const snapshot = Object.fromEntries(
-      Object.entries(data).map(([name, value]) => [
-        name,
-        typeof value === 'object' ? [...value] : value,
-      ]),
-    );
+    const snapshot = structuredClone(data);
     pendingActions.set(id, { action, data: snapshot });
     // `tools/call` (apps.mdx:493-495): the host proxies it to the server and
     // MUST reject it unless the tool's visibility includes "app" (:399-400).

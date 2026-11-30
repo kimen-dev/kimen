@@ -1,13 +1,15 @@
 export type ActionScalar = boolean | number | string;
 
-type ActionScalarValue = ActionScalar | readonly ActionScalar[];
+/** A scalar action value or a bounded array of them. */
+export type ActionScalarValue = ActionScalar | readonly ActionScalar[];
 
 /** A guarded action can carry scalars, arrays of scalars, and one level of named fields. */
 export type ActionData = Readonly<
   Record<string, ActionScalarValue | Readonly<Record<string, ActionScalarValue>> | null>
 >;
 
-interface ScalarDetailField {
+/** Projection rules for one scalar field or an array of the same kind. */
+export interface ScalarDetailField {
   readonly type: 'boolean' | 'number' | 'string' | 'scalar' | 'positive-integer';
   /** When set, the event may omit the field. */
   readonly optional?: boolean;

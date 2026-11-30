@@ -126,6 +126,31 @@ describe('an acknowledged action the server asks to relay reaches the conversati
     expect(h.refusals).toEqual([]);
   });
 
+  it('S1 relays the original server query after the caller changes its sort', () => {
+    const h = harness(['query']);
+    const data = {
+      q: 'billing',
+      filters: ['Healthy'],
+      sort: { key: 'name', direction: 'ascending' },
+      page: 2,
+    };
+    const sentQuery = structuredClone(data);
+
+    expect(h.bridge.dispatch('query', data).sent).toBe(true);
+    data.sort.direction = 'descending';
+    data.filters.push('Warning');
+    expect(
+      h.bridge.receive(
+        resultResponse(FIRST_CALL_ID, acknowledgeSurfaceAction('query', { relay: true })),
+      ).ok,
+    ).toBe(true);
+
+    expect(parsedRelay(textOf(messagesOf(h.sent)[0]))).toEqual({
+      action: 'query',
+      data: sentQuery,
+    });
+  });
+
   it.each([
     {
       answer: acknowledgeSurfaceAction('refresh-inventory', { relay: false }),
