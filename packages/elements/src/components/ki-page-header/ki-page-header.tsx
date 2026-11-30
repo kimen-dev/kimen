@@ -1,4 +1,4 @@
-import { Component, Element, Prop, State, h } from '@stencil/core';
+import { Component, Prop, h } from '@stencil/core';
 
 /**
  * Arranges a page title with its location, supporting details and actions.
@@ -18,8 +18,6 @@ import { Component, Element, Prop, State, h } from '@stencil/core';
  */
 @Component({ tag: 'ki-page-header', styleUrl: 'ki-page-header.css', shadow: true })
 export class KiPageHeader {
-  @Element() private readonly host!: HTMLElement;
-
   /**
    * Visible page title.
    * @catalogRequired
@@ -32,21 +30,14 @@ export class KiPageHeader {
   /** Supporting copy below the heading. */
   @Prop() description?: string;
 
-  @State() private hasActions = false;
-  @State() private hasMeta = false;
-
-  componentWillLoad(): void {
-    this.hasActions = this.host.querySelector(':scope > [slot="actions"]') !== null;
-    this.hasMeta = this.host.querySelector(':scope > [slot="meta"]') !== null;
-  }
-
-  private readonly syncGroup = (event: Event): void => {
-    const slot = event.currentTarget as HTMLSlotElement;
-    const occupied = slot
-      .assignedNodes()
-      .some((node) => node.nodeType === Node.ELEMENT_NODE || Boolean(node.textContent?.trim()));
-    if (slot.name === 'meta') this.hasMeta = occupied;
-    else this.hasActions = occupied;
+  private readonly observeGroup = (slot?: HTMLSlotElement): void => {
+    const group = slot?.parentElement;
+    if (!slot || !group) return;
+    const sync = () => {
+      group.hidden = slot.assignedElements().length === 0;
+    };
+    slot.onslotchange = sync;
+    sync();
   };
 
   render() {
@@ -60,12 +51,12 @@ export class KiPageHeader {
             {this.heading && h(headingTag, { part: 'heading' }, this.heading)}
             {this.description && <p part="description">{this.description}</p>}
           </div>
-          <div part="actions" hidden={!this.hasActions}>
-            <slot name="actions" onSlotchange={this.syncGroup} />
+          <div part="actions" hidden>
+            <slot name="actions" ref={this.observeGroup} />
           </div>
         </div>
-        <div part="meta" hidden={!this.hasMeta}>
-          <slot name="meta" onSlotchange={this.syncGroup} />
+        <div part="meta" hidden>
+          <slot name="meta" ref={this.observeGroup} />
         </div>
         <slot name="tabs" />
       </Wrapper>

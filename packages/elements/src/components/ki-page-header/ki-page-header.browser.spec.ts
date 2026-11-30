@@ -69,6 +69,21 @@ it('S3: provides a level-one heading and preserves the named breadcrumb', async 
   await expectAccessible(fixture);
 });
 
+it('reveals an action added after render and hides the group when it is removed', async () => {
+  const host = mount('<ki-page-header heading="Deployments"></ki-page-header>');
+  const group = () => host.shadowRoot?.querySelector<HTMLElement>('[part="actions"]');
+  await expect.poll(() => group()?.hidden).toBe(true);
+
+  const action = document.createElement('button');
+  action.slot = 'actions';
+  action.textContent = 'Deploy';
+  host.append(action);
+  await expect.element(page.getByRole('button', { name: 'Deploy' })).toBeVisible();
+
+  action.remove();
+  await expect.poll(() => group()?.hidden).toBe(true);
+});
+
 it('S4: paints the reassigned heading ink', async () => {
   const host = mount(header);
   host.style.setProperty('--ki-page-header-heading-fg', 'rgb(33, 54, 80)');
