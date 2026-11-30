@@ -29,6 +29,7 @@ export const DIRECTIVES = [
   d.KiConversation,
   d.KiCopyButton,
   d.KiCounter,
+  d.KiDataTable,
   d.KiDatePicker,
   d.KiDetails,
   d.KiDialog,

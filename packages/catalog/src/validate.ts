@@ -28,6 +28,8 @@
 // weight gate (scripts/host-weight.mjs) fails if either creeps back.
 import * as z from 'zod/mini';
 
+import type { ActionDetails } from './action-detail.js';
+import { validDataTableProp } from './data-table-props.js';
 import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
 import {
@@ -103,6 +105,8 @@ export interface CatalogEntry {
   readonly events: Readonly<Record<string, string>>;
   /** Which declared event dispatches an action when the component has several events. */
   readonly activationEvent?: string;
+  /** Allowlisted event fields, with scalar and array bounds. Opts out of prop-derived action data. */
+  readonly actionDetails?: ActionDetails;
 }
 
 /**
@@ -584,6 +588,18 @@ function checkProp(
           message: `${component} prop "${name}" expects a ${constraint.type} value`,
           path,
           value: String(value),
+        });
+        return;
+      }
+      if (
+        component === 'ki-data-table' &&
+        typeof value === 'string' &&
+        !validDataTableProp(name, value)
+      ) {
+        issues.push({
+          code: 'invalid-prop-type',
+          message: `ki-data-table prop "${name}" does not match the documented JSON shape`,
+          path,
         });
         return;
       }

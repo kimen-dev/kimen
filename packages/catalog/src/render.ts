@@ -12,6 +12,7 @@
  * layer (Art. I, one source of truth). It is client-side (touches `document`);
  * SSR/DSD is a deferred bet.
  */
+import { type ActionData, projectActionDetail } from './action-detail.js';
 import {
   type ActionGate,
   createActionGate,
@@ -105,7 +106,9 @@ export interface ActionEvent {
   /** The bound node's stable id, when it has one (spec 153 FR-006). */
   readonly id?: string | undefined;
   readonly path: string;
-  readonly data: Readonly<Record<string, boolean | number | string>>;
+  readonly data: ActionData;
+  /** Event fields approved by the catalog, before any collected form data. */
+  readonly detail?: ActionData;
 }
 
 /**
@@ -616,7 +619,18 @@ function liveData(
   return data;
 }
 
-type ActionData = Readonly<Record<string, Scalar>>;
+type ActionDispatch = (data: ActionData, detail?: ActionData) => void;
+
+function detailDispatch(
+  entry: CatalogEntry | undefined,
+  event: Event,
+  dispatch: ActionDispatch,
+): boolean {
+  if (entry?.actionDetails === undefined) return false;
+  const detail = projectActionDetail(entry.actionDetails, event);
+  if (detail !== null) dispatch(detail, detail);
+  return true;
+}
 
 /**
  * Whether one collected field lets the action leave (spec 153 FR-003). A
@@ -677,13 +691,13 @@ export function collectingDispatch(
   collect: Readonly<Record<string, string>> | undefined,
   fieldOf: (id: string) => Element | undefined,
   entries: Readonly<Record<string, CatalogEntry>>,
-  dispatch: (data: ActionData) => void,
-): (data: ActionData) => void {
+  dispatch: ActionDispatch,
+): ActionDispatch {
   if (collect === undefined) {
     return dispatch;
   }
   const named = Object.entries(collect);
-  return (data) => {
+  return (data, detail) => {
     const fields = named.flatMap(([name, id]) => {
       const element = fieldOf(id);
       return element === undefined ? [] : [{ element, name }];
@@ -696,17 +710,17 @@ export function collectingDispatch(
       reportAndFocus(first);
       return;
     }
-    const collected: Record<string, Scalar> = { ...data };
+    const collected: Record<string, ActionData[string]> = { ...data };
     for (const { element, name } of fields) {
       const entry = ownEntry(entries, element.localName);
       const prop = entry === undefined ? undefined : collectedValueProp(entry);
       const value =
         prop === undefined ? undefined : readLiveScalar(element, prop.name, prop.constraint);
-      if (value !== undefined) {
+      if (value !== undefined && (detail === undefined || !Object.hasOwn(detail, name))) {
         collected[name] = value;
       }
     }
-    dispatch(collected);
+    dispatch(collected, detail);
   };
 }
 
@@ -910,7 +924,7 @@ function wireActivation(
   element: Element,
   entry: CatalogEntry | undefined,
   currentProps: () => Readonly<Record<string, Scalar>>,
-  dispatch: ((data: Readonly<Record<string, Scalar>>) => void) | undefined,
+  dispatch: ActionDispatch | undefined,
 ): void {
   const invoker = isDialogInvoker(element.localName);
   const invokesDialog = (props: Readonly<Record<string, Scalar>>): boolean =>
@@ -960,7 +974,7 @@ function wireActivation(
       event.preventDefault();
     }
     event.stopPropagation();
-    dispatch({ ...props });
+    if (!detailDispatch(entry, event, dispatch)) dispatch({ ...props });
   });
 
   if (clickActivated || toggleActivation) pinButtonType(element, entry, currentProps());
@@ -983,6 +997,7 @@ function wireActivation(
       if (variantActivation && chipActivation(element, props) !== name) return;
       if (toggleActivation && props['toggle'] !== true) return;
       if (hasDialogActivation && dialogActivation(props) !== name) return;
+      if (detailDispatch(entry, event, dispatch)) return;
       const data = liveData(element, props, entry, event);
       if (composerActivation) {
         const status: unknown = Reflect.get(element, 'status') ?? props['status'] ?? 'idle';
@@ -1014,13 +1029,14 @@ function wireEventActions(
   entry: CatalogEntry | undefined,
   currentProps: () => Readonly<Record<string, Scalar>>,
   bindings: Readonly<Record<string, string>>,
-  dispatchOf: (action: string) => (data: ActionData) => void,
+  dispatchOf: (action: string) => ActionDispatch,
 ): void {
   for (const [name, action] of Object.entries(bindings)) {
     const dispatch = dispatchOf(action);
     element.addEventListener(name, (event: Event) => {
       if (event.target !== element || !claim(event)) return;
-      dispatch(liveData(element, currentProps(), entry, event));
+      if (!detailDispatch(entry, event, dispatch))
+        dispatch(liveData(element, currentProps(), entry, event));
     });
   }
   element.addEventListener(DEFAULT_ACTIVATION_EVENT, (event: Event) => {
@@ -1039,7 +1055,7 @@ export function wireAction(
   entry: CatalogEntry | undefined,
   currentProps: () => Readonly<Record<string, Scalar>>,
   action: ActionBinding | undefined,
-  dispatchOf: ((action: string) => (data: ActionData) => void) | undefined,
+  dispatchOf: ((action: string) => ActionDispatch) | undefined,
 ): void {
   if (typeof action === 'object' && dispatchOf !== undefined) {
     wireEventActions(element, entry, currentProps, action, dispatchOf);
@@ -1104,8 +1120,14 @@ function buildNode(node: UiSpecNode, path: string, scope: BuildScope): Element {
             node.collect,
             (target) => scope.nodes.get(target),
             entries,
-            (data) => {
-              const event = { action, data, ...(id === undefined ? {} : { id }), path };
+            (data, detail) => {
+              const event = {
+                action,
+                data,
+                ...(detail === undefined ? {} : { detail }),
+                ...(id === undefined ? {} : { id }),
+                path,
+              };
               if (scope.isLocalAction?.(event) === true) {
                 onAction(event);
                 return;

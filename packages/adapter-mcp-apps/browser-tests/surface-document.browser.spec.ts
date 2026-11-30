@@ -13,6 +13,7 @@ import {
   createLiveSurface,
   NATIVE_PRIMITIVE_TAGS,
   renderUiSpec,
+  validateUiSpec,
 } from '@kimen/catalog';
 import type { Catalog } from '@kimen/catalog';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -199,6 +200,11 @@ function minimalNode(tag: string): {
     // An informative image needs alt text; the decorative form needs none.
     props['decorative'] = true;
   }
+  if (tag === 'ki-data-table') {
+    // Both required attributes encode structured data in the guarded spec.
+    props['columns'] = '[{"key":"service","label":"Service"}]';
+    props['rows'] = '[{"id":"billing","service":"Billing API"}]';
+  }
   return { component: tag, props };
 }
 
@@ -304,16 +310,16 @@ describe('the delivered document is a complete Kimen surface', () => {
     );
     const host = await embed();
 
-    host.send(
-      toolResult({
-        actions: [],
-        root: {
-          component: 'ki-card',
-          slots: { '': tags.map((tag) => minimalNode(tag)) },
-        },
-        version: 1,
-      }),
-    );
+    const spec = {
+      actions: [],
+      root: {
+        component: 'ki-card',
+        slots: { '': tags.map((tag) => minimalNode(tag)) },
+      },
+      version: 1,
+    };
+    expect(validateUiSpec(spec)).toEqual({ issues: [], ok: true });
+    host.send(toolResult(spec));
 
     const { view } = host;
     await expect

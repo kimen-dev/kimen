@@ -32,6 +32,7 @@ export { KiConfirmation } from './ki-confirmation.js';
 export { KiConversation } from './ki-conversation.js';
 export { KiCopyButton } from './ki-copy-button.js';
 export { KiCounter } from './ki-counter.js';
+export { KiDataTable } from './ki-data-table.js';
 export { KiDatePicker } from './ki-date-picker.js';
 export { KiDetails } from './ki-details.js';
 export { KiDialog } from './ki-dialog.js';

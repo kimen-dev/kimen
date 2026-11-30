@@ -14,7 +14,7 @@ import {
 } from '@stencil/core';
 import tableStyles from './ki-table.css';
 import { TableSelection } from './ki-table.selection';
-import { nextSortDirection } from './ki-table.sort';
+import { nextSortDirection, sortGlyph } from './ki-table.sort';
 
 export type KiTableDensity = 'default' | 'compact';
 export type KiTableSortDirection = 'ascending' | 'descending';
@@ -239,10 +239,7 @@ export class KiTable {
         control = { button, glyph, generated: !authored };
         this.sorts.set(header, control);
       }
-      const sort = header.getAttribute('aria-sort');
-      const glyph =
-        sort === 'ascending' ? 'arrow-up' : sort === 'descending' ? 'arrow-down' : 'arrow-up-down';
-      control.glyph.setAttribute('name', glyph);
+      control.glyph.setAttribute('name', sortGlyph(header.getAttribute('aria-sort')));
     }
   }
 

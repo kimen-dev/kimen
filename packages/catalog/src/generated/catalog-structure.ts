@@ -9,7 +9,7 @@ import type { Catalog } from '../validate.js';
  * custom element's guidance prose blank (catalog-guidance.ts holds it).
  */
 export const catalogStructure: Catalog = {
-  "catalogSchemaVersion": "1.9.0",
+  "catalogSchemaVersion": "1.10.0",
   "components": {
     "caption": {
       "description": "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.",
@@ -665,6 +665,67 @@ export const catalogStructure: Catalog = {
       },
       "slots": {},
       "tag": "ki-counter",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-data-table": {
+      "actionDetails": {
+        "ki-bulk-action": {"action":{"type":"string","maxLength":128},"keys":{"type":"string","maxLength":128,"maxItems":100}},
+        "ki-row-action": {"action":{"type":"string","maxLength":128},"key":{"type":"string","maxLength":128}},
+        "ki-row-activate": {"key":{"type":"string","maxLength":128}},
+        "ki-selection-change": {"keys":{"type":"string","maxLength":128,"maxItems":100}}
+      },
+      "description": "",
+      "activationEvent": "ki-row-activate",
+      "events": {
+        "ki-bulk-action": "",
+        "ki-query-change": "",
+        "ki-row-action": "",
+        "ki-row-activate": "",
+        "ki-selection-change": ""
+      },
+      "props": {
+        "actions-label": {"type":"string","description":"","default":"Actions"},
+        "activatable": {"type":"boolean","description":"","default":false},
+        "bulk-actions": {"type":"string","description":""},
+        "bulk-actions-label": {"type":"string","description":"","default":"Bulk actions"},
+        "caption": {"type":"string","description":"","default":"","required":true},
+        "clear-filters-label": {"type":"string","description":"","default":"Clear filters"},
+        "clear-selection-label": {"type":"string","description":"","default":"Clear selection"},
+        "columns": {"type":"string","description":"","required":true},
+        "compact-page-label": {"type":"string","description":"","default":"Page {page} of {pages}"},
+        "density": {"type":"enum","values":["compact","default"],"description":"","default":"default"},
+        "empty-description-label": {"type":"string","description":"","default":"Check the spelling or remove a filter."},
+        "empty-label": {"type":"string","description":"","default":"No matching rows"},
+        "filter": {"type":"string","description":""},
+        "grid-label": {"type":"string","description":"","default":"Data table"},
+        "loading": {"type":"boolean","description":"","default":false},
+        "loading-label": {"type":"string","description":"","default":"Loading records"},
+        "next-page-label": {"type":"string","description":"","default":"Next page"},
+        "page-label": {"type":"string","description":"","default":"Page {page}"},
+        "page-size": {"type":"number","description":"","default":5,"minimum":1,"maximum":100},
+        "pagination-label": {"type":"string","description":"","default":"Table pages"},
+        "previous-page-label": {"type":"string","description":"","default":"Previous page"},
+        "result-count-label": {"type":"string","description":"","default":"Showing {from}–{to} of {total}"},
+        "row-actions": {"type":"string","description":""},
+        "row-actions-label": {"type":"string","description":"","default":"Actions for {row}"},
+        "row-selection-label": {"type":"string","description":"","default":"Select {row}"},
+        "rows": {"type":"string","description":"","required":true},
+        "search-label": {"type":"string","description":"","default":"Search records"},
+        "search-placeholder-label": {"type":"string","description":"","default":"Search"},
+        "select-all-label": {"type":"string","description":"","default":"Select all rows on this page"},
+        "selectable": {"type":"boolean","description":"","default":false},
+        "selection-count-label": {"type":"string","description":"","default":"{count} selected"},
+        "server": {"type":"boolean","description":"","default":false},
+        "sticky-header": {"type":"boolean","description":"","default":false},
+        "tones": {"type":"string","description":""},
+        "total": {"type":"number","description":"","minimum":0},
+        "trend-label": {"type":"string","description":"","default":"Trend: {values}"}
+      },
+      "slots": {
+        "toolbar": ""
+      },
+      "tag": "ki-data-table",
       "whenNotToUse": "",
       "whenToUse": ""
     },

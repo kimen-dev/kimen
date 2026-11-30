@@ -192,6 +192,11 @@ const services = (attributes = '') =>
   '<tbody><tr data-key="billing"><th scope="row">Billing API</th><td>64</td></tr></tbody>' +
   '</table></ki-table>';
 
+const deploymentGrid = (attributes: string) =>
+  `<ki-data-table caption="Deployments" ${attributes}
+    columns='[{"key":"service","label":"Service"}]'
+    rows='[{"id":"billing","service":"Billing API"}]'></ki-data-table>`;
+
 const csv = () => new File(['1,2'], 'incidents.csv', { type: 'text/csv' });
 
 async function mountUpload(rows: readonly object[]): Promise<void> {
@@ -456,6 +461,55 @@ const emitters: readonly EventCase[] = [
       stubClipboard(() => Promise.reject(new DOMException('Denied', 'NotAllowedError')));
       await mount('<ki-copy-button value="https://kimen.dev/i/4f9a"></ki-copy-button>');
       await button('Copy').click();
+    },
+  },
+  {
+    tag: 'ki-data-table',
+    type: 'ki-query-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(deploymentGrid('server'));
+      await page.getByRole('searchbox', { name: 'Search records' }).fill('billing');
+    },
+  },
+  {
+    tag: 'ki-data-table',
+    type: 'ki-selection-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(deploymentGrid('selectable'));
+      await page.getByRole('checkbox', { name: 'Select Billing API', exact: true }).click();
+    },
+  },
+  {
+    tag: 'ki-data-table',
+    type: 'ki-bulk-action',
+    flags: notice,
+    trigger: async () => {
+      await mount(deploymentGrid(`selectable bulk-actions='["Re-run"]'`));
+      await page.getByRole('checkbox', { name: 'Select Billing API', exact: true }).click();
+      await button('Re-run').click();
+    },
+  },
+  {
+    tag: 'ki-data-table',
+    type: 'ki-row-action',
+    flags: notice,
+    trigger: async () => {
+      await mount(deploymentGrid(`row-actions='["Inspect"]'`));
+      const actions = button('Actions for Billing API');
+      await expect.element(actions).toHaveAttribute('aria-expanded', 'false');
+      await actions.click();
+      await page.getByRole('menuitem', { name: 'Inspect' }).click();
+    },
+  },
+  {
+    tag: 'ki-data-table',
+    type: 'ki-row-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount(deploymentGrid('activatable'));
+      await button('Billing API').click();
     },
   },
   {
