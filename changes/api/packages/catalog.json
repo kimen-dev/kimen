@@ -79,7 +79,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'sparkline-values';"
+          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'chart-color' | 'chart-period' | 'chart-statuses' | 'meter-thresholds' | 'sparkline-values';"
         },
         "ChartPropShape": {
           "kinds": [
