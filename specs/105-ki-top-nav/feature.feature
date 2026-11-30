@@ -280,3 +280,42 @@ Feature: TopNav
     Then the large heading keeps the second heading step
     And the extra-large heading uses the display typeface at the third heading step
     And the extra-large bar fits that heading below its control row
+
+  # Family: theming
+  # S39
+  Scenario Outline: A coarse pointer gets touch-sized navigation targets
+    Given a bar with <targets> in the default density
+    When the targets are visible
+    Then each target is at least 44 pixels high for a coarse pointer
+    And the targets keep their density-based height for a fine pointer
+
+    Examples:
+      | targets                    |
+      | wrapped primary links      |
+      | disclosure primary links   |
+      | app-bar overflow actions   |
+
+  # S40
+  Scenario: A wrapped links row leaves space below the links
+    Given a phone-width header set never to collapse where the links cannot fit beside the brand
+    When the links move onto their own row
+    Then the row ends 8 pixels above the bottom of the bar by default
+    And the theme can override that clearance for wrapped rows
+
+  # Family: core behavior
+  # S41
+  Scenario: The first wrapped link lines up with the brand
+    Given a phone-width header set never to collapse with default bar padding
+    When the links move onto their own row
+    Then the first link's text and the brand start at the same inline position
+
+  # S42
+  Scenario Outline: A logo and name are centered in a single-row header
+    Given a single-row <theme> header with a linked 28 pixel logo and brand name
+    When the header appears
+    Then the center of the linked brand is within half a pixel of the bar's block center
+
+    Examples:
+      | theme      |
+      | onmars     |
+      | Material 3 |

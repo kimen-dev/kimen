@@ -145,11 +145,17 @@
   min-block-size: var(--ki-top-nav-height-compact);
 }
 
+.header.wrap.stacked {
+  padding-block-end: var(--ki-top-nav-wrap-padding-block-end);
+}
+
 .wrap > * {
   align-self: stretch;
 }
 
 .brand {
+  display: flex;
+  align-items: center;
   min-inline-size: 0;
 }
 
@@ -164,7 +170,6 @@
 }
 
 .wrap .brand {
-  align-content: center;
   max-inline-size: calc(
     100% -
     var(--_ki-top-nav-actions-width, 0px) -
@@ -224,6 +229,15 @@ nav {
   max-inline-size: 100%;
   justify-content: inherit;
   row-gap: var(--ki-layout-spacing-xs);
+}
+
+.wrap.stacked .links {
+  /* The percentage resolves to zero during intrinsic sizing, preserving
+   * the width at which the groups fit on a single line. */
+  margin-inline: calc(
+    -1 *
+    min(100%, var(--ki-layout-spacing-xl), var(--ki-top-nav-padding-inline))
+  );
 }
 
 .links ::slotted(a[href]) {
@@ -424,18 +438,23 @@ nav {
   background-color: transparent;
 }
 
-@media (pointer: coarse) {
-  .menu-trigger {
-    min-inline-size: var(--ki-layout-touch-target);
-    min-block-size: var(--ki-layout-touch-target);
-  }
-}
-
 .overflow-item {
   min-block-size: var(--ki-density-target-min);
   padding-inline: var(--ki-layout-spacing-xl);
   background-color: transparent;
   text-align: start;
+}
+
+@media (pointer: coarse) {
+  .menu-trigger {
+    min-inline-size: var(--ki-layout-touch-target);
+    min-block-size: var(--ki-layout-touch-target);
+  }
+
+  .links ::slotted(a[href]),
+  .overflow-item {
+    min-block-size: max(var(--ki-layout-touch-target), var(--ki-density-target-min));
+  }
 }
 
 .menu-trigger:focus-visible,

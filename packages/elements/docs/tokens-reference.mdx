@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2646
+The value tables list 571 semantic and 2647
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1140,7 +1140,7 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-button-backdrop-blur` | `0px` | Deprecated since 0.1.0, removed in 1.0.0. Use --ki-button-backdrop-filter. backdrop blur used by the button component primary and secondary variants; none in onmars v2 and material3. |
 | `--ki-button-backdrop-filter` | `none` | Complete backdrop filter for button and icon-button variants; none in onmars v2. |
-| `--ki-button-border-width` | `1px` | Border width (1px when enabled), drawn inside the padding so the label stays in place. |
+| `--ki-button-border-width` | `1px` | Width of the button border (1px when enabled). |
 | `--ki-button-focus-ring-color` | `#bb4e2a` | color used by the button component for focus ring color. |
 | `--ki-button-focus-ring-offset` | `0.125rem` | dimension used by the button component for focus ring offset. |
 | `--ki-button-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | 3px focus glow. Pair it with the opaque focus indicator. |
@@ -1198,7 +1198,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-lg-icon-size` | `1.25rem` | dimension used by the button component for lg icon size. |
 | `--ki-button-lg-line-height` | `1.5rem` | dimension used by the button component for lg line height. |
 | `--ki-button-lg-min-target` | `1.5rem` | dimension used by the button component for lg min target. |
-| `--ki-button-lg-padding-inline` | `0.75rem` | Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px). |
+| `--ki-button-lg-padding-inline` | `0.75rem` | dimension used by the button component for lg padding inline. |
 | `--ki-button-lg-radius` | `12px` | Corner radius for lg buttons, linked to the component radius scale. |
 | `--ki-button-lg-spinner-size` | `1.25rem` | 20px loading spinner for lg buttons. It takes the place of the button content. |
 | `--ki-button-md-font-size` | `0.8125rem` | dimension used by the button component for md font size. |
@@ -1207,7 +1207,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-md-icon-size` | `1.125rem` | dimension used by the button component for md icon size. |
 | `--ki-button-md-line-height` | `1.5rem` | dimension used by the button component for md line height. |
 | `--ki-button-md-min-target` | `1.5rem` | dimension used by the button component for md min target. |
-| `--ki-button-md-padding-inline` | `0.625rem` | Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px). |
+| `--ki-button-md-padding-inline` | `0.625rem` | dimension used by the button component for md padding inline. |
 | `--ki-button-md-radius` | `10px` | Corner radius for md buttons, linked to the component radius scale. |
 | `--ki-button-md-spinner-size` | `1.125rem` | 18px loading spinner for md buttons. It takes the place of the button content. |
 | `--ki-button-outline-hover-bg` | `#f9f7f4` | Background of the hovered outline variant. |
@@ -1219,7 +1219,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-outline-selected-bg` | `#000000` | Background of the selected outline button toggle. |
 | `--ki-button-outline-selected-border` | `rgba(255, 255, 255, 0)` | Border of the selected outline toggle. |
 | `--ki-button-outline-selected-fg` | `#ffffff` | Foreground of the selected outline button toggle. |
-| `--ki-button-padding-block` | `0.25rem` | Block inset from the outer edge to the content (4px), including the border. |
+| `--ki-button-padding-block` | `0.25rem` | 4px block padding shared across button sizes. |
 | `--ki-button-primary-active-overlay` | `rgba(255, 255, 255, 0.08)` | Pressed overlay on primary buttons. Use a stronger wash than hover so pressing stays visible with reduced motion. |
 | `--ki-button-primary-active-shadow` | `0 0 rgba(0, 0, 0, 0)` | Shadow of a pressed primary button. |
 | `--ki-button-primary-danger-active-bg` | `#cc1b48` | Fill of a pressed primary danger button. |
@@ -1358,7 +1358,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-sm-icon-size` | `1rem` | dimension used by the button component for sm icon size. |
 | `--ki-button-sm-line-height` | `1.5rem` | dimension used by the button component for sm line height. |
 | `--ki-button-sm-min-target` | `1.5rem` | dimension used by the button component for sm min target. |
-| `--ki-button-sm-padding-inline` | `0.5rem` | Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). |
+| `--ki-button-sm-padding-inline` | `0.5rem` | dimension used by the button component for sm padding inline. |
 | `--ki-button-sm-radius` | `8px` | Corner radius for sm buttons, linked to the component radius scale. |
 | `--ki-button-sm-spinner-size` | `1rem` | 16px loading spinner for sm buttons. It takes the place of the button content. |
 | `--ki-button-spinner-duration` | `1600ms` | duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. |
@@ -1419,7 +1419,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-xl-icon-size` | `1.5rem` | dimension used by the button component for xl icon size. |
 | `--ki-button-xl-line-height` | `1.5rem` | dimension used by the button component for xl line height. |
 | `--ki-button-xl-min-target` | `1.5rem` | dimension used by the button component for xl min target. |
-| `--ki-button-xl-padding-inline` | `0.875rem` | Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px). |
+| `--ki-button-xl-padding-inline` | `0.875rem` | Inline padding at size xl (14px). |
 | `--ki-button-xl-radius` | `14px` | Corner radius for xl buttons, linked to the component radius scale. |
 | `--ki-button-xl-spinner-size` | `1.5rem` | 24px loading spinner for xl buttons. It takes the place of the button content. |
 | `--ki-button-xs-font-size` | `0.75rem` | 12px text for the extra-small size. |
@@ -1428,7 +1428,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-xs-icon-size` | `0.875rem` | Icon size at size xs (14px). |
 | `--ki-button-xs-line-height` | `1rem` | dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1). |
 | `--ki-button-xs-min-target` | `1.5rem` | dimension used by the button component for xs min target. |
-| `--ki-button-xs-padding-inline` | `0.375rem` | Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). |
+| `--ki-button-xs-padding-inline` | `0.375rem` | dimension used by the button component for xs padding inline. |
 | `--ki-button-xs-radius` | `6px` | Corner radius for xs buttons, linked to the component radius scale. |
 | `--ki-button-xs-spinner-size` | `0.875rem` | 14px loading spinner for xs buttons. It takes the place of the button content. |
 | `--ki-reduced-transparency-button-quaternary-neutral-active-bg` | `#f9f7f4` | Opaque quaternary neutral pressed fill under reduced transparency. |
@@ -1614,7 +1614,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-chip-font-size-sm` | `0.75rem` | Small chip label size. |
 | `--ki-chip-font-weight` | `600` | Weight for a chip label. |
 | `--ki-chip-gap` | `0.375rem` | Gap between content in a compact pill. |
-| `--ki-chip-grip-inset` | `0.25rem` | Leading inset from the inner border edge to the reorder grip. |
+| `--ki-chip-grip-inset` | `0.25rem` | Leading inset for the reorder grip. |
 | `--ki-chip-height` | `2rem` | Default height of a compact pill. |
 | `--ki-chip-height-sm` | `1.5rem` | Small height of a compact pill. |
 | `--ki-chip-hover-bg` | `#f3f0eb` | Surface under the hovering pointer. |
@@ -1622,9 +1622,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-chip-icon-size` | `1rem` | Icon size inside a compact pill. |
 | `--ki-chip-input-bg` | `#f3f0eb` | Surface of a picked value. |
 | `--ki-chip-input-fg` | `#181613` | Label of a picked value. |
-| `--ki-chip-inset` | `0.75rem` | Default compact pill inline padding, measured from the inner edge of the border. |
-| `--ki-chip-inset-action` | `0.25rem` | Trailing inset from the inner border edge beside a pill action. |
-| `--ki-chip-inset-sm` | `0.5rem` | Small compact pill inline padding, measured from the inner edge of the border. |
+| `--ki-chip-inset` | `0.75rem` | Default inline padding of a compact pill. |
+| `--ki-chip-inset-action` | `0.25rem` | Trailing inset beside a pill action. |
+| `--ki-chip-inset-sm` | `0.5rem` | Small inline padding of a compact pill. |
 | `--ki-chip-line-height` | `1.5rem` | Default line height of the chip label. |
 | `--ki-chip-line-height-sm` | `1rem` | Small line height of the chip label. |
 | `--ki-chip-pressed-bg` | `#ebe7e1` | Surface while the activation is held. |
@@ -3216,7 +3216,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sources-max-inline-size` | `32rem` | Maximum line length of the source disclosure. |
 | `--ki-sources-summary-bg` | `#ffffff` | Background of the source-count control. |
 | `--ki-sources-summary-border` | `rgba(24, 22, 19, 0.14)` | Edge color of the source-count control. |
-| `--ki-sources-summary-border-width` | `1px` | Border width drawn inside the source-count control's padding. |
+| `--ki-sources-summary-border-width` | `1px` | Edge width of the source-count control. |
 | `--ki-sources-summary-chevron-size` | `1rem` | Size of the source-count chevron. |
 | `--ki-sources-summary-fg` | `#181613` | Text on the source-count control. |
 | `--ki-sources-summary-font-size` | `0.8125rem` | Label size of the source-count control. |
@@ -3228,7 +3228,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sources-summary-label-padding-inline` | `0.25rem` | Extra inset before the count, as on a button label. |
 | `--ki-sources-summary-layout` | `flex` | Source-count layout with a custom chevron. |
 | `--ki-sources-summary-marker` | `none` | Native marker of the source-count control. |
-| `--ki-sources-summary-padding-inline` | `0.5rem` | Border-inclusive inline inset. The count adds --ki-sources-summary-label-padding-inline at the start. |
+| `--ki-sources-summary-padding-inline` | `0.5rem` | Inline inset of the source-count control. |
 | `--ki-sources-summary-pressed-scale` | `0.98` | Scale of the source-count control while pressed. |
 | `--ki-sources-summary-radius` | `8px` | Corner radius of the source-count control. |
 
@@ -3911,6 +3911,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-top-nav-padding-inline` | `1rem` | Padding at the inline edges of both bars. |
 | `--ki-top-nav-sticky-padding-block-start` | `1px` | Start inset that balances the sticky bar border. |
 | `--ki-top-nav-trigger-radius` | `10px` | Corner radius of the navigation and overflow menu trigger. |
+| `--ki-top-nav-wrap-padding-block-end` | `0.5rem` | Padding below the wrapped links row. |
 
 ### `ki-tree`
 

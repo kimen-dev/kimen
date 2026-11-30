@@ -116,11 +116,11 @@ the menu-specific S9 and S13, and S31 covers authored attributes.
 
 | Family                 | Scenario IDs                            | N/A justification                                                        |
 | ---------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
-| Core behavior          | S1, S2, S3, S4, S5, S6, S7, S20, S23–S25, S29, S31 |                                                                    |
+| Core behavior          | S1, S2, S3, S4, S5, S6, S7, S20, S23–S25, S29, S31, S41, S42 |                                                                    |
 | Keyboard path          | S8, S10, S11, S21, S32                  |                                                                          |
 | Assistive-tech outcome | S12, S14, S22, S30                      |                                                                          |
 | Form participation     | N/A                                     | TopNav owns no value. Slotted controls participate on their own terms.    |
-| Theming                | S15, S16, S17, S18, S19, S26, S27, S28, S33, S34, S35, S36, S37, S38 |                                                                          |
+| Theming                | S15, S16, S17, S18, S19, S26, S27, S28, S33, S34, S35, S36, S37, S38, S39, S40 |                                                                          |
 
 ## Gherkin contract
 
@@ -407,6 +407,45 @@ Feature: TopNav
     Then the large heading keeps the second heading step
     And the extra-large heading uses the display typeface at the third heading step
     And the extra-large bar fits that heading below its control row
+
+  # Family: theming
+  # S39
+  Scenario Outline: A coarse pointer gets touch-sized navigation targets
+    Given a bar with <targets> in the default density
+    When the targets are visible
+    Then each target is at least 44 pixels high for a coarse pointer
+    And the targets keep their density-based height for a fine pointer
+
+    Examples:
+      | targets                    |
+      | wrapped primary links      |
+      | disclosure primary links   |
+      | app-bar overflow actions   |
+
+  # S40
+  Scenario: A wrapped links row leaves space below the links
+    Given a phone-width header set never to collapse where the links cannot fit beside the brand
+    When the links move onto their own row
+    Then the row ends 8 pixels above the bottom of the bar by default
+    And the theme can override that clearance for wrapped rows
+
+  # Family: core behavior
+  # S41
+  Scenario: The first wrapped link lines up with the brand
+    Given a phone-width header set never to collapse with default bar padding
+    When the links move onto their own row
+    Then the first link's text and the brand start at the same inline position
+
+  # S42
+  Scenario Outline: A logo and name are centered in a single-row header
+    Given a single-row <theme> header with a linked 28 pixel logo and brand name
+    When the header appears
+    Then the center of the linked brand is within half a pixel of the bar's block center
+
+    Examples:
+      | theme      |
+      | onmars     |
+      | Material 3 |
 ```
 
 ## Founder amendment (2026-11-29, X9)
@@ -416,3 +455,18 @@ The onmars default header and app bar use the extra-large button height. Tall ap
 ## Founder decision (2026-11-29, X9 follow-up)
 
 The onmars small header and small app bar use the large button height (48 px). Their menu trigger matches the medium icon button in size and corner. On a coarse pointer the trigger keeps its 44 px target, which leaves 2 px to each bar edge inside 48 px. The onmars extra-large app bar sets its heading in the display typeface at the heading step after the large title, and the bar fits that heading with the same row arithmetic as W4 and X9. The large app bar is unchanged. Material 3 keeps all of its bar sizes and title type.
+
+## Founder amendment (2026-11-30, Y2)
+
+On a coarse pointer, primary links in the header, links in its disclosure and
+app-bar overflow items use the greater of the shared touch target and the
+current density minimum. This refines spec 045 A1-D6 at the component level,
+as the TopNav trigger, menu items and tree items already do. Touch density
+remains opt-in, and fine pointers keep their density-based targets.
+
+When links move onto their own row, `--ki-top-nav-wrap-padding-block-end`
+defaults to the 8 px medium layout spacing in onmars and Material 3. The
+wrapped row offsets the links' inline inset by up to the bar padding, so
+leading link text aligns with the brand at the default padding and trailing
+link text aligns with the content edge when the theme selects `flex-end`.
+The linked logo and name sit at the block center of a single-row header.

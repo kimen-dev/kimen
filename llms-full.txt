@@ -1570,13 +1570,13 @@ import '@kimen/elements/icons/list';
 ```html
 <ki-button-group label="Formatting" toolbar size="sm">
   <ki-tooltip label="Bold">
-    <ki-icon-button label="Bold" variant="quaternary" pressed="true">
+    <ki-icon-button label="Bold" variant="ghost" pressed="true">
       <ki-icon name="bold"></ki-icon>
     </ki-icon-button>
   </ki-tooltip>
   <span role="separator" aria-orientation="vertical"></span>
   <ki-tooltip label="Bulleted list">
-    <ki-icon-button label="Bulleted list" variant="quaternary">
+    <ki-icon-button label="Bulleted list" variant="ghost">
       <ki-icon name="list"></ki-icon>
     </ki-icon-button>
   </ki-tooltip>
@@ -5180,7 +5180,7 @@ Visual hierarchy comes from `variant` (default `secondary`). In the original mom
 <ki-icon-button variant="primary" label="Play">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
 </ki-icon-button>
-<ki-icon-button variant="quaternary" tone="danger" label="Delete row">
+<ki-icon-button variant="ghost" tone="danger" label="Delete row">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12M9 7V5h6v2m-8 0l1 12h8l1-12" stroke="currentColor" stroke-width="2" fill="none" /></svg>
 </ki-icon-button>
 ```
@@ -5731,19 +5731,6 @@ A labeled field participating in native form submission (`label` is mandatory; i
 </form>
 ```
 
-## Search in a table filter bar
-
-Use `label-hidden` when the layout already identifies the field. Keep the
-required `label` as its accessible name.
-
-```html
-<ki-input type="search" label="Filter orders" label-hidden placeholder="Order number">
-  <ki-icon slot="start" name="search" aria-hidden="true"></ki-icon>
-</ki-input>
-```
-
-## Submit action inside the field
-
 Place a one-field form's only submit action inside the field.
 
 ```html
@@ -5769,7 +5756,7 @@ Read-only and disabled are distinct states — read-only stays focusable and is 
 
 Set `appearance` to `outlined` for a full border or `filled` for a
 tinted surface. Onmars draws a hairline on all four sides of filled fields.
-Material 3 draws a bottom indicator. Both appearances place a visible label above the field.
+Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
 Set `minlength` and `maxlength` to use the native input limits. With
@@ -5801,8 +5788,7 @@ Attributes:
 - `disabled` (boolean, default false): Prevents editing, removes the field from keyboard reach and exposes the unavailable state through the internal native input. When NOT to use: do not use disabled for readonly reference values.
 - `error-text` (string | undefined): Message shown in place of the help text once the person's answer fails a constraint (`required`, `type` or a length limit), and the field's `validationMessage`. Say how to fix the answer ("Enter an email address like name@example.com"). Without it the browser's own message shows, in the browser's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
 - `help-text` (string | undefined): One line of help under the field, read with it as its description: the format expected, or why the answer is asked. While an error shows, the error takes its place. When NOT to use: do not repeat the label, and do not use it for error messages; use `error-text`.
-- `label` (string, required): Mandatory label that provides the field's accessible name, even when `label-hidden` is set. When NOT to use: never use `placeholder` as a label substitute.
-- `label-hidden` (boolean, default false): Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+- `label` (string, required): Visible label rendered next to the entry area and used as the accessible name. This is mandatory for valid usage. When NOT to use: never use `placeholder` as a label substitute.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or formats in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
 - `maxlength` (number | undefined, minimum 0, maximum 2147483647): Native maximum length in UTF-16 code units. The input prevents user entry past this limit. When to use: cap the number of characters people can enter.
 - `minlength` (number | undefined, minimum 0, maximum 2147483647): Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
@@ -5826,7 +5812,7 @@ Parts:
 - `field`: Enclosure wrapper for background, border, radius and focus ring.
 - `help`: Help line under the field, read as the field's description.
 - `input`: Internal native input that owns entry text, caret and selection.
-- `label`: Native label that provides the accessible name.
+- `label`: Visible label that provides the accessible name.
 - `label-hint`: The `label-hint` text after the label text, inside the label and part of the accessible name; rendered only while a hint is set.
 
 Events:
@@ -10826,7 +10812,7 @@ and a button whose name includes the row. Import
   <ki-icon-button
     id="billing-actions"
     size="xs"
-    variant="quaternary"
+    variant="ghost"
     label="More actions for Billing API"
   >
     <ki-icon name="ellipsis"></ki-icon>
@@ -12161,7 +12147,7 @@ the header. Import `@kimen/elements/icons/bell` for the notification glyph.
   <a slot="brand" href="/">Kimen</a>
   <a href="/overview" aria-current="page">Overview</a>
   <a href="/projects">Projects</a>
-  <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
+  <ki-icon-button slot="actions" variant="ghost" label="Notifications, 3 unread">
     <ki-icon name="bell"></ki-icon>
     <ki-counter slot="counter" value="3"></ki-counter>
   </ki-icon-button>
@@ -12185,7 +12171,7 @@ edge of their available space.
   <a href="/guide" aria-current="page">Guide</a>
   <a href="/components">Components</a>
   <a href="/tokens">Tokens</a>
-  <ki-icon-button slot="actions" label="Search" variant="quaternary">
+  <ki-icon-button slot="actions" label="Search" variant="ghost">
     <ki-icon name="search"></ki-icon>
   </ki-icon-button>
 </ki-top-nav>
@@ -12306,6 +12292,7 @@ CSS custom properties:
 - `--ki-top-nav-padding-inline`: Padding at the inline edges of both bars. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-top-nav-sticky-padding-block-start`: Start inset that balances the sticky bar border. Default: onmars `var(--ki-layout-border-width)`, material3 `var(--ki-layout-spacing-zero)`.
 - `--ki-top-nav-trigger-radius`: Corner radius of the navigation and overflow menu trigger. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-layout-menu-radius-sm)`.
+- `--ki-top-nav-wrap-padding-block-end`: Padding below the wrapped links row. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-line-height-heading-2`: semantic dimension for typography line height heading 2. Default: `var(--ki-font-line-height-heading-2)`.

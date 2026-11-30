@@ -14,6 +14,12 @@ const iconButton = (slot: string, label: string, icon: string): string => `
   </ki-icon-button>`;
 
 const brand = '<a slot="brand" href="#home">Kimen</a>';
+const logoBrand = `<a slot="brand" href="#home">
+  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+    <circle cx="14" cy="14" r="12" fill="currentColor" />
+  </svg>
+  <span>Kimen</span>
+</a>`;
 const sections = '<a href="#home" aria-current="page">Home</a><a href="#work">Work</a>';
 const back = iconButton('leading', 'Back', 'arrow-left');
 const search = iconButton('actions', 'Search', 'search');
@@ -22,7 +28,7 @@ export default {
   width: 400,
   html: `
     <ki-top-nav label="Workspace" collapse-at="18rem">
-      ${brand}${sections}
+      ${logoBrand}${sections}
       <ki-icon-button slot="actions" variant="quaternary" size="sm" label="Notifications, 3 unread">
         <ki-icon name="bell"></ki-icon>
         <ki-counter slot="counter" value="3"></ki-counter>
@@ -30,6 +36,13 @@ export default {
     </ki-top-nav>
     <ki-top-nav label="Primary" size="sm" style="inline-size: min(19rem, 100%)">
       ${brand}${sections}${search}
+    </ki-top-nav>
+    <ki-top-nav label="Project" collapse-at="none" style="inline-size: min(20rem, 100%)">
+      ${logoBrand}
+      <a href="#overview" aria-current="page">Overview</a>
+      <a href="#projects">Projects</a>
+      <a href="#reports">Reports</a>
+      ${search}
     </ki-top-nav>
     <ki-top-nav variant="app-bar" size="sm" title="Inbox" title-align="center">
       ${back}${search}

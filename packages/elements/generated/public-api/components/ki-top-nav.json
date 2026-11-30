@@ -547,6 +547,14 @@
         "required": false,
         "type": null
       },
+      "--ki-top-nav-wrap-padding-block-end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Padding below the wrapped links row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,

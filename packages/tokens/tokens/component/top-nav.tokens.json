@@ -36,6 +36,11 @@
         "$value": "{ki.layout.spacing.3xl}",
         "$description": "Padding at the inline edges of both bars."
       },
+      "wrap-padding-block-end": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.md}",
+        "$description": "Padding below the wrapped links row."
+      },
       "links-gap": {
         "$value": "{ki.layout.spacing.zero}",
         "$description": "Column gap between inline primary links."

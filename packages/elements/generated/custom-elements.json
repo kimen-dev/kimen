@@ -23289,17 +23289,8 @@
               "type": {
                 "text": "string"
               },
-              "description": "Mandatory label that provides the field's accessible name, even when\n`label-hidden` is set.\nWhen NOT to use: never use `placeholder` as a label substitute.",
+              "description": "Visible label rendered next to the entry area and used as the accessible\nname. This is mandatory for valid usage.\nWhen NOT to use: never use `placeholder` as a label substitute.",
               "required": true
-            },
-            {
-              "name": "label-hidden",
-              "fieldName": "labelHidden",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter."
             },
             {
               "name": "label-hint",
@@ -23488,22 +23479,10 @@
               "type": {
                 "text": "string"
               },
-              "description": "Mandatory label that provides the field's accessible name, even when\n`label-hidden` is set.\nWhen NOT to use: never use `placeholder` as a label substitute.",
+              "description": "Visible label rendered next to the entry area and used as the accessible\nname. This is mandatory for valid usage.\nWhen NOT to use: never use `placeholder` as a label substitute.",
               "attribute": "label",
               "reflects": true,
               "required": true
-            },
-            {
-              "kind": "field",
-              "name": "labelHidden",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
-              "attribute": "label-hidden",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -23683,7 +23662,7 @@
             },
             {
               "name": "label",
-              "description": "Native label that provides the accessible name."
+              "description": "Visible label that provides the accessible name."
             },
             {
               "name": "label-hint",
@@ -46958,6 +46937,11 @@
               "description": "Corner radius of the navigation and overflow menu trigger.",
               "default": "var(--ki-corner-action-frame)",
               "material3Default": "var(--ki-layout-menu-radius-sm)"
+            },
+            {
+              "name": "--ki-top-nav-wrap-padding-block-end",
+              "description": "Padding below the wrapped links row.",
+              "default": "var(--ki-layout-spacing-md)"
             },
             {
               "name": "--ki-typography-family-body",

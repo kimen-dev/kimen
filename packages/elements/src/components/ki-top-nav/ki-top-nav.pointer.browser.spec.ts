@@ -1,5 +1,6 @@
 // @spec:105-ki-top-nav
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
 
@@ -10,6 +11,7 @@ import { defineCustomElement } from '../../../dist/components/ki-top-nav.js';
 
 const media = commands as unknown as {
   emulateHoverCapability: (value: 'none' | null) => Promise<boolean>;
+  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
 };
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -18,7 +20,7 @@ beforeAll(() => {
   defineCustomElement();
   defineIconButton();
   defineButton();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -131,3 +133,83 @@ it.for(['header', 'app-bar'] as const)(
     }
   },
 );
+
+for (const theme of ['onmars', 'material3']) {
+  it.for(['wrapped links', 'disclosure links', 'overflow actions'] as const)(
+    `S39: sizes %s for fine and coarse pointers in ${theme}`,
+    async (surface, test) => {
+      try {
+        if (!(await media.emulateHoverCapability(null))) {
+          if (navigator.userAgent.includes('Chrome/'))
+            throw new Error('Chromium could not emulate pointer capabilities');
+          test.skip('This browser cannot emulate a coarse primary pointer');
+        }
+        await expect.poll(() => matchMedia('(pointer: fine)').matches).toBe(true);
+        await media.emulateReducedMotion('reduce');
+        const attributes = `data-ki-theme="${theme}" style="inline-size: 375px"`;
+        const destinations = `
+          <a slot="brand" href="#home">Gate-Driven Development</a>
+          <a href="#overview">Overview</a><a href="#projects">Projects</a>
+          <a href="#settings">Settings</a>
+          <button type="button" slot="actions">Account</button>`;
+        const actions = ['Share', 'Edit', 'Pin', 'Archive', 'Export']
+          .map((name) => `<button type="button" slot="actions">${name}</button>`)
+          .join('');
+        const links = page.getByRole('link', { name: /^(Overview|Projects|Settings)$/ });
+        const overflowItems = page.getByRole('menuitem', { name: /^(Archive|Export)$/ });
+        const layouts = {
+          'wrapped links': {
+            html: `<ki-top-nav collapse-at="none" ${attributes}>${destinations}</ki-top-nav>`,
+            targets: links,
+            count: 3,
+          },
+          'disclosure links': {
+            html: `<ki-top-nav collapse-at="400px" ${attributes}>${destinations}</ki-top-nav>`,
+            targets: links,
+            count: 3,
+          },
+          'overflow actions': {
+            html: `<ki-top-nav variant="app-bar" title="Releases" ${attributes}>${actions}</ki-top-nav>`,
+            targets: overflowItems,
+            count: 2,
+          },
+        };
+        const { html, targets, count } = layouts[surface];
+        fixture.innerHTML = html;
+        if (surface === 'wrapped links') {
+          const overview = page.getByRole('link', { name: 'Overview' });
+          const account = page.getByRole('button', { name: 'Account' });
+          await expect.element(overview).toBeVisible();
+          await expect.element(account).toBeVisible();
+          await expect
+            .poll(
+              () =>
+                overview.element().getBoundingClientRect().top -
+                account.element().getBoundingClientRect().bottom,
+            )
+            .toBeGreaterThanOrEqual(0);
+        } else {
+          const name = surface === 'disclosure links' ? 'Open navigation' : 'More actions';
+          await page.getByRole('button', { name }).click();
+        }
+        await expect.element(targets).toHaveLength(count);
+        const heights = () =>
+          targets.elements().map((target) => target.getBoundingClientRect().height);
+        for (const target of targets.elements()) {
+          expect(getComputedStyle(target).minBlockSize).toBe('24px');
+        }
+        expect(Math.min(...heights())).toBeGreaterThanOrEqual(24);
+        expect(Math.max(...heights())).toBeLessThan(44);
+
+        if (!(await media.emulateHoverCapability('none')))
+          throw new Error('Could not switch to a coarse primary pointer');
+        await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
+        await expect.element(targets).toHaveLength(count);
+        await expect.poll(() => Math.min(...heights())).toBeGreaterThanOrEqual(44);
+      } finally {
+        await media.emulateHoverCapability(null);
+        await media.emulateReducedMotion(null);
+      }
+    },
+  );
+}
