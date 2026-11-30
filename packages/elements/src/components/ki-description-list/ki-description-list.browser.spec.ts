@@ -1,7 +1,7 @@
 // @spec:189-ki-description-list
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { required } from '../../../browser-tests/display-structure';
 import { defineCustomElement } from '../../../dist/components/ki-description-list.js';
@@ -60,15 +60,20 @@ it('S2: preserves the keyboard path to a control in the value', async () => {
 });
 
 it('S3: exposes native description terms and definitions', async () => {
-  const host = mount(record);
-  await expect.element(page.getByText('Service', { exact: true })).toBeVisible();
-  expect(required(host.shadowRoot).querySelector('dl')).toHaveAttribute('aria-label', 'Deployment');
-  expect(required(host.shadowRoot).querySelector('dl > div > dt')?.textContent).toBe('Service');
-  expect(
-    required(host.shadowRoot)
-      .querySelector<HTMLSlotElement>('dl > div > dd slot')
-      ?.assignedElements()[0]?.textContent,
-  ).toBe('Billing API');
+  mount(record);
+  await expect.element(page.getByRole('term').first()).toHaveTextContent('Service');
+  await expect.element(page.getByRole('definition').first()).toBeVisible();
+  const { ariaSnapshot, accessibilityTree } = commands as unknown as {
+    ariaSnapshot: (selector: string) => Promise<string>;
+    accessibilityTree: () => Promise<{ role: string; name: string }[] | null>;
+  };
+  const tree = await ariaSnapshot('ki-description-list dl');
+  expect(tree).toMatch(/term\b[\s\S]*?Service[\s\S]*?definition\b[\s\S]*?Billing API/u);
+  if (navigator.userAgent.includes('Chrome/')) {
+    expect(await accessibilityTree()).toContainEqual(
+      expect.objectContaining({ name: 'Deployment', role: 'DescriptionList' }),
+    );
+  }
   await expectAccessible(fixture);
 });
 

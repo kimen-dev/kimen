@@ -17,3 +17,5 @@ Use the default level-one heading at the top of a page. For a generated or embed
   </ki-tabs>
 </ki-page-header>
 ```
+
+Embedded headings use a neutral wrapper and add no banner landmark.

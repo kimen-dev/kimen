@@ -29,3 +29,9 @@ Feature: Reveal the rest of a long output with ki-show-more
     Given a tool output with eight newline-separated lines
     When the reader views the collapsed output
     Then the action offers to show all eight lines
+
+  # S6
+  Scenario: Reject content that cannot be safely previewed
+    Given guarded output using the prose or code preview
+    When an update adds an interactive control to prose or markup to literal code
+    Then the update is rejected with a correction and the previous output remains available

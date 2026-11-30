@@ -4,9 +4,11 @@
 
 Use `for` to identify a content region in the same document or shadow root and `levels` to select a heading level or inclusive range, default `2-3`. `label` defaults to On this page. Headings without IDs receive unique IDs. Provide authored anchor navigation in the default slot for script-free pages or when no target is found. Catalog exclusion is intentional because `for` resolves and can move focus to content outside the guarded surface, and guarded documents do not provide region IDs.
 
+The table of contents follows the nearest vertical viewport that can scroll, including a viewport inside a shadow root. Generated links keep the document’s route and query when setting the section fragment.
+
 ## Derived from
 
-Entries and current-place styling take their geometry and semantic ink from `ki-sidebar-item` and `ki-link`. The caption follows `ki-sidebar-group`. The divider follows `ki-divider`.
+Entries take their shape and current-place tint and ink from `ki-sidebar-item`. Navigation uses native links, as in `ki-link`. The current entry also carries an inline marker. The caption follows `ki-sidebar-group`. The divider follows `ki-divider`.
 
 ## Scenario family coverage
 

@@ -4,6 +4,8 @@
 
 Use `heading` for the title and `description` for supporting copy. Slots `breadcrumb`, `meta`, `actions`, and `tabs` accept authored content. At narrow widths the actions flow below the title and wrap in author order. `heading-level` defaults to 1 and allows 2 or 3 for embedded surfaces. An embedded guarded surface should use level 2 or 3.
 
+At level one the wrapper is a native header. Embedded level-two and level-three headings use a neutral wrapper so the page can retain a single site banner.
+
 ## Derived from
 
 The title takes the display face from `ki-dialog` at the page title scale. Breadcrumb and bottom navigation use `ki-breadcrumb` and `ki-tabs`. Supporting text takes the list supporting ink. Actions use `ki-button` and `ki-icon-button`. Meta uses supporting text, `ki-icon`, `ki-badge` and `ki-avatar-group`.

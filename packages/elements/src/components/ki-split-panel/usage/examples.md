@@ -8,3 +8,5 @@ Name the separator for the pane it controls. The arrow keys resize it. Shift inc
   <section slot="end" aria-label="Ticket details">The search cache is refreshing.</section>
 </ki-split-panel>
 ```
+
+The separator also has a Resize options button. Choose the minimum, 25%, 50%, 75%, or the maximum, or collapse or restore either pane. Presets respect the configured limits. Save `event.detail.endCollapsed ?? false` alongside the position and start-pane collapse flag to persist an end-pane collapse.

@@ -1,6 +1,8 @@
+// @spec:189-ki-description-list
+// @spec:190-ki-show-more
 import { beforeEach, expect, it } from 'vitest';
 
-import { renderUiSpec, type UiSpec } from '../src/index.js';
+import { createLiveSurface, renderUiSpec, type UiSpec } from '../src/index.js';
 
 let surface: HTMLElement;
 
@@ -91,4 +93,136 @@ it('keeps application-level heading lookups outside the guarded catalog', () => 
   );
   expect(result.ok).toBe(false);
   expect(result.diagnostics[0]?.rule).toBe('unknown-component');
+});
+
+const misplacedChildren: {
+  component: string;
+  props?: UiSpec['root']['props'];
+  child: UiSpec['root'] | string;
+  remedy: RegExp;
+}[] = [
+  {
+    component: 'ki-description-list',
+    props: { label: 'Deployment' },
+    child: { component: 'p', slots: { '': ['Lost value'] } },
+    remedy: /ki-description/u,
+  },
+  {
+    component: 'ki-description-list',
+    props: { label: 'Deployment' },
+    child: 'Lost value',
+    remedy: /ki-description/u,
+  },
+  {
+    component: 'ki-show-more',
+    child: { component: 'ki-button', slots: { '': ['Clipped action'] } },
+    remedy: /noninteractive/u,
+  },
+  {
+    component: 'ki-show-more',
+    props: { variant: 'code' },
+    child: { component: 'p', slots: { '': ['curl example.test'] } },
+    remedy: /literal text/u,
+  },
+  {
+    component: 'ki-show-more',
+    child: { component: 'div', slots: { '': [{ component: 'ki-button' }] } },
+    remedy: /noninteractive/u,
+  },
+];
+
+it.each(misplacedChildren)(
+  'rejects misplaced children of $component with a remedy',
+  ({ component, props, child, remedy }) => {
+    const result = renderUiSpec(
+      { version: 1, root: { component, props: props ?? {}, slots: { '': [child] } } },
+      { surface },
+    );
+    expect(result.ok).toBe(false);
+    expect(result.diagnostics[0]).toMatchObject({
+      rule: 'invalid-child',
+      path:
+        typeof child !== 'string' && child.component === 'div'
+          ? 'root.slots.[0].slots.[0]'
+          : 'root.slots.[0]',
+    });
+    expect(result.diagnostics[0]?.message).toMatch(remedy);
+    expect(surface.childElementCount).toBe(0);
+  },
+);
+
+it.each(misplacedChildren.filter(({ child }) => typeof child !== 'string'))(
+  'S6: rejects a live insertion into $component and preserves the prior revision',
+  ({ component, props, child, remedy }) => {
+    if (typeof child === 'string') throw new Error('Insertion requires a node');
+    const live = createLiveSurface({ surface });
+    expect(
+      live.apply({ ops: [{ op: 'insert', node: { component, props: props ?? {}, id: 'output' } }] })
+        .ok,
+    ).toBe(true);
+    const result = live.apply({
+      ops: [{ op: 'insert', parent: 'output', node: { ...child, id: 'misplaced' } }],
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      revision: 1,
+      diagnostics: [{ rule: 'invalid-child' }],
+    });
+    expect(result.diagnostics[0]?.message).toMatch(remedy);
+    expect(surface.firstElementChild?.children).toHaveLength(0);
+  },
+);
+
+it('rejects switching slotted prose markup to code on a live surface', () => {
+  const live = createLiveSurface({ surface });
+  expect(
+    live.apply({
+      ops: [
+        {
+          op: 'insert',
+          node: {
+            component: 'ki-show-more',
+            id: 'output',
+            slots: { '': [{ component: 'p', slots: { '': ['Prose with markup'] } }] },
+          },
+        },
+      ],
+    }).ok,
+  ).toBe(true);
+  const result = live.apply({ ops: [{ op: 'set', id: 'output', props: { variant: 'code' } }] });
+  expect(result).toMatchObject({
+    ok: false,
+    revision: 1,
+    diagnostics: [{ rule: 'invalid-child' }],
+  });
+  expect(result.diagnostics[0]?.message).toMatch(/literal text/u);
+  expect(surface.firstElementChild?.getAttribute('variant')).toBeNull();
+});
+
+it('renders simple noninteractive prose and literal code in guarded previews', () => {
+  const prose = {
+    component: 'p',
+    slots: { '': ['Rollout is ', { component: 'strong', slots: { '': ['complete'] } }] },
+  };
+  expect(
+    renderUiSpec(
+      { version: 1, root: { component: 'ki-show-more', slots: { '': [prose] } } },
+      { surface },
+    ).ok,
+  ).toBe(true);
+  expect(surface.querySelector('strong')?.textContent).toBe('complete');
+  expect(
+    renderUiSpec(
+      {
+        version: 1,
+        root: {
+          component: 'ki-show-more',
+          props: { variant: 'code' },
+          slots: { '': ['<p>Literal</p>'] },
+        },
+      },
+      { surface },
+    ).ok,
+  ).toBe(true);
+  expect(surface.querySelector('ki-show-more')?.textContent).toBe('<p>Literal</p>');
 });

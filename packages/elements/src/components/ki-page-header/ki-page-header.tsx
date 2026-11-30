@@ -44,8 +44,9 @@ export class KiPageHeader {
 
   render() {
     const headingTag = this.headingLevel === '2' ? 'h2' : this.headingLevel === '3' ? 'h3' : 'h1';
+    const Wrapper = headingTag === 'h1' ? 'header' : 'div';
     return (
-      <header part="header">
+      <Wrapper part="header">
         <slot name="breadcrumb" />
         <div part="title-row">
           <div class="title">
@@ -60,7 +61,7 @@ export class KiPageHeader {
           <slot name="meta" onSlotchange={this.syncGroup} />
         </div>
         <slot name="tabs" />
-      </header>
+      </Wrapper>
     );
   }
 }

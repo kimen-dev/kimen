@@ -59,7 +59,7 @@ it('S3: exposes the localized name, expanded state and controlled content', asyn
   await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(
     host.shadowRoot?.getElementById(required(toggle.element().getAttribute('aria-controls'))),
-  ).toBeTruthy();
+  ).toBe(host.shadowRoot?.querySelector('[part="content"]'));
   await expectAccessible(fixture);
 });
 
@@ -86,4 +86,40 @@ six
 seven
 eight</ki-show-more>`);
   await expect.element(page.getByRole('button', { name: 'Show all 8 lines' })).toBeVisible();
+});
+
+it('allows a keyboard reader to scroll a long single code line without expanding', async () => {
+  mount(
+    '<input aria-label="Before"><ki-show-more variant="code" style="inline-size:12rem">curl ' +
+      'x'.repeat(200) +
+      '</ki-show-more>',
+  );
+  const preview = page.getByRole('region', { name: 'Code preview' });
+  await expect.element(preview).toBeVisible();
+  await expect.element(page.getByRole('button', { name: /Show all/u })).not.toBeInTheDocument();
+  required(fixture.querySelector('input')).focus();
+  await userEvent.tab();
+  expect(fixture.querySelector('ki-show-more')?.shadowRoot?.activeElement).toBe(preview.element());
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(() => preview.element().scrollLeft).toBeGreaterThan(0);
+});
+
+it('restores the line-count label after removing a custom label', async () => {
+  const host = mount(
+    '<ki-show-more variant="code" lines="1" all-lines-label="Read {count} lines">one\ntwo</ki-show-more>',
+  );
+  await expect.element(page.getByRole('button', { name: 'Read 2 lines' })).toBeVisible();
+  host.removeAttribute('all-lines-label');
+  await expect.element(page.getByRole('button', { name: 'Show all 2 lines' })).toBeVisible();
+});
+
+it('counts prose lines independently of paragraph margins and updates on replacement', async () => {
+  const host = mount('<ki-show-more style="inline-size:30rem"><p>One<br>Two</p></ki-show-more>');
+  const toggle = page.getByRole('button', { name: 'Show more' });
+  await expect.element(page.getByText(/One.*Two/su)).toBeVisible();
+  await expect.element(toggle).not.toBeInTheDocument();
+  host.innerHTML = '<p>One<br>Two<br>Three<br>Four</p>';
+  await expect.element(toggle).toBeVisible();
+  host.innerHTML = '<p>One<br>Two</p>';
+  await expect.element(toggle).not.toBeInTheDocument();
 });

@@ -29,3 +29,10 @@ Feature: Resize two panes with ki-split-panel
     Given a focused handle with the start pane collapsed from 40 percent
     When the reader presses Enter
     Then the start pane is visible again at 40 percent
+
+  # S6
+  Scenario: Resize or change pane visibility without dragging
+    Given a split panel with a resize menu on its separator
+    When the reader selects a position or a pane action by click or tap
+    Then the split moves to that position or collapses or restores the chosen pane
+    And the resulting split is reported

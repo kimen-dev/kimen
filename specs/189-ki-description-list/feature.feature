@@ -29,3 +29,9 @@ Feature: Read the fields of one record with ki-description-list
     Given an invoice with compact column layout
     When a reader views the invoice
     Then each definition starts below its term
+
+  # S6
+  Scenario: Reject a child that would disappear from the record
+    Given a guarded description list
+    When an update inserts an ordinary paragraph as a field
+    Then the update is rejected with a correction and the previous record remains available

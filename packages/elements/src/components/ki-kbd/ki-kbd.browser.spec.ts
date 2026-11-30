@@ -1,6 +1,7 @@
 // @spec:188-ki-kbd
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { required } from '../../../browser-tests/display-structure';
 import { defineCustomElement } from '../../../dist/components/ki-kbd.js';
@@ -28,22 +29,36 @@ function mount(markup: string): HTMLElement {
   return required(fixture.querySelector('ki-kbd'));
 }
 
-it('S1: renders separate keycaps for the platform modifier and K', async () => {
-  const host = mount('<ki-kbd keys="Mod+K"></ki-kbd>');
-  await expect
-    .poll(() =>
-      caps(host).map((cap) => cap.querySelector('[aria-hidden]')?.textContent ?? cap.textContent),
-    )
-    .toEqual([/Mac|iPhone|iPad|iPod/u.test(navigator.platform) ? '⌘' : 'Ctrl', 'K']);
+it.each([
+  ['MacIntel', '⌘'],
+  ['iPad', '⌘'],
+  ['Win32', 'Ctrl'],
+  ['Linux x86_64', 'Ctrl'],
+])('S1: renders the %s modifier and K as separate keycaps', async (platform, modifier) => {
+  const descriptor = Object.getOwnPropertyDescriptor(navigator, 'platform');
+  Object.defineProperty(navigator, 'platform', { configurable: true, value: platform });
+  try {
+    const host = mount('<ki-kbd keys="Mod+K"></ki-kbd>');
+    await expect
+      .poll(() =>
+        caps(host).map((cap) => cap.querySelector('[aria-hidden]')?.textContent ?? cap.textContent),
+      )
+      .toEqual([modifier, 'K']);
+  } finally {
+    if (descriptor) Object.defineProperty(navigator, 'platform', descriptor);
+    else Reflect.deleteProperty(navigator, 'platform');
+  }
 });
 
 it('S2: supplies spoken names for the Apple glyphs', async () => {
   const host = mount('<ki-kbd keys="Command+Enter" command-label="Comando"></ki-kbd>');
   await expect.poll(() => host.shadowRoot?.querySelectorAll('[aria-hidden="true"]').length).toBe(2);
-  expect(caps(host).map((cap) => cap.querySelector('.spoken')?.textContent)).toEqual([
-    'Comando',
-    'Enter',
-  ]);
+  const { ariaSnapshot } = commands as unknown as {
+    ariaSnapshot: (selector: string) => Promise<string>;
+  };
+  const tree = await ariaSnapshot('ki-kbd');
+  expect(tree).toMatch(/Comando[\s\S]*Enter/u);
+  expect(tree).not.toMatch(/⌘|↵/u);
   await expectAccessible(fixture);
 });
 
@@ -57,3 +72,10 @@ it('S3: paints the reassigned keycap surface', async () => {
 function caps(host: HTMLElement): HTMLElement[] {
   return Array.from(host.shadowRoot?.querySelectorAll<HTMLElement>('[part="key"]') ?? []);
 }
+
+it('clears mounted keycaps when keys is removed', async () => {
+  const host = mount('<ki-kbd keys="K"></ki-kbd>');
+  await expect.poll(() => caps(host).length).toBe(1);
+  host.removeAttribute('keys');
+  await expect.poll(() => caps(host).length).toBe(0);
+});

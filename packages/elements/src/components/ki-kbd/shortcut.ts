@@ -1,4 +1,5 @@
-export function parseShortcut(shortcut: string): string[] {
+export function parseShortcut(shortcut: string | null | undefined): string[] {
+  if (shortcut == null) return [];
   const keys = shortcut.trim();
   if (keys === '+') return ['+'];
 

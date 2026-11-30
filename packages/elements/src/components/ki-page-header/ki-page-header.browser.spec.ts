@@ -34,14 +34,18 @@ const header =
 
 it('S1: moves the actions below the title as the container narrows', async () => {
   const host = mount(header);
-  host.style.inlineSize = '16rem';
+  host.style.inlineSize = '40rem';
   const heading = page.getByRole('heading', { name: 'Deployments' });
   await expect.element(heading).toBeVisible();
-  const actions = page.getByRole('button', { name: 'Deploy' }).element();
-  expect(actions.getBoundingClientRect().top).toBeGreaterThan(
-    heading.element().getBoundingClientRect().bottom,
-  );
-  await expect.element(page.getByRole('button', { name: 'Deploy' })).toBeVisible();
+  const actions = page.getByRole('button', { name: 'Deploy' });
+  await expect.element(actions).toBeVisible();
+  const verticalGap = () =>
+    actions.element().getBoundingClientRect().top -
+    heading.element().getBoundingClientRect().bottom;
+  expect(verticalGap()).toBeLessThan(0);
+  host.style.inlineSize = '16rem';
+  await expect.poll(verticalGap).toBeGreaterThan(0);
+  await expect.element(actions).toBeVisible();
 });
 
 it('S2: visits the actions after the breadcrumb and before the bottom navigation', async () => {
@@ -66,4 +70,19 @@ it('S4: paints the reassigned heading ink', async () => {
   const heading = page.getByRole('heading', { name: 'Deployments' });
   await expect.element(heading).toBeVisible();
   expect(getComputedStyle(heading.element()).color).toBe('rgb(33, 54, 80)');
+});
+
+it('keeps the site banner as the only banner beside an embedded header', async () => {
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML =
+    '<header aria-label="Site">Site</header><div><ki-page-header heading="Release notes" heading-level="2"></ki-page-header></div>';
+  fixture.before(wrapper);
+  try {
+    await expect
+      .element(page.getByRole('heading', { name: 'Release notes', level: 2 }))
+      .toBeVisible();
+    expect(page.getByRole('banner').elements()).toEqual([wrapper.querySelector('header')]);
+  } finally {
+    wrapper.remove();
+  }
 });

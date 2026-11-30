@@ -9,7 +9,7 @@
   display: none;
 }
 
-header {
+[part="header"] {
   display: grid;
   gap: var(--ki-page-header-section-gap);
 }

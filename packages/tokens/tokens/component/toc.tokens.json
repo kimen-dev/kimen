@@ -18,12 +18,12 @@
       },
       "link-radius": {
         "$type": "dimension",
-        "$value": "{ki.badge.xs.radius}",
+        "$value": "{ki.sidebar.item.radius}",
         "$description": "Entry corner."
       },
       "current-fg": {
         "$type": "color",
-        "$value": "{ki.link.fg}",
+        "$value": "{ki.sidebar.item.current.fg}",
         "$description": "Current section ink and marker."
       },
       "current-width": {
@@ -35,6 +35,11 @@
         "$type": "dimension",
         "$value": "{ki.sidebar.item.padding}",
         "$description": "Indent per nested level."
+      },
+      "current-bg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.current.bg}",
+        "$description": "Current section tint."
       }
     }
   }

@@ -1,5 +1,6 @@
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
 
+import { endKeyboardPress, KEYBOARD_PRESSED_ATTRIBUTE } from '../../utils/keyboard-press';
 import { headingSelector } from './heading-selector';
 
 interface Entry {
@@ -10,6 +11,29 @@ interface Entry {
 }
 
 let nextHeadingId = 0;
+
+function composedParent(element: HTMLElement): HTMLElement | null {
+  if (element.assignedSlot) return element.assignedSlot;
+  if (element.parentElement) return element.parentElement;
+  const root = element.getRootNode();
+  return root instanceof ShadowRoot && root.host instanceof HTMLElement ? root.host : null;
+}
+
+function scrollViewport(target: HTMLElement | undefined): HTMLElement | undefined {
+  const page = target?.ownerDocument.scrollingElement;
+  for (
+    let ancestor = target;
+    ancestor && ancestor !== page;
+    ancestor = composedParent(ancestor) ?? undefined
+  ) {
+    if (
+      ancestor.scrollHeight > ancestor.clientHeight &&
+      /^(auto|scroll|overlay)$/u.test(getComputedStyle(ancestor).overflowY)
+    )
+      return ancestor;
+  }
+  return undefined;
+}
 
 /**
  * Builds section navigation and follows the current section as the reader scrolls.
@@ -39,6 +63,7 @@ export class KiToc {
   @State() private current: string | undefined;
   private root?: Document | ShadowRoot;
   private target: HTMLElement | undefined;
+  private viewport: HTMLElement | undefined;
   private rootObserver?: MutationObserver;
   private contentObserver?: MutationObserver;
   private resizeObserver?: ResizeObserver;
@@ -52,7 +77,6 @@ export class KiToc {
       subtree: true,
       attributeFilter: ['id'],
     });
-    this.root.addEventListener('scroll', this.scheduleCurrent, { capture: true, passive: true });
     window.addEventListener('scroll', this.scheduleCurrent, { passive: true });
     window.addEventListener('resize', this.scheduleCurrent);
     this.connectTarget();
@@ -62,7 +86,7 @@ export class KiToc {
     this.rootObserver?.disconnect();
     this.contentObserver?.disconnect();
     this.resizeObserver?.disconnect();
-    this.root?.removeEventListener('scroll', this.scheduleCurrent, true);
+    this.observeViewport(undefined);
     window.removeEventListener('scroll', this.scheduleCurrent);
     window.removeEventListener('resize', this.scheduleCurrent);
     cancelAnimationFrame(this.frame);
@@ -84,7 +108,11 @@ export class KiToc {
     const target = this.htmlFor
       ? (this.root?.getElementById(this.htmlFor) ?? undefined)
       : undefined;
-    if (target === this.target) return;
+    if (target === this.target) {
+      this.scheduleCurrent();
+      return;
+    }
+    this.observeViewport(undefined);
     this.contentObserver?.disconnect();
     this.resizeObserver?.disconnect();
     this.target = target;
@@ -132,13 +160,23 @@ export class KiToc {
     });
   };
 
+  private observeViewport(viewport: HTMLElement | undefined): void {
+    if (viewport === this.viewport) return;
+    this.viewport?.removeEventListener('scroll', this.scheduleCurrent);
+    if (this.viewport && this.viewport !== this.target)
+      this.resizeObserver?.unobserve(this.viewport);
+    this.viewport = viewport;
+    viewport?.addEventListener('scroll', this.scheduleCurrent, { passive: true });
+    if (viewport && viewport !== this.target) this.resizeObserver?.observe(viewport);
+  }
+
   private updateCurrent(): void {
-    let scrollRoot = this.target;
-    while (scrollRoot && !/^(auto|scroll|overlay)$/u.test(getComputedStyle(scrollRoot).overflowY)) {
-      scrollRoot = scrollRoot.parentElement ?? undefined;
-    }
-    const scroller = scrollRoot ?? this.host.ownerDocument.scrollingElement;
-    const top = Math.max(0, scrollRoot?.getBoundingClientRect().top ?? 0);
+    const viewport = scrollViewport(this.target);
+    this.observeViewport(viewport);
+    const scroller = viewport ?? this.host.ownerDocument.scrollingElement;
+    const top = viewport
+      ? Math.max(0, viewport.getBoundingClientRect().top + viewport.clientTop)
+      : 0;
     const entries = this.entries.filter(({ heading }) => heading.getClientRects().length > 0);
     if (
       scroller &&
@@ -177,7 +215,7 @@ export class KiToc {
     });
     this.current = entry.id;
     if (this.root instanceof Document && window.location.hash !== href) {
-      window.history.pushState(null, '', href);
+      window.history.pushState(null, '', new URL(href, window.location.href));
     }
   }
 
@@ -197,8 +235,15 @@ export class KiToc {
               <li key={entry.id} style={{ '--_indent': String(entry.level - firstLevel) }}>
                 <a
                   part="link"
-                  href={href}
+                  href={new URL(href, this.host.ownerDocument.URL).href}
                   aria-current={entry.id === this.current ? 'location' : undefined}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && event.currentTarget instanceof HTMLElement) {
+                      event.currentTarget.setAttribute(KEYBOARD_PRESSED_ATTRIBUTE, '');
+                    }
+                  }}
+                  onKeyUp={endKeyboardPress}
+                  onBlur={endKeyboardPress}
                   onClick={(event) => {
                     this.jump(event, entry, href);
                   }}

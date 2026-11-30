@@ -9,6 +9,9 @@ import {
   startKeyboardPress,
 } from '../../utils/keyboard-press';
 
+const DEFAULT_ALL_LINES_LABEL = 'Show all {count} lines';
+const DEFAULT_CODE_PREVIEW_LABEL = 'Code preview';
+
 /** The resulting disclosure state. */
 export interface KiShowMoreToggleDetail {
   open: boolean;
@@ -42,7 +45,10 @@ export class KiShowMore {
   @Prop() lessLabel = 'Show less';
 
   /** Localized label template for expanding code. {count} is the total line count. */
-  @Prop() allLinesLabel = 'Show all {count} lines';
+  @Prop() allLinesLabel = DEFAULT_ALL_LINES_LABEL;
+
+  /** Accessible name of the scrollable code preview. */
+  @Prop() codePreviewLabel = DEFAULT_CODE_PREVIEW_LABEL;
 
   /** Reports the open state after the reader activates the toggle. */
   @Event({ eventName: 'ki-toggle', bubbles: true, composed: true, cancelable: false })
@@ -50,6 +56,7 @@ export class KiShowMore {
 
   @State() private overflows = false;
   @State() private lineCount = 0;
+  @State() private scrollsInline = false;
   private body: HTMLElement | undefined;
   private clip: HTMLElement | undefined;
   private control: HTMLButtonElement | undefined;
@@ -73,7 +80,7 @@ export class KiShowMore {
   @Watch('lines')
   @Watch('variant')
   protected updateOverflow(): void {
-    if (this.body) this.measure();
+    if (this.body) this.observeCodeText();
   }
 
   private get visibleLines(): number {
@@ -89,6 +96,7 @@ export class KiShowMore {
     if (!this.body) return;
     this.observer ??= new ResizeObserver(this.measure);
     this.observer.observe(this.body);
+    if (this.clip) this.observer.observe(this.clip);
     this.observeCodeText();
   }
 
@@ -108,6 +116,7 @@ export class KiShowMore {
     const body = this.body;
     if (!body) return;
     if (this.variant === 'code') {
+      this.scrollsInline = Boolean(this.clip && this.clip.scrollWidth > this.clip.clientWidth);
       const nodes = body.querySelector('slot')?.assignedNodes() ?? [];
       const source = nodes
         .map((node) => node.textContent ?? '')
@@ -117,6 +126,7 @@ export class KiShowMore {
       this.setOverflow(this.lineCount > this.visibleLines);
       return;
     }
+    this.scrollsInline = false;
     const leading = Number.parseFloat(getComputedStyle(body).lineHeight);
     const blockSize = Number.parseFloat(getComputedStyle(body).blockSize);
     this.setOverflow(blockSize > leading * this.visibleLines + 0.5);
@@ -137,16 +147,25 @@ export class KiShowMore {
 
   render() {
     const code = this.variant === 'code';
+    const scrollRegion =
+      code && this.scrollsInline
+        ? {
+            role: 'region',
+            'aria-label': this.codePreviewLabel || DEFAULT_CODE_PREVIEW_LABEL,
+            tabIndex: 0,
+          }
+        : {};
     const label = this.open
       ? this.lessLabel
       : code
-        ? this.allLinesLabel.replace('{count}', String(this.lineCount))
+        ? (this.allLinesLabel || DEFAULT_ALL_LINES_LABEL).replace('{count}', String(this.lineCount))
         : this.moreLabel;
     return (
       <div class="layout" style={{ '--_visible-lines': String(this.visibleLines) }}>
         <div
           part="content"
           id="content"
+          {...scrollRegion}
           ref={(el) => {
             this.clip = el;
           }}

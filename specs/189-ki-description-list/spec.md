@@ -4,6 +4,8 @@
 
 Use `ki-description-list` with `layout="rows|columns"`, `density="default|compact"`, and a `label` matching the record heading. Its direct `ki-description` children each provide a `name` and slot their value. The list supplies the native terms and definitions. Item values can contain links or controls.
 
+A guarded list accepts only direct `ki-description` children. Validation identifies the offending slot entry and directs the caller to wrap the field in a `ki-description`.
+
 ## Derived from
 
 Rows take their spacing from `ki-list-item` and their hairlines from `ki-divider`. Terms use supporting text and values use body text from `ki-list-item`. Embedded controls use their own `ki-badge`, `ki-link`, `ki-avatar` or `ki-copy-button` styling.
@@ -12,7 +14,7 @@ Rows take their spacing from `ki-list-item` and their hairlines from `ki-divider
 
 | Family | Scenarios | Justification if N/A |
 | --- | --- | --- |
-| Core behavior | S1, S5 | |
+| Core behavior | S1, S5, S6 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | N/A | This component does not submit form data. |
@@ -52,4 +54,10 @@ Feature: Read the fields of one record with ki-description-list
     Given an invoice with compact column layout
     When a reader views the invoice
     Then each definition starts below its term
+
+  # S6
+  Scenario: Reject a child that would disappear from the record
+    Given a guarded description list
+    When an update inserts an ordinary paragraph as a field
+    Then the update is rejected with a correction and the previous record remains available
 ```

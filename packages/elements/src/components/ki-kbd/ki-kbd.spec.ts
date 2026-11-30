@@ -8,3 +8,7 @@ it('accepts single keys, chords and a literal plus key', () => {
   expect(parseShortcut('+')).toEqual(['+']);
   expect(parseShortcut('  ')).toEqual([]);
 });
+
+it('uses the default for a removed Stencil string attribute', () => {
+  expect(parseShortcut(null)).toEqual([]);
+});

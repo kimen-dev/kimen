@@ -47,6 +47,7 @@ nav {
       var(--ki-toc-section-indent)
     )
     var(--ki-sidebar-item-padding);
+  position: relative;
   color: var(--ki-toc-link-fg);
   font-size: var(--ki-sidebar-font-size);
   font-weight: var(--ki-sidebar-item-weight);
@@ -55,19 +56,32 @@ nav {
   text-decoration: none;
 }
 
+[part="link"]::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--_interaction-layer, transparent);
+  pointer-events: none;
+  content: "";
+}
+
 @media (hover: hover) {
   [part="link"]:hover {
-    background: var(--ki-surface-hover-overlay);
+    --_interaction-layer: var(--ki-surface-hover-overlay);
+  }
+
+  [part="link"]:not([aria-current]):hover {
     color: var(--ki-toc-link-hover-fg);
   }
 }
 
-[part="link"]:active {
-  background: var(--ki-surface-pressed-overlay-inverse);
+[part="link"]:is(:active, [data-ki-pressed]) {
+  --_interaction-layer: var(--ki-surface-pressed-overlay-inverse);
 }
 
 [part="link"][aria-current] {
   border-inline-start-color: var(--ki-toc-current-fg);
+  background-color: var(--ki-toc-current-bg);
   color: var(--ki-toc-current-fg);
   font-weight: var(--ki-typography-weight-body-semibold);
 }
@@ -80,7 +94,17 @@ nav {
 
 @media (prefers-reduced-motion: no-preference) {
   [part="link"] {
+    transition-property: background-color, color, box-shadow, transform;
+    transition-duration: var(--ki-motion-duration-fast);
+    transition-timing-function: var(--ki-motion-easing-standard);
+  }
+
+  [part="link"]::after {
     transition: background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  [part="link"]:is(:active, [data-ki-pressed]) {
+    transform: scale(0.98);
   }
 }
 
