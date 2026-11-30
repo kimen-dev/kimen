@@ -260,19 +260,17 @@ A browser control left raw inside a shadow root breaks the look: the ▶ marker 
 
 ### 10. Navigation without JavaScript
 
-Navigation must reach the HTML as a native `<a href>`. For script-free HTML,
-author the native anchor directly. Use `<ki-link><a href="…">…</a></ki-link>`
-for Kimen link styles, `<a data-ki-button href="…">…</a>` for button-look
-links, and native anchors in the default and `brand` slots of `ki-top-nav`.
-For an audio transcript, use a native anchor in the `transcript` slot of
-`ki-audio`.
+Author destinations as native `<a href>` elements in the initial HTML so browsers, search engines, and agents can follow them before Kimen registers.
 
-`ki-audio` (`transcript-href`), `ki-link`, `ki-button`, `ki-breadcrumb-item`, `ki-card`, `ki-fab`,
-`ki-fab-menu-item`, `ki-list-item`, `ki-mobile-nav-item`, `ki-pagination`
-(`href-template`), `ki-sidebar-item`, `ki-source`, `ki-step`, and
-`ki-tree-item` create links from their URL attributes only after registration.
-For static pages, SEO, or pages that agents read without running scripts,
-author native anchors and slot them where the component accepts them.
+| Component | Native anchor pattern |
+| --- | --- |
+| `ki-button` | Use `<a href="…" data-ki-button>…</a>` in place of the component. Load `@kimen/tokens/css/anchor-button` alongside the button tokens. |
+| `ki-audio` | Put the transcript link in the `transcript` slot. |
+| `ki-card` | Put the link in the `header` slot. It can contain the card heading. |
+| `ki-pagination` | Use default-slot anchors for page numbers and the `previous` and `next` slots for directional links. |
+| `ki-link`, `ki-breadcrumb-item`, `ki-sidebar-item`, `ki-mobile-nav-item`, `ki-list-item`, `ki-tree-item`, `ki-source`, `ki-step`, `ki-fab`, `ki-fab-menu-item` | Use a direct default-slot anchor. For `ki-list-item`, use this pattern in a non-selection list. |
+
+The 14 components above also provide URL attributes that create links after registration, including `transcript-href` on `ki-audio` and `href-template` on `ki-pagination`. In `ki-top-nav`, use native anchors in the default and `brand` slots.
 
 ### 11. Checklist
 
