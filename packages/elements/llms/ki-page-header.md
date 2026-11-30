@@ -32,6 +32,8 @@ Use the default level-one heading at the top of a page. For a generated or embed
 </ki-page-header>
 ```
 
+Embedded headings use a neutral wrapper and add no banner landmark.
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-page-header`: the default, only the tokens ki-page-header needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.

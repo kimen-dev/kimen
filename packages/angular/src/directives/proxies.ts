@@ -1985,14 +1985,14 @@ export declare interface KiSelect extends Components.KiSelect {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiShowMore,
-  inputs: ['allLinesLabel', 'lessLabel', 'lines', 'moreLabel', 'open', 'variant']
+  inputs: ['allLinesLabel', 'codePreviewLabel', 'lessLabel', 'lines', 'moreLabel', 'open', 'variant']
 })
 @Component({
   selector: 'ki-show-more',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['allLinesLabel', 'lessLabel', 'lines', 'moreLabel', 'open', 'variant'],
+  inputs: ['allLinesLabel', 'codePreviewLabel', 'lessLabel', 'lines', 'moreLabel', 'open', 'variant'],
 })
 export class KiShowMore {
   protected el: HTMLKiShowMoreElement;
@@ -2196,14 +2196,14 @@ export declare interface KiSpinner extends Components.KiSpinner {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiSplitPanel,
-  inputs: ['collapsed', 'handleLabel', 'max', 'min', 'orientation', 'position']
+  inputs: ['collapseEndLabel', 'collapseStartLabel', 'collapsed', 'endCollapsed', 'handleLabel', 'max', 'maximumLabel', 'menuLabel', 'min', 'minimumLabel', 'orientation', 'position', 'position25Label', 'position50Label', 'position75Label', 'restoreEndLabel', 'restoreStartLabel']
 })
 @Component({
   selector: 'ki-split-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['collapsed', 'handleLabel', 'max', 'min', 'orientation', 'position'],
+  inputs: ['collapseEndLabel', 'collapseStartLabel', 'collapsed', 'endCollapsed', 'handleLabel', 'max', 'maximumLabel', 'menuLabel', 'min', 'minimumLabel', 'orientation', 'position', 'position25Label', 'position50Label', 'position75Label', 'restoreEndLabel', 'restoreStartLabel'],
 })
 export class KiSplitPanel {
   protected el: HTMLKiSplitPanelElement;

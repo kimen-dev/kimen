@@ -103,10 +103,11 @@
   --ki-toc-caption-fg:var(--ki-sidebar-group-fg);
   --ki-toc-link-fg:var(--ki-sidebar-item-fg);
   --ki-toc-link-hover-fg:var(--ki-sidebar-item-hover-fg);
-  --ki-toc-link-radius:var(--ki-badge-xs-radius);
-  --ki-toc-current-fg:var(--ki-link-fg);
+  --ki-toc-link-radius:var(--ki-sidebar-item-radius);
+  --ki-toc-current-fg:var(--ki-sidebar-item-current-fg);
   --ki-toc-current-width:var(--ki-focus-ring-width);
   --ki-toc-section-indent:var(--ki-sidebar-item-padding);
+  --ki-toc-current-bg:var(--ki-sidebar-item-current-bg);
   --ki-contrast-more-divider-color:var(--ki-outline-strong);
 }
 

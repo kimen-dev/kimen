@@ -16,6 +16,7 @@ export const KiShowMore: StencilVueComponent<JSX.KiShowMore> = /*@__PURE__*/ def
   'moreLabel',
   'lessLabel',
   'allLinesLabel',
+  'codePreviewLabel',
   'ki-toggle'
 ], [
   'ki-toggle'

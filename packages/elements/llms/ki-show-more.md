@@ -20,6 +20,8 @@ Use the default slot for prose or literal code. For code, `all-lines-label` acce
 <ki-show-more lines="3">The billing rollout is complete. All three regions are serving the new release. The smoke checks passed and the support team has the updated runbook. The release report contains timestamps, owners and the rollback procedure.</ki-show-more>
 ```
 
+Wide code scrolls horizontally in the collapsed preview. Name that keyboard-focusable region with `code-preview-label`.
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-show-more`: the default, only the tokens ki-show-more needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -30,6 +32,7 @@ Use the default slot for prose or literal code. For code, `all-lines-label` acce
 ## Attributes
 
 - `all-lines-label` (string, default 'Show all {count} lines'): Localized label template for expanding code. {count} is the total line count.
+- `code-preview-label` (string, default 'Code preview'): Accessible name of the scrollable code preview.
 - `less-label` (string, default 'Show less'): Localized label for collapsing the expanded output.
 - `lines` (number | undefined): Lines shown while collapsed. Defaults to three for prose and six for code.
 - `more-label` (string, default 'Show more'): Localized label for expanding prose.

@@ -89,11 +89,12 @@ None.
 - `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
 - `--ki-surface-pressed-overlay-inverse`: Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme. Default: onmars `light-dark(var(--ki-color-black-5),var(--ki-color-white-5))`, material3 `var(--ki-color-black-5)`.
 - `--ki-toc-caption-fg`: Landmark caption ink. Default: `var(--ki-sidebar-group-fg)`.
-- `--ki-toc-current-fg`: Current section ink and marker. Default: `var(--ki-link-fg)`.
+- `--ki-toc-current-bg`: Current section tint. Default: onmars `var(--ki-sidebar-item-current-bg)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-toc-current-fg`: Current section ink and marker. Default: onmars `var(--ki-sidebar-item-current-fg)`, material3 `var(--ki-link-fg)`.
 - `--ki-toc-current-width`: Current section marker width. Default: `var(--ki-focus-ring-width)`.
 - `--ki-toc-link-fg`: Resting entry ink. Default: `var(--ki-sidebar-item-fg)`.
 - `--ki-toc-link-hover-fg`: Hovered entry ink. Default: `var(--ki-sidebar-item-hover-fg)`.
-- `--ki-toc-link-radius`: Entry corner. Default: `var(--ki-badge-xs-radius)`.
+- `--ki-toc-link-radius`: Entry corner. Default: onmars `var(--ki-sidebar-item-radius)`, material3 `var(--ki-badge-xs-radius)`.
 - `--ki-toc-section-indent`: Indent per nested level. Default: `var(--ki-sidebar-item-padding)`.
 - `--ki-typography-letter-spacing-spaced-out`: Expanded letter spacing for overlines (0.02em). Default: `var(--ki-font-letter-spacing-spaced-out)`.
 - `--ki-typography-line-height-caption-1`: semantic dimension for typography line height caption 1. Default: `var(--ki-font-line-height-caption-1)`.

@@ -1712,6 +1712,7 @@ export const catalogStructure: Catalog = {
       },
       "props": {
         "all-lines-label": {"type":"string","description":"","default":"Show all {count} lines"},
+        "code-preview-label": {"type":"string","description":"","default":"Code preview"},
         "less-label": {"type":"string","description":"","default":"Show less"},
         "lines": {"type":"number","description":""},
         "more-label": {"type":"string","description":"","default":"Show more"},
@@ -1872,12 +1873,23 @@ export const catalogStructure: Catalog = {
         "ki-resize": ""
       },
       "props": {
+        "collapse-end-label": {"type":"string","description":"","default":"Collapse end pane"},
+        "collapse-start-label": {"type":"string","description":"","default":"Collapse start pane"},
         "collapsed": {"type":"boolean","description":"","default":false},
+        "end-collapsed": {"type":"boolean","description":"","default":false},
         "handle-label": {"type":"string","description":"","default":"Resize panels"},
         "max": {"type":"number","description":"","default":80},
+        "maximum-label": {"type":"string","description":"","default":"Maximum"},
+        "menu-label": {"type":"string","description":"","default":"Resize options"},
         "min": {"type":"number","description":"","default":20},
+        "minimum-label": {"type":"string","description":"","default":"Minimum"},
         "orientation": {"type":"enum","values":["horizontal","vertical"],"description":"","default":"horizontal"},
-        "position": {"type":"number","description":"","default":40}
+        "position": {"type":"number","description":"","default":40},
+        "position-25-label": {"type":"string","description":"","default":"25%"},
+        "position-50-label": {"type":"string","description":"","default":"50%"},
+        "position-75-label": {"type":"string","description":"","default":"75%"},
+        "restore-end-label": {"type":"string","description":"","default":"Restore end pane"},
+        "restore-start-label": {"type":"string","description":"","default":"Restore start pane"}
       },
       "slots": {
         "": "",

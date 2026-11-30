@@ -15,7 +15,18 @@ export const KiSplitPanel: StencilVueComponent<JSX.KiSplitPanel> = /*@__PURE__*/
   'max',
   'orientation',
   'handleLabel',
+  'menuLabel',
+  'minimumLabel',
+  'position25Label',
+  'position50Label',
+  'position75Label',
+  'maximumLabel',
+  'collapseStartLabel',
+  'restoreStartLabel',
+  'collapseEndLabel',
+  'restoreEndLabel',
   'collapsed',
+  'endCollapsed',
   'ki-resize'
 ], [
   'ki-resize'

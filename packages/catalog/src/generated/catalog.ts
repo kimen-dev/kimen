@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.9.0";
   readonly components: {
@@ -4027,6 +4027,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Localized label template for expanding code. {count} is the total line count.";
           readonly default: "Show all {count} lines";
         };
+        readonly "code-preview-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the scrollable code preview.";
+          readonly default: "Code preview";
+        };
         readonly "less-label": {
           readonly type: "string";
           readonly description: "Localized label for collapsing the expanded output.";
@@ -4383,9 +4388,24 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "ki-resize": "User-committed resize or collapse. Persist position and collapsed in the application.";
       };
       readonly props: {
+        readonly "collapse-end-label": {
+          readonly type: "string";
+          readonly description: "Action label for hiding the end pane.";
+          readonly default: "Collapse end pane";
+        };
+        readonly "collapse-start-label": {
+          readonly type: "string";
+          readonly description: "Action label for hiding the start pane.";
+          readonly default: "Collapse start pane";
+        };
         readonly collapsed: {
           readonly type: "boolean";
           readonly description: "Hides the start pane while retaining its expanded position.";
+          readonly default: false;
+        };
+        readonly "end-collapsed": {
+          readonly type: "boolean";
+          readonly description: "Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set.";
           readonly default: false;
         };
         readonly "handle-label": {
@@ -4398,10 +4418,25 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Largest expanded start-pane percentage.";
           readonly default: 80;
         };
+        readonly "maximum-label": {
+          readonly type: "string";
+          readonly description: "Label for the maximum expanded position.";
+          readonly default: "Maximum";
+        };
+        readonly "menu-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the resize menu button.";
+          readonly default: "Resize options";
+        };
         readonly min: {
           readonly type: "number";
           readonly description: "Smallest expanded start-pane percentage.";
           readonly default: 20;
+        };
+        readonly "minimum-label": {
+          readonly type: "string";
+          readonly description: "Label for the minimum expanded position.";
+          readonly default: "Minimum";
         };
         readonly orientation: {
           readonly type: "enum";
@@ -4413,6 +4448,31 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "number";
           readonly description: "Expanded start-pane size as a percentage of the space available to the panes.";
           readonly default: 40;
+        };
+        readonly "position-25-label": {
+          readonly type: "string";
+          readonly description: "Label for the 25 percent preset.";
+          readonly default: "25%";
+        };
+        readonly "position-50-label": {
+          readonly type: "string";
+          readonly description: "Label for the 50 percent preset.";
+          readonly default: "50%";
+        };
+        readonly "position-75-label": {
+          readonly type: "string";
+          readonly description: "Label for the 75 percent preset.";
+          readonly default: "75%";
+        };
+        readonly "restore-end-label": {
+          readonly type: "string";
+          readonly description: "Action label for restoring the end pane.";
+          readonly default: "Restore end pane";
+        };
+        readonly "restore-start-label": {
+          readonly type: "string";
+          readonly description: "Action label for restoring the start pane.";
+          readonly default: "Restore start pane";
         };
       };
       readonly slots: {
@@ -5603,5 +5663,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };

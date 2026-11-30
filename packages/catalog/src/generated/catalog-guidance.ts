@@ -1541,6 +1541,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "all-lines-label": "Localized label template for expanding code. {count} is the total line count.",
+      "code-preview-label": "Accessible name of the scrollable code preview.",
       "less-label": "Localized label for collapsing the expanded output.",
       "lines": "Lines shown while collapsed. Defaults to three for prose and six for code.",
       "more-label": "Localized label for expanding prose.",
@@ -1692,12 +1693,23 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-resize": "User-committed resize or collapse. Persist position and collapsed in the application."
     },
     "props": {
+      "collapse-end-label": "Action label for hiding the end pane.",
+      "collapse-start-label": "Action label for hiding the start pane.",
       "collapsed": "Hides the start pane while retaining its expanded position.",
+      "end-collapsed": "Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set.",
       "handle-label": "Accessible name of the separator. Use the start pane's name where possible.",
       "max": "Largest expanded start-pane percentage.",
+      "maximum-label": "Label for the maximum expanded position.",
+      "menu-label": "Accessible name of the resize menu button.",
       "min": "Smallest expanded start-pane percentage.",
+      "minimum-label": "Label for the minimum expanded position.",
       "orientation": "Horizontal arranges the panes side by side. Vertical stacks them.",
-      "position": "Expanded start-pane size as a percentage of the space available to the panes."
+      "position": "Expanded start-pane size as a percentage of the space available to the panes.",
+      "position-25-label": "Label for the 25 percent preset.",
+      "position-50-label": "Label for the 50 percent preset.",
+      "position-75-label": "Label for the 75 percent preset.",
+      "restore-end-label": "Action label for restoring the end pane.",
+      "restore-start-label": "Action label for restoring the start pane."
     },
     "slots": {
       "": "Two unnamed elements in start then end order, or only the start pane when the end is named.",

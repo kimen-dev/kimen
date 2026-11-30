@@ -203,6 +203,14 @@
         "required": false,
         "type": null
       },
+      "--ki-toc-current-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current section tint.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-toc-current-fg": {
         "default": null,
         "deprecatedSince": null,

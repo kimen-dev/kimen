@@ -36533,6 +36533,15 @@
               "description": "Localized label template for expanding code. {count} is the total line count."
             },
             {
+              "name": "code-preview-label",
+              "fieldName": "codePreviewLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Code preview'",
+              "description": "Accessible name of the scrollable code preview."
+            },
+            {
               "name": "less-label",
               "fieldName": "lessLabel",
               "type": {
@@ -36588,6 +36597,18 @@
               "default": "'Show all {count} lines'",
               "description": "Localized label template for expanding code. {count} is the total line count.",
               "attribute": "all-lines-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "codePreviewLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Code preview'",
+              "description": "Accessible name of the scrollable code preview.",
+              "attribute": "code-preview-label",
               "reflects": false
             },
             {
@@ -39434,6 +39455,24 @@
           "whenNotToUse": "render fixed columns or the main navigation of an application.",
           "attributes": [
             {
+              "name": "collapse-end-label",
+              "fieldName": "collapseEndLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Collapse end pane'",
+              "description": "Action label for hiding the end pane."
+            },
+            {
+              "name": "collapse-start-label",
+              "fieldName": "collapseStartLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Collapse start pane'",
+              "description": "Action label for hiding the start pane."
+            },
+            {
               "name": "collapsed",
               "fieldName": "collapsed",
               "type": {
@@ -39441,6 +39480,15 @@
               },
               "default": "false",
               "description": "Hides the start pane while retaining its expanded position."
+            },
+            {
+              "name": "end-collapsed",
+              "fieldName": "endCollapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set."
             },
             {
               "name": "handle-label",
@@ -39461,6 +39509,24 @@
               "description": "Largest expanded start-pane percentage."
             },
             {
+              "name": "maximum-label",
+              "fieldName": "maximumLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Maximum'",
+              "description": "Label for the maximum expanded position."
+            },
+            {
+              "name": "menu-label",
+              "fieldName": "menuLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Resize options'",
+              "description": "Accessible name of the resize menu button."
+            },
+            {
               "name": "min",
               "fieldName": "min",
               "type": {
@@ -39468,6 +39534,15 @@
               },
               "default": "20",
               "description": "Smallest expanded start-pane percentage."
+            },
+            {
+              "name": "minimum-label",
+              "fieldName": "minimumLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Minimum'",
+              "description": "Label for the minimum expanded position."
             },
             {
               "name": "orientation",
@@ -39486,9 +39561,78 @@
               },
               "default": "40",
               "description": "Expanded start-pane size as a percentage of the space available to the panes."
+            },
+            {
+              "name": "position-25-label",
+              "fieldName": "position25Label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'25%'",
+              "description": "Label for the 25 percent preset."
+            },
+            {
+              "name": "position-50-label",
+              "fieldName": "position50Label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'50%'",
+              "description": "Label for the 50 percent preset."
+            },
+            {
+              "name": "position-75-label",
+              "fieldName": "position75Label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'75%'",
+              "description": "Label for the 75 percent preset."
+            },
+            {
+              "name": "restore-end-label",
+              "fieldName": "restoreEndLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Restore end pane'",
+              "description": "Action label for restoring the end pane."
+            },
+            {
+              "name": "restore-start-label",
+              "fieldName": "restoreStartLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Restore start pane'",
+              "description": "Action label for restoring the start pane."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "collapseEndLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Collapse end pane'",
+              "description": "Action label for hiding the end pane.",
+              "attribute": "collapse-end-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "collapseStartLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Collapse start pane'",
+              "description": "Action label for hiding the start pane.",
+              "attribute": "collapse-start-label",
+              "reflects": false
+            },
             {
               "kind": "field",
               "name": "collapsed",
@@ -39499,6 +39643,18 @@
               "default": "false",
               "description": "Hides the start pane while retaining its expanded position.",
               "attribute": "collapsed",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "endCollapsed",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set.",
+              "attribute": "end-collapsed",
               "reflects": true
             },
             {
@@ -39527,6 +39683,30 @@
             },
             {
               "kind": "field",
+              "name": "maximumLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Maximum'",
+              "description": "Label for the maximum expanded position.",
+              "attribute": "maximum-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "menuLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Resize options'",
+              "description": "Accessible name of the resize menu button.",
+              "attribute": "menu-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "min",
               "privacy": "public",
               "type": {
@@ -39535,6 +39715,18 @@
               "default": "20",
               "description": "Smallest expanded start-pane percentage.",
               "attribute": "min",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "minimumLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Minimum'",
+              "description": "Label for the minimum expanded position.",
+              "attribute": "minimum-label",
               "reflects": false
             },
             {
@@ -39560,6 +39752,66 @@
               "description": "Expanded start-pane size as a percentage of the space available to the panes.",
               "attribute": "position",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "position25Label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'25%'",
+              "description": "Label for the 25 percent preset.",
+              "attribute": "position-25-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "position50Label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'50%'",
+              "description": "Label for the 50 percent preset.",
+              "attribute": "position-50-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "position75Label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'75%'",
+              "description": "Label for the 75 percent preset.",
+              "attribute": "position-75-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "restoreEndLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Restore end pane'",
+              "description": "Action label for restoring the end pane.",
+              "attribute": "restore-end-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "restoreStartLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Restore start pane'",
+              "description": "Action label for restoring the start pane.",
+              "attribute": "restore-start-label",
+              "reflects": false
             }
           ],
           "events": [
@@ -39593,6 +39845,10 @@
             {
               "name": "grip",
               "description": "The decorative resize grip."
+            },
+            {
+              "name": "menu-trigger",
+              "description": "The button that opens the resize menu."
             },
             {
               "name": "separator",
@@ -39634,6 +39890,23 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-icon-button-xs-size",
+              "description": "Box at size xs (24px).",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
             },
             {
               "name": "--ki-outline-hairline-width",
@@ -46965,9 +47238,16 @@
               "default": "var(--ki-sidebar-group-fg)"
             },
             {
+              "name": "--ki-toc-current-bg",
+              "description": "Current section tint.",
+              "default": "var(--ki-sidebar-item-current-bg)",
+              "material3Default": "var(--ki-surface-transparent)"
+            },
+            {
               "name": "--ki-toc-current-fg",
               "description": "Current section ink and marker.",
-              "default": "var(--ki-link-fg)"
+              "default": "var(--ki-sidebar-item-current-fg)",
+              "material3Default": "var(--ki-link-fg)"
             },
             {
               "name": "--ki-toc-current-width",
@@ -46987,7 +47267,8 @@
             {
               "name": "--ki-toc-link-radius",
               "description": "Entry corner.",
-              "default": "var(--ki-badge-xs-radius)"
+              "default": "var(--ki-sidebar-item-radius)",
+              "material3Default": "var(--ki-badge-xs-radius)"
             },
             {
               "name": "--ki-toc-section-indent",

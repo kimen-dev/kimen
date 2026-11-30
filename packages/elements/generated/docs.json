@@ -25019,6 +25019,7 @@
         "ki-sidebar",
         "ki-sidebar-item",
         "ki-sources",
+        "ki-split-panel",
         "ki-stat",
         "ki-stepper",
         "ki-table",
@@ -25121,6 +25122,9 @@
           "ki-icon"
         ],
         "ki-sources": [
+          "ki-icon"
+        ],
+        "ki-split-panel": [
           "ki-icon"
         ],
         "ki-stat": [
@@ -25724,11 +25728,15 @@
       "states": [],
       "dependents": [
         "ki-pagination",
+        "ki-split-panel",
         "ki-toast"
       ],
       "dependencies": [],
       "dependencyGraph": {
         "ki-pagination": [
+          "ki-icon-button"
+        ],
+        "ki-split-panel": [
           "ki-icon-button"
         ],
         "ki-toast": [
@@ -32867,13 +32875,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-split-panel"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-menu": [
           "ki-icon"
+        ],
+        "ki-split-panel": [
+          "ki-menu"
         ]
       },
       "cssProperties": [
@@ -33444,9 +33457,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-split-panel"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-split-panel": [
+          "ki-menu-item"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -36411,7 +36430,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-page-header\n\nUse the default level-one heading at the top of a page. For a generated or embedded section, supply `heading-level=\"2\"` or `\"3\"`. Give the breadcrumb its own navigation label. The action group moves below the title in a narrow container and wraps in author order.\n\n```html\n<ki-page-header heading=\"Deployments\" description=\"Every release of Billing API.\">\n  <ki-breadcrumb slot=\"breadcrumb\" label=\"Location\">\n    <ki-breadcrumb-item><a href=\"#projects\">Projects</a></ki-breadcrumb-item>\n    <ki-breadcrumb-item current>Deployments</ki-breadcrumb-item>\n  </ki-breadcrumb>\n  <ki-button slot=\"actions\" variant=\"outline\">Settings</ki-button>\n  <ki-button slot=\"actions\" variant=\"primary\">Deploy</ki-button>\n  <ki-badge slot=\"meta\" size=\"sm\" tone=\"success\">Healthy</ki-badge>\n  <ki-tabs slot=\"tabs\" label=\"Billing API\" value=\"releases\">\n    <ki-tab value=\"releases\">Releases</ki-tab>\n    <ki-tab value=\"logs\">Logs</ki-tab>\n  </ki-tabs>\n</ki-page-header>\n```\n"
+        "examples": "# Using ki-page-header\n\nUse the default level-one heading at the top of a page. For a generated or embedded section, supply `heading-level=\"2\"` or `\"3\"`. Give the breadcrumb its own navigation label. The action group moves below the title in a narrow container and wraps in author order.\n\n```html\n<ki-page-header heading=\"Deployments\" description=\"Every release of Billing API.\">\n  <ki-breadcrumb slot=\"breadcrumb\" label=\"Location\">\n    <ki-breadcrumb-item><a href=\"#projects\">Projects</a></ki-breadcrumb-item>\n    <ki-breadcrumb-item current>Deployments</ki-breadcrumb-item>\n  </ki-breadcrumb>\n  <ki-button slot=\"actions\" variant=\"outline\">Settings</ki-button>\n  <ki-button slot=\"actions\" variant=\"primary\">Deploy</ki-button>\n  <ki-badge slot=\"meta\" size=\"sm\" tone=\"success\">Healthy</ki-badge>\n  <ki-tabs slot=\"tabs\" label=\"Billing API\" value=\"releases\">\n    <ki-tab value=\"releases\">Releases</ki-tab>\n    <ki-tab value=\"logs\">Logs</ki-tab>\n  </ki-tabs>\n</ki-page-header>\n```\n\nEmbedded headings use a neutral wrapper and add no banner landmark.\n"
       },
       "props": [
         {
@@ -44778,7 +44797,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-show-more\n\nUse the default slot for prose or literal code. For code, `all-lines-label` accepts the `{count}` placeholder. The control appears when the output is longer than the preview. Expansion is immediate and preserves keyboard focus. Keep interactive content and essential instructions outside the preview.\n\n```html\n<ki-show-more lines=\"3\">The billing rollout is complete. All three regions are serving the new release. The smoke checks passed and the support team has the updated runbook. The release report contains timestamps, owners and the rollback procedure.</ki-show-more>\n```\n"
+        "examples": "# Using ki-show-more\n\nUse the default slot for prose or literal code. For code, `all-lines-label` accepts the `{count}` placeholder. The control appears when the output is longer than the preview. Expansion is immediate and preserves keyboard focus. Keep interactive content and essential instructions outside the preview.\n\n```html\n<ki-show-more lines=\"3\">The billing rollout is complete. All three regions are serving the new release. The smoke checks passed and the support team has the updated runbook. The release report contains timestamps, owners and the rollback procedure.</ki-show-more>\n```\n\nWide code scrolls horizontally in the collapsed preview. Name that keyboard-focusable region with `code-preview-label`.\n"
       },
       "props": [
         {
@@ -44800,6 +44819,35 @@
             }
           ],
           "default": "'Show all {count} lines'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "codePreviewLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "code-preview-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the scrollable code preview.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Code preview'"
+            }
+          ],
+          "default": "'Code preview'",
           "values": [
             {
               "type": "string"
@@ -48348,13 +48396,75 @@
         },
         {
           "name": "part",
+          "text": "menu-trigger - The button that opens the resize menu."
+        },
+        {
+          "name": "part",
           "text": "grip - The decorative resize grip."
         }
       ],
       "usage": {
-        "examples": "# Using ki-split-panel\n\nName the separator for the pane it controls. The arrow keys resize it. Shift increases the step, Home and End reach the configured limits, and Enter toggles the start pane. To persist the layout, save `event.detail.position` and `event.detail.collapsed` from `ki-resize` in your app. Give a vertical split a block size so its panes can scroll independently.\n\n```html\n<ki-split-panel position=\"40\" min=\"25\" max=\"75\" handle-label=\"Resize ticket list\" style=\"block-size: 7rem\">\n  <section slot=\"start\" aria-label=\"Tickets\">Search index is stale</section>\n  <section slot=\"end\" aria-label=\"Ticket details\">The search cache is refreshing.</section>\n</ki-split-panel>\n```\n"
+        "examples": "# Using ki-split-panel\n\nName the separator for the pane it controls. The arrow keys resize it. Shift increases the step, Home and End reach the configured limits, and Enter toggles the start pane. To persist the layout, save `event.detail.position` and `event.detail.collapsed` from `ki-resize` in your app. Give a vertical split a block size so its panes can scroll independently.\n\n```html\n<ki-split-panel position=\"40\" min=\"25\" max=\"75\" handle-label=\"Resize ticket list\" style=\"block-size: 7rem\">\n  <section slot=\"start\" aria-label=\"Tickets\">Search index is stale</section>\n  <section slot=\"end\" aria-label=\"Ticket details\">The search cache is refreshing.</section>\n</ki-split-panel>\n```\n\nThe separator also has a Resize options button. Choose the minimum, 25%, 50%, 75%, or the maximum, or collapse or restore either pane. Presets respect the configured limits. Save `event.detail.endCollapsed ?? false` alongside the position and start-pane collapse flag to persist an end-pane collapse.\n"
       },
       "props": [
+        {
+          "name": "collapseEndLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "collapse-end-label",
+          "reflectToAttr": false,
+          "docs": "Action label for hiding the end pane.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Collapse end pane'"
+            }
+          ],
+          "default": "'Collapse end pane'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "collapseStartLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "collapse-start-label",
+          "reflectToAttr": false,
+          "docs": "Action label for hiding the start pane.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Collapse start pane'"
+            }
+          ],
+          "default": "'Collapse start pane'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
         {
           "name": "collapsed",
           "type": "boolean",
@@ -48367,6 +48477,35 @@
           "attr": "collapsed",
           "reflectToAttr": true,
           "docs": "Hides the start pane while retaining its expanded position.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "endCollapsed",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "end-collapsed",
+          "reflectToAttr": true,
+          "docs": "Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set.",
           "docsTags": [
             {
               "name": "default",
@@ -48443,6 +48582,64 @@
           "setter": false
         },
         {
+          "name": "maximumLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "maximum-label",
+          "reflectToAttr": false,
+          "docs": "Label for the maximum expanded position.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Maximum'"
+            }
+          ],
+          "default": "'Maximum'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "menu-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the resize menu button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Resize options'"
+            }
+          ],
+          "default": "'Resize options'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "min",
           "type": "number",
           "complexType": {
@@ -48464,6 +48661,35 @@
           "values": [
             {
               "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "minimumLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "minimum-label",
+          "reflectToAttr": false,
+          "docs": "Label for the minimum expanded position.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Minimum'"
+            }
+          ],
+          "default": "'Minimum'",
+          "values": [
+            {
+              "type": "string"
             }
           ],
           "optional": false,
@@ -48533,6 +48759,151 @@
           "required": false,
           "getter": false,
           "setter": false
+        },
+        {
+          "name": "position25Label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "position-25-label",
+          "reflectToAttr": false,
+          "docs": "Label for the 25 percent preset.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'25%'"
+            }
+          ],
+          "default": "'25%'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "position50Label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "position-50-label",
+          "reflectToAttr": false,
+          "docs": "Label for the 50 percent preset.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'50%'"
+            }
+          ],
+          "default": "'50%'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "position75Label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "position-75-label",
+          "reflectToAttr": false,
+          "docs": "Label for the 75 percent preset.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'75%'"
+            }
+          ],
+          "default": "'75%'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "restoreEndLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "restore-end-label",
+          "reflectToAttr": false,
+          "docs": "Action label for restoring the end pane.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Restore end pane'"
+            }
+          ],
+          "default": "'Restore end pane'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "restoreStartLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "restore-start-label",
+          "reflectToAttr": false,
+          "docs": "Action label for restoring the start pane.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Restore start pane'"
+            }
+          ],
+          "default": "'Restore start pane'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
         }
       ],
       "methods": [],
@@ -48584,6 +48955,10 @@
           "docs": "The decorative resize grip."
         },
         {
+          "name": "menu-trigger",
+          "docs": "The button that opens the resize menu."
+        },
+        {
           "name": "separator",
           "docs": "The focusable resize and collapse handle."
         },
@@ -48594,8 +48969,23 @@
       ],
       "states": [],
       "dependents": [],
-      "dependencies": [],
-      "dependencyGraph": {},
+      "dependencies": [
+        "ki-icon-button",
+        "ki-icon",
+        "ki-menu",
+        "ki-menu-item"
+      ],
+      "dependencyGraph": {
+        "ki-split-panel": [
+          "ki-icon-button",
+          "ki-icon",
+          "ki-menu",
+          "ki-menu-item"
+        ],
+        "ki-menu": [
+          "ki-icon"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
@@ -48627,6 +49017,23 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-icon-button-xs-size",
+          "description": "Box at size xs (24px).",
+          "default": "var(--ki-space-7xl)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
           "name": "--ki-outline-hairline-width",
@@ -57799,9 +58206,16 @@
           "default": "var(--ki-sidebar-group-fg)"
         },
         {
+          "name": "--ki-toc-current-bg",
+          "description": "Current section tint.",
+          "default": "var(--ki-sidebar-item-current-bg)",
+          "material3Default": "var(--ki-surface-transparent)"
+        },
+        {
           "name": "--ki-toc-current-fg",
           "description": "Current section ink and marker.",
-          "default": "var(--ki-link-fg)"
+          "default": "var(--ki-sidebar-item-current-fg)",
+          "material3Default": "var(--ki-link-fg)"
         },
         {
           "name": "--ki-toc-current-width",
@@ -57821,7 +58235,8 @@
         {
           "name": "--ki-toc-link-radius",
           "description": "Entry corner.",
-          "default": "var(--ki-badge-xs-radius)"
+          "default": "var(--ki-sidebar-item-radius)",
+          "material3Default": "var(--ki-badge-xs-radius)"
         },
         {
           "name": "--ki-toc-section-indent",
@@ -61713,8 +62128,8 @@
       "path": "src/components/ki-slider/ki-slider.tsx"
     },
     "src/components/ki-split-panel/ki-split-panel.tsx::KiSplitPanelResizeDetail": {
-      "declaration": "export interface KiSplitPanelResizeDetail {\n  position: number;\n  collapsed: boolean;\n}",
-      "docstring": "The expanded start-pane percentage and its current collapsed state.",
+      "declaration": "export interface KiSplitPanelResizeDetail {\n  position: number;\n  collapsed: boolean;\n  /** Present when the end pane is collapsed. */\n  endCollapsed?: true;\n}",
+      "docstring": "The expanded start-pane percentage and the current state of the panes.",
       "path": "src/components/ki-split-panel/ki-split-panel.tsx"
     },
     "src/components/ki-stack/ki-stack.tsx::KiStackDirection": {

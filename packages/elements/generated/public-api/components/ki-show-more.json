@@ -9,6 +9,14 @@
         "required": false,
         "type": "string"
       },
+      "code-preview-label": {
+        "default": "'Code preview'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the scrollable code preview.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "less-label": {
         "default": "'Show less'",
         "deprecatedSince": null,
@@ -407,6 +415,14 @@
         "default": "'Show all {count} lines'",
         "deprecatedSince": null,
         "description": "Localized label template for expanding code. {count} is the total line count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "codePreviewLabel": {
+        "default": "'Code preview'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the scrollable code preview.",
         "replacement": null,
         "required": false,
         "type": "string"

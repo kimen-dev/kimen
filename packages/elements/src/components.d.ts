@@ -3788,6 +3788,11 @@ export namespace Components {
          */
         "allLinesLabel": string;
         /**
+          * Accessible name of the scrollable code preview.
+          * @default 'Code preview'
+         */
+        "codePreviewLabel": string;
+        /**
           * Localized label for collapsing the expanded output.
           * @default 'Show less'
          */
@@ -4118,10 +4123,25 @@ export namespace Components {
      */
     interface KiSplitPanel {
         /**
+          * Action label for hiding the end pane.
+          * @default 'Collapse end pane'
+         */
+        "collapseEndLabel": string;
+        /**
+          * Action label for hiding the start pane.
+          * @default 'Collapse start pane'
+         */
+        "collapseStartLabel": string;
+        /**
           * Hides the start pane while retaining its expanded position.
           * @default false
          */
         "collapsed": boolean;
+        /**
+          * Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set.
+          * @default false
+         */
+        "endCollapsed": boolean;
         /**
           * Accessible name of the separator. Use the start pane's name where possible.
           * @default 'Resize panels'
@@ -4133,10 +4153,25 @@ export namespace Components {
          */
         "max": number;
         /**
+          * Label for the maximum expanded position.
+          * @default 'Maximum'
+         */
+        "maximumLabel": string;
+        /**
+          * Accessible name of the resize menu button.
+          * @default 'Resize options'
+         */
+        "menuLabel": string;
+        /**
           * Smallest expanded start-pane percentage.
           * @default 20
          */
         "min": number;
+        /**
+          * Label for the minimum expanded position.
+          * @default 'Minimum'
+         */
+        "minimumLabel": string;
         /**
           * Horizontal arranges the panes side by side. Vertical stacks them.
           * @default 'horizontal'
@@ -4147,6 +4182,31 @@ export namespace Components {
           * @default 40
          */
         "position": number;
+        /**
+          * Label for the 25 percent preset.
+          * @default '25%'
+         */
+        "position25Label": string;
+        /**
+          * Label for the 50 percent preset.
+          * @default '50%'
+         */
+        "position50Label": string;
+        /**
+          * Label for the 75 percent preset.
+          * @default '75%'
+         */
+        "position75Label": string;
+        /**
+          * Action label for restoring the end pane.
+          * @default 'Restore end pane'
+         */
+        "restoreEndLabel": string;
+        /**
+          * Action label for restoring the start pane.
+          * @default 'Restore start pane'
+         */
+        "restoreStartLabel": string;
     }
     /**
      * An invisible flex container for one row or column with Kimen spacing steps.
@@ -11651,6 +11711,11 @@ declare namespace LocalJSX {
          */
         "allLinesLabel"?: string;
         /**
+          * Accessible name of the scrollable code preview.
+          * @default 'Code preview'
+         */
+        "codePreviewLabel"?: string;
+        /**
           * Localized label for collapsing the expanded output.
           * @default 'Show less'
          */
@@ -11993,10 +12058,25 @@ declare namespace LocalJSX {
      */
     interface KiSplitPanel {
         /**
+          * Action label for hiding the end pane.
+          * @default 'Collapse end pane'
+         */
+        "collapseEndLabel"?: string;
+        /**
+          * Action label for hiding the start pane.
+          * @default 'Collapse start pane'
+         */
+        "collapseStartLabel"?: string;
+        /**
           * Hides the start pane while retaining its expanded position.
           * @default false
          */
         "collapsed"?: boolean;
+        /**
+          * Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set.
+          * @default false
+         */
+        "endCollapsed"?: boolean;
         /**
           * Accessible name of the separator. Use the start pane's name where possible.
           * @default 'Resize panels'
@@ -12008,10 +12088,25 @@ declare namespace LocalJSX {
          */
         "max"?: number;
         /**
+          * Label for the maximum expanded position.
+          * @default 'Maximum'
+         */
+        "maximumLabel"?: string;
+        /**
+          * Accessible name of the resize menu button.
+          * @default 'Resize options'
+         */
+        "menuLabel"?: string;
+        /**
           * Smallest expanded start-pane percentage.
           * @default 20
          */
         "min"?: number;
+        /**
+          * Label for the minimum expanded position.
+          * @default 'Minimum'
+         */
+        "minimumLabel"?: string;
         /**
           * User-committed resize or collapse. Persist position and collapsed in the application.
          */
@@ -12026,6 +12121,31 @@ declare namespace LocalJSX {
           * @default 40
          */
         "position"?: number;
+        /**
+          * Label for the 25 percent preset.
+          * @default '25%'
+         */
+        "position25Label"?: string;
+        /**
+          * Label for the 50 percent preset.
+          * @default '50%'
+         */
+        "position50Label"?: string;
+        /**
+          * Label for the 75 percent preset.
+          * @default '75%'
+         */
+        "position75Label"?: string;
+        /**
+          * Action label for restoring the end pane.
+          * @default 'Restore end pane'
+         */
+        "restoreEndLabel"?: string;
+        /**
+          * Action label for restoring the start pane.
+          * @default 'Restore start pane'
+         */
+        "restoreStartLabel"?: string;
     }
     /**
      * An invisible flex container for one row or column with Kimen spacing steps.
@@ -13902,6 +14022,7 @@ declare namespace LocalJSX {
         "moreLabel": string;
         "lessLabel": string;
         "allLinesLabel": string;
+        "codePreviewLabel": string;
     }
     interface KiSidebarAttributes {
         "label": string;
@@ -13969,7 +14090,18 @@ declare namespace LocalJSX {
         "max": number;
         "orientation": 'horizontal' | 'vertical';
         "handleLabel": string;
+        "menuLabel": string;
+        "minimumLabel": string;
+        "position25Label": string;
+        "position50Label": string;
+        "position75Label": string;
+        "maximumLabel": string;
+        "collapseStartLabel": string;
+        "restoreStartLabel": string;
+        "collapseEndLabel": string;
+        "restoreEndLabel": string;
         "collapsed": boolean;
+        "endCollapsed": boolean;
     }
     interface KiStackAttributes {
         "direction": KiStackDirection;

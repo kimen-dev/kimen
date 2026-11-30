@@ -938,6 +938,9 @@
   --ki-toast-border:var(--ki-outline-none);
   --ki-toast-shadow:var(--ki-elevation-e3);
   --ki-toast-radius:var(--ki-radius-component-xxs);
+  --ki-toc-link-radius:var(--ki-badge-xs-radius);
+  --ki-toc-current-fg:var(--ki-link-fg);
+  --ki-toc-current-bg:var(--ki-surface-transparent);
   --ki-toolbar-bg:var(--ki-surface-s2);
   --ki-toolbar-border:var(--ki-outline-none);
   --ki-toolbar-radius:var(--ki-radius-round);
