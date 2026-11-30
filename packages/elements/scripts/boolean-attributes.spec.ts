@@ -27,6 +27,13 @@ describe('boolean attributes in the Stencil runtime', () => {
     expect(rewritten.split('\n')).toHaveLength(source.split('\n').length);
   });
 
+  it('leaves component-local attribute deserializers out of the shared defaults', async () => {
+    const rewritten = kimenBooleanAttributes(await runtimeSource());
+    for (const attribute of ['show-actions', 'active', 'linear']) {
+      expect(rewritten).not.toContain(`"${attribute}":1`);
+    }
+  });
+
   it('hands formDisabledCallback the disabled state the element is in, line for line', async () => {
     const source = await runtimeSource();
     const rewritten = kimenBooleanAttributes(source);

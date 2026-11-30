@@ -2308,60 +2308,6 @@ CSS custom properties:
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
 
-### ki-checkpoint
-
-A named conversation checkpoint with optional confirmed restoration.
-
-When to use: Offer a restore point between turns when an assistant changes files or application state.
-When NOT to use: Represent a branch of a message or the undo stack of an editor.
-
-Examples:
-
-# Using ki-checkpoint
-
-Offer a named restore point between turns.
-
-Set `restorable` and provide an identifier with `checkpoint-id`. Describe the effect with `consequence` and the optional `details` slot. Handle `ki-restore` in the application and set `result-label` when the outcome is known.
-
-```html
-<ki-checkpoint checkpoint-id="before-series" label="Before chart edits" time="14:02" restorable consequence="Edits after this point will be undone."></ki-checkpoint>
-```
-
-Attributes:
-- `cancel-label` (string, default 'Cancel'): Visible Cancel action label.
-- `checkpoint-id` (string | undefined): Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID.
-- `confirmation-label` (string, default 'Restore this checkpoint?'): Accessible name of the modal decision.
-- `consequence` (string | undefined): Description of what restoration changes.
-- `label` (string, required): Name of the point in conversation history.
-- `restorable` (boolean, default false): Show the Restore action when a checkpoint identifier is available.
-- `restore-label` (string, default 'Restore'): Visible Restore action label.
-- `result-label` (string | undefined): Application-provided restoration result, announced politely when it changes.
-- `time` (string | undefined): Human-readable checkpoint time.
-
-Slots:
-- `details`: Application-supplied descriptions of the changes restoration will undo.
-
-Parts:
-- `label`: Checkpoint text and time.
-- `line`: Decorative rules beside the checkpoint.
-- `row`: Checkpoint row.
-
-Events:
-- `ki-restore` (CustomEvent<{ id: string }>): Requests restoration after explicit approval. The application performs the restore.
-
-Methods: none
-
-CSS custom properties:
-- `--ki-checkpoint-fg`: Checkpoint label ink. Default: `var(--ki-text-med-em)`.
-- `--ki-checkpoint-line-color`: Checkpoint rule color. Default: `var(--ki-outline-med-em)`.
-- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
-- `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
-- `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
-- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
-- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
-
 ### ki-chip
 
 A compact filter toggle, removable picked value, or contextual action.
@@ -2894,6 +2840,115 @@ Other CSS custom properties:
 | — | — | disabled | `--ki-code-input-disabled-fg` | `var(--ki-text-med-em)` | Code character ink while the field is disabled. |
 | — | — | error | `--ki-code-input-error-border` | `var(--ki-outline-danger-high-em)` | Code cell boundary after failed validation. |
 
+### ki-color-picker
+
+A colour field with a palette, a two-dimensional area, and three sliders.
+
+When to use: Choose an accent or series colour with an optional preset palette.
+When NOT to use: Use a choice control for a list of named options.
+
+Examples:
+
+# Using ki-color-picker
+
+Use `value` for the current colour and `swatches` for a comma-separated
+palette. The editor accepts hex and space-separated opaque RGB, HSL and
+OKLCH. `format` selects the output representation for `ki-change` and
+native form data. For colours outside sRGB, the picker reduces OKLCH chroma
+while preserving lightness and hue. Set `inline` to keep the editor visible.
+
+Use the named Saturation, Brightness and Hue sliders to adjust each value
+with the arrow keys. Swatches are toggle buttons. Escape closes the popup
+and returns focus to the trigger.
+
+```html
+<ki-color-picker label="Accent colour" name="accent" value="#bc4c26"
+  swatches="#bc4c26,#1a9a8a,#4a63c7"></ki-color-picker>
+```
+
+Attributes:
+- `area-label` (string, default 'Saturation and brightness'): Accessible group name for the saturation and brightness sliders.
+- `area-value-label` (string, default 'Saturation {saturation}%, brightness {brightness}%'): Accessible description template for the saturation and brightness group.
+- `brightness-label` (string, default 'Brightness'): Visible and accessible label of the brightness slider.
+- `choose-label` (string, default 'Choose a colour'): Placeholder until a colour is selected.
+- `disabled` (boolean, default false): Disable keyboard and pointer interaction.
+- `format` ("hex" | "hsl" | "oklch" | "rgb", default 'hex'): Representation used for changes and native form data.
+- `hue-label` (string, default 'Hue'): Visible and accessible label of the hue slider.
+- `inline` (boolean, default false): Render the editor in place.
+- `input-label` (string, default 'Hex or OKLCH'): Visible label of the colour text field.
+- `invalid-label` (string, default 'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'): Message for an invalid colour.
+- `label` (string, required, default 'Colour'): Visible label and name of the editor.
+- `name` (string | undefined): Form data key.
+- `required` (boolean, default false): A colour must be chosen before submitting.
+- `required-label` (string, default 'Choose a colour.'): Message for a required colour left empty.
+- `saturation-label` (string, default 'Saturation'): Visible and accessible label of the saturation slider.
+- `swatches` (string, default ''): Comma-separated hex palette.
+- `swatches-label` (string, default 'Swatches'): Accessible name of the palette.
+- `value` (string, default ''): Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.
+
+Slots: none
+
+Parts:
+- `area`: Pointer area for saturation and brightness.
+- `swatch`: One palette button.
+- `trigger`: Button that opens the colour editor.
+
+Events:
+- `ki-change` (CustomEvent<{ value: string }>): A user committed a new colour.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-color-picker-area-block-size`: Colour area height. Default: `var(--ki-scale-control-vertical-length)`.
+- `--ki-color-picker-black`: Opaque black for the colour area. Default: `var(--ki-surface-black)`.
+- `--ki-color-picker-editor-width`: Colour editor width. Default: `var(--ki-popover-max-width)`.
+- `--ki-color-picker-gap`: Colour editor spacing. Default: `var(--ki-layout-spacing-xl)`.
+- `--ki-color-picker-swatch-size`: Palette tile size. Default: `var(--ki-layout-spacing-7xl)`.
+- `--ki-color-picker-thumb-radius`: Hue grip corners. Default: `var(--ki-switch-thumb-radius)`.
+- `--ki-color-picker-trigger-border`: Colour field outline. Default: `var(--ki-select-rest-border)`.
+- `--ki-color-picker-white`: Opaque white for the colour area. Default: `var(--ki-surface-white)`.
+- `--ki-corner-control`: Deprecated alias kept for pre-Fase-1 consumers; use ki.radius.md. Default: `var(--ki-radius-md)`.
+- `--ki-corner-feature-tile-xs`: Corner radius of an extra-small square feature tile. Default: `var(--ki-radius-component-xs)`.
+- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
+- `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
+- `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
+- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-select-border-width`: Width of the trigger border (1px). Keep the border color visible against surrounding surfaces. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-xxs)`.
+- `--ki-select-disabled-bg`: color used by the select component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
+- `--ki-select-disabled-border`: Border color of a disabled trigger. Default: onmars `var(--ki-outline-base-em)`, material3 `var(--ki-outline-low-em)`.
+- `--ki-select-disabled-fg`: Text color of a disabled trigger. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-select-font-size`: dimension used by the select component for font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-select-height`: dimension used by the select component for height. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
+- `--ki-select-hover-bg`: Trigger fill on hover, beneath the hover wash. Default: onmars `var(--ki-select-rest-bg)`, material3 `var(--ki-surface-s3)`.
+- `--ki-select-hover-border`: Neutral border color on hover. Use the focus border and ring tokens for keyboard focus. Default: `var(--ki-outline-control-hover)`.
+- `--ki-select-hover-fg`: color used by the select component for hover foreground. Default: `var(--ki-text-high-em)`.
+- `--ki-select-label-font-size`: Label font size (13px). Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-caption-1)`.
+- `--ki-select-label-font-weight`: font weight used by the select component for label font weight. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-select-label-gap`: dimension used by the select component for label gap. Default: `var(--ki-space-xs)`.
+- `--ki-select-label-line-height`: Label line height (20px). Default: onmars `var(--ki-typography-line-height-para)`, material3 `var(--ki-typography-line-height-caption-1)`.
+- `--ki-select-line-height`: Trigger value line height (24px). Default: `var(--ki-typography-line-height-body-1)`.
+- `--ki-select-padding-inline`: dimension used by the select component for padding inline. Default: `var(--ki-space-lg)`.
+- `--ki-select-radius`: 10px trigger corner radius, linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-select-rest-bg`: Resting trigger background. The default adapts to the color scheme. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s2)`.
+- `--ki-select-rest-fg`: color used by the select component for rest foreground. Default: `var(--ki-text-high-em)`.
+- `--ki-slider-thumb-size`: Diameter of the visible grip within the pointer target. Default: `var(--ki-glyph-size-md)`.
+- `--ki-surface-disabled-low-em`: semantic color for surface disabled low em. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))`, material3 `light-dark(#e7e0ec,var(--ki-color-white-12))`.
+- `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
+- `--ki-surface-pressed-overlay-inverse`: Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme. Default: onmars `light-dark(var(--ki-color-black-5),var(--ki-color-white-5))`, material3 `var(--ki-color-black-5)`.
+- `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
+- `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
+
 ### ki-combobox
 
 An editable, form-associated combobox with local or remote filtering, single or multiple selection, and optional free entry.
@@ -3231,85 +3286,6 @@ CSS custom properties:
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 
-### ki-context-meter
-
-Context window usage with a warning and an inspectable token breakdown.
-
-When to use: Show the remaining capacity of a conversation and where its tokens are spent.
-When NOT to use: Report billing, upload progress or unrelated quotas.
-
-Examples:
-
-# Using ki-context-meter
-
-Show the context window share and the sources using it.
-
-Provide the used and maximum token counts and optional labelled segments. The warning appears at `warn-at`, expressed as a fraction. The breakdown is available from the keyboard. Set `compactable` to show the action and handle `ki-compact` in the application.
-
-```html
-<ki-context-meter used="128000" max="200000" segments='[{"label":"Files","value":52100},{"label":"Conversation","value":75900}]' compactable></ki-context-meter>
-```
-
-Attributes:
-- `breakdown-label` (string, default 'Context window'): Accessible name and title of the breakdown.
-- `compact-label` (string, default 'Compact conversation'): Visible label of the compaction action.
-- `compactable` (boolean, default false): Set to offer the application a compaction request.
-- `free-label` (string, default 'Free'): Label of the unused capacity.
-- `label` (string, default 'Context used'): Accessible name of the meter; also prefixes the trigger description.
-- `max` (number, required, default 0): Total token capacity of the context window.
-- `other-label` (string, default 'Other'): Label of used tokens not assigned to a segment.
-- `segments` (string | undefined): JSON array of labelled token counts for HTML and declarative surfaces.
-- `usage-label` (string, default '{percent} of {max} tokens'): Trigger summary. {percent} and {max} are replaced with formatted counts.
-- `used` (number, required, default 0): Number of context tokens used.
-- `warn-at` (number, default 0.85): Fraction from 0 to 1 at or above which the warning appears.
-- `warning-label` (string, default 'Almost full'): Warning shown at the threshold.
-
-Slots: none
-
-Parts:
-- `bar`: Decorative segmented usage track.
-- `breakdown`: Content of the anchored popover.
-- `trigger`: Button with the current share.
-- `warning`: Text shown above the configured threshold.
-
-Events:
-- `ki-compact` (CustomEvent<void>): Requests compaction of the conversation.
-
-Methods: none
-
-CSS custom properties:
-- `--ki-button-md-icon-size`: dimension used by the button component for md icon size. Default: `var(--ki-space-4xl)`.
-- `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
-- `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
-- `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
-- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
-- `--ki-context-meter-mark-color`: Used capacity ring. Default: `var(--ki-surface-primary-med-em)`.
-- `--ki-context-meter-series-1`: First breakdown color. Default: `var(--ki-text-high-em)`.
-- `--ki-context-meter-series-2`: Second breakdown color. Default: `var(--ki-text-med-em)`.
-- `--ki-context-meter-series-3`: Third breakdown color. Default: `var(--ki-text-low-em)`.
-- `--ki-context-meter-track-color`: Empty capacity track. Default: `var(--ki-progress-track-color)`.
-- `--ki-context-meter-trigger-fg`: Context trigger ink. Default: `var(--ki-button-quaternary-neutral-rest-fg)`.
-- `--ki-context-meter-warning-fg`: Threshold warning ink. Default: `var(--ki-text-warning-high-em)`.
-- `--ki-context-meter-warning-mark`: Threshold ring color. Default: `var(--ki-surface-warning-high-em)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
-- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
-- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
-- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
-- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
-- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
-- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
-- `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
-- `--ki-spacing-action-compact-gap`: Compact gap between adjacent toolbar actions. Default: `var(--ki-space-xxs)`.
-- `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
-- `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
-- `--ki-spacing-standard-inset`: Standard content inset. Default: `var(--ki-space-xl)`.
-- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
-- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
-
 ### ki-conversation
 
 An accessible chat transcript with optional following as messages arrive.
@@ -3395,95 +3371,6 @@ CSS custom properties:
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-
-### ki-conversation-list
-
-Searchable, date-grouped conversation history with item management.
-
-When to use: Let people find and reopen previous assistant conversations.
-When NOT to use: Display messages in a conversation or app-wide destinations.
-
-Examples:
-
-# Using ki-conversation-list
-
-Find and manage previous assistant conversations.
-
-Set `current` to the open conversation ID and replace the `items` array when the application changes history. Dates use the local calendar. Search matches conversation titles. Press Enter to save an inline title change or Escape to cancel. Deletion requires a second, explicit choice.
-
-```html
-<ki-conversation-list label="Chats" current="release" searchable items='[{"id":"release","title":"Release notes","updated":"2026-11-30T12:00:00Z","pinned":true},{"id":"chart","title":"Chart review","updated":"2026-11-29T12:00:00Z","running":true}]'></ki-conversation-list>
-```
-
-Attributes:
-- `cancel-label` (string, default 'Cancel'): Visible cancel action label.
-- `confirm-delete-label` (string, default 'Delete this conversation?'): Accessible delete confirmation title.
-- `current` (string | undefined): ID of the open conversation.
-- `delete-label` (string, default 'Delete'): Visible delete action label.
-- `empty-label` (string, default 'No conversations'): Text when no conversations match the current search.
-- `items` (string | undefined): JSON array of conversations for HTML and declarative surfaces.
-- `label` (string, default 'Chats'): Landmark name and visible heading.
-- `locale` (string | undefined): Date label locale.
-- `name-label` (string, default 'Chat name'): Name and placeholder for the inline title editor.
-- `new-label` (string, default 'New chat'): Name of the new conversation control.
-- `options-label` (string, default 'Options for'): Prefix of the options control name, followed by the conversation title.
-- `pin-label` (string, default 'Pin'): Visible pin action label.
-- `pinned-label` (string, default 'Pinned'): Caption for pinned conversations.
-- `recent-label` (string, default 'Previous 7 days'): Caption for the other conversations from the last seven days.
-- `rename-label` (string, default 'Rename'): Visible rename action label.
-- `running-label` (string, default 'Agent working'): Accessible label of an in-progress conversation.
-- `search-label` (string, default 'Search chats'): Search field name and placeholder.
-- `searchable` (boolean, default false): Include a search field that filters conversation titles.
-- `today-label` (string, default 'Today'): Caption for conversations updated today.
-- `unpin-label` (string, default 'Unpin'): Visible unpin action label.
-- `yesterday-label` (string, default 'Yesterday'): Caption for conversations updated yesterday.
-
-Slots: none
-
-Parts:
-- `actions`: The head of the history.
-- `group-label`: A calendar group caption.
-- `history`: The navigation enclosure.
-- `row`: A history row.
-
-Events:
-- `ki-delete` (CustomEvent<{ id: string }>): Requests deletion after approval.
-- `ki-new-conversation` (CustomEvent<void>): Requests a new conversation.
-- `ki-open-conversation` (CustomEvent<{ id: string }>): Requests to open a conversation.
-- `ki-pin` (CustomEvent<{ id: string; pinned: boolean }>): Requests a change to the conversation's pinned state.
-- `ki-rename` (CustomEvent<{ id: string; title: string }>): Requests a new title for an existing conversation.
-
-Methods: none
-
-CSS custom properties:
-- `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
-- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
-- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
-- `--ki-conversation-list-bg`: History surface. Default: `var(--ki-card-bg)`.
-- `--ki-conversation-list-border`: History outline. Default: `var(--ki-card-border-color)`.
-- `--ki-conversation-list-fg`: History ink. Default: `var(--ki-text-high-em)`.
-- `--ki-conversation-list-radius`: History corner. Default: `var(--ki-card-radius)`.
-- `--ki-conversation-list-row-current-bg`: Current row fill. Default: `var(--ki-sidebar-item-current-bg)`.
-- `--ki-conversation-list-row-current-fg`: Current row ink. Default: `var(--ki-sidebar-item-current-fg)`.
-- `--ki-conversation-list-row-hover-bg`: Hovered row fill. Default: `var(--ki-list-item-hover-bg)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
-- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
-- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
-- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
-- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
-- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
-- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
-- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
-- `--ki-spacing-action-compact-gap`: Compact gap between adjacent toolbar actions. Default: `var(--ki-space-xxs)`.
-- `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
-- `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
-- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
-- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-letter-spacing-spaced-out`: Expanded letter spacing for overlines (0.02em). Default: `var(--ki-font-letter-spacing-spaced-out)`.
-- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
-- `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-copy-button
 
@@ -5072,74 +4959,6 @@ CSS custom properties:
 - `--ki-feature-icon-xs-size`: Edge length of an extra-small feature icon tile. Default: `var(--ki-size-feature-tile-xs)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
-### ki-file-card
-
-A compact attachment with file identity, upload state and an optional action.
-
-When to use: Show an attached file in a composer or a generated file in a message.
-When NOT to use: Pick or validate uploads with ki-file-upload or preview document content.
-
-Examples:
-
-# Using ki-file-card
-
-Show the name, type, size and upload state of an attachment.
-
-Give the card its original file name and size in bytes. Use `state="uploading"` with a known percentage, or leave progress unset while it is indeterminate. Use `error-label` for the application’s failure message. The `ki-file-action` event asks the application to remove or download the file.
-
-```html
-<ki-file-card name="q3-runs.csv" type="CSV" size="1468006" action="remove"></ki-file-card>
-```
-
-Attributes:
-- `action` ("download" | "none" | "remove", default 'none'): Which action the card offers.
-- `download-label` (string, default 'Download'): Accessible download action, followed by the name.
-- `error-label` (string, default 'Upload failed'): Visible and announced upload failure.
-- `locale` (string | undefined): Locale for formatting byte counts and percentages.
-- `name` (string, required, default ''): The original file name.
-- `progress` (number | undefined): Upload percentage from 0 to 100. Omit for indeterminate progress.
-- `remove-label` (string, default 'Remove'): Accessible remove action, followed by the name.
-- `size` (number | undefined): Size in bytes.
-- `state` ("error" | "ready" | "uploading", default 'ready'): Upload state, controlled by the application.
-- `thumbnail` (string | undefined, URL): Optional HTTP(S) or relative thumbnail URL.
-- `type` (string, default ''): File type or MIME type, displayed alongside size.
-- `uploading-label` (string, default 'Uploading'): Visible upload status and prefix of the named progress indicator.
-
-Slots: none
-
-Parts:
-- `card`: Attachment enclosure.
-- `icon`: File-type tile or thumbnail.
-- `name`: File name.
-- `status`: Upload and error announcement.
-
-Events:
-- `ki-file-action` (CustomEvent<KiFileCardActionDetail>): Reports a remove or download request. The application performs it.
-
-Methods: none
-
-CSS custom properties:
-- `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
-- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
-- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
-- `--ki-file-card-bg`: Attachment surface. Default: `var(--ki-card-bg)`.
-- `--ki-file-card-border`: Attachment outline. Default: `var(--ki-card-border-color)`.
-- `--ki-file-card-error-border`: Failed upload outline. Default: `var(--ki-outline-danger-med-em)`.
-- `--ki-file-card-error-fg`: Failed upload ink. Default: `var(--ki-text-danger-high-em)`.
-- `--ki-file-card-fg`: Attachment ink. Default: `var(--ki-text-high-em)`.
-- `--ki-file-card-radius`: Attachment corner. Default: `var(--ki-card-radius)`.
-- `--ki-file-card-tile-bg`: File tile surface. Default: `var(--ki-surface-s2)`.
-- `--ki-file-card-tile-fg`: File type glyph. Default: `var(--ki-text-high-em)`.
-- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
-- `--ki-spacing-action-compact-gap`: Compact gap between adjacent toolbar actions. Default: `var(--ki-space-xxs)`.
-- `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
-- `--ki-spacing-standard-inset`: Standard content inset. Default: `var(--ki-space-xl)`.
-- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
-- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
-- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
-
 ### ki-file-upload
 
 A form-associated picker and drop zone with local selection validation and a list of file upload outcomes.
@@ -5338,6 +5157,93 @@ Other CSS custom properties:
 | — | — | error | `--ki-file-upload-error-bg` | `var(--ki-surface-s0)` | Background of a file row with an error. |
 | — | — | error | `--ki-file-upload-error-border` | `var(--ki-outline-danger-med-em)` | Boundary of a file row with an error. |
 | — | — | error | `--ki-file-upload-error-fg` | `var(--ki-text-danger-high-em)` | Text of a file error or field error. |
+
+### ki-form
+
+A native form with a field grid, accessible errors, and optional schema-driven fields.
+
+When to use: Group authored controls or request a small set of typed answers.
+When NOT to use: Use ki-wizard for a sequence of separately validated steps.
+
+Examples:
+
+# Using ki-form
+
+Use named native or Kimen fields in the default slot. Use fieldsets with legends
+to group related controls. Set `field-grid` to arrange direct fields in columns.
+Built-in Submit validates the fields and emits a submission on click or Enter
+from a single-line field. Reset restores native field defaults. To supply your
+own native submit or reset controls, place them in the `actions` slot.
+
+An invalid submission announces a summary and focuses the first invalid field.
+A valid `ki-submit` supplies `event.detail.formData`, including repeated field
+names and files. In a guarded spec, bind an action to the form and use
+`collect` to name which field nodes supply action data.
+
+For schema mode, set the `schema` property to an object schema with scalar
+fields and optional defaults. Set `value` to supply initial answers. Accepting
+the form also emits `ki-respond` with typed answers in `content`. Decline and
+Cancel return their respective actions without content.
+
+```html
+<ki-form heading="Contact details" message="Tell us where to send the receipt." field-grid>
+  <ki-input label="Name" name="name" value="Alex" required></ki-input>
+  <ki-input label="Email" name="email" type="email" required></ki-input>
+</ki-form>
+```
+
+Attributes:
+- `cancel-label` (string, default 'Cancel'): Label for the schema-form cancel action.
+- `cancelled-label` (string, default 'Request cancelled'): Announcement after cancelling the request.
+- `choose-label` (string, default 'Choose'): Placeholder for a schema choice menu.
+- `decline-label` (string, default 'Decline'): Label for the schema-form decline action.
+- `declined-label` (string, default 'Request declined'): Announcement after declining the request.
+- `errors-label` (string, default 'Check the following fields'): Error summary heading.
+- `field-grid` (boolean, default false): Arrange fields in columns when space permits.
+- `heading` (string | undefined): Optional form heading.
+- `integer-label` (string, default 'Enter a whole number.'): Error shown when a schema integer contains a fraction.
+- `max-length-label` (string, default 'Enter no more than {limit} characters.'): Error for a schema answer longer than the {limit} character maximum.
+- `message` (string | undefined): Supporting text above the fields.
+- `min-length-label` (string, default 'Enter at least {limit} characters.'): Error for a schema answer shorter than the {limit} character minimum.
+- `reset-label` (string, default 'Reset'): Label for the authored-form reset action.
+- `show-actions` (boolean, default true): Show the form footer and its actions.
+- `submit-label` (string, default 'Submit'): Label for the submit action.
+- `submitted-label` (string, default 'Form submitted'): Announcement after a successful submission.
+
+Slots:
+- (default): Form fields and fieldsets in document order.
+- `actions`: Custom actions that replace the built-in footer.
+
+Parts: none
+
+Events:
+- `ki-respond` (CustomEvent<KiFormResponse>): Schema form outcome. Only an accepted response carries answers.
+- `ki-submit` (CustomEvent<KiFormSubmission>): Valid submission with native data, including repeated names and files.
+
+Methods:
+- `getFormData()` (Promise<FormData>): Snapshot of the native form's current successful controls.
+- `validate(focus)` (Promise<boolean>): Check every control and show the summary. Focus the first error by default.
+
+CSS custom properties:
+- `--ki-card-bg`: Card background. Keep it distinct from the inset media surface. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-border-color`: Card border color. Set the border width to show an edge. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-none)`.
+- `--ki-card-border-width`: dimension used by the card component for border width. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
+- `--ki-card-fg`: color used by the card component for foreground. Default: `var(--ki-text-high-em)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
+- `--ki-form-field-min`: Minimum field column width. Default: `var(--ki-menu-min-inline-size)`.
+- `--ki-form-gap`: Space between fields. Default: `var(--ki-layout-spacing-3xl)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
+- `--ki-typography-line-height-title-2`: semantic dimension for typography line height title 2. Default: `var(--ki-font-line-height-title-2)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-title-2`: semantic dimension for typography size title 2. Default: `var(--ki-font-size-title-2)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-format-date
 
@@ -7965,128 +7871,6 @@ CSS custom properties:
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
 
-### ki-plan
-
-An ordered plan with step progress, polite updates and proposal actions.
-
-When to use: Show planned and active assistant work and optionally ask for approval.
-When NOT to use: Expose private reasoning, a single tool call, or navigation through a wizard.
-
-Examples:
-
-# Using ki-plan
-
-Show ordered assistant work and optionally request approval before it runs.
-
-Pass a new `steps` array when progress changes, or update individual `ki-plan-step` children. Running steps are announced politely. A proposal with valid steps emits `ki-plan-approve`, `ki-plan-edit` or `ki-plan-reject`. Bind guarded actions by event. The application owns the plan state.
-
-```html
-<ki-plan heading="Report" state="running"><ki-plan-step state="done">Read the runs</ki-plan-step><ki-plan-step state="running" detail="Grouping by service">Chart failures</ki-plan-step><ki-plan-step>Write the summary</ki-plan-step></ki-plan>
-```
-
-Attributes:
-- `approval-label` (string, default 'Needs approval'): Text shown when the plan needs approval.
-- `approve-label` (string, default 'Approve {plan}'): Approve control. {plan} is replaced with the plan name when present.
-- `count-label` (string, default '{done} of {total} done'): Visible progress summary. {done} and {total} represent step counts.
-- `edit-label` (string, default 'Edit {plan}'): Edit control. {plan} is replaced with the plan name when present.
-- `heading` (string, default 'Plan'): Visible and accessible plan name.
-- `progress-label` (string, default 'Plan progress'): Name of the progress indicator.
-- `reject-label` (string, default 'Reject {plan}'): Reject control. {plan} is replaced with the plan name when present.
-- `running-label` (string, default 'Running: {step} ({number}/{total})'): Live update pattern. {step}, {number} and {total} identify the active step.
-- `state` ("done" | "proposed" | "running", default 'running'): Proposed plans show the decision controls.
-- `steps` (string | undefined): JSON array of ordered steps for HTML and declarative surfaces.
-- `updates-label` (string, default 'Plan updates'): Accessible name of the live status.
-
-Slots:
-- (default): Ordered ki-plan-step children. The steps property takes precedence.
-
-Parts:
-- `actions`: Proposal controls.
-- `card`: The plan enclosure.
-- `status`: Polite announcement of running steps.
-- `steps`: Ordered list of planned work.
-
-Events:
-- `ki-plan-approve` (CustomEvent<{ heading: string }>): Requests approval of the named plan.
-- `ki-plan-edit` (CustomEvent<{ heading: string }>): Requests changes to the named plan.
-- `ki-plan-reject` (CustomEvent<{ heading: string }>): Requests rejection of the named plan.
-
-Methods: none
-
-CSS custom properties:
-- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
-- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
-- `--ki-plan-bg`: Plan surface. Default: `var(--ki-card-bg)`.
-- `--ki-plan-border`: Plan outline. Default: `var(--ki-card-border-color)`.
-- `--ki-plan-fg`: Plan ink. Default: `var(--ki-text-high-em)`.
-- `--ki-plan-radius`: Plan corner. Default: `var(--ki-card-radius)`.
-- `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
-- `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
-- `--ki-spacing-standard-inset`: Standard content inset. Default: `var(--ki-space-xl)`.
-- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
-- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
-- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
-
-### ki-plan-step
-
-One named step in a plan, with an explicit execution status and optional detail.
-
-When to use: Compose the children of ki-plan as authored HTML.
-When NOT to use: Show a workflow navigation destination or the step of a form wizard.
-
-Examples:
-
-# Using ki-plan-step
-
-Expose the state and optional detail of a step in an assistant plan.
-
-Use as a direct child of `ki-plan`. Supply the step text as a property or through the default slot. The status has a text equivalent for assistive technology.
-
-```html
-<ki-plan heading="Report"><ki-plan-step state="running" detail="Reading the daily runs">Read the files</ki-plan-step></ki-plan>
-```
-
-Attributes:
-- `detail` (string | undefined): Secondary step information.
-- `done-label` (string, default 'Done'): Localized completed status.
-- `failed-label` (string, default 'Failed'): Localized failed status.
-- `pending-label` (string, default 'To do'): Localized pending status.
-- `running-label` (string, default 'Running'): Localized active status.
-- `skipped-label` (string, default 'Skipped'): Localized skipped status.
-- `state` ("done" | "failed" | "pending" | "running" | "skipped" | "todo", default 'pending'): Step execution state. Todo is an alias of pending.
-- `text` (string | undefined, required): Step text. Authored HTML may also provide it in the default slot.
-
-Slots:
-- (default): Step text, used when the text property is empty.
-
-Parts:
-- `detail`: The optional secondary text.
-- `status`: Assistive text naming the step state.
-- `step`: The step row.
-
-Events: none
-
-Methods: none
-
-CSS custom properties:
-- `--ki-button-md-icon-size`: dimension used by the button component for md icon size. Default: `var(--ki-space-4xl)`.
-- `--ki-button-xs-icon-size`: Icon size at size xs (14px). Default: `var(--ki-space-2xl)`.
-- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
-- `--ki-plan-step-danger-fg`: Failed mark ink. Default: `var(--ki-text-danger-high-em)`.
-- `--ki-plan-step-detail-fg`: Step detail ink. Default: `var(--ki-text-med-em)`.
-- `--ki-plan-step-pending-border`: Pending mark outline. Default: `var(--ki-outline-control)`.
-- `--ki-plan-step-success-fg`: Completed mark ink. Default: `var(--ki-text-success-high-em)`.
-- `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
-- `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
-- `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
-- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
-- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
-- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
-- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
-
 ### ki-popover
 
 A non-modal popover anchored to a button.
@@ -8304,19 +8088,10 @@ In modifier mode, Control+Enter and Command+Enter send. Shift+Enter always inser
 
 The application sets `status` to `submitted` while awaiting a response and to `streaming` when output begins. It handles `ki-stop` and sets `status` to `idle` when the response ends or stops.
 
-## Mentions and commands
-
-Typing `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.
-
-Use the arrow keys to move through suggestions, Enter to insert, and Escape to close the list. An inserted mention is one editing unit. The string `value` and native form data contain the plain draft. When the draft contains mentions, `ki-submit` includes them in its `tokens` array in draft order.
-
-Set the `triggers` property to replace the defaults, or pass a JSON array in the `triggers` attribute. Provide an empty array to turn off suggestions.
-
 Attributes:
 - `accept` (string | undefined, default ''): Comma-separated extensions or MIME types. Empty hides the attachment surface.
 - `attach-label` (string, default 'Attach files'): Accessible name of the file picker button.
 - `attachments-label` (string, default 'Attachments'): Accessible name of the attachment list.
-- `command-label` (string, default 'Command'): Name of the default / suggestion list.
 - `disabled` (boolean, default false): Excludes the composer from interaction and native form data.
 - `file-count-message` (string, default '{name} exceeds the maximum number of attachments.'): Localized count rejection. The {name} marker is replaced with the file name.
 - `file-size-message` (string, default '{name} exceeds the file size limit.'): Localized size rejection. The {name} marker is replaced with the file name.
@@ -8324,11 +8099,6 @@ Attributes:
 - `label` (string, required): Required accessible name of the text field. Supply it even with a placeholder.
 - `max-files` (number | undefined): Maximum count of attached files. Omit for no count limit.
 - `max-size` (number | undefined): Maximum attachment size in bytes per file. Omit for no size limit.
-- `mention-added-label` (string, default 'Inserted {label}'): Polite insertion announcement. {label} is replaced with the inserted mention.
-- `mention-keys-label` (string, default '↑ ↓ to navigate · Enter to insert · Esc to close'): Instruction below the suggestion list.
-- `mention-label` (string, default 'Mention'): Name of the default @ suggestion list.
-- `mention-removed-label` (string, default 'Removed {label}'): Polite removal announcement. {label} is replaced with the removed mention.
-- `mention-results-label` (string, default '{list} suggestions available'): Polite announcement that the editor has suggestions. {list} is the list name.
 - `name` (string | undefined): Optional key for the text in native form data. Files are carried by ki-submit.
 - `placeholder` (string | undefined): Hint displayed while the text field is empty.
 - `remove-label` (string, default 'Remove'): Prefix of an attachment's remove button name, followed by the file name.
@@ -8336,7 +8106,6 @@ Attributes:
 - `status` ("idle" | "streaming" | "submitted" | undefined, default 'idle'): Application-owned request state. Only idle can send; streaming exposes Stop.
 - `stop-label` (string, default 'Stop generating'): Accessible name of the Stop button.
 - `submit-on` ("enter" | "mod-enter", default 'enter'): Send with Enter or with Control/Command+Enter. Shift+Enter always adds a line.
-- `triggers` (string | undefined): JSON array of trigger definitions for HTML and declarative surfaces.
 - `value` (string | undefined, default ''): Current draft text; the value attribute provides the form reset default.
 - `writing-message` (string, default 'Writing…'): Visible polite status while the assistant streams.
 
@@ -8353,69 +8122,38 @@ Parts:
 - `send`: The native Send button.
 - `status`: The polite announcement for the streaming state.
 - `stop`: The native Stop button, visible while streaming.
-- `suggestion`: One mention choice.
-- `suggestions`: Anchored listbox of matching mentions and commands.
 - `textarea`: The native growing text control.
-- `token`: The highlighted span marking a mention in the draft.
 - `tools`: The container for the tools slot.
 
 Events:
 - `ki-stop` (CustomEvent<void>): Requests that the application stop its streaming response.
-- `ki-submit` (CustomEvent<KiPromptInputSubmitDetail>): Requests a send with text, accepted files and any inserted tokens.
-- `ki-suggest` (CustomEvent<KiPromptSuggestDetail>): Requests host suggestions at the current caret. Call detail.respond with the matches.
+- `ki-submit` (CustomEvent<KiPromptInputSubmitDetail>): Requests a send with original text and a snapshot of accepted local files.
 
 Methods: none
 
 CSS custom properties:
-- `--ki-button-ghost-neutral-active-bg`: Fill of a pressed ghost neutral button. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-button-ghost-neutral-hover-bg`: color used by the button component for ghost neutral hover background. Default: `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-button-ghost-neutral-hover-fg`: color used by the button component for ghost neutral hover foreground. Default: `var(--ki-text-primary-high-em)`.
 - `--ki-button-ghost-neutral-rest-bg`: color used by the button component for ghost neutral rest background. Default: `var(--ki-transparent-inverse)`.
 - `--ki-button-ghost-neutral-rest-fg`: color used by the button component for ghost neutral rest foreground. Default: `var(--ki-text-primary-high-em)`.
-- `--ki-button-primary-neutral-active-bg`: Fill of a pressed primary neutral button. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-button-primary-neutral-disabled-bg`: Disabled neutral primary fill. Pair with the disabled foreground for readable text. Default: `var(--ki-surface-disabled-low-em)`.
 - `--ki-button-primary-neutral-disabled-border`: color used by the button component for primary neutral disabled border. Default: `var(--ki-outline-none)`.
 - `--ki-button-primary-neutral-disabled-fg`: Disabled neutral primary text color. Pair with the disabled background for readable text. Default: `var(--ki-text-muted)`.
-- `--ki-button-primary-neutral-hover-bg`: Fill of the neutral primary button on hover. The overlay supplies the visible hover change. Default: onmars `var(--ki-surface-primary-med-em-hover)`, material3 `var(--ki-surface-primary-med-em)`.
-- `--ki-button-primary-neutral-hover-fg`: color used by the button component for primary neutral hover foreground. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-button-primary-neutral-rest-bg`: Resting fill of the neutral primary button. Uses the brand color by default. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-button-primary-neutral-rest-border`: Top and inline border color of the neutral primary button at rest. Transparent in Onmars v2. Default: onmars `var(--ki-outline-primary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-button-primary-neutral-rest-fg`: color used by the button component for primary neutral rest foreground. Default: `var(--ki-text-primary-on-primary)`.
-- `--ki-button-secondary-neutral-active-bg`: Fill of a pressed secondary neutral button. Default: `var(--ki-surface-special-secondary-alpha-base)`.
-- `--ki-button-secondary-neutral-hover-bg`: Fill of the neutral secondary button on hover. The overlay supplies the visible hover change. Default: onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-surface-special-secondary-alpha-base)`.
-- `--ki-button-secondary-neutral-hover-fg`: Neutral secondary button text color on hover. Default: `var(--ki-text-high-em)`.
 - `--ki-button-secondary-neutral-rest-bg`: Resting fill of the neutral secondary button. Onmars v2 uses white. Default: `var(--ki-surface-special-secondary-alpha-base)`.
 - `--ki-button-secondary-neutral-rest-border`: Top and inline border color of the neutral secondary button at rest. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-button-secondary-neutral-rest-fg`: Neutral secondary button text color at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
-- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
-- `--ki-combobox-option-active-bg`: Fill for the active option. Default: `var(--ki-surface-s2)`.
-- `--ki-combobox-option-active-fg`: Text on the active option. Default: `var(--ki-text-high-em)`.
 - `--ki-control-size-sm`: Small control track height, 32 CSS px at the default root size. Default: `var(--ki-space-10xl)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-icon-button-sm-icon-size`: Icon size at size sm (18px). Default: `var(--ki-space-4xl)`.
-- `--ki-menu-bg`: Base fill of the popup surface. Default: `var(--ki-surface-raised)`.
-- `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
-- `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
-- `--ki-menu-fg`: Text over the popup surface. Default: `var(--ki-text-high-em)`.
-- `--ki-menu-item-height`: Default action row minimum height. Default: `var(--ki-menu-layout-row-min)`.
-- `--ki-menu-item-hover-bg`: Background behind hovered or keyboard-focused actions. Default: `var(--ki-surface-s3)`.
-- `--ki-menu-item-hover-fg`: Foreground for hovered or keyboard-focused actions. Default: `var(--ki-text-high-em)`.
-- `--ki-menu-item-radius`: Action row corner radius. Default: `var(--ki-menu-layout-row-radius)`.
-- `--ki-menu-padding`: Space inside the popup. Default: `var(--ki-menu-layout-surface-padding)`.
-- `--ki-menu-radius`: Popup corner radius. Default: `var(--ki-menu-layout-surface-radius)`.
-- `--ki-menu-shadow`: Popup elevation shadow. Default: `var(--ki-elevation-e3)`.
-- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
-- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
-- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
-- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
-- `--ki-popover-max-width`: Maximum inline size of a small anchored surface. Default: `var(--ki-anchored-surface-max-width)`.
 - `--ki-prompt-input-action-gap`: Default spacing between attachments and toolbar controls. Default: `var(--ki-space-sm)`.
 - `--ki-prompt-input-backdrop-filter`: Optional whole backdrop filter behind the composer. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-prompt-input-bg`: Raised surface behind the prompt composer. Default: `var(--ki-surface-s1)`.
@@ -8436,20 +8174,11 @@ CSS custom properties:
 - `--ki-prompt-input-padding`: Inset and spacing between rows in the composer. Default: `var(--ki-space-md)`.
 - `--ki-prompt-input-placeholder-fg`: Placeholder and writing status on the composer surface. Default: `var(--ki-text-supporting)`.
 - `--ki-prompt-input-radius`: Corner radius of the composer surface. Default: onmars `var(--ki-corner-panel)`, material3 `var(--ki-radius-big-component-xs)`.
-- `--ki-prompt-input-token-bg`: Fill behind an inserted mention. Default: `var(--ki-surface-s2)`.
-- `--ki-prompt-input-token-outline`: Outline of an inserted command. Default: `var(--ki-outline-control)`.
-- `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
-- `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
-- `--ki-spacing-floating-surface-max-block`: Maximum block size of a compact floating surface before it scrolls. Default: `var(--ki-size-surface-xs)`.
-- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-2`: semantic dimension for typography line height body 2. Default: `var(--ki-font-line-height-body-2)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
-- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
-- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
-- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 
 ### ki-qr
 
@@ -12168,6 +11897,118 @@ CSS custom properties:
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
 
+### ki-time-slot-picker
+
+Available appointments organized by date in a named time zone.
+
+When to use: Offer a known set of booking times or meeting windows.
+When NOT to use: Use ki-date-picker or ki-time-input for unrestricted entry.
+
+Examples:
+
+# Using ki-time-slot-picker
+
+Set `slots` in JavaScript or supply the same array as `slots-json` in
+declarative UIs. Use ISO starts and ends with an explicit offset. When an end
+is omitted, `duration` supplies the length in minutes. A booked time stays
+visible and cannot be selected. To switch display zones, list the offered
+IANA zones in `time-zones`.
+
+The arrows move focus among available slots, skipping booked times. Home
+and End move to the first and last available appointments. Enter or Space
+selects a slot. The summary announces the chosen range and zone.
+`ki-change` reports a new selection, `ki-confirm` reports confirmation, and
+native form data carries the selected start exactly as supplied. If the clock
+repeats a local time, slot labels and ranges show the UTC offsets.
+
+```html
+<ki-time-slot-picker label="Book a demo" name="appointment" locale="en-GB"
+  time-zone="Europe/Madrid" time-zones="Europe/Madrid,UTC" duration="30"
+  slots-json='[{"start":"2026-12-01T08:00:00Z","available":true},{"start":"2026-12-01T08:30:00Z","available":false},{"start":"2026-12-01T09:00:00Z","available":true},{"start":"2026-12-01T09:30:00Z","available":true},{"start":"2026-12-02T09:00:00Z","available":true},{"start":"2026-12-03T09:00:00Z","available":false}]'></ki-time-slot-picker>
+```
+
+Attributes:
+- `confirm-label` (string, default 'Confirm'): Label for the confirmation action.
+- `day-label` (string, default 'Day'): Label for the day selector.
+- `disabled` (boolean, default false): Disable the picker.
+- `duration` (number, default 30, minimum 1): Length in minutes for appointments without an explicit end.
+- `empty-label` (string, default 'No available times'): Message when there are no available times.
+- `invalid-label` (string, default 'Choose an available time.'): Message for a required selection or a slot that is no longer available.
+- `label` (string, required, default 'Choose a time'): Heading and accessible name of the picker.
+- `locale` (string | undefined): Locale for displayed dates and times, or the document's language.
+- `name` (string | undefined): Form data key.
+- `required` (boolean, default false): An appointment must be selected.
+- `slots-json` (string | undefined, required): JSON array of appointments for declarative UIs.
+- `slots-label` (string, default 'Times on {date}'): Group label template. Include {date} for the full selected date.
+- `time-zone` (string, default 'UTC'): IANA time zone for display.
+- `time-zone-label` (string, default 'Time zone'): Label for the time-zone selector.
+- `time-zones` (string, default ''): Comma-separated IANA time zones offered by the selector.
+- `value` (string, default ''): Selected ISO start, including its original offset.
+
+Slots: none
+
+Parts:
+- `slot`: A selectable or booked time.
+- `slots`: Group of slots for the displayed day.
+- `summary`: Live range and time-zone summary.
+
+Events:
+- `ki-change` (CustomEvent<{ value: string }>): A user selected a different appointment.
+- `ki-confirm` (CustomEvent<{ value: string }>): A user confirmed the selected start.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-font-family`: font family used by the button component for font family. Default: `var(--ki-typography-family-body)`.
+- `--ki-button-font-weight`: font weight used by the button component for font weight. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-button-outline-hover-bg`: Background of the hovered outline variant. Default: onmars `var(--ki-surface-s1)`, material3 `var(--ki-surface-s2)`.
+- `--ki-button-outline-hover-border`: Border of the hovered outline variant. Default: `var(--ki-outline-control-hover)`.
+- `--ki-button-outline-hover-fg`: Ink of the hovered outline variant. Default: `var(--ki-text-high-em)`.
+- `--ki-button-outline-rest-bg`: Background of the outline variant at rest. Default: `var(--ki-surface-transparent)`.
+- `--ki-button-outline-rest-border`: Visible outline of the outline variant at rest. Default: `var(--ki-outline-control)`.
+- `--ki-button-outline-rest-fg`: Foreground of the outline variant at rest. Default: `var(--ki-text-high-em)`.
+- `--ki-button-outline-selected-bg`: Background of the selected outline button toggle. Default: `var(--ki-surface-inverse-white)`.
+- `--ki-button-outline-selected-border`: Border of the selected outline toggle. Default: `var(--ki-outline-none)`.
+- `--ki-button-outline-selected-fg`: Foreground of the selected outline button toggle. Default: `var(--ki-text-inverse-black)`.
+- `--ki-button-secondary-neutral-disabled-bg`: color used by the button component for secondary neutral disabled background. Default: `var(--ki-surface-disabled-low-em)`.
+- `--ki-button-secondary-neutral-disabled-border`: color used by the button component for secondary neutral disabled border. Default: `var(--ki-outline-none)`.
+- `--ki-button-secondary-neutral-disabled-fg`: color used by the button component for secondary neutral disabled foreground. Default: `var(--ki-text-muted)`.
+- `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
+- `--ki-button-sm-line-height`: dimension used by the button component for sm line height. Default: `var(--ki-typography-line-height-body-1)`.
+- `--ki-button-sm-padding-inline`: Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-md)`.
+- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-button-toggle-selected-radius`: Pill shape for a selected text toggle button. Default: `var(--ki-radius-round)`.
+- `--ki-card-bg`: Card background. Keep it distinct from the inset media surface. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-border-color`: Card border color. Set the border width to show an edge. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-none)`.
+- `--ki-card-border-width`: dimension used by the card component for border width. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
+- `--ki-card-fg`: color used by the card component for foreground. Default: `var(--ki-text-high-em)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
+- `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
+- `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
+- `--ki-surface-pressed-overlay-inverse`: Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme. Default: onmars `light-dark(var(--ki-color-black-5),var(--ki-color-white-5))`, material3 `var(--ki-color-black-5)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-time-slot-picker-gap`: Space between times. Default: `var(--ki-layout-spacing-md)`.
+- `--ki-time-slot-picker-slot-width`: Minimum column width. Default: `var(--ki-layout-spacing-21xl)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-title-2`: semantic dimension for typography line height title 2. Default: `var(--ki-font-line-height-title-2)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-title-2`: semantic dimension for typography size title 2. Default: `var(--ki-font-size-title-2)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+
 ### ki-timeline
 
 A chronological list of activity, audit records, or steps from a run.
@@ -13360,6 +13201,148 @@ CSS custom properties:
 - `--ki-video-scrim-color`: Scheme-aware tint behind the play control, with 5% black in light mode and 5% white in dark mode. Default: onmars `var(--ki-inverse-white-alpha-6)`, material3 `var(--ki-transparent-inverse)`.
 - `--ki-video-scrim-padding`: dimension used by the video component for the scrim clearance around the play container: Space/3xl, the exact variable bound as the Size=md Play halo padding (16px on every side). Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-zero)`.
 - `--ki-video-scrim-radius`: 28px corner radius of the scrim behind the play control. Default: `var(--ki-radius-component-6xl)`.
+
+### ki-wizard
+
+An ordered form with step-by-step validation and progress.
+
+When to use: Guide a person through a setup or other multi-step task.
+When NOT to use: Use ki-form for one short form or ki-stepper for passive progress.
+
+Examples:
+
+# Using ki-wizard
+
+Give each direct step a stable `step-id` and a visible label. Read or set
+`current` to identify a step. Back preserves entered answers. Next checks the
+current step in linear mode. Finish validates every step and emits their native
+entries as `event.detail.formData` on `ki-finish`. If an earlier step has an
+error, the wizard returns to that step and focuses the first invalid field.
+
+The active step is a named region. Navigation focuses the new heading and
+the status text reports progress. Set `steps` in JavaScript to supply an
+ordered array of IDs and labels with optional field schemas.
+
+In a guarded spec, author steps as child nodes and bind Finish with
+`collect` to identify the fields included in the action.
+
+```html
+<ki-wizard label="Set up a workspace">
+  <ki-wizard-step step-id="workspace" label="Workspace" description="Give your workspace a name.">
+    <ki-input name="workspace" label="Name" value="Studio" required></ki-input>
+  </ki-wizard-step>
+  <ki-wizard-step step-id="review" label="Review">Check the workspace settings.</ki-wizard-step>
+</ki-wizard>
+```
+
+Attributes:
+- `back-label` (string, default 'Back'): Text for the back action.
+- `choose-label` (string, default 'Choose'): Placeholder for a generated schema choice menu.
+- `count-label` (string, default 'Step {current} of {total}'): Step count with {current} and {total} placeholders.
+- `current` (string | undefined): Active step identifier. Defaults to the first step.
+- `current-label` (string, default 'Current'): Progress label for the current step.
+- `done-label` (string, default 'Completed'): Progress label for a completed step.
+- `error-label` (string, default 'Check this step'): Progress label for an invalid step.
+- `finish-label` (string, default 'Finish'): Text for the finish action.
+- `integer-label` (string, default 'Enter a whole number.'): Error shown when a generated schema integer contains a fraction.
+- `label` (string, required, default 'Setup'): Name of the progress indicator.
+- `linear` (boolean, default true): Require a valid current step before moving forward.
+- `max-length-label` (string, default 'Enter no more than {limit} characters.'): Error for a schema answer longer than the {limit} character maximum.
+- `min-length-label` (string, default 'Enter at least {limit} characters.'): Error for a schema answer shorter than the {limit} character minimum.
+- `next-label` (string, default 'Next'): Text for the next action.
+- `status-label` (string | undefined): Optional localized trailing status, such as a saved-draft message.
+- `upcoming-label` (string, default 'Not started'): Progress label for an incomplete step.
+
+Slots:
+- (default): Direct ki-wizard-step children in task order.
+
+Parts:
+- `footer`: Progress text and navigation actions.
+
+Events:
+- `ki-finish` (CustomEvent<KiFormSubmission>): Emitted with the native form entries of every step once all are valid.
+- `ki-step-change` (CustomEvent<{ current: string }>): Emitted after the user moves to another step.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-card-bg`: Card background. Keep it distinct from the inset media surface. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-border-color`: Card border color. Set the border width to show an edge. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-none)`.
+- `--ki-card-border-width`: dimension used by the card component for border width. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
+- `--ki-card-fg`: color used by the card component for foreground. Default: `var(--ki-text-high-em)`.
+- `--ki-card-footer-padding`: dimension used by the card component for footer padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-wizard-footer-border`: Rule above wizard actions. Default: `var(--ki-outline-control)`.
+- `--ki-wizard-gap`: Space between wizard regions. Default: `var(--ki-layout-spacing-7xl)`.
+
+### ki-wizard-step
+
+A named form step for a wizard.
+
+When to use: Place directly inside ki-wizard. Supply a label and either fields or a schema.
+When NOT to use: Use ki-form for a standalone form.
+
+Examples:
+
+# Using ki-wizard-step
+
+Place steps directly inside `ki-wizard`. Provide a stable `step-id` or HTML
+`id`, a label, and either authored controls or a `schema` property. The wizard
+manages visibility and focuses the heading when this step becomes active.
+
+```html
+<ki-wizard label="Set up a workspace">
+  <ki-wizard-step step-id="workspace" label="Workspace" description="Give your workspace a name.">
+    <ki-input name="workspace" label="Name" value="Studio" required></ki-input>
+  </ki-wizard-step>
+  <ki-wizard-step step-id="review" label="Review">Check the workspace settings.</ki-wizard-step>
+</ki-wizard>
+```
+
+Attributes:
+- `active` (boolean, default true): Visibility managed by the owning wizard.
+- `choose-label` (string, default 'Choose'): Placeholder for a schema choice menu.
+- `description` (string | undefined): Supporting text below the heading.
+- `integer-label` (string, default 'Enter a whole number.'): Error shown when a schema integer contains a fraction.
+- `label` (string, required): Step label and region heading.
+- `max-length-label` (string, default 'Enter no more than {limit} characters.'): Error for a schema answer longer than the {limit} character maximum.
+- `min-length-label` (string, default 'Enter at least {limit} characters.'): Error for a schema answer shorter than the {limit} character minimum.
+- `step-id` (string | undefined): Stable identifier used by ki-wizard.current. An HTML id is also accepted.
+
+Slots:
+- (default): Authored fields in this step.
+
+Parts: none
+
+Events: none
+
+Methods:
+- `focusStep(invalid)` (Promise<void>): Move focus to the heading or the first invalid field of the visible step.
+- `getFormData()` (Promise<FormData>): Get the step's current native form entries.
+- `validate()` (Promise<boolean>): Check the step and remember its first invalid field.
+
+CSS custom properties:
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
+- `--ki-typography-line-height-title-2`: semantic dimension for typography line height title 2. Default: `var(--ki-font-line-height-title-2)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-title-2`: semantic dimension for typography size title 2. Default: `var(--ki-font-size-title-2)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+- `--ki-wizard-step-gap`: Space between step fields. Default: `var(--ki-layout-spacing-3xl)`.
 
 ## GenUI layer
 

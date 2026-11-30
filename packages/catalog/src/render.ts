@@ -629,11 +629,11 @@ function checksValid(element: Element): boolean {
  * the field that has the focus.
  */
 function reportAndFocus(element: Element): void {
-  for (const method of ['reportValidity', 'focus']) {
-    const call: unknown = Reflect.get(element, method);
-    if (typeof call === 'function') {
-      Reflect.apply(call, element, []);
-    }
+  const report: unknown = Reflect.get(element, 'reportValidity');
+  if (typeof report === 'function') Reflect.apply(report, element, []);
+  if (!element.matches(':focus-within')) {
+    const focus: unknown = Reflect.get(element, 'focus');
+    if (typeof focus === 'function') Reflect.apply(focus, element, []);
   }
 }
 

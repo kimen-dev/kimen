@@ -1,0 +1,52 @@
+{
+  "barePage": {
+    "keyboardPressed": true
+  },
+  "pointer": {
+    "hoverWitness": true
+  },
+  "catalog": true,
+  "catalogAction": "ki-confirm",
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 12446,
+      "gzip": 3167,
+      "brotli": 2062
+    },
+    "mcpAppsData": {
+      "raw": 117,
+      "gzip": 27
+    },
+    "mcpAppsForm": {
+      "raw": 117,
+      "gzip": 25,
+      "brotli": 109
+    },
+    "mcpServer": {
+      "raw": 16455,
+      "gzip": 3442,
+      "brotli": 2564
+    },
+    "fullSheetPages": {
+      "button": 7,
+      "tenComponents": 7
+    },
+    "tokenStylesheets": {
+      "onmars": 27
+    },
+    "genuiHost": {
+      "raw": 1112,
+      "gzip": 148,
+      "brotli": 77
+    },
+    "marginal": {
+      "brotli": 13447
+    },
+    "worstCase": {
+      "brotli": 21649
+    },
+    "tokenTagSheet": {
+      "brotli": 598
+    }
+  }
+}

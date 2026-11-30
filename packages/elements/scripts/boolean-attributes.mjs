@@ -43,6 +43,22 @@ function propAttribute(member, propDecorator) {
   return member.name.getText().replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
 }
 
+function locallyDecodedProps(component) {
+  return new Set(
+    component.members.filter(ts.isMethodDeclaration).flatMap((method) =>
+      (ts.getDecorators(method) ?? []).flatMap(({ expression }) => {
+        if (
+          !ts.isCallExpression(expression) ||
+          expression.expression.getText() !== 'AttrDeserialize'
+        )
+          return [];
+        const prop = expression.arguments[0];
+        return prop && ts.isStringLiteral(prop) ? [prop.text] : [];
+      }),
+    ),
+  );
+}
+
 // Read the defaults directly from @Prop declarations. A shared attribute name
 // can use one entry when its default agrees across components.
 function readBooleanDefaults() {
@@ -57,6 +73,7 @@ function readBooleanDefaults() {
       true,
     );
     for (const component of source.statements.filter(ts.isClassDeclaration)) {
+      const locallyDecoded = locallyDecodedProps(component);
       for (const member of component.members.filter(ts.isPropertyDeclaration)) {
         const decorator = ts
           .getDecorators(member)
@@ -64,7 +81,8 @@ function readBooleanDefaults() {
             ({ expression }) =>
               ts.isCallExpression(expression) && expression.expression.getText() === 'Prop',
           );
-        if (!decorator) continue;
+        // Stencil runs the component's deserializer before its boolean fallback.
+        if (!decorator || locallyDecoded.has(member.name.getText())) continue;
         const value = booleanDefault(member);
         const attribute = propAttribute(member, decorator.expression);
         if (attribute === undefined) continue;

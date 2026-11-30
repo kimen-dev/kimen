@@ -1,0 +1,14 @@
+{
+  "ki": {
+    "wizard": {
+      "gap": {
+        "$value": "{ki.layout.spacing.7xl}",
+        "$description": "Space between wizard regions."
+      },
+      "footer-border": {
+        "$value": "{ki.outline.control}",
+        "$description": "Rule above wizard actions."
+      }
+    }
+  }
+}

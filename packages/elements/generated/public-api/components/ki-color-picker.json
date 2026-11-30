@@ -1,0 +1,753 @@
+{
+  "component": {
+    "attributes": {
+      "area-label": {
+        "default": "'Saturation and brightness'",
+        "deprecatedSince": null,
+        "description": "Accessible group name for the saturation and brightness sliders.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "area-value-label": {
+        "default": "'Saturation {saturation}%, brightness {brightness}%'",
+        "deprecatedSince": null,
+        "description": "Accessible description template for the saturation and brightness group.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "brightness-label": {
+        "default": "'Brightness'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible label of the brightness slider.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "choose-label": {
+        "default": "'Choose a colour'",
+        "deprecatedSince": null,
+        "description": "Placeholder until a colour is selected.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "disabled": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Disable keyboard and pointer interaction.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "format": {
+        "default": "'hex'",
+        "deprecatedSince": null,
+        "description": "Representation used for changes and native form data.",
+        "replacement": null,
+        "required": false,
+        "type": "\"hex\" | \"hsl\" | \"oklch\" | \"rgb\""
+      },
+      "hue-label": {
+        "default": "'Hue'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible label of the hue slider.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "inline": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Render the editor in place.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "input-label": {
+        "default": "'Hex or OKLCH'",
+        "deprecatedSince": null,
+        "description": "Visible label of the colour text field.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "invalid-label": {
+        "default": "'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'",
+        "deprecatedSince": null,
+        "description": "Message for an invalid colour.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Colour'",
+        "deprecatedSince": null,
+        "description": "Visible label and name of the editor.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "name": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Form data key.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "required": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "A colour must be chosen before submitting.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "required-label": {
+        "default": "'Choose a colour.'",
+        "deprecatedSince": null,
+        "description": "Message for a required colour left empty.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "saturation-label": {
+        "default": "'Saturation'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible label of the saturation slider.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "swatches": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Comma-separated hex palette.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "swatches-label": {
+        "default": "'Swatches'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the palette.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-color-picker-area-block-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour area height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-color-picker-black": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Opaque black for the colour area.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-color-picker-editor-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour editor width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-color-picker-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour editor spacing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-color-picker-swatch-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Palette tile size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-color-picker-thumb-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hue grip corners.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-color-picker-trigger-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour field outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-color-picker-white": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Opaque white for the colour area.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-control": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Deprecated alias kept for pre-Fase-1 consumers; use ki.radius.md.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-feature-tile-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of an extra-small square feature tile.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-space-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-control": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the trigger border (1px). Keep the border color visible against surrounding surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the select component for disabled background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border color of a disabled trigger.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text color of a disabled trigger.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the select component for font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the select component for height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Trigger fill on hover, beneath the hover wash.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral border color on hover. Use the focus border and ring tokens for keyboard focus.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the select component for hover foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-label-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label font size (13px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-label-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the select component for label font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-label-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the select component for label gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-label-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label line height (20px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Trigger value line height (24px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the select component for padding inline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "10px trigger corner radius, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting trigger background. The default adapts to the color scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the select component for rest foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-slider-thumb-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Diameter of the visible grip within the pointer target.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-disabled-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface disabled low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-pressed-overlay-inverse": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-danger-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text danger high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A colour field with a palette, a two-dimensional area, and three sliders.",
+    "events": {
+      "ki-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A user committed a new colour.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ value: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "area": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pointer area for saturation and brightness.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "swatch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "One palette button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "trigger": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Button that opens the colour editor.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "areaLabel": {
+        "default": "'Saturation and brightness'",
+        "deprecatedSince": null,
+        "description": "Accessible group name for the saturation and brightness sliders.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "areaValueLabel": {
+        "default": "'Saturation {saturation}%, brightness {brightness}%'",
+        "deprecatedSince": null,
+        "description": "Accessible description template for the saturation and brightness group.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "brightnessLabel": {
+        "default": "'Brightness'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible label of the brightness slider.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "chooseLabel": {
+        "default": "'Choose a colour'",
+        "deprecatedSince": null,
+        "description": "Placeholder until a colour is selected.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "disabled": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Disable keyboard and pointer interaction.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "format": {
+        "default": "'hex'",
+        "deprecatedSince": null,
+        "description": "Representation used for changes and native form data.",
+        "replacement": null,
+        "required": false,
+        "type": "\"hex\" | \"hsl\" | \"oklch\" | \"rgb\""
+      },
+      "hueLabel": {
+        "default": "'Hue'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible label of the hue slider.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "inline": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Render the editor in place.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "inputLabel": {
+        "default": "'Hex or OKLCH'",
+        "deprecatedSince": null,
+        "description": "Visible label of the colour text field.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "invalidLabel": {
+        "default": "'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'",
+        "deprecatedSince": null,
+        "description": "Message for an invalid colour.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Colour'",
+        "deprecatedSince": null,
+        "description": "Visible label and name of the editor.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "name": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Form data key.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "required": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "A colour must be chosen before submitting.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "requiredLabel": {
+        "default": "'Choose a colour.'",
+        "deprecatedSince": null,
+        "description": "Message for a required colour left empty.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "saturationLabel": {
+        "default": "'Saturation'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible label of the saturation slider.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "swatches": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Comma-separated hex palette.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "swatchesLabel": {
+        "default": "'Swatches'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the palette.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-color-picker.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-color-picker.d.ts",
+    "symbols": {
+      "KiColorPicker": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiColorPicker extends Components.KiColorPicker, HTMLElement {\n}\nexport const KiColorPicker: {\n    prototype: KiColorPicker;\n    new (): KiColorPicker;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-color-picker.js"
+  }
+}

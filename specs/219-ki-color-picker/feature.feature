@@ -1,0 +1,48 @@
+Feature: Choose and submit a colour
+
+  # S1
+  Scenario: Choosing a swatch updates the colour
+    Given an open accent picker with a teal swatch
+    When the user chooses the teal swatch
+    Then the new colour is #1a9a8a
+
+  # S2
+  Scenario Outline: Each colour slider changes its own dimension
+    Given an open picker with the <axis> slider focused below its maximum
+    When the user presses ArrowUp
+    Then <axis> increases without changing <other>
+
+    Examples:
+      | axis       | other      |
+      | saturation | brightness |
+      | brightness | saturation |
+
+  # S3
+  Scenario: The colour controls expose their names and selection
+    Given an open named picker with a selected swatch
+    When the controls are inspected by assistive technology
+    Then the hue, saturation and brightness sliders have names and the selected swatch is pressed
+
+  # S4
+  Scenario: The current colour participates in a native form
+    Given a form with Accent chosen as #1a9a8a
+    When the user submits the form
+    Then Accent submits as #1a9a8a
+
+  # S5
+  Scenario: The colour trigger follows its border token
+    Given a closed colour picker
+    When the page overrides the trigger border token
+    Then the trigger uses the new colour
+
+  # S6
+  Scenario: A typed OKLCH colour can be committed
+    Given an open picker with hex output
+    When the user commits oklch(100% 0 0)
+    Then the new colour is #ffffff
+
+  # S7
+  Scenario: Reset restores the original colour
+    Given a form where Accent started as #bc4c26 and now reads #1a9a8a
+    When the user resets the form
+    Then Accent reads #bc4c26

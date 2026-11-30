@@ -54,6 +54,7 @@ import {
   textViolation,
 } from './primitives.js';
 import { sourceTags } from './source-reference.js';
+import { validTimeSlots } from './time-slot-validation.js';
 import { isUrlProp, urlViolation } from './url-policy.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
@@ -1275,6 +1276,19 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     if (constraint !== undefined) {
       const propPath = `${path}.props.${name}`;
       checkProp(node.component, name, value, constraint, propPath, issues);
+      if (
+        node.component === 'ki-time-slot-picker' &&
+        name === 'slots-json' &&
+        typeof value === 'string' &&
+        !validTimeSlots(value)
+      ) {
+        issues.push({
+          code: 'invalid-prop-type',
+          message:
+            'slots-json expects a JSON array with unique offset-qualified starts, ordered ends and boolean availability',
+          path: propPath,
+        });
+      }
       checkFormAction(node.component, name, value, constraint, propPath, issues);
       checkUrl(node.component, name, value, constraint, propPath, context);
       checkReference(value, constraint, propPath, context);

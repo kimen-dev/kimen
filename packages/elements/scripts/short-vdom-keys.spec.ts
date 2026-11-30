@@ -255,15 +255,31 @@ describe('the built modules', () => {
       .filter((name) => pattern.test(name))
       .map((name) => join(directory, name));
 
-  /** The string keys a component's source writes, in JSX or to h(), through TypeScript's parser. */
-  function authoredKeys(tag: string): string[] {
-    const path = join(packageRoot, 'src/components', tag, `${tag}.tsx`);
-    const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
+  function componentClasses(code: string): Map<string, ts.ClassLikeDeclaration> {
+    const source = ts.createSourceFile('components.tsx', code, ts.ScriptTarget.Latest, true);
+    const classes = new Map<string, ts.ClassLikeDeclaration>();
+    for (const statement of source.statements) {
+      if (ts.isClassDeclaration(statement) && statement.name) {
+        classes.set(statement.name.text, statement);
+      }
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        const { name, initializer } = declaration;
+        if (ts.isIdentifier(name) && initializer && ts.isClassExpression(initializer)) {
+          classes.set(name.text, initializer);
+        }
+      }
+    }
+    return classes;
+  }
+
+  /** The string keys a component class writes, in JSX or to h(), through TypeScript's parser. */
+  function authoredKeys(component: ts.ClassLikeDeclaration): string[] {
     const keys: string[] = [];
     const visit = (node: ts.Node) => {
       if (
         (ts.isJsxAttribute(node) || ts.isPropertyAssignment(node)) &&
-        node.name.getText(source) === 'key' &&
+        node.name.getText() === 'key' &&
         node.initializer
       ) {
         const value = ts.isJsxExpression(node.initializer)
@@ -273,7 +289,7 @@ describe('the built modules', () => {
       }
       ts.forEachChild(node, visit);
     };
-    visit(source);
+    visit(component);
     return keys;
   }
 
@@ -291,22 +307,28 @@ describe('the built modules', () => {
   });
 
   it("keep each component's own keys and give each element of its render a distinct short key", async () => {
-    // Stencil groups components that render together into shared entry
-    // chunks. This per-file assertion applies to single-component entries.
-    // The surrounding tests cover both shared chunks and single entries.
-    const entries = await modules(lazy, /^ki-[a-z-]+\.entry\.js$/u);
-    expect(entries.length).toBeGreaterThan(0);
+    const compiled = new Map<string, ts.ClassLikeDeclaration>();
+    for (const module of await modules(lazy, /\.js$/u)) {
+      for (const [name, component] of componentClasses(await readFile(module, 'utf8'))) {
+        if (name.startsWith('Ki')) compiled.set(name, component);
+      }
+    }
+    const root = join(packageRoot, 'src/components');
+    const tags = (await readdir(root)).filter((name) => name.startsWith('ki-'));
+    expect(tags.length).toBeGreaterThan(100);
     let shortened = 0;
-    for (const entry of entries) {
-      const tag = entry.slice(lazy.length + 1, -'.entry.js'.length);
-      const keys = stringKeys(await readFile(entry, 'utf8'));
+    for (const tag of tags) {
+      const componentPath = join(root, tag, `${tag}.tsx`);
+      const name = tag.replace(/(^|-)([a-z])/gu, (_, _separator, letter: string) =>
+        letter.toUpperCase(),
+      );
+      const authored = componentClasses(await readFile(componentPath, 'utf8')).get(name);
+      const built = compiled.get(name);
+      if (!authored || !built) throw new Error(`Missing component class for ${tag}`);
+      const keys = stringKeys(built.getText());
       const short = keys.filter((key) => SHORT_KEY.test(key));
       const remaining = keys.filter((key) => !SHORT_KEY.test(key));
-      for (const key of authoredKeys(tag)) {
-        expect(remaining, `${tag} keeps key="${key}"`).toContain(key);
-        remaining.splice(remaining.indexOf(key), 1);
-      }
-      expect(remaining, `${tag}'s keys that are neither its own nor short`).toEqual([]);
+      expect(remaining, `${tag} retains its authored keys`).toEqual(authoredKeys(authored));
       expect(new Set(short).size, `${tag}'s short keys`).toBe(short.length);
       shortened += short.length;
     }

@@ -310,28 +310,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "mutually exclusive choices (use `ki-radio-group`) or an\nimmediate on/off setting (use `ki-switch`). Provide a group label.",
     "whenToUse": "people may select several visible options that share a question,\nform field, and optional selection limits."
   },
-  "ki-checkpoint": {
-    "description": "A named conversation checkpoint with optional confirmed restoration.",
-    "events": {
-      "ki-restore": "Requests restoration after explicit approval. The application performs the restore."
-    },
-    "props": {
-      "cancel-label": "Visible Cancel action label.",
-      "checkpoint-id": "Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID.",
-      "confirmation-label": "Accessible name of the modal decision.",
-      "consequence": "Description of what restoration changes.",
-      "label": "Name of the point in conversation history.",
-      "restorable": "Show the Restore action when a checkpoint identifier is available.",
-      "restore-label": "Visible Restore action label.",
-      "result-label": "Application-provided restoration result, announced politely when it changes.",
-      "time": "Human-readable checkpoint time."
-    },
-    "slots": {
-      "details": "Application-supplied descriptions of the changes restoration will undo."
-    },
-    "whenNotToUse": "Represent a branch of a message or the undo stack of an editor.",
-    "whenToUse": "Offer a restore point between turns when an assistant changes files or application state."
-  },
   "ki-chip": {
     "description": "A compact filter toggle, removable picked value, or contextual action.",
     "events": {
@@ -434,6 +412,35 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "Use ki-input for passwords, long codes or free text.",
     "whenToUse": "Collect a one-time code of four to eight characters for sign-in or verification."
   },
+  "ki-color-picker": {
+    "description": "A colour field with a palette, a two-dimensional area, and three sliders.",
+    "events": {
+      "ki-change": "A user committed a new colour."
+    },
+    "props": {
+      "area-label": "Accessible group name for the saturation and brightness sliders.",
+      "area-value-label": "Accessible description template for the saturation and brightness group.",
+      "brightness-label": "Visible and accessible label of the brightness slider.",
+      "choose-label": "Placeholder until a colour is selected.",
+      "disabled": "Disable keyboard and pointer interaction.",
+      "format": "Representation used for changes and native form data.",
+      "hue-label": "Visible and accessible label of the hue slider.",
+      "inline": "Render the editor in place.",
+      "input-label": "Visible label of the colour text field.",
+      "invalid-label": "Message for an invalid colour.",
+      "label": "Visible label and name of the editor.",
+      "name": "Form data key.",
+      "required": "A colour must be chosen before submitting.",
+      "required-label": "Message for a required colour left empty.",
+      "saturation-label": "Visible and accessible label of the saturation slider.",
+      "swatches": "Comma-separated hex palette.",
+      "swatches-label": "Accessible name of the palette.",
+      "value": "Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value."
+    },
+    "slots": {},
+    "whenNotToUse": "Use a choice control for a list of named options.",
+    "whenToUse": "Choose an accent or series colour with an optional preset palette."
+  },
   "ki-combobox": {
     "description": "An editable, form-associated combobox with local or remote filtering,\nsingle or multiple selection, and optional free entry.",
     "events": {
@@ -495,29 +502,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.",
     "whenToUse": "Show the exact action and the details a person needs before\ngranting permission. A trusted host maps the two decision events to its\ndeclared actions and records the outcome in state."
   },
-  "ki-context-meter": {
-    "description": "Context window usage with a warning and an inspectable token breakdown.",
-    "events": {
-      "ki-compact": "Requests compaction of the conversation."
-    },
-    "props": {
-      "breakdown-label": "Accessible name and title of the breakdown.",
-      "compact-label": "Visible label of the compaction action.",
-      "compactable": "Set to offer the application a compaction request.",
-      "free-label": "Label of the unused capacity.",
-      "label": "Accessible name of the meter; also prefixes the trigger description.",
-      "max": "Total token capacity of the context window.",
-      "other-label": "Label of used tokens not assigned to a segment.",
-      "segments": "JSON array of labelled token counts for HTML and declarative surfaces.",
-      "usage-label": "Trigger summary. {percent} and {max} are replaced with formatted counts.",
-      "used": "Number of context tokens used.",
-      "warn-at": "Fraction from 0 to 1 at or above which the warning appears.",
-      "warning-label": "Warning shown at the threshold."
-    },
-    "slots": {},
-    "whenNotToUse": "Report billing, upload progress or unrelated quotas.",
-    "whenToUse": "Show the remaining capacity of a conversation and where its tokens are spent."
-  },
   "ki-conversation": {
     "description": "An accessible chat transcript with optional following as messages arrive.",
     "events": {},
@@ -531,38 +515,6 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "Collect input, send messages or present a static sequence of\ncards. Place the composer outside the transcript.",
     "whenToUse": "Display chronological user, assistant and event messages. Give\nthe host a block-size constraint to keep scrolling within the transcript."
-  },
-  "ki-conversation-list": {
-    "description": "Searchable, date-grouped conversation history with item management.",
-    "events": {
-      "ki-open-conversation": "Requests to open a conversation."
-    },
-    "props": {
-      "cancel-label": "Visible cancel action label.",
-      "confirm-delete-label": "Accessible delete confirmation title.",
-      "current": "ID of the open conversation.",
-      "delete-label": "Visible delete action label.",
-      "empty-label": "Text when no conversations match the current search.",
-      "items": "JSON array of conversations for HTML and declarative surfaces.",
-      "label": "Landmark name and visible heading.",
-      "locale": "Date label locale.",
-      "name-label": "Name and placeholder for the inline title editor.",
-      "new-label": "Name of the new conversation control.",
-      "options-label": "Prefix of the options control name, followed by the conversation title.",
-      "pin-label": "Visible pin action label.",
-      "pinned-label": "Caption for pinned conversations.",
-      "recent-label": "Caption for the other conversations from the last seven days.",
-      "rename-label": "Visible rename action label.",
-      "running-label": "Accessible label of an in-progress conversation.",
-      "search-label": "Search field name and placeholder.",
-      "searchable": "Include a search field that filters conversation titles.",
-      "today-label": "Caption for conversations updated today.",
-      "unpin-label": "Visible unpin action label.",
-      "yesterday-label": "Caption for conversations updated yesterday."
-    },
-    "slots": {},
-    "whenNotToUse": "Display messages in a conversation or app-wide destinations.",
-    "whenToUse": "Let people find and reopen previous assistant conversations."
   },
   "ki-copy-button": {
     "description": "Copies text to the clipboard and confirms the result in the same button.",
@@ -795,29 +747,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "For an action (use ki-icon-button), a status (use ki-badge),\nor the sole label of a section.",
     "whenToUse": "Place a decorative icon beside the visible heading of a feature,\nempty state or settings section. The heading carries the meaning."
   },
-  "ki-file-card": {
-    "description": "A compact attachment with file identity, upload state and an optional action.",
-    "events": {
-      "ki-file-action": "Reports a remove or download request. The application performs it."
-    },
-    "props": {
-      "action": "Which action the card offers.",
-      "download-label": "Accessible download action, followed by the name.",
-      "error-label": "Visible and announced upload failure.",
-      "locale": "Locale for formatting byte counts and percentages.",
-      "name": "The original file name.",
-      "progress": "Upload percentage from 0 to 100. Omit for indeterminate progress.",
-      "remove-label": "Accessible remove action, followed by the name.",
-      "size": "Size in bytes.",
-      "state": "Upload state, controlled by the application.",
-      "thumbnail": "Optional HTTP(S) or relative thumbnail URL.",
-      "type": "File type or MIME type, displayed alongside size.",
-      "uploading-label": "Visible upload status and prefix of the named progress indicator."
-    },
-    "slots": {},
-    "whenNotToUse": "Pick or validate uploads with ki-file-upload or preview document content.",
-    "whenToUse": "Show an attached file in a composer or a generated file in a message."
-  },
   "ki-file-upload": {
     "description": "A form-associated picker and drop zone with local selection validation and a\nlist of file upload outcomes.",
     "events": {
@@ -856,6 +785,36 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "transfer files without an application handler, collect a URL,\nor use client-side type and size checks as upload authorization.",
     "whenToUse": "collect local attachments, media or imports, and optionally show\napplication-managed upload progress and results."
+  },
+  "ki-form": {
+    "description": "A native form with a field grid, accessible errors, and optional schema-driven fields.",
+    "events": {
+      "ki-submit": "Valid submission with native data, including repeated names and files."
+    },
+    "props": {
+      "cancel-label": "Label for the schema-form cancel action.",
+      "cancelled-label": "Announcement after cancelling the request.",
+      "choose-label": "Placeholder for a schema choice menu.",
+      "decline-label": "Label for the schema-form decline action.",
+      "declined-label": "Announcement after declining the request.",
+      "errors-label": "Error summary heading.",
+      "field-grid": "Arrange fields in columns when space permits.",
+      "heading": "Optional form heading.",
+      "integer-label": "Error shown when a schema integer contains a fraction.",
+      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
+      "message": "Supporting text above the fields.",
+      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
+      "reset-label": "Label for the authored-form reset action.",
+      "show-actions": "Show the form footer and its actions.",
+      "submit-label": "Label for the submit action.",
+      "submitted-label": "Announcement after a successful submission."
+    },
+    "slots": {
+      "": "Form fields and fieldsets in document order.",
+      "actions": "Custom actions that replace the built-in footer."
+    },
+    "whenNotToUse": "Use ki-wizard for a sequence of separately validated steps.",
+    "whenToUse": "Group authored controls or request a small set of typed answers."
   },
   "ki-format-date": {
     "description": "Displays an ISO date or timestamp in the reader's language.",
@@ -1278,51 +1237,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "short lists that fit in one view or the steps of a task.\nFor static pages, search engines and agents, supply direct anchors, for\nexample `<a href=\"?page=2\" aria-current=\"page\">2</a>`. Set href, labels\nand any current-page state on the links themselves. The authored links\nwrap in place and navigate without a page-change event.",
     "whenToUse": "paged tables, search results or long lists. Use compact for\na previous/next stepper and load-more to append results in place."
   },
-  "ki-plan": {
-    "description": "An ordered plan with step progress, polite updates and proposal actions.",
-    "events": {
-      "ki-plan-approve": "Requests approval of the named plan.",
-      "ki-plan-edit": "Requests changes to the named plan.",
-      "ki-plan-reject": "Requests rejection of the named plan."
-    },
-    "props": {
-      "approval-label": "Text shown when the plan needs approval.",
-      "approve-label": "Approve control. {plan} is replaced with the plan name when present.",
-      "count-label": "Visible progress summary. {done} and {total} represent step counts.",
-      "edit-label": "Edit control. {plan} is replaced with the plan name when present.",
-      "heading": "Visible and accessible plan name.",
-      "progress-label": "Name of the progress indicator.",
-      "reject-label": "Reject control. {plan} is replaced with the plan name when present.",
-      "running-label": "Live update pattern. {step}, {number} and {total} identify the active step.",
-      "state": "Proposed plans show the decision controls.",
-      "steps": "JSON array of ordered steps for HTML and declarative surfaces.",
-      "updates-label": "Accessible name of the live status."
-    },
-    "slots": {
-      "": "Ordered ki-plan-step children. The steps property takes precedence."
-    },
-    "whenNotToUse": "Expose private reasoning, a single tool call, or navigation through a wizard.",
-    "whenToUse": "Show planned and active assistant work and optionally ask for approval."
-  },
-  "ki-plan-step": {
-    "description": "One named step in a plan, with an explicit execution status and optional detail.",
-    "events": {},
-    "props": {
-      "detail": "Secondary step information.",
-      "done-label": "Localized completed status.",
-      "failed-label": "Localized failed status.",
-      "pending-label": "Localized pending status.",
-      "running-label": "Localized active status.",
-      "skipped-label": "Localized skipped status.",
-      "state": "Step execution state. Todo is an alias of pending.",
-      "text": "Step text. Authored HTML may also provide it in the default slot."
-    },
-    "slots": {
-      "": "Step text, used when the text property is empty."
-    },
-    "whenNotToUse": "Show a workflow navigation destination or the step of a form wizard.",
-    "whenToUse": "Compose the children of ki-plan as authored HTML."
-  },
   "ki-popover": {
     "description": "A non-modal popover anchored to a button.",
     "events": {
@@ -1362,13 +1276,12 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "A multiline assistant composer with local file attachments and send and stop requests.",
     "events": {
       "ki-stop": "Requests that the application stop its streaming response.",
-      "ki-submit": "Requests a send with text, accepted files and any inserted tokens."
+      "ki-submit": "Requests a send with original text and a snapshot of accepted local files."
     },
     "props": {
       "accept": "Comma-separated extensions or MIME types. Empty hides the attachment surface.",
       "attach-label": "Accessible name of the file picker button.",
       "attachments-label": "Accessible name of the attachment list.",
-      "command-label": "Name of the default / suggestion list.",
       "disabled": "Excludes the composer from interaction and native form data.",
       "file-count-message": "Localized count rejection. The {name} marker is replaced with the file name.",
       "file-size-message": "Localized size rejection. The {name} marker is replaced with the file name.",
@@ -1376,11 +1289,6 @@ export const catalogGuidance: CatalogGuidance = {
       "label": "Required accessible name of the text field. Supply it even with a placeholder.",
       "max-files": "Maximum count of attached files. Omit for no count limit.",
       "max-size": "Maximum attachment size in bytes per file. Omit for no size limit.",
-      "mention-added-label": "Polite insertion announcement. {label} is replaced with the inserted mention.",
-      "mention-keys-label": "Instruction below the suggestion list.",
-      "mention-label": "Name of the default @ suggestion list.",
-      "mention-removed-label": "Polite removal announcement. {label} is replaced with the removed mention.",
-      "mention-results-label": "Polite announcement that the editor has suggestions. {list} is the list name.",
       "name": "Optional key for the text in native form data. Files are carried by ki-submit.",
       "placeholder": "Hint displayed while the text field is empty.",
       "remove-label": "Prefix of an attachment's remove button name, followed by the file name.",
@@ -1388,7 +1296,6 @@ export const catalogGuidance: CatalogGuidance = {
       "status": "Application-owned request state. Only idle can send; streaming exposes Stop.",
       "stop-label": "Accessible name of the Stop button.",
       "submit-on": "Send with Enter or with Control/Command+Enter. Shift+Enter always adds a line.",
-      "triggers": "JSON array of trigger definitions for HTML and declarative surfaces.",
       "value": "Current draft text; the value attribute provides the form reset default.",
       "writing-message": "Visible polite status while the assistant streams."
     },
@@ -2012,6 +1919,33 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "durations, dates or timestamps. Pair with a date field when\nthe day matters. Timezone conversion belongs to the application.",
     "whenToUse": "collect an exact time of day or offer regular appointment slots.\nProvide a visible label and set bounding times when the schedule is limited."
   },
+  "ki-time-slot-picker": {
+    "description": "Available appointments organized by date in a named time zone.",
+    "events": {
+      "ki-confirm": "A user confirmed the selected start."
+    },
+    "props": {
+      "confirm-label": "Label for the confirmation action.",
+      "day-label": "Label for the day selector.",
+      "disabled": "Disable the picker.",
+      "duration": "Length in minutes for appointments without an explicit end.",
+      "empty-label": "Message when there are no available times.",
+      "invalid-label": "Message for a required selection or a slot that is no longer available.",
+      "label": "Heading and accessible name of the picker.",
+      "locale": "Locale for displayed dates and times, or the document's language.",
+      "name": "Form data key.",
+      "required": "An appointment must be selected.",
+      "slots-json": "JSON array of appointments for declarative UIs.",
+      "slots-label": "Group label template. Include {date} for the full selected date.",
+      "time-zone": "IANA time zone for display.",
+      "time-zone-label": "Label for the time-zone selector.",
+      "time-zones": "Comma-separated IANA time zones offered by the selector.",
+      "value": "Selected ISO start, including its original offset."
+    },
+    "slots": {},
+    "whenNotToUse": "Use ki-date-picker or ki-time-input for unrestricted entry.",
+    "whenToUse": "Offer a known set of booking times or meeting windows."
+  },
   "ki-timeline": {
     "description": "A chronological list of activity, audit records, or steps from a run.",
     "events": {},
@@ -2215,5 +2149,53 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation).",
     "whenToUse": "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button)."
+  },
+  "ki-wizard": {
+    "description": "An ordered form with step-by-step validation and progress.",
+    "events": {
+      "ki-finish": "Emitted with the native form entries of every step once all are valid."
+    },
+    "props": {
+      "back-label": "Text for the back action.",
+      "choose-label": "Placeholder for a generated schema choice menu.",
+      "count-label": "Step count with {current} and {total} placeholders.",
+      "current": "Active step identifier. Defaults to the first step.",
+      "current-label": "Progress label for the current step.",
+      "done-label": "Progress label for a completed step.",
+      "error-label": "Progress label for an invalid step.",
+      "finish-label": "Text for the finish action.",
+      "integer-label": "Error shown when a generated schema integer contains a fraction.",
+      "label": "Name of the progress indicator.",
+      "linear": "Require a valid current step before moving forward.",
+      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
+      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
+      "next-label": "Text for the next action.",
+      "status-label": "Optional localized trailing status, such as a saved-draft message.",
+      "upcoming-label": "Progress label for an incomplete step."
+    },
+    "slots": {
+      "": "Direct ki-wizard-step children in task order."
+    },
+    "whenNotToUse": "Use ki-form for one short form or ki-stepper for passive progress.",
+    "whenToUse": "Guide a person through a setup or other multi-step task."
+  },
+  "ki-wizard-step": {
+    "description": "A named form step for a wizard.",
+    "events": {},
+    "props": {
+      "active": "Visibility managed by the owning wizard.",
+      "choose-label": "Placeholder for a schema choice menu.",
+      "description": "Supporting text below the heading.",
+      "integer-label": "Error shown when a schema integer contains a fraction.",
+      "label": "Step label and region heading.",
+      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
+      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
+      "step-id": "Stable identifier used by ki-wizard.current. An HTML id is also accepted."
+    },
+    "slots": {
+      "": "Authored fields in this step."
+    },
+    "whenNotToUse": "Use ki-form for a standalone form.",
+    "whenToUse": "Place directly inside ki-wizard. Supply a label and either fields or a schema."
   }
 };

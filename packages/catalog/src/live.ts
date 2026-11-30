@@ -1196,7 +1196,10 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     ) {
       return;
     }
-    for (const type of new Set<string>([...USER_EVENTS, ...declaredEvents(entry)])) {
+    const events = new Set<string>([...USER_EVENTS, ...declaredEvents(entry)]);
+    // Selecting a time edits the field. Only Confirm is available to action bindings.
+    if (entry.tag === 'ki-time-slot-picker') events.add('ki-change');
+    for (const type of events) {
       element.addEventListener(type, (event: Event) => {
         if (event.target === element) {
           model.touched = true;

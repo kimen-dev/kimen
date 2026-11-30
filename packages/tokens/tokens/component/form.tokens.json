@@ -1,0 +1,14 @@
+{
+  "ki": {
+    "form": {
+      "gap": {
+        "$value": "{ki.layout.spacing.3xl}",
+        "$description": "Space between fields."
+      },
+      "field-min": {
+        "$value": "{ki.menu.min-inline-size}",
+        "$description": "Minimum field column width."
+      }
+    }
+  }
+}

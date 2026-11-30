@@ -1,0 +1,472 @@
+{
+  "component": {
+    "attributes": {
+      "back-label": {
+        "default": "'Back'",
+        "deprecatedSince": null,
+        "description": "Text for the back action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "choose-label": {
+        "default": "'Choose'",
+        "deprecatedSince": null,
+        "description": "Placeholder for a generated schema choice menu.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "count-label": {
+        "default": "'Step {current} of {total}'",
+        "deprecatedSince": null,
+        "description": "Step count with {current} and {total} placeholders.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "current": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Active step identifier. Defaults to the first step.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "current-label": {
+        "default": "'Current'",
+        "deprecatedSince": null,
+        "description": "Progress label for the current step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "done-label": {
+        "default": "'Completed'",
+        "deprecatedSince": null,
+        "description": "Progress label for a completed step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "error-label": {
+        "default": "'Check this step'",
+        "deprecatedSince": null,
+        "description": "Progress label for an invalid step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "finish-label": {
+        "default": "'Finish'",
+        "deprecatedSince": null,
+        "description": "Text for the finish action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "integer-label": {
+        "default": "'Enter a whole number.'",
+        "deprecatedSince": null,
+        "description": "Error shown when a generated schema integer contains a fraction.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Setup'",
+        "deprecatedSince": null,
+        "description": "Name of the progress indicator.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "linear": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Require a valid current step before moving forward.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "max-length-label": {
+        "default": "'Enter no more than {limit} characters.'",
+        "deprecatedSince": null,
+        "description": "Error for a schema answer longer than the {limit} character maximum.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "min-length-label": {
+        "default": "'Enter at least {limit} characters.'",
+        "deprecatedSince": null,
+        "description": "Error for a schema answer shorter than the {limit} character minimum.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "next-label": {
+        "default": "'Next'",
+        "deprecatedSince": null,
+        "description": "Text for the next action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "status-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional localized trailing status, such as a saved-draft message.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "upcoming-label": {
+        "default": "'Not started'",
+        "deprecatedSince": null,
+        "description": "Progress label for an incomplete step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-card-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card background. Keep it distinct from the inset media surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card border color. Set the border width to show an edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for border width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the card component for foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-footer-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for footer padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px card corner radius. Increase it for larger cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-space-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-wizard-footer-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rule above wizard actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-wizard-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between wizard regions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An ordered form with step-by-step validation and progress.",
+    "events": {
+      "ki-finish": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emitted with the native form entries of every step once all are valid.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiFormSubmission>"
+      },
+      "ki-step-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emitted after the user moves to another step.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ current: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "footer": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Progress text and navigation actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "backLabel": {
+        "default": "'Back'",
+        "deprecatedSince": null,
+        "description": "Text for the back action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "chooseLabel": {
+        "default": "'Choose'",
+        "deprecatedSince": null,
+        "description": "Placeholder for a generated schema choice menu.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "countLabel": {
+        "default": "'Step {current} of {total}'",
+        "deprecatedSince": null,
+        "description": "Step count with {current} and {total} placeholders.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "current": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Active step identifier. Defaults to the first step.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "currentLabel": {
+        "default": "'Current'",
+        "deprecatedSince": null,
+        "description": "Progress label for the current step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "doneLabel": {
+        "default": "'Completed'",
+        "deprecatedSince": null,
+        "description": "Progress label for a completed step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "errorLabel": {
+        "default": "'Check this step'",
+        "deprecatedSince": null,
+        "description": "Progress label for an invalid step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "finishLabel": {
+        "default": "'Finish'",
+        "deprecatedSince": null,
+        "description": "Text for the finish action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "integerLabel": {
+        "default": "'Enter a whole number.'",
+        "deprecatedSince": null,
+        "description": "Error shown when a generated schema integer contains a fraction.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Setup'",
+        "deprecatedSince": null,
+        "description": "Name of the progress indicator.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "linear": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Require a valid current step before moving forward.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "maxLengthLabel": {
+        "default": "'Enter no more than {limit} characters.'",
+        "deprecatedSince": null,
+        "description": "Error for a schema answer longer than the {limit} character maximum.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "minLengthLabel": {
+        "default": "'Enter at least {limit} characters.'",
+        "deprecatedSince": null,
+        "description": "Error for a schema answer shorter than the {limit} character minimum.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "nextLabel": {
+        "default": "'Next'",
+        "deprecatedSince": null,
+        "description": "Text for the next action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "statusLabel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional localized trailing status, such as a saved-draft message.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "steps": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Steps with generated fields. Omit to use authored steps.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiWizardItem[] | undefined"
+      },
+      "upcomingLabel": {
+        "default": "'Not started'",
+        "deprecatedSince": null,
+        "description": "Progress label for an incomplete step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct ki-wizard-step children in task order.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-wizard.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-wizard.d.ts",
+    "symbols": {
+      "KiWizard": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiWizard extends Components.KiWizard, HTMLElement {\n}\nexport const KiWizard: {\n    prototype: KiWizard;\n    new (): KiWizard;\n};"
+      },
+      "KiWizardItem": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiWizardItem {\n    readonly id: string;\n    readonly label: string;\n    readonly description?: string;\n    readonly schema?: KiFormSchema;\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-wizard.js"
+  }
+}

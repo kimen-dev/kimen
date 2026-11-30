@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.wizard-step:not([hidden]),
+.wizard-step-fields {
+  display: grid;
+  gap: var(--ki-wizard-step-gap);
+}
+
+.wizard-step h2,
+.wizard-step p {
+  margin: 0;
+}
+
+.wizard-step h2 {
+  color: var(--ki-text-high-em);
+  font:
+    var(--ki-typography-weight-body-semibold) var(--ki-typography-size-title-2) /
+    var(--ki-typography-line-height-title-2) var(--ki-typography-family-body);
+}
+
+.wizard-step p {
+  color: var(--ki-text-med-em);
+  font:
+    var(--ki-typography-size-body-1) / var(--ki-typography-line-height-body-1)
+    var(--ki-typography-family-body);
+}
+
+.wizard-step h2:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}

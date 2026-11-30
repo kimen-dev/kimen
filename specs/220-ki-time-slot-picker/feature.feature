@@ -1,0 +1,43 @@
+Feature: Choose an available appointment
+
+  # S1
+  Scenario: Selecting a slot updates the summary
+    Given a day with an available 10:00 appointment in Madrid
+    When the user selects the 10:00 appointment
+    Then the summary includes that range and its time zone
+
+  # S2
+  Scenario: Arrow navigation skips booked appointments
+    Given three appointments with focus on the first and the second booked
+    When the user presses ArrowRight
+    Then focus moves to the third appointment
+
+  # S3
+  Scenario: Times are grouped under the full date
+    Given a picker showing appointments for 1 December 2026
+    When the appointment group is inspected by assistive technology
+    Then its name includes the full date and booked times are disabled
+
+  # S4
+  Scenario: A chosen start is submitted unchanged
+    Given a form with Appointment selected as 2026-12-01T09:00:00Z
+    When the user submits the form
+    Then Appointment submits with that ISO start
+
+  # S5
+  Scenario: The slots grid follows its gap token
+    Given a day with three appointments
+    When the page overrides the slots gap token
+    Then the slots grid uses the new gap
+
+  # S6
+  Scenario: Changing time zone regroups dates
+    Given an appointment at 23:30 UTC on 1 December
+    When the user switches to Europe/Madrid
+    Then the appointment is shown on 2 December
+
+  # S7
+  Scenario: Confirmation carries the chosen start
+    Given an available appointment selected at 10:00
+    When the user activates Confirm
+    Then the confirmed choice identifies the selected appointment

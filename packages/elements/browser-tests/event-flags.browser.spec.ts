@@ -97,6 +97,12 @@ function inShadow<T extends Element>(
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 
+const wizardStep = (label: string) => `<ki-wizard-step label="${label}"></ki-wizard-step>`;
+
+const appointmentPicker =
+  '<ki-time-slot-picker label="Book a demo" locale="en-GB" time-zone="UTC" ' +
+  'slots-json=\'[{"start":"2026-12-01T09:00:00Z","available":true}]\'></ki-time-slot-picker>';
+
 /** Clipboard writes resolve or reject on demand; the real clipboard needs a permission CI lacks. */
 function stubClipboard(writeText: (text: string) => Promise<void>): void {
   const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
@@ -320,6 +326,75 @@ const emitters: readonly EventCase[] = [
       },
     }),
   ),
+  {
+    tag: 'ki-color-picker',
+    type: 'ki-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-color-picker inline label="Accent" value="#bc4c26" swatches="#1a9a8a"></ki-color-picker>',
+      );
+      await button('#1a9a8a').click();
+    },
+  },
+  {
+    tag: 'ki-form',
+    type: 'ki-respond',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-form heading="Contact details"></ki-form>');
+      Object.assign(element('ki-form'), { schema: { type: 'object', properties: {} } });
+      await button('Decline').click();
+    },
+  },
+  {
+    tag: 'ki-form',
+    type: 'ki-submit',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-form heading="Contact details"><input name="name" value="Alex"></ki-form>');
+      await button('Submit').click();
+    },
+  },
+  {
+    tag: 'ki-time-slot-picker',
+    type: 'ki-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(appointmentPicker);
+      await button('09:00').click();
+    },
+  },
+  {
+    tag: 'ki-time-slot-picker',
+    type: 'ki-confirm',
+    flags: notice,
+    trigger: async () => {
+      await mount(appointmentPicker);
+      await button('09:00').click();
+      await button('Confirm').click();
+    },
+  },
+  {
+    tag: 'ki-wizard',
+    type: 'ki-finish',
+    flags: notice,
+    trigger: async () => {
+      await mount(`<ki-wizard label="Setup">${wizardStep('Review')}</ki-wizard>`);
+      await button('Finish').click();
+    },
+  },
+  {
+    tag: 'ki-wizard',
+    type: 'ki-step-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        `<ki-wizard label="Setup">${wizardStep('Details')}${wizardStep('Review')}</ki-wizard>`,
+      );
+      await button('Next').click();
+    },
+  },
   {
     tag: 'ki-ai-label',
     type: 'ki-revert',

@@ -1,0 +1,14 @@
+{
+  "ki": {
+    "time-slot-picker": {
+      "gap": {
+        "$value": "{ki.layout.spacing.md}",
+        "$description": "Space between times."
+      },
+      "slot-width": {
+        "$value": "{ki.layout.spacing.21xl}",
+        "$description": "Minimum column width."
+      }
+    }
+  }
+}

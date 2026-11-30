@@ -322,9 +322,15 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     assert.equal(limitOf(artifact), `${sharedLimit + componentBytes} B`);
   }
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
-  assert.equal(limitOf('core tokens stylesheet'), '7000 B');
-  assert.equal(limitOf('page with ki-button: core and ki-button sheets'), '8373 B');
-  assert.equal(limitOf('ten-component page: core and their sheets'), '11479 B');
+  assert.equal(limitOf('core tokens stylesheet'), `${tokenSheets.core} B`);
+  assert.equal(
+    limitOf('page with ki-button: core and ki-button sheets'),
+    `${tokenSheets.buttonPage} B`,
+  );
+  assert.equal(
+    limitOf('ten-component page: core and their sheets'),
+    `${tokenSheets.tenComponentPage} B`,
+  );
   const tagEntries = entries.filter((entry) => entry.name.startsWith('tag sheet '));
   assert.deepEqual(
     tagEntries.map((entry) => entry.name),
