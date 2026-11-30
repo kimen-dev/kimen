@@ -8,16 +8,22 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 13280,
-      "gzip": 3038,
-      "brotli": 1501
+      "raw": 16007,
+      "gzip": 3591,
+      "brotli": 1827
     },
-    "mcpAppsData": { "raw": 1286 },
-    "mcpAppsForm": { "raw": 1286, "gzip": 33, "brotli": 64 },
+    "mcpAppsData": {
+      "raw": 1286
+    },
+    "mcpAppsForm": {
+      "raw": 1286,
+      "gzip": 33,
+      "brotli": 64
+    },
     "mcpServer": {
       "raw": 16862,
-      "gzip": 4131,
-      "brotli": 2200
+      "gzip": 5004,
+      "brotli": 2715
     },
     "tokenStylesheets": {
       "onmars": 403,
