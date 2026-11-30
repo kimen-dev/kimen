@@ -329,7 +329,7 @@ it('S14 follows the authored destination with only the authored attributes and c
 
 it('S15 gives the authored anchor one visible keyboard stop', async () => {
   fixture.innerHTML = `<input aria-label="Before link">
-    <ki-link><a href="#catalog">Catalog contract</a></ki-link>
+    <ki-link href="#wrong"><a href="#catalog">Catalog contract</a></ki-link>
     <input aria-label="After link">`;
   const native = fixture.querySelector('ki-link > a');
   await expect.poll(() => native?.assignedSlot).toBeInstanceOf(HTMLSlotElement);
@@ -356,12 +356,13 @@ it.for(['light', 'dark', 'more contrast'])(
         await expect.poll(() => matchMedia('(prefers-contrast: more)').matches).toBe(true);
       }
       fixture.innerHTML =
-        '<p>Read the <ki-link id="native-link"><a href="/docs/catalog">Catalog <strong>contract</strong></a></ki-link>.</p>';
+        '<p>Read the <ki-link id="native-link" href="#wrong"><a href="/docs/catalog">Catalog <strong>contract</strong></a></ki-link>.</p>';
       await expect
         .poll(() => fixture.querySelector('a')?.assignedSlot)
         .toBeInstanceOf(HTMLSlotElement);
       const tree = await nativeLinkCommands.ariaSnapshot('#native-link');
-      expect(tree.match(/\blink "Catalog contract"/gu)).toHaveLength(1);
+      expect(tree.match(/^\s*- link\b/gmu)).toHaveLength(1);
+      expect(tree).toContain('link "Catalog contract"');
       await expect
         .element(page.getByRole('link', { name: 'Catalog contract', exact: true }))
         .toBeVisible();
