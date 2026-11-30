@@ -257,16 +257,14 @@ it('S8 keeps authored native links and a functional skip target in an unenhanced
   const frame = document.createElement('iframe');
   frame.title = 'Static application';
   frame.sandbox.add('allow-same-origin');
-  const html = `<!doctype html><html lang="en"><title>Workspace</title>
+  // Resolve the authored fragment in the sandboxed document, not the runner's URL.
+  frame.srcdoc = `<!doctype html><html lang="en"><title>Workspace</title><base href="about:srcdoc">
     <ki-app-shell>
       <a slot="skip" href="#content">Skip to content</a>
       <header slot="header">Workspace</header>
       <nav slot="nav" aria-label="Routes"><a href="#runs">Runs</a></nav>
       <main id="content" tabindex="-1"><h1>Overview</h1><section id="runs">Runs</section></main>
-    </ki-app-shell>`;
-  // A standalone document URL makes fragment links local to this test page.
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-  frame.src = url;
+    </ki-app-shell></html>`;
   const loaded = new Promise<void>((resolve) => {
     frame.addEventListener(
       'load',
@@ -279,13 +277,14 @@ it('S8 keeps authored native links and a functional skip target in an unenhanced
   try {
     fixture.append(frame);
     await loaded;
-    const doc = frame.contentDocument;
-    expect(doc?.querySelector('ki-app-shell')?.shadowRoot).toBeNull();
-    doc?.querySelector<HTMLAnchorElement>('[slot="skip"]')?.click();
-    await expect.poll(() => doc?.activeElement?.id).toBe('content');
-    expect(doc?.querySelector('nav > a')?.getAttribute('href')).toBe('#runs');
+    expect(frame.contentWindow?.customElements.get('ki-app-shell')).toBeUndefined();
+    const app = page.frameLocator(page.getByTitle(frame.title));
+    await expect.element(app.getByRole('link', { name: 'Runs' })).toHaveAttribute('href', '#runs');
+    await app.getByRole('link', { name: 'Skip to content' }).click();
+    await expect.poll(() => frame.contentWindow?.location.hash).toBe('#content');
+    await expect.poll(() => frame.contentDocument?.activeElement?.id).toBe('content');
   } finally {
-    URL.revokeObjectURL(url);
+    frame.remove();
   }
 });
 
