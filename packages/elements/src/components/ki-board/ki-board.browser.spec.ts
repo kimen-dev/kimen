@@ -1,9 +1,21 @@
 // @spec:233-ki-board
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
+
+interface Point {
+  x: number;
+  y: number;
+}
+const browser = commands as unknown as {
+  pressAndReleasePointer(
+    start: Point,
+    end: Point,
+    whilePressed?: { key?: string; milliseconds?: number },
+  ): Promise<void>;
+};
 
 const fixture = document.createElement('main');
 const styles = document.createElement('style');
@@ -39,24 +51,103 @@ async function pickUp() {
 
 const destination = { id: 'plan', from: 'todo', to: 'doing', index: 1 };
 
-it('S1: dragging a card requests an ordered move without moving the card', async () => {
+function point(target: Element, y = 0.5): Point {
+  const box = target.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height * y };
+}
+
+async function dragPlan(end: Point, whilePressed?: { key?: string; milliseconds?: number }) {
+  const handle = page.getByRole('button', { name: 'Move Plan' });
+  await expect.element(handle).toBeVisible();
+  await browser.pressAndReleasePointer(point(handle.element()), end, whilePressed);
+}
+
+it('S1: dragging a card requests one ordered move without moving the card', async () => {
   const element = board();
   const requests = vi.fn<(event: Event) => void>();
   element.addEventListener('ki-card-move', requests);
-  const handle = page.getByRole('button', { name: 'Move Plan' });
-  await expect.element(handle).toBeVisible();
-  const build = fixture.querySelector('#build');
-  if (!build) throw new Error('Missing Build card');
-  const target = build.getBoundingClientRect();
-  await userEvent.pointer([
-    { target: handle, keys: '[MouseLeft>]' },
-    { target: build, coords: { x: target.width / 2, y: target.height - 2 }, keys: '[/MouseLeft]' },
-  ]);
-  expect((requests.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail).toEqual(
-    destination,
-  );
+  const build = page.getByRole('button', { name: 'Move Build' });
+  await expect.element(build).toBeVisible();
+  const card = fixture.querySelector('#build');
+  if (!card) throw new Error('Missing Build card');
+  await dragPlan(point(card, 0.9));
+  expect(requests).toHaveBeenCalledTimes(1);
+  expect((requests.mock.calls[0]?.[0] as CustomEvent<unknown>).detail).toEqual(destination);
   expect(fixture.querySelector('#todo > #plan')).toBeTruthy();
 });
+
+it('S3: Escape releases pointer capture and cancels an active drag', async () => {
+  const element = board();
+  const requests = vi.fn();
+  const captureLost = vi.fn();
+  element.addEventListener('ki-card-move', requests);
+  const grip = page.getByRole('button', { name: 'Move Plan' });
+  await expect.element(grip).toBeVisible();
+  grip.element().addEventListener('lostpointercapture', captureLost);
+  await expect.element(page.getByRole('button', { name: 'Move Build' })).toBeVisible();
+  const build = fixture.querySelector('#build');
+  if (!build) throw new Error('Missing Build card');
+  await dragPlan(point(build, 0.9), { key: 'Escape' });
+  expect(requests).not.toHaveBeenCalled();
+  expect(captureLost).toHaveBeenCalledTimes(1);
+  await expect.element(page.getByRole('status')).toHaveTextContent('Move cancelled: Plan');
+});
+
+it('S8: does not drop into the clipped part of a lane', async () => {
+  const element = board();
+  const sheet = document.createElement('style');
+  sheet.textContent = 'ki-board::part(lanes) { block-size: 90px; }';
+  fixture.prepend(sheet);
+  const requests = vi.fn();
+  element.addEventListener('ki-card-move', requests);
+  await expect.element(page.getByRole('button', { name: 'Move Build' })).toBeVisible();
+  const lane = fixture.querySelector('#doing');
+  const viewport = element.shadowRoot?.querySelector('[part="lanes"]');
+  if (!lane || !viewport) throw new Error('Missing lane viewport');
+  const end = { ...point(lane), y: viewport.getBoundingClientRect().bottom + 12 };
+  expect(end.y).toBeLessThan(lane.getBoundingClientRect().bottom);
+  await dragPlan(end);
+  expect(requests).not.toHaveBeenCalled();
+});
+
+it.each(['lanes', 'ancestor'])(
+  'S9: scrolls %s vertically when a drag holds at its edge',
+  async (kind) => {
+    const element = board();
+    fixture
+      .querySelector('#doing')
+      ?.insertAdjacentHTML(
+        'beforeend',
+        Array.from(
+          { length: 8 },
+          (_, index) => `<ki-board-card>Item ${String(index)}</ki-board-card>`,
+        ).join(''),
+      );
+    const sheet = document.createElement('style');
+    sheet.textContent =
+      kind === 'lanes'
+        ? 'ki-board::part(lanes) { block-size: 120px; }'
+        : '.board-scroll { block-size: 120px; overflow: auto; }';
+    fixture.prepend(sheet);
+    const outer = document.createElement('div');
+    outer.className = 'board-scroll';
+    if (kind === 'ancestor') {
+      fixture.append(outer);
+      outer.append(element);
+    }
+    await expect.element(page.getByRole('button', { name: 'Move Build' })).toBeVisible();
+    const scroller = kind === 'lanes' ? element.shadowRoot?.querySelector('[part="lanes"]') : outer;
+    const lane = fixture.querySelector('#doing');
+    if (!lane || !scroller) throw new Error('Missing lane viewport');
+    await dragPlan(
+      { ...point(lane), y: scroller.getBoundingClientRect().bottom - 4 },
+      {
+        milliseconds: 300,
+      },
+    );
+    expect(scroller.scrollTop).toBeGreaterThan(0);
+  },
+);
 
 it('S2: the keyboard requests the same destination and announces it', async () => {
   const element = board();
@@ -83,16 +174,33 @@ it('S3: Escape cancels the proposed move', async () => {
   await expect.element(page.getByRole('status')).toHaveTextContent('Move cancelled: Plan');
 });
 
-it('S4: the move menu requests the selected insertion point', async () => {
-  const element = board();
-  const requests = vi.fn<(event: Event) => void>();
-  element.addEventListener('ki-card-move', requests);
-  await page.getByRole('button', { name: 'Move to: Plan' }).click();
-  await page.getByRole('button', { name: 'Doing, position 2' }).click();
-  expect((requests.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail).toEqual(
-    destination,
-  );
-});
+it.each(['pointer', 'keyboard'])(
+  'S4: %s can choose an insertion point from the move menu',
+  async (input) => {
+    const element = board();
+    const requests = vi.fn<(event: Event) => void>();
+    element.addEventListener('ki-card-move', requests);
+    const trigger = page.getByRole('button', { name: 'Move to: Plan' });
+    const choice = page.getByRole('button', { name: 'Doing, position 2' });
+    if (input === 'keyboard') {
+      await expect.element(trigger).toBeVisible();
+      (trigger.element() as HTMLElement).focus();
+      await userEvent.keyboard('[Enter]');
+      await expect.element(choice).toBeVisible();
+      const first = page.getByRole('button', { name: 'Doing, position 1' });
+      if (trigger.element().matches(':focus')) await userEvent.keyboard('[Tab]');
+      await expect.element(first).toHaveFocus();
+      await userEvent.keyboard('[Tab]');
+      await expect.element(choice).toHaveFocus();
+      await userEvent.keyboard('[Enter]');
+    } else {
+      await trigger.click();
+      await choice.click();
+    }
+    expect(requests).toHaveBeenCalledTimes(1);
+    expect((requests.mock.calls[0]?.[0] as CustomEvent<unknown>).detail).toEqual(destination);
+  },
+);
 
 it('S5: an over-limit lane exposes its count, limit and state', async () => {
   board();
@@ -112,17 +220,66 @@ it('S6: the lane surface follows its component token', async () => {
   expect(getComputedStyle(lane.element()).backgroundColor).toBe('rgb(225, 228, 230)');
 });
 
-it('S7: host confirmation displays the new order and returns focus', async () => {
+it.each([false, true])(
+  'S7: delayed host confirmation uses the requested insertion index (focus moved: %s)',
+  async (moveFocus) => {
+    fixture.innerHTML = '<input aria-label="Outside board"><ki-board label="Sprint"></ki-board>';
+    const element = fixture.querySelector('ki-board');
+    const outside = page.getByRole('textbox', { name: 'Outside board' });
+    if (!element) throw new Error('Missing board');
+    element.columns = [
+      { id: 'todo', label: 'To do' },
+      { id: 'doing', label: 'Doing' },
+    ];
+    const plan = { id: 'plan', title: 'Plan', column: 'todo' };
+    const doing = [
+      { id: 'build', title: 'Build', column: 'doing' },
+      { id: 'test', title: 'Test', column: 'doing' },
+    ];
+    element.cards = [plan, ...doing];
+    const requests = vi.fn<(event: Event) => void>();
+    element.addEventListener('ki-card-move', requests);
+    const grip = page.getByRole('button', { name: 'Move Plan' });
+    await pickUp();
+    await userEvent.keyboard(' ');
+    expect(requests).toHaveBeenCalledTimes(1);
+    const requested = (requests.mock.calls[0]?.[0] as CustomEvent<typeof destination>).detail;
+    expect(requested).toEqual(destination);
+    await expect.element(grip).toHaveFocus();
+    // Let the pre-confirmation render and animation frames finish.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      }),
+    );
+    if (moveFocus) (outside.element() as HTMLElement).focus();
+    const confirmed = [...doing];
+    confirmed.splice(requested.index, 0, { ...plan, column: requested.to });
+    element.cards = confirmed;
+    const order = () =>
+      Array.from(
+        element.shadowRoot?.querySelectorAll(
+          'ki-board-column[column-id="doing"] > ki-board-card',
+        ) ?? [],
+        (card) => card.getAttribute('card-id'),
+      );
+    await expect.poll(order).toEqual(['build', 'plan', 'test']);
+    await expect.element(moveFocus ? outside : grip).toHaveFocus();
+  },
+);
+
+it('S3: Escape scrolls the original grip back into view', async () => {
   const element = board();
-  element.addEventListener('ki-card-move', () => {
-    const plan = fixture.querySelector('#plan');
-    if (plan) fixture.querySelector('#doing')?.append(plan);
-  });
+  element.style.inlineSize = '240px';
+  const grip = page.getByRole('button', { name: 'Move Plan' });
   await pickUp();
-  await userEvent.keyboard(' ');
-  expect(Array.from(fixture.querySelector('#doing')?.children ?? [], (card) => card.id)).toEqual([
-    'build',
-    'plan',
-  ]);
-  await expect.element(page.getByRole('button', { name: 'Move Plan' })).toHaveFocus();
+  const lanes = element.shadowRoot?.querySelector('[part="lanes"]');
+  if (!lanes) throw new Error('Missing lanes');
+  expect(lanes.scrollLeft).toBeGreaterThan(0);
+  await userEvent.keyboard('[Escape]');
+  const origin = grip.element().getBoundingClientRect();
+  expect(origin.left).toBeGreaterThanOrEqual(lanes.getBoundingClientRect().left);
+  await expect.element(grip).toHaveFocus();
 });

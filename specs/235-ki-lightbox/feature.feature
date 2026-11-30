@@ -50,3 +50,29 @@ Feature: ki-lightbox shows an image gallery in a modal
     Given the gallery displays Coast
     When the person inspects Download image
     Then the download targets the Coast source
+
+  # S9
+  Scenario: An application reopens the viewer immediately after closing it
+    Given the viewer displays Dunes
+    When the application closes the viewer and then opens Coast
+    Then Coast remains open in the modal
+
+  # S10
+  Scenario: Mouse dragging pans a zoomed image
+    Given the viewer has magnified Dunes
+    When the person drags the image with a mouse
+    Then the stage reveals another part of Dunes
+    And Dunes remains the active image
+
+  # S11
+  Scenario: A thumbnail activates only a valid gallery item
+    Given Coast is a thumbnail with an item ID
+    When the application adds a gallery with that item ID
+    Then Coast becomes a viewer invoker
+
+  # S12
+  Scenario: A small thumbnail keeps its frame and a usable button
+    Given Coast has a 32 pixel wide 16:9 frame
+    When Coast becomes a viewer invoker
+    Then the frame remains 16:9
+    And the button reaches the minimum pointer target size

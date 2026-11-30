@@ -65,9 +65,13 @@ export class KiBoardColumn {
       <section part="lane" aria-label={this.label || undefined}>
         <header>
           <span part="heading">{this.label}</span>
-          <span part="count" data-over={over ? '' : undefined}>
-            {label}
-          </span>
+          {over ? (
+            <ki-badge part="count" size="xs" tone="danger">
+              {label}
+            </ki-badge>
+          ) : (
+            <span part="count">{label}</span>
+          )}
           {this.addable && (
             <ki-icon-button
               size="xs"

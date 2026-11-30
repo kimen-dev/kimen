@@ -39,3 +39,23 @@ Feature: ki-calendar shows scheduled events
     Given the calendar shows the week containing November 18
     When the person selects Day
     Then the calendar shows November 18 alone
+
+  # S7
+  Scenario: The exclusive end precedes a day without a midnight
+    Given Release ends at the first instant of November 4 in São Paulo
+    When the calendar groups the scheduled events by day
+    Then Release appears on November 3 only
+
+  # S8
+  Scenario: Overnight events show local timing and calendar names
+    Given Engineering and Operations each have an On call event ending at 02:00
+    When the person reads the events on their second day
+    Then each event shows that it continues until 02:00
+    And the calendar name distinguishes the two events
+
+  # S9
+  Scenario: The keyboard reaches overflow from the day cell
+    Given November 18 has focus and contains additional events
+    When the person enters the day's event actions
+    Then the overflow is reachable with the arrow keys
+    And Escape restores focus to the day cell

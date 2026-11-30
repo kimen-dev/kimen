@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+// @spec:234-ki-calendar
+import { describe, expect, it, vi } from 'vitest';
 import { calendarPeriod, eventsInDay, parseCalendarEvent } from './ki-calendar.dates';
 
 describe('calendar periods', () => {
@@ -37,4 +38,30 @@ describe('calendar events', () => {
       parseCalendarEvent({ id: '1', title: 'Release', start: '2026-11-19' })?.time,
     ).toBeUndefined();
   });
+});
+
+it('S7: excludes an end at the first instant of a day whose midnight was skipped', () => {
+  vi.stubEnv('TZ', 'America/Sao_Paulo');
+  try {
+    expect(new Date('2018-11-04T01:00:00-02:00').getHours()).toBe(1);
+    const event = parseCalendarEvent({
+      id: 'release',
+      title: 'Release',
+      start: '2018-11-03T23:00:00-03:00',
+      end: '2018-11-04T01:00:00-02:00',
+    });
+    if (!event) throw new Error('Expected the timed event to be valid');
+    expect(eventsInDay([event], '2018-11-03')).toHaveLength(1);
+    expect(eventsInDay([event], '2018-11-04')).toHaveLength(0);
+    expect(
+      parseCalendarEvent({
+        id: 'maintenance',
+        title: 'Maintenance',
+        start: '2018-11-03',
+        end: '2018-11-04',
+      })?.last,
+    ).toBe('2018-11-03');
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

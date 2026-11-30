@@ -1,0 +1,14 @@
+{
+  "ki": {
+    "calendar": {
+      "radius": {
+        "$value": "{ki.radius.component.md}",
+        "$description": "Grid corner."
+      },
+      "series-2": {
+        "$value": "{ki.text.primary-high-em}",
+        "$description": "Event series 2."
+      }
+    }
+  }
+}

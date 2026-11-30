@@ -10,7 +10,7 @@
         "$description": "Calendar text."
       },
       "radius": {
-        "$value": "{ki.radius.component.md}",
+        "$value": "{ki.radius.component.xl}",
         "$description": "Grid corner."
       },
       "line-color": {
@@ -38,7 +38,7 @@
         "$description": "Event series 1."
       },
       "series-2": {
-        "$value": "{ki.text.primary-high-em}",
+        "$value": "{ki.text.high-em}",
         "$description": "Event series 2."
       },
       "series-3": {

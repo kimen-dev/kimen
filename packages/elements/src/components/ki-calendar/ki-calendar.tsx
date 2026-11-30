@@ -110,6 +110,12 @@ export class KiCalendar {
   /** Localized name of an all-day event. */
   @Prop() allDayLabel = 'All day';
 
+  /** Localized timing for an event continuing through this day. */
+  @Prop() continuesLabel = 'Continues';
+
+  /** Localized timing for an event ending on this day. Supply {time}. */
+  @Prop() continuesUntilLabel = 'Continues until {time}';
+
   /** Reports the chosen event ID. */
   @Event({ eventName: 'ki-event-activate', bubbles: true, composed: true, cancelable: false })
   kiEventActivate!: EventEmitter<{ id: string }>;
@@ -190,15 +196,12 @@ export class KiCalendar {
     const cell = event.currentTarget as HTMLElement;
     const day = cell.dataset.date;
     if (!day || event.defaultPrevented) return;
-    if (event.key === 'Escape' && event.target !== cell) {
-      if (cell.querySelector('ki-popover[open]')) return;
-      event.preventDefault();
-      cell.focus();
+    if (event.target !== cell) {
+      this.keyAction(event, cell);
       return;
     }
-    if (event.target !== cell) return;
     if (event.key === 'Enter' || event.key === 'F2') {
-      const action = cell.querySelector<HTMLElement>('button');
+      const action = cell.querySelector<HTMLButtonElement>(':scope > button');
       if (action) {
         event.preventDefault();
         action.focus();
@@ -223,13 +226,48 @@ export class KiCalendar {
     }
   };
 
+  private keyAction(event: KeyboardEvent, cell: HTMLElement): void {
+    const active = event.target;
+    if (!(active instanceof HTMLButtonElement)) return;
+    const popover = cell.querySelector('ki-popover');
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (popover?.open) popover.open = false;
+      cell.focus();
+      return;
+    }
+    const direction = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    if (!direction) return;
+    const buttons = Array.from(
+      cell.querySelectorAll<HTMLButtonElement>(
+        popover?.contains(active) ? '.overflow > button' : ':scope > button',
+      ),
+    );
+    const index = buttons.indexOf(active);
+    if (index < 0) return;
+    event.preventDefault();
+    buttons[index + direction]?.focus();
+  }
+
+  private eventTiming(event: ParsedEvents[number], day: string, time: Intl.DateTimeFormat): string {
+    if (!event.time) return this.allDayLabel;
+    if (event.first === day) return time.format(event.time);
+    if (event.endTime && todayDate(event.endTime) === day) {
+      return this.continuesUntilLabel.replaceAll('{time}', time.format(event.endTime));
+    }
+    return this.continuesLabel;
+  }
+
   private eventButton(
     event: ParsedEvents[number],
+    day: string,
     time: Intl.DateTimeFormat,
-    tabIndex: number,
     anchor?: string,
   ) {
     const { id, title, calendar } = event;
+    const name = [title, this.eventTiming(event, day, time), calendar?.trim()]
+      .filter(Boolean)
+      .join(', ');
     let series = 0;
     for (const char of calendar ?? '') series = (series + (char.codePointAt(0) ?? 0)) % seriesCount;
     return (
@@ -238,8 +276,7 @@ export class KiCalendar {
         type="button"
         part="event"
         class="action"
-        tabIndex={tabIndex}
-        aria-label={`${title}, ${event.time ? time.format(event.time) : this.allDayLabel}`}
+        tabIndex={-1}
         onKeyDown={startKeyboardPress}
         onKeyUp={releaseKeyboardPress}
         onBlur={endKeyboardPress}
@@ -255,7 +292,7 @@ export class KiCalendar {
         }}
       >
         <span class="dot" data-series={series} aria-hidden="true" />
-        <span>{title}</span>
+        <span>{name}</span>
       </button>
     );
   }
@@ -286,28 +323,38 @@ export class KiCalendar {
         key={day}
         aria-current={current ? 'date' : undefined}
         tabIndex={tabIndex}
+        aria-keyshortcuts={shown.length ? 'Enter F2' : undefined}
         onKeyDown={this.keyDay}
       >
         <span part="day" aria-hidden="true">
           {formats.day.format(date)}
         </span>
-        {shown.map((event) => this.eventButton(event, time, tabIndex))}
+        {shown.map((event) => this.eventButton(event, day, time))}
         {remaining.length > 0 && [
           <button
             key="more"
             class="action more"
             id={id}
             type="button"
-            tabIndex={tabIndex}
+            tabIndex={-1}
             onKeyDown={startKeyboardPress}
             onKeyUp={releaseKeyboardPress}
             onBlur={endKeyboardPress}
           >
             {more}
           </button>,
-          <ki-popover key="popover" for={id} label={name}>
+          <ki-popover
+            key="popover"
+            for={id}
+            label={name}
+            onKi-open={(event) => {
+              (event.currentTarget as HTMLKiPopoverElement)
+                .querySelector<HTMLButtonElement>('.overflow > button')
+                ?.focus();
+            }}
+          >
             <div class="overflow">
-              {remaining.map((event) => this.eventButton(event, time, 0, id))}
+              {remaining.map((event) => this.eventButton(event, day, time, id))}
             </div>
           </ki-popover>,
         ]}

@@ -11,9 +11,20 @@ type Story = StoryObj;
 
 const viewer = (open: boolean, single: boolean) => (
   <div>
-    <ki-image src={hills} alt="Low green hills" lightbox="gallery" ratio="16:9" />
+    <ki-image
+      src={hills}
+      alt="Low green hills"
+      lightbox="gallery"
+      lightboxItem="hills"
+      ratio="16:9"
+    />
     <ki-lightbox id="gallery" open={open}>
-      <ki-lightbox-item src={hills} alt="Low green hills" caption="View from the ridge" />
+      <ki-lightbox-item
+        id="hills"
+        src={hills}
+        alt="Low green hills"
+        caption="View from the ridge"
+      />
       {!single && <ki-lightbox-item src={coast} alt="Wide coastal view" />}
     </ki-lightbox>
   </div>

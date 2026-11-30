@@ -9,11 +9,6 @@
         "$value": "{ki.radius.component.md}",
         "$description": "Image stage corner."
       },
-      "floating-shadow": {
-        "$value": "{ki.elevation.e4}",
-        "$description": "Image stage elevation.",
-        "$type": "shadow"
-      },
       "max-inline": {
         "$value": "{ki.size.surface.xl}",
         "$description": "Maximum viewer width."

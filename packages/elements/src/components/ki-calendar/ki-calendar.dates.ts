@@ -12,6 +12,7 @@ interface ParsedCalendarEvent extends KiCalendarEventData {
   first: string;
   last: string;
   time: Date | undefined;
+  endTime?: Date | undefined;
 }
 
 function shiftDays(date: string, count: number): string {
@@ -82,14 +83,9 @@ export function parseCalendarEvent(event: KiCalendarEventData): ParsedCalendarEv
   const endTime = timestamp(event.end);
   const endDate = endTime ? todayDate(endTime) : isoDate(event.end);
   if (!endDate || endDate < first || (time && endTime && endTime <= time)) return undefined;
-  const excludesLastDay =
-    !endTime ||
-    (endTime.getHours() === 0 &&
-      endTime.getMinutes() === 0 &&
-      endTime.getSeconds() === 0 &&
-      endTime.getMilliseconds() === 0);
-  const last = excludesLastDay ? shiftDays(endDate, -1) : endDate;
-  return last < first ? undefined : { ...event, first, last, time };
+  // The local day can begin after 00:00 when an offset changes at midnight.
+  const last = endTime ? todayDate(new Date(endTime.getTime() - 1)) : shiftDays(endDate, -1);
+  return last < first ? undefined : { ...event, first, last, time, endTime };
 }
 
 export function eventsInDay(events: ParsedCalendarEvent[], day: string): ParsedCalendarEvent[] {

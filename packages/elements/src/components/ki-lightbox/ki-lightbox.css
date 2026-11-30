@@ -47,7 +47,6 @@ ki-dialog {
   overflow: hidden;
   border-radius: var(--ki-lightbox-stage-radius);
   background: var(--ki-lightbox-stage-bg);
-  box-shadow: var(--ki-lightbox-floating-shadow);
   touch-action: pan-y;
 }
 
@@ -68,6 +67,16 @@ ki-dialog {
   padding: var(--ki-focus-ring-width);
 }
 
+@media (pointer: fine) {
+  [part="stage"][data-zoomed] {
+    cursor: grab;
+  }
+
+  [part="stage"][data-zoomed]:active {
+    cursor: grabbing;
+  }
+}
+
 .thumbnail,
 .download {
   display: grid;
@@ -84,11 +93,13 @@ ki-dialog {
 .download {
   inline-size: var(--ki-icon-button-sm-size);
   block-size: var(--ki-icon-button-sm-size);
-  background: var(--ki-button-secondary-neutral-rest-bg);
+  background: var(--ki-button-quaternary-neutral-rest-bg);
 }
 
 .thumbnail {
   inline-size: var(--ki-lightbox-thumb-size);
+  min-block-size: max(var(--ki-lightbox-thumb-size), var(--ki-density-target-min));
+  border-radius: var(--ki-button-md-radius);
   overflow: hidden;
   background: transparent;
 }
@@ -107,8 +118,14 @@ ki-dialog {
   inline-size: 200%;
 }
 
+.thumbnail:hover,
 .download:hover {
-  background: var(--ki-button-secondary-neutral-hover-bg);
+  background: var(--ki-button-quaternary-neutral-hover-bg);
+}
+
+.thumbnail:is(:active, [data-ki-pressed]),
+.download:active {
+  background: var(--ki-button-quaternary-neutral-active-bg);
 }
 
 .thumbnail[aria-current] {
@@ -126,7 +143,9 @@ ki-dialog {
 @media (prefers-reduced-motion: no-preference) {
   .thumbnail,
   .download {
-    transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
   }
 
   .thumbnail:is(:active, [data-ki-pressed]),

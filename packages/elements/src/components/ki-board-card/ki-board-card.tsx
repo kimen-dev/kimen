@@ -85,7 +85,7 @@ export class KiBoardCard {
             onKeyUp={releaseKeyboardPress}
             onBlur={endKeyboardPress}
           >
-            <ki-icon name="grip-vertical" size="sm" />
+            <ki-icon name="grip-vertical" size="inherit" />
           </button>
           <div class="content">
             {this.heading && <span part="heading">{this.heading}</span>}

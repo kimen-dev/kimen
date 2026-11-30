@@ -25,8 +25,11 @@ import {
 } from '../../utils/keyboard-press';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import { offendingScheme } from '../../utils/url-scheme';
+import { lightboxItemsChange, readLightboxItems } from './ki-lightbox.items';
 
 export interface KiLightboxImage {
+  /** Stable item ID when the image is referenced by a thumbnail invoker. */
+  id?: string;
   src: string;
   alt: string;
   caption?: string | undefined;
@@ -87,14 +90,17 @@ export class KiLightbox {
   kiImageChange!: EventEmitter<{ index: number }>;
 
   @State() private declarations: KiLightboxImage[] = [];
-  @State() private inferred: KiLightboxImage[] = [];
   @State() private zoomed = false;
 
   private observer?: MutationObserver;
   private dialog: HTMLKiDialogElement | undefined;
   private stage: HTMLDivElement | undefined;
   private invoker: HTMLElement | undefined;
-  private swipe: { id: number; x: number; y: number } | undefined;
+  private dialogKey = 0;
+  private retiredDialog: HTMLKiDialogElement | undefined;
+  private gesture:
+    | { id: number; x: number; y: number; pan?: { left: number; top: number } }
+    | undefined;
 
   connectedCallback(): void {
     this.observer = new MutationObserver(this.readDeclarations);
@@ -102,14 +108,14 @@ export class KiLightbox {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['src', 'alt', 'caption'],
+      attributeFilter: ['id', 'src', 'alt', 'caption'],
     });
     this.readDeclarations();
   }
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
-    this.swipe = undefined;
+    this.clearGesture();
     this.invoker = undefined;
   }
 
@@ -117,7 +123,7 @@ export class KiLightbox {
   @Watch('open')
   protected resetZoom(): void {
     this.zoomed = false;
-    this.swipe = undefined;
+    this.clearGesture();
     if (this.stage) {
       this.stage.scrollLeft = 0;
       this.stage.scrollTop = 0;
@@ -128,6 +134,7 @@ export class KiLightbox {
   @Method()
   show(index = this.index, invoker?: HTMLElement): Promise<void> {
     if (!this.open) this.invoker = invoker;
+    if (!this.items) this.readDeclarations();
     this.index = this.normalizedIndex(this.images.length, index);
     this.open = true;
     return Promise.resolve();
@@ -135,53 +142,29 @@ export class KiLightbox {
 
   /** Dismiss the viewer and return focus. */
   @Method()
-  hide(): Promise<void> {
-    if (this.dialog?.open) return this.dialog.close();
+  async hide(): Promise<void> {
+    const dialog = this.dialog;
     this.open = false;
-    return Promise.resolve();
+    if (dialog?.open) {
+      // Its native close event is queued. A new opening owns a fresh dialog.
+      this.retiredDialog = dialog;
+      this.dialogKey += 1;
+      await dialog.close();
+    }
+    this.restoreFocus();
   }
 
-  @Listen('ki-lightbox-invoke')
-  protected openImage(
-    event: CustomEvent<{ source: HTMLKiImageElement; invoker: HTMLElement }>,
-  ): void {
-    if (event.target !== this.host) return;
-    const source = event.detail.source;
-    if (!this.items && this.declarations.length === 0) {
-      const root = this.host.getRootNode();
-      if (!(root instanceof Document || root instanceof ShadowRoot)) return;
-      this.inferred = Array.from(root.querySelectorAll<HTMLKiImageElement>('ki-image[lightbox]'))
-        .filter(
-          (image) =>
-            image.getAttribute('lightbox') === this.host.id &&
-            !image.decorative &&
-            image.src &&
-            image.alt?.trim(),
-        )
-        .map((image) => ({
-          src: image.src,
-          alt: image.alt ?? '',
-          caption: (image.querySelector('[slot="caption"]')?.textContent ?? '').trim(),
-        }));
-    }
-    const exact = this.images.findIndex(({ src, alt }) => src === source.src && alt === source.alt);
-    const index = exact >= 0 ? exact : this.images.findIndex(({ src }) => src === source.src);
-    if (index >= 0) void this.show(index, event.detail.invoker);
+  @Watch('items')
+  protected itemsChanged(): void {
+    this.host.dispatchEvent(new CustomEvent(lightboxItemsChange));
   }
 
   private readDeclarations = (): void => {
-    this.declarations = Array.from(
-      this.host.querySelectorAll(':scope > ki-lightbox-item'),
-      (item) => ({
-        src: item.getAttribute('src') ?? '',
-        alt: item.getAttribute('alt') ?? '',
-        caption: item.getAttribute('caption') ?? undefined,
-      }),
-    );
+    this.declarations = readLightboxItems(this.host);
   };
 
   private get images(): KiLightboxImage[] {
-    return this.items ?? (this.declarations.length ? this.declarations : this.inferred);
+    return this.items ?? this.declarations;
   }
 
   private normalizedIndex(length: number, index = this.index): number {
@@ -197,18 +180,20 @@ export class KiLightbox {
   }
 
   private closed = (event: CustomEvent): void => {
-    if (event.target !== this.dialog) return;
     event.stopPropagation();
-    // Escape and backdrop report a cancelable request before the native close.
-    // Wait until ki-dialog has applied it and restored native focus.
-    requestAnimationFrame(() => {
-      if (this.dialog?.open) return;
-      this.open = false;
-      const invoker = this.invoker;
-      this.invoker = undefined;
-      if (invoker?.isConnected) focusThroughShadow(invoker);
-    });
+    if (event.target !== this.dialog || event.target === this.retiredDialog || this.dialog.open) {
+      return;
+    }
+    this.open = false;
+    this.restoreFocus();
   };
+
+  private restoreFocus(): void {
+    if (this.open) return;
+    const invoker = this.invoker;
+    this.invoker = undefined;
+    if (invoker?.isConnected) focusThroughShadow(invoker);
+  }
 
   private get rtl(): boolean {
     return getComputedStyle(this.host).direction === 'rtl';
@@ -223,11 +208,11 @@ export class KiLightbox {
       !event.composedPath().includes(this.dialog)
     )
       return;
+    if (this.zoomed && event.composedPath()[0] === this.stage) return;
     const current = this.normalizedIndex(this.images.length);
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowRight':
-        if (this.zoomed && event.composedPath()[0] === this.stage) return;
         this.select(current + ((event.key === 'ArrowRight') !== this.rtl ? 1 : -1));
         break;
       case 'Home':
@@ -242,20 +227,47 @@ export class KiLightbox {
     event.preventDefault();
   }
 
-  private startSwipe = (event: PointerEvent): void => {
-    if (this.zoomed || !event.isPrimary || event.button !== 0) return;
-    this.swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    if (event.isTrusted) this.stage?.setPointerCapture(event.pointerId);
+  private clearGesture(): void {
+    const gesture = this.gesture;
+    this.gesture = undefined;
+    if (gesture && this.stage?.hasPointerCapture(gesture.id)) {
+      this.stage.releasePointerCapture(gesture.id);
+    }
+  }
+
+  private startGesture = (event: PointerEvent): void => {
+    const stage = this.stage;
+    if (!stage || this.gesture || !event.isPrimary || event.button !== 0) return;
+    if (this.zoomed && event.pointerType !== 'mouse') return;
+    this.gesture = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      ...(this.zoomed ? { pan: { left: stage.scrollLeft, top: stage.scrollTop } } : {}),
+    };
+    if (event.isTrusted) stage.setPointerCapture(event.pointerId);
   };
 
-  private endSwipe = (event: PointerEvent): void => {
-    const start = this.swipe;
-    if (start?.id !== event.pointerId) return;
-    this.swipe = undefined;
-    const delta = event.clientX - start.x;
-    if (Math.abs(delta) >= 36 && Math.abs(delta) > Math.abs(event.clientY - start.y)) {
+  private moveGesture = (event: PointerEvent): void => {
+    const gesture = this.gesture;
+    if (gesture?.id !== event.pointerId || !gesture.pan || !this.stage) return;
+    this.stage.scrollLeft = gesture.pan.left + gesture.x - event.clientX;
+    this.stage.scrollTop = gesture.pan.top + gesture.y - event.clientY;
+  };
+
+  private endGesture = (event: PointerEvent): void => {
+    const gesture = this.gesture;
+    if (gesture?.id !== event.pointerId) return;
+    this.clearGesture();
+    if (gesture.pan) return;
+    const delta = event.clientX - gesture.x;
+    if (Math.abs(delta) >= 36 && Math.abs(delta) > Math.abs(event.clientY - gesture.y)) {
       this.select(this.normalizedIndex(this.images.length) + (delta < 0 !== this.rtl ? 1 : -1));
     }
+  };
+
+  private cancelGesture = (event: PointerEvent): void => {
+    if (this.gesture?.id === event.pointerId) this.clearGesture();
   };
 
   render() {
@@ -270,11 +282,13 @@ export class KiLightbox {
     const download = image?.src.trim() && offendingScheme(image.src) === null;
     return (
       <ki-dialog
+        key={this.dialogKey}
         open={this.open && Boolean(image)}
         heading={heading}
         onKi-close={this.closed}
         ref={(element) => {
           this.dialog = element;
+          if (element && element !== this.retiredDialog) this.retiredDialog = undefined;
         }}
       >
         {image && this.open && (
@@ -284,8 +298,10 @@ export class KiLightbox {
               <span class="caption">{image.caption}</span>
               <ki-icon-button
                 size="sm"
+                variant="quaternary"
                 label={this.zoomed ? this.zoomOutLabel : this.zoomInLabel}
                 onClick={() => {
+                  this.clearGesture();
                   this.zoomed = !this.zoomed;
                 }}
               >
@@ -298,6 +314,7 @@ export class KiLightbox {
               )}
               <ki-icon-button
                 size="sm"
+                variant="quaternary"
                 label={this.closeLabel}
                 autofocus
                 onClick={() => {
@@ -309,6 +326,7 @@ export class KiLightbox {
             </div>
             <div class="main">
               <ki-icon-button
+                variant="quaternary"
                 label={this.previousLabel}
                 disabled={index === 0}
                 onClick={() => {
@@ -324,13 +342,17 @@ export class KiLightbox {
                 ref={(element) => {
                   this.stage = element;
                 }}
-                onPointerDown={this.startSwipe}
-                onPointerUp={this.endSwipe}
-                onPointerCancel={() => {
-                  this.swipe = undefined;
+                onPointerDown={this.startGesture}
+                onPointerMove={this.moveGesture}
+                onPointerUp={this.endGesture}
+                onPointerCancel={this.cancelGesture}
+                onLostPointerCapture={this.cancelGesture}
+                onDragStart={(event) => {
+                  event.preventDefault();
                 }}
               >
                 <ki-image
+                  key={index}
                   src={image.src}
                   alt={heading}
                   ratio="16:9"
@@ -340,6 +362,7 @@ export class KiLightbox {
                 />
               </div>
               <ki-icon-button
+                variant="quaternary"
                 label={this.nextLabel}
                 disabled={index + 1 === images.length}
                 onClick={() => {

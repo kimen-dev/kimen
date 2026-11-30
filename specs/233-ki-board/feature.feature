@@ -47,3 +47,16 @@ Feature: ki-board moves cards between stages
     When the application confirms the move
     Then Doing displays Build followed by Plan
     And focus returns to Plan's movement control
+
+  # S8
+  Scenario: Releasing outside the visible board cancels a drag
+    Given the bottom of the Doing lane is clipped
+    When the person releases Plan below the visible board
+    Then Plan remains in To do
+    And the board sends no move request
+
+  # S9
+  Scenario: Holding a card at a scroll edge reveals destinations
+    Given Doing extends beyond the bottom of the visible board
+    When the person holds the dragged Plan card near the bottom edge
+    Then more of Doing scrolls into view

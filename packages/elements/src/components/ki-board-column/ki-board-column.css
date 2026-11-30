@@ -15,6 +15,7 @@
   gap: var(--ki-board-lane-gap);
   min-block-size: var(--ki-board-column-min-block);
   padding: var(--ki-board-column-padding);
+  border: var(--ki-control-border-width) solid var(--ki-outline-low-em);
   border-radius: var(--ki-board-column-radius);
   color: var(--ki-board-column-fg);
   background: var(--ki-board-column-bg);
@@ -38,10 +39,6 @@ header {
   color: var(--ki-board-column-count-fg);
   font-size: var(--ki-typography-size-caption-1);
   font-variant-numeric: tabular-nums;
-}
-
-[part="count"][data-over] {
-  color: var(--ki-board-column-count-over-fg);
 }
 
 ki-icon-button {

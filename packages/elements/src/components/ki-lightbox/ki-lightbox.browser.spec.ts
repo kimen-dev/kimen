@@ -1,9 +1,19 @@
 // @spec:235-ki-lightbox
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
-import { expectAccessible } from '../../../browser-tests/axe';
+import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+
+interface Point {
+  x: number;
+  y: number;
+}
+const browser = commands as unknown as {
+  emulateHoverCapability(capability: 'hover' | 'none' | null): Promise<boolean>;
+  swipeWithCoarsePointer(selector: string): Promise<void>;
+  pressAndReleasePointer(start: Point, end: Point): Promise<void>;
+};
 
 const fixture = document.createElement('main');
 const styles = document.createElement('style');
@@ -14,8 +24,9 @@ beforeAll(() => {
   document.head.append(styles);
   document.body.append(fixture);
 });
-afterEach(() => {
+afterEach(async () => {
   fixture.replaceChildren();
+  await parkPointer();
 });
 afterAll(() => {
   fixture.remove();
@@ -30,28 +41,47 @@ const coast = new URL(
 
 function gallery(index = 0, invoker = false) {
   fixture.innerHTML = `
-    <ki-image src="${coast}" alt="Coast" lightbox="gallery"></ki-image>
+    <ki-image src="${hills}" alt="Coast" lightbox="gallery" lightbox-item="coast" loading="eager"></ki-image>
     <ki-lightbox id="gallery" index="${String(index)}" ${invoker ? '' : 'open'}>
-      <ki-lightbox-item src="${hills}" alt="Dunes"></ki-lightbox-item>
-      <ki-lightbox-item src="${coast}" alt="Coast" caption="View from the ridge"></ki-lightbox-item>
+      <ki-lightbox-item id="dunes" src="${hills}" alt="Dunes"></ki-lightbox-item>
+      <ki-lightbox-item id="coast" src="${coast}" alt="Coast" caption="View from the ridge"></ki-lightbox-item>
     </ki-lightbox>`;
   const viewer = fixture.querySelector('ki-lightbox');
   if (!viewer) throw new Error('Missing lightbox');
   return viewer;
 }
 
+function stageOf(viewer: HTMLElement): HTMLDivElement {
+  const stage = viewer.shadowRoot?.querySelector<HTMLDivElement>('[part="stage"]');
+  if (!stage) throw new Error('Missing stage');
+  return stage;
+}
+
+async function displayed(viewer: HTMLElement, name: string, src: string) {
+  const image = () =>
+    viewer.shadowRoot?.querySelector('[part="stage"] ki-image')?.shadowRoot?.querySelector('img');
+  await expect.poll(() => image()?.currentSrc ?? '').toBe(src);
+  await expect.poll(() => image()?.naturalWidth ?? 0).toBeGreaterThan(0);
+  const native = image();
+  if (!native) throw new Error('Missing loaded image');
+  expect(native.alt).toBe(name);
+  return native;
+}
+
 it('S1: Next updates the image, caption and position', async () => {
-  gallery();
+  const viewer = gallery();
+  await displayed(viewer, 'Dunes', hills);
   await page.getByRole('button', { name: 'Next image' }).click();
-  await expect.element(page.getByRole('dialog', { name: 'Coast' })).toBeVisible();
+  await displayed(viewer, 'Coast', coast);
   await expect.element(page.getByText('View from the ridge')).toBeVisible();
   await expect.element(page.getByRole('status')).toHaveTextContent('2 of 2');
 });
 
 it('S2: Escape returns focus to the image that opened the viewer', async () => {
-  gallery(0, true);
+  const viewer = gallery(0, true);
   const opener = page.getByRole('button', { name: 'Open image: Coast' });
   await opener.click();
+  await displayed(viewer, 'Coast', coast);
   await expect.element(page.getByRole('dialog', { name: 'Coast' })).toBeVisible();
   await userEvent.keyboard('[Escape]');
   await expect.element(page.getByRole('dialog', { name: 'Coast' })).not.toBeVisible();
@@ -66,31 +96,74 @@ it('S3: the modal and thumbnail expose the active image and position', async () 
     .element(page.getByRole('button', { name: 'Coast' }))
     .toHaveAttribute('aria-current', 'true');
   await expect.element(page.getByRole('status')).toHaveTextContent('2 of 2');
-  await expectAccessible(dialog.element());
+  const native = dialog.element();
+  expect(native.matches('dialog:modal')).toBe(true);
+  await expectAccessible(native);
 });
 
-it('S4: a left swipe advances the viewer', async () => {
+it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
   const viewer = gallery();
   await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
-  const stage = viewer.shadowRoot?.querySelector('[part="stage"]');
-  if (!stage) throw new Error('Missing stage');
-  const rect = stage.getBoundingClientRect();
-  await userEvent.pointer([
-    { target: stage, coords: { x: rect.width * 0.75, y: rect.height / 2 }, keys: '[MouseLeft>]' },
-    { target: stage, coords: { x: rect.width * 0.25, y: rect.height / 2 }, keys: '[/MouseLeft]' },
-  ]);
-  await expect.element(page.getByRole('dialog', { name: 'Coast' })).toBeVisible();
+  if (!(await browser.emulateHoverCapability('none'))) context.skip();
+
+  const stage = stageOf(viewer);
+  let capturedTouch = false;
+  stage.addEventListener('gotpointercapture', (event) => {
+    capturedTouch = event.isTrusted && event.pointerType === 'touch';
+  });
+  try {
+    await browser.swipeWithCoarsePointer('ki-lightbox [part="stage"]');
+    expect(capturedTouch).toBe(true);
+    await displayed(viewer, 'Coast', coast);
+  } finally {
+    await browser.emulateHoverCapability(null);
+  }
 });
 
-it('S5: Zoom in magnifies the active image', async () => {
+it('S5: Zoom in magnifies the loaded image inside the stage', async () => {
   const viewer = gallery(1);
-  const stageWidth = () =>
-    viewer.shadowRoot?.querySelector('[part="stage"] ki-image')?.getBoundingClientRect().width ?? 0;
   const zoom = page.getByRole('button', { name: 'Zoom in' });
   await expect.element(zoom).toBeVisible();
-  const width = stageWidth();
+  const image = await displayed(viewer, 'Coast', coast);
+  const width = image.getBoundingClientRect().width;
+  const stage = stageOf(viewer);
+  const stageWidth = stage.clientWidth;
   await zoom.click();
-  await expect.poll(() => stageWidth()).toBeGreaterThan(width);
+  await expect.poll(() => image.getBoundingClientRect().width).toBeGreaterThan(width);
+  expect(stage.clientWidth).toBeLessThanOrEqual(stageWidth);
+});
+
+it('S10: pans a zoomed image with a mouse without changing the displayed image', async () => {
+  const viewer = gallery();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await displayed(viewer, 'Dunes', hills);
+  const stage = stageOf(viewer);
+  const box = stage.getBoundingClientRect();
+  const start = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  await browser.pressAndReleasePointer(start, { x: start.x - 55, y: start.y - 35 });
+  expect(stage.scrollLeft).toBeGreaterThan(0);
+  expect(stage.scrollTop).toBeGreaterThan(0);
+  await displayed(viewer, 'Dunes', hills);
+  await expect.element(page.getByRole('status')).toHaveTextContent('1 of 2');
+});
+
+it('S9: an awaited hide allows an immediate show of another image', async () => {
+  const viewer = gallery();
+  await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
+  await viewer.hide();
+  expect(viewer.open).toBe(false);
+  await viewer.show(1);
+  await expect.element(page.getByRole('dialog', { name: 'Coast' })).toBeVisible();
+  await displayed(viewer, 'Coast', coast);
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    }),
+  );
+  expect(viewer.open).toBe(true);
+  expect(page.getByRole('dialog', { name: 'Coast' }).element().matches(':modal')).toBe(true);
 });
 
 it('S6: the image stage follows its component token', async () => {
@@ -103,10 +176,10 @@ it('S6: the image stage follows its component token', async () => {
 });
 
 it('S7: a right arrow advances the gallery', async () => {
-  gallery();
-  await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
+  const viewer = gallery();
+  await displayed(viewer, 'Dunes', hills);
   await userEvent.keyboard('[ArrowRight]');
-  await expect.element(page.getByRole('dialog', { name: 'Coast' })).toBeVisible();
+  await displayed(viewer, 'Coast', coast);
 });
 
 it('S8: Download targets the displayed image', async () => {
@@ -114,4 +187,19 @@ it('S8: Download targets the displayed image', async () => {
   const download = page.getByRole('link', { name: 'Download image' });
   await expect.element(download).toHaveAttribute('download');
   expect((download.element() as HTMLAnchorElement).href).toBe(coast);
+});
+
+it('S2: the same invoker receives focus if the thumbnail fails while open', async () => {
+  const viewer = gallery(0, true);
+  const source = fixture.querySelector('ki-image');
+  if (!source) throw new Error('Missing thumbnail');
+  const opener = page.getByRole('button', { name: 'Open image: Coast' });
+  await opener.click();
+  const button = opener.element();
+  await displayed(viewer, 'Coast', coast);
+  source.src = '/__ki-image/missing-thumbnail.svg';
+  await expect.poll(() => source.shadowRoot?.querySelector('[part="fallback"]')).toBeTruthy();
+  await userEvent.keyboard('[Escape]');
+  await expect.element(opener).toHaveFocus();
+  expect(opener.element()).toBe(button);
 });

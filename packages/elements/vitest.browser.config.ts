@@ -278,13 +278,22 @@ export default defineConfig({
           },
         ),
         pressAndReleasePointer: defineBrowserCommand(
-          async ({ page, iframe }, start: { x: number; y: number }, end = start) => {
+          async (
+            { page, iframe },
+            start: { x: number; y: number },
+            end = start,
+            whilePressed?: { key?: string; milliseconds?: number },
+          ) => {
             const bounds = await iframe.owner().boundingBox();
             if (!bounds) throw new Error('Tester frame is not visible');
             await page.mouse.move(bounds.x + start.x, bounds.y + start.y);
             await page.mouse.down();
             try {
               await page.mouse.move(bounds.x + end.x, bounds.y + end.y, { steps: 8 });
+              if (whilePressed?.key) await page.keyboard.press(whilePressed.key);
+              if (whilePressed?.milliseconds) {
+                await new Promise((resolve) => setTimeout(resolve, whilePressed.milliseconds));
+              }
             } finally {
               await page.mouse.up();
             }

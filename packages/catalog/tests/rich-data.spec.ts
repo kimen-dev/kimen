@@ -58,6 +58,47 @@ describe('rich data catalog', () => {
     expect(surface.querySelector(child)?.getAttribute(prop)).toBe(value);
   });
 
+  it('scopes both the viewer and the declared item references on an image invoker', () => {
+    const surface = document.createElement('main');
+    const root: UiSpecNode = {
+      component: 'ki-stack',
+      slots: {
+        '': [
+          {
+            component: 'ki-image',
+            props: {
+              src: '/images/coast-thumb.webp',
+              alt: 'Coast',
+              lightbox: 'gallery',
+              'lightbox-item': 'coast',
+            },
+          },
+          {
+            component: 'ki-lightbox',
+            id: 'gallery',
+            slots: {
+              '': [
+                {
+                  component: 'ki-lightbox-item',
+                  id: 'coast',
+                  props: { src: '/images/coast.webp', alt: 'Coast' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    };
+    expect(renderUiSpec({ version: 1, root }, { surface }).ok).toBe(true);
+    const thumbnail = surface.querySelector('ki-image');
+    const viewer = surface.querySelector('ki-lightbox');
+    const item = viewer?.querySelector('ki-lightbox-item');
+    expect(viewer?.id).toBeTruthy();
+    expect(item?.id).toBeTruthy();
+    expect(thumbnail?.getAttribute('lightbox')).toBe(viewer?.id);
+    expect(thumbnail?.getAttribute('lightbox-item')).toBe(item?.id);
+  });
+
   it.each([
     [{ ...board, props: {} }, 'missing-required-prop'],
     [{ ...calendar, props: { view: 'year' } }, 'invalid-prop-type'],

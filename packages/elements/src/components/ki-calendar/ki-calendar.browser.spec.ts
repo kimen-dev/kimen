@@ -75,6 +75,85 @@ it('S4: overflow offers event activation', async () => {
   });
 });
 
+it('S9: the grid has one Tab stop and its action mode reaches overflow by keyboard', async () => {
+  const element = calendar();
+  fixture.insertAdjacentHTML('beforeend', '<input aria-label="After calendar">');
+  const cell = page.getByRole('gridcell', { name: '18 November 2026' });
+  await expect.element(cell).toBeVisible();
+  (cell.element() as HTMLElement).focus();
+  await userEvent.keyboard('[Tab]');
+  await expect.element(page.getByRole('textbox', { name: 'After calendar' })).toHaveFocus();
+  await userEvent.keyboard('[ShiftLeft>][Tab][/ShiftLeft]');
+  await expect.element(cell).toHaveFocus();
+
+  const activated = vi.fn<(event: Event) => void>();
+  element.addEventListener('ki-event-activate', activated);
+  const review = page.getByRole('button', { name: 'Release review, 14:30' });
+  const more = page.getByRole('button', { name: '+1 more' });
+  const retro = page.getByRole('button', { name: 'Retro, 16:00' });
+  await userEvent.keyboard('[F2]');
+  await expect.element(review).toHaveFocus();
+  await userEvent.keyboard('[ArrowDown][ArrowDown]');
+  await expect.element(more).toHaveFocus();
+  await userEvent.keyboard('[Enter]');
+  await expect.element(retro).toHaveFocus();
+  await userEvent.keyboard('[Escape]');
+  await expect.element(cell).toHaveFocus();
+
+  await userEvent.keyboard('[Enter][ArrowDown][ArrowDown][Enter]');
+  await expect.element(retro).toHaveFocus();
+  await userEvent.keyboard('[Enter]');
+  expect((activated.mock.lastCall?.[0] as CustomEvent<unknown>).detail).toEqual({ id: 'retro' });
+  await expect.element(more).toHaveFocus();
+  await userEvent.keyboard('[Escape]');
+  await expect.element(cell).toHaveFocus();
+});
+
+it('S8: a timed continuation shows local timing and a distinct calendar name, including in overflow', async () => {
+  const element = calendar() as HTMLKiCalendarElement;
+  element.events = [
+    {
+      id: 'a',
+      title: 'On call',
+      start: '2026-11-17T23:00',
+      end: '2026-11-18T02:00',
+      calendar: 'Engineering',
+    },
+    {
+      id: 'b',
+      title: 'On call',
+      start: '2026-11-17T23:00',
+      end: '2026-11-18T02:00',
+      calendar: 'Operations',
+    },
+    {
+      id: 'c',
+      title: 'On call',
+      start: '2026-11-17T23:00',
+      end: '2026-11-18T02:00',
+      calendar: 'Security',
+    },
+  ];
+  const first = page.getByRole('gridcell', { name: '17 November 2026' });
+  const continued = page.getByRole('gridcell', { name: '18 November 2026' });
+  await expect
+    .element(first.getByRole('button', { name: 'On call, 23:00, Engineering' }))
+    .toBeVisible();
+  for (const team of ['Engineering', 'Operations']) {
+    const action = continued.getByRole('button', {
+      name: `On call, Continues until 02:00, ${team}`,
+    });
+    await expect.element(action).toBeVisible();
+    await expect.element(action).toHaveTextContent(team);
+    await expect.element(action).toHaveTextContent('Continues until 02:00');
+  }
+  await continued.getByRole('button', { name: '+1 more' }).click();
+  const overflow = page.getByRole('button', { name: 'On call, Continues until 02:00, Security' });
+  await expect.element(overflow).toBeVisible();
+  await expect.element(overflow).toHaveTextContent('Continues until 02:00');
+  await expect.element(overflow).toHaveTextContent('Security');
+});
+
 it('S5: the current day follows its component token', async () => {
   const element = calendar();
   element.style.setProperty('--ki-calendar-today-bg', 'rgb(225, 228, 230)');

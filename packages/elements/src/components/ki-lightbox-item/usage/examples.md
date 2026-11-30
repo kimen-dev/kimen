@@ -3,9 +3,9 @@
 Declare one image in a lightbox gallery.
 
 ```html
-<ki-image lightbox="gallery" src="/images/coast.webp" alt="Coast at dusk"></ki-image>
+<ki-image lightbox="gallery" lightbox-item="coast" src="/images/coast-thumb.webp" alt="Coast at dusk"></ki-image>
 <ki-lightbox id="gallery">
-  <ki-lightbox-item src="/images/coast.webp" alt="Coast at dusk" caption="View from the ridge"></ki-lightbox-item>
+  <ki-lightbox-item id="coast" src="/images/coast.webp" alt="Coast at dusk" caption="View from the ridge"></ki-lightbox-item>
   <ki-lightbox-item src="/images/dunes.webp" alt="Dunes at sunset"></ki-lightbox-item>
 </ki-lightbox>
 ```

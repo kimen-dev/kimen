@@ -54,13 +54,26 @@ Feature: ki-board moves cards between stages
     When the application confirms the move
     Then Doing displays Build followed by Plan
     And focus returns to Plan's movement control
+
+  # S8
+  Scenario: Releasing outside the visible board cancels a drag
+    Given the bottom of the Doing lane is clipped
+    When the person releases Plan below the visible board
+    Then Plan remains in To do
+    And the board sends no move request
+
+  # S9
+  Scenario: Holding a card at a scroll edge reveals destinations
+    Given Doing extends beyond the bottom of the visible board
+    When the person holds the dragged Plan card near the bottom edge
+    Then more of Doing scrolls into view
 ```
 
 ## Scenario family coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S7 | |
+| Core behavior | S1, S4, S7, S8, S9 | |
 | Keyboard path | S2, S3, S4 | |
 | Assistive-tech outcome | S2, S3, S5 | |
 | Theming | S6 | |
@@ -68,14 +81,14 @@ Feature: ki-board moves cards between stages
 
 ## Derived from
 
-- Lanes and their spacing derive from `ki-card` and use the s2 surface.
-- Cards derive from `ki-card` with a nested medium corner. Labels and assignees reuse `ki-badge` and `ki-avatar`. The lane count uses the supporting text role.
-- Add and movement controls reuse `ki-icon-button`. Movement choices reuse `ki-popover` and `ki-button`.
+- Lanes derive their background, inset and layout gap from `ki-card` and use a low-emphasis hairline. The nested card corner steps down from the lane.
+- Cards derive from `ki-card` with a nested medium corner. Labels and assignees reuse `ki-badge` and `ki-avatar`. The lane count uses the supporting text role, with `ki-badge` presenting the over-limit state in words.
+- Add and movement controls derive from the extra-small quaternary `ki-icon-button`. Movement choices reuse `ki-popover` and `ki-button`.
 - The drop indicator and movement control focus derive from the shared focus ring.
 
 ## Public API
 
 - `ki-board` takes `columns` and `cards` array properties or direct `ki-board-column` children containing `ki-board-card` children. Use stable IDs for application-managed moves. Guarded specs use the explicit `column-id` and `card-id` props because guarded node IDs are scoped. Data cards use `title`; the child uses `heading` to avoid the native tooltip attribute.
 - A column may define `wip-limit` (`wipLimit` in column data). Limits report capacity and leave the approval decision to the host.
-- `ki-card-move` reports `{ id, from, to, index }` with a zero-based insertion index after removing the moving card. The application updates the data or moves the child to confirm. The optional add control, enabled with `addable`, emits `ki-card-add` with the column ID.
+- `ki-card-move` reports `{ id, from, to, index }` with a zero-based insertion index after removing the moving card. The application updates the data or moves the child to confirm. Delayed confirmation restores the moving card’s grip by ID while focus still belongs to that card. The optional add control, enabled with `addable`, emits `ki-card-add` with the column ID.
 - Space or Enter picks up and drops. Horizontal arrows choose a lane and vertical arrows choose the position. Escape cancels. The move menu offers pointer and keyboard access to the same destinations. Labels and announcement templates can be localized.

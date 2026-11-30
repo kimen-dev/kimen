@@ -9,7 +9,7 @@
 }
 
 .calendar {
-  padding: var(--ki-layout-spacing-xl);
+  padding: var(--ki-space-3xl);
   border: var(--ki-control-border-width) solid var(--ki-calendar-line-color);
   border-radius: var(--ki-calendar-radius);
   color: var(--ki-calendar-fg);
@@ -27,8 +27,9 @@
 h2 {
   flex-grow: 1;
   margin: 0;
+  font-family: var(--ki-typography-family-display);
   font-size: var(--ki-typography-size-title-2);
-  font-weight: var(--ki-typography-weight-body-semibold);
+  font-weight: var(--ki-typography-weight-display-normal);
 }
 
 .scroll {
@@ -43,7 +44,7 @@ h2 {
 }
 
 [part="grid"]:is([data-view="month"], [data-view="week"]) {
-  min-inline-size: calc(7 * var(--ki-button-lg-height));
+  min-inline-size: calc(7 * var(--ki-calendar-cell-min-block));
 }
 
 [part="grid"][data-view="day"] {
@@ -61,7 +62,7 @@ h2 {
 
 [role="columnheader"] {
   overflow: hidden;
-  padding: var(--ki-layout-spacing-sm);
+  padding: var(--ki-layout-spacing-md);
   color: var(--ki-text-med-em);
   font-size: var(--ki-typography-size-caption-1);
   font-weight: var(--ki-typography-weight-body-semibold);
@@ -72,7 +73,7 @@ h2 {
 .cell {
   display: grid;
   align-content: start;
-  gap: var(--ki-layout-spacing-xxs);
+  gap: var(--ki-layout-spacing-xs);
   min-block-size: var(--ki-calendar-cell-min-block);
   min-inline-size: 0;
   padding: var(--ki-layout-spacing-xs);
@@ -106,27 +107,31 @@ h2 {
   display: flex;
   align-items: center;
   gap: var(--ki-layout-spacing-xs);
-  min-inline-size: 0;
-  min-block-size: var(--ki-density-target-min);
-  padding: 0 var(--ki-layout-spacing-xs);
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
+  padding: var(--ki-layout-spacing-xs) var(--ki-layout-spacing-xl);
   border: 0;
-  border-radius: var(--ki-button-xs-radius);
+  border-radius: var(--ki-button-sm-radius);
   color: inherit;
   background: transparent;
   font: inherit;
-  font-size: var(--ki-typography-size-caption-1);
+  font-size: var(--ki-button-sm-font-size);
+  font-weight: var(--ki-typography-weight-body-semibold);
   text-align: start;
   cursor: pointer;
 }
 
 .action > span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .action:hover {
-  background: var(--ki-surface-hover-overlay);
+  background: var(--ki-button-quaternary-neutral-hover-bg);
+}
+
+.action:is(:active, [data-ki-pressed]) {
+  background: var(--ki-button-quaternary-neutral-active-bg);
 }
 
 .action:focus-visible,
@@ -173,7 +178,9 @@ h2 {
 
 @media (prefers-reduced-motion: no-preference) {
   .action {
-    transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
   }
 
   .action:is(:active, [data-ki-pressed]) {

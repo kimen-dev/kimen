@@ -54,11 +54,34 @@ interface Move {
 
 interface Drag {
   move: Move;
+  handle: HTMLElement;
   id: number;
   x: number;
   y: number;
   active: boolean;
   point?: Pick<PointerEvent, 'clientX' | 'clientY'>;
+}
+
+type PointerPoint = Pick<PointerEvent, 'clientX' | 'clientY'>;
+type Bounds = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
+
+function inside(point: PointerPoint, { left, right, top, bottom }: Bounds): boolean {
+  return (
+    point.clientX >= left && point.clientX < right && point.clientY >= top && point.clientY < bottom
+  );
+}
+
+function flatParent(element: HTMLElement): HTMLElement | null {
+  const parent = element.assignedSlot ?? element.parentNode;
+  const ancestor = parent instanceof ShadowRoot ? parent.host : parent;
+  return ancestor instanceof HTMLElement ? ancestor : null;
+}
+
+function edgeDelta(coordinate: number, start: number, end: number): number {
+  const edge = Math.min(32, (end - start) / 4);
+  if (coordinate < start + edge) return -10;
+  if (coordinate >= end - edge) return 10;
+  return 0;
 }
 
 export interface BoardChoice extends BoardPosition {
@@ -113,12 +136,14 @@ export class KiBoard {
   private keyboard: Move | undefined;
   private drag: Drag | undefined;
   private marker: HTMLElement | undefined;
+  private stopFocusTracking?: (() => void) | undefined;
   private edgeFrame: number | undefined;
   private fallbackIds = new WeakMap<HTMLElement, string>();
   private fallbackId = 0;
 
   disconnectedCallback(): void {
     this.cancel();
+    this.stopFocusTracking?.();
   }
 
   private idOf(element: HTMLElement): string {
@@ -226,34 +251,71 @@ export class KiBoard {
       return;
     }
     move.target = { column, index };
-    const focusWasOnCard = move.card.matches(':focus-within');
+    this.stopFocusTracking?.();
+    if (move.card.matches(':focus-within')) this.trackConfirmation(move);
     this.say(this.requestLabel, move);
     this.kiCardMove.emit({ id: move.id, from: move.origin.column, to: column, index });
-    if (focusWasOnCard) {
-      requestAnimationFrame(() => {
-        const active = this.host.ownerDocument.activeElement;
-        if (!move.card.matches(':focus-within') && active === this.host.ownerDocument.body) {
-          this.lanes()
-            .flatMap(({ cards }) => cards)
-            .find((card) => this.idOf(card) === move.id)
-            ?.shadowRoot?.querySelector<HTMLElement>('[part="handle"]')
-            ?.focus();
-        }
+  }
+
+  private trackConfirmation(move: Move): void {
+    const doc = this.host.ownerDocument;
+    const observer = new MutationObserver(() => {
+      const lane = this.lanes().find(({ id }) => id === move.target.column);
+      const card = lane?.cards[move.target.index];
+      if (!card || this.idOf(card) !== move.id) return;
+      const shadow = card.shadowRoot;
+      const grip = shadow?.querySelector<HTMLElement>('[part="handle"]');
+      if (!grip && shadow) {
+        observer.observe(shadow, { childList: true, subtree: true });
+        return;
+      }
+      stop();
+      if (doc.activeElement === doc.body || move.card.matches(':focus-within')) grip?.focus();
+    });
+    const movedFocus = (event: FocusEvent): void => {
+      if (!event.composedPath().includes(move.card)) stop();
+    };
+    const stop = (): void => {
+      observer.disconnect();
+      doc.removeEventListener('focusin', movedFocus, true);
+      this.stopFocusTracking = undefined;
+    };
+    this.stopFocusTracking = stop;
+    const root = this.columns ? this.host.shadowRoot : this.host;
+    if (root)
+      observer.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['card-id', 'id'],
       });
-    }
+    doc.addEventListener('focusin', movedFocus, true);
+  }
+
+  private clearDrag(): void {
+    this.stopEdgeScroll();
+    const drag = this.drag;
+    this.drag = undefined;
+    if (drag?.handle.hasPointerCapture(drag.id)) drag.handle.releasePointerCapture(drag.id);
   }
 
   private cancel = (): void => {
-    this.stopEdgeScroll();
     const move = this.keyboard ?? (this.drag?.active ? this.drag.move : undefined);
     this.keyboard = undefined;
-    this.drag = undefined;
+    this.clearDrag();
     this.clearMarker();
     if (move) {
       move.card.removeAttribute('data-board-picked');
       this.say(this.cancelLabel, move);
     }
   };
+
+  @Listen('keydown', { target: 'document', capture: true })
+  protected onDragKey(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || event.defaultPrevented || !this.drag?.active) return;
+    event.preventDefault();
+    this.cancel();
+  }
 
   @Listen('keydown')
   protected onKey(event: KeyboardEvent): void {
@@ -280,8 +342,11 @@ export class KiBoard {
     const move = this.keyboard;
     if (move?.card !== candidate.card) return;
     if (event.key === 'Escape' || event.key === 'Tab') {
-      if (event.key === 'Escape') event.preventDefault();
       this.cancel();
+      if (event.key === 'Escape' && handle instanceof HTMLElement) {
+        event.preventDefault();
+        handle.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
       return;
     }
     const lanes = this.lanes().map(({ id, cards }) => ({
@@ -338,6 +403,7 @@ export class KiBoard {
     this.cancel();
     this.drag = {
       move,
+      handle,
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
@@ -346,13 +412,51 @@ export class KiBoard {
     if (event.isTrusted) handle.setPointerCapture(event.pointerId);
   }
 
+  private scrollRegion() {
+    const lanes = this.host.shadowRoot?.querySelector<HTMLElement>('[part="lanes"]');
+    if (!lanes) return undefined;
+    const document = this.host.ownerDocument;
+    const viewport = document.documentElement;
+    const bounds: Bounds = {
+      left: 0,
+      right: viewport.clientWidth,
+      top: 0,
+      bottom: viewport.clientHeight,
+    };
+    const scrollers: { element: HTMLElement; horizontal: boolean; vertical: boolean }[] = [];
+    for (let element: HTMLElement | null = lanes; element; element = flatParent(element)) {
+      if (element === document.scrollingElement) {
+        scrollers.push({ element, horizontal: true, vertical: true });
+        break;
+      }
+      const { overflowX, overflowY } = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      if (element === lanes || overflowX !== 'visible') {
+        bounds.left = Math.max(bounds.left, rect.left + element.clientLeft);
+        bounds.right = Math.min(bounds.right, rect.left + element.clientLeft + element.clientWidth);
+      }
+      if (element === lanes || overflowY !== 'visible') {
+        bounds.top = Math.max(bounds.top, rect.top + element.clientTop);
+        bounds.bottom = Math.min(
+          bounds.bottom,
+          rect.top + element.clientTop + element.clientHeight,
+        );
+      }
+      scrollers.push({
+        element,
+        horizontal: /^(auto|scroll|overlay)$/u.test(overflowX),
+        vertical: /^(auto|scroll|overlay)$/u.test(overflowY),
+      });
+    }
+    return { bounds, scrollers };
+  }
+
   private pointerTarget(
-    event: Pick<PointerEvent, 'clientX' | 'clientY'>,
+    event: PointerPoint,
     move: Move,
+    bounds = this.scrollRegion()?.bounds,
   ): BoardPosition | undefined {
-    const viewport = this.host.shadowRoot?.querySelector('[part="lanes"]')?.getBoundingClientRect();
-    if (!viewport || event.clientX < viewport.left || event.clientX > viewport.right)
-      return undefined;
+    if (!bounds || !inside(event, bounds)) return undefined;
     for (const lane of this.lanes()) {
       const rect = lane.element.getBoundingClientRect();
       if (
@@ -377,8 +481,8 @@ export class KiBoard {
     this.edgeFrame = undefined;
   }
 
-  private previewPointer(drag: Drag): void {
-    const target = drag.point && this.pointerTarget(drag.point, drag.move);
+  private previewPointer(drag: Drag, bounds?: Bounds): void {
+    const target = drag.point && this.pointerTarget(drag.point, drag.move, bounds);
     if (target) {
       const changed =
         target.column !== drag.move.target.column || target.index !== drag.move.target.index;
@@ -394,21 +498,33 @@ export class KiBoard {
     this.edgeFrame = undefined;
     const drag = this.drag;
     const point = drag?.point;
-    const lanes = this.host.shadowRoot?.querySelector<HTMLElement>('[part="lanes"]');
-    if (!drag || !point || !lanes || lanes.scrollWidth <= lanes.clientWidth) return;
-    const { left, right, top, bottom } = lanes.getBoundingClientRect();
-    if (point.clientY < top || point.clientY > bottom) return;
-    const edge = Math.min(32, lanes.clientWidth / 4);
-    const step =
-      point.clientX >= left && point.clientX < left + edge
-        ? -10
-        : point.clientX <= right && point.clientX > right - edge
-          ? 10
-          : 0;
-    if (!step) return;
-    const start = lanes.scrollLeft;
-    lanes.scrollLeft += step;
-    if (start === lanes.scrollLeft) return;
+    if (!drag || !point) return;
+    const region = this.scrollRegion();
+    if (!region || !inside(point, region.bounds)) return;
+    const { left, right, top, bottom } = region.bounds;
+    let dx = edgeDelta(point.clientX, left, right);
+    let dy = edgeDelta(point.clientY, top, bottom);
+    let changed = false;
+    for (const { element, horizontal, vertical } of region.scrollers) {
+      if (dx && horizontal) {
+        const previous = element.scrollLeft;
+        element.scrollLeft += dx;
+        if (previous !== element.scrollLeft) {
+          changed = true;
+          dx = 0;
+        }
+      }
+      if (dy && vertical) {
+        const previous = element.scrollTop;
+        element.scrollTop += dy;
+        if (previous !== element.scrollTop) {
+          changed = true;
+          dy = 0;
+        }
+      }
+      if (!dx && !dy) break;
+    }
+    if (!changed) return;
     this.previewPointer(drag);
     this.edgeFrame = requestAnimationFrame(this.scrollAtEdge);
   };
@@ -436,8 +552,7 @@ export class KiBoard {
       this.cancel();
       return;
     }
-    this.stopEdgeScroll();
-    this.drag = undefined;
+    this.clearDrag();
     drag.move.target = target;
     this.finish(drag.move);
   }

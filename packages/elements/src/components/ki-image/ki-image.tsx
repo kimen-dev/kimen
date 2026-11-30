@@ -7,6 +7,7 @@ import {
   startKeyboardPress,
 } from '../../utils/keyboard-press';
 import { offendingScheme } from '../../utils/url-scheme';
+import { lightboxItemIndex, lightboxItemsChange } from '../ki-lightbox/ki-lightbox.items';
 
 export type KiImageRatio = 'auto' | '1:1' | '4:3' | '3:2' | '16:9';
 export type KiImageFit = 'cover' | 'contain';
@@ -67,8 +68,11 @@ export class KiImage {
   /** Corner radius of the media frame. @default 'lg' */
   @Prop({ reflect: true }) radius: KiImageRadius = 'lg';
 
-  /** Same-tree ki-lightbox ID. A named, informative image becomes its invoker. @format idref */
+  /** Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image. @format idref */
   @Prop({ reflect: true }) lightbox?: string;
+
+  /** Stable ID of the item within the referenced gallery. @format idref */
+  @Prop() lightboxItem?: string;
 
   /** Localizable invoker name. The image description replaces {alt}. */
   @Prop() openImageLabel = 'Open image: {alt}';
@@ -94,7 +98,58 @@ export class KiImage {
   @State() private naturalRatio: string | undefined;
   @State() private hasCaption = false;
 
+  @State() private hasLightboxItem = false;
+
   private attempt = 0;
+  private galleryObserver?: MutationObserver;
+  private viewer?: HTMLKiLightboxElement | undefined;
+
+  connectedCallback(): void {
+    this.watchGallery();
+  }
+
+  disconnectedCallback(): void {
+    this.disconnectGallery();
+  }
+
+  @Watch('lightbox')
+  @Watch('lightboxItem')
+  protected watchGallery(): void {
+    this.disconnectGallery();
+    this.syncGalleryReference();
+    if (!this.lightbox || !this.lightboxItem || !this.host.isConnected) return;
+    this.galleryObserver = new MutationObserver(this.syncGalleryReference);
+    this.galleryObserver.observe(this.host.getRootNode(), {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['id', 'src'],
+    });
+    void customElements.whenDefined('ki-lightbox').then(this.syncGalleryReference);
+  }
+
+  private disconnectGallery(): void {
+    this.galleryObserver?.disconnect();
+    this.viewer?.removeEventListener(lightboxItemsChange, this.syncGalleryReference);
+    this.viewer = undefined;
+  }
+
+  private syncGalleryReference = (): void => {
+    const target =
+      this.host.isConnected && this.lightbox && this.lightboxItem
+        ? resolveOverlayAnchor(this.host, this.lightbox)
+        : null;
+    const viewer =
+      target?.localName === 'ki-lightbox' ? (target as HTMLKiLightboxElement) : undefined;
+    if (viewer !== this.viewer) {
+      this.viewer?.removeEventListener(lightboxItemsChange, this.syncGalleryReference);
+      this.viewer = viewer;
+      viewer?.addEventListener(lightboxItemsChange, this.syncGalleryReference);
+    }
+    this.hasLightboxItem = Boolean(
+      viewer && this.lightboxItem && lightboxItemIndex(viewer, this.lightboxItem) >= 0,
+    );
+  };
 
   componentWillLoad(): void {
     this.checkScheme();
@@ -136,14 +191,10 @@ export class KiImage {
 
   private openViewer = (event: MouseEvent): void => {
     const invoker = event.currentTarget;
-    if (!this.lightbox || !(invoker instanceof HTMLElement)) return;
-    const viewer = resolveOverlayAnchor(this.host, this.lightbox);
-    if (viewer?.localName !== 'ki-lightbox') return;
-    viewer.dispatchEvent(
-      new CustomEvent('ki-lightbox-invoke', {
-        detail: { source: this.host, invoker },
-      }),
-    );
+    if (!(invoker instanceof HTMLElement)) return;
+    this.syncGalleryReference();
+    if (!this.viewer || !this.lightboxItem || !this.hasLightboxItem) return;
+    void this.viewer.show(lightboxItemIndex(this.viewer, this.lightboxItem), invoker);
   };
 
   render() {
@@ -189,7 +240,7 @@ export class KiImage {
     );
     return (
       <figure part="figure" aria-hidden={this.decorative && !this.hasCaption ? 'true' : undefined}>
-        {this.lightbox && !this.decorative && alt && src && !this.failed ? (
+        {this.hasLightboxItem && !this.decorative && alt ? (
           <button
             type="button"
             part="invoker"
