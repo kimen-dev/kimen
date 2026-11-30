@@ -54,6 +54,7 @@ JSON-RPC 2.0 over `postMessage`, View = this surface document:
 | View → Host | `tools/call` → `kimen_surface_action` `{ action, data, revision, id? }` | one per declared action; the tool name is fixed by the adapter; `revision` is the page revision at the gesture, `id` the bound node's stable id when the spec gave it one (spec 157) |
 | Host → View | `CallToolResult` of `kimen_surface_action` | a surface it carries is handled as a `tool-result` (its update applies or its spec paints); `structuredContent.kimenAction = { action, relay: true }` for the exact action sent asks for its relay |
 | View → Host | `ui/message` `{ role: "user", content: [one text block] }` | the relay (spec 040): at most one per acknowledgment that asks for it, only to a host advertising text messages; text `kimen-surface-action ` + `{ action, data }` as escaped JSON, one line, at most 8192 bytes, never retried |
+| View → Host | `ui/download-file` | sends the diagram as an embedded SVG resource when a reader activates Download SVG and the host advertised `hostCapabilities.downloadFile` |
 | Host → View | `ui/message` result or error | success is silent; an error or `isError` is reported as `relay-failed` |
 | View → Host | `ui/notifications/size-changed` | on content size change, after the handshake |
 | Host → View | `ui/resource-teardown` request, `ping` | answered with `{}` |

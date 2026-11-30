@@ -4772,8 +4772,8 @@
       "dependents": [
         "ki-confirmation",
         "ki-conversation",
-        "ki-pagination",
-        "ki-workflow"
+        "ki-diagram",
+        "ki-pagination"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -4783,10 +4783,10 @@
         "ki-conversation": [
           "ki-button"
         ],
-        "ki-pagination": [
+        "ki-diagram": [
           "ki-button"
         ],
-        "ki-workflow": [
+        "ki-pagination": [
           "ki-button"
         ]
       },
@@ -12093,7 +12093,9 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-diagram"
+      ],
       "dependencies": [
         "ki-copy-button"
       ],
@@ -12103,6 +12105,9 @@
         ],
         "ki-copy-button": [
           "ki-icon"
+        ],
+        "ki-diagram": [
+          "ki-code-block"
         ]
       },
       "cssProperties": [
@@ -15282,7 +15287,8 @@
       ],
       "states": [],
       "dependents": [
-        "ki-code-block"
+        "ki-code-block",
+        "ki-diagram"
       ],
       "dependencies": [
         "ki-icon"
@@ -15292,6 +15298,9 @@
           "ki-icon"
         ],
         "ki-code-block": [
+          "ki-copy-button"
+        ],
+        "ki-diagram": [
           "ki-copy-button"
         ]
       },
@@ -18410,6 +18419,823 @@
           "name": "--ki-typography-weight-body-medium",
           "description": "semantic font weight for typography weight body medium.",
           "default": "var(--ki-font-weight-body-medium)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-diagram/ki-diagram.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-diagram",
+      "docs": "Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "explain a process, interaction sequence or state machine with a\nlabeled drawing, copyable source and SVG download. Use flowchart TD,\nflowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading\nand description. Keep the source plain text."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "for interactive graph editing, numeric charts, or diagrams\nthat need Mermaid scripting, styling directives or other diagram types."
+        },
+        {
+          "name": "slot",
+          "text": "- Plain diagram text used when source is unset. Escape markup in HTML."
+        },
+        {
+          "name": "part",
+          "text": "frame - Card surface and its border radius and padding."
+        },
+        {
+          "name": "part",
+          "text": "header - Heading, description and view selector."
+        },
+        {
+          "name": "part",
+          "text": "heading - Visible image heading."
+        },
+        {
+          "name": "part",
+          "text": "description - Visible image description."
+        },
+        {
+          "name": "part",
+          "text": "viewport - Keyboard-scrollable drawing area."
+        },
+        {
+          "name": "part",
+          "text": "diagram - The SVG image."
+        },
+        {
+          "name": "part",
+          "text": "source - Frame containing the copyable source text."
+        },
+        {
+          "name": "part",
+          "text": "error - Inline error alert."
+        },
+        {
+          "name": "part",
+          "text": "footer - Row containing the download action."
+        }
+      ],
+      "usage": {
+        "examples": "## Display a process\n\nGive the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it. Use `heading-level` to fit the surrounding document outline.\n\n```html\n<ki-diagram heading=\"Order lifecycle\"\n  description=\"Ready orders ship. Orders that fail the check go back for repair.\">\nflowchart LR\n  A[Order] --&gt; B{Ready?}\n  B --&gt;|Yes| C[Ship]\n  B -- No --&gt; D[Repair] --&gt; A\n</ki-diagram>\n```\n\n## Source syntax\n\nUse a supported header on the first statement. Blank lines and whole-line comments starting with `%%` are ignored. Identifiers start with an ASCII letter or underscore and can contain ASCII letters, digits, underscores and single hyphens between those characters. Labels support Unicode text.\n\n| Header | Statements |\n| --- | --- |\n| `flowchart TD`, `flowchart LR` | Bare nodes `A`, boxes `A[Label]`, rounded boxes `A(Label)`, pills `A([Label])`, circles `A((Label))`, and decisions `A{Label}`. Use `A --> B`, `A -->\\|Yes\\| B` or `A -- Yes --> B`. Chain links or separate statements with semicolons. Use double quotes inside the shape or edge delimiters to include delimiter characters in a label. |\n| `sequenceDiagram` | Declare lanes with `participant A` or `actor A as Reader`, or refer to them directly in messages. Use `A->>B: Request` and `B-->>A: Reply` for solid and dashed arrows, or `->` and `-->` for lines without arrowheads. A participant can send a message to itself. |\n| `stateDiagram-v2` | Declare a state with `state Pending`, `state \"In review\" as Pending`, or `Pending: In review`. Draw a transition with `Pending --> Done: Approve`. Use `[*]` as the start on the left of an arrow or the end on the right. |\n\nUse one statement per line for sequences and state diagrams. Labels are plain text. Directives, subgraphs, sequence blocks, nested states, links, Markdown formatting and custom styles are outside the subset. An unsupported statement shows an inline error and preserves the source. Keep input to 16,384 UTF-16 code units, 100 nodes or participants and 150 edges or messages.\n\n## Show source first\n\n```html\n<ki-diagram heading=\"Order lookup\" description=\"The service replies with the current status.\" view=\"source\">\nsequenceDiagram\n  participant C as Customer\n  participant S as Service\n  C-&gt;&gt;S: Look up order\n  S--&gt;&gt;C: Shipped\n</ki-diagram>\n```\n\nSet `view=\"diagram\"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. In MCP Apps, the host handles saving when it advertises support. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.\n\n## Use in a guarded spec\n\nSupply `heading`, `description` and `source` as props.\n\n```json\n{\n  \"version\": 1,\n  \"root\": {\n    \"component\": \"ki-diagram\",\n    \"props\": {\n      \"heading\": \"Order state\",\n      \"description\": \"An order closes when archived.\",\n      \"source\": \"stateDiagram-v2\\n[*] --> Open\\nOpen --> Closed: Archive\\nClosed --> [*]\"\n    }\n  }\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copied-label",
+          "reflectToAttr": false,
+          "docs": "Announcement after copying the source.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Copied'"
+            }
+          ],
+          "default": "'Copied'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "copyErrorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copy-error-label",
+          "reflectToAttr": false,
+          "docs": "Announcement when copying the source fails.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "\"Couldn't copy source\""
+            }
+          ],
+          "default": "\"Couldn't copy source\"",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "copyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copy-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the source copy action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Copy source'"
+            }
+          ],
+          "default": "'Copy source'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": false,
+          "docs": "Required visible description and accessible image description.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "diagramLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "diagram-label",
+          "reflectToAttr": false,
+          "docs": "Text of the choice that shows the drawing.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Diagram'"
+            }
+          ],
+          "default": "'Diagram'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "downloadLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "download-label",
+          "reflectToAttr": false,
+          "docs": "Text of the SVG download action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Download SVG'"
+            }
+          ],
+          "default": "'Download SVG'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-line-label",
+          "reflectToAttr": false,
+          "docs": "Line-number label for a syntax error. Use {line} for the one-based line number.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Line {line}'"
+            }
+          ],
+          "default": "'Line {line}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Required visible heading and accessible image name.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Native heading level for the surrounding outline. Unsupported values use 3.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "2"
+            },
+            {
+              "name": "maximum",
+              "text": "6"
+            },
+            {
+              "name": "default",
+              "text": "3"
+            }
+          ],
+          "default": "3",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "invalidSourceLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "invalid-source-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when diagram syntax is unsupported or incomplete.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unsupported or incomplete diagram syntax.'"
+            }
+          ],
+          "default": "'Unsupported or incomplete diagram syntax.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingMetadataLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-metadata-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when the heading or description is blank.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Provide a diagram heading and description.'"
+            }
+          ],
+          "default": "'Provide a diagram heading and description.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "source",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "source",
+          "reflectToAttr": false,
+          "docs": "Diagram source. If unset, direct text nodes supply the source in authored HTML.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "sourceLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "source-label",
+          "reflectToAttr": false,
+          "docs": "Text of the choice that shows the original source.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Source'"
+            }
+          ],
+          "default": "'Source'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "sourceLimitLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "source-limit-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when the source exceeds the overall input limit.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'The diagram source is too long.'"
+            }
+          ],
+          "default": "'The diagram source is too long.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "view",
+          "type": "\"diagram\" | \"source\"",
+          "complexType": {
+            "original": "KiDiagramView",
+            "resolved": "\"diagram\" | \"source\"",
+            "references": {
+              "KiDiagramView": {
+                "location": "local",
+                "path": "src/components/ki-diagram/ki-diagram.tsx",
+                "id": "src/components/ki-diagram/ki-diagram.tsx::KiDiagramView"
+              }
+            }
+          },
+          "mutable": true,
+          "attr": "view",
+          "reflectToAttr": true,
+          "docs": "Visible view. The reflected value updates when a reader selects a view.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'diagram'"
+            }
+          ],
+          "default": "'diagram'",
+          "values": [
+            {
+              "value": "diagram",
+              "type": "string"
+            },
+            {
+              "value": "source",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "viewLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "view-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the view selector.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Show'"
+            }
+          ],
+          "default": "'Show'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Plain diagram text used when source is unset. Escape markup in HTML."
+        }
+      ],
+      "parts": [
+        {
+          "name": "description",
+          "docs": "Visible image description."
+        },
+        {
+          "name": "diagram",
+          "docs": "The SVG image."
+        },
+        {
+          "name": "error",
+          "docs": "Inline error alert."
+        },
+        {
+          "name": "footer",
+          "docs": "Row containing the download action."
+        },
+        {
+          "name": "frame",
+          "docs": "Card surface and its border radius and padding."
+        },
+        {
+          "name": "header",
+          "docs": "Heading, description and view selector."
+        },
+        {
+          "name": "heading",
+          "docs": "Visible image heading."
+        },
+        {
+          "name": "source",
+          "docs": "Frame containing the copyable source text."
+        },
+        {
+          "name": "viewport",
+          "docs": "Keyboard-scrollable drawing area."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-segmented-control",
+        "ki-segment",
+        "ki-code-block",
+        "ki-copy-button",
+        "ki-button",
+        "ki-icon"
+      ],
+      "dependencyGraph": {
+        "ki-diagram": [
+          "ki-segmented-control",
+          "ki-segment",
+          "ki-code-block",
+          "ki-copy-button",
+          "ki-button",
+          "ki-icon"
+        ],
+        "ki-code-block": [
+          "ki-copy-button"
+        ],
+        "ki-copy-button": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
+          "name": "--ki-diagram-bg",
+          "description": "Frame surface.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-diagram-border-color",
+          "description": "Frame hairline color.",
+          "default": "var(--ki-card-border-color)",
+          "material3Default": "var(--ki-card-outlined-border)"
+        },
+        {
+          "name": "--ki-diagram-border-width",
+          "description": "Frame hairline width.",
+          "default": "var(--ki-card-border-width)",
+          "material3Default": "var(--ki-card-outlined-border-width)"
+        },
+        {
+          "name": "--ki-diagram-dash",
+          "description": "Dash and gap length.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-diagram-decision-bg",
+          "description": "Decision node fill.",
+          "default": "var(--ki-card-filled-bg)"
+        },
+        {
+          "name": "--ki-diagram-description-color",
+          "description": "Supporting text color.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-diagram-description-gap",
+          "description": "Gap below the heading.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-diagram-description-line-height",
+          "description": "Description line height.",
+          "default": "var(--ki-typography-line-height-para)"
+        },
+        {
+          "name": "--ki-diagram-description-size",
+          "description": "Description and node label size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-diagram-edge-color",
+          "description": "Connector and edge label color.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-diagram-edge-label-size",
+          "description": "Edge label size.",
+          "default": "var(--ki-typography-size-overline)"
+        },
+        {
+          "name": "--ki-diagram-emphasis-weight",
+          "description": "Title and label weight.",
+          "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-diagram-error-bg",
+          "description": "Inline error surface.",
+          "default": "var(--ki-surface-danger-tint)"
+        },
+        {
+          "name": "--ki-diagram-error-fg",
+          "description": "Inline error text.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-diagram-fg",
+          "description": "Frame text.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-diagram-font-family",
+          "description": "Diagram and frame typeface.",
+          "default": "var(--ki-typography-family-body)"
+        },
+        {
+          "name": "--ki-diagram-gap",
+          "description": "Gap between frame regions.",
+          "default": "var(--ki-card-gap)",
+          "material3Default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-diagram-header-basis",
+          "description": "Preferred minimum heading width.",
+          "default": "var(--ki-space-26xl)"
+        },
+        {
+          "name": "--ki-diagram-heading-line-height",
+          "description": "Heading line height.",
+          "default": "var(--ki-space-6xl)"
+        },
+        {
+          "name": "--ki-diagram-heading-size",
+          "description": "Heading size.",
+          "default": "var(--ki-typography-size-title-1)"
+        },
+        {
+          "name": "--ki-diagram-label-halo",
+          "description": "Edge label outline.",
+          "default": "var(--ki-size-border-medium)"
+        },
+        {
+          "name": "--ki-diagram-node-bg",
+          "description": "Standard node fill.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-diagram-node-border",
+          "description": "Node boundary color.",
+          "default": "var(--ki-outline-control)"
+        },
+        {
+          "name": "--ki-diagram-node-fg",
+          "description": "Standard node text.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-diagram-node-radius",
+          "description": "Node corner radius.",
+          "default": "var(--ki-button-md-radius)"
+        },
+        {
+          "name": "--ki-diagram-padding",
+          "description": "Frame padding.",
+          "default": "var(--ki-space-5xl)"
+        },
+        {
+          "name": "--ki-diagram-radius",
+          "description": "Frame corner radius.",
+          "default": "var(--ki-card-radius)"
+        },
+        {
+          "name": "--ki-diagram-start-bg",
+          "description": "Start node fill.",
+          "default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-diagram-start-border",
+          "description": "Start node boundary color.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-diagram-start-fg",
+          "description": "Start node text.",
+          "default": "var(--ki-text-primary-on-primary-light)"
+        },
+        {
+          "name": "--ki-diagram-stroke-base",
+          "description": "Twice the diagram stroke width.",
+          "default": "var(--ki-size-border-medium)"
+        },
+        {
+          "name": "--ki-diagram-text-weight",
+          "description": "Supporting text weight.",
+          "default": "var(--ki-typography-weight-body-normal)"
+        },
+        {
+          "name": "--ki-diagram-viewport-max-block-size",
+          "description": "Maximum visible drawing height.",
+          "default": "var(--ki-size-surface-sm)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
         }
       ]
     },
@@ -24677,6 +25503,7 @@
         "ki-copy-button",
         "ki-date-picker",
         "ki-details",
+        "ki-diagram",
         "ki-dialog",
         "ki-drawer",
         "ki-empty-state",
@@ -24704,9 +25531,7 @@
         "ki-timeline-item",
         "ki-tool-call",
         "ki-top-nav",
-        "ki-tree-item",
-        "ki-workflow",
-        "ki-workflow-node"
+        "ki-tree-item"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -24738,6 +25563,9 @@
           "ki-icon"
         ],
         "ki-details": [
+          "ki-icon"
+        ],
+        "ki-diagram": [
           "ki-icon"
         ],
         "ki-dialog": [
@@ -24822,12 +25650,6 @@
           "ki-icon"
         ],
         "ki-tree-item": [
-          "ki-icon"
-        ],
-        "ki-workflow": [
-          "ki-icon"
-        ],
-        "ki-workflow-node": [
           "ki-icon"
         ]
       },
@@ -25407,8 +26229,7 @@
       "states": [],
       "dependents": [
         "ki-pagination",
-        "ki-toast",
-        "ki-workflow"
+        "ki-toast"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -25416,9 +26237,6 @@
           "ki-icon-button"
         ],
         "ki-toast": [
-          "ki-icon-button"
-        ],
-        "ki-workflow": [
           "ki-icon-button"
         ]
       },
@@ -32126,18 +32944,13 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-workflow"
-      ],
+      "dependents": [],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-menu": [
           "ki-icon"
-        ],
-        "ki-workflow": [
-          "ki-menu"
         ]
       },
       "cssProperties": [
@@ -32352,15 +33165,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-workflow"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-workflow": [
-          "ki-menu-group"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -32714,15 +33521,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-workflow"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-workflow": [
-          "ki-menu-item"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -42198,9 +42999,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-diagram"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-diagram": [
+          "ki-segment"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -42531,9 +43338,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-diagram"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-diagram": [
+          "ki-segmented-control"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",
@@ -46694,8 +47507,7 @@
         "ki-combobox",
         "ki-search",
         "ki-tool-call",
-        "ki-tree-item",
-        "ki-workflow-node"
+        "ki-tree-item"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -46709,9 +47521,6 @@
           "ki-spinner"
         ],
         "ki-tree-item": [
-          "ki-spinner"
-        ],
-        "ki-workflow-node": [
           "ki-spinner"
         ]
       },
@@ -57003,15 +57812,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-workflow"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-workflow": [
-          "ki-tooltip"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",
@@ -59130,2216 +59933,6 @@
           "default": "var(--ki-radius-component-6xl)"
         }
       ]
-    },
-    {
-      "filePath": "src/components/ki-workflow/ki-workflow.tsx",
-      "encapsulation": "shadow",
-      "tag": "ki-workflow",
-      "docs": "An inspectable workflow graph with step status, connections, and a list view.",
-      "docsTags": [
-        {
-          "name": "whenToUse",
-          "text": "Show a branching workflow. Supply nodes and edges, or direct step children."
-        },
-        {
-          "name": "whenNotToUse",
-          "text": "Use ki-stepper for a linear process or a static list for simple status."
-        },
-        {
-          "name": "catalogAction",
-          "text": "ki-node-activate"
-        },
-        {
-          "name": "slot",
-          "text": "- Direct ki-workflow-node declarations in reading order."
-        },
-        {
-          "name": "slot",
-          "text": "action - An optional host-owned action, such as Run."
-        },
-        {
-          "name": "part",
-          "text": "canvas - The named viewport."
-        },
-        {
-          "name": "part",
-          "text": "step - The focusable group wrapping a card."
-        },
-        {
-          "name": "part",
-          "text": "connection - A visible edge path."
-        },
-        {
-          "name": "part",
-          "text": "connection-label - A visible edge label."
-        },
-        {
-          "name": "part",
-          "text": "view-controls - Zoom and list controls."
-        },
-        {
-          "name": "part",
-          "text": "edit-controls - Add, actions, and delete controls."
-        },
-        {
-          "name": "part",
-          "text": "step-card - The surface of each rendered step card."
-        },
-        {
-          "name": "part",
-          "text": "step-type - The rendered step category."
-        },
-        {
-          "name": "part",
-          "text": "step-heading - The rendered step title."
-        },
-        {
-          "name": "part",
-          "text": "step-status - The rendered step status."
-        },
-        {
-          "name": "part",
-          "text": "input-port - The rendered step input port."
-        },
-        {
-          "name": "part",
-          "text": "output-port - The rendered step output port."
-        },
-        {
-          "name": "part",
-          "text": "list - The ordered workflow steps in list view."
-        }
-      ],
-      "usage": {
-        "examples": "# Using ki-workflow\n\nSupply stable step IDs. The `x` and `y` properties locate steps in canvas coordinates. Their array order determines reading order and the endpoints for Home and End.\n\n```html\n<ki-workflow label=\"Ticket triage\" editable></ki-workflow>\n<script type=\"module\">\n  const workflow = document.querySelector('ki-workflow')\n  workflow.nodes = [\n    { id: 'ticket', type: 'Trigger', title: 'New ticket', x: 0, y: 0 },\n    { id: 'route', type: 'Agent', title: 'Choose queue', x: 192, y: 0 },\n  ]\n  workflow.edges = [{ from: 'ticket', to: 'route' }]\n\n  workflow.addEventListener('ki-change', ({ detail }) => {\n    // Apply the application's authorization and graph rules before accepting.\n    workflow.nodes = detail.nodes\n    workflow.edges = detail.edges\n  })\n</script>\n```\n\nOmit `nodes` to use direct `ki-workflow-node` children. A text heading in a child needs a `step-id` or native HTML `id`. Guarded specs supply `step-id` and `heading` as props and serialize connections in the `edges` string.\n"
-      },
-      "props": [
-        {
-          "name": "actionsLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "actions-label",
-          "reflectToAttr": false,
-          "docs": "Menu trigger label.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Workflow actions'"
-            }
-          ],
-          "default": "'Workflow actions'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "activeLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "active-label",
-          "reflectToAttr": false,
-          "docs": "Label qualifying an active connection in the list.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Active'"
-            }
-          ],
-          "default": "'Active'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "addLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "add-label",
-          "reflectToAttr": false,
-          "docs": "Step creation action.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Add step'"
-            }
-          ],
-          "default": "'Add step'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "canvasLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "canvas-label",
-          "reflectToAttr": false,
-          "docs": "Switch-to-canvas control label.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Show canvas'"
-            }
-          ],
-          "default": "'Show canvas'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "connectLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "connect-label",
-          "reflectToAttr": false,
-          "docs": "Label of the menu group for adding connections.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Connect to'"
-            }
-          ],
-          "default": "'Connect to'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "connectionsLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "connections-label",
-          "reflectToAttr": false,
-          "docs": "Prefix for outgoing connections in the list.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Connections'"
-            }
-          ],
-          "default": "'Connections'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "deleteConnectionLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "delete-connection-label",
-          "reflectToAttr": false,
-          "docs": "Connection deletion action.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Delete connection'"
-            }
-          ],
-          "default": "'Delete connection'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "deleteStepLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "delete-step-label",
-          "reflectToAttr": false,
-          "docs": "Step deletion action.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Delete step'"
-            }
-          ],
-          "default": "'Delete step'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "disconnectLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "disconnect-label",
-          "reflectToAttr": false,
-          "docs": "Label of the menu group for removing connections.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Remove connection to'"
-            }
-          ],
-          "default": "'Remove connection to'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "doneLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "done-label",
-          "reflectToAttr": false,
-          "docs": "Status label for a completed step.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Done'"
-            }
-          ],
-          "default": "'Done'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "edges",
-          "type": "readonly KiWorkflowEdge[]",
-          "complexType": {
-            "original": "readonly KiWorkflowEdge[]",
-            "resolved": "readonly KiWorkflowEdge[]",
-            "references": {
-              "KiWorkflowEdge": {
-                "location": "import",
-                "path": "./workflow-graph",
-                "id": "src/components/ki-workflow/workflow-graph.ts::KiWorkflowEdge",
-                "referenceLocation": "KiWorkflowEdge"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "edges",
-          "reflectToAttr": false,
-          "docs": "Directed links by step ID. In HTML and guarded specs use a JSON array.",
-          "docsTags": [
-            {
-              "name": "attributeType",
-              "text": "string"
-            },
-            {
-              "name": "default",
-              "text": "[]"
-            }
-          ],
-          "default": "[]",
-          "values": [
-            {
-              "type": "readonly KiWorkflowEdge[]"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": true,
-          "setter": true
-        },
-        {
-          "name": "editControlsLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "edit-controls-label",
-          "reflectToAttr": false,
-          "docs": "Accessible name of the editing controls.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Edit workflow'"
-            }
-          ],
-          "default": "'Edit workflow'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "editable",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "editable",
-          "reflectToAttr": true,
-          "docs": "Enables edit proposals for use by a host application.",
-          "docsTags": [
-            {
-              "name": "catalogExclude",
-              "text": "Editing is available to application hosts."
-            },
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "emptyLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "empty-label",
-          "reflectToAttr": false,
-          "docs": "Text shown when the workflow has no steps.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'No steps'"
-            }
-          ],
-          "default": "'No steps'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "failedLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "failed-label",
-          "reflectToAttr": false,
-          "docs": "Status label for a failed step.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Failed'"
-            }
-          ],
-          "default": "'Failed'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "fitLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "fit-label",
-          "reflectToAttr": false,
-          "docs": "Fit control label.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Fit to view'"
-            }
-          ],
-          "default": "'Fit to view'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "label",
-          "reflectToAttr": false,
-          "docs": "Stable accessible name of the workflow.",
-          "docsTags": [
-            {
-              "name": "catalogRequired",
-              "text": "Name the graph in guarded specs."
-            },
-            {
-              "name": "default",
-              "text": "'Workflow'"
-            }
-          ],
-          "default": "'Workflow'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "listLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "list-label",
-          "reflectToAttr": false,
-          "docs": "Switch-to-list control label.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Show list'"
-            }
-          ],
-          "default": "'Show list'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "moveDownLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "move-down-label",
-          "reflectToAttr": false,
-          "docs": "Move-down action.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Move down'"
-            }
-          ],
-          "default": "'Move down'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "moveLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "move-label",
-          "reflectToAttr": false,
-          "docs": "Label of the menu group for moving a step.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Move step'"
-            }
-          ],
-          "default": "'Move step'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "moveLeftLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "move-left-label",
-          "reflectToAttr": false,
-          "docs": "Move-left action.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Move left'"
-            }
-          ],
-          "default": "'Move left'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "moveRightLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "move-right-label",
-          "reflectToAttr": false,
-          "docs": "Move-right action.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Move right'"
-            }
-          ],
-          "default": "'Move right'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "moveUpLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "move-up-label",
-          "reflectToAttr": false,
-          "docs": "Move-up action.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Move up'"
-            }
-          ],
-          "default": "'Move up'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "newStepLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "new-step-label",
-          "reflectToAttr": false,
-          "docs": "Title of a proposed new step. Replaces {number} with its sequence number.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'New step {number}'"
-            }
-          ],
-          "default": "'New step {number}'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "newStepType",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "new-step-type",
-          "reflectToAttr": false,
-          "docs": "Type caption of a proposed new step.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Action'"
-            }
-          ],
-          "default": "'Action'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "nodes",
-          "type": "readonly KiWorkflowNodeData[] | undefined",
-          "complexType": {
-            "original": "readonly KiWorkflowNodeData[]",
-            "resolved": "readonly KiWorkflowNodeData[] | undefined",
-            "references": {
-              "KiWorkflowNodeData": {
-                "location": "import",
-                "path": "./workflow-graph",
-                "id": "src/components/ki-workflow/workflow-graph.ts::KiWorkflowNodeData",
-                "referenceLocation": "KiWorkflowNodeData"
-              }
-            }
-          },
-          "mutable": false,
-          "reflectToAttr": false,
-          "docs": "Steps in reading order. Omit to use direct ki-workflow-node children.",
-          "docsTags": [],
-          "values": [
-            {
-              "type": "readonly KiWorkflowNodeData[]"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "runningLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "running-label",
-          "reflectToAttr": false,
-          "docs": "Status label for a running step.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Running'"
-            }
-          ],
-          "default": "'Running'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "selected",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": true,
-          "attr": "selected",
-          "reflectToAttr": true,
-          "docs": "ID of the selected step. Changes when a step is opened.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "''"
-            }
-          ],
-          "default": "''",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "updatedLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "updated-label",
-          "reflectToAttr": false,
-          "docs": "Polite edit confirmation. Replaces {action} with the localized action name.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Workflow updated: {action}'"
-            }
-          ],
-          "default": "'Workflow updated: {action}'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "viewControlsLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "view-controls-label",
-          "reflectToAttr": false,
-          "docs": "Accessible name of the view controls.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Workflow view'"
-            }
-          ],
-          "default": "'Workflow view'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "waitingLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "waiting-label",
-          "reflectToAttr": false,
-          "docs": "Status label for a waiting step.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Waiting'"
-            }
-          ],
-          "default": "'Waiting'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "zoomInLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "zoom-in-label",
-          "reflectToAttr": false,
-          "docs": "Zoom-in control label.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Zoom in'"
-            }
-          ],
-          "default": "'Zoom in'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "zoomLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "zoom-label",
-          "reflectToAttr": false,
-          "docs": "Polite zoom announcement. Replaces {percent} with the current percent.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Zoom {percent}%'"
-            }
-          ],
-          "default": "'Zoom {percent}%'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "zoomOutLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "zoom-out-label",
-          "reflectToAttr": false,
-          "docs": "Zoom-out control label.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Zoom out'"
-            }
-          ],
-          "default": "'Zoom out'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        }
-      ],
-      "methods": [],
-      "events": [
-        {
-          "event": "ki-change",
-          "detail": "KiWorkflowChangeDetail",
-          "bubbles": true,
-          "complexType": {
-            "original": "KiWorkflowChangeDetail",
-            "resolved": "KiWorkflowChangeDetail",
-            "references": {
-              "KiWorkflowChangeDetail": {
-                "location": "import",
-                "path": "./workflow-graph",
-                "id": "src/components/ki-workflow/workflow-graph.ts::KiWorkflowChangeDetail",
-                "referenceLocation": "KiWorkflowChangeDetail"
-              }
-            }
-          },
-          "cancelable": false,
-          "composed": true,
-          "docs": "Reports proposed graph data. Apply nodes and edges to confirm the edit.",
-          "docsTags": []
-        },
-        {
-          "event": "ki-node-activate",
-          "detail": "{ id: string; }",
-          "bubbles": true,
-          "complexType": {
-            "original": "{ id: string }",
-            "resolved": "{ id: string; }",
-            "references": {}
-          },
-          "cancelable": false,
-          "composed": true,
-          "docs": "Reports a step opened from the canvas or list.",
-          "docsTags": []
-        }
-      ],
-      "listeners": [],
-      "styles": [],
-      "slots": [
-        {
-          "name": "",
-          "docs": "Direct ki-workflow-node declarations in reading order."
-        },
-        {
-          "name": "action",
-          "docs": "An optional host-owned action, such as Run."
-        }
-      ],
-      "parts": [
-        {
-          "name": "canvas",
-          "docs": "The named viewport."
-        },
-        {
-          "name": "connection",
-          "docs": "A visible edge path."
-        },
-        {
-          "name": "connection-label",
-          "docs": "A visible edge label."
-        },
-        {
-          "name": "edit-controls",
-          "docs": "Add, actions, and delete controls."
-        },
-        {
-          "name": "input-port",
-          "docs": "The rendered step input port."
-        },
-        {
-          "name": "list",
-          "docs": "The ordered workflow steps in list view."
-        },
-        {
-          "name": "output-port",
-          "docs": "The rendered step output port."
-        },
-        {
-          "name": "step",
-          "docs": "The focusable group wrapping a card."
-        },
-        {
-          "name": "step-card",
-          "docs": "The surface of each rendered step card."
-        },
-        {
-          "name": "step-heading",
-          "docs": "The rendered step title."
-        },
-        {
-          "name": "step-status",
-          "docs": "The rendered step status."
-        },
-        {
-          "name": "step-type",
-          "docs": "The rendered step category."
-        },
-        {
-          "name": "view-controls",
-          "docs": "Zoom and list controls."
-        }
-      ],
-      "states": [],
-      "dependents": [],
-      "dependencies": [
-        "ki-workflow-node",
-        "ki-button",
-        "ki-icon",
-        "ki-menu",
-        "ki-menu-item",
-        "ki-menu-group",
-        "ki-tooltip",
-        "ki-icon-button"
-      ],
-      "dependencyGraph": {
-        "ki-workflow": [
-          "ki-workflow-node",
-          "ki-button",
-          "ki-icon",
-          "ki-menu",
-          "ki-menu-item",
-          "ki-menu-group",
-          "ki-tooltip",
-          "ki-icon-button"
-        ],
-        "ki-workflow-node": [
-          "ki-icon",
-          "ki-spinner"
-        ],
-        "ki-menu": [
-          "ki-icon"
-        ]
-      },
-      "cssProperties": [
-        {
-          "name": "--ki-badge-sm-font-size",
-          "description": "dimension used by the badge component for sm font size.",
-          "default": "var(--ki-typography-size-caption-2)"
-        },
-        {
-          "name": "--ki-badge-sm-padding-inline",
-          "description": "Inline padding at size sm (8px).",
-          "default": "var(--ki-space-md)"
-        },
-        {
-          "name": "--ki-badge-sm-radius",
-          "description": "Radius at size sm (8px).",
-          "default": "var(--ki-radius-component-sm)",
-          "material3Default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-button-sm-font-size",
-          "description": "dimension used by the button component for sm font size.",
-          "default": "var(--ki-typography-size-body-1)"
-        },
-        {
-          "name": "--ki-button-sm-height",
-          "description": "dimension used by the button component for sm height.",
-          "default": "var(--ki-space-10xl)"
-        },
-        {
-          "name": "--ki-button-sm-padding-inline",
-          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
-          "default": "var(--ki-space-md)"
-        },
-        {
-          "name": "--ki-button-sm-radius",
-          "description": "Corner radius for sm buttons, linked to the component radius scale.",
-          "default": "var(--ki-radius-component-sm)",
-          "material3Default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-density-control-offset",
-          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
-          "default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-          "default": "var(--ki-size-target-min)"
-        },
-        {
-          "name": "--ki-elevation-e2",
-          "description": "Elevation e2 shadow for raised controls and cards.",
-          "default": "0 1px 2px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 4px 10px 0 light-dark(rgba(24,22,19,0.06),transparent),0 3px 8px 0 light-dark(transparent,rgba(0,0,0,0.35))",
-          "material3Default": "0px 1px 2px 0px rgba(0,0,0,0.3),0px 2px 6px 2px rgba(0,0,0,0.15)"
-        },
-        {
-          "name": "--ki-focus-primary",
-          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
-          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
-        },
-        {
-          "name": "--ki-focus-ring-color",
-          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-          "default": "light-dark(#bb4e2a,#c5735a)",
-          "material3Default": "var(--ki-outline-primary-high-em)"
-        },
-        {
-          "name": "--ki-focus-ring-offset",
-          "description": "Gap between a focusable component and its keyboard focus ring.",
-          "default": "var(--ki-space-xxs)"
-        },
-        {
-          "name": "--ki-focus-ring-width",
-          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-          "default": "var(--ki-space-xxs)"
-        },
-        {
-          "name": "--ki-layout-spacing-3xl",
-          "description": "The 3xl spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-3xl)"
-        },
-        {
-          "name": "--ki-layout-spacing-md",
-          "description": "The md spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-md)"
-        },
-        {
-          "name": "--ki-layout-spacing-xl",
-          "description": "The xl spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-xl)"
-        },
-        {
-          "name": "--ki-layout-spacing-xs",
-          "description": "The xs spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-xs)"
-        },
-        {
-          "name": "--ki-list-item-hover-bg",
-          "description": "Background of an unselected hovered interactive list row.",
-          "default": "var(--ki-surface-s2)"
-        },
-        {
-          "name": "--ki-list-item-hover-fg",
-          "description": "Text and indicator on an unselected hovered interactive list row.",
-          "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-motion-duration-activity-rotation",
-          "description": "Period of an indeterminate activity rotation.",
-          "default": "var(--ki-duration-activity-rotation)"
-        },
-        {
-          "name": "--ki-motion-duration-fast",
-          "description": "Fast interaction transition duration.",
-          "default": "var(--ki-duration-fast)",
-          "material3Default": "100ms"
-        },
-        {
-          "name": "--ki-motion-easing-standard",
-          "description": "Standard interaction transition easing curve.",
-          "default": "var(--ki-easing-standard)",
-          "material3Default": "cubic-bezier(0.2,0,0,1)"
-        },
-        {
-          "name": "--ki-outline-control",
-          "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
-          "default": "light-dark(#86827b,#7f7c77)",
-          "material3Default": "light-dark(#79747e,#938f99)"
-        },
-        {
-          "name": "--ki-outline-hairline-width",
-          "description": "Width of a hairline component surface edge.",
-          "default": "var(--ki-size-border-hairline)"
-        },
-        {
-          "name": "--ki-surface-hover-overlay",
-          "description": "semantic color for surface hover overlay.",
-          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
-          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
-        },
-        {
-          "name": "--ki-text-high-em",
-          "description": "semantic color for text high em.",
-          "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
-          "material3Default": "light-dark(#1d1b20,#e6e0e9)"
-        },
-        {
-          "name": "--ki-text-med-em",
-          "description": "semantic color for text med em.",
-          "default": "light-dark(#5e5953,#bfbcb6)",
-          "material3Default": "light-dark(#49454f,#cac4d0)"
-        },
-        {
-          "name": "--ki-toolbar-gap",
-          "description": "Gap between toolbar actions.",
-          "default": "var(--ki-space-xs)",
-          "material3Default": "var(--ki-layout-spacing-xs)"
-        },
-        {
-          "name": "--ki-toolbar-padding",
-          "description": "Toolbar surface padding.",
-          "default": "var(--ki-space-md)",
-          "material3Default": "var(--ki-layout-spacing-md)"
-        },
-        {
-          "name": "--ki-typography-family-body",
-          "description": "semantic font family for typography family body.",
-          "default": "var(--ki-font-family-body)"
-        },
-        {
-          "name": "--ki-typography-line-height-body-1",
-          "description": "semantic dimension for typography line height body 1.",
-          "default": "var(--ki-font-line-height-body-1)"
-        },
-        {
-          "name": "--ki-typography-size-body-1",
-          "description": "semantic dimension for typography size body 1.",
-          "default": "var(--ki-font-size-body-1)"
-        },
-        {
-          "name": "--ki-typography-visually-hidden-size",
-          "description": "Nonzero edge for clipped text available to assistive technology.",
-          "default": "var(--ki-size-border-hairline)"
-        },
-        {
-          "name": "--ki-typography-weight-body-semibold",
-          "description": "semantic font weight for typography weight body semibold.",
-          "default": "var(--ki-font-weight-body-semibold)"
-        },
-        {
-          "name": "--ki-workflow-canvas-bg",
-          "description": "Canvas surface.",
-          "default": "var(--ki-card-bg)",
-          "material3Default": "var(--ki-surface-base)"
-        },
-        {
-          "name": "--ki-workflow-canvas-border",
-          "description": "Canvas hairline.",
-          "default": "var(--ki-card-outlined-border)",
-          "material3Default": "var(--ki-card-border-color)"
-        },
-        {
-          "name": "--ki-workflow-canvas-radius",
-          "description": "Canvas corner.",
-          "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-card-radius)"
-        },
-        {
-          "name": "--ki-workflow-controls-radius",
-          "description": "Control tray corner.",
-          "default": "var(--ki-toolbar-radius)"
-        },
-        {
-          "name": "--ki-workflow-controls-surface",
-          "description": "Control tray surface.",
-          "default": "var(--ki-toolbar-bg)"
-        },
-        {
-          "name": "--ki-workflow-edge-active-color",
-          "description": "Active and selected edge stroke.",
-          "default": "var(--ki-text-primary-high-em)"
-        },
-        {
-          "name": "--ki-workflow-edge-color",
-          "description": "Idle edge stroke.",
-          "default": "var(--ki-outline-control)"
-        },
-        {
-          "name": "--ki-workflow-edge-done-color",
-          "description": "Completed edge stroke.",
-          "default": "var(--ki-text-med-em)"
-        },
-        {
-          "name": "--ki-workflow-edge-label-bg",
-          "description": "Edge label surface.",
-          "default": "var(--ki-card-bg)"
-        },
-        {
-          "name": "--ki-workflow-edge-label-fg",
-          "description": "Edge label ink.",
-          "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-workflow-edge-selected-width",
-          "description": "Selected edge stroke width.",
-          "default": "var(--ki-size-border-medium)"
-        },
-        {
-          "name": "--ki-workflow-edge-width",
-          "description": "Edge stroke width.",
-          "default": "var(--ki-size-border-thin)"
-        },
-        {
-          "name": "--ki-workflow-grid-color",
-          "description": "Canvas grid dots.",
-          "default": "var(--ki-outline-med-em)"
-        },
-        {
-          "name": "--ki-workflow-grid-dot",
-          "description": "Grid dot radius.",
-          "default": "var(--ki-size-border-hairline)"
-        },
-        {
-          "name": "--ki-workflow-grid-gap",
-          "description": "Grid pitch.",
-          "default": "var(--ki-space-3xl)"
-        },
-        {
-          "name": "--ki-workflow-node-radius",
-          "description": "Step corner.",
-          "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-button-md-radius)"
-        },
-        {
-          "name": "--ki-workflow-node-selected-bg",
-          "description": "Selected step surface.",
-          "default": "var(--ki-list-item-selected-bg)"
-        },
-        {
-          "name": "--ki-workflow-node-selected-fg",
-          "description": "Selected step ink.",
-          "default": "var(--ki-list-item-selected-fg)"
-        }
-      ]
-    },
-    {
-      "filePath": "src/components/ki-workflow-node/ki-workflow-node.tsx",
-      "encapsulation": "shadow",
-      "tag": "ki-workflow-node",
-      "docs": "A step card showing its type, title, status and connection ports.",
-      "docsTags": [
-        {
-          "name": "whenToUse",
-          "text": "Declare a step directly inside ki-workflow. Set step-id and heading."
-        },
-        {
-          "name": "whenNotToUse",
-          "text": "Use ki-step for a linear process or ki-card for general content."
-        },
-        {
-          "name": "slot",
-          "text": "- Plain text heading when the heading prop is absent."
-        },
-        {
-          "name": "part",
-          "text": "card - The step surface."
-        },
-        {
-          "name": "part",
-          "text": "input-port - The incoming port."
-        },
-        {
-          "name": "part",
-          "text": "output-port - The outgoing port."
-        },
-        {
-          "name": "part",
-          "text": "type - The step type."
-        },
-        {
-          "name": "part",
-          "text": "heading - The step title."
-        },
-        {
-          "name": "part",
-          "text": "status - The step status."
-        }
-      ],
-      "usage": {
-        "examples": "# Using ki-workflow-node\n\nPlace direct step declarations in reading order. Give every step a stable ID and use the same IDs in the connections.\n\n```html\n<ki-workflow label=\"Ticket triage\" edges='[{\"from\":\"ticket\",\"to\":\"route\"}]'>\n  <ki-workflow-node step-id=\"ticket\" type=\"Trigger\" x=\"0\" y=\"0\" status=\"done\">\n    New ticket\n  </ki-workflow-node>\n  <ki-workflow-node step-id=\"route\" type=\"Agent\" x=\"184\" y=\"0\"\n    heading=\"Choose queue\" status=\"running\"></ki-workflow-node>\n</ki-workflow>\n```\n\nSupply `heading` in a guarded UI spec. Localize status labels on `ki-workflow` for all embedded steps, or supply `status-text` for an individual step.\n"
-      },
-      "props": [
-        {
-          "name": "doneLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "done-label",
-          "reflectToAttr": false,
-          "docs": "Default text for status done.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Done'"
-            }
-          ],
-          "default": "'Done'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "failedLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "failed-label",
-          "reflectToAttr": false,
-          "docs": "Default text for status failed.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Failed'"
-            }
-          ],
-          "default": "'Failed'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "heading",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "heading",
-          "reflectToAttr": true,
-          "docs": "Step title. HTML authors can alternatively supply plain text in the default slot.",
-          "docsTags": [
-            {
-              "name": "catalogRequired",
-              "text": "Supply visible step text."
-            },
-            {
-              "name": "default",
-              "text": "''"
-            }
-          ],
-          "default": "''",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "iconName",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "icon-name",
-          "reflectToAttr": true,
-          "docs": "Registered Kimen icon name for the step type.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'square-dashed'"
-            }
-          ],
-          "default": "'square-dashed'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "runningLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "running-label",
-          "reflectToAttr": false,
-          "docs": "Default text for status running.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Running'"
-            }
-          ],
-          "default": "'Running'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "selected",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "selected",
-          "reflectToAttr": true,
-          "docs": "Marks this step as selected.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "status",
-          "type": "\"done\" | \"failed\" | \"running\" | \"waiting\" | undefined",
-          "complexType": {
-            "original": "KiWorkflowNodeStatus",
-            "resolved": "\"done\" | \"failed\" | \"running\" | \"waiting\" | undefined",
-            "references": {
-              "KiWorkflowNodeStatus": {
-                "location": "import",
-                "path": "./workflow-node-status",
-                "id": "src/components/ki-workflow-node/workflow-node-status.ts::KiWorkflowNodeStatus",
-                "referenceLocation": "KiWorkflowNodeStatus"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "status",
-          "reflectToAttr": true,
-          "docs": "Live execution status.",
-          "docsTags": [],
-          "values": [
-            {
-              "value": "done",
-              "type": "string"
-            },
-            {
-              "value": "failed",
-              "type": "string"
-            },
-            {
-              "value": "running",
-              "type": "string"
-            },
-            {
-              "value": "waiting",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "statusText",
-          "type": "string | undefined",
-          "complexType": {
-            "original": "string",
-            "resolved": "string | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "status-text",
-          "reflectToAttr": true,
-          "docs": "Custom status text, optionally including timing or other detail.",
-          "docsTags": [],
-          "values": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "stepId",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "step-id",
-          "reflectToAttr": true,
-          "docs": "Stable ID within the owning workflow. Connect edges to this ID.",
-          "docsTags": [
-            {
-              "name": "catalogRequired",
-              "text": "Supply a stable graph key."
-            },
-            {
-              "name": "default",
-              "text": "''"
-            }
-          ],
-          "default": "''",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "type",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "type",
-          "reflectToAttr": true,
-          "docs": "A short step category, such as Trigger or Agent.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "''"
-            }
-          ],
-          "default": "''",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "waitingLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "waiting-label",
-          "reflectToAttr": false,
-          "docs": "Default text for status waiting.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Waiting'"
-            }
-          ],
-          "default": "'Waiting'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "x",
-          "type": "number | undefined",
-          "complexType": {
-            "original": "number",
-            "resolved": "number | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "x",
-          "reflectToAttr": true,
-          "docs": "Horizontal position in canvas coordinates.",
-          "docsTags": [],
-          "values": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "y",
-          "type": "number | undefined",
-          "complexType": {
-            "original": "number",
-            "resolved": "number | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "y",
-          "reflectToAttr": true,
-          "docs": "Vertical position in canvas coordinates.",
-          "docsTags": [],
-          "values": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        }
-      ],
-      "methods": [],
-      "events": [],
-      "listeners": [],
-      "styles": [],
-      "slots": [
-        {
-          "name": "",
-          "docs": "Plain text heading when the heading prop is absent."
-        }
-      ],
-      "parts": [
-        {
-          "name": "card",
-          "docs": "The step surface."
-        },
-        {
-          "name": "heading",
-          "docs": "The step title."
-        },
-        {
-          "name": "input-port",
-          "docs": "The incoming port."
-        },
-        {
-          "name": "output-port",
-          "docs": "The outgoing port."
-        },
-        {
-          "name": "status",
-          "docs": "The step status."
-        },
-        {
-          "name": "type",
-          "docs": "The step type."
-        }
-      ],
-      "states": [],
-      "dependents": [
-        "ki-workflow"
-      ],
-      "dependencies": [
-        "ki-icon",
-        "ki-spinner"
-      ],
-      "dependencyGraph": {
-        "ki-workflow-node": [
-          "ki-icon",
-          "ki-spinner"
-        ],
-        "ki-workflow": [
-          "ki-workflow-node"
-        ]
-      },
-      "cssProperties": [
-        {
-          "name": "--ki-badge-danger-bg",
-          "description": "Danger badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
-          "default": "var(--ki-surface-danger-tint)",
-          "material3Default": "var(--ki-surface-danger-base-em)"
-        },
-        {
-          "name": "--ki-badge-danger-fg",
-          "description": "color used by the badge component for danger foreground.",
-          "default": "var(--ki-text-danger-high-em)"
-        },
-        {
-          "name": "--ki-badge-sm-padding-inline",
-          "description": "Inline padding at size sm (8px).",
-          "default": "var(--ki-space-md)"
-        },
-        {
-          "name": "--ki-badge-sm-radius",
-          "description": "Radius at size sm (8px).",
-          "default": "var(--ki-radius-component-sm)",
-          "material3Default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-badge-success-bg",
-          "description": "Success badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
-          "default": "var(--ki-surface-success-tint)",
-          "material3Default": "var(--ki-surface-success-base-em)"
-        },
-        {
-          "name": "--ki-badge-success-fg",
-          "description": "color used by the badge component for success foreground.",
-          "default": "var(--ki-text-success-high-em)"
-        },
-        {
-          "name": "--ki-button-xs-font-size",
-          "description": "12px text for the extra-small size.",
-          "default": "var(--ki-typography-size-caption-2)"
-        },
-        {
-          "name": "--ki-button-xs-icon-size",
-          "description": "Icon size at size xs (14px).",
-          "default": "var(--ki-space-2xl)"
-        },
-        {
-          "name": "--ki-button-xs-radius",
-          "description": "Corner radius for xs buttons, linked to the component radius scale.",
-          "default": "var(--ki-radius-component-xs)",
-          "material3Default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-card-body-padding",
-          "description": "dimension used by the card component for body padding.",
-          "default": "var(--ki-space-3xl)"
-        },
-        {
-          "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-          "default": "var(--ki-size-target-min)"
-        },
-        {
-          "name": "--ki-layout-spacing-5xl",
-          "description": "The 5xl spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-5xl)"
-        },
-        {
-          "name": "--ki-layout-spacing-md",
-          "description": "The md spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-md)"
-        },
-        {
-          "name": "--ki-layout-spacing-xs",
-          "description": "The xs spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-xs)"
-        },
-        {
-          "name": "--ki-motion-duration-fast",
-          "description": "Fast interaction transition duration.",
-          "default": "var(--ki-duration-fast)",
-          "material3Default": "100ms"
-        },
-        {
-          "name": "--ki-motion-easing-standard",
-          "description": "Standard interaction transition easing curve.",
-          "default": "var(--ki-easing-standard)",
-          "material3Default": "cubic-bezier(0.2,0,0,1)"
-        },
-        {
-          "name": "--ki-outline-hairline-width",
-          "description": "Width of a hairline component surface edge.",
-          "default": "var(--ki-size-border-hairline)"
-        },
-        {
-          "name": "--ki-outline-strong",
-          "description": "semantic color for outline strong.",
-          "default": "light-dark(var(--ki-color-black-48),var(--ki-color-white-48))",
-          "material3Default": "light-dark(#79747e,#938f99)"
-        },
-        {
-          "name": "--ki-status-radius",
-          "description": "Corner radius of the dot. The default makes it circular.",
-          "default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-surface-s2",
-          "description": "semantic color for surface s2.",
-          "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
-          "material3Default": "light-dark(#f3edf7,#211f26)"
-        },
-        {
-          "name": "--ki-text-high-em",
-          "description": "semantic color for text high em.",
-          "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
-          "material3Default": "light-dark(#1d1b20,#e6e0e9)"
-        },
-        {
-          "name": "--ki-text-med-em",
-          "description": "semantic color for text med em.",
-          "default": "light-dark(#5e5953,#bfbcb6)",
-          "material3Default": "light-dark(#49454f,#cac4d0)"
-        },
-        {
-          "name": "--ki-typography-family-body",
-          "description": "semantic font family for typography family body.",
-          "default": "var(--ki-font-family-body)"
-        },
-        {
-          "name": "--ki-typography-line-height-body-1",
-          "description": "semantic dimension for typography line height body 1.",
-          "default": "var(--ki-font-line-height-body-1)"
-        },
-        {
-          "name": "--ki-typography-size-body-1",
-          "description": "semantic dimension for typography size body 1.",
-          "default": "var(--ki-font-size-body-1)"
-        },
-        {
-          "name": "--ki-typography-size-caption-1",
-          "description": "semantic dimension for typography size caption 1.",
-          "default": "var(--ki-font-size-caption-1)"
-        },
-        {
-          "name": "--ki-typography-weight-body-semibold",
-          "description": "semantic font weight for typography weight body semibold.",
-          "default": "var(--ki-font-weight-body-semibold)"
-        },
-        {
-          "name": "--ki-workflow-node-bg",
-          "description": "Step surface.",
-          "default": "var(--ki-card-bg)"
-        },
-        {
-          "name": "--ki-workflow-node-border",
-          "description": "Step outline.",
-          "default": "var(--ki-card-outlined-border)",
-          "material3Default": "var(--ki-outline-med-em)"
-        },
-        {
-          "name": "--ki-workflow-node-fg",
-          "description": "Step text.",
-          "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-workflow-node-port-color",
-          "description": "Port ring ink.",
-          "default": "var(--ki-outline-control)"
-        },
-        {
-          "name": "--ki-workflow-node-port-ring",
-          "description": "Port ring width.",
-          "default": "var(--ki-status-ring-width)"
-        },
-        {
-          "name": "--ki-workflow-node-port-size",
-          "description": "Port diameter.",
-          "default": "var(--ki-button-md-radius)"
-        },
-        {
-          "name": "--ki-workflow-node-radius",
-          "description": "Step corner.",
-          "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-button-md-radius)"
-        },
-        {
-          "name": "--ki-workflow-node-selected-bg",
-          "description": "Selected step surface.",
-          "default": "var(--ki-list-item-selected-bg)"
-        },
-        {
-          "name": "--ki-workflow-node-selected-fg",
-          "description": "Selected step ink.",
-          "default": "var(--ki-list-item-selected-fg)"
-        },
-        {
-          "name": "--ki-workflow-node-selected-marker-width",
-          "description": "Selection marker width.",
-          "default": "var(--ki-size-border-medium)"
-        },
-        {
-          "name": "--ki-workflow-node-size-unit",
-          "description": "Step width unit.",
-          "default": "var(--ki-button-md-height)"
-        }
-      ]
     }
   ],
   "typeLibrary": {
@@ -61472,6 +60065,11 @@
       "declaration": "export interface KiDetailsToggleDetail {\n  open: boolean;\n}",
       "docstring": "The resulting open state of a native disclosure.",
       "path": "src/components/ki-details/ki-details.tsx"
+    },
+    "src/components/ki-diagram/ki-diagram.tsx::KiDiagramView": {
+      "declaration": "export type KiDiagramView = 'diagram' | 'source';",
+      "docstring": "",
+      "path": "src/components/ki-diagram/ki-diagram.tsx"
     },
     "src/components/ki-dialog/ki-dialog.tsx::KiDialogCloseDetail": {
       "declaration": "export interface KiDialogCloseDetail {\n  /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */\n  reason: KiDialogCloseReason;\n}",
@@ -61937,26 +60535,6 @@
       "declaration": "export interface KiToastShowOptions {\n  /** One action, rendered as a ghost `ki-button size=\"sm\"`; its click calls `onClick`. */\n  action?: { label: string; onClick?: (event: MouseEvent) => void };\n  /** Shows the dismiss button; `true` by default. */\n  dismissible?: boolean;\n  /** Milliseconds before the toast leaves on its own; see `ki-toast`'s `duration`. */\n  duration?: number;\n  /** The message text. */\n  message: string;\n  /** The optional bold first line. */\n  title?: string;\n  /** `neutral` (default), `info`, `success`, `warning` or `danger`. */\n  tone?: string;\n}",
       "docstring": "What `show()` turns into a toast (spec 049 FR-018).",
       "path": "src/components/ki-toaster/ki-toaster.show.ts"
-    },
-    "src/components/ki-workflow/workflow-graph.ts::KiWorkflowNodeData": {
-      "declaration": "export interface KiWorkflowNodeData extends Point {\n  id: string;\n  type: string;\n  title: string;\n  status?: KiWorkflowNodeStatus;\n  statusText?: string;\n  icon?: string;\n}",
-      "docstring": "",
-      "path": "src/components/ki-workflow/workflow-graph.ts"
-    },
-    "src/components/ki-workflow/workflow-graph.ts::KiWorkflowEdge": {
-      "declaration": "export interface KiWorkflowEdge {\n  from: string;\n  to: string;\n  label?: string;\n  state?: 'done' | 'active';\n}",
-      "docstring": "",
-      "path": "src/components/ki-workflow/workflow-graph.ts"
-    },
-    "src/components/ki-workflow/workflow-graph.ts::KiWorkflowChangeDetail": {
-      "declaration": "export interface KiWorkflowChangeDetail {\n  nodes: readonly KiWorkflowNodeData[];\n  edges: readonly KiWorkflowEdge[];\n}",
-      "docstring": "",
-      "path": "src/components/ki-workflow/workflow-graph.ts"
-    },
-    "src/components/ki-workflow-node/workflow-node-status.ts::KiWorkflowNodeStatus": {
-      "declaration": "export type KiWorkflowNodeStatus = 'done' | 'running' | 'waiting' | 'failed';",
-      "docstring": "",
-      "path": "src/components/ki-workflow-node/workflow-node-status.ts"
     }
   }
 }

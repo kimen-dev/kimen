@@ -1,0 +1,138 @@
+{
+  "ki": {
+    "diagram": {
+      "bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Frame surface."
+      },
+      "fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Frame text."
+      },
+      "border-color": {
+        "$value": "{ki.card.border-color}",
+        "$description": "Frame hairline color."
+      },
+      "border-width": {
+        "$value": "{ki.card.border-width}",
+        "$description": "Frame hairline width."
+      },
+      "radius": {
+        "$value": "{ki.card.radius}",
+        "$description": "Frame corner radius."
+      },
+      "padding": {
+        "$value": "{ki.space.5xl}",
+        "$description": "Frame padding."
+      },
+      "gap": {
+        "$value": "{ki.card.gap}",
+        "$description": "Gap between frame regions."
+      },
+      "header-basis": {
+        "$value": "{ki.space.26xl}",
+        "$description": "Preferred minimum heading width."
+      },
+      "font-family": {
+        "$value": "{ki.typography.family.body}",
+        "$description": "Diagram and frame typeface."
+      },
+      "text-weight": {
+        "$value": "{ki.typography.weight.body.normal}",
+        "$description": "Supporting text weight."
+      },
+      "emphasis-weight": {
+        "$value": "{ki.typography.weight.body.medium}",
+        "$description": "Title and label weight."
+      },
+      "heading-size": {
+        "$value": "{ki.typography.size.title-1}",
+        "$description": "Heading size."
+      },
+      "heading-line-height": {
+        "$value": "{ki.space.6xl}",
+        "$description": "Heading line height."
+      },
+      "description-size": {
+        "$value": "{ki.typography.size.body-1}",
+        "$description": "Description and node label size."
+      },
+      "description-line-height": {
+        "$value": "{ki.typography.line-height.para}",
+        "$description": "Description line height."
+      },
+      "description-color": {
+        "$value": "{ki.text.supporting}",
+        "$description": "Supporting text color."
+      },
+      "description-gap": {
+        "$value": "{ki.space.xs}",
+        "$description": "Gap below the heading."
+      },
+      "viewport-max-block-size": {
+        "$value": "{ki.size.surface.sm}",
+        "$description": "Maximum visible drawing height."
+      },
+      "error-bg": {
+        "$value": "{ki.surface.danger-tint}",
+        "$description": "Inline error surface."
+      },
+      "error-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Inline error text."
+      },
+      "node-bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Standard node fill."
+      },
+      "node-fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Standard node text."
+      },
+      "node-border": {
+        "$value": "{ki.outline.control}",
+        "$description": "Node boundary color."
+      },
+      "node-radius": {
+        "$value": "{ki.button.md.radius}",
+        "$description": "Node corner radius."
+      },
+      "decision-bg": {
+        "$value": "{ki.card.filled-bg}",
+        "$description": "Decision node fill."
+      },
+      "start-bg": {
+        "$value": "{ki.surface.primary-low-em}",
+        "$description": "Start node fill."
+      },
+      "start-border": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Start node boundary color."
+      },
+      "start-fg": {
+        "$value": "{ki.text.primary-on-primary-light}",
+        "$description": "Start node text."
+      },
+      "edge-color": {
+        "$value": "{ki.text.supporting}",
+        "$description": "Connector and edge label color."
+      },
+      "stroke-base": {
+        "$value": "{ki.size.border.medium}",
+        "$description": "Twice the diagram stroke width."
+      },
+      "dash": {
+        "$value": "{ki.space.xs}",
+        "$description": "Dash and gap length."
+      },
+      "edge-label-size": {
+        "$value": "{ki.typography.size.overline}",
+        "$description": "Edge label size."
+      },
+      "label-halo": {
+        "$value": "{ki.size.border.medium}",
+        "$description": "Edge label outline."
+      }
+    }
+  }
+}

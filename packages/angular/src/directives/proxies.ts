@@ -34,6 +34,7 @@ import { defineCustomElement as defineKiCopyButton } from '@kimen/elements/compo
 import { defineCustomElement as defineKiCounter } from '@kimen/elements/components/ki-counter.js';
 import { defineCustomElement as defineKiDatePicker } from '@kimen/elements/components/ki-date-picker.js';
 import { defineCustomElement as defineKiDetails } from '@kimen/elements/components/ki-details.js';
+import { defineCustomElement as defineKiDiagram } from '@kimen/elements/components/ki-diagram.js';
 import { defineCustomElement as defineKiDialog } from '@kimen/elements/components/ki-dialog.js';
 import { defineCustomElement as defineKiDivider } from '@kimen/elements/components/ki-divider.js';
 import { defineCustomElement as defineKiDrawer } from '@kimen/elements/components/ki-drawer.js';
@@ -113,8 +114,6 @@ import { defineCustomElement as defineKiTopNav } from '@kimen/elements/component
 import { defineCustomElement as defineKiTree } from '@kimen/elements/components/ki-tree.js';
 import { defineCustomElement as defineKiTreeItem } from '@kimen/elements/components/ki-tree-item.js';
 import { defineCustomElement as defineKiVideo } from '@kimen/elements/components/ki-video.js';
-import { defineCustomElement as defineKiWorkflow } from '@kimen/elements/components/ki-workflow.js';
-import { defineCustomElement as defineKiWorkflowNode } from '@kimen/elements/components/ki-workflow-node.js';
 @ProxyCmp({
   defineCustomElementFn: defineKiAccordion,
   inputs: ['exclusive']
@@ -790,6 +789,29 @@ export class KiDetails {
 
 export declare interface KiDetails extends Components.KiDetails {
 }
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiDiagram,
+  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'description', 'diagramLabel', 'downloadLabel', 'errorLineLabel', 'heading', 'headingLevel', 'invalidSourceLabel', 'missingMetadataLabel', 'source', 'sourceLabel', 'sourceLimitLabel', 'view', 'viewLabel']
+})
+@Component({
+  selector: 'ki-diagram',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'description', 'diagramLabel', 'downloadLabel', 'errorLineLabel', 'heading', 'headingLevel', 'invalidSourceLabel', 'missingMetadataLabel', 'source', 'sourceLabel', 'sourceLimitLabel', 'view', 'viewLabel'],
+})
+export class KiDiagram {
+  protected el: HTMLKiDiagramElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiDiagram extends Components.KiDiagram {}
 
 
 @ProxyCmp({
@@ -2662,53 +2684,5 @@ export class KiVideo {
 
 
 export declare interface KiVideo extends Components.KiVideo {}
-
-
-@ProxyCmp({
-  defineCustomElementFn: defineKiWorkflow,
-  inputs: ['actionsLabel', 'activeLabel', 'addLabel', 'canvasLabel', 'connectLabel', 'connectionsLabel', 'deleteConnectionLabel', 'deleteStepLabel', 'disconnectLabel', 'doneLabel', 'edges', 'editControlsLabel', 'editable', 'emptyLabel', 'failedLabel', 'fitLabel', 'label', 'listLabel', 'moveDownLabel', 'moveLabel', 'moveLeftLabel', 'moveRightLabel', 'moveUpLabel', 'newStepLabel', 'newStepType', 'nodes', 'runningLabel', 'selected', 'updatedLabel', 'viewControlsLabel', 'waitingLabel', 'zoomInLabel', 'zoomLabel', 'zoomOutLabel']
-})
-@Component({
-  selector: 'ki-workflow',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['actionsLabel', 'activeLabel', 'addLabel', 'canvasLabel', 'connectLabel', 'connectionsLabel', 'deleteConnectionLabel', 'deleteStepLabel', 'disconnectLabel', 'doneLabel', 'edges', 'editControlsLabel', 'editable', 'emptyLabel', 'failedLabel', 'fitLabel', 'label', 'listLabel', 'moveDownLabel', 'moveLabel', 'moveLeftLabel', 'moveRightLabel', 'moveUpLabel', 'newStepLabel', 'newStepType', 'nodes', 'runningLabel', 'selected', 'updatedLabel', 'viewControlsLabel', 'waitingLabel', 'zoomInLabel', 'zoomLabel', 'zoomOutLabel'],
-})
-export class KiWorkflow {
-  protected el: HTMLKiWorkflowElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-
-export declare interface KiWorkflow extends Components.KiWorkflow {
-}
-
-
-@ProxyCmp({
-  defineCustomElementFn: defineKiWorkflowNode,
-  inputs: ['doneLabel', 'failedLabel', 'heading', 'iconName', 'runningLabel', 'selected', 'status', 'statusText', 'stepId', 'type', 'waitingLabel', 'x', 'y']
-})
-@Component({
-  selector: 'ki-workflow-node',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['doneLabel', 'failedLabel', 'heading', 'iconName', 'runningLabel', 'selected', 'status', 'statusText', 'stepId', 'type', 'waitingLabel', 'x', 'y'],
-})
-export class KiWorkflowNode {
-  protected el: HTMLKiWorkflowNodeElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-export declare interface KiWorkflowNode extends Components.KiWorkflowNode {}
 
 

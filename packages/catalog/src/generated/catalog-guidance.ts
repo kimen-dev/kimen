@@ -572,6 +572,33 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "hide the primary action or information needed to complete a task.\nFor script-free HTML, author native details and summary directly.",
     "whenToUse": "reveal a short explanation, FAQ answer, settings section or tool\noutput on demand. Use ki-accordion for related disclosures."
   },
+  "ki-diagram": {
+    "description": "Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.",
+    "events": {},
+    "props": {
+      "copied-label": "Announcement after copying the source.",
+      "copy-error-label": "Announcement when copying the source fails.",
+      "copy-label": "Accessible name of the source copy action.",
+      "description": "Required visible description and accessible image description.",
+      "diagram-label": "Text of the choice that shows the drawing.",
+      "download-label": "Text of the SVG download action.",
+      "error-line-label": "Line-number label for a syntax error. Use {line} for the one-based line number.",
+      "heading": "Required visible heading and accessible image name.",
+      "heading-level": "Native heading level for the surrounding outline. Unsupported values use 3.",
+      "invalid-source-label": "Error shown when diagram syntax is unsupported or incomplete.",
+      "missing-metadata-label": "Error shown when the heading or description is blank.",
+      "source": "Diagram source. If unset, direct text nodes supply the source in authored HTML.",
+      "source-label": "Text of the choice that shows the original source.",
+      "source-limit-label": "Error shown when the source exceeds the overall input limit.",
+      "view": "Visible view. The reflected value updates when a reader selects a view.",
+      "view-label": "Accessible name of the view selector."
+    },
+    "slots": {
+      "": "Plain diagram text used when source is unset. Escape markup in HTML."
+    },
+    "whenNotToUse": "for interactive graph editing, numeric charts, or diagrams\nthat need Mermaid scripting, styling directives or other diagram types.",
+    "whenToUse": "explain a process, interaction sequence or state machine with a\nlabeled drawing, copyable source and SVG download. Use flowchart TD,\nflowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading\nand description. Keep the source plain text."
+  },
   "ki-dialog": {
     "description": "A modal dialog for an interrupting decision or a focused task.",
     "events": {
@@ -2063,75 +2090,5 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation).",
     "whenToUse": "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button)."
-  },
-  "ki-workflow": {
-    "description": "An inspectable workflow graph with step status, connections, and a list view.",
-    "events": {
-      "ki-node-activate": "Reports a step opened from the canvas or list."
-    },
-    "props": {
-      "actions-label": "Menu trigger label.",
-      "active-label": "Label qualifying an active connection in the list.",
-      "add-label": "Step creation action.",
-      "canvas-label": "Switch-to-canvas control label.",
-      "connect-label": "Label of the menu group for adding connections.",
-      "connections-label": "Prefix for outgoing connections in the list.",
-      "delete-connection-label": "Connection deletion action.",
-      "delete-step-label": "Step deletion action.",
-      "disconnect-label": "Label of the menu group for removing connections.",
-      "done-label": "Status label for a completed step.",
-      "edges": "Directed links by step ID. In HTML and guarded specs use a JSON array.",
-      "edit-controls-label": "Accessible name of the editing controls.",
-      "empty-label": "Text shown when the workflow has no steps.",
-      "failed-label": "Status label for a failed step.",
-      "fit-label": "Fit control label.",
-      "label": "Stable accessible name of the workflow.",
-      "list-label": "Switch-to-list control label.",
-      "move-down-label": "Move-down action.",
-      "move-label": "Label of the menu group for moving a step.",
-      "move-left-label": "Move-left action.",
-      "move-right-label": "Move-right action.",
-      "move-up-label": "Move-up action.",
-      "new-step-label": "Title of a proposed new step. Replaces {number} with its sequence number.",
-      "new-step-type": "Type caption of a proposed new step.",
-      "running-label": "Status label for a running step.",
-      "selected": "ID of the selected step. Changes when a step is opened.",
-      "updated-label": "Polite edit confirmation. Replaces {action} with the localized action name.",
-      "view-controls-label": "Accessible name of the view controls.",
-      "waiting-label": "Status label for a waiting step.",
-      "zoom-in-label": "Zoom-in control label.",
-      "zoom-label": "Polite zoom announcement. Replaces {percent} with the current percent.",
-      "zoom-out-label": "Zoom-out control label."
-    },
-    "slots": {
-      "": "Direct ki-workflow-node declarations in reading order.",
-      "action": "An optional host-owned action, such as Run."
-    },
-    "whenNotToUse": "Use ki-stepper for a linear process or a static list for simple status.",
-    "whenToUse": "Show a branching workflow. Supply nodes and edges, or direct step children."
-  },
-  "ki-workflow-node": {
-    "description": "A step card showing its type, title, status and connection ports.",
-    "events": {},
-    "props": {
-      "done-label": "Default text for status done.",
-      "failed-label": "Default text for status failed.",
-      "heading": "Step title. HTML authors can alternatively supply plain text in the default slot.",
-      "icon-name": "Registered Kimen icon name for the step type.",
-      "running-label": "Default text for status running.",
-      "selected": "Marks this step as selected.",
-      "status": "Live execution status.",
-      "status-text": "Custom status text, optionally including timing or other detail.",
-      "step-id": "Stable ID within the owning workflow. Connect edges to this ID.",
-      "type": "A short step category, such as Trigger or Agent.",
-      "waiting-label": "Default text for status waiting.",
-      "x": "Horizontal position in canvas coordinates.",
-      "y": "Vertical position in canvas coordinates."
-    },
-    "slots": {
-      "": "Plain text heading when the heading prop is absent."
-    },
-    "whenNotToUse": "Use ki-step for a linear process or ki-card for general content.",
-    "whenToUse": "Declare a step directly inside ki-workflow. Set step-id and heading."
   }
 };

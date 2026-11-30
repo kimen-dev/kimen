@@ -1601,6 +1601,101 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "hide the primary action or information needed to complete a task.\nFor script-free HTML, author native details and summary directly.";
       readonly whenToUse: "reveal a short explanation, FAQ answer, settings section or tool\noutput on demand. Use ki-accordion for related disclosures.";
     };
+    readonly "ki-diagram": {
+      readonly description: "Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.";
+      readonly events: {};
+      readonly props: {
+        readonly "copied-label": {
+          readonly type: "string";
+          readonly description: "Announcement after copying the source.";
+          readonly default: "Copied";
+        };
+        readonly "copy-error-label": {
+          readonly type: "string";
+          readonly description: "Announcement when copying the source fails.";
+          readonly default: "Couldn't copy source";
+        };
+        readonly "copy-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the source copy action.";
+          readonly default: "Copy source";
+        };
+        readonly description: {
+          readonly type: "string";
+          readonly description: "Required visible description and accessible image description.";
+          readonly required: true;
+        };
+        readonly "diagram-label": {
+          readonly type: "string";
+          readonly description: "Text of the choice that shows the drawing.";
+          readonly default: "Diagram";
+        };
+        readonly "download-label": {
+          readonly type: "string";
+          readonly description: "Text of the SVG download action.";
+          readonly default: "Download SVG";
+        };
+        readonly "error-line-label": {
+          readonly type: "string";
+          readonly description: "Line-number label for a syntax error. Use {line} for the one-based line number.";
+          readonly default: "Line {line}";
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Required visible heading and accessible image name.";
+          readonly required: true;
+        };
+        readonly "heading-level": {
+          readonly type: "number";
+          readonly description: "Native heading level for the surrounding outline. Unsupported values use 3.";
+          readonly default: 3;
+          readonly minimum: 2;
+          readonly maximum: 6;
+        };
+        readonly "invalid-source-label": {
+          readonly type: "string";
+          readonly description: "Error shown when diagram syntax is unsupported or incomplete.";
+          readonly default: "Unsupported or incomplete diagram syntax.";
+        };
+        readonly "missing-metadata-label": {
+          readonly type: "string";
+          readonly description: "Error shown when the heading or description is blank.";
+          readonly default: "Provide a diagram heading and description.";
+        };
+        readonly source: {
+          readonly type: "string";
+          readonly description: "Diagram source. If unset, direct text nodes supply the source in authored HTML.";
+          readonly required: true;
+        };
+        readonly "source-label": {
+          readonly type: "string";
+          readonly description: "Text of the choice that shows the original source.";
+          readonly default: "Source";
+        };
+        readonly "source-limit-label": {
+          readonly type: "string";
+          readonly description: "Error shown when the source exceeds the overall input limit.";
+          readonly default: "The diagram source is too long.";
+        };
+        readonly view: {
+          readonly type: "enum";
+          readonly values: readonly ["diagram", "source"];
+          readonly description: "Visible view. The reflected value updates when a reader selects a view.";
+          readonly default: "diagram";
+        };
+        readonly "view-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the view selector.";
+          readonly default: "Show";
+        };
+      };
+      readonly slots: {
+        readonly "": "Plain diagram text used when source is unset. Escape markup in HTML.";
+      };
+      readonly tag: "ki-diagram";
+      readonly whenNotToUse: "for interactive graph editing, numeric charts, or diagrams\nthat need Mermaid scripting, styling directives or other diagram types.";
+      readonly whenToUse: "explain a process, interaction sequence or state machine with a\nlabeled drawing, copyable source and SVG download. Use flowchart TD,\nflowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading\nand description. Keep the source plain text.";
+    };
     readonly "ki-dialog": {
       readonly description: "A modal dialog for an interrupting decision or a focused task.";
       readonly events: {
@@ -5275,258 +5370,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-video";
       readonly whenNotToUse: "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation).";
       readonly whenToUse: "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button).";
-    };
-    readonly "ki-workflow": {
-      readonly description: "An inspectable workflow graph with step status, connections, and a list view.";
-      readonly activationEvent: "ki-node-activate";
-      readonly events: {
-        readonly "ki-node-activate": "Reports a step opened from the canvas or list.";
-      };
-      readonly props: {
-        readonly "actions-label": {
-          readonly type: "string";
-          readonly description: "Menu trigger label.";
-          readonly default: "Workflow actions";
-        };
-        readonly "active-label": {
-          readonly type: "string";
-          readonly description: "Label qualifying an active connection in the list.";
-          readonly default: "Active";
-        };
-        readonly "add-label": {
-          readonly type: "string";
-          readonly description: "Step creation action.";
-          readonly default: "Add step";
-        };
-        readonly "canvas-label": {
-          readonly type: "string";
-          readonly description: "Switch-to-canvas control label.";
-          readonly default: "Show canvas";
-        };
-        readonly "connect-label": {
-          readonly type: "string";
-          readonly description: "Label of the menu group for adding connections.";
-          readonly default: "Connect to";
-        };
-        readonly "connections-label": {
-          readonly type: "string";
-          readonly description: "Prefix for outgoing connections in the list.";
-          readonly default: "Connections";
-        };
-        readonly "delete-connection-label": {
-          readonly type: "string";
-          readonly description: "Connection deletion action.";
-          readonly default: "Delete connection";
-        };
-        readonly "delete-step-label": {
-          readonly type: "string";
-          readonly description: "Step deletion action.";
-          readonly default: "Delete step";
-        };
-        readonly "disconnect-label": {
-          readonly type: "string";
-          readonly description: "Label of the menu group for removing connections.";
-          readonly default: "Remove connection to";
-        };
-        readonly "done-label": {
-          readonly type: "string";
-          readonly description: "Status label for a completed step.";
-          readonly default: "Done";
-        };
-        readonly edges: {
-          readonly type: "string";
-          readonly description: "Directed links by step ID. In HTML and guarded specs use a JSON array.";
-        };
-        readonly "edit-controls-label": {
-          readonly type: "string";
-          readonly description: "Accessible name of the editing controls.";
-          readonly default: "Edit workflow";
-        };
-        readonly "empty-label": {
-          readonly type: "string";
-          readonly description: "Text shown when the workflow has no steps.";
-          readonly default: "No steps";
-        };
-        readonly "failed-label": {
-          readonly type: "string";
-          readonly description: "Status label for a failed step.";
-          readonly default: "Failed";
-        };
-        readonly "fit-label": {
-          readonly type: "string";
-          readonly description: "Fit control label.";
-          readonly default: "Fit to view";
-        };
-        readonly label: {
-          readonly type: "string";
-          readonly description: "Stable accessible name of the workflow.";
-          readonly default: "Workflow";
-          readonly required: true;
-        };
-        readonly "list-label": {
-          readonly type: "string";
-          readonly description: "Switch-to-list control label.";
-          readonly default: "Show list";
-        };
-        readonly "move-down-label": {
-          readonly type: "string";
-          readonly description: "Move-down action.";
-          readonly default: "Move down";
-        };
-        readonly "move-label": {
-          readonly type: "string";
-          readonly description: "Label of the menu group for moving a step.";
-          readonly default: "Move step";
-        };
-        readonly "move-left-label": {
-          readonly type: "string";
-          readonly description: "Move-left action.";
-          readonly default: "Move left";
-        };
-        readonly "move-right-label": {
-          readonly type: "string";
-          readonly description: "Move-right action.";
-          readonly default: "Move right";
-        };
-        readonly "move-up-label": {
-          readonly type: "string";
-          readonly description: "Move-up action.";
-          readonly default: "Move up";
-        };
-        readonly "new-step-label": {
-          readonly type: "string";
-          readonly description: "Title of a proposed new step. Replaces {number} with its sequence number.";
-          readonly default: "New step {number}";
-        };
-        readonly "new-step-type": {
-          readonly type: "string";
-          readonly description: "Type caption of a proposed new step.";
-          readonly default: "Action";
-        };
-        readonly "running-label": {
-          readonly type: "string";
-          readonly description: "Status label for a running step.";
-          readonly default: "Running";
-        };
-        readonly selected: {
-          readonly type: "string";
-          readonly description: "ID of the selected step. Changes when a step is opened.";
-          readonly default: "";
-        };
-        readonly "updated-label": {
-          readonly type: "string";
-          readonly description: "Polite edit confirmation. Replaces {action} with the localized action name.";
-          readonly default: "Workflow updated: {action}";
-        };
-        readonly "view-controls-label": {
-          readonly type: "string";
-          readonly description: "Accessible name of the view controls.";
-          readonly default: "Workflow view";
-        };
-        readonly "waiting-label": {
-          readonly type: "string";
-          readonly description: "Status label for a waiting step.";
-          readonly default: "Waiting";
-        };
-        readonly "zoom-in-label": {
-          readonly type: "string";
-          readonly description: "Zoom-in control label.";
-          readonly default: "Zoom in";
-        };
-        readonly "zoom-label": {
-          readonly type: "string";
-          readonly description: "Polite zoom announcement. Replaces {percent} with the current percent.";
-          readonly default: "Zoom {percent}%";
-        };
-        readonly "zoom-out-label": {
-          readonly type: "string";
-          readonly description: "Zoom-out control label.";
-          readonly default: "Zoom out";
-        };
-      };
-      readonly slots: {
-        readonly "": "Direct ki-workflow-node declarations in reading order.";
-        readonly action: "An optional host-owned action, such as Run.";
-      };
-      readonly tag: "ki-workflow";
-      readonly whenNotToUse: "Use ki-stepper for a linear process or a static list for simple status.";
-      readonly whenToUse: "Show a branching workflow. Supply nodes and edges, or direct step children.";
-    };
-    readonly "ki-workflow-node": {
-      readonly description: "A step card showing its type, title, status and connection ports.";
-      readonly events: {};
-      readonly props: {
-        readonly "done-label": {
-          readonly type: "string";
-          readonly description: "Default text for status done.";
-          readonly default: "Done";
-        };
-        readonly "failed-label": {
-          readonly type: "string";
-          readonly description: "Default text for status failed.";
-          readonly default: "Failed";
-        };
-        readonly heading: {
-          readonly type: "string";
-          readonly description: "Step title. HTML authors can alternatively supply plain text in the default slot.";
-          readonly default: "";
-          readonly required: true;
-        };
-        readonly "icon-name": {
-          readonly type: "string";
-          readonly description: "Registered Kimen icon name for the step type.";
-          readonly default: "square-dashed";
-        };
-        readonly "running-label": {
-          readonly type: "string";
-          readonly description: "Default text for status running.";
-          readonly default: "Running";
-        };
-        readonly selected: {
-          readonly type: "boolean";
-          readonly description: "Marks this step as selected.";
-          readonly default: false;
-        };
-        readonly status: {
-          readonly type: "enum";
-          readonly values: readonly ["done", "failed", "running", "waiting"];
-          readonly description: "Live execution status.";
-        };
-        readonly "status-text": {
-          readonly type: "string";
-          readonly description: "Custom status text, optionally including timing or other detail.";
-        };
-        readonly "step-id": {
-          readonly type: "string";
-          readonly description: "Stable ID within the owning workflow. Connect edges to this ID.";
-          readonly default: "";
-          readonly required: true;
-        };
-        readonly type: {
-          readonly type: "string";
-          readonly description: "A short step category, such as Trigger or Agent.";
-          readonly default: "";
-        };
-        readonly "waiting-label": {
-          readonly type: "string";
-          readonly description: "Default text for status waiting.";
-          readonly default: "Waiting";
-        };
-        readonly x: {
-          readonly type: "number";
-          readonly description: "Horizontal position in canvas coordinates.";
-        };
-        readonly y: {
-          readonly type: "number";
-          readonly description: "Vertical position in canvas coordinates.";
-        };
-      };
-      readonly slots: {
-        readonly "": "Plain text heading when the heading prop is absent.";
-      };
-      readonly tag: "ki-workflow-node";
-      readonly whenNotToUse: "Use ki-step for a linear process or ki-card for general content.";
-      readonly whenToUse: "Declare a step directly inside ki-workflow. Set step-id and heading.";
     };
     readonly p: {
       readonly description: "A native paragraph (`<p>`) of running text that takes the host page's typography.";

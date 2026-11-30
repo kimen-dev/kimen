@@ -159,6 +159,7 @@ export const componentFamilies = [
       'data-table',
       'description',
       'description-list',
+      'diagram',
       'diff',
       'feature-icon',
       'file-card',

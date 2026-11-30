@@ -505,6 +505,9 @@
   --ki-counter-ring:var(--ki-surface-s0);
   --ki-counter-ring-width:var(--ki-notification-marker-ring-width);
   --ki-date-picker-radius:var(--ki-menu-layout-surface-radius);
+  --ki-diagram-border-color:var(--ki-card-outlined-border);
+  --ki-diagram-border-width:var(--ki-card-outlined-border-width);
+  --ki-diagram-gap:var(--ki-space-xl);
   --ki-dialog-radius:var(--ki-radius-big-component-lg);
   --ki-dialog-gap:var(--ki-space-5xl);
   --ki-dialog-bg:var(--ki-surface-s3);
@@ -980,9 +983,4 @@
   --ki-video-play-fg:var(--ki-text-primary-on-primary);
   --ki-video-play-border-color:var(--ki-outline-none);
   --ki-video-play-shadow:0 0 #0000;
-  --ki-workflow-node-border:var(--ki-outline-med-em);
-  --ki-workflow-node-radius:var(--ki-button-md-radius);
-  --ki-workflow-canvas-bg:var(--ki-surface-base);
-  --ki-workflow-canvas-border:var(--ki-card-border-color);
-  --ki-workflow-canvas-radius:var(--ki-card-radius);
 }

@@ -30,6 +30,7 @@ export const DIRECTIVES = [
   d.KiCounter,
   d.KiDatePicker,
   d.KiDetails,
+  d.KiDiagram,
   d.KiDialog,
   d.KiDivider,
   d.KiDrawer,
@@ -108,7 +109,5 @@ export const DIRECTIVES = [
   d.KiTopNav,
   d.KiTree,
   d.KiTreeItem,
-  d.KiVideo,
-  d.KiWorkflow,
-  d.KiWorkflowNode
+  d.KiVideo
 ];

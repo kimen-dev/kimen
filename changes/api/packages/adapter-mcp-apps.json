@@ -271,7 +271,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type SurfaceOutboundMessage = ActionCallRequest | InitializedNotification | InitializeRequest | MessageRequest | SizeChangedNotification | ViewResponse;"
+          "signature": "export type SurfaceOutboundMessage = ActionCallRequest | InitializedNotification | InitializeRequest | MessageRequest | SizeChangedNotification | ViewResponse | {\n    readonly jsonrpc: '2.0';\n    readonly id: RequestId;\n    readonly method: 'ui/download-file';\n    readonly params: {\n        readonly contents: readonly [\n            {\n                readonly type: 'resource';\n                readonly resource: {\n                    readonly uri: 'file:///diagram.svg';\n                    readonly mimeType: 'image/svg+xml';\n                    readonly text: string;\n                };\n            }\n        ];\n    };\n};"
         },
         "SurfacePayload": {
           "kinds": [

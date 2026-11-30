@@ -83,6 +83,7 @@ methods, CSS custom properties and examples.
 - [ki-counter](https://kimen.dev/llms/ki-counter.md): mark unread or pending items on a trigger, or presence on an avatar.
 - [ki-date-picker](https://kimen.dev/llms/ki-date-picker.md): Choose a nearby date or date range when the weekday matters, such as a booking, a deadline or a schedule.
 - [ki-details](https://kimen.dev/llms/ki-details.md): reveal a short explanation, FAQ answer, settings section or tool output on demand.
+- [ki-diagram](https://kimen.dev/llms/ki-diagram.md): explain a process, interaction sequence or state machine with a labeled drawing, copyable source and SVG download.
 - [ki-dialog](https://kimen.dev/llms/ki-dialog.md): destructive confirmations, blocking choices, and brief critical input that must be resolved before returning to the page.
 - [ki-divider](https://kimen.dev/llms/ki-divider.md): visually separate adjacent content when spacing alone is not enough: grouped settings sections, toolbar action groups, distinct regions inside a card — horizontal between stacked content, vertical between side-by-side content.
 - [ki-drawer](https://kimen.dev/llms/ki-drawer.md): Edit an item beside its list or offer a short set of actions in a bottom sheet.
@@ -162,8 +163,6 @@ methods, CSS custom properties and examples.
 - [ki-tree](https://kimen.dev/llms/ki-tree.md): browse nested files, categories or an outline, select items in a hierarchy, or navigate through linked destinations.
 - [ki-tree-item](https://kimen.dev/llms/ki-tree-item.md): label a file, category or destination in a hierarchy.
 - [ki-video](https://kimen.dev/llms/ki-video.md): playable content the person deliberately chooses to watch — product tours, talks, tutorials, announcements — presented as a poster with one play control.
-- [ki-workflow](https://kimen.dev/llms/ki-workflow.md): Show a branching workflow.
-- [ki-workflow-node](https://kimen.dev/llms/ki-workflow-node.md): Declare a step directly inside ki-workflow.
 
 ## Generative UI
 

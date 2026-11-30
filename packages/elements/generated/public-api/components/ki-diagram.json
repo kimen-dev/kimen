@@ -1,0 +1,687 @@
+{
+  "component": {
+    "attributes": {
+      "copied-label": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Announcement after copying the source.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-error-label": {
+        "default": "\"Couldn't copy source\"",
+        "deprecatedSince": null,
+        "description": "Announcement when copying the source fails.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-label": {
+        "default": "'Copy source'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the source copy action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Required visible description and accessible image description.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "diagram-label": {
+        "default": "'Diagram'",
+        "deprecatedSince": null,
+        "description": "Text of the choice that shows the drawing.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "download-label": {
+        "default": "'Download SVG'",
+        "deprecatedSince": null,
+        "description": "Text of the SVG download action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "error-line-label": {
+        "default": "'Line {line}'",
+        "deprecatedSince": null,
+        "description": "Line-number label for a syntax error. Use {line} for the one-based line number.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Required visible heading and accessible image name.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading-level": {
+        "default": "3",
+        "deprecatedSince": null,
+        "description": "Native heading level for the surrounding outline. Unsupported values use 3.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "invalid-source-label": {
+        "default": "'Unsupported or incomplete diagram syntax.'",
+        "deprecatedSince": null,
+        "description": "Error shown when diagram syntax is unsupported or incomplete.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "missing-metadata-label": {
+        "default": "'Provide a diagram heading and description.'",
+        "deprecatedSince": null,
+        "description": "Error shown when the heading or description is blank.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "source": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Diagram source. If unset, direct text nodes supply the source in authored HTML.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "source-label": {
+        "default": "'Source'",
+        "deprecatedSince": null,
+        "description": "Text of the choice that shows the original source.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "source-limit-label": {
+        "default": "'The diagram source is too long.'",
+        "deprecatedSince": null,
+        "description": "Error shown when the source exceeds the overall input limit.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "view": {
+        "default": "'diagram'",
+        "deprecatedSince": null,
+        "description": "Visible view. The reflected value updates when a reader selects a view.",
+        "replacement": null,
+        "required": false,
+        "type": "\"diagram\" | \"source\""
+      },
+      "view-label": {
+        "default": "'Show'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the view selector.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-density-space-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame hairline color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame hairline width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-dash": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Dash and gap length.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-decision-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Decision node fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-description-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting text color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-description-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap below the heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-description-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Description line height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-description-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Description and node label size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-edge-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Connector and edge label color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-edge-label-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge label size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-emphasis-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Title and label weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-error-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline error surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-error-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline error text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Diagram and frame typeface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between frame regions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-header-basis": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Preferred minimum heading width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-heading-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heading line height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-heading-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heading size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-label-halo": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge label outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-node-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard node fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-node-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Node boundary color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-node-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard node text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-node-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Node corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-start-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Start node fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-start-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Start node boundary color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-start-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Start node text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-stroke-base": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Twice the diagram stroke width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-text-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting text weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diagram-viewport-max-block-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maximum visible drawing height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible image description.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "diagram": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The SVG image.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "error": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline error alert.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "footer": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Row containing the download action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card surface and its border radius and padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "header": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heading, description and view selector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible image heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "source": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame containing the copyable source text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "viewport": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keyboard-scrollable drawing area.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "copiedLabel": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Announcement after copying the source.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyErrorLabel": {
+        "default": "\"Couldn't copy source\"",
+        "deprecatedSince": null,
+        "description": "Announcement when copying the source fails.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyLabel": {
+        "default": "'Copy source'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the source copy action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Required visible description and accessible image description.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "diagramLabel": {
+        "default": "'Diagram'",
+        "deprecatedSince": null,
+        "description": "Text of the choice that shows the drawing.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "downloadLabel": {
+        "default": "'Download SVG'",
+        "deprecatedSince": null,
+        "description": "Text of the SVG download action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "errorLineLabel": {
+        "default": "'Line {line}'",
+        "deprecatedSince": null,
+        "description": "Line-number label for a syntax error. Use {line} for the one-based line number.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Required visible heading and accessible image name.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "headingLevel": {
+        "default": "3",
+        "deprecatedSince": null,
+        "description": "Native heading level for the surrounding outline. Unsupported values use 3.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "invalidSourceLabel": {
+        "default": "'Unsupported or incomplete diagram syntax.'",
+        "deprecatedSince": null,
+        "description": "Error shown when diagram syntax is unsupported or incomplete.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "missingMetadataLabel": {
+        "default": "'Provide a diagram heading and description.'",
+        "deprecatedSince": null,
+        "description": "Error shown when the heading or description is blank.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "source": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Diagram source. If unset, direct text nodes supply the source in authored HTML.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "sourceLabel": {
+        "default": "'Source'",
+        "deprecatedSince": null,
+        "description": "Text of the choice that shows the original source.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "sourceLimitLabel": {
+        "default": "'The diagram source is too long.'",
+        "deprecatedSince": null,
+        "description": "Error shown when the source exceeds the overall input limit.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "view": {
+        "default": "'diagram'",
+        "deprecatedSince": null,
+        "description": "Visible view. The reflected value updates when a reader selects a view.",
+        "replacement": null,
+        "required": false,
+        "type": "\"diagram\" | \"source\""
+      },
+      "viewLabel": {
+        "default": "'Show'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the view selector.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plain diagram text used when source is unset. Escape markup in HTML.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-diagram.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-diagram.d.ts",
+    "symbols": {
+      "KiDiagram": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiDiagram extends Components.KiDiagram, HTMLElement {\n}\nexport const KiDiagram: {\n    prototype: KiDiagram;\n    new (): KiDiagram;\n};"
+      },
+      "KiDiagramView": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiDiagramView = 'diagram' | 'source';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-diagram.js"
+  }
+}

@@ -692,6 +692,34 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-diagram": {
+      "description": "",
+      "events": {},
+      "props": {
+        "copied-label": {"type":"string","description":"","default":"Copied"},
+        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy source"},
+        "copy-label": {"type":"string","description":"","default":"Copy source"},
+        "description": {"type":"string","description":"","required":true},
+        "diagram-label": {"type":"string","description":"","default":"Diagram"},
+        "download-label": {"type":"string","description":"","default":"Download SVG"},
+        "error-line-label": {"type":"string","description":"","default":"Line {line}"},
+        "heading": {"type":"string","description":"","required":true},
+        "heading-level": {"type":"number","description":"","default":3,"minimum":2,"maximum":6},
+        "invalid-source-label": {"type":"string","description":"","default":"Unsupported or incomplete diagram syntax."},
+        "missing-metadata-label": {"type":"string","description":"","default":"Provide a diagram heading and description."},
+        "source": {"type":"string","description":"","required":true},
+        "source-label": {"type":"string","description":"","default":"Source"},
+        "source-limit-label": {"type":"string","description":"","default":"The diagram source is too long."},
+        "view": {"type":"enum","values":["diagram","source"],"description":"","default":"diagram"},
+        "view-label": {"type":"string","description":"","default":"Show"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-diagram",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-dialog": {
       "description": "",
       "events": {
@@ -2261,79 +2289,6 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-video",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-workflow": {
-      "description": "",
-      "activationEvent": "ki-node-activate",
-      "events": {
-        "ki-node-activate": ""
-      },
-      "props": {
-        "actions-label": {"type":"string","description":"","default":"Workflow actions"},
-        "active-label": {"type":"string","description":"","default":"Active"},
-        "add-label": {"type":"string","description":"","default":"Add step"},
-        "canvas-label": {"type":"string","description":"","default":"Show canvas"},
-        "connect-label": {"type":"string","description":"","default":"Connect to"},
-        "connections-label": {"type":"string","description":"","default":"Connections"},
-        "delete-connection-label": {"type":"string","description":"","default":"Delete connection"},
-        "delete-step-label": {"type":"string","description":"","default":"Delete step"},
-        "disconnect-label": {"type":"string","description":"","default":"Remove connection to"},
-        "done-label": {"type":"string","description":"","default":"Done"},
-        "edges": {"type":"string","description":""},
-        "edit-controls-label": {"type":"string","description":"","default":"Edit workflow"},
-        "empty-label": {"type":"string","description":"","default":"No steps"},
-        "failed-label": {"type":"string","description":"","default":"Failed"},
-        "fit-label": {"type":"string","description":"","default":"Fit to view"},
-        "label": {"type":"string","description":"","default":"Workflow","required":true},
-        "list-label": {"type":"string","description":"","default":"Show list"},
-        "move-down-label": {"type":"string","description":"","default":"Move down"},
-        "move-label": {"type":"string","description":"","default":"Move step"},
-        "move-left-label": {"type":"string","description":"","default":"Move left"},
-        "move-right-label": {"type":"string","description":"","default":"Move right"},
-        "move-up-label": {"type":"string","description":"","default":"Move up"},
-        "new-step-label": {"type":"string","description":"","default":"New step {number}"},
-        "new-step-type": {"type":"string","description":"","default":"Action"},
-        "running-label": {"type":"string","description":"","default":"Running"},
-        "selected": {"type":"string","description":"","default":""},
-        "updated-label": {"type":"string","description":"","default":"Workflow updated: {action}"},
-        "view-controls-label": {"type":"string","description":"","default":"Workflow view"},
-        "waiting-label": {"type":"string","description":"","default":"Waiting"},
-        "zoom-in-label": {"type":"string","description":"","default":"Zoom in"},
-        "zoom-label": {"type":"string","description":"","default":"Zoom {percent}%"},
-        "zoom-out-label": {"type":"string","description":"","default":"Zoom out"}
-      },
-      "slots": {
-        "": "",
-        "action": ""
-      },
-      "tag": "ki-workflow",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-workflow-node": {
-      "description": "",
-      "events": {},
-      "props": {
-        "done-label": {"type":"string","description":"","default":"Done"},
-        "failed-label": {"type":"string","description":"","default":"Failed"},
-        "heading": {"type":"string","description":"","default":"","required":true},
-        "icon-name": {"type":"string","description":"","default":"square-dashed"},
-        "running-label": {"type":"string","description":"","default":"Running"},
-        "selected": {"type":"boolean","description":"","default":false},
-        "status": {"type":"enum","values":["done","failed","running","waiting"],"description":""},
-        "status-text": {"type":"string","description":""},
-        "step-id": {"type":"string","description":"","default":"","required":true},
-        "type": {"type":"string","description":"","default":""},
-        "waiting-label": {"type":"string","description":"","default":"Waiting"},
-        "x": {"type":"number","description":""},
-        "y": {"type":"number","description":""}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-workflow-node",
       "whenNotToUse": "",
       "whenToUse": ""
     },

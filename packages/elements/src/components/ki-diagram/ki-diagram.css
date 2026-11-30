@@ -1,0 +1,181 @@
+:host {
+  display: block;
+  font-family: var(--ki-diagram-font-family);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+[part="frame"] {
+  display: grid;
+  gap: var(--ki-diagram-gap);
+  min-inline-size: 0;
+  padding: calc(var(--ki-diagram-padding) * var(--ki-density-space-scale));
+  border: var(--ki-diagram-border-width) solid var(--ki-diagram-border-color);
+  border-radius: var(--ki-diagram-radius);
+  background-color: var(--ki-diagram-bg);
+  color: var(--ki-diagram-fg);
+}
+
+[part="header"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ki-diagram-gap);
+}
+
+.heading-group {
+  flex: 1;
+  min-inline-size: min(100%, var(--ki-diagram-header-basis));
+  overflow-wrap: anywhere;
+}
+
+[part="heading"] {
+  margin: 0;
+  font-size: var(--ki-diagram-heading-size);
+  font-weight: var(--ki-diagram-emphasis-weight);
+  line-height: var(--ki-diagram-heading-line-height);
+}
+
+[part="description"] {
+  margin-block: var(--ki-diagram-description-gap) 0;
+  margin-inline: 0;
+  color: var(--ki-diagram-description-color);
+  font-size: var(--ki-diagram-description-size);
+  font-weight: var(--ki-diagram-text-weight);
+  line-height: var(--ki-diagram-description-line-height);
+}
+
+[part="viewport"] {
+  overflow: auto;
+  min-inline-size: 0;
+  max-block-size: var(--ki-diagram-viewport-max-block-size);
+}
+
+[part="viewport"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+[part="diagram"] {
+  display: block;
+  margin-inline: auto;
+}
+
+[part="footer"] {
+  display: flex;
+  justify-content: flex-end;
+}
+
+[part="source"] {
+  min-inline-size: 0;
+}
+
+[part="error"] {
+  display: grid;
+  gap: var(--ki-diagram-description-gap);
+  padding: var(--ki-diagram-gap);
+  border-radius: var(--ki-diagram-node-radius);
+  background-color: var(--ki-diagram-error-bg);
+  color: var(--ki-diagram-error-fg);
+  font-size: var(--ki-diagram-description-size);
+  line-height: var(--ki-diagram-description-line-height);
+  overflow-wrap: anywhere;
+}
+
+[part="error"] strong {
+  font-weight: var(--ki-diagram-emphasis-weight);
+}
+
+.canvas {
+  fill: var(--ki-diagram-bg);
+}
+
+.node :is(rect, polygon, circle) {
+  fill: var(--ki-diagram-node-bg);
+  stroke: var(--ki-diagram-node-border);
+  stroke-width: calc(var(--ki-diagram-stroke-base) / 2);
+}
+
+.node:not([data-shape="pill"]) rect {
+  rx: var(--ki-diagram-node-radius);
+}
+
+.node[data-shape="rounded"] rect {
+  rx: calc(var(--ki-diagram-node-radius) + var(--ki-diagram-dash));
+}
+
+.node[data-shape="diamond"] polygon {
+  fill: var(--ki-diagram-decision-bg);
+}
+
+.node[data-start] :is(rect, polygon, circle) {
+  fill: var(--ki-diagram-start-bg);
+  stroke: var(--ki-diagram-start-border);
+}
+
+.node .terminal-dot {
+  fill: var(--ki-diagram-edge-color);
+}
+
+.node-label,
+.edge-label {
+  font-family: var(--ki-diagram-font-family);
+  unicode-bidi: plaintext;
+  user-select: text;
+}
+
+.node-label {
+  fill: var(--ki-diagram-node-fg);
+  font-size: var(--ki-diagram-description-size);
+  font-weight: var(--ki-diagram-text-weight);
+}
+
+.node[data-start] text {
+  fill: var(--ki-diagram-start-fg);
+  font-weight: var(--ki-diagram-emphasis-weight);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--ki-diagram-edge-color);
+  stroke-width: calc(var(--ki-diagram-stroke-base) / 2);
+  stroke-linejoin: round;
+}
+
+.dashed {
+  stroke-dasharray: var(--ki-diagram-dash);
+}
+
+.arrow {
+  fill: var(--ki-diagram-edge-color);
+}
+
+.edge-label {
+  fill: var(--ki-diagram-edge-color);
+  stroke: var(--ki-diagram-bg);
+  stroke-width: var(--ki-diagram-label-halo);
+  stroke-linejoin: round;
+  font-size: var(--ki-diagram-edge-label-size);
+  font-weight: var(--ki-diagram-emphasis-weight);
+  paint-order: stroke;
+}
+
+@media (forced-colors: active) {
+  [part="diagram"] {
+    --ki-diagram-bg: Canvas;
+    --ki-diagram-node-bg: Canvas;
+    --ki-diagram-decision-bg: Canvas;
+    --ki-diagram-node-fg: CanvasText;
+    --ki-diagram-node-border: CanvasText;
+    --ki-diagram-edge-color: CanvasText;
+    --ki-diagram-start-bg: Highlight;
+    --ki-diagram-start-border: CanvasText;
+    --ki-diagram-start-fg: HighlightText;
+
+    forced-color-adjust: none;
+  }
+}
