@@ -784,6 +784,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly data: {
           readonly type: "string";
           readonly structured: "chart-data";
+          readonly format: "text";
           readonly description: "Inline rows or the name of a dataset supplied by the host.";
           readonly required: true;
         };

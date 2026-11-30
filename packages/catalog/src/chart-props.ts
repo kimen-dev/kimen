@@ -1,8 +1,13 @@
+import { chartContracts, chartOrientations } from './generated/chart-contract.js';
+
 /** The finite set of structured values supported by the built-in chart contracts. */
 export type ChartPropKind =
   | 'chart-data'
   | 'chart-channel'
   | 'chart-measure'
+  | 'chart-category'
+  | 'chart-position'
+  | 'chart-scale-measure'
   | 'chart-field'
   | 'sparkline-values';
 
@@ -10,6 +15,9 @@ export const chartPropKinds = [
   'chart-data',
   'chart-channel',
   'chart-measure',
+  'chart-category',
+  'chart-position',
+  'chart-scale-measure',
   'chart-field',
   'sparkline-values',
 ] as const;
@@ -42,17 +50,18 @@ const text = (pattern?: string): ChartPropShape =>
 const enumeration = (...values: string[]): ChartPropShape => ({ type: 'string', enum: values });
 const nonBlank = text('\\S');
 const fraction: ChartPropShape = { type: 'integer', minimum: 0, maximum: 100 };
-const common = {
-  field: nonBlank,
-  title: text(),
-  aggregate: enumeration('sum', 'mean', 'count', 'min', 'max'),
-  zero: { type: 'boolean' } as const,
-};
+const common = { field: nonBlank, title: text() };
+const aggregate = enumeration('sum', 'mean', 'count', 'min', 'max');
 const styles = enumeration('full', 'long', 'medium', 'short');
-const channel = (kind: ChartPropShape, format?: ChartPropShape) =>
+const channel = (
+  kind: ChartPropShape,
+  format?: ChartPropShape,
+  extra?: Record<string, ChartPropShape>,
+) =>
   object(
     {
       ...common,
+      ...extra,
       type: kind,
       ...(format && { format }),
     },
@@ -62,20 +71,37 @@ const cell: ChartPropShape = {
   anyOf: [text(), { type: 'number' }, { type: 'boolean' }, { type: 'null' }],
 };
 
-const measure = channel(
-  enumeration('quantitative'),
-  object(
-    {
-      style: enumeration('decimal', 'currency', 'percent', 'unit'),
-      currency: text('^[A-Za-z]{3}$'),
-      unit: nonBlank,
-      notation: enumeration('standard', 'compact'),
-      minimumFractionDigits: fraction,
-      maximumFractionDigits: fraction,
-    },
-    [],
-  ),
+// ECMA-402 sanctioned simple units and their compound "-per-" form.
+const units =
+  'acre bit byte celsius centimeter day degree fahrenheit fluid-ounce foot gallon gigabit gigabyte gram hectare hour inch kilobit kilobyte kilogram kilometer liter megabit megabyte meter microsecond mile mile-scandinavian milliliter millimeter millisecond minute month nanosecond ounce percent petabyte pound second stone terabit terabyte week yard year';
+const unit = `(?:${units.replaceAll(' ', '|')})`;
+const numberOptions = {
+  notation: enumeration('standard', 'compact'),
+  minimumFractionDigits: fraction,
+  maximumFractionDigits: fraction,
+};
+const numberFormat: ChartPropShape = {
+  anyOf: [
+    object({ ...numberOptions, style: enumeration('decimal', 'percent') }, []),
+    object({ ...numberOptions, style: enumeration('currency'), currency: text('^[A-Za-z]{3}$') }, [
+      'currency',
+    ]),
+    object(
+      { ...numberOptions, style: enumeration('unit'), unit: text(`^${unit}(?:-per-${unit})?$`) },
+      ['style', 'unit'],
+    ),
+  ],
+};
+const quantity = enumeration('quantitative');
+const number = channel(quantity, numberFormat);
+const measure = channel(quantity, numberFormat, { aggregate });
+const scaleMeasure = channel(quantity, numberFormat, { aggregate, zero: { type: 'boolean' } });
+const category = channel(enumeration('nominal', 'ordinal'));
+const date = channel(
+  enumeration('temporal'),
+  object({ dateStyle: styles, timeStyle: styles, timeZone: nonBlank }, []),
 );
+const position: ChartPropShape = { anyOf: [category, number, date] };
 
 const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-data': {
@@ -92,17 +118,11 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
       object({ source: nonBlank }, ['source']),
     ],
   },
-  'chart-channel': {
-    anyOf: [
-      channel(enumeration('nominal', 'ordinal')),
-      measure,
-      channel(
-        enumeration('temporal'),
-        object({ dateStyle: styles, timeStyle: styles, timeZone: nonBlank }, []),
-      ),
-    ],
-  },
+  'chart-channel': { anyOf: [category, scaleMeasure, date] },
+  'chart-category': category,
+  'chart-position': position,
   'chart-measure': measure,
+  'chart-scale-measure': scaleMeasure,
   'chart-field': object({ field: nonBlank }, ['field']),
   'sparkline-values': {
     anyOf: [
@@ -167,7 +187,69 @@ export function acceptsChartProp(data: unknown, kind: ChartPropKind): boolean {
     data.split(',').some((item) => !Number.isFinite(Number(item)))
   )
     return false;
-  return accepts(data, shapes[kind]);
+  if (!accepts(data, shapes[kind])) return false;
+  if (data === null || typeof data !== 'object' || !Object.hasOwn(data, 'format')) return true;
+  const { type, format } = data as { type: string; format: Record<string, unknown> };
+  try {
+    if (type === 'quantitative') {
+      new Intl.NumberFormat(undefined, {
+        ...format,
+        style: format['style'] ?? (format['currency'] ? 'currency' : 'decimal'),
+      } as Intl.NumberFormatOptions);
+    } else if (type === 'temporal') {
+      new Intl.DateTimeFormat(undefined, format);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+type PlotContract = (typeof chartContracts)[keyof typeof chartContracts];
+
+export function chartPlotContracts(): [string, PlotContract][] {
+  return Object.entries(chartContracts);
+}
+
+const plotFields = new Set(
+  chartPlotContracts().flatMap(([, plot]) => [
+    ...Object.keys(plot.required),
+    ...Object.keys(plot.optional),
+  ]),
+);
+export const isChartPlotField = (name: string): boolean => plotFields.has(name);
+
+const chartOptions = {
+  string: text(),
+  boolean: { type: 'boolean' },
+  orientation: enumeration(...chartOrientations),
+} satisfies Record<string, ChartPropShape>;
+
+export type ChartPlotProfile = ChartPropKind | keyof typeof chartOptions;
+
+export function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape {
+  switch (profile) {
+    case 'string':
+    case 'boolean':
+    case 'orientation':
+      return structuredClone(chartOptions[profile]);
+    default:
+      return chartPropSchema(profile);
+  }
+}
+
+export function acceptsChartPlotProp(value: unknown, profile: ChartPlotProfile): boolean {
+  switch (profile) {
+    case 'string':
+    case 'boolean':
+    case 'orientation':
+      return accepts(value, chartOptions[profile]);
+    default:
+      return acceptsChartProp(
+        typeof value === 'string' ? readChartProp(value, profile) : value,
+        profile,
+      );
+  }
 }
 
 /** The renderer may write only these built-in element properties as structured data. */
@@ -176,7 +258,7 @@ export function chartProperty(tag: unknown, name: string): ChartPropKind | undef
   if (tag !== 'ki-chart') return undefined;
   if (name === 'data') return 'chart-data';
   if (name === 'x') return 'chart-channel';
-  if (name === 'y') return 'chart-measure';
+  if (name === 'y') return 'chart-scale-measure';
   if (name === 'color' || name === 'size' || name === 'label') return 'chart-field';
   return undefined;
 }

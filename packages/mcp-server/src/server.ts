@@ -2,9 +2,8 @@
  * The Kimen MCP server (spec 038): one instance per stdio connection, built
  * by the factory `serveStdio` calls. It registers the D2 surface — five
  * model-facing tools, the app-only action tool and four resources — and
- * never paints: render answers the MCP Apps surface result of
- * `@kimen/adapter-mcp-apps`, whose predeclared document is the only render
- * path, through the guarded renderer.
+ * renders interactive surfaces through the guarded MCP Apps document. Plain
+ * clients also receive inline charts as static SVG images.
  */
 import {
   acknowledgeSurfaceAction,
@@ -30,6 +29,7 @@ import {
   SPEC_JSON_SCHEMA,
   unknownComponentText,
 } from './catalog-answers.js';
+import { chartImageBlocks } from './chart-image.js';
 import { SERVER_VERSION } from './generated/manifest.js';
 import { MAX_TAG_CHARS } from './limits.js';
 import { fenced, outlineSpec } from './outline.js';
@@ -185,11 +185,11 @@ export function createKimenServer(): McpServer {
     {
       _meta: declareToolSurface(SURFACE_NAME),
       annotations: QUERY_ANNOTATIONS,
-      description: `Show a Kimen UI spec to the person. An MCP Apps host displays it as interactive Kimen components; any other host shows a text outline. ${SPEC_FORMAT} The spec is validated first and never rendered when invalid: the issues come back instead (draft with kimen_validate_spec). ${RELAY_FORMAT}`,
+      description: `Show a Kimen UI spec to the person. An MCP Apps host displays it as interactive Kimen components; other hosts get a text outline and static images for inline charts. ${SPEC_FORMAT} The spec is validated first and never rendered when invalid: the issues come back instead (draft with kimen_validate_spec). ${RELAY_FORMAT}`,
       inputSchema: z.object({ spec: SPEC_ARGUMENT }),
       title: 'Render a Kimen UI spec',
     },
-    ({ spec }) => {
+    ({ spec }, context) => {
       const verdict = judgeSpec(spec);
       if (!verdict.ok) {
         return {
@@ -200,8 +200,24 @@ export function createKimenServer(): McpServer {
       }
       declaredActions.remember(verdict.spec.actions ?? []);
       const result = surfaceToolResult(verdict.spec, outlineSpec(verdict.spec));
+      // The stdio server retains the initialize-scoped capabilities for legacy clients.
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- SDK legacy negotiation API.
+      const legacyCapabilities = server.server.getClientCapabilities();
+      const requestCapabilities = (
+        context.mcpReq.envelope as
+          | {
+              'io.modelcontextprotocol/clientCapabilities'?: typeof legacyCapabilities;
+            }
+          | undefined
+      )?.['io.modelcontextprotocol/clientCapabilities'];
+      const apps = (requestCapabilities ?? legacyCapabilities)?.extensions?.[
+        'io.modelcontextprotocol/ui'
+      ];
       return {
-        content: [...result.content],
+        content: [
+          ...result.content,
+          ...(apps === undefined ? chartImageBlocks(verdict.spec.root) : []),
+        ],
         structuredContent: { ...result.structuredContent },
       };
     },

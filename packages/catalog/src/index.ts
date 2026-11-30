@@ -78,4 +78,11 @@ export {
  */
 export const CATALOG_SCHEMA_VERSION: string = catalogStructure.catalogSchemaVersion;
 
-export { chartPropSchema, type ChartPropKind, type ChartPropShape } from './chart-props.js';
+export {
+  chartPlotContracts,
+  chartPlotProfile,
+  isChartPlotField,
+  chartPropSchema,
+  type ChartPropKind,
+  type ChartPropShape,
+} from './chart-props.js';

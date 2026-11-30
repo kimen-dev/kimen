@@ -77,8 +77,8 @@ header {
 .swatch {
   display: inline-block;
   flex: none;
-  inline-size: var(--ki-chart-dot-size);
-  block-size: var(--ki-chart-dot-size);
+  inline-size: var(--ki-chart-swatch-size);
+  block-size: var(--ki-chart-swatch-size);
   border-radius: var(--ki-chart-swatch-radius);
   background: var(--_series);
 }
@@ -93,6 +93,11 @@ header {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
   box-shadow: var(--ki-focus-primary);
+}
+
+.scroller.overflowing {
+  overflow-inline: auto;
+  overscroll-behavior-inline: contain;
 }
 
 svg {
@@ -158,7 +163,25 @@ svg {
 }
 
 .dim {
-  opacity: var(--ki-chart-dim-opacity);
+  --_mark-fill: none;
+}
+
+.bar,
+.slice {
+  fill: var(--_mark-fill, var(--_series));
+}
+
+.dim :is(.bar, .slice) {
+  stroke: var(--_series);
+  stroke-width: var(--ki-chart-border-width);
+}
+
+.fixed-dot {
+  r: calc(var(--ki-chart-dot-size) / 2);
+}
+
+.forced-label {
+  display: none;
 }
 
 .hatch {
@@ -184,7 +207,6 @@ svg {
   font-size: var(--ki-tooltip-font-size);
   line-height: var(--ki-tooltip-line-height);
   overflow-wrap: anywhere;
-  pointer-events: none;
 }
 
 .detail {
@@ -193,6 +215,44 @@ svg {
 
 .disclosure {
   margin-block-start: var(--ki-chart-gap);
+}
+
+.disclosure button {
+  min-block-size: max(var(--ki-button-xs-height), var(--ki-density-target-min));
+  min-inline-size: var(--ki-button-xs-min-target);
+  padding-block: var(--ki-button-padding-block);
+  padding-inline: var(--ki-button-xs-padding-inline);
+  border: var(--ki-button-border-width) solid var(--ki-button-quaternary-neutral-rest-border);
+  border-radius: var(--ki-button-xs-radius);
+  background: var(--ki-button-quaternary-neutral-rest-bg);
+  color: var(--ki-button-quaternary-neutral-rest-fg);
+  font-family: var(--ki-button-font-family);
+  font-size: var(--ki-button-xs-font-size);
+  font-weight: var(--ki-button-font-weight);
+  line-height: var(--ki-button-xs-line-height);
+  cursor: pointer;
+}
+
+.disclosure button:hover {
+  background: var(--ki-button-quaternary-neutral-hover-bg);
+  color: var(--ki-button-quaternary-neutral-hover-fg);
+}
+
+.disclosure button:active {
+  background: var(--ki-button-quaternary-neutral-active-bg);
+  color: var(--ki-button-quaternary-neutral-hover-fg);
+}
+
+.disclosure button:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure button:active {
+    transform: scale(0.98);
+  }
 }
 
 table {
@@ -229,7 +289,7 @@ th {
 }
 
 @media (prefers-contrast: more) {
-  .hatch {
+  .stacked-hatch {
     display: inline;
   }
 }
@@ -256,20 +316,111 @@ th {
   .tick,
   .direct,
   .total,
-  .bar,
-  .marker,
-  .slice {
+  .marker {
+    fill: CanvasText;
+  }
+
+  .area {
     fill: CanvasText;
   }
 
   .marker,
-  .slice,
   .hatch-line {
     stroke: Canvas;
   }
 
+  .bar,
+  .slice {
+    fill: var(--_mark-fill, CanvasText);
+  }
+
+  .dim :is(.bar, .slice) {
+    stroke: CanvasText;
+  }
+
   .swatch {
     background: CanvasText;
+    mask-image: repeating-linear-gradient(
+      var(--_swatch-angle, 0deg),
+      CanvasText 0 var(--ki-chart-border-width),
+      transparent var(--ki-chart-border-width) var(--_swatch-step, var(--ki-chart-line-width))
+    );
+  }
+
+  .forced-label {
+    display: inline;
+  }
+
+  .line {
+    stroke-dasharray: var(--_series-dash, none);
+  }
+
+  [data-series="2"],
+  [data-series="5"],
+  [data-series="8"] {
+    --_swatch-angle: 90deg;
+  }
+
+  [data-series="3"],
+  [data-series="6"] {
+    --_swatch-angle: 45deg;
+  }
+
+  [data-series="0"],
+  [data-series="4"],
+  [data-series="7"] {
+    --_swatch-angle: 135deg;
+  }
+
+  [data-series="2"],
+  [data-series="3"],
+  [data-series="4"] {
+    --_series-dash: calc(var(--ki-chart-line-width) * 2) var(--ki-chart-line-width);
+  }
+
+  [data-series="3"] {
+    --_series-dash: var(--ki-chart-line-width) var(--ki-chart-line-width);
+  }
+
+  [data-series="0"],
+  [data-series="4"],
+  [data-series="5"],
+  [data-series="6"],
+  [data-series="7"],
+  [data-series="8"] {
+    --_swatch-step: calc(var(--ki-chart-line-width) * 2);
+  }
+
+  [data-series="4"] {
+    --_series-dash: 6 3 2 3;
+  }
+
+  [data-series="5"] {
+    --_series-dash: 8 4;
+  }
+
+  [data-series="6"] {
+    --_series-dash: 6 3 2 3 2 3;
+  }
+
+  [data-series="7"] {
+    --_series-dash: 10 2;
+  }
+
+  [data-series="8"] {
+    --_series-dash: 4 4;
+  }
+
+  [data-series="0"] {
+    --_series-dash: 10 3 3 3;
+  }
+
+  .marker[data-series="2"] {
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 0 62%);
+  }
+
+  .marker[data-series="3"] {
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
 
   .point-active {

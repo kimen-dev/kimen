@@ -32,3 +32,30 @@ it('keeps strict chart channels closed and transports inline records as JSON', (
   });
   expect(validateUiSpec(emission).ok).toBe(true);
 });
+
+it.each(['draft-2020-12', 'openai-strict'] as const)(
+  'emits a closed props branch per plot in %s',
+  (target) => {
+    const result = uiSpecJsonSchema(catalogData, { components: ['ki-chart'], target });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const defs = result.artifact['$defs'] as Record<
+      string,
+      { properties: Record<string, unknown> }
+    >;
+    const chart = defs['ki-chart']?.properties['props'] as {
+      anyOf?: { properties: Record<string, unknown>; required: string[] }[];
+    };
+    const branch = (type: string) =>
+      chart.anyOf?.find(({ properties }) =>
+        JSON.stringify(properties['type']).includes(`"${type}"`),
+      );
+    expect(branch('scatter')?.required).toEqual(expect.arrayContaining(['type', 'x', 'y', 'data']));
+    expect(JSON.stringify(branch('scatter')?.properties['x'])).toContain('"quantitative"');
+    expect(JSON.stringify(branch('scatter')?.properties['x'])).not.toContain('"ordinal"');
+    expect(branch('scatter')?.properties).toHaveProperty('size');
+    expect(branch('line')?.properties).not.toHaveProperty('size');
+    expect(branch('donut')?.properties).toHaveProperty('center-label');
+    expect(branch('donut')?.properties).not.toHaveProperty('color');
+  },
+);

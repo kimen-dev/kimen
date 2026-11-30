@@ -59,3 +59,27 @@ Feature: Read and select chart values
     Given a chart with axes and grid lines
     When the page requests more contrast
     Then the chart strengthens the grid and baseline
+
+  # S11
+  Scenario: Guard the chart channels and options
+    Given a chart specification with settings for a different plot type
+    When the guarded renderer validates the specification
+    Then it refuses the incompatible settings
+
+  # S12
+  Scenario: Send the selected value to the bound action
+    Given a chart bound to a declared action
+    When the reader selects a value
+    Then the action receives its category, series and value as scalar data
+
+  # S13
+  Scenario: Reach categories in a dense comparison
+    Given a comparison with more categories than fit at 24 pixels per target
+    When the reader opens the comparison
+    Then the plot scrolls inside the chart and every value remains reachable
+
+  # S14
+  Scenario: See chart marks in a plain MCP host
+    Given a valid inline chart specification
+    When a plain MCP host renders the specification
+    Then the response contains an SVG of the chart

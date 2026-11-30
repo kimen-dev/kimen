@@ -378,7 +378,7 @@ export const catalogStructure: Catalog = {
         "center-label": {"type":"string","description":""},
         "chart-role-label": {"type":"string","description":"","default":"chart"},
         "color": {"type":"string","structured":"chart-field","description":""},
-        "data": {"type":"string","structured":"chart-data","description":"","required":true},
+        "data": {"type":"string","structured":"chart-data","format":"text","description":"","required":true},
         "description": {"type":"string","description":"","required":true},
         "empty-label": {"type":"string","description":"","default":"No data to display"},
         "heading": {"type":"string","description":"","required":true},

@@ -1,7 +1,8 @@
 // @spec:180-ki-chart
 import tokens from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
+import { contrast, over, parseColor } from '../../../browser-tests/modes';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-chart.js';
 import { chartExamples, chartExampleType } from './chart-example';
@@ -27,6 +28,20 @@ function part(chart: HTMLKiChartElement, name: string) {
   if (!result) throw new Error(`Chart has no ${name} part`);
   return result;
 }
+
+const tableRows = (chart: HTMLKiChartElement) =>
+  [...part(chart, 'table').querySelectorAll('tbody tr')].map((row) =>
+    [...row.children].map((cell) => cell.textContent),
+  );
+const paintRatio = (ink: string, surface: string, opacity = 1) => {
+  const rgba = parseColor(ink);
+  const bg = parseColor(surface);
+  return contrast(over({ ...rgba, a: rgba.a * opacity }, bg), bg);
+};
+const media = commands as unknown as {
+  emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
+  emulateForcedColors: (mode: 'active' | null) => Promise<void>;
+};
 
 const count = (chart: HTMLKiChartElement, selector: string) =>
   expect.poll(() => chart.shadowRoot?.querySelectorAll(selector).length);
@@ -58,6 +73,22 @@ it('S1 draws single, grouped, stacked and horizontal bars with the comparison in
   await count(grouped, '.bar').toBe(8);
   await count(stacked, '.hatch').toBe(8);
   await count(horizontal, 'g[transform^="matrix"] .bar').toBe(8);
+  const rects = (chart: HTMLKiChartElement) =>
+    [...part(chart, 'plot').querySelectorAll('.bar')].map((bar) => bar.getBoundingClientRect());
+  const [mon, tue, wed, thu] = rects(single);
+  expect(thu?.height ?? 0).toBeGreaterThan(tue?.height ?? 0);
+  expect(tue?.height ?? 0).toBeGreaterThan(wed?.height ?? 0);
+  expect(wed?.height ?? 0).toBeGreaterThan(mon?.height ?? 0);
+  const [a, b, c] = rects(grouped);
+  expect(a?.right ?? 0).toBeLessThan(b?.left ?? 0);
+  expect(b?.right ?? 0).toBeLessThan(c?.left ?? 0);
+  const [base, top] = rects(stacked);
+  expect(base?.x).toBeCloseTo(top?.x ?? 0);
+  expect(top?.bottom ?? 0).toBeLessThan(base?.top ?? 0);
+  const [first, second, next] = rects(horizontal);
+  expect(first?.top ?? 0).toBeLessThan(second?.top ?? 0);
+  expect(second?.top ?? 0).toBeLessThan(next?.top ?? 0);
+  expect(first?.width ?? 0).toBeGreaterThan(second?.width ?? 0);
   await expect
     .element(page.elementLocator(single).getByText('2,104', { exact: true }))
     .toBeVisible();
@@ -71,6 +102,26 @@ it('S2 draws a line, a filled area and scatter dots on shared axes', async () =>
   await count(line, '.axis').toBe(1);
   await count(area, '.area').toBe(1);
   await count(scatter, 'circle.marker').toBe(4);
+  const paths = [...part(line, 'plot').querySelectorAll('path.line')];
+  const points = paths.map((path) =>
+    [...(path.getAttribute('d') ?? '').matchAll(/[ML]([\d.]+),([\d.]+)/g)].map(([, x, y]) => [
+      Number(x),
+      Number(y),
+    ]),
+  );
+  expect(points.map((series) => series.length)).toEqual([4, 4]);
+  expect(points[0]?.map(([x]) => x)).toEqual(points[1]?.map(([x]) => x));
+  expect(points[0]?.every(([, y], i) => (y ?? Infinity) < (points[1]?.[i]?.[1] ?? 0))).toBe(true);
+  const areaPath = part(area, 'plot').querySelector('path.area')?.getAttribute('d');
+  expect(areaPath).toMatch(/^M(?:[\d.,]+L){5}[\d.,]+Z$/);
+  expect(
+    areaPath?.startsWith(part(area, 'plot').querySelector('path.line')?.getAttribute('d') ?? '!'),
+  ).toBe(true);
+  const dots = [...part(scatter, 'plot').querySelectorAll<SVGCircleElement>('circle.marker')];
+  expect(dots.map((dot) => dot.cx.baseVal.value)).toEqual(
+    dots.map((dot) => dot.cx.baseVal.value).sort((a, b) => a - b),
+  );
+  expect(dots[1]?.cy.baseVal.value ?? 0).toBeLessThan(dots[2]?.cy.baseVal.value ?? 0);
   await expect
     .element(page.elementLocator(scatter).getByText('Latency (ms)', { exact: true }))
     .toBeVisible();
@@ -82,8 +133,13 @@ it('S3 shows the total and named shares for a donut', async () => {
   await expect
     .element(page.elementLocator(chart).getByText('10,044', { exact: true }))
     .toBeVisible();
-  expect(part(chart, 'legend').textContent).toContain('Platform');
-  expect(part(chart, 'legend').textContent).toContain('%');
+  expect([...part(chart, 'legend').children].map((item) => item.textContent)).toEqual([
+    'Platform6,644 · 66%',
+    'Research3,400 · 34%',
+  ]);
+  await expect
+    .element(page.elementLocator(chart).getByText('This week', { exact: true }))
+    .toBeVisible();
 });
 
 it('S4 inspects and clicks the empty space in a category band', async () => {
@@ -117,12 +173,24 @@ it('S5 announces keyboard navigation, selects a value and dismisses on Escape', 
   expect(plot.tabIndex).toBe(0);
   plot.focus();
   await userEvent.keyboard('{End}');
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toContain('Thu');
+  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
+    'Thu: Platform 2,104, Research 960',
+  );
   await count(chart, 'line.crosshair').toBe(1);
   await userEvent.keyboard('{Enter}');
   expect(selected).toHaveBeenCalledTimes(1);
+  expect(selected.mock.calls[0]?.[0]).toMatchObject({
+    detail: {
+      datum: { period: 'Thu', team: 'Platform', value: 2104 },
+      category: 'Thu',
+      series: 'Platform',
+      value: 2104,
+    },
+  });
   await userEvent.keyboard('{Home}{ArrowRight}');
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toContain('Tue');
+  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
+    'Tue: Platform 1,710, Research 800',
+  );
   await userEvent.keyboard('{Escape}');
   await count(chart, '[part="tooltip"]').toBe(0);
 });
@@ -130,12 +198,31 @@ it('S5 announces keyboard navigation, selects a value and dismisses on Escape', 
 it('S6 toggles a labelled compact data table and passes axe in the open state', async () => {
   const chart = mount('bar');
   const host = page.elementLocator(chart);
-  await host.getByRole('button', { name: 'View data' }).click();
+  await expect.element(host.getByRole('button', { name: 'View data' })).toBeVisible();
+  const button = chart.shadowRoot?.querySelector<HTMLButtonElement>('.disclosure button');
+  expect(button?.getAttribute('aria-expanded')).toBe('false');
+  const target = button?.getAttribute('aria-controls') ?? '';
+  expect(chart.shadowRoot?.getElementById(target)?.hidden).toBe(true);
+  button?.focus();
+  await userEvent.keyboard(' ');
   await expect.element(host.getByRole('table', { name: 'Agent runs' })).toBeVisible();
-  await expect.element(host.getByRole('cell', { name: '2,104' })).toBeVisible();
+  expect(chart.shadowRoot?.activeElement).toBe(button);
+  expect(button?.getAttribute('aria-expanded')).toBe('true');
+  expect(chart.shadowRoot?.getElementById(target)?.hidden).toBe(false);
+  expect(tableRows(chart)).toEqual([
+    ['Mon', 'Platform', '1,250'],
+    ['Mon', 'Research', '620'],
+    ['Tue', 'Platform', '1,710'],
+    ['Tue', 'Research', '800'],
+    ['Wed', 'Platform', '1,580'],
+    ['Wed', 'Research', '1,020'],
+    ['Thu', 'Platform', '2,104'],
+    ['Thu', 'Research', '960'],
+  ]);
   await expectAccessible(fixture);
-  await host.getByRole('button', { name: 'Hide data' }).click();
+  await userEvent.keyboard(' ');
   await count(chart, 'table').toBe(0);
+  expect(button?.getAttribute('aria-expanded')).toBe('false');
 });
 
 it('S7 reads a dataset through the supplied resolver', async () => {
@@ -143,12 +230,21 @@ it('S7 reads a dataset through the supplied resolver', async () => {
   const chart = mount('single', { data: { source: 'weekly-runs' }, resolveSource });
   await count(chart, 'path.bar').toBe(4);
   expect(resolveSource).toHaveBeenCalledWith('weekly-runs');
+  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  expect(tableRows(chart)).toEqual([
+    ['Mon', '1,250'],
+    ['Tue', '1,710'],
+    ['Wed', '1,580'],
+    ['Thu', '2,104'],
+  ]);
 });
 
 it('S8 displays a named empty state for an unresolved dataset', async () => {
   const chart = mount('single', { data: { source: 'missing' } });
   await expect.element(page.elementLocator(chart).getByText('No data to display')).toBeVisible();
   expect(part(chart, 'plot').tabIndex).toBe(-1);
+  expect(part(chart, 'description').textContent).toBe('Thursday had the most runs.');
+  expect(part(chart, 'plot').getAttribute('aria-describedby')).toBe(part(chart, 'description').id);
 });
 
 it('S9 reflows the SVG and presents the first category at the right edge in RTL', async () => {
@@ -158,7 +254,17 @@ it('S9 reflows the SVG and presents the first category at the right edge in RTL'
   chart.style.inlineSize = '300px';
   const plot = part(chart, 'plot');
   await expect.poll(() => plot.querySelector('svg')?.viewBox.baseVal.width).toBeLessThan(290);
+  const view = plot.getBoundingClientRect();
+  const svgRect = plot.querySelector('svg')?.getBoundingClientRect();
+  expect(svgRect?.width).toBeCloseTo(view.width);
+  expect(svgRect?.right).toBeLessThanOrEqual(chart.getBoundingClientRect().right);
   const bars = [...plot.querySelectorAll('path.bar')];
+  expect(
+    bars.every((bar) => {
+      const rect = bar.getBoundingClientRect();
+      return rect.left >= view.left && rect.right <= view.right;
+    }),
+  ).toBe(true);
   expect(bars[0]?.getBoundingClientRect().x ?? 0).toBeGreaterThan(
     bars.at(-1)?.getBoundingClientRect().x ?? 0,
   );
@@ -170,14 +276,199 @@ it('S10 strengthens the grid and baseline when the page requests more contrast',
   const grid = chart.shadowRoot?.querySelector('line.grid');
   const baseline = chart.shadowRoot?.querySelector('line.axis');
   if (!grid || !baseline) throw new Error('Chart axes did not render');
-  const before = [getComputedStyle(grid).stroke, getComputedStyle(baseline).stroke];
+  const surface = getComputedStyle(part(chart, 'card')).backgroundColor;
+  const ratios = () =>
+    [grid, baseline].map((rule) => paintRatio(getComputedStyle(rule).stroke, surface));
+  await media.emulateReducedMotion('reduce');
   try {
+    const before = ratios();
     fixture.setAttribute('data-ki-contrast', 'more');
     await expect
-      .poll(() => [getComputedStyle(grid).stroke, getComputedStyle(baseline).stroke])
-      .not.toEqual(before);
-    expect(getComputedStyle(grid).stroke).toBe(getComputedStyle(baseline).stroke);
+      .poll(() => ratios().every((ratio, i) => ratio >= 3 && ratio > (before[i] ?? 0)))
+      .toBe(true);
   } finally {
     fixture.removeAttribute('data-ki-contrast');
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it('keeps missing values in the table and breaks the trend at the missing category', async () => {
+  const chart = mount('area', {
+    type: 'line',
+    data: {
+      rows: [
+        { period: 'Mon', value: 1 },
+        { period: 'Mon', value: 30 },
+        { period: 'Tue', value: null },
+        { period: 'Wed', value: 2 },
+        { period: 'Thu', value: 4 },
+      ],
+    },
+  });
+  await count(chart, 'circle.marker').toBe(1);
+  await count(chart, 'path.line').toBe(1);
+  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  expect(tableRows(chart)).toEqual([
+    ['Mon', '31'],
+    ['Tue', '—'],
+    ['Wed', '2'],
+    ['Thu', '4'],
+  ]);
+});
+
+it('keeps keyboard selection stable during pointer preview and lets Escape dismiss a hoverable popup', async () => {
+  const chart = mount('single');
+  const select = vi.fn<(event: Event) => void>();
+  chart.addEventListener('ki-select', select);
+  await count(chart, '.bar').toBe(4);
+  const plot = part(chart, 'plot');
+  const mon = plot.querySelector('path.bar');
+  if (!mon) throw new Error('No Monday mark');
+  plot.focus();
+  await userEvent.keyboard('{End}');
+  await page.elementLocator(mon).hover();
+  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toContain('Thu');
+  await userEvent.keyboard('{Enter}');
+  expect(select.mock.calls[0]?.[0]).toMatchObject({
+    detail: { datum: { period: 'Thu', value: 2104 } },
+  });
+  const button = chart.shadowRoot?.querySelector<HTMLElement>('.disclosure button');
+  button?.focus();
+  await page.elementLocator(mon).hover();
+  await page.elementLocator(part(chart, 'tooltip')).hover();
+  await count(chart, '[part="tooltip"]').toBe(1);
+  await userEvent.keyboard('{Escape}');
+  await count(chart, '[part="tooltip"]').toBe(0);
+  expect(chart.shadowRoot?.activeElement).toBe(button);
+});
+
+it('lists all donut categories and the size encoded by scatter area', async () => {
+  const donut = mount('donut', {
+    otherLabel: 'A',
+    data: {
+      rows: ['A', 'B', 'C', 'D', 'E', 'F'].map((team, value) => ({ team, value: value + 1 })),
+    },
+  });
+  await count(donut, 'path.slice').toBe(5);
+  await page.elementLocator(donut).getByRole('button', { name: 'View data' }).click();
+  expect(tableRows(donut)).toEqual([
+    ['A', '1', '5%'],
+    ['B', '2', '10%'],
+    ['C', '3', '14%'],
+    ['D', '4', '19%'],
+    ['E', '5', '24%'],
+    ['F', '6', '29%'],
+  ]);
+  const scatter = mount('scatter', {
+    size: { field: 'samples' },
+    data: { rows: [{ duration: 230, value: 81, team: 'Hosted', name: 'Hosted S', samples: 49 }] },
+  });
+  await page.elementLocator(scatter).getByRole('button', { name: 'View data' }).click();
+  expect(part(scatter, 'table').querySelector('thead')?.textContent).toContain('samples');
+  expect(tableRows(scatter)).toEqual([['Hosted S', '230', 'Hosted', '81', '49']]);
+});
+
+it('S13 scrolls dense grouped bars without losing widths or keyboard targets', async () => {
+  const chart = mount('bar', {
+    data: {
+      rows: Array.from({ length: 120 }, (_, index) => [
+        { period: String(index), team: 'A', value: 2 },
+        { period: String(index), team: 'B', value: 4 },
+      ]).flat(),
+    },
+  });
+  chart.style.inlineSize = '300px';
+  await count(chart, 'path.bar').toBe(240);
+  expect(
+    [...part(chart, 'plot').querySelectorAll('path.bar')].every(
+      (mark) => mark.getBoundingClientRect().width > 0,
+    ),
+  ).toBe(true);
+  const scroller = part(chart, 'plot').querySelector('div');
+  expect(scroller?.scrollWidth).toBeGreaterThan(2800);
+  expect(chart.getBoundingClientRect().width).toBe(300);
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{End}');
+  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toContain('119: A 2, B 4');
+  expect(scroller?.scrollLeft).toBeGreaterThan(0);
+});
+
+it('uses the scatter diameter token without resizing legend swatches', async () => {
+  const chart = mount('scatter');
+  await count(chart, 'circle.marker').toBe(4);
+  const dot = part(chart, 'plot').querySelector('circle.marker');
+  const swatch = part(chart, 'legend').querySelector('.swatch');
+  const before = swatch?.getBoundingClientRect().width;
+  chart.style.setProperty('--ki-chart-dot-size', '20px');
+  await expect.poll(() => dot?.getBoundingClientRect().width).toBeCloseTo(20);
+  expect(swatch?.getBoundingClientRect().width).toBe(before);
+});
+
+it.each(['onmars', 'material3'])(
+  'keeps rendered active and inactive mark boundaries at 3:1 in %s',
+  async (theme) => {
+    const chart = mount('bar');
+    fixture.setAttribute('data-ki-theme', theme);
+    await count(chart, 'path.bar').toBe(8);
+    const bars = [...part(chart, 'plot').querySelectorAll('path.bar')];
+    const [first] = bars;
+    if (!first) throw new Error('No bar');
+    const surface = getComputedStyle(part(chart, 'card')).backgroundColor;
+    await media.emulateReducedMotion('reduce');
+    try {
+      for (const mode of ['standard', 'more']) {
+        if (mode === 'more') fixture.setAttribute('data-ki-contrast', mode);
+        await page.elementLocator(first).hover();
+        await count(chart, '[part="tooltip"]').toBe(1);
+        const ratios = bars.map((bar) => {
+          const { fill, stroke, opacity } = getComputedStyle(bar);
+          let alpha = Number(opacity);
+          for (
+            let ancestor = bar.parentElement;
+            ancestor && ancestor !== part(chart, 'plot');
+            ancestor = ancestor.parentElement
+          ) {
+            alpha *= Number(getComputedStyle(ancestor).opacity);
+          }
+          return paintRatio(fill === 'none' ? stroke : fill, surface, alpha);
+        });
+        expect(Math.min(...ratios)).toBeGreaterThanOrEqual(3);
+      }
+    } finally {
+      fixture.removeAttribute('data-ki-theme');
+      fixture.removeAttribute('data-ki-contrast');
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
+
+it('distinguishes forced-color series at a crossing and in the legend', async () => {
+  const chart = mount('line', {
+    data: {
+      rows: [
+        { period: 'Mon', team: 'A', value: 1 },
+        { period: 'Tue', team: 'A', value: 4 },
+        { period: 'Mon', team: 'B', value: 4 },
+        { period: 'Tue', team: 'B', value: 1 },
+      ],
+    },
+  });
+  await count(chart, 'path.line').toBe(2);
+  try {
+    await media.emulateForcedColors('active');
+    if (!matchMedia('(forced-colors: active)').matches) return;
+    const patterns = [...part(chart, 'plot').querySelectorAll('.line')].map(
+      (line) => getComputedStyle(line).strokeDasharray,
+    );
+    expect(new Set(patterns).size).toBe(2);
+    const swatches = [...part(chart, 'legend').querySelectorAll('.swatch')].map(
+      (swatch) => getComputedStyle(swatch).maskImage,
+    );
+    expect(new Set(swatches).size).toBe(2);
+    expect(
+      [...part(chart, 'plot').querySelectorAll('.direct')].map((label) => label.textContent),
+    ).toEqual(expect.arrayContaining(['A', 'B']));
+  } finally {
+    await media.emulateForcedColors(null);
   }
 });

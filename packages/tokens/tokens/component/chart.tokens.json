@@ -45,6 +45,10 @@
         "$value": "{ki.data-graphic.dot}",
         "$description": "Scatter mark size."
       },
+      "swatch-size": {
+        "$value": "{ki.data-graphic.dot}",
+        "$description": "Legend swatch size."
+      },
       "swatch-radius": {
         "$value": "{ki.data-graphic.swatch-radius}",
         "$description": "Swatch corner."
@@ -52,10 +56,6 @@
       "area-opacity": {
         "$value": "{ki.data-graphic.area-opacity}",
         "$description": "Area fill opacity."
-      },
-      "dim-opacity": {
-        "$value": "{ki.data-graphic.dim-opacity}",
-        "$description": "Inactive mark opacity."
       },
       "tooltip-width": {
         "$value": "{ki.tooltip.max-inline-size}",

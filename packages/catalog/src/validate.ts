@@ -30,6 +30,10 @@ import * as z from 'zod/mini';
 
 import {
   acceptsChartProp,
+  acceptsChartPlotProp,
+  chartPlotContracts,
+  isChartPlotField,
+  type ChartPlotProfile,
   normalizeChartProps,
   readChartProp,
   type ChartPropKind,
@@ -1006,6 +1010,37 @@ export function ownEntry<T>(
   return record !== undefined && Object.hasOwn(record, name) ? record[name] : undefined;
 }
 
+function checkChartPlot(node: UiSpecNode, path: string, issues: ValidationIssue[]): void {
+  if (node.component !== 'ki-chart') return;
+  const type = ownEntry(node.props, 'type');
+  const plot = chartPlotContracts().find(([name]) => name === type)?.[1];
+  if (!plot) return;
+  const allowed: Readonly<Record<string, ChartPlotProfile>> = {
+    ...plot.required,
+    ...plot.optional,
+  };
+  for (const [name, value] of Object.entries(node.props ?? {})) {
+    if (!isChartPlotField(name)) continue;
+    const profile = ownEntry(allowed, name);
+    if (profile !== undefined && acceptsChartPlotProp(value, profile)) continue;
+    issues.push({
+      code: 'invalid-prop-type',
+      message: `ki-chart prop "${name}" is incompatible with the selected plot type`,
+      path: `${path}.props.${name}`,
+      value,
+    });
+  }
+  for (const name of Object.keys(plot.required)) {
+    if (ownEntry(node.props, name) !== undefined) continue;
+    issues.push({
+      code: 'missing-required-prop',
+      message: `ki-chart requires "${name}" for the selected plot type`,
+      path: `${path}.props.${name}`,
+      value: name,
+    });
+  }
+}
+
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
   const { entries, issues, scope } = context;
   checkId(node, path, scope.ids, issues);
@@ -1045,6 +1080,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     checkRequiredProps(node, entry, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
+      checkChartPlot(node, path, issues);
     }
     // The image contract requires a description only for informative media.
     if (node.component === 'ki-image' && ownEntry(node.props, 'decorative') !== true) {

@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { catalogData, renderUiSpec, validateUiSpec } from '../src/index.js';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  catalogData,
+  preflightUiSpec,
+  renderUiSpec,
+  validateUiSpec,
+  type ActionEvent,
+} from '../src/index.js';
 
 const props = {
   type: 'bar',
@@ -54,4 +60,71 @@ describe('chart catalog profiles', () => {
     expect(Reflect.get(surface.firstElementChild ?? {}, 'data')).toEqual(props.data);
     expect(props.x).toEqual({ field: 'day', type: 'ordinal' });
   });
+});
+
+it.each([
+  { type: 'scatter' },
+  { type: 'bar', x: { field: 'day', type: 'quantitative' } },
+  { type: 'donut', x: { field: 'day', type: 'temporal' } },
+  { type: 'line', stacked: true },
+  { type: 'area', orientation: 'horizontal' },
+  { type: 'bar', size: { field: 'runs' } },
+  { type: 'donut', color: { field: 'day' } },
+  {
+    type: 'bar',
+    y: { field: 'runs', type: 'quantitative', format: { style: 'unit', unit: 'invalid' } },
+  },
+  { type: 'bar', y: { field: 'runs', type: 'quantitative', format: { style: 'currency' } } },
+  {
+    type: 'bar',
+    y: {
+      field: 'runs',
+      type: 'quantitative',
+      format: { minimumFractionDigits: 4, maximumFractionDigits: 2 },
+    },
+  },
+])('S11 rejects channels, options, and formats the selected plot cannot use (%j)', (invalid) => {
+  expect(validateUiSpec(spec({ ...props, ...invalid })).ok).toBe(false);
+});
+
+it('S12 dispatches the selected chart scalars through the guarded action', () => {
+  const surface = document.createElement('div');
+  const received = vi.fn<(action: ActionEvent) => void>();
+  expect(
+    renderUiSpec(
+      { ...spec(props), actions: ['inspect'], root: { ...spec(props).root, action: 'inspect' } },
+      { surface, onAction: received },
+    ).ok,
+  ).toBe(true);
+  const chart = surface.firstElementChild;
+  for (const [category, value] of [
+    ['Mon', 1250],
+    ['Thu', 2104],
+  ] as const) {
+    chart?.dispatchEvent(
+      new CustomEvent('ki-select', {
+        detail: {
+          datum: { day: category, runs: value },
+          category,
+          series: 'Platform',
+          value,
+          extra: { nested: true },
+        },
+      }),
+    );
+  }
+  expect(received.mock.calls.map(([action]) => action.data)).toEqual([
+    expect.objectContaining({ category: 'Mon', series: 'Platform', value: 1250 }),
+    expect.objectContaining({ category: 'Thu', series: 'Platform', value: 2104 }),
+  ]);
+  chart?.dispatchEvent(
+    new CustomEvent('ki-select', {
+      detail: { category: { nested: true }, series: 'Platform', value: Infinity },
+    }),
+  );
+  expect(received).toHaveBeenCalledTimes(2);
+});
+
+it('S14 accepts structured chart data under the no-URL host policy', () => {
+  expect(preflightUiSpec(spec(props), { allowedUrlOrigins: [] }).diagnostics).toEqual([]);
 });

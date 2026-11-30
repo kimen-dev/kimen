@@ -1,6 +1,7 @@
 import { validateUiSpec } from '@kimen/catalog';
 import { expect, it } from 'vitest';
 import { describeComponent, descriptionText } from '../src/catalog-answers.js';
+import { connect } from './harness.js';
 
 it('describes chart inputs and exposes catalog validation for both elements', () => {
   const chart = describeComponent('ki-chart');
@@ -28,4 +29,46 @@ it('describes chart inputs and exposes catalog validation for both elements', ()
       root: { component: 'ki-sparkline', props: { heading: 'Weekly runs', values: [1, 3, 5] } },
     }).ok,
   ).toBe(false);
+});
+
+it('S14 returns a static chart image for a plain MCP client', async () => {
+  const server = await connect();
+  try {
+    const result = await server.client.callTool({
+      name: 'kimen_render_spec',
+      arguments: {
+        spec: {
+          version: 1,
+          root: {
+            component: 'ki-chart',
+            props: {
+              type: 'donut',
+              heading: 'Runs <this week>',
+              description: 'Both teams ran equally often.',
+              'center-label': 'This week',
+              data: {
+                rows: [
+                  { team: 'A & B', runs: 1e308 },
+                  { team: 'C', runs: 1e308 },
+                ],
+              },
+              x: { field: 'team', type: 'nominal' },
+              y: { field: 'runs', type: 'quantitative' },
+            },
+          },
+        },
+      },
+    });
+    expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+    const blocks = result.content as { type: string; mimeType?: string; data?: string }[];
+    const image = blocks.find((block) => block.type === 'image');
+    expect(image?.mimeType).toBe('image/svg+xml');
+    const svg = Buffer.from(image?.data ?? '', 'base64').toString();
+    expect(svg).toContain('<title>Runs &lt;this week&gt;</title>');
+    expect(svg).toContain('This week');
+    expect(svg.match(/class="slice[^"]*"[^>]+d="M/g)).toHaveLength(2);
+    expect(svg).not.toMatch(/NaN|Infinity|<script/);
+  } finally {
+    await server.close();
+  }
 });

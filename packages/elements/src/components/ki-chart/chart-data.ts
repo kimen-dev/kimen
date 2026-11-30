@@ -1,3 +1,4 @@
+import { magnitudeOf } from './chart-math';
 import { chartValue, positionValue } from './chart-format';
 import type {
   ChartAggregate,
@@ -24,14 +25,24 @@ export interface Datum {
 export interface Band {
   category: ChartValue;
   values: Datum[];
+  missing?: Series[];
 }
 
-export function aggregate(values: readonly number[], operation: ChartAggregate): number {
+export function aggregate(
+  values: readonly number[],
+  operation: ChartAggregate,
+): number | undefined {
   if (operation === 'count') return values.length;
+  if (!values.length) return undefined;
   if (operation === 'min') return values.reduce((min, value) => Math.min(min, value), Infinity);
   if (operation === 'max') return values.reduce((max, value) => Math.max(max, value), -Infinity);
   const total = values.reduce((sum, value) => sum + value, 0);
-  return operation === 'mean' ? total / values.length : total;
+  if (Number.isFinite(total)) return operation === 'mean' ? total / values.length : total;
+
+  const magnitude = magnitudeOf(values);
+  const normalized = values.reduce((sum, value) => sum + value / magnitude, 0);
+  const result = (operation === 'mean' ? normalized / values.length : normalized) * magnitude;
+  return Number.isFinite(result) ? result : undefined;
 }
 
 function read(row: ChartDatum, field: string): ChartValue | undefined {
@@ -52,32 +63,40 @@ export function prepareData(
   slots: Map<ChartValue, number>,
   otherLabel: string,
 ): PreparedChartData {
-  const seriesByKey = new Map<ChartValue, Series>();
+  const seriesBySlot = new Map<number, Series>();
   const seriesLimit = type === 'scatter' ? 3 : 8;
   const groups = new Map<ChartValue, Band>();
   const collected = new Map<Datum, number[]>();
-  const operation = y.aggregate ?? (type === 'donut' ? 'sum' : undefined);
-  const xOperation = x.aggregate;
+  const yOperation = y.type === 'quantitative' ? y.aggregate : undefined;
+  const operation = yOperation ?? (type === 'scatter' ? undefined : 'sum');
+  const xOperation = x.type === 'quantitative' ? x.aggregate : undefined;
 
   for (const row of rows) {
     const category = chartValue(read(row, x.field), x);
-    const value = y.aggregate === 'count' ? 1 : chartValue(read(row, y.field), y);
-    if (category === undefined || typeof value !== 'number' || !Number.isFinite(value)) continue;
-    if (type === 'donut' && value <= 0) continue;
+    const value = yOperation === 'count' ? 1 : chartValue(read(row, y.field), y);
+    if (category === undefined) continue;
 
     const rawKey = type === 'donut' ? category : color ? (read(row, color.field) ?? null) : null;
     if (slots.size < seriesLimit && !slots.has(rawKey)) slots.set(rawKey, slots.size + 1);
     const slot = slots.get(rawKey) ?? 0;
-    const key = slot === 0 ? null : rawKey;
-    let series = seriesByKey.get(key);
+    let series = seriesBySlot.get(slot);
     if (!series) {
-      series = { key, label: slot === 0 ? otherLabel : String(rawKey ?? ''), slot };
-      seriesByKey.set(key, series);
+      series = {
+        key: slot === 0 ? null : rawKey,
+        label: slot === 0 ? otherLabel : String(rawKey ?? ''),
+        slot,
+      };
+      seriesBySlot.set(slot, series);
     }
     let band = groups.get(category);
     if (!band) {
       band = { category, values: [] };
       groups.set(category, band);
+    }
+    if (typeof value !== 'number' || (type === 'donut' && value <= 0)) {
+      band.missing ??= [];
+      if (type === 'scatter' || !band.missing.includes(series)) band.missing.push(series);
+      continue;
     }
     const existing = operation ? band.values.find((datum) => datum.series === series) : undefined;
     if (existing) {
@@ -91,8 +110,17 @@ export function prepareData(
 
   for (const [datum, values] of collected) {
     if (!operation) break;
-    datum.value = aggregate(values, operation);
-    if (values.length > 1 || y.aggregate) {
+    const value = aggregate(values, operation);
+    if (value === undefined) {
+      const band = groups.get(datum.category);
+      if (band) {
+        band.values = band.values.filter((entry) => entry !== datum);
+        (band.missing ??= []).push(datum.series);
+      }
+      continue;
+    }
+    datum.value = value;
+    if (values.length > 1 || yOperation) {
       datum.row = {
         [x.field]: datum.category,
         ...(color ? { [color.field]: datum.series.key } : {}),
@@ -101,6 +129,14 @@ export function prepareData(
     }
   }
   let bands = [...groups.values()];
+  if (operation) {
+    for (const band of bands) {
+      if (band.missing)
+        band.missing = band.missing.filter(
+          (series) => !band.values.some((datum) => datum.series === series),
+        );
+    }
+  }
   if (x.type === 'temporal' || x.type === 'quantitative') {
     bands.sort((a, b) => positionValue(a.category) - positionValue(b.category));
   }
@@ -125,6 +161,7 @@ export function prepareData(
             values.map((value) => Number(value.category)),
             xOperation,
           );
+          if (category === undefined) return [];
           return [
             {
               category,
@@ -137,7 +174,7 @@ export function prepareData(
   }
   return {
     bands,
-    series: [...seriesByKey.values()].sort((a, b) => (a.slot || 9) - (b.slot || 9)),
+    series: [...seriesBySlot.values()].sort((a, b) => (a.slot || 9) - (b.slot || 9)),
   };
 }
 

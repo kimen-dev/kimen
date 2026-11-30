@@ -5,6 +5,7 @@ export interface PlotTarget {
   point: Point;
   title: string;
   values: Datum[];
+  summary?: { value: number | undefined; share: number };
   box?: readonly [number, number, number, number];
   arc?: { center: Point; inner: number; outer: number; start: number; end: number };
 }
@@ -16,18 +17,34 @@ export interface PlotContext {
   bands: Band[];
   series: Series[];
   xText: (value: Datum['category']) => string;
-  xTick: (value: Datum['category']) => string;
   yText: (value: number) => string;
-  yTick: (value: number) => string;
+  yTick: (value: number, interval?: number) => string;
+  xTick: (value: Datum['category'], interval?: number) => string;
 }
 
-export function numericAxis(
-  domain: Point,
-  range: Point,
-  count?: number,
-): { values: number[]; at: (value: number) => number } {
+export interface NumericAxis {
+  values: number[];
+  interval: number;
+  at: (value: number) => number;
+}
+
+export function numericAxis(domain: Point, range: Point, count?: number): NumericAxis {
   const values = ticks(domain, count);
-  return { values, at: linear([values[0] ?? domain[0], values.at(-1) ?? domain[1]], range) };
+  let interval = Infinity;
+  for (let index = 1; index < values.length; index++) {
+    interval = Math.min(interval, (values[index] ?? 0) - (values[index - 1] ?? 0));
+  }
+  return {
+    values,
+    interval,
+    at: linear(
+      [
+        Math.min(values[0] ?? domain[0], domain[0]),
+        Math.max(values.at(-1) ?? domain[1], domain[1]),
+      ],
+      range,
+    ),
+  };
 }
 
 export function hitTest(

@@ -23,21 +23,38 @@ export function channelFormatter(
   channel: ChartChannel,
   locale?: string,
   compact = false,
-): (value: ChartValue) => string {
+): (value: ChartValue, interval?: number) => string {
   try {
     if (channel.type === 'quantitative') {
       const options = channel.format;
-      const number = new Intl.NumberFormat(locale, {
-        ...options,
-        style: options?.style ?? (options?.currency ? 'currency' : 'decimal'),
-        ...(compact
-          ? {
-              notation: 'compact',
-              maximumFractionDigits: Math.max(1, options?.minimumFractionDigits ?? 0),
-            }
-          : {}),
-      });
-      return (value: ChartValue) => number.format(Number(value));
+      const style = options?.style ?? (options?.currency ? 'currency' : 'decimal');
+      const create = (interval = 1) => {
+        const adjusted = interval * (style === 'percent' ? 100 : 1);
+        const precision = Math.max(0, -Math.floor(Math.log10(adjusted)));
+        const useCompact = compact && precision === 0 && options?.notation !== 'standard';
+        return new Intl.NumberFormat(locale, {
+          ...options,
+          style,
+          ...(compact && {
+            notation: useCompact ? 'compact' : precision > 20 ? 'scientific' : 'standard',
+            maximumFractionDigits: Math.max(
+              options?.minimumFractionDigits ?? 0,
+              options?.maximumFractionDigits ?? 1,
+              precision > 20 ? 4 : precision,
+            ),
+          }),
+        });
+      };
+      const fallback = create();
+      let previous = 1;
+      let formatter = fallback;
+      return (value, interval = 1) => {
+        if (interval > 0 && Number.isFinite(interval) && interval !== previous) {
+          formatter = create(interval);
+          previous = interval;
+        }
+        return formatter.format(Number(value));
+      };
     }
     if (channel.type === 'temporal') {
       const { dateStyle, timeStyle, timeZone } = channel.format ?? {};
@@ -54,4 +71,13 @@ export function channelFormatter(
     // Programmatic callers can supply options an Intl implementation does not support.
   }
   return String;
+}
+
+/** A size channel encodes finite, nonnegative numbers only. */
+export function scatterSize(
+  row: Readonly<Record<string, ChartValue>>,
+  field: string,
+): number | undefined {
+  const value = Object.hasOwn(row, field) ? row[field] : undefined;
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 }

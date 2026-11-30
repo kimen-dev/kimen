@@ -65,6 +65,10 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
     case 'chart-data':
       return '{"rows":[{"category":"A","value":12}]}';
     case 'chart-channel':
+    case 'chart-category':
+    case 'chart-position':
+      return 'a structured chart position channel';
+    case 'chart-scale-measure':
     case 'chart-measure':
       return '{"field":"value","type":"quantitative"}';
     case 'chart-field':

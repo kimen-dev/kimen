@@ -1,4 +1,9 @@
-import { chartPropSchema } from '@kimen/catalog';
+import {
+  chartPlotContracts,
+  chartPlotProfile,
+  chartPropSchema,
+  isChartPlotField,
+} from '@kimen/catalog';
 /**
  * Catalog-specialized JSON Schema derivation (spec 033, FR-002/FR-003):
  * the neutral UI-spec format narrowed to exactly one catalog — one branch
@@ -228,6 +233,37 @@ function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<
   return nullable(base, strict);
 }
 
+function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknown> {
+  const common = Object.entries(entry.props).filter(
+    ([name]) => name !== 'type' && !isChartPlotField(name),
+  );
+  return {
+    anyOf: chartPlotContracts().map(([type, plot]) => {
+      const properties: Record<string, unknown> = {
+        type: { const: type },
+        ...Object.fromEntries(
+          common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
+        ),
+      };
+      for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
+        const shape =
+          profile === 'chart-data'
+            ? structuredPropSchema(profile, strict)
+            : strict
+              ? lowerChartShape(chartPlotProfile(profile))
+              : { ...chartPlotProfile(profile) };
+        properties[name] = nullable(shape, strict && !Object.hasOwn(plot.required, name));
+      }
+      const required = [
+        'type',
+        ...Object.keys(plot.required),
+        ...common.filter(([, constraint]) => constraint.required === true).map(([name]) => name),
+      ];
+      return closedObject(properties, strict ? Object.keys(properties) : required);
+    }),
+  };
+}
+
 function componentBranch(
   tag: string,
   entry: CatalogEntry,
@@ -244,7 +280,10 @@ function componentBranch(
   // The props the catalog declares required (S16): present in every dialect,
   // and their container with them — an omitted `props` would otherwise skip
   // the requirement altogether.
-  if (propEntries.length > 0) {
+  if (tag === 'ki-chart') {
+    properties['props'] = chartProps(entry, strict);
+    draftRequired.push('props');
+  } else if (propEntries.length > 0) {
     const requiredNames = propEntries
       .filter(([, constraint]) => strict || constraint.required === true)
       .map(([name]) => name);

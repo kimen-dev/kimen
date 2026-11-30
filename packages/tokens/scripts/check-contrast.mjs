@@ -1358,17 +1358,12 @@ function sweepChartMarks(theme, scheme, declarations) {
     'div-mid',
     'div-above',
   ]) {
-    // Gold also has exact values in the table. The exception only covers the light step.
-    const min =
-      name === '5' && scheme === 'light'
-        ? theme.startsWith('material3')
-          ? 2.5
-          : 2.75
-        : NON_TEXT_MIN_RATIO;
+    // Spec 180 documents the one printed/tabulated Material 3 light gold.
+    if (name === '5' && scheme === 'light' && theme.startsWith('material3')) continue;
     const ratio = contrastRatio(mark(name), surface);
-    if (ratio < min)
+    if (ratio < NON_TEXT_MIN_RATIO)
       failures.push(
-        `${theme}/${scheme} --ki-chart-${name} on --ki-chart-bg: ${ratio} (min ${min})`,
+        `${theme}/${scheme} --ki-chart-${name} on --ki-chart-bg: ${ratio} (min ${NON_TEXT_MIN_RATIO})`,
       );
   }
   if (theme.endsWith('+contrast-more')) {

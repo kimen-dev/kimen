@@ -4,16 +4,18 @@
 
 ## Contract
 
-- Required properties are `type`, `heading`, `description`, `data`, `x` and `y`. The catalog uses `heading` as its JSON property too. Channels specify a field, its type, optional aggregation and a closed number or date format. One optional color channel groups series.
-- Bar accepts `stacked`, `highlight` and `orientation`. Scatter accepts `size` and an optional item `label` channel. Donut accepts `center-label` and folds excess positive parts into a neutral, localized Other. A named `data.source` is read by the trusted host through `resolveSource`; catalog specs cannot set that property.
-- `ki-select` carries a row for an individual value or the channel fields and aggregate for a computed value. For a category with multiple series, navigation inspects the whole band and activation uses its first series. Separate labels localize the controls, chart role, instructions and computed summaries.
+- All five plots require `type`, `heading`, `description`, `data`, `x` and `y`. Bar and donut take a nominal or ordinal category. Line and area take a category, time or numeric position. Scatter requires two quantitative channels. Each quantitative measure accepts an aggregate and a closed number format. Line and scatter can override the vertical zero baseline. Scatter can include zero on the horizontal axis.
+- Bar accepts `stacked`, `highlight` and `orientation`. Scatter accepts `size` and an item `label`. Donut accepts `center-label` and folds excess positive parts into a neutral slice with a localized label. The table keeps each original category. Named datasets use the trusted host’s `resolveSource` callback. Plain MCP hosts receive a static SVG for inline chart data from the same geometry used by the interactive chart.
+- Bar, line and area sum repeated observations per category and series by default. Scatter keeps every point unless the author asks for aggregation. Invalid or missing measures keep their category positions. They create gaps in trends, have no bars and appear as “—” in View data. An unrepresentable total also appears as “—”. Stacked geometry and donut shares use normalized values when needed to preserve their proportions.
+- Vertical bars scroll horizontally inside the frame when the available plot width would put category bands below 24 CSS pixels. Horizontal bars reserve at least 28 CSS pixels per category. Keyboard navigation includes every band and reveals an offscreen selection.
+- `ki-select` carries a row for an individual value or the channel fields for an aggregate, plus scalar `category`, `series` and `value` fields. The guarded action copies these validated scalars. A missing series uses an empty string. A category band with several series shows all values and activates its first series. Separate labels localize controls, chart instructions and computed summaries.
 
 ## Derived from
 
 - Frame and heading derive from `ki-card`. Grid and baseline derive from `ki-divider`. Text uses card and caption typography.
-- Bars and filled areas derive from `ki-progress`. Dots and markers derive from `ki-indicator`. Series take categorical chart colors. Gold is 2.8:1 on white and 2.51:1 on the Material 3 light card, with exact values in the table.
+- Bars and filled areas derive from `ki-progress`. Dots and markers derive from `ki-indicator`. Series take categorical chart colors. Material 3 light gold is the sole exception to the 3:1 mark floor. The legend or View data always provides the exact value. Inactive bar and donut marks use an opaque outline. Forced colours distinguish series with patterns and direct labels.
 - The value popup derives from `ki-tooltip` using its inverse surface and elevation. The inline SVG supplies its reference point.
-- The data disclosure uses `ki-button` quaternary xs. The native table derives from compact `ki-table` styling.
+- The native data disclosure uses the `ki-button` quaternary xs tokens. The native table derives from compact `ki-table` styling.
 
 
 ## Gherkin Scenarios
@@ -80,14 +82,38 @@ Feature: Read and select chart values
     Given a chart with axes and grid lines
     When the page requests more contrast
     Then the chart strengthens the grid and baseline
+
+  # S11
+  Scenario: Guard the chart channels and options
+    Given a chart specification with settings for a different plot type
+    When the guarded renderer validates the specification
+    Then it refuses the incompatible settings
+
+  # S12
+  Scenario: Send the selected value to the bound action
+    Given a chart bound to a declared action
+    When the reader selects a value
+    Then the action receives its category, series and value as scalar data
+
+  # S13
+  Scenario: Reach categories in a dense comparison
+    Given a comparison with more categories than fit at 24 pixels per target
+    When the reader opens the comparison
+    Then the plot scrolls inside the chart and every value remains reachable
+
+  # S14
+  Scenario: See chart marks in a plain MCP host
+    Given a valid inline chart specification
+    When a plain MCP host renders the specification
+    Then the response contains an SVG of the chart
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S7, S8, S9 |  |
-| Keyboard path | S5, S6 |  |
+| Core behavior | S1, S2, S3, S4, S7, S8, S9, S11, S12, S14 |  |
+| Keyboard path | S5, S6, S13 |  |
 | Assistive-tech outcome | S5, S6 |  |
 | Form participation | N/A | Read-only data display. |
 | Theming | S10 |  |
