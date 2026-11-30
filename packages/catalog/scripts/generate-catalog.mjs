@@ -67,6 +67,7 @@ import { NATIVE_PRIMITIVES } from './primitives.mjs';
  * Additive: a 1.8.0 spec keeps its meaning, and a 1.8.0 boundary refuses a
  * 1.9.0 spec rather than reading table tags it cannot guard.
  * 1.10.0 (spec 185): entries can allow bounded action event fields explicitly.
+ * 1.10.0 (specs 180–181): closed structured chart inputs augment the scalar props.
  */
 export const CATALOG_SCHEMA_VERSION = '1.10.0';
 
@@ -311,6 +312,32 @@ export function deriveCatalog(
         }
         narrowFormActionType(attribute.name, entry);
         props.set(attribute.name, entry);
+      }
+      for (const member of declaration.members ?? []) {
+        if (member.catalogStructured === undefined) continue;
+        if (
+          ![
+            'chart-data',
+            'chart-channel',
+            'chart-measure',
+            'chart-scale-measure',
+            'chart-field',
+            'sparkline-values',
+          ].includes(member.catalogStructured)
+        ) {
+          violations.push(`${tag}.${member.name}: unknown structured catalog property`);
+          continue;
+        }
+        props.set(member.name, {
+          type: 'string',
+          structured: member.catalogStructured,
+          // This structured property is assigned to ki-chart.data, never to an HTML URL attribute.
+          ...(member.catalogStructured === 'chart-data' ? { format: 'text' } : {}),
+          description: member.description ?? '',
+          ...(member.required === true || member.catalogRequired === true
+            ? { required: true }
+            : {}),
+        });
       }
       const action = catalogActions.get(tag);
       const publicEvents = declaration.events ?? [];
@@ -564,21 +591,22 @@ if (
   const repoRoot = process.argv[2] ?? join(packageRoot, '..', '..');
   const { manifest, options } = await readCatalogInputs(repoRoot);
   const modules = catalogModules(deriveCatalog(manifest, options));
-  const schemePolicy = readFileSync(
-    join(repoRoot, 'packages/elements/src/utils/url-scheme.ts'),
-    'utf8',
-  );
   const outputDir = join(repoRoot, 'packages/catalog/src/generated');
   mkdirSync(outputDir, { recursive: true });
   for (const [file, source] of Object.entries(modules)) {
     writeFileSync(join(outputDir, file), source, 'utf8');
   }
-  // Share the scheme and origin checks without a runtime dependency on elements.
-  writeFileSync(
-    join(outputDir, 'url-scheme.ts'),
-    `// GENERATED from packages/elements/src/utils/url-scheme.ts.\n${schemePolicy}`,
-    'utf8',
-  );
+  // Share pure rules with elements without making the catalog load components.
+  for (const source of [
+    'packages/elements/src/utils/url-scheme.ts',
+    'packages/elements/src/components/ki-chart/chart-contract.ts',
+  ]) {
+    writeFileSync(
+      join(outputDir, source.split('/').at(-1)),
+      `// GENERATED from ${source}.\n${readFileSync(join(repoRoot, source), 'utf8')}`,
+      'utf8',
+    );
+  }
   process.stdout.write(
     `catalog: generated src/generated/{catalog,catalog-structure,catalog-guidance}.ts (schema ${CATALOG_SCHEMA_VERSION})\n`,
   );

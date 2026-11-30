@@ -14,6 +14,7 @@ import { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
+import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -24,8 +25,6 @@ import { ComboboxFilter } from "./components/ki-combobox/ki-combobox.options";
 import { KiConfirmationState, KiConfirmationTone } from "./components/ki-confirmation/ki-confirmation";
 import { KiCopyButtonVariant } from "./components/ki-copy-button/ki-copy-button";
 import { KiCounterTone } from "./components/ki-counter/ki-counter";
-import { KiDataTableBulkAction, KiDataTableColumn, KiDataTableFilter, KiDataTableQuery, KiDataTableRow, KiDataTableRowAction, KiDataTableRowActivation, KiDataTableTone } from "./components/ki-data-table/ki-data-table.model";
-import { KiTableDensity, KiTableSelectionDetail } from "./components/ki-table/ki-table";
 import { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates";
 import { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 import { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
@@ -69,7 +68,7 @@ import { KiStepState } from "./components/ki-step/ki-step";
 import { KiStepperOrientation } from "./components/ki-stepper/ki-stepper";
 import { KiSuggestionsComposer, KiSuggestionsMode, KiSuggestionsVariant } from "./components/ki-suggestions/ki-suggestions";
 import { KiSwitchSize } from "./components/ki-switch/ki-switch";
-import { KiTableDensity as KiTableDensity1, KiTableSelectionDetail as KiTableSelectionDetail1, KiTableSortDetail } from "./components/ki-table/ki-table";
+import { KiTableDensity, KiTableSelectionDetail, KiTableSortDetail } from "./components/ki-table/ki-table";
 import { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 import { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
 import { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
@@ -93,6 +92,7 @@ export { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
+export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -103,8 +103,6 @@ export { ComboboxFilter } from "./components/ki-combobox/ki-combobox.options";
 export { KiConfirmationState, KiConfirmationTone } from "./components/ki-confirmation/ki-confirmation";
 export { KiCopyButtonVariant } from "./components/ki-copy-button/ki-copy-button";
 export { KiCounterTone } from "./components/ki-counter/ki-counter";
-export { KiDataTableBulkAction, KiDataTableColumn, KiDataTableFilter, KiDataTableQuery, KiDataTableRow, KiDataTableRowAction, KiDataTableRowActivation, KiDataTableTone } from "./components/ki-data-table/ki-data-table.model";
-export { KiTableDensity, KiTableSelectionDetail } from "./components/ki-table/ki-table";
 export { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates";
 export { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 export { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
@@ -148,7 +146,7 @@ export { KiStepState } from "./components/ki-step/ki-step";
 export { KiStepperOrientation } from "./components/ki-stepper/ki-stepper";
 export { KiSuggestionsComposer, KiSuggestionsMode, KiSuggestionsVariant } from "./components/ki-suggestions/ki-suggestions";
 export { KiSwitchSize } from "./components/ki-switch/ki-switch";
-export { KiTableDensity as KiTableDensity1, KiTableSelectionDetail as KiTableSelectionDetail1, KiTableSortDetail } from "./components/ki-table/ki-table";
+export { KiTableDensity, KiTableSelectionDetail, KiTableSortDetail } from "./components/ki-table/ki-table";
 export { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 export { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
 export { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
@@ -749,6 +747,136 @@ export namespace Components {
      * @whenNotToUse present a standalone card or a layout container outside a carousel.
      */
     interface KiCarouselItem {
+    }
+    /**
+     * Displays data in a responsive SVG with keyboard inspection and a data table.
+     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenNotToUse For a single statistic or measures requiring different y scales.
+     * @catalogAction ki-select
+     */
+    interface KiChart {
+        /**
+          * Optional caption underneath the donut total.
+         */
+        "centerLabel"?: string;
+        /**
+          * Accessible description of the group role. Defaults to chart.
+          * @default 'chart'
+         */
+        "chartRoleLabel": string;
+        /**
+          * Field that identifies the series. Omit for a single series.
+          * @catalogStructured chart-field
+         */
+        "color"?: ChartField;
+        /**
+          * Inline rows or the name of a dataset supplied by the host.
+          * @catalogStructured chart-data
+         */
+        "data"?: ChartData;
+        /**
+          * Finding the chart communicates.
+          * @catalogRequired
+         */
+        "description": string;
+        /**
+          * Message when no rows can be plotted. Defaults to No data to display.
+          * @default 'No data to display'
+         */
+        "emptyLabel": string;
+        /**
+          * Name of the chart.
+          * @catalogRequired
+         */
+        "heading": string;
+        /**
+          * Heading level in the surrounding document. Defaults to 3.
+          * @default 3
+         */
+        "headingLevel": number;
+        /**
+          * Open data action label. Defaults to Hide data.
+          * @default 'Hide data'
+         */
+        "hideDataLabel": string;
+        /**
+          * Bar category to emphasize in a single series.
+         */
+        "highlight"?: string;
+        /**
+          * Screen reader instructions for value inspection.
+          * @default 'Use the arrow keys to inspect values. Press Enter to select a value.'
+         */
+        "keyboardLabel": string;
+        /**
+          * Scatter field for the item name in the tooltip and table.
+          * @catalogStructured chart-field
+         */
+        "label"?: ChartField;
+        /**
+          * Accessible name of the legend. Defaults to Legend.
+          * @default 'Legend'
+         */
+        "legendLabel": string;
+        /**
+          * Fallback for missing or unrepresentable values. Defaults to an em dash.
+          * @default '—'
+         */
+        "missingValueLabel": string;
+        /**
+          * Bar direction. Use horizontal for long category labels. Defaults to vertical.
+          * @default 'vertical'
+         */
+        "orientation": ChartOrientation;
+        /**
+          * Label for combined categories. Defaults to Other.
+          * @default 'Other'
+         */
+        "otherLabel": string;
+        /**
+          * Trusted host callback for named data. Replace the callback or data to refresh the dataset.
+         */
+        "resolveSource"?: ChartSourceResolver;
+        /**
+          * Donut share column label. Defaults to Share.
+          * @default 'Share'
+         */
+        "shareLabel": string;
+        /**
+          * Scatter field for dot area. Omit for fixed-size dots.
+          * @catalogStructured chart-field
+         */
+        "size"?: ChartField;
+        /**
+          * Stack bar segments within a category. Defaults to false.
+          * @default false
+         */
+        "stacked": boolean;
+        /**
+          * Combined stack value label. Defaults to Total.
+          * @default 'Total'
+         */
+        "totalLabel": string;
+        /**
+          * Plot form.
+          * @catalogRequired
+         */
+        "type": ChartType;
+        /**
+          * Disclosed data action label. Defaults to View data.
+          * @default 'View data'
+         */
+        "viewDataLabel": string;
+        /**
+          * Category, time or numeric position channel.
+          * @catalogStructured chart-channel
+         */
+        "x"?: ChartChannel;
+        /**
+          * Measure channel. Use the same unit across every series.
+          * @catalogStructured chart-scale-measure
+         */
+        "y"?: ChartChannel;
     }
     /**
      * A form-associated checkbox for selecting independent options.
@@ -1397,204 +1525,6 @@ export namespace Components {
           * @default undefined
          */
         "value"?: number;
-    }
-    /**
-     * An interactive record grid with search, filtering, sorting, page navigation and selection.
-     * @whenToUse Let people find and act on records with shared fields, such as deployments or invoices.
-     * Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
-     * @whenNotToUse Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
-     * @catalogAction ki-row-activate
-     */
-    interface KiDataTable {
-        /**
-          * Name of the trailing action column.
-          * @default 'Actions'
-         */
-        "actionsLabel": string;
-        /**
-          * Makes the row header an activation button and enables Enter on data cells.
-          * @default false
-         */
-        "activatable": boolean;
-        /**
-          * Action names offered when rows are selected. Pass an array of strings or its JSON text.
-          * @attributeType string
-          * @default []
-         */
-        "bulkActions": readonly string[] | string;
-        /**
-          * Accessible label of the bulk actions region.
-          * @default 'Bulk actions'
-         */
-        "bulkActionsLabel": string;
-        /**
-          * Accessible grid name and visible caption.
-          * @catalogRequired 
-          * @default ''
-         */
-        "caption": string;
-        /**
-          * Clears the active search and filter.
-          * @default 'Clear filters'
-         */
-        "clearFiltersLabel": string;
-        /**
-          * Clears every selected record.
-          * @default 'Clear selection'
-         */
-        "clearSelectionLabel": string;
-        /**
-          * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
-          * @attributeType string
-          * @catalogRequired 
-          * @default []
-         */
-        "columns": readonly KiDataTableColumn[] | string;
-        /**
-          * Compact pagination template containing {page} and {pages}.
-          * @default 'Page {page} of {pages}'
-         */
-        "compactPageLabel": string;
-        /**
-          * Uses the compact row height when set to compact.
-          * @default 'default'
-         */
-        "density": KiTableDensity;
-        /**
-          * Supporting guidance when search or filters return no rows.
-          * @default 'Check the spelling or remove a filter.'
-         */
-        "emptyDescriptionLabel": string;
-        /**
-          * Empty view heading and status when the query returns no rows.
-          * @default 'No matching rows'
-         */
-        "emptyLabel": string;
-        /**
-          * One filter group, {key,label,options}, where options is an array of strings.
-          * @attributeType string
-         */
-        "filter"?: KiDataTableFilter | string;
-        /**
-          * Grid name when no visible caption is supplied.
-          * @default 'Data table'
-         */
-        "gridLabel": string;
-        /**
-          * Keeps the grid busy and shows decorative placeholder rows.
-          * @default false
-         */
-        "loading": boolean;
-        /**
-          * Polite status while records are loading.
-          * @default 'Loading records'
-         */
-        "loadingLabel": string;
-        /**
-          * Name of the next-page button.
-          * @default 'Next page'
-         */
-        "nextPageLabel": string;
-        /**
-          * Page button template containing {page}.
-          * @default 'Page {page}'
-         */
-        "pageLabel": string;
-        /**
-          * Number of records on each page, clamped to 1–100.
-          * @minimum 1
-          * @maximum 100
-          * @default 5
-         */
-        "pageSize": number;
-        /**
-          * Name of the pagination navigation landmark.
-          * @default 'Table pages'
-         */
-        "paginationLabel": string;
-        /**
-          * Name of the previous-page button.
-          * @default 'Previous page'
-         */
-        "previousPageLabel": string;
-        /**
-          * Polite result range with {from}, {to} and {total} replaced by localized counts.
-          * @default 'Showing {from}–{to} of {total}'
-         */
-        "resultCountLabel": string;
-        /**
-          * Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
-          * @attributeType string
-          * @default []
-         */
-        "rowActions": readonly string[] | string;
-        /**
-          * Row menu trigger name with {row} replaced by the row name.
-          * @default 'Actions for {row}'
-         */
-        "rowActionsLabel": string;
-        /**
-          * Checkbox name with {row} replaced by the row name.
-          * @default 'Select {row}'
-         */
-        "rowSelectionLabel": string;
-        /**
-          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
-          * @attributeType string
-          * @catalogRequired 
-          * @default []
-         */
-        "rows": readonly KiDataTableRow[] | string;
-        /**
-          * Accessible search field name.
-          * @default 'Search records'
-         */
-        "searchLabel": string;
-        /**
-          * Placeholder displayed in the empty search field.
-          * @default 'Search'
-         */
-        "searchPlaceholderLabel": string;
-        /**
-          * Name of the current-page selection checkbox.
-          * @default 'Select all rows on this page'
-         */
-        "selectAllLabel": string;
-        /**
-          * Adds a checkbox column. The header checkbox manages the current page.
-          * @default false
-         */
-        "selectable": boolean;
-        /**
-          * Polite count with {count} replaced by the number of selected records.
-          * @default '{count} selected'
-         */
-        "selectionCountLabel": string;
-        /**
-          * Report queries instead of filtering, sorting and paginating the supplied rows.
-          * @default false
-         */
-        "server": boolean;
-        /**
-          * Keeps column headers visible inside a vertically constrained frame.
-          * @default false
-         */
-        "stickyHeader": boolean;
-        /**
-          * Maps status text to neutral, info, success, warning or danger badge tones.
-          * @attributeType string
-         */
-        "tones"?: Readonly<Record<string, KiDataTableTone>> | string;
-        /**
-          * Total matching records in server mode, across all pages.
-          * @minimum 0
-         */
-        "total"?: number;
-        /**
-          * Text alternative for a trend with {values} replaced by the localized values.
-          * @default 'Trend: {values}'
-         */
-        "trendLabel": string;
     }
     /**
      * A locale-aware date field with an anchored keyboard-operable calendar.
@@ -4129,6 +4059,54 @@ export namespace Components {
         "sourcesCountLabel": string;
     }
     /**
+     * Displays a small inline trend with a named endpoint.
+     * @whenToUse Add recent shape to a statistic, table cell or short piece of text.
+     * @whenNotToUse When readers need exact values, selection or axes.
+     */
+    interface KiSparkline {
+        /**
+          * Fill below the trend line. Defaults to false.
+          * @default false
+         */
+        "area": boolean;
+        /**
+          * Finding to announce with an agent-generated trend.
+          * @catalogRequired
+         */
+        "description"?: string;
+        /**
+          * Subject of an agent-generated trend. Used as the name when label is omitted.
+          * @catalogRequired
+         */
+        "heading"?: string;
+        /**
+          * Height in pixels. Defaults to 28.
+          * @minimum 1
+          * @default 28
+         */
+        "height": number;
+        /**
+          * Name the trend and its period.
+         */
+        "label"?: string;
+        /**
+          * Ink for the trend. Defaults to primary, the rust categorical mark.
+          * @default 'primary'
+         */
+        "tone": 'primary' | 'neutral';
+        /**
+          * Finite observations, oldest first, as a number array or comma-separated attribute.
+          * @catalogStructured sparkline-values
+          * @attributeType string
+         */
+        "values": readonly number[] | string;
+        /**
+          * Width in pixels. Omit to fill the available space.
+          * @minimum 1
+         */
+        "width"?: number;
+    }
+    /**
      * A compact status for an indeterminate wait.
      * @whenToUse show brief inline activity such as saving a change or running a
      * tool. Choose typing dots for an assistant that is thinking. Set a localized
@@ -4507,7 +4485,7 @@ export namespace Components {
           * Row density. Default measures 48px and compact measures 40px at a 16px root on desktop.
           * @default 'default'
          */
-        "density": KiTableDensity1;
+        "density": KiTableDensity;
         /**
           * Makes the native table busy and adds a decorative loading row after the current records.
           * @default false
@@ -5243,6 +5221,10 @@ export interface KiCarouselCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiCarouselElement;
 }
+export interface KiChartCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiChartElement;
+}
 export interface KiCheckboxGroupCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiCheckboxGroupElement;
@@ -5274,10 +5256,6 @@ export interface KiConfirmationCustomEvent<T> extends CustomEvent<T> {
 export interface KiCopyButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiCopyButtonElement;
-}
-export interface KiDataTableCustomEvent<T> extends CustomEvent<T> {
-    detail: T;
-    target: HTMLKiDataTableElement;
 }
 export interface KiDatePickerCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5673,6 +5651,34 @@ declare global {
         prototype: HTMLKiCarouselItemElement;
         new (): HTMLKiCarouselItemElement;
     };
+    interface HTMLKiChartElementEventMap {
+        "ki-select": {
+    datum: ChartDatum;
+    category: Exclude<ChartValue, null>;
+    series: Exclude<ChartValue, null>;
+    value: number;
+  };
+    }
+    /**
+     * Displays data in a responsive SVG with keyboard inspection and a data table.
+     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenNotToUse For a single statistic or measures requiring different y scales.
+     * @catalogAction ki-select
+     */
+    interface HTMLKiChartElement extends Components.KiChart, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiChartElementEventMap>(type: K, listener: (this: HTMLKiChartElement, ev: KiChartCustomEvent<HTMLKiChartElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiChartElementEventMap>(type: K, listener: (this: HTMLKiChartElement, ev: KiChartCustomEvent<HTMLKiChartElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiChartElement: {
+        prototype: HTMLKiChartElement;
+        new (): HTMLKiChartElement;
+    };
     /**
      * A form-associated checkbox for selecting independent options.
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
@@ -5943,34 +5949,6 @@ declare global {
     var HTMLKiCounterElement: {
         prototype: HTMLKiCounterElement;
         new (): HTMLKiCounterElement;
-    };
-    interface HTMLKiDataTableElementEventMap {
-        "ki-query-change": KiDataTableQuery;
-        "ki-selection-change": KiTableSelectionDetail;
-        "ki-bulk-action": KiDataTableBulkAction;
-        "ki-row-action": KiDataTableRowAction;
-        "ki-row-activate": KiDataTableRowActivation;
-    }
-    /**
-     * An interactive record grid with search, filtering, sorting, page navigation and selection.
-     * @whenToUse Let people find and act on records with shared fields, such as deployments or invoices.
-     * Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
-     * @whenNotToUse Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
-     * @catalogAction ki-row-activate
-     */
-    interface HTMLKiDataTableElement extends Components.KiDataTable, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLKiDataTableElementEventMap>(type: K, listener: (this: HTMLKiDataTableElement, ev: KiDataTableCustomEvent<HTMLKiDataTableElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLKiDataTableElementEventMap>(type: K, listener: (this: HTMLKiDataTableElement, ev: KiDataTableCustomEvent<HTMLKiDataTableElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    }
-    var HTMLKiDataTableElement: {
-        prototype: HTMLKiDataTableElement;
-        new (): HTMLKiDataTableElement;
     };
     interface HTMLKiDatePickerElementEventMap {
         "ki-change": DatePickerChangeDetail;
@@ -7021,6 +6999,17 @@ declare global {
         new (): HTMLKiSourcesElement;
     };
     /**
+     * Displays a small inline trend with a named endpoint.
+     * @whenToUse Add recent shape to a statistic, table cell or short piece of text.
+     * @whenNotToUse When readers need exact values, selection or axes.
+     */
+    interface HTMLKiSparklineElement extends Components.KiSparkline, HTMLStencilElement {
+    }
+    var HTMLKiSparklineElement: {
+        prototype: HTMLKiSparklineElement;
+        new (): HTMLKiSparklineElement;
+    };
+    /**
      * A compact status for an indeterminate wait.
      * @whenToUse show brief inline activity such as saving a change or running a
      * tool. Choose typing dots for an assistant that is thinking. Set a localized
@@ -7212,7 +7201,7 @@ declare global {
     };
     interface HTMLKiTableElementEventMap {
         "ki-sort": KiTableSortDetail;
-        "ki-selection-change": KiTableSelectionDetail1;
+        "ki-selection-change": KiTableSelectionDetail;
     }
     /**
      * A scrollable frame for a native data table with optional sorting and selection.
@@ -7572,6 +7561,7 @@ declare global {
         "ki-card": HTMLKiCardElement;
         "ki-carousel": HTMLKiCarouselElement;
         "ki-carousel-item": HTMLKiCarouselItemElement;
+        "ki-chart": HTMLKiChartElement;
         "ki-checkbox": HTMLKiCheckboxElement;
         "ki-checkbox-group": HTMLKiCheckboxGroupElement;
         "ki-chip": HTMLKiChipElement;
@@ -7584,7 +7574,6 @@ declare global {
         "ki-conversation": HTMLKiConversationElement;
         "ki-copy-button": HTMLKiCopyButtonElement;
         "ki-counter": HTMLKiCounterElement;
-        "ki-data-table": HTMLKiDataTableElement;
         "ki-date-picker": HTMLKiDatePickerElement;
         "ki-details": HTMLKiDetailsElement;
         "ki-dialog": HTMLKiDialogElement;
@@ -7640,6 +7629,7 @@ declare global {
         "ki-slider": HTMLKiSliderElement;
         "ki-source": HTMLKiSourceElement;
         "ki-sources": HTMLKiSourcesElement;
+        "ki-sparkline": HTMLKiSparklineElement;
         "ki-spinner": HTMLKiSpinnerElement;
         "ki-stack": HTMLKiStackElement;
         "ki-stat": HTMLKiStatElement;
@@ -8284,6 +8274,145 @@ declare namespace LocalJSX {
      * @whenNotToUse present a standalone card or a layout container outside a carousel.
      */
     interface KiCarouselItem {
+    }
+    /**
+     * Displays data in a responsive SVG with keyboard inspection and a data table.
+     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenNotToUse For a single statistic or measures requiring different y scales.
+     * @catalogAction ki-select
+     */
+    interface KiChart {
+        /**
+          * Optional caption underneath the donut total.
+         */
+        "centerLabel"?: string;
+        /**
+          * Accessible description of the group role. Defaults to chart.
+          * @default 'chart'
+         */
+        "chartRoleLabel"?: string;
+        /**
+          * Field that identifies the series. Omit for a single series.
+          * @catalogStructured chart-field
+         */
+        "color"?: ChartField;
+        /**
+          * Inline rows or the name of a dataset supplied by the host.
+          * @catalogStructured chart-data
+         */
+        "data"?: ChartData;
+        /**
+          * Finding the chart communicates.
+          * @catalogRequired
+         */
+        "description": string;
+        /**
+          * Message when no rows can be plotted. Defaults to No data to display.
+          * @default 'No data to display'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Name of the chart.
+          * @catalogRequired
+         */
+        "heading": string;
+        /**
+          * Heading level in the surrounding document. Defaults to 3.
+          * @default 3
+         */
+        "headingLevel"?: number;
+        /**
+          * Open data action label. Defaults to Hide data.
+          * @default 'Hide data'
+         */
+        "hideDataLabel"?: string;
+        /**
+          * Bar category to emphasize in a single series.
+         */
+        "highlight"?: string;
+        /**
+          * Screen reader instructions for value inspection.
+          * @default 'Use the arrow keys to inspect values. Press Enter to select a value.'
+         */
+        "keyboardLabel"?: string;
+        /**
+          * Scatter field for the item name in the tooltip and table.
+          * @catalogStructured chart-field
+         */
+        "label"?: ChartField;
+        /**
+          * Accessible name of the legend. Defaults to Legend.
+          * @default 'Legend'
+         */
+        "legendLabel"?: string;
+        /**
+          * Fallback for missing or unrepresentable values. Defaults to an em dash.
+          * @default '—'
+         */
+        "missingValueLabel"?: string;
+        /**
+          * Picks a datum using the mouse or Enter, with its scalar category, series and value.
+         */
+        "onKi-select"?: (event: KiChartCustomEvent<{
+    datum: ChartDatum;
+    category: Exclude<ChartValue, null>;
+    series: Exclude<ChartValue, null>;
+    value: number;
+  }>) => void;
+        /**
+          * Bar direction. Use horizontal for long category labels. Defaults to vertical.
+          * @default 'vertical'
+         */
+        "orientation"?: ChartOrientation;
+        /**
+          * Label for combined categories. Defaults to Other.
+          * @default 'Other'
+         */
+        "otherLabel"?: string;
+        /**
+          * Trusted host callback for named data. Replace the callback or data to refresh the dataset.
+         */
+        "resolveSource"?: ChartSourceResolver;
+        /**
+          * Donut share column label. Defaults to Share.
+          * @default 'Share'
+         */
+        "shareLabel"?: string;
+        /**
+          * Scatter field for dot area. Omit for fixed-size dots.
+          * @catalogStructured chart-field
+         */
+        "size"?: ChartField;
+        /**
+          * Stack bar segments within a category. Defaults to false.
+          * @default false
+         */
+        "stacked"?: boolean;
+        /**
+          * Combined stack value label. Defaults to Total.
+          * @default 'Total'
+         */
+        "totalLabel"?: string;
+        /**
+          * Plot form.
+          * @catalogRequired
+         */
+        "type": ChartType;
+        /**
+          * Disclosed data action label. Defaults to View data.
+          * @default 'View data'
+         */
+        "viewDataLabel"?: string;
+        /**
+          * Category, time or numeric position channel.
+          * @catalogStructured chart-channel
+         */
+        "x"?: ChartChannel;
+        /**
+          * Measure channel. Use the same unit across every series.
+          * @catalogStructured chart-scale-measure
+         */
+        "y"?: ChartChannel;
     }
     /**
      * A form-associated checkbox for selecting independent options.
@@ -9004,224 +9133,6 @@ declare namespace LocalJSX {
           * @default undefined
          */
         "value"?: number;
-    }
-    /**
-     * An interactive record grid with search, filtering, sorting, page navigation and selection.
-     * @whenToUse Let people find and act on records with shared fields, such as deployments or invoices.
-     * Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
-     * @whenNotToUse Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
-     * @catalogAction ki-row-activate
-     */
-    interface KiDataTable {
-        /**
-          * Name of the trailing action column.
-          * @default 'Actions'
-         */
-        "actionsLabel"?: string;
-        /**
-          * Makes the row header an activation button and enables Enter on data cells.
-          * @default false
-         */
-        "activatable"?: boolean;
-        /**
-          * Action names offered when rows are selected. Pass an array of strings or its JSON text.
-          * @attributeType string
-          * @default []
-         */
-        "bulkActions"?: readonly string[] | string;
-        /**
-          * Accessible label of the bulk actions region.
-          * @default 'Bulk actions'
-         */
-        "bulkActionsLabel"?: string;
-        /**
-          * Accessible grid name and visible caption.
-          * @catalogRequired 
-          * @default ''
-         */
-        "caption"?: string;
-        /**
-          * Clears the active search and filter.
-          * @default 'Clear filters'
-         */
-        "clearFiltersLabel"?: string;
-        /**
-          * Clears every selected record.
-          * @default 'Clear selection'
-         */
-        "clearSelectionLabel"?: string;
-        /**
-          * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
-          * @attributeType string
-          * @catalogRequired 
-          * @default []
-         */
-        "columns"?: readonly KiDataTableColumn[] | string;
-        /**
-          * Compact pagination template containing {page} and {pages}.
-          * @default 'Page {page} of {pages}'
-         */
-        "compactPageLabel"?: string;
-        /**
-          * Uses the compact row height when set to compact.
-          * @default 'default'
-         */
-        "density"?: KiTableDensity;
-        /**
-          * Supporting guidance when search or filters return no rows.
-          * @default 'Check the spelling or remove a filter.'
-         */
-        "emptyDescriptionLabel"?: string;
-        /**
-          * Empty view heading and status when the query returns no rows.
-          * @default 'No matching rows'
-         */
-        "emptyLabel"?: string;
-        /**
-          * One filter group, {key,label,options}, where options is an array of strings.
-          * @attributeType string
-         */
-        "filter"?: KiDataTableFilter | string;
-        /**
-          * Grid name when no visible caption is supplied.
-          * @default 'Data table'
-         */
-        "gridLabel"?: string;
-        /**
-          * Keeps the grid busy and shows decorative placeholder rows.
-          * @default false
-         */
-        "loading"?: boolean;
-        /**
-          * Polite status while records are loading.
-          * @default 'Loading records'
-         */
-        "loadingLabel"?: string;
-        /**
-          * Name of the next-page button.
-          * @default 'Next page'
-         */
-        "nextPageLabel"?: string;
-        /**
-          * A bulk action name and the selected record keys.
-         */
-        "onKi-bulk-action"?: (event: KiDataTableCustomEvent<KiDataTableBulkAction>) => void;
-        /**
-          * Server-mode request carrying the complete current search, filters, sort and page.
-         */
-        "onKi-query-change"?: (event: KiDataTableCustomEvent<KiDataTableQuery>) => void;
-        /**
-          * A row menu action name and the record key.
-         */
-        "onKi-row-action"?: (event: KiDataTableCustomEvent<KiDataTableRowAction>) => void;
-        /**
-          * The key of the activated record. Enable with activatable.
-         */
-        "onKi-row-activate"?: (event: KiDataTableCustomEvent<KiDataTableRowActivation>) => void;
-        /**
-          * Selected record keys after a user changes the selection.
-         */
-        "onKi-selection-change"?: (event: KiDataTableCustomEvent<KiTableSelectionDetail>) => void;
-        /**
-          * Page button template containing {page}.
-          * @default 'Page {page}'
-         */
-        "pageLabel"?: string;
-        /**
-          * Number of records on each page, clamped to 1–100.
-          * @minimum 1
-          * @maximum 100
-          * @default 5
-         */
-        "pageSize"?: number;
-        /**
-          * Name of the pagination navigation landmark.
-          * @default 'Table pages'
-         */
-        "paginationLabel"?: string;
-        /**
-          * Name of the previous-page button.
-          * @default 'Previous page'
-         */
-        "previousPageLabel"?: string;
-        /**
-          * Polite result range with {from}, {to} and {total} replaced by localized counts.
-          * @default 'Showing {from}–{to} of {total}'
-         */
-        "resultCountLabel"?: string;
-        /**
-          * Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
-          * @attributeType string
-          * @default []
-         */
-        "rowActions"?: readonly string[] | string;
-        /**
-          * Row menu trigger name with {row} replaced by the row name.
-          * @default 'Actions for {row}'
-         */
-        "rowActionsLabel"?: string;
-        /**
-          * Checkbox name with {row} replaced by the row name.
-          * @default 'Select {row}'
-         */
-        "rowSelectionLabel"?: string;
-        /**
-          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
-          * @attributeType string
-          * @catalogRequired 
-          * @default []
-         */
-        "rows"?: readonly KiDataTableRow[] | string;
-        /**
-          * Accessible search field name.
-          * @default 'Search records'
-         */
-        "searchLabel"?: string;
-        /**
-          * Placeholder displayed in the empty search field.
-          * @default 'Search'
-         */
-        "searchPlaceholderLabel"?: string;
-        /**
-          * Name of the current-page selection checkbox.
-          * @default 'Select all rows on this page'
-         */
-        "selectAllLabel"?: string;
-        /**
-          * Adds a checkbox column. The header checkbox manages the current page.
-          * @default false
-         */
-        "selectable"?: boolean;
-        /**
-          * Polite count with {count} replaced by the number of selected records.
-          * @default '{count} selected'
-         */
-        "selectionCountLabel"?: string;
-        /**
-          * Report queries instead of filtering, sorting and paginating the supplied rows.
-          * @default false
-         */
-        "server"?: boolean;
-        /**
-          * Keeps column headers visible inside a vertically constrained frame.
-          * @default false
-         */
-        "stickyHeader"?: boolean;
-        /**
-          * Maps status text to neutral, info, success, warning or danger badge tones.
-          * @attributeType string
-         */
-        "tones"?: Readonly<Record<string, KiDataTableTone>> | string;
-        /**
-          * Total matching records in server mode, across all pages.
-          * @minimum 0
-         */
-        "total"?: number;
-        /**
-          * Text alternative for a trend with {values} replaced by the localized values.
-          * @default 'Trend: {values}'
-         */
-        "trendLabel"?: string;
     }
     /**
      * A locale-aware date field with an anchored keyboard-operable calendar.
@@ -11926,6 +11837,54 @@ declare namespace LocalJSX {
         "sourcesCountLabel"?: string;
     }
     /**
+     * Displays a small inline trend with a named endpoint.
+     * @whenToUse Add recent shape to a statistic, table cell or short piece of text.
+     * @whenNotToUse When readers need exact values, selection or axes.
+     */
+    interface KiSparkline {
+        /**
+          * Fill below the trend line. Defaults to false.
+          * @default false
+         */
+        "area"?: boolean;
+        /**
+          * Finding to announce with an agent-generated trend.
+          * @catalogRequired
+         */
+        "description"?: string;
+        /**
+          * Subject of an agent-generated trend. Used as the name when label is omitted.
+          * @catalogRequired
+         */
+        "heading"?: string;
+        /**
+          * Height in pixels. Defaults to 28.
+          * @minimum 1
+          * @default 28
+         */
+        "height"?: number;
+        /**
+          * Name the trend and its period.
+         */
+        "label"?: string;
+        /**
+          * Ink for the trend. Defaults to primary, the rust categorical mark.
+          * @default 'primary'
+         */
+        "tone"?: 'primary' | 'neutral';
+        /**
+          * Finite observations, oldest first, as a number array or comma-separated attribute.
+          * @catalogStructured sparkline-values
+          * @attributeType string
+         */
+        "values": readonly number[] | string;
+        /**
+          * Width in pixels. Omit to fill the available space.
+          * @minimum 1
+         */
+        "width"?: number;
+    }
+    /**
      * A compact status for an indeterminate wait.
      * @whenToUse show brief inline activity such as saving a change or running a
      * tool. Choose typing dots for an assistant that is thinking. Set a localized
@@ -12312,7 +12271,7 @@ declare namespace LocalJSX {
           * Row density. Default measures 48px and compact measures 40px at a 16px root on desktop.
           * @default 'default'
          */
-        "density"?: KiTableDensity1;
+        "density"?: KiTableDensity;
         /**
           * Makes the native table busy and adds a decorative loading row after the current records.
           * @default false
@@ -12321,7 +12280,7 @@ declare namespace LocalJSX {
         /**
           * A person changes selection with a checkbox. The event supplies the selected data-key values in displayed order.
          */
-        "onKi-selection-change"?: (event: KiTableCustomEvent<KiTableSelectionDetail1>) => void;
+        "onKi-selection-change"?: (event: KiTableCustomEvent<KiTableSelectionDetail>) => void;
         /**
           * A person activates a sortable column. Use the key and direction to sort records and move aria-sort to the active header. The event is a request.
          */
@@ -13183,6 +13142,26 @@ declare namespace LocalJSX {
         "carouselRoleDescription": string;
         "slideRoleDescription": string;
     }
+    interface KiChartAttributes {
+        "type": ChartType;
+        "heading": string;
+        "description": string;
+        "headingLevel": number;
+        "stacked": boolean;
+        "highlight": string;
+        "orientation": ChartOrientation;
+        "centerLabel": string;
+        "viewDataLabel": string;
+        "hideDataLabel": string;
+        "legendLabel": string;
+        "chartRoleLabel": string;
+        "keyboardLabel": string;
+        "emptyLabel": string;
+        "otherLabel": string;
+        "shareLabel": string;
+        "totalLabel": string;
+        "missingValueLabel": string;
+    }
     interface KiCheckboxAttributes {
         "checked": boolean;
         "indeterminate": boolean;
@@ -13315,44 +13294,6 @@ declare namespace LocalJSX {
         "dot": boolean;
         "tone": KiCounterTone;
         "for": string;
-    }
-    interface KiDataTableAttributes {
-        "caption": string;
-        "columns": readonly KiDataTableColumn[] | string;
-        "rows": readonly KiDataTableRow[] | string;
-        "filter": KiDataTableFilter | string;
-        "bulkActions": readonly string[] | string;
-        "rowActions": readonly string[] | string;
-        "tones": Readonly<Record<string, KiDataTableTone>> | string;
-        "pageSize": number;
-        "total": number;
-        "server": boolean;
-        "selectable": boolean;
-        "activatable": boolean;
-        "density": KiTableDensity;
-        "stickyHeader": boolean;
-        "loading": boolean;
-        "gridLabel": string;
-        "searchLabel": string;
-        "searchPlaceholderLabel": string;
-        "selectAllLabel": string;
-        "rowSelectionLabel": string;
-        "bulkActionsLabel": string;
-        "selectionCountLabel": string;
-        "clearSelectionLabel": string;
-        "actionsLabel": string;
-        "rowActionsLabel": string;
-        "trendLabel": string;
-        "resultCountLabel": string;
-        "loadingLabel": string;
-        "emptyLabel": string;
-        "emptyDescriptionLabel": string;
-        "clearFiltersLabel": string;
-        "paginationLabel": string;
-        "previousPageLabel": string;
-        "nextPageLabel": string;
-        "pageLabel": string;
-        "compactPageLabel": string;
     }
     interface KiDatePickerAttributes {
         "label": string;
@@ -13867,6 +13808,16 @@ declare namespace LocalJSX {
         "sourceCountLabel": string;
         "sourcesCountLabel": string;
     }
+    interface KiSparklineAttributes {
+        "values": readonly number[] | string;
+        "label": string;
+        "heading": string;
+        "description": string;
+        "tone": 'primary' | 'neutral';
+        "area": boolean;
+        "width": number;
+        "height": number;
+    }
     interface KiSpinnerAttributes {
         "label": string;
         "variant": 'ring' | 'dots';
@@ -14089,6 +14040,7 @@ declare namespace LocalJSX {
         "ki-card": Omit<KiCard, keyof KiCardAttributes> & { [K in keyof KiCard & keyof KiCardAttributes]?: KiCard[K] } & { [K in keyof KiCard & keyof KiCardAttributes as `attr:${K}`]?: KiCardAttributes[K] } & { [K in keyof KiCard & keyof KiCardAttributes as `prop:${K}`]?: KiCard[K] };
         "ki-carousel": Omit<KiCarousel, keyof KiCarouselAttributes> & { [K in keyof KiCarousel & keyof KiCarouselAttributes]?: KiCarousel[K] } & { [K in keyof KiCarousel & keyof KiCarouselAttributes as `attr:${K}`]?: KiCarouselAttributes[K] } & { [K in keyof KiCarousel & keyof KiCarouselAttributes as `prop:${K}`]?: KiCarousel[K] } & OneOf<"label", KiCarousel["label"], KiCarouselAttributes["label"]>;
         "ki-carousel-item": KiCarouselItem;
+        "ki-chart": Omit<KiChart, keyof KiChartAttributes> & { [K in keyof KiChart & keyof KiChartAttributes]?: KiChart[K] } & { [K in keyof KiChart & keyof KiChartAttributes as `attr:${K}`]?: KiChartAttributes[K] } & { [K in keyof KiChart & keyof KiChartAttributes as `prop:${K}`]?: KiChart[K] } & OneOf<"type", KiChart["type"], KiChartAttributes["type"]> & OneOf<"heading", KiChart["heading"], KiChartAttributes["heading"]> & OneOf<"description", KiChart["description"], KiChartAttributes["description"]>;
         "ki-checkbox": Omit<KiCheckbox, keyof KiCheckboxAttributes> & { [K in keyof KiCheckbox & keyof KiCheckboxAttributes]?: KiCheckbox[K] } & { [K in keyof KiCheckbox & keyof KiCheckboxAttributes as `attr:${K}`]?: KiCheckboxAttributes[K] } & { [K in keyof KiCheckbox & keyof KiCheckboxAttributes as `prop:${K}`]?: KiCheckbox[K] };
         "ki-checkbox-group": Omit<KiCheckboxGroup, keyof KiCheckboxGroupAttributes> & { [K in keyof KiCheckboxGroup & keyof KiCheckboxGroupAttributes]?: KiCheckboxGroup[K] } & { [K in keyof KiCheckboxGroup & keyof KiCheckboxGroupAttributes as `attr:${K}`]?: KiCheckboxGroupAttributes[K] } & { [K in keyof KiCheckboxGroup & keyof KiCheckboxGroupAttributes as `prop:${K}`]?: KiCheckboxGroup[K] } & OneOf<"label", KiCheckboxGroup["label"], KiCheckboxGroupAttributes["label"]>;
         "ki-chip": Omit<KiChip, keyof KiChipAttributes> & { [K in keyof KiChip & keyof KiChipAttributes]?: KiChip[K] } & { [K in keyof KiChip & keyof KiChipAttributes as `attr:${K}`]?: KiChipAttributes[K] } & { [K in keyof KiChip & keyof KiChipAttributes as `prop:${K}`]?: KiChip[K] };
@@ -14101,7 +14053,6 @@ declare namespace LocalJSX {
         "ki-conversation": Omit<KiConversation, keyof KiConversationAttributes> & { [K in keyof KiConversation & keyof KiConversationAttributes]?: KiConversation[K] } & { [K in keyof KiConversation & keyof KiConversationAttributes as `attr:${K}`]?: KiConversationAttributes[K] } & { [K in keyof KiConversation & keyof KiConversationAttributes as `prop:${K}`]?: KiConversation[K] };
         "ki-copy-button": Omit<KiCopyButton, keyof KiCopyButtonAttributes> & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes]?: KiCopyButton[K] } & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes as `attr:${K}`]?: KiCopyButtonAttributes[K] } & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes as `prop:${K}`]?: KiCopyButton[K] };
         "ki-counter": Omit<KiCounter, keyof KiCounterAttributes> & { [K in keyof KiCounter & keyof KiCounterAttributes]?: KiCounter[K] } & { [K in keyof KiCounter & keyof KiCounterAttributes as `attr:${K}`]?: KiCounterAttributes[K] } & { [K in keyof KiCounter & keyof KiCounterAttributes as `prop:${K}`]?: KiCounter[K] };
-        "ki-data-table": Omit<KiDataTable, keyof KiDataTableAttributes> & { [K in keyof KiDataTable & keyof KiDataTableAttributes]?: KiDataTable[K] } & { [K in keyof KiDataTable & keyof KiDataTableAttributes as `attr:${K}`]?: KiDataTableAttributes[K] } & { [K in keyof KiDataTable & keyof KiDataTableAttributes as `prop:${K}`]?: KiDataTable[K] };
         "ki-date-picker": Omit<KiDatePicker, keyof KiDatePickerAttributes> & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes]?: KiDatePicker[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `attr:${K}`]?: KiDatePickerAttributes[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `prop:${K}`]?: KiDatePicker[K] } & OneOf<"label", KiDatePicker["label"], KiDatePickerAttributes["label"]>;
         "ki-details": Omit<KiDetails, keyof KiDetailsAttributes> & { [K in keyof KiDetails & keyof KiDetailsAttributes]?: KiDetails[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `attr:${K}`]?: KiDetailsAttributes[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `prop:${K}`]?: KiDetails[K] };
         "ki-dialog": Omit<KiDialog, keyof KiDialogAttributes> & { [K in keyof KiDialog & keyof KiDialogAttributes]?: KiDialog[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `attr:${K}`]?: KiDialogAttributes[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `prop:${K}`]?: KiDialog[K] } & OneOf<"heading", KiDialog["heading"], KiDialogAttributes["heading"]>;
@@ -14157,6 +14108,7 @@ declare namespace LocalJSX {
         "ki-slider": Omit<KiSlider, keyof KiSliderAttributes> & { [K in keyof KiSlider & keyof KiSliderAttributes]?: KiSlider[K] } & { [K in keyof KiSlider & keyof KiSliderAttributes as `attr:${K}`]?: KiSliderAttributes[K] } & { [K in keyof KiSlider & keyof KiSliderAttributes as `prop:${K}`]?: KiSlider[K] };
         "ki-source": Omit<KiSource, keyof KiSourceAttributes> & { [K in keyof KiSource & keyof KiSourceAttributes]?: KiSource[K] } & { [K in keyof KiSource & keyof KiSourceAttributes as `attr:${K}`]?: KiSourceAttributes[K] } & { [K in keyof KiSource & keyof KiSourceAttributes as `prop:${K}`]?: KiSource[K] };
         "ki-sources": Omit<KiSources, keyof KiSourcesAttributes> & { [K in keyof KiSources & keyof KiSourcesAttributes]?: KiSources[K] } & { [K in keyof KiSources & keyof KiSourcesAttributes as `attr:${K}`]?: KiSourcesAttributes[K] } & { [K in keyof KiSources & keyof KiSourcesAttributes as `prop:${K}`]?: KiSources[K] };
+        "ki-sparkline": Omit<KiSparkline, keyof KiSparklineAttributes> & { [K in keyof KiSparkline & keyof KiSparklineAttributes]?: KiSparkline[K] } & { [K in keyof KiSparkline & keyof KiSparklineAttributes as `attr:${K}`]?: KiSparklineAttributes[K] } & { [K in keyof KiSparkline & keyof KiSparklineAttributes as `prop:${K}`]?: KiSparkline[K] } & OneOf<"values", KiSparkline["values"], KiSparklineAttributes["values"]>;
         "ki-spinner": Omit<KiSpinner, keyof KiSpinnerAttributes> & { [K in keyof KiSpinner & keyof KiSpinnerAttributes]?: KiSpinner[K] } & { [K in keyof KiSpinner & keyof KiSpinnerAttributes as `attr:${K}`]?: KiSpinnerAttributes[K] } & { [K in keyof KiSpinner & keyof KiSpinnerAttributes as `prop:${K}`]?: KiSpinner[K] } & OneOf<"label", KiSpinner["label"], KiSpinnerAttributes["label"]>;
         "ki-stack": Omit<KiStack, keyof KiStackAttributes> & { [K in keyof KiStack & keyof KiStackAttributes]?: KiStack[K] } & { [K in keyof KiStack & keyof KiStackAttributes as `attr:${K}`]?: KiStackAttributes[K] } & { [K in keyof KiStack & keyof KiStackAttributes as `prop:${K}`]?: KiStack[K] };
         "ki-stat": Omit<KiStat, keyof KiStatAttributes> & { [K in keyof KiStat & keyof KiStatAttributes]?: KiStat[K] } & { [K in keyof KiStat & keyof KiStatAttributes as `attr:${K}`]?: KiStatAttributes[K] } & { [K in keyof KiStat & keyof KiStatAttributes as `prop:${K}`]?: KiStat[K] } & OneOf<"label", KiStat["label"], KiStatAttributes["label"]> & OneOf<"value", KiStat["value"], KiStatAttributes["value"]>;
@@ -14332,6 +14284,13 @@ declare module "@stencil/core" {
              */
             "ki-carousel-item": LocalJSX.IntrinsicElements["ki-carousel-item"] & JSXBase.HTMLAttributes<HTMLKiCarouselItemElement>;
             /**
+             * Displays data in a responsive SVG with keyboard inspection and a data table.
+             * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+             * @whenNotToUse For a single statistic or measures requiring different y scales.
+             * @catalogAction ki-select
+             */
+            "ki-chart": LocalJSX.IntrinsicElements["ki-chart"] & JSXBase.HTMLAttributes<HTMLKiChartElement>;
+            /**
              * A form-associated checkbox for selecting independent options.
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
@@ -14444,14 +14403,6 @@ declare module "@stencil/core" {
              * row (use text or ki-badge), or an announcement that needs its own semantics.
              */
             "ki-counter": LocalJSX.IntrinsicElements["ki-counter"] & JSXBase.HTMLAttributes<HTMLKiCounterElement>;
-            /**
-             * An interactive record grid with search, filtering, sorting, page navigation and selection.
-             * @whenToUse Let people find and act on records with shared fields, such as deployments or invoices.
-             * Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
-             * @whenNotToUse Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
-             * @catalogAction ki-row-activate
-             */
-            "ki-data-table": LocalJSX.IntrinsicElements["ki-data-table"] & JSXBase.HTMLAttributes<HTMLKiDataTableElement>;
             /**
              * A locale-aware date field with an anchored keyboard-operable calendar.
              * @whenToUse Choose a nearby date or date range when the weekday matters, such as
@@ -14990,6 +14941,12 @@ declare module "@stencil/core" {
              * @whenNotToUse For ordinary navigation, unrelated links, or form controls.
              */
             "ki-sources": LocalJSX.IntrinsicElements["ki-sources"] & JSXBase.HTMLAttributes<HTMLKiSourcesElement>;
+            /**
+             * Displays a small inline trend with a named endpoint.
+             * @whenToUse Add recent shape to a statistic, table cell or short piece of text.
+             * @whenNotToUse When readers need exact values, selection or axes.
+             */
+            "ki-sparkline": LocalJSX.IntrinsicElements["ki-sparkline"] & JSXBase.HTMLAttributes<HTMLKiSparklineElement>;
             /**
              * A compact status for an indeterminate wait.
              * @whenToUse show brief inline activity such as saving a change or running a

@@ -19,6 +19,7 @@ import {
   DEFAULT_ACTION_BURST,
   DEFAULT_ACTION_REFILL_MS,
 } from './action-budget.js';
+import { chartProperty, readChartProp } from './chart-props.js';
 import {
   allocateDialogId,
   DIALOG_TAG,
@@ -534,8 +535,29 @@ function liveData(
   props: Readonly<Record<string, Scalar>>,
   entry: CatalogEntry | undefined,
   event: Event,
-): Record<string, boolean | number | string> {
+): Record<string, boolean | number | string> | undefined {
   const data: Record<string, boolean | number | string> = { ...props };
+  if (entry?.tag === 'ki-chart' && event.type === 'ki-select') {
+    if (!('detail' in event)) return undefined;
+    const detail: unknown = event.detail;
+    if (typeof detail !== 'object' || detail === null) return undefined;
+    const category: unknown = Object.getOwnPropertyDescriptor(detail, 'category')?.value;
+    const series: unknown = Object.getOwnPropertyDescriptor(detail, 'series')?.value;
+    const value: unknown = Object.getOwnPropertyDescriptor(detail, 'value')?.value;
+    // These are the only event fields that may cross the scalar action surface.
+    const scalar = (item: unknown) =>
+      typeof item === 'string' ||
+      typeof item === 'boolean' ||
+      (typeof item === 'number' && Number.isFinite(item));
+    if (
+      !scalar(category) ||
+      !scalar(series) ||
+      typeof value !== 'number' ||
+      !Number.isFinite(value)
+    )
+      return undefined;
+    Object.assign(data, { category, series, value });
+  }
   // An explicit activation can carry a requested number before the host
   // commits it. Read only own data fields for declared numeric props.
   if (entry?.activationEvent === event.type && 'detail' in event) {
@@ -732,6 +754,15 @@ export function writeProp(
   idFor?: DialogIdFor,
   entry?: CatalogEntry,
 ): void {
+  const profile = chartProperty(component, name);
+  if (profile !== undefined && ownEntry(entry?.props, name)?.structured === profile) {
+    Reflect.set(
+      element,
+      name,
+      typeof value === 'string' ? readChartProp(value, profile) : undefined,
+    );
+    return;
+  }
   let attributeValue = value;
   if (
     (name === 'commandfor' && isDialogInvoker(component)) ||
@@ -952,6 +983,7 @@ function wireActivation(
       if (hasDialogActivation && dialogActivation(props) !== name) return;
       if (detailDispatch(entry, event, dispatch)) return;
       const data = liveData(element, props, entry, event);
+      if (!data) return;
       if (composerActivation) {
         const status: unknown = Reflect.get(element, 'status') ?? props['status'] ?? 'idle';
         const constraint = ownEntry(entry?.props, 'status');
@@ -988,8 +1020,9 @@ function wireEventActions(
     const dispatch = dispatchOf(action);
     element.addEventListener(name, (event: Event) => {
       if (event.target !== element || !claim(event)) return;
-      if (!detailDispatch(entry, event, dispatch))
-        dispatch(liveData(element, currentProps(), entry, event));
+      if (detailDispatch(entry, event, dispatch)) return;
+      const data = liveData(element, currentProps(), entry, event);
+      if (data) dispatch(data);
     });
   }
   element.addEventListener(DEFAULT_ACTIVATION_EVENT, (event: Event) => {

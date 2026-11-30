@@ -1,0 +1,42 @@
+/* eslint-disable */
+/* tslint:disable */
+/* auto-generated vue proxies */
+import { defineContainer, type StencilVueComponent } from '@stencil/vue-output-target/runtime';
+
+import type { JSX } from '@kimen/elements/components';
+
+import { defineCustomElement as defineKiChart } from '@kimen/elements/components/ki-chart.js';
+
+
+
+export const KiChart: StencilVueComponent<JSX.KiChart> = /*@__PURE__*/ defineContainer<JSX.KiChart>('ki-chart', defineKiChart, [
+  'type',
+  'heading',
+  'description',
+  'headingLevel',
+  'data',
+  'x',
+  'y',
+  'color',
+  'size',
+  'label',
+  'resolveSource',
+  'stacked',
+  'highlight',
+  'orientation',
+  'centerLabel',
+  'viewDataLabel',
+  'hideDataLabel',
+  'legendLabel',
+  'chartRoleLabel',
+  'keyboardLabel',
+  'emptyLabel',
+  'otherLabel',
+  'shareLabel',
+  'totalLabel',
+  'missingValueLabel',
+  'ki-select'
+], [
+  'ki-select'
+]);
+

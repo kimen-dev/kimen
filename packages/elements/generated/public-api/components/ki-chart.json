@@ -1,0 +1,975 @@
+{
+  "component": {
+    "attributes": {
+      "center-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional caption underneath the donut total.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "chart-role-label": {
+        "default": "'chart'",
+        "deprecatedSince": null,
+        "description": "Accessible description of the group role. Defaults to chart.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Finding the chart communicates.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No data to display'",
+        "deprecatedSince": null,
+        "description": "Message when no rows can be plotted. Defaults to No data to display.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Name of the chart.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "heading-level": {
+        "default": "3",
+        "deprecatedSince": null,
+        "description": "Heading level in the surrounding document. Defaults to 3.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "hide-data-label": {
+        "default": "'Hide data'",
+        "deprecatedSince": null,
+        "description": "Open data action label. Defaults to Hide data.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "highlight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bar category to emphasize in a single series.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "keyboard-label": {
+        "default": "'Use the arrow keys to inspect values. Press Enter to select a value.'",
+        "deprecatedSince": null,
+        "description": "Screen reader instructions for value inspection.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "legend-label": {
+        "default": "'Legend'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the legend. Defaults to Legend.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "missing-value-label": {
+        "default": "'—'",
+        "deprecatedSince": null,
+        "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "orientation": {
+        "default": "'vertical'",
+        "deprecatedSince": null,
+        "description": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
+        "replacement": null,
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\""
+      },
+      "other-label": {
+        "default": "'Other'",
+        "deprecatedSince": null,
+        "description": "Label for combined categories. Defaults to Other.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "share-label": {
+        "default": "'Share'",
+        "deprecatedSince": null,
+        "description": "Donut share column label. Defaults to Share.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "stacked": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Stack bar segments within a category. Defaults to false.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "total-label": {
+        "default": "'Total'",
+        "deprecatedSince": null,
+        "description": "Combined stack value label. Defaults to Total.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "type": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plot form.",
+        "replacement": null,
+        "required": true,
+        "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+      },
+      "view-data-label": {
+        "default": "'View data'",
+        "deprecatedSince": null,
+        "description": "Disclosed data action label. Defaults to View data.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font family used by the button component for font family.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the button component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block inset from the outer edge to the content (4px), including the border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border color of the quaternary neutral button at rest. Transparent by default.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px text for the extra-small size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-min-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs min target.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-area-opacity": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Area fill opacity.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-axis": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Baseline ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart hairline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart edge width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-description-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart description gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-dot-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scatter mark size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart heading ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-grid": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grid ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-label-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart label gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-line-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line and ring width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-section-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart section gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-swatch-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Swatch corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-swatch-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Legend swatch size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-tooltip-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Tooltip width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-elevation-e3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Elevation e3 shadow for floating surfaces such as menus.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-tooltip-inverse": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Opaque background for an inverse tooltip. Pair with ki.text.tooltip-inverse.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Table frame and caption surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and row dividers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and row divider stroke.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-cell-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Horizontal space inside cells.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Primary record and caption ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-header-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Column header surface, including when sticky.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-header-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Column header ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-row-height-compact": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact data row height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-tooltip-inverse": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Content ink on the inverse tooltip surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tooltip-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Font size (13px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tooltip-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height (20px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tooltip-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block padding (12px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tooltip-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline padding (12px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tooltip-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Radius (16px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-para": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height para.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-title-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height title 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-heading-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size heading 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-title-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size title 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Displays data in a responsive SVG with keyboard inspection and a data table.",
+    "events": {
+      "ki-select": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Picks a datum using the mouse or Enter, with its scalar category, series and value.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{\n    datum: ChartDatum;\n    category: Exclude<ChartValue, null>;\n    series: Exclude<ChartValue, null>;\n    value: number;\n  }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "card": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart surface and outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Finding described by the chart author.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Chart title.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "legend": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Series or donut legend.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "plot": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Focusable plot surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "table": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Accessible table of chart values.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "tooltip": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup with the active values.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "centerLabel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional caption underneath the donut total.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "chartRoleLabel": {
+        "default": "'chart'",
+        "deprecatedSince": null,
+        "description": "Accessible description of the group role. Defaults to chart.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field that identifies the series. Omit for a single series.",
+        "replacement": null,
+        "required": false,
+        "type": "ChartField | undefined"
+      },
+      "data": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline rows or the name of a dataset supplied by the host.",
+        "replacement": null,
+        "required": false,
+        "type": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }"
+      },
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Finding the chart communicates.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No data to display'",
+        "deprecatedSince": null,
+        "description": "Message when no rows can be plotted. Defaults to No data to display.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Name of the chart.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "headingLevel": {
+        "default": "3",
+        "deprecatedSince": null,
+        "description": "Heading level in the surrounding document. Defaults to 3.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "hideDataLabel": {
+        "default": "'Hide data'",
+        "deprecatedSince": null,
+        "description": "Open data action label. Defaults to Hide data.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "highlight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bar category to emphasize in a single series.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "keyboardLabel": {
+        "default": "'Use the arrow keys to inspect values. Press Enter to select a value.'",
+        "deprecatedSince": null,
+        "description": "Screen reader instructions for value inspection.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scatter field for the item name in the tooltip and table.",
+        "replacement": null,
+        "required": false,
+        "type": "ChartField | undefined"
+      },
+      "legendLabel": {
+        "default": "'Legend'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the legend. Defaults to Legend.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "missingValueLabel": {
+        "default": "'—'",
+        "deprecatedSince": null,
+        "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "orientation": {
+        "default": "'vertical'",
+        "deprecatedSince": null,
+        "description": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
+        "replacement": null,
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\""
+      },
+      "otherLabel": {
+        "default": "'Other'",
+        "deprecatedSince": null,
+        "description": "Label for combined categories. Defaults to Other.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "resolveSource": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Trusted host callback for named data. Replace the callback or data to refresh the dataset.",
+        "replacement": null,
+        "required": false,
+        "type": "((source: string) => readonly Readonly<Record<string, ChartValue>>[] | undefined) | undefined"
+      },
+      "shareLabel": {
+        "default": "'Share'",
+        "deprecatedSince": null,
+        "description": "Donut share column label. Defaults to Share.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scatter field for dot area. Omit for fixed-size dots.",
+        "replacement": null,
+        "required": false,
+        "type": "ChartField | undefined"
+      },
+      "stacked": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Stack bar segments within a category. Defaults to false.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "totalLabel": {
+        "default": "'Total'",
+        "deprecatedSince": null,
+        "description": "Combined stack value label. Defaults to Total.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "type": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plot form.",
+        "replacement": null,
+        "required": true,
+        "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+      },
+      "viewDataLabel": {
+        "default": "'View data'",
+        "deprecatedSince": null,
+        "description": "Disclosed data action label. Defaults to View data.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "x": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Category, time or numeric position channel.",
+        "replacement": null,
+        "required": false,
+        "type": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined"
+      },
+      "y": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Measure channel. Use the same unit across every series.",
+        "replacement": null,
+        "required": false,
+        "type": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-chart.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-chart.d.ts",
+    "symbols": {
+      "KiChart": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiChart extends Components.KiChart, HTMLElement {\n}\nexport const KiChart: {\n    prototype: KiChart;\n    new (): KiChart;\n};"
+      },
+      "KiChartSpec": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiChartSpec = ChartSpec;"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-chart.js"
+  }
+}

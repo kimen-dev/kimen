@@ -13,7 +13,13 @@ const repoRoot = join(dirname(new URL(import.meta.url).pathname), '..', '..');
 const subjectUrl = new URL('../gates/check-generated-sync.mjs', import.meta.url);
 
 // Every module the catalog generator writes (src/generated).
-const GENERATED = ['catalog-guidance.ts', 'catalog-structure.ts', 'catalog.ts', 'url-scheme.ts'];
+const GENERATED = [
+  'catalog-guidance.ts',
+  'catalog-structure.ts',
+  'catalog.ts',
+  'chart-contract.ts',
+  'url-scheme.ts',
+];
 
 const git = (root, ...args) =>
   execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' });
@@ -31,6 +37,7 @@ test('S9 a hand-edited committed catalog artifact fails the catalog sync gate', 
     'packages/catalog/src/generated/catalog-guidance.ts',
     'packages/catalog/src/generated/catalog-structure.ts',
     'packages/catalog/src/generated/catalog.ts',
+    'packages/catalog/src/generated/chart-contract.ts',
     'packages/catalog/src/generated/url-scheme.ts',
   ]);
 
@@ -45,11 +52,15 @@ test('S9 a hand-edited committed catalog artifact fails the catalog sync gate', 
 
   assert.doesNotThrow(() => subject.validateGeneratedSync({ root, group: 'catalog' }));
 
-  await put(root, group.required[0], 'hand edited\n');
-  assert.throws(
-    () => subject.validateGeneratedSync({ root, group: 'catalog' }),
-    /catalog.*drift|drift.*catalog/iu,
-  );
+  for (const file of ['catalog-guidance.ts', 'chart-contract.ts']) {
+    const path = `packages/catalog/src/generated/${file}`;
+    await put(root, path, 'hand edited\n');
+    assert.throws(
+      () => subject.validateGeneratedSync({ root, group: 'catalog' }),
+      /catalog.*drift|drift.*catalog/iu,
+    );
+    git(root, 'restore', path);
+  }
 });
 
 test('S10 catalog regeneration from checkouts at different paths is byte-identical', async (t) => {
@@ -66,6 +77,7 @@ test('S10 catalog regeneration from checkouts at different paths is byte-identic
       ...metadata,
       'packages/elements/scripts/component-metadata.mjs',
       'packages/elements/src/utils/url-scheme.ts',
+      'packages/elements/src/components/ki-chart/chart-contract.ts',
       'packages/elements/generated/custom-elements.json',
       'packages/elements/package.json',
       'packages/catalog/scripts/generate-catalog.mjs',

@@ -16,6 +16,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import docs from '../generated/docs.json';
+import { chartExamples } from '../src/components/ki-chart/chart-example';
 import { defineAllComponents } from './all-components';
 import { parkPointer } from './axe';
 import { whenRendered } from './rendered';
@@ -310,6 +311,24 @@ const emitters: readonly EventCase[] = [
           '</ki-carousel>',
       );
       await button('Next slide').click();
+    },
+  },
+  {
+    tag: 'ki-chart',
+    type: 'ki-select',
+    flags: cancelableNotice,
+    trigger: async () => {
+      const chart = document.createElement('ki-chart');
+      Object.assign(chart, {
+        type: 'bar',
+        heading: 'Agent runs',
+        description: 'Thursday had the most runs.',
+        ...chartExamples.single,
+      });
+      fixture.replaceChildren(chart);
+      await expect.poll(() => chart.shadowRoot?.querySelectorAll('path.bar').length).toBe(4);
+      inShadow(chart, '[part="plot"]', HTMLDivElement).focus();
+      await userEvent.keyboard('{End}{Enter}');
     },
   },
   {

@@ -263,6 +263,41 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "present a standalone card or a layout container outside a carousel.",
     "whenToUse": "supply a single slide to a ki-carousel. Put the full slide in the\ndefault slot and optional decorative preview media in the preview slot."
   },
+  "ki-chart": {
+    "description": "Displays data in a responsive SVG with keyboard inspection and a data table.",
+    "events": {
+      "ki-select": "Picks a datum using the mouse or Enter, with its scalar category, series and value."
+    },
+    "props": {
+      "center-label": "Optional caption underneath the donut total.",
+      "chart-role-label": "Accessible description of the group role. Defaults to chart.",
+      "color": "Field that identifies the series. Omit for a single series.",
+      "data": "Inline rows or the name of a dataset supplied by the host.",
+      "description": "Finding the chart communicates.",
+      "empty-label": "Message when no rows can be plotted. Defaults to No data to display.",
+      "heading": "Name of the chart.",
+      "heading-level": "Heading level in the surrounding document. Defaults to 3.",
+      "hide-data-label": "Open data action label. Defaults to Hide data.",
+      "highlight": "Bar category to emphasize in a single series.",
+      "keyboard-label": "Screen reader instructions for value inspection.",
+      "label": "Scatter field for the item name in the tooltip and table.",
+      "legend-label": "Accessible name of the legend. Defaults to Legend.",
+      "missing-value-label": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
+      "orientation": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
+      "other-label": "Label for combined categories. Defaults to Other.",
+      "share-label": "Donut share column label. Defaults to Share.",
+      "size": "Scatter field for dot area. Omit for fixed-size dots.",
+      "stacked": "Stack bar segments within a category. Defaults to false.",
+      "total-label": "Combined stack value label. Defaults to Total.",
+      "type": "Plot form.",
+      "view-data-label": "Disclosed data action label. Defaults to View data.",
+      "x": "Category, time or numeric position channel.",
+      "y": "Measure channel. Use the same unit across every series."
+    },
+    "slots": {},
+    "whenNotToUse": "For a single statistic or measures requiring different y scales.",
+    "whenToUse": "Compare categories, show a trend, relate two measures or show parts of a whole."
+  },
   "ki-checkbox": {
     "description": "A form-associated checkbox for selecting independent options.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",
     "events": {
@@ -521,59 +556,6 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {},
     "whenNotToUse": "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.",
     "whenToUse": "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`."
-  },
-  "ki-data-table": {
-    "description": "An interactive record grid with search, filtering, sorting, page navigation and selection.",
-    "events": {
-      "ki-bulk-action": "A bulk action name and the selected record keys.",
-      "ki-query-change": "Server-mode request carrying the complete current search, filters, sort and page.",
-      "ki-row-action": "A row menu action name and the record key.",
-      "ki-row-activate": "The key of the activated record. Enable with activatable.",
-      "ki-selection-change": "Selected record keys after a user changes the selection."
-    },
-    "props": {
-      "actions-label": "Name of the trailing action column.",
-      "activatable": "Makes the row header an activation button and enables Enter on data cells.",
-      "bulk-actions": "Action names offered when rows are selected. Pass an array of strings or its JSON text.",
-      "bulk-actions-label": "Accessible label of the bulk actions region.",
-      "caption": "Accessible grid name and visible caption.",
-      "clear-filters-label": "Clears the active search and filter.",
-      "clear-selection-label": "Clears every selected record.",
-      "columns": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
-      "compact-page-label": "Compact pagination template containing {page} and {pages}.",
-      "density": "Uses the compact row height when set to compact.",
-      "empty-description-label": "Supporting guidance when search or filters return no rows.",
-      "empty-label": "Empty view heading and status when the query returns no rows.",
-      "filter": "One filter group, {key,label,options}, where options is an array of strings.",
-      "grid-label": "Grid name when no visible caption is supplied.",
-      "loading": "Keeps the grid busy and shows decorative placeholder rows.",
-      "loading-label": "Polite status while records are loading.",
-      "next-page-label": "Name of the next-page button.",
-      "page-label": "Page button template containing {page}.",
-      "page-size": "Number of records on each page, clamped to 1–100.",
-      "pagination-label": "Name of the pagination navigation landmark.",
-      "previous-page-label": "Name of the previous-page button.",
-      "result-count-label": "Polite result range with {from}, {to} and {total} replaced by localized counts.",
-      "row-actions": "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.",
-      "row-actions-label": "Row menu trigger name with {row} replaced by the row name.",
-      "row-selection-label": "Checkbox name with {row} replaced by the row name.",
-      "rows": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
-      "search-label": "Accessible search field name.",
-      "search-placeholder-label": "Placeholder displayed in the empty search field.",
-      "select-all-label": "Name of the current-page selection checkbox.",
-      "selectable": "Adds a checkbox column. The header checkbox manages the current page.",
-      "selection-count-label": "Polite count with {count} replaced by the number of selected records.",
-      "server": "Report queries instead of filtering, sorting and paginating the supplied rows.",
-      "sticky-header": "Keeps column headers visible inside a vertically constrained frame.",
-      "tones": "Maps status text to neutral, info, success, warning or danger badge tones.",
-      "total": "Total matching records in server mode, across all pages.",
-      "trend-label": "Text alternative for a trend with {values} replaced by the localized values."
-    },
-    "slots": {
-      "toolbar": "Application actions alongside the search and filters."
-    },
-    "whenNotToUse": "Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.",
-    "whenToUse": "Let people find and act on records with shared fields, such as deployments or invoices.\nSupply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable."
   },
   "ki-date-picker": {
     "description": "A locale-aware date field with an anchored keyboard-operable calendar.",
@@ -1644,6 +1626,23 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "For ordinary navigation, unrelated links, or form controls.",
     "whenToUse": "To show the evidence behind an answer. Add direct `ki-source`\nchildren and place `ki-citation` markers next to the claims they support."
+  },
+  "ki-sparkline": {
+    "description": "Displays a small inline trend with a named endpoint.",
+    "events": {},
+    "props": {
+      "area": "Fill below the trend line. Defaults to false.",
+      "description": "Finding to announce with an agent-generated trend.",
+      "heading": "Subject of an agent-generated trend. Used as the name when label is omitted.",
+      "height": "Height in pixels. Defaults to 28.",
+      "label": "Name the trend and its period.",
+      "tone": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+      "values": "Finite observations, oldest first, as a number array or comma-separated attribute.",
+      "width": "Width in pixels. Omit to fill the available space."
+    },
+    "slots": {},
+    "whenNotToUse": "When readers need exact values, selection or axes.",
+    "whenToUse": "Add recent shape to a statistic, table cell or short piece of text."
   },
   "ki-spinner": {
     "description": "A compact status for an indeterminate wait.",

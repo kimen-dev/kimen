@@ -1,0 +1,92 @@
+import type { chartContracts, chartOrientations, chartUnits } from './chart-contract';
+
+export type ChartType = keyof typeof chartContracts;
+export type ChartValue = string | number | boolean | null;
+export type ChartDatum = Readonly<Record<string, ChartValue>>;
+export type ChartData =
+  | { rows: readonly ChartDatum[]; source?: never }
+  | { source: string; rows?: never };
+export type ChartAggregate = 'sum' | 'mean' | 'count' | 'min' | 'max';
+
+interface ChartNumberFormatOptions {
+  notation?: 'standard' | 'compact';
+  minimumFractionDigits?: number;
+  maximumFractionDigits?: number;
+}
+
+type SimpleUnit = (typeof chartUnits)[number];
+type ChartUnit = SimpleUnit | `${SimpleUnit}-per-${SimpleUnit}`;
+
+type ChartNumberFormat = ChartNumberFormatOptions &
+  (
+    | { style?: 'decimal' | 'percent'; currency?: never; unit?: never }
+    | { style?: 'currency'; currency: string; unit?: never }
+    | { style: 'unit'; unit: ChartUnit; currency?: never }
+  );
+
+interface ChartDateFormat {
+  dateStyle?: 'full' | 'long' | 'medium' | 'short';
+  timeStyle?: 'full' | 'long' | 'medium' | 'short';
+  timeZone?: string;
+}
+
+export interface ChartField {
+  field: string;
+}
+
+type CategoryChannel = ChartField & {
+  title?: string;
+  type: 'nominal' | 'ordinal';
+};
+
+type DateChannel = ChartField & {
+  title?: string;
+  type: 'temporal';
+  format?: ChartDateFormat;
+};
+
+type NumberChannel = ChartField & {
+  title?: string;
+  type: 'quantitative';
+  format?: ChartNumberFormat;
+};
+
+type PositionChannel = CategoryChannel | DateChannel | NumberChannel;
+type MeasureChannel = NumberChannel & { aggregate?: ChartAggregate };
+type ScaleMeasureChannel = MeasureChannel & { zero?: boolean };
+
+export type ChartChannel = CategoryChannel | DateChannel | ScaleMeasureChannel;
+export type ChartOrientation = (typeof chartOrientations)[number];
+export type ChartSourceResolver = (source: string) => readonly ChartDatum[] | undefined;
+
+interface ChartProfiles {
+  'chart-data': ChartData;
+  'chart-category': CategoryChannel;
+  'chart-position': PositionChannel;
+  'chart-measure': MeasureChannel;
+  'chart-scale-measure': ScaleMeasureChannel;
+  'chart-field': ChartField;
+  orientation: ChartOrientation;
+  boolean: boolean;
+  string: string;
+}
+
+type PropertyName<Name> = Name extends `${infer First}-${infer Rest}`
+  ? `${First}${Capitalize<Rest>}`
+  : Name;
+
+type Properties<Profiles extends Record<string, keyof ChartProfiles>> = {
+  [Name in keyof Profiles as PropertyName<Name>]: ChartProfiles[Profiles[Name]];
+};
+
+type Contract = typeof chartContracts;
+
+/** Complete chart options, with the channels and data required by each plot. */
+export type ChartSpec = {
+  [Type in ChartType]: {
+    type: Type;
+    heading: string;
+    description: string;
+  } & Properties<Contract[Type]['required']> &
+    Partial<Properties<Contract[Type]['optional']>>;
+}[ChartType];

@@ -4772,7 +4772,6 @@
       "dependents": [
         "ki-confirmation",
         "ki-conversation",
-        "ki-data-table",
         "ki-pagination"
       ],
       "dependencies": [],
@@ -4781,9 +4780,6 @@
           "ki-button"
         ],
         "ki-conversation": [
-          "ki-button"
-        ],
-        "ki-data-table": [
           "ki-button"
         ],
         "ki-pagination": [
@@ -8964,6 +8960,1304 @@
       ]
     },
     {
+      "filePath": "src/components/ki-chart/ki-chart.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-chart",
+      "docs": "Displays data in a responsive SVG with keyboard inspection and a data table.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Compare categories, show a trend, relate two measures or show parts of a whole."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For a single statistic or measures requiring different y scales."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-select"
+        },
+        {
+          "name": "part",
+          "text": "card - Chart surface and outline."
+        },
+        {
+          "name": "part",
+          "text": "heading - Chart title."
+        },
+        {
+          "name": "part",
+          "text": "description - Finding described by the chart author."
+        },
+        {
+          "name": "part",
+          "text": "legend - Series or donut legend."
+        },
+        {
+          "name": "part",
+          "text": "plot - Focusable plot surface."
+        },
+        {
+          "name": "part",
+          "text": "tooltip - Popup with the active values."
+        },
+        {
+          "name": "part",
+          "text": "table - Accessible table of chart values."
+        }
+      ],
+      "usage": {
+        "examples": "# Chart examples\n\nUse a bar to compare categories, a line for change over time, an area for one\nseries whose volume matters, scatter to relate two measures and a donut for\nparts of one total. Give the chart a heading and state the finding in the\ndescription.\n\n```html\n<ki-chart id=\"runs\" type=\"bar\" heading=\"Agent runs per day\"\n  description=\"Thursday had the most runs.\" highlight=\"Thu\"></ki-chart>\n<script type=\"module\">\n  const chart = document.querySelector('#runs');\n  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };\n  chart.x = { field: 'day', type: 'ordinal' };\n  chart.y = { field: 'runs', type: 'quantitative' };\n  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));\n</script>\n```\n\nWith a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and\nassign `chart.resolveSource = (name) => datasets.get(name)`. The callback\nreturns rows synchronously. Replace the callback or the data to refresh.\n\nFor groups, provide `color: { field: 'team' }`. Use `stacked` for totals and\n`orientation=\"horizontal\"` for long category labels. Set `y.aggregate` to\n`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In\nscatter, an aggregate on quantitative x combines x values for the same y\nand series. Supply `y.zero = false` for a tighter line or scatter scale.\n\nScatter expects two quantitative channels. It supports a `size` field for\ndot area and a `label` field for the item name. Use up to three series.\nDonut expects a category and a positive measure. Values beyond five parts\nare combined with the localized Other category. Set `center-label` to\ncaption the computed total. The legend shows each slice's value and share.\n\nUse the document language to localize numbers and dates. Channels accept a\nclosed subset of the options from `ki-format-number` and `ki-format-date`.\nUse `title` in a channel to set its visible label. Read exact values with\nView data. Arrow keys, Home and End inspect the plot, Escape dismisses the\ntooltip, and Enter activates the current datum. When a band spans several\nseries, activation returns its first series and inspection shows every value\nin the band.\n\nGold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value\nis available in the table.\n\nStrict tool schemas use JSON text for inline rows. Named sources and channel\nobjects retain their declared fields. Normalize null option placeholders\nbefore validating a strict emission.\n"
+      },
+      "props": [
+        {
+          "name": "centerLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "center-label",
+          "reflectToAttr": false,
+          "docs": "Optional caption underneath the donut total.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "chartRoleLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "chart-role-label",
+          "reflectToAttr": false,
+          "docs": "Accessible description of the group role. Defaults to chart.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'chart'"
+            }
+          ],
+          "default": "'chart'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "color",
+          "type": "ChartField | undefined",
+          "complexType": {
+            "original": "ChartField",
+            "resolved": "ChartField | undefined",
+            "references": {
+              "ChartField": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartField",
+                "referenceLocation": "ChartField"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Field that identifies the series. Omit for a single series.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-field"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "data",
+          "type": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }",
+          "complexType": {
+            "original": "ChartData",
+            "resolved": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }",
+            "references": {
+              "ChartData": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartData",
+                "referenceLocation": "ChartData"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Inline rows or the name of a dataset supplied by the host.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-data"
+            }
+          ],
+          "values": [
+            {
+              "type": "undefined"
+            },
+            {
+              "type": "{ rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; }"
+            },
+            {
+              "type": "{ source: string; rows?: never; }"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": false,
+          "docs": "Finding the chart communicates.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "empty-label",
+          "reflectToAttr": false,
+          "docs": "Message when no rows can be plotted. Defaults to No data to display.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No data to display'"
+            }
+          ],
+          "default": "'No data to display'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Name of the chart.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Heading level in the surrounding document. Defaults to 3.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "3"
+            }
+          ],
+          "default": "3",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "hideDataLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "hide-data-label",
+          "reflectToAttr": false,
+          "docs": "Open data action label. Defaults to Hide data.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Hide data'"
+            }
+          ],
+          "default": "'Hide data'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "highlight",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "highlight",
+          "reflectToAttr": false,
+          "docs": "Bar category to emphasize in a single series.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "keyboardLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "keyboard-label",
+          "reflectToAttr": false,
+          "docs": "Screen reader instructions for value inspection.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Use the arrow keys to inspect values. Press Enter to select a value.'"
+            }
+          ],
+          "default": "'Use the arrow keys to inspect values. Press Enter to select a value.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "ChartField | undefined",
+          "complexType": {
+            "original": "ChartField",
+            "resolved": "ChartField | undefined",
+            "references": {
+              "ChartField": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartField",
+                "referenceLocation": "ChartField"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Scatter field for the item name in the tooltip and table.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-field"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "legend-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the legend. Defaults to Legend.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Legend'"
+            }
+          ],
+          "default": "'Legend'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingValueLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-value-label",
+          "reflectToAttr": false,
+          "docs": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'—'"
+            }
+          ],
+          "default": "'—'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "complexType": {
+            "original": "ChartOrientation",
+            "resolved": "\"horizontal\" | \"vertical\"",
+            "references": {
+              "ChartOrientation": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartOrientation",
+                "referenceLocation": "ChartOrientation"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "orientation",
+          "reflectToAttr": false,
+          "docs": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'vertical'"
+            }
+          ],
+          "default": "'vertical'",
+          "values": [
+            {
+              "value": "horizontal",
+              "type": "string"
+            },
+            {
+              "value": "vertical",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "otherLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "other-label",
+          "reflectToAttr": false,
+          "docs": "Label for combined categories. Defaults to Other.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Other'"
+            }
+          ],
+          "default": "'Other'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "resolveSource",
+          "type": "((source: string) => readonly Readonly<Record<string, ChartValue>>[] | undefined) | undefined",
+          "complexType": {
+            "original": "ChartSourceResolver",
+            "resolved": "((source: string) => readonly Readonly<Record<string, ChartValue>>[] | undefined) | undefined",
+            "references": {
+              "ChartSourceResolver": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartSourceResolver",
+                "referenceLocation": "ChartSourceResolver"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Trusted host callback for named data. Replace the callback or data to refresh the dataset.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((source: string) => readonly Readonly<Record<string, ChartValue>>[]"
+            },
+            {
+              "type": "undefined)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "shareLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "share-label",
+          "reflectToAttr": false,
+          "docs": "Donut share column label. Defaults to Share.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Share'"
+            }
+          ],
+          "default": "'Share'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "size",
+          "type": "ChartField | undefined",
+          "complexType": {
+            "original": "ChartField",
+            "resolved": "ChartField | undefined",
+            "references": {
+              "ChartField": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartField",
+                "referenceLocation": "ChartField"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Scatter field for dot area. Omit for fixed-size dots.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-field"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stacked",
+          "reflectToAttr": false,
+          "docs": "Stack bar segments within a category. Defaults to false.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "totalLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "total-label",
+          "reflectToAttr": false,
+          "docs": "Combined stack value label. Defaults to Total.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Total'"
+            }
+          ],
+          "default": "'Total'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "type",
+          "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\"",
+          "complexType": {
+            "original": "ChartType",
+            "resolved": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\"",
+            "references": {
+              "ChartType": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartType",
+                "referenceLocation": "ChartType"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "type",
+          "reflectToAttr": false,
+          "docs": "Plot form.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "value": "area",
+              "type": "string"
+            },
+            {
+              "value": "bar",
+              "type": "string"
+            },
+            {
+              "value": "donut",
+              "type": "string"
+            },
+            {
+              "value": "line",
+              "type": "string"
+            },
+            {
+              "value": "scatter",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "viewDataLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "view-data-label",
+          "reflectToAttr": false,
+          "docs": "Disclosed data action label. Defaults to View data.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'View data'"
+            }
+          ],
+          "default": "'View data'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "x",
+          "type": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined",
+          "complexType": {
+            "original": "ChartChannel",
+            "resolved": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined",
+            "references": {
+              "ChartChannel": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartChannel",
+                "referenceLocation": "ChartChannel"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Category, time or numeric position channel.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-channel"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField & { title?: string; type: \"nominal\""
+            },
+            {
+              "type": "\"ordinal\"; }"
+            },
+            {
+              "type": "ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; }"
+            },
+            {
+              "type": "ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; }"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "y",
+          "type": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined",
+          "complexType": {
+            "original": "ChartChannel",
+            "resolved": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined",
+            "references": {
+              "ChartChannel": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartChannel",
+                "referenceLocation": "ChartChannel"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Measure channel. Use the same unit across every series.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-scale-measure"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField & { title?: string; type: \"nominal\""
+            },
+            {
+              "type": "\"ordinal\"; }"
+            },
+            {
+              "type": "ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; }"
+            },
+            {
+              "type": "ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; }"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-select",
+          "detail": "{ datum: Readonly<Record<string, ChartValue>>; category: string | number | boolean; series: string | number | boolean; value: number; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{\n    datum: ChartDatum;\n    category: Exclude<ChartValue, null>;\n    series: Exclude<ChartValue, null>;\n    value: number;\n  }",
+            "resolved": "{ datum: Readonly<Record<string, ChartValue>>; category: string | number | boolean; series: string | number | boolean; value: number; }",
+            "references": {
+              "ChartDatum": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartDatum",
+                "referenceLocation": "ChartDatum"
+              },
+              "Exclude": {
+                "location": "global",
+                "id": "global::Exclude"
+              },
+              "ChartValue": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartValue",
+                "referenceLocation": "ChartValue"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Picks a datum using the mouse or Enter, with its scalar category, series and value.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [
+        {
+          "event": "keydown",
+          "target": "document",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "card",
+          "docs": "Chart surface and outline."
+        },
+        {
+          "name": "description",
+          "docs": "Finding described by the chart author."
+        },
+        {
+          "name": "heading",
+          "docs": "Chart title."
+        },
+        {
+          "name": "legend",
+          "docs": "Series or donut legend."
+        },
+        {
+          "name": "plot",
+          "docs": "Focusable plot surface."
+        },
+        {
+          "name": "table",
+          "docs": "Accessible table of chart values."
+        },
+        {
+          "name": "tooltip",
+          "docs": "Popup with the active values."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {},
+      "cssProperties": [
+        {
+          "name": "--ki-button-border-width",
+          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "0.0625rem"
+        },
+        {
+          "name": "--ki-button-font-family",
+          "description": "font family used by the button component for font family.",
+          "default": "var(--ki-typography-family-body)"
+        },
+        {
+          "name": "--ki-button-font-weight",
+          "description": "font weight used by the button component for font weight.",
+          "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-button-padding-block",
+          "description": "Block inset from the outer edge to the content (4px), including the border.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-active-bg",
+          "description": "Fill of a pressed quaternary neutral button.",
+          "default": "var(--ki-surface-pressed-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-hover-bg",
+          "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+          "default": "var(--ki-surface-hover-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-hover-fg",
+          "description": "Neutral quaternary button text color on hover.",
+          "default": "var(--ki-text-supporting)",
+          "material3Default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-rest-bg",
+          "description": "color used by the button component for quaternary neutral rest background.",
+          "default": "var(--ki-transparent-inverse)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-rest-border",
+          "description": "Border color of the quaternary neutral button at rest. Transparent by default.",
+          "default": "var(--ki-outline-none)",
+          "material3Default": "var(--ki-outline-primary-med-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-rest-fg",
+          "description": "Neutral quaternary button text color at rest.",
+          "default": "var(--ki-text-supporting)",
+          "material3Default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-button-xs-font-size",
+          "description": "12px text for the extra-small size.",
+          "default": "var(--ki-typography-size-caption-2)"
+        },
+        {
+          "name": "--ki-button-xs-height",
+          "description": "dimension used by the button component for xs height.",
+          "default": "var(--ki-space-7xl)"
+        },
+        {
+          "name": "--ki-button-xs-line-height",
+          "description": "dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1).",
+          "default": "var(--ki-typography-line-height-caption-2)"
+        },
+        {
+          "name": "--ki-button-xs-min-target",
+          "description": "dimension used by the button component for xs min target.",
+          "default": "var(--ki-space-7xl)"
+        },
+        {
+          "name": "--ki-button-xs-padding-inline",
+          "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-chart-area-opacity",
+          "description": "Area fill opacity.",
+          "default": "var(--ki-data-graphic-area-opacity)"
+        },
+        {
+          "name": "--ki-chart-axis",
+          "description": "Baseline ink.",
+          "default": "var(--ki-outline-med-em)"
+        },
+        {
+          "name": "--ki-chart-bg",
+          "description": "Chart surface.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-chart-border-color",
+          "description": "Chart hairline.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-chart-border-width",
+          "description": "Chart edge width.",
+          "default": "var(--ki-data-graphic-hairline)"
+        },
+        {
+          "name": "--ki-chart-description-gap",
+          "description": "Chart description gap.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-chart-dot-size",
+          "description": "Scatter mark size.",
+          "default": "var(--ki-data-graphic-dot)"
+        },
+        {
+          "name": "--ki-chart-fg",
+          "description": "Chart heading ink.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-chart-gap",
+          "description": "Chart gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-chart-grid",
+          "description": "Grid ink.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-chart-label",
+          "description": "Label ink.",
+          "default": "var(--ki-text-med-em)"
+        },
+        {
+          "name": "--ki-chart-label-gap",
+          "description": "Chart label gap.",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-chart-line-width",
+          "description": "Line and ring width.",
+          "default": "var(--ki-data-graphic-stroke)"
+        },
+        {
+          "name": "--ki-chart-padding",
+          "description": "Card inset.",
+          "default": "var(--ki-space-5xl)"
+        },
+        {
+          "name": "--ki-chart-radius",
+          "description": "Chart corner.",
+          "default": "var(--ki-radius-component-xl)"
+        },
+        {
+          "name": "--ki-chart-section-gap",
+          "description": "Chart section gap.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-chart-swatch-radius",
+          "description": "Swatch corner.",
+          "default": "var(--ki-data-graphic-swatch-radius)"
+        },
+        {
+          "name": "--ki-chart-swatch-size",
+          "description": "Legend swatch size.",
+          "default": "var(--ki-data-graphic-dot)"
+        },
+        {
+          "name": "--ki-chart-tooltip-width",
+          "description": "Tooltip width.",
+          "default": "var(--ki-tooltip-max-inline-size)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-elevation-e3",
+          "description": "Elevation e3 shadow for floating surfaces such as menus.",
+          "default": "0 2px 6px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 12px 28px 0 light-dark(rgba(24,22,19,0.09),transparent),0 10px 24px 0 light-dark(transparent,rgba(0,0,0,0.45))",
+          "material3Default": "0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-surface-tooltip-inverse",
+          "description": "Opaque background for an inverse tooltip. Pair with ki.text.tooltip-inverse.",
+          "default": "light-dark(var(--ki-color-gray-900),var(--ki-color-gray-100))",
+          "material3Default": "var(--ki-color-gray-900)"
+        },
+        {
+          "name": "--ki-table-bg",
+          "description": "Table frame and caption surface.",
+          "default": "var(--ki-surface-s0)"
+        },
+        {
+          "name": "--ki-table-border",
+          "description": "Frame and row dividers.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-table-border-width",
+          "description": "Frame and row divider stroke.",
+          "default": "var(--ki-layout-rule-width)"
+        },
+        {
+          "name": "--ki-table-cell-padding-inline",
+          "description": "Horizontal space inside cells.",
+          "default": "var(--ki-layout-spacing-xl)"
+        },
+        {
+          "name": "--ki-table-fg",
+          "description": "Primary record and caption ink.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-table-header-bg",
+          "description": "Column header surface, including when sticky.",
+          "default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-table-header-fg",
+          "description": "Column header ink.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-table-row-height-compact",
+          "description": "Compact data row height.",
+          "default": "var(--ki-layout-spacing-12xl)"
+        },
+        {
+          "name": "--ki-text-tooltip-inverse",
+          "description": "Content ink on the inverse tooltip surface.",
+          "default": "light-dark(var(--ki-color-gray-50),var(--ki-color-gray-950))",
+          "material3Default": "var(--ki-color-gray-50)"
+        },
+        {
+          "name": "--ki-tooltip-font-size",
+          "description": "Font size (13px).",
+          "default": "var(--ki-typography-size-caption-2)",
+          "material3Default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-tooltip-line-height",
+          "description": "Line height (20px).",
+          "default": "var(--ki-font-line-height-para)",
+          "material3Default": "var(--ki-font-line-height-caption-2)"
+        },
+        {
+          "name": "--ki-tooltip-padding-block",
+          "description": "Block padding (12px).",
+          "default": "var(--ki-space-sm)",
+          "material3Default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-tooltip-padding-inline",
+          "description": "Inline padding (12px).",
+          "default": "var(--ki-space-lg)",
+          "material3Default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-tooltip-radius",
+          "description": "Radius (16px).",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-component-xs)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-para",
+          "description": "semantic dimension for typography line height para.",
+          "default": "var(--ki-font-line-height-para)"
+        },
+        {
+          "name": "--ki-typography-line-height-title-1",
+          "description": "semantic dimension for typography line height title 1.",
+          "default": "var(--ki-font-line-height-title-1)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-1",
+          "description": "semantic dimension for typography size caption 1.",
+          "default": "var(--ki-font-size-caption-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-size-heading-1",
+          "description": "semantic dimension for typography size heading 1.",
+          "default": "var(--ki-font-size-heading-1)"
+        },
+        {
+          "name": "--ki-typography-size-title-1",
+          "description": "semantic dimension for typography size title 1.",
+          "default": "var(--ki-font-size-title-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-checkbox/ki-checkbox.tsx",
       "encapsulation": "shadow",
       "tag": "ki-checkbox",
@@ -9366,15 +10660,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-data-table": [
-          "ki-checkbox"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-checkbox-border-width",
@@ -10816,14 +12104,10 @@
       ],
       "states": [],
       "dependents": [
-        "ki-data-table",
         "ki-prompt-input"
       ],
       "dependencies": [],
       "dependencyGraph": {
-        "ki-data-table": [
-          "ki-chip"
-        ],
         "ki-prompt-input": [
           "ki-chip"
         ]
@@ -11364,15 +12648,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-data-table": [
-          "ki-chip-group"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-chip-group-font-family",
@@ -17099,1649 +18377,6 @@
       ]
     },
     {
-      "filePath": "src/components/ki-data-table/ki-data-table.tsx",
-      "encapsulation": "shadow",
-      "tag": "ki-data-table",
-      "docs": "An interactive record grid with search, filtering, sorting, page navigation and selection.",
-      "docsTags": [
-        {
-          "name": "whenToUse",
-          "text": "Let people find and act on records with shared fields, such as deployments or invoices.\nSupply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable."
-        },
-        {
-          "name": "whenNotToUse",
-          "text": "Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls."
-        },
-        {
-          "name": "slot",
-          "text": "toolbar - Application actions alongside the search and filters."
-        },
-        {
-          "name": "part",
-          "text": "toolbar - Search, filter chips and application actions."
-        },
-        {
-          "name": "part",
-          "text": "bulk - The region containing the selected count and bulk actions."
-        },
-        {
-          "name": "part",
-          "text": "frame - The scrolling table frame. Set a maximum block size here for sticky headers."
-        },
-        {
-          "name": "part",
-          "text": "footer - The range announcement and pagination controls."
-        },
-        {
-          "name": "catalogAction",
-          "text": "ki-row-activate"
-        }
-      ],
-      "usage": {
-        "examples": "## A grid with row actions\n\n```html\n<ki-data-table\n  caption=\"Deployments\"\n  search-label=\"Search deployments\"\n  selectable\n  row-actions='[\"Inspect\",\"Re-run\"]'\n  bulk-actions='[\"Re-run\"]'\n  columns='[{\"key\":\"service\",\"label\":\"Service\",\"sortable\":true},{\"key\":\"status\",\"label\":\"Status\",\"type\":\"status\"}]'\n  rows='[{\"id\":\"billing\",\"service\":\"Billing API\",\"status\":\"Passed\"}]'\n  tones='{\"Passed\":\"success\"}'\n></ki-data-table>\n```\n\nListen for `ki-row-action` to receive the action name and the record key.\nUse `ki-selection-change` to track selected keys across visible pages.\n\n## React to server queries\n\n```js\nconst table = document.querySelector('ki-data-table');\ntable.server = true;\ntable.total = 250;\nlet latestRequest = 0;\ntable.addEventListener('ki-query-change', async ({ detail }) => {\n  const request = ++latestRequest;\n  table.loading = true;\n  try {\n    const page = await loadDeploymentPage(detail);\n    if (request === latestRequest) {\n      table.total = page.total;\n      table.rows = [...page.rows];\n    }\n  } catch (error) {\n    if (request === latestRequest) showDeploymentError(error);\n  } finally {\n    if (request === latestRequest) table.loading = false;\n  }\n});\n```\n\nAssign the response total and a fresh rows array together, even for an\nempty page. The range, row indexes and sort indicator stay with the\ndisplayed page until its replacement arrives. If a positive total makes\nthe requested page unavailable, the table requests the last available page.\n\n## Bind guarded actions\n\nUse JSON text for `columns` and `rows`. Column types and formats are closed\nand records contain only scalar values or numeric trend arrays. Guarded\nspecs accept up to 20 columns, 500 inline rows, 100 records per page and\n8 actions in each row menu.\n\n```json\n{\n  \"version\": 1,\n  \"actions\": [\"inspect\", \"record-selection\"],\n  \"root\": {\n    \"component\": \"ki-data-table\",\n    \"props\": {\n      \"caption\": \"Deployments\",\n      \"columns\": \"[{\\\"key\\\":\\\"service\\\",\\\"label\\\":\\\"Service\\\"}]\",\n      \"rows\": \"[{\\\"id\\\":\\\"billing\\\",\\\"service\\\":\\\"Billing API\\\"}]\",\n      \"selectable\": true,\n      \"activatable\": true\n    },\n    \"action\": {\n      \"ki-row-activate\": \"inspect\",\n      \"ki-selection-change\": \"record-selection\"\n    }\n  }\n}\n```\n\n\nActions receive `key` for row activation, `keys` for selection changes,\nand the menu or bulk action's `action` label alongside the corresponding\nkey or keys. Each string is limited to 128 UTF-16 code units and the keys\narray to 100 entries. Use short stable IDs and keep selection batches\nwithin those limits when binding guarded actions.\n"
-      },
-      "props": [
-        {
-          "name": "actionsLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "actions-label",
-          "reflectToAttr": false,
-          "docs": "Name of the trailing action column.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Actions'"
-            }
-          ],
-          "default": "'Actions'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "activatable",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "activatable",
-          "reflectToAttr": false,
-          "docs": "Makes the row header an activation button and enables Enter on data cells.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "bulkActions",
-          "type": "readonly string[] | string",
-          "complexType": {
-            "original": "readonly string[] | string",
-            "resolved": "readonly string[] | string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "bulk-actions",
-          "reflectToAttr": false,
-          "docs": "Action names offered when rows are selected. Pass an array of strings or its JSON text.",
-          "docsTags": [
-            {
-              "name": "attributeType",
-              "text": "string"
-            },
-            {
-              "name": "default",
-              "text": "[]"
-            }
-          ],
-          "default": "[]",
-          "values": [
-            {
-              "type": "readonly string[]"
-            },
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "bulkActionsLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "bulk-actions-label",
-          "reflectToAttr": false,
-          "docs": "Accessible label of the bulk actions region.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Bulk actions'"
-            }
-          ],
-          "default": "'Bulk actions'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "caption",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "caption",
-          "reflectToAttr": false,
-          "docs": "Accessible grid name and visible caption.",
-          "docsTags": [
-            {
-              "name": "catalogRequired"
-            },
-            {
-              "name": "default",
-              "text": "''"
-            }
-          ],
-          "default": "''",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "clearFiltersLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "clear-filters-label",
-          "reflectToAttr": false,
-          "docs": "Clears the active search and filter.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Clear filters'"
-            }
-          ],
-          "default": "'Clear filters'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "clearSelectionLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "clear-selection-label",
-          "reflectToAttr": false,
-          "docs": "Clears every selected record.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Clear selection'"
-            }
-          ],
-          "default": "'Clear selection'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "columns",
-          "type": "readonly KiDataTableColumn[] | string",
-          "complexType": {
-            "original": "readonly KiDataTableColumn[] | string",
-            "resolved": "readonly KiDataTableColumn[] | string",
-            "references": {
-              "KiDataTableColumn": {
-                "location": "import",
-                "path": "./ki-data-table.model",
-                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableColumn",
-                "referenceLocation": "KiDataTableColumn"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "columns",
-          "reflectToAttr": false,
-          "docs": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
-          "docsTags": [
-            {
-              "name": "attributeType",
-              "text": "string"
-            },
-            {
-              "name": "catalogRequired"
-            },
-            {
-              "name": "default",
-              "text": "[]"
-            }
-          ],
-          "default": "[]",
-          "values": [
-            {
-              "type": "readonly KiDataTableColumn[]"
-            },
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "compactPageLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "compact-page-label",
-          "reflectToAttr": false,
-          "docs": "Compact pagination template containing {page} and {pages}.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Page {page} of {pages}'"
-            }
-          ],
-          "default": "'Page {page} of {pages}'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "density",
-          "type": "\"compact\" | \"default\"",
-          "complexType": {
-            "original": "KiTableDensity",
-            "resolved": "\"compact\" | \"default\"",
-            "references": {
-              "KiTableDensity": {
-                "location": "import",
-                "path": "../ki-table/ki-table",
-                "id": "src/components/ki-table/ki-table.tsx::KiTableDensity",
-                "referenceLocation": "KiTableDensity"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "density",
-          "reflectToAttr": false,
-          "docs": "Uses the compact row height when set to compact.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'default'"
-            }
-          ],
-          "default": "'default'",
-          "values": [
-            {
-              "value": "compact",
-              "type": "string"
-            },
-            {
-              "value": "default",
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "emptyDescriptionLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "empty-description-label",
-          "reflectToAttr": false,
-          "docs": "Supporting guidance when search or filters return no rows.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Check the spelling or remove a filter.'"
-            }
-          ],
-          "default": "'Check the spelling or remove a filter.'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "emptyLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "empty-label",
-          "reflectToAttr": false,
-          "docs": "Empty view heading and status when the query returns no rows.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'No matching rows'"
-            }
-          ],
-          "default": "'No matching rows'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "filter",
-          "type": "KiDataTableFilter | string | undefined",
-          "complexType": {
-            "original": "KiDataTableFilter | string",
-            "resolved": "KiDataTableFilter | string | undefined",
-            "references": {
-              "KiDataTableFilter": {
-                "location": "import",
-                "path": "./ki-data-table.model",
-                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableFilter",
-                "referenceLocation": "KiDataTableFilter"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "filter",
-          "reflectToAttr": false,
-          "docs": "One filter group, {key,label,options}, where options is an array of strings.",
-          "docsTags": [
-            {
-              "name": "attributeType",
-              "text": "string"
-            }
-          ],
-          "values": [
-            {
-              "type": "KiDataTableFilter"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "gridLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "grid-label",
-          "reflectToAttr": false,
-          "docs": "Grid name when no visible caption is supplied.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Data table'"
-            }
-          ],
-          "default": "'Data table'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "loading",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "loading",
-          "reflectToAttr": false,
-          "docs": "Keeps the grid busy and shows decorative placeholder rows.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "loadingLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "loading-label",
-          "reflectToAttr": false,
-          "docs": "Polite status while records are loading.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Loading records'"
-            }
-          ],
-          "default": "'Loading records'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "nextPageLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "next-page-label",
-          "reflectToAttr": false,
-          "docs": "Name of the next-page button.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Next page'"
-            }
-          ],
-          "default": "'Next page'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "pageLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "page-label",
-          "reflectToAttr": false,
-          "docs": "Page button template containing {page}.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Page {page}'"
-            }
-          ],
-          "default": "'Page {page}'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "pageSize",
-          "type": "number",
-          "complexType": {
-            "original": "number",
-            "resolved": "number",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "page-size",
-          "reflectToAttr": false,
-          "docs": "Number of records on each page, clamped to 1–100.",
-          "docsTags": [
-            {
-              "name": "minimum",
-              "text": "1"
-            },
-            {
-              "name": "maximum",
-              "text": "100"
-            },
-            {
-              "name": "default",
-              "text": "5"
-            }
-          ],
-          "default": "5",
-          "values": [
-            {
-              "type": "number"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "paginationLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "pagination-label",
-          "reflectToAttr": false,
-          "docs": "Name of the pagination navigation landmark.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Table pages'"
-            }
-          ],
-          "default": "'Table pages'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "previousPageLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "previous-page-label",
-          "reflectToAttr": false,
-          "docs": "Name of the previous-page button.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Previous page'"
-            }
-          ],
-          "default": "'Previous page'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "resultCountLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "result-count-label",
-          "reflectToAttr": false,
-          "docs": "Polite result range with {from}, {to} and {total} replaced by localized counts.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Showing {from}–{to} of {total}'"
-            }
-          ],
-          "default": "'Showing {from}–{to} of {total}'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "rowActions",
-          "type": "readonly string[] | string",
-          "complexType": {
-            "original": "readonly string[] | string",
-            "resolved": "readonly string[] | string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "row-actions",
-          "reflectToAttr": false,
-          "docs": "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.",
-          "docsTags": [
-            {
-              "name": "attributeType",
-              "text": "string"
-            },
-            {
-              "name": "default",
-              "text": "[]"
-            }
-          ],
-          "default": "[]",
-          "values": [
-            {
-              "type": "readonly string[]"
-            },
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "rowActionsLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "row-actions-label",
-          "reflectToAttr": false,
-          "docs": "Row menu trigger name with {row} replaced by the row name.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Actions for {row}'"
-            }
-          ],
-          "default": "'Actions for {row}'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "rowSelectionLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "row-selection-label",
-          "reflectToAttr": false,
-          "docs": "Checkbox name with {row} replaced by the row name.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Select {row}'"
-            }
-          ],
-          "default": "'Select {row}'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "rows",
-          "type": "readonly KiDataTableRow[] | string",
-          "complexType": {
-            "original": "readonly KiDataTableRow[] | string",
-            "resolved": "readonly KiDataTableRow[] | string",
-            "references": {
-              "KiDataTableRow": {
-                "location": "import",
-                "path": "./ki-data-table.model",
-                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRow",
-                "referenceLocation": "KiDataTableRow"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "rows",
-          "reflectToAttr": false,
-          "docs": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
-          "docsTags": [
-            {
-              "name": "attributeType",
-              "text": "string"
-            },
-            {
-              "name": "catalogRequired"
-            },
-            {
-              "name": "default",
-              "text": "[]"
-            }
-          ],
-          "default": "[]",
-          "values": [
-            {
-              "type": "readonly KiDataTableRow[]"
-            },
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "searchLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "search-label",
-          "reflectToAttr": false,
-          "docs": "Accessible search field name.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Search records'"
-            }
-          ],
-          "default": "'Search records'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "searchPlaceholderLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "search-placeholder-label",
-          "reflectToAttr": false,
-          "docs": "Placeholder displayed in the empty search field.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Search'"
-            }
-          ],
-          "default": "'Search'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "selectAllLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "select-all-label",
-          "reflectToAttr": false,
-          "docs": "Name of the current-page selection checkbox.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Select all rows on this page'"
-            }
-          ],
-          "default": "'Select all rows on this page'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "selectable",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "selectable",
-          "reflectToAttr": false,
-          "docs": "Adds a checkbox column. The header checkbox manages the current page.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "selectionCountLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "selection-count-label",
-          "reflectToAttr": false,
-          "docs": "Polite count with {count} replaced by the number of selected records.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'{count} selected'"
-            }
-          ],
-          "default": "'{count} selected'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "server",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "server",
-          "reflectToAttr": false,
-          "docs": "Report queries instead of filtering, sorting and paginating the supplied rows.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "stickyHeader",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "sticky-header",
-          "reflectToAttr": false,
-          "docs": "Keeps column headers visible inside a vertically constrained frame.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "tones",
-          "type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string | undefined",
-          "complexType": {
-            "original": "Readonly<Record<string, KiDataTableTone>> | string",
-            "resolved": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string | undefined",
-            "references": {
-              "Readonly": {
-                "location": "global",
-                "id": "global::Readonly"
-              },
-              "Record": {
-                "location": "global",
-                "id": "global::Record"
-              },
-              "KiDataTableTone": {
-                "location": "import",
-                "path": "./ki-data-table.model",
-                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableTone",
-                "referenceLocation": "KiDataTableTone"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "tones",
-          "reflectToAttr": false,
-          "docs": "Maps status text to neutral, info, success, warning or danger badge tones.",
-          "docsTags": [
-            {
-              "name": "attributeType",
-              "text": "string"
-            }
-          ],
-          "values": [
-            {
-              "value": "danger",
-              "type": "string"
-            },
-            {
-              "value": "info",
-              "type": "string"
-            },
-            {
-              "value": "neutral",
-              "type": "string"
-            },
-            {
-              "value": "success",
-              "type": "string"
-            },
-            {
-              "value": "warning",
-              "type": "string"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "total",
-          "type": "number | undefined",
-          "complexType": {
-            "original": "number",
-            "resolved": "number | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "total",
-          "reflectToAttr": false,
-          "docs": "Total matching records in server mode, across all pages.",
-          "docsTags": [
-            {
-              "name": "minimum",
-              "text": "0"
-            }
-          ],
-          "values": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "trendLabel",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "trend-label",
-          "reflectToAttr": false,
-          "docs": "Text alternative for a trend with {values} replaced by the localized values.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Trend: {values}'"
-            }
-          ],
-          "default": "'Trend: {values}'",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        }
-      ],
-      "methods": [],
-      "events": [
-        {
-          "event": "ki-bulk-action",
-          "detail": "KiDataTableBulkAction",
-          "bubbles": true,
-          "complexType": {
-            "original": "KiDataTableBulkAction",
-            "resolved": "KiDataTableBulkAction",
-            "references": {
-              "KiDataTableBulkAction": {
-                "location": "import",
-                "path": "./ki-data-table.model",
-                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableBulkAction",
-                "referenceLocation": "KiDataTableBulkAction"
-              }
-            }
-          },
-          "cancelable": false,
-          "composed": true,
-          "docs": "A bulk action name and the selected record keys.",
-          "docsTags": []
-        },
-        {
-          "event": "ki-query-change",
-          "detail": "KiDataTableQuery",
-          "bubbles": true,
-          "complexType": {
-            "original": "KiDataTableQuery",
-            "resolved": "KiDataTableQuery",
-            "references": {
-              "KiDataTableQuery": {
-                "location": "import",
-                "path": "./ki-data-table.model",
-                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableQuery",
-                "referenceLocation": "KiDataTableQuery"
-              }
-            }
-          },
-          "cancelable": false,
-          "composed": true,
-          "docs": "Server-mode request carrying the complete current search, filters, sort and page.",
-          "docsTags": []
-        },
-        {
-          "event": "ki-row-action",
-          "detail": "KiDataTableRowAction",
-          "bubbles": true,
-          "complexType": {
-            "original": "KiDataTableRowAction",
-            "resolved": "KiDataTableRowAction",
-            "references": {
-              "KiDataTableRowAction": {
-                "location": "import",
-                "path": "./ki-data-table.model",
-                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRowAction",
-                "referenceLocation": "KiDataTableRowAction"
-              }
-            }
-          },
-          "cancelable": false,
-          "composed": true,
-          "docs": "A row menu action name and the record key.",
-          "docsTags": []
-        },
-        {
-          "event": "ki-row-activate",
-          "detail": "KiDataTableRowActivation",
-          "bubbles": true,
-          "complexType": {
-            "original": "KiDataTableRowActivation",
-            "resolved": "KiDataTableRowActivation",
-            "references": {
-              "KiDataTableRowActivation": {
-                "location": "import",
-                "path": "./ki-data-table.model",
-                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRowActivation",
-                "referenceLocation": "KiDataTableRowActivation"
-              }
-            }
-          },
-          "cancelable": false,
-          "composed": true,
-          "docs": "The key of the activated record. Enable with activatable.",
-          "docsTags": []
-        },
-        {
-          "event": "ki-selection-change",
-          "detail": "KiTableSelectionDetail",
-          "bubbles": true,
-          "complexType": {
-            "original": "KiTableSelectionDetail",
-            "resolved": "KiTableSelectionDetail",
-            "references": {
-              "KiTableSelectionDetail": {
-                "location": "import",
-                "path": "../ki-table/ki-table",
-                "id": "src/components/ki-table/ki-table.tsx::KiTableSelectionDetail",
-                "referenceLocation": "KiTableSelectionDetail"
-              }
-            }
-          },
-          "cancelable": false,
-          "composed": true,
-          "docs": "Selected record keys after a user changes the selection.",
-          "docsTags": []
-        }
-      ],
-      "listeners": [
-        {
-          "event": "keydown",
-          "capture": true,
-          "passive": false
-        }
-      ],
-      "styles": [],
-      "slots": [
-        {
-          "name": "toolbar",
-          "docs": "Application actions alongside the search and filters."
-        }
-      ],
-      "parts": [
-        {
-          "name": "bulk",
-          "docs": "The region containing the selected count and bulk actions."
-        },
-        {
-          "name": "footer",
-          "docs": "The range announcement and pagination controls."
-        },
-        {
-          "name": "frame",
-          "docs": "The scrolling table frame. Set a maximum block size here for sticky headers."
-        },
-        {
-          "name": "toolbar",
-          "docs": "Search, filter chips and application actions."
-        }
-      ],
-      "states": [],
-      "dependents": [],
-      "dependencies": [
-        "ki-input",
-        "ki-icon",
-        "ki-chip-group",
-        "ki-chip",
-        "ki-button",
-        "ki-checkbox",
-        "ki-icon-button",
-        "ki-empty-state",
-        "ki-pagination"
-      ],
-      "dependencyGraph": {
-        "ki-data-table": [
-          "ki-input",
-          "ki-icon",
-          "ki-chip-group",
-          "ki-chip",
-          "ki-button",
-          "ki-checkbox",
-          "ki-icon-button",
-          "ki-empty-state",
-          "ki-pagination"
-        ],
-        "ki-empty-state": [
-          "ki-feature-icon",
-          "ki-icon"
-        ],
-        "ki-pagination": [
-          "ki-icon",
-          "ki-icon-button",
-          "ki-button"
-        ]
-      },
-      "cssProperties": [
-        {
-          "name": "--ki-data-table-bulk-bg",
-          "description": "Bulk actions surface.",
-          "default": "var(--ki-table-row-selected-bg)"
-        },
-        {
-          "name": "--ki-data-table-bulk-fg",
-          "description": "Bulk actions ink.",
-          "default": "var(--ki-table-row-selected-fg)"
-        },
-        {
-          "name": "--ki-data-table-bulk-radius",
-          "description": "Bulk actions corner.",
-          "default": "var(--ki-radius-component-md)"
-        },
-        {
-          "name": "--ki-data-table-control-gap",
-          "description": "Gap between grid controls.",
-          "default": "var(--ki-layout-spacing-md)"
-        },
-        {
-          "name": "--ki-data-table-frame-max-block-size",
-          "description": "Scroll frame height with sticky headers.",
-          "default": "var(--ki-spacing-floating-surface-max-block)"
-        },
-        {
-          "name": "--ki-data-table-pagination-inline-size",
-          "description": "Preferred pagination width.",
-          "default": "var(--ki-layout-grid-min)"
-        },
-        {
-          "name": "--ki-data-table-section-gap",
-          "description": "Spacing between grid sections.",
-          "default": "var(--ki-table-cell-padding-inline)"
-        },
-        {
-          "name": "--ki-data-table-trend-block-size",
-          "description": "Height of a trend cell's line.",
-          "default": "var(--ki-layout-spacing-6xl)"
-        },
-        {
-          "name": "--ki-data-table-trend-inline-size",
-          "description": "Width of a trend cell's line.",
-          "default": "var(--ki-layout-spacing-19xl)"
-        },
-        {
-          "name": "--ki-density-control-offset",
-          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
-          "default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-          "default": "var(--ki-size-target-min)"
-        },
-        {
-          "name": "--ki-surface-transparent",
-          "description": "Transparent surface backing for a background image that carries its own opacity.",
-          "default": "var(--ki-color-transparent-black)"
-        },
-        {
-          "name": "--ki-table-backdrop-filter",
-          "description": "Complete filter applied behind the frame.",
-          "default": "var(--ki-effect-component-no-backdrop-filter)"
-        },
-        {
-          "name": "--ki-table-bg",
-          "description": "Table frame and caption surface.",
-          "default": "var(--ki-surface-s0)"
-        },
-        {
-          "name": "--ki-table-bg-image",
-          "description": "Optional image layered over the table frame.",
-          "default": "var(--ki-surface-image-none)"
-        },
-        {
-          "name": "--ki-table-border",
-          "description": "Frame and row dividers.",
-          "default": "var(--ki-outline-low-em)"
-        },
-        {
-          "name": "--ki-table-border-width",
-          "description": "Frame and row divider stroke.",
-          "default": "var(--ki-layout-rule-width)"
-        },
-        {
-          "name": "--ki-table-caption-font-family",
-          "description": "Typeface of the native table caption.",
-          "default": "var(--ki-typography-family-heading)"
-        },
-        {
-          "name": "--ki-table-cell-padding-inline",
-          "description": "Horizontal space inside cells.",
-          "default": "var(--ki-layout-spacing-xl)"
-        },
-        {
-          "name": "--ki-table-fg",
-          "description": "Primary record and caption ink.",
-          "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-table-focus-radius",
-          "description": "Corner radius of the sort button focus ring.",
-          "default": "var(--ki-corner-inline)"
-        },
-        {
-          "name": "--ki-table-focus-ring-color",
-          "description": "Keyboard focus outline ink.",
-          "default": "var(--ki-focus-ring-color)"
-        },
-        {
-          "name": "--ki-table-focus-ring-offset",
-          "description": "Space between a focus outline and its control.",
-          "default": "var(--ki-focus-ring-offset)"
-        },
-        {
-          "name": "--ki-table-focus-ring-width",
-          "description": "Keyboard focus outline stroke.",
-          "default": "var(--ki-focus-ring-width)"
-        },
-        {
-          "name": "--ki-table-header-bg",
-          "description": "Column header surface, including when sticky.",
-          "default": "var(--ki-surface-s1)"
-        },
-        {
-          "name": "--ki-table-header-bg-image",
-          "description": "Optional image layered over the column header.",
-          "default": "var(--ki-surface-image-none)"
-        },
-        {
-          "name": "--ki-table-header-fg",
-          "description": "Column header ink.",
-          "default": "var(--ki-text-supporting)"
-        },
-        {
-          "name": "--ki-table-header-height",
-          "description": "Column header row height.",
-          "default": "var(--ki-layout-spacing-12xl)"
-        },
-        {
-          "name": "--ki-table-meta-bg",
-          "description": "Surface behind secondary and numeric values at rest.",
-          "default": "var(--ki-surface-s0)"
-        },
-        {
-          "name": "--ki-table-meta-fg",
-          "description": "Secondary and numeric value ink.",
-          "default": "var(--ki-text-supporting)"
-        },
-        {
-          "name": "--ki-table-radius",
-          "description": "Outer frame corner radius.",
-          "default": "var(--ki-radius-component-lg)"
-        },
-        {
-          "name": "--ki-table-row-height",
-          "description": "Default data row height.",
-          "default": "var(--ki-layout-spacing-14xl)"
-        },
-        {
-          "name": "--ki-table-row-height-compact",
-          "description": "Compact data row height.",
-          "default": "var(--ki-layout-spacing-12xl)"
-        },
-        {
-          "name": "--ki-table-row-hover-bg",
-          "description": "Surface under a record on hover.",
-          "default": "var(--ki-surface-s1)"
-        },
-        {
-          "name": "--ki-table-row-hover-fg",
-          "description": "Record ink on hover.",
-          "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-table-row-selected-bg",
-          "description": "Surface under a selected record.",
-          "default": "var(--ki-surface-primary-low-em)"
-        },
-        {
-          "name": "--ki-table-row-selected-fg",
-          "description": "Record ink when selected.",
-          "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-table-skeleton",
-          "description": "Decorative loading bar fill.",
-          "default": "var(--ki-surface-s3)"
-        },
-        {
-          "name": "--ki-table-skeleton-height",
-          "description": "Loading bar height.",
-          "default": "var(--ki-layout-spacing-lg)"
-        },
-        {
-          "name": "--ki-table-skeleton-radius",
-          "description": "Loading bar corner radius.",
-          "default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-table-sort-gap",
-          "description": "Space between a column label and sort indicator.",
-          "default": "var(--ki-layout-spacing-xs)"
-        },
-        {
-          "name": "--ki-table-sort-glyph-size",
-          "description": "Decorative sort indicator edge.",
-          "default": "var(--ki-layout-spacing-2xl)"
-        },
-        {
-          "name": "--ki-table-touch-target-min",
-          "description": "Minimum width and height of controls with a coarse pointer.",
-          "default": "var(--ki-layout-spacing-13xl)"
-        },
-        {
-          "name": "--ki-typography-family-body",
-          "description": "semantic font family for typography family body.",
-          "default": "var(--ki-font-family-body)"
-        },
-        {
-          "name": "--ki-typography-line-height-body-1",
-          "description": "semantic dimension for typography line height body 1.",
-          "default": "var(--ki-font-line-height-body-1)"
-        },
-        {
-          "name": "--ki-typography-line-height-caption-2",
-          "description": "semantic dimension for typography line height caption 2.",
-          "default": "var(--ki-font-line-height-caption-2)"
-        },
-        {
-          "name": "--ki-typography-size-body-1",
-          "description": "semantic dimension for typography size body 1.",
-          "default": "var(--ki-font-size-body-1)"
-        },
-        {
-          "name": "--ki-typography-size-caption-2",
-          "description": "semantic dimension for typography size caption 2.",
-          "default": "var(--ki-font-size-caption-2)"
-        },
-        {
-          "name": "--ki-typography-visually-hidden-size",
-          "description": "Nonzero edge for clipped text available to assistive technology.",
-          "default": "var(--ki-size-border-hairline)"
-        },
-        {
-          "name": "--ki-typography-weight-body-medium",
-          "description": "semantic font weight for typography weight body medium.",
-          "default": "var(--ki-font-weight-body-medium)"
-        },
-        {
-          "name": "--ki-typography-weight-body-semibold",
-          "description": "semantic font weight for typography weight body semibold.",
-          "default": "var(--ki-font-weight-body-semibold)"
-        }
-      ]
-    },
-    {
       "filePath": "src/components/ki-date-picker/ki-date-picker.tsx",
       "encapsulation": "shadow",
       "tag": "ki-date-picker",
@@ -21785,9 +21420,7 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [
         "ki-feature-icon",
         "ki-icon"
@@ -21796,9 +21429,6 @@
         "ki-empty-state": [
           "ki-feature-icon",
           "ki-icon"
-        ],
-        "ki-data-table": [
-          "ki-empty-state"
         ]
       },
       "cssProperties": [
@@ -26339,7 +25969,6 @@
         "ki-combobox",
         "ki-conversation",
         "ki-copy-button",
-        "ki-data-table",
         "ki-date-picker",
         "ki-details",
         "ki-dialog",
@@ -26395,9 +26024,6 @@
           "ki-icon"
         ],
         "ki-copy-button": [
-          "ki-icon"
-        ],
-        "ki-data-table": [
           "ki-icon"
         ],
         "ki-date-picker": [
@@ -27066,15 +26692,11 @@
       ],
       "states": [],
       "dependents": [
-        "ki-data-table",
         "ki-pagination",
         "ki-toast"
       ],
       "dependencies": [],
       "dependencyGraph": {
-        "ki-data-table": [
-          "ki-icon-button"
-        ],
         "ki-pagination": [
           "ki-icon-button"
         ],
@@ -30803,15 +30425,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-data-table": [
-          "ki-input"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -37910,9 +37526,7 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [
         "ki-icon",
         "ki-icon-button",
@@ -37923,9 +37537,6 @@
           "ki-icon",
           "ki-icon-button",
           "ki-button"
-        ],
-        "ki-data-table": [
-          "ki-pagination"
         ]
       },
       "cssProperties": [
@@ -48165,6 +47776,321 @@
           "name": "--ki-typography-weight-body-semibold",
           "description": "semantic font weight for typography weight body semibold.",
           "default": "var(--ki-font-weight-body-semibold)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-sparkline/ki-sparkline.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-sparkline",
+      "docs": "Displays a small inline trend with a named endpoint.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Add recent shape to a statistic, table cell or short piece of text."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "When readers need exact values, selection or axes."
+        },
+        {
+          "name": "part",
+          "text": "image - SVG containing the trend."
+        }
+      ],
+      "usage": {
+        "examples": "# Sparkline examples\n\n```html\n<ki-stat label=\"Runs\" value=\"18\" delta=\"3\">\n  <ki-sparkline slot=\"chart\" values=\"5,8,7,9,13,15,18\" height=\"36\"\n    label=\"Runs, last seven days\" area></ki-sparkline>\n</ki-stat>\n```\n\nSet `width` for an inline cell or sentence. Omit it to fill the parent.\nAssign a number array or use a comma-separated attribute. Use a label that\nnames the metric and period. The guarded catalog also requires a heading\nand description so agents provide a subject and finding.\n"
+      },
+      "props": [
+        {
+          "name": "area",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "area",
+          "reflectToAttr": false,
+          "docs": "Fill below the trend line. Defaults to false.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": false,
+          "docs": "Finding to announce with an agent-generated trend.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Subject of an agent-generated trend. Used as the name when label is omitted.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "height",
+          "reflectToAttr": false,
+          "docs": "Height in pixels. Defaults to 28.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "1"
+            },
+            {
+              "name": "default",
+              "text": "28"
+            }
+          ],
+          "default": "28",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Name the trend and its period.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "tone",
+          "type": "\"neutral\" | \"primary\"",
+          "complexType": {
+            "original": "'primary' | 'neutral'",
+            "resolved": "\"neutral\" | \"primary\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "tone",
+          "reflectToAttr": true,
+          "docs": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'primary'"
+            }
+          ],
+          "default": "'primary'",
+          "values": [
+            {
+              "value": "neutral",
+              "type": "string"
+            },
+            {
+              "value": "primary",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "values",
+          "type": "readonly number[] | string",
+          "complexType": {
+            "original": "readonly number[] | string",
+            "resolved": "readonly number[] | string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "values",
+          "reflectToAttr": false,
+          "docs": "Finite observations, oldest first, as a number array or comma-separated attribute.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "sparkline-values"
+            },
+            {
+              "name": "attributeType",
+              "text": "string"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly number[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "width",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "width",
+          "reflectToAttr": true,
+          "docs": "Width in pixels. Omit to fill the available space.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "1"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "image",
+          "docs": "SVG containing the trend."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {},
+      "cssProperties": [
+        {
+          "name": "--ki-sparkline-area-opacity",
+          "description": "Area fill opacity.",
+          "default": "var(--ki-data-graphic-area-opacity)"
+        },
+        {
+          "name": "--ki-sparkline-line-width",
+          "description": "Trend stroke width.",
+          "default": "var(--ki-data-graphic-sparkline-stroke)"
+        },
+        {
+          "name": "--ki-sparkline-neutral-ink",
+          "description": "Neutral trend ink.",
+          "default": "var(--ki-chart-neutral)"
+        },
+        {
+          "name": "--ki-sparkline-primary-ink",
+          "description": "Primary trend ink.",
+          "default": "var(--ki-chart-1)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
         }
       ]
     },
@@ -60892,21 +60818,6 @@
       "docstring": "",
       "path": "src/components/ki-counter/ki-counter.tsx"
     },
-    "src/components/ki-table/ki-table.tsx::KiTableDensity": {
-      "declaration": "export type KiTableDensity = 'default' | 'compact';",
-      "docstring": "",
-      "path": "src/components/ki-table/ki-table.tsx"
-    },
-    "src/components/ki-table/ki-table.tsx::KiTableSortDetail": {
-      "declaration": "export interface KiTableSortDetail {\n  key: string;\n  direction: KiTableSortDirection;\n}",
-      "docstring": "",
-      "path": "src/components/ki-table/ki-table.tsx"
-    },
-    "src/components/ki-table/ki-table.tsx::KiTableSelectionDetail": {
-      "declaration": "export interface KiTableSelectionDetail {\n  keys: string[];\n}",
-      "docstring": "",
-      "path": "src/components/ki-table/ki-table.tsx"
-    },
     "src/components/ki-date-picker/ki-date-picker.dates.ts::DatePickerMode": {
       "declaration": "export type DatePickerMode = 'single' | 'range';",
       "docstring": "",
@@ -61262,6 +61173,21 @@
       "docstring": "",
       "path": "src/components/ki-switch/ki-switch.tsx"
     },
+    "src/components/ki-table/ki-table.tsx::KiTableDensity": {
+      "declaration": "export type KiTableDensity = 'default' | 'compact';",
+      "docstring": "",
+      "path": "src/components/ki-table/ki-table.tsx"
+    },
+    "src/components/ki-table/ki-table.tsx::KiTableSortDetail": {
+      "declaration": "export interface KiTableSortDetail {\n  key: string;\n  direction: KiTableSortDirection;\n}",
+      "docstring": "",
+      "path": "src/components/ki-table/ki-table.tsx"
+    },
+    "src/components/ki-table/ki-table.tsx::KiTableSelectionDetail": {
+      "declaration": "export interface KiTableSelectionDetail {\n  keys: string[];\n}",
+      "docstring": "",
+      "path": "src/components/ki-table/ki-table.tsx"
+    },
     "src/components/ki-tabs/ki-tabs.tsx::KiTabsSize": {
       "declaration": "export type KiTabsSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
       "docstring": "",
@@ -61342,50 +61268,50 @@
       "docstring": "",
       "path": "src/components/ki-tooltip/ki-tooltip.position.ts"
     },
+    "src/components/ki-chart/chart-types.ts::ChartType": {
+      "declaration": "\"area\" | \"line\" | \"bar\" | \"scatter\" | \"donut\"",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartData": {
+      "declaration": "export type ChartData =\n  | { rows: readonly ChartDatum[]; source?: never }\n  | { source: string; rows?: never };",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartChannel": {
+      "declaration": "export type ChartChannel = CategoryChannel | DateChannel | ScaleMeasureChannel;",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartField": {
+      "declaration": "export interface ChartField {\n  field: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartSourceResolver": {
+      "declaration": "(source: string) => readonly ChartDatum[] | undefined",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartOrientation": {
+      "declaration": "\"vertical\" | \"horizontal\"",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartDatum": {
+      "declaration": "export type ChartDatum = Readonly<Record<string, ChartValue>>;",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartValue": {
+      "declaration": "export type ChartValue = string | number | boolean | null;",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
     "src/components/ki-combobox/ki-combobox.options.ts::ComboboxFilter": {
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
       "path": "src/components/ki-combobox/ki-combobox.options.ts"
-    },
-    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableColumn": {
-      "declaration": "export interface KiDataTableColumn {\n  key: string;\n  label: string;\n  sortable?: boolean;\n  numeric?: boolean;\n  type?: KiDataTableColumnType;\n  meta?: boolean;\n  format?: KiDataTableFormat;\n  unit?: string;\n}",
-      "docstring": "",
-      "path": "src/components/ki-data-table/ki-data-table.model.ts"
-    },
-    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRow": {
-      "declaration": "export interface KiDataTableRow {\n  id: string;\n  [key: string]: KiDataTableCellValue | undefined;\n}",
-      "docstring": "",
-      "path": "src/components/ki-data-table/ki-data-table.model.ts"
-    },
-    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableFilter": {
-      "declaration": "export interface KiDataTableFilter {\n  key: string;\n  label: string;\n  options: readonly string[];\n}",
-      "docstring": "",
-      "path": "src/components/ki-data-table/ki-data-table.model.ts"
-    },
-    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableTone": {
-      "declaration": "export type KiDataTableTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';",
-      "docstring": "",
-      "path": "src/components/ki-data-table/ki-data-table.model.ts"
-    },
-    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableQuery": {
-      "declaration": "export interface KiDataTableQuery {\n  q: string;\n  filters: string[];\n  sort: KiTableSortDetail | null;\n  page: number;\n}",
-      "docstring": "",
-      "path": "src/components/ki-data-table/ki-data-table.model.ts"
-    },
-    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableBulkAction": {
-      "declaration": "export interface KiDataTableBulkAction {\n  action: string;\n  keys: string[];\n}",
-      "docstring": "",
-      "path": "src/components/ki-data-table/ki-data-table.model.ts"
-    },
-    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRowAction": {
-      "declaration": "export interface KiDataTableRowAction {\n  action: string;\n  key: string;\n}",
-      "docstring": "",
-      "path": "src/components/ki-data-table/ki-data-table.model.ts"
-    },
-    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRowActivation": {
-      "declaration": "export interface KiDataTableRowActivation {\n  key: string;\n}",
-      "docstring": "",
-      "path": "src/components/ki-data-table/ki-data-table.model.ts"
     },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",

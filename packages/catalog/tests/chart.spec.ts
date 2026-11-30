@@ -1,0 +1,165 @@
+// @spec:180-ki-chart
+import { describe, expect, it, vi } from 'vitest';
+import {
+  catalogData,
+  preflightUiSpec,
+  renderUiSpec,
+  validateUiSpec,
+  type ActionEvent,
+} from '../src/index.js';
+
+const props = {
+  type: 'bar',
+  heading: 'Daily runs',
+  description: 'Thursday led.',
+  data: { rows: [{ day: 'Thu', runs: 2104 }] },
+  x: { field: 'day', type: 'ordinal' },
+  y: { field: 'runs', type: 'quantitative' },
+};
+const spec = (props: Record<string, unknown>, component = 'ki-chart') => ({
+  version: 1,
+  root: { component, props },
+});
+
+describe('chart catalog profiles', () => {
+  it('validates named data and publishes the semantic channel profiles', () => {
+    expect(validateUiSpec(spec({ ...props, data: { source: 'daily' } })).ok).toBe(true);
+    expect(catalogData.components['ki-chart'].props.x.structured).toBe('chart-channel');
+    expect(catalogData.components['ki-chart'].props.description.required).toBe(true);
+  });
+
+  it.each([
+    { x: { field: 'day', type: 'symbolic' } },
+    { y: { field: 'runs', type: 'quantitative', aggregate: 'eval' } },
+    { y: { field: 'runs', type: 'quantitative', format: { style: 'unsafe' } } },
+    { color: { field: 'day', expression: 'value' } },
+    { data: { source: 'x', rows: [] } },
+    { data: { rows: [{ day: { unexpected: 'object' } }] } },
+    { resolveSource: 'daily' },
+    { heading: '' },
+  ])('rejects props outside the closed chart contract (%j)', (invalid) => {
+    expect(validateUiSpec(spec({ ...props, ...invalid })).ok).toBe(false);
+  });
+
+  it('requires a subject and finding for authored sparklines', () => {
+    expect(
+      validateUiSpec(
+        spec(
+          { values: [1, 2, 4], heading: 'Daily runs', description: 'Runs rose.' },
+          'ki-sparkline',
+        ),
+      ).ok,
+    ).toBe(true);
+    expect(
+      validateUiSpec(spec({ values: [1, 2, 4], description: 'Runs rose.' }, 'ki-sparkline')).ok,
+    ).toBe(false);
+  });
+
+  it('accepts a compound unit and rejects an unknown denominator', () => {
+    const withUnit = (unit: string) => ({
+      ...props,
+      y: { ...props.y, format: { style: 'unit', unit } },
+    });
+    expect(validateUiSpec(spec(withUnit('kilometer-per-hour'))).ok).toBe(true);
+    expect(validateUiSpec(spec(withUnit('kilometer-per-unknown'))).ok).toBe(false);
+  });
+
+  it('accepts a finite decimal list and rejects a nondecimal number form', () => {
+    const withValues = (values: string) =>
+      spec({ heading: 'Daily runs', description: 'Runs rose.', values }, 'ki-sparkline');
+    expect(validateUiSpec(withValues(' +.5, 2., -1e-2 ')).ok).toBe(true);
+    expect(validateUiSpec(withValues('0x10, 2')).ok).toBe(false);
+  });
+
+  it('passes validated data to the component property without mutating the input', () => {
+    const surface = document.createElement('div');
+    expect(renderUiSpec(spec(props), { surface }).ok).toBe(true);
+    expect(Reflect.get(surface.firstElementChild ?? {}, 'data')).toEqual(props.data);
+    expect(props.x).toEqual({ field: 'day', type: 'ordinal' });
+  });
+});
+
+it.each([
+  { type: 'scatter' },
+  { type: 'bar', x: { field: 'day', type: 'quantitative' } },
+  { type: 'donut', x: { field: 'day', type: 'temporal' } },
+  { type: 'line', stacked: true },
+  { type: 'area', orientation: 'horizontal' },
+  { type: 'bar', size: { field: 'runs' } },
+  { type: 'donut', color: { field: 'day' } },
+  {
+    type: 'bar',
+    y: { field: 'runs', type: 'quantitative', format: { style: 'unit', unit: 'invalid' } },
+  },
+  { type: 'bar', y: { field: 'runs', type: 'quantitative', format: { style: 'currency' } } },
+  {
+    type: 'bar',
+    y: {
+      field: 'runs',
+      type: 'quantitative',
+      format: { minimumFractionDigits: 4, maximumFractionDigits: 2 },
+    },
+  },
+])('S11 rejects channels, options, and formats the selected plot cannot use (%j)', (invalid) => {
+  expect(validateUiSpec(spec({ ...props, ...invalid })).ok).toBe(false);
+});
+
+it('S12 dispatches the selected chart scalars through the guarded action', () => {
+  const surface = document.createElement('div');
+  const received = vi.fn<(action: ActionEvent) => void>();
+  expect(
+    renderUiSpec(
+      { ...spec(props), actions: ['inspect'], root: { ...spec(props).root, action: 'inspect' } },
+      { surface, onAction: received },
+    ).ok,
+  ).toBe(true);
+  const chart = surface.firstElementChild;
+  for (const [category, value] of [
+    ['Mon', 1250],
+    ['Thu', 2104],
+  ] as const) {
+    chart?.dispatchEvent(
+      new CustomEvent('ki-select', {
+        detail: {
+          datum: { day: category, runs: value },
+          category,
+          series: 'Platform',
+          value,
+          extra: { nested: true },
+        },
+      }),
+    );
+  }
+  expect(received.mock.calls.map(([action]) => action.data)).toEqual([
+    expect.objectContaining({ category: 'Mon', series: 'Platform', value: 1250 }),
+    expect.objectContaining({ category: 'Thu', series: 'Platform', value: 2104 }),
+  ]);
+  chart?.dispatchEvent(
+    new CustomEvent('ki-select', {
+      detail: { category: { nested: true }, series: 'Platform', value: Infinity },
+    }),
+  );
+  chart?.dispatchEvent(new Event('ki-select'));
+  expect(received).toHaveBeenCalledTimes(2);
+});
+
+it('S14 accepts structured chart data under the no-URL host policy', () => {
+  expect(preflightUiSpec(spec(props), { allowedUrlOrigins: [] }).diagnostics).toEqual([]);
+});
+
+it('S12 reserves the selected value fields for the chart action', () => {
+  const result = validateUiSpec({
+    version: 1,
+    actions: ['inspect'],
+    root: {
+      component: 'ki-stack',
+      slots: {
+        '': [
+          { component: 'ki-input', id: 'notes', props: { label: 'Notes' } },
+          { ...spec(props).root, action: 'inspect', collect: { value: 'notes' } },
+        ],
+      },
+    },
+  });
+  expect(result.issues).toContainEqual(expect.objectContaining({ code: 'collect-key-conflict' }));
+});

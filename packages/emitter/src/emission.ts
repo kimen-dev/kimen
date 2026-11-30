@@ -24,6 +24,43 @@ function cloneRecord(): Record<string, unknown> {
   return Object.create(null) as Record<string, unknown>;
 }
 
+const channelOptions = new Set(['aggregate', 'title', 'zero', 'format']);
+const numberOptions = new Set([
+  'style',
+  'currency',
+  'unit',
+  'notation',
+  'minimumFractionDigits',
+  'maximumFractionDigits',
+]);
+const dateOptions = new Set(['dateStyle', 'timeStyle', 'timeZone']);
+
+function channelPlaceholders(value: unknown): unknown {
+  if (!isRecord(value)) return value;
+  const formatOptions =
+    value['type'] === 'temporal'
+      ? dateOptions
+      : value['type'] === 'quantitative'
+        ? numberOptions
+        : undefined;
+  const clean = cloneRecord();
+  for (const [name, field] of Object.entries(value)) {
+    if (field === null && channelOptions.has(name)) continue;
+    clean[name] =
+      name === 'format' && isRecord(field) && formatOptions
+        ? Object.assign(
+            cloneRecord(),
+            Object.fromEntries(
+              Object.entries(field).filter(
+                ([option, setting]) => setting !== null || !formatOptions.has(option),
+              ),
+            ),
+          )
+        : field;
+  }
+  return clean;
+}
+
 /**
  * Iterative node-tree cleanup (review finding: recursion overflowed on
  * hostile depths the boundary rejects gracefully). Matches the boundary's
@@ -54,7 +91,18 @@ function normalizeTree(root: unknown): unknown {
         const fields = Object.entries(value);
         const present = fields.filter(([, field]) => field !== null);
         if (present.length > 0 || (key === 'action' && fields.length === 0)) {
-          clean[key] = Object.assign(cloneRecord(), Object.fromEntries(present));
+          const chartChannels = key === 'props' && source['component'] === 'ki-chart';
+          clean[key] = Object.assign(
+            cloneRecord(),
+            Object.fromEntries(
+              chartChannels
+                ? present.map(([name, value]) => [
+                    name,
+                    name === 'x' || name === 'y' ? channelPlaceholders(value) : value,
+                  ])
+                : present,
+            ),
+          );
         }
         continue;
       }

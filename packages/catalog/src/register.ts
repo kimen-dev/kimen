@@ -16,6 +16,7 @@ import { propNameViolation } from './prop-names.js';
 import { isCompatibleSchemaVersion } from './schema-version.js';
 import { tagGrammarViolation } from './tag-grammar.js';
 import { validActionDetails } from './action-detail.js';
+import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
@@ -88,6 +89,7 @@ const propConstraintSchema = z.strictObject({
   maximum: z.optional(z.number()),
   minimum: z.optional(z.number()),
   required: z.optional(z.boolean()),
+  structured: z.optional(z.enum(chartPropKinds)),
   type: z.enum(['boolean', 'enum', 'number', 'number-or-string', 'string']),
   values: z.optional(z.array(z.string())),
 });
@@ -266,6 +268,17 @@ function checkConstraint(
       value: name,
     });
   }
+  if (
+    constraint.structured !== undefined &&
+    (constraint.type !== 'string' || chartProperty(tag, name) !== constraint.structured)
+  ) {
+    issues.push({
+      code: 'malformed-constraint',
+      message: `${tag} prop "${name}" has no matching structured profile`,
+      path,
+      value: name,
+    });
+  }
   if (constraint.default !== undefined) {
     const inBounds =
       typeof constraint.default !== 'number' ||
@@ -407,6 +420,7 @@ function normalizeConstraint(input: ParsedEntry['props'][string]): CatalogPropCo
   const constraint: {
     type: CatalogPropConstraint['type'];
     description: string;
+    structured?: ChartPropKind;
     values?: readonly string[];
     deprecatedValues?: readonly string[];
     documentedValues?: readonly string[];
@@ -417,6 +431,9 @@ function normalizeConstraint(input: ParsedEntry['props'][string]): CatalogPropCo
     format?: NonNullable<CatalogPropConstraint['format']>;
     allowEmpty?: boolean;
   } = { description: input.description, type: input.type };
+  if (input.structured !== undefined) {
+    constraint.structured = input.structured;
+  }
   if (input.values !== undefined) {
     constraint.values = input.values;
   }

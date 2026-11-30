@@ -30,6 +30,16 @@ import * as z from 'zod/mini';
 
 import type { ActionDetails } from './action-detail.js';
 import { validDataTableProp } from './data-table-props.js';
+import {
+  acceptsChartProp,
+  acceptsChartPlotProp,
+  chartPlotContract,
+  isChartPlotField,
+  type ChartPlotProfile,
+  normalizeChartProps,
+  readChartProp,
+  type ChartPropKind,
+} from './chart-props.js';
 import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
 import {
@@ -47,6 +57,8 @@ import { useClassicZodDefaults } from './zod-defaults.js';
 /** One prop constraint, exactly as narrow as the manifest documents. */
 export interface CatalogPropConstraint {
   readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';
+  /** Closed structured data carried as JSON in the internal prop transport. */
+  readonly structured?: ChartPropKind;
   /** Closed value set offered to authors (present exactly when `type` is `enum`). */
   readonly values?: readonly string[];
   /** Deprecated enum values accepted when validating existing specs. */
@@ -578,6 +590,19 @@ function checkProp(
   path: string,
   issues: ValidationIssue[],
 ): void {
+  if (constraint.structured !== undefined) {
+    if (
+      typeof value !== 'string' ||
+      !acceptsChartProp(readChartProp(value, constraint.structured), constraint.structured)
+    ) {
+      issues.push({
+        code: 'invalid-prop-type',
+        message: `${component} prop "${name}" does not match the ${constraint.structured} schema`,
+        path,
+      });
+    }
+    return;
+  }
   switch (constraint.type) {
     case 'boolean':
     case 'number':
@@ -919,10 +944,12 @@ function checkCollect(
     return;
   }
   for (const [name, id] of entries) {
-    if (entry !== undefined && ownEntry(entry.props, name) !== undefined) {
+    const chartSelectionField =
+      node.component === 'ki-chart' && ['category', 'series', 'value'].includes(name);
+    if (entry !== undefined && (ownEntry(entry.props, name) !== undefined || chartSelectionField)) {
       context.issues.push({
         code: 'collect-key-conflict',
-        message: `${node.component} declares a prop "${name}"; a collected value may not take its name`,
+        message: `${node.component} reserves "${name}"; a collected value may not take its name`,
         path: `${at}.${name}`,
         value: name,
       });
@@ -1001,6 +1028,37 @@ export function ownEntry<T>(
   return record !== undefined && Object.hasOwn(record, name) ? record[name] : undefined;
 }
 
+function checkChartPlot(node: UiSpecNode, path: string, issues: ValidationIssue[]): void {
+  if (node.component !== 'ki-chart') return;
+  const type = ownEntry(node.props, 'type');
+  const plot = chartPlotContract(type);
+  if (!plot) return;
+  const allowed: Readonly<Record<string, ChartPlotProfile>> = {
+    ...plot.required,
+    ...plot.optional,
+  };
+  for (const [name, value] of Object.entries(node.props ?? {})) {
+    if (!isChartPlotField(name)) continue;
+    const profile = ownEntry(allowed, name);
+    if (profile !== undefined && acceptsChartPlotProp(value, profile)) continue;
+    issues.push({
+      code: 'invalid-prop-type',
+      message: `ki-chart prop "${name}" is incompatible with the selected plot type`,
+      path: `${path}.props.${name}`,
+      value: String(value),
+    });
+  }
+  for (const name of Object.keys(plot.required)) {
+    if (ownEntry(node.props, name) !== undefined) continue;
+    issues.push({
+      code: 'missing-required-prop',
+      message: `ki-chart requires "${name}" for the selected plot type`,
+      path: `${path}.props.${name}`,
+      value: name,
+    });
+  }
+}
+
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
   const { entries, issues, scope } = context;
   checkId(node, path, scope.ids, issues);
@@ -1040,6 +1098,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     checkRequiredProps(node, entry, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
+      checkChartPlot(node, path, issues);
     }
     // The image contract requires a description only for informative media.
     if (node.component === 'ki-image' && ownEntry(node.props, 'decorative') !== true) {
@@ -1175,6 +1234,7 @@ export function validatePlainData(
     rootPath = 'root',
   }: { readonly fragment?: boolean; readonly rootPath?: string } = {},
 ): ValidationReport & { spec?: UiSpec } {
+  normalizeChartProps(data);
   const parsed = uiSpecSchema.safeParse(data);
   if (!parsed.success) {
     return {

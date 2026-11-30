@@ -1,0 +1,154 @@
+import type { UiSpecNode } from '@kimen/catalog';
+
+import { chartColor, prepareData } from '../../elements/src/components/ki-chart/chart-data.js';
+import { donutParts } from '../../elements/src/components/ki-chart/chart-donut.js';
+import {
+  drawPlot,
+  plotContext,
+  plotHeight,
+  type PlotOptions,
+} from '../../elements/src/components/ki-chart/chart-plot.js';
+import { isSvgNode, svg, type SvgChild } from '../../elements/src/components/ki-chart/chart-svg.js';
+import type {
+  ChartChannel,
+  ChartData,
+  ChartField,
+  ChartOrientation,
+  ChartType,
+} from '../../elements/src/components/ki-chart/chart-types.js';
+import { chartPalette } from './generated/chart-palette.js';
+
+const STYLE =
+  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch{display:none}';
+
+const xmlEntities: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+};
+
+function escapeXml(value: string | number): string {
+  // Encode text and quoted attributes from the typed SVG tree in one pass.
+  return String(value).replace(
+    // eslint-disable-next-line no-control-regex -- Strip characters XML 1.0 cannot represent.
+    /[&<>"\x00-\x08\x0B\x0C\x0E-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/gu,
+    (character) => xmlEntities[character] ?? '',
+  );
+}
+
+function serialize(child: SvgChild): string {
+  if (isSvgNode(child)) {
+    const attributes = Object.entries(child.attributes).flatMap(([name, value]) => {
+      if (name === 'key' || name.startsWith('data-') || value === undefined) return [];
+      const resolved =
+        typeof value === 'string' && value.startsWith('var(')
+          ? (chartPalette[value.slice(4, -1)] ?? 'currentColor')
+          : value;
+      return ` ${name}="${escapeXml(resolved)}"`;
+    });
+    return `<${child.tag}${attributes.join('')}>${child.children.map(serialize).join('')}</${child.tag}>`;
+  }
+  if (Array.isArray(child)) return (child as readonly SvgChild[]).map(serialize).join('');
+  return typeof child === 'number' || typeof child === 'string' ? escapeXml(child) : '';
+}
+
+type ChartProps = NonNullable<UiSpecNode['props']>;
+
+/** The caller passes only a spec already accepted by the guarded catalog. */
+function read(value: unknown): unknown {
+  return typeof value === 'string' ? JSON.parse(value) : value;
+}
+
+function chartImage(props: ChartProps): string | undefined {
+  const data = read(props['data']) as ChartData;
+  if (!data.rows?.length) return undefined;
+  const type = props['type'] as ChartType;
+  const x = read(props['x']) as ChartChannel;
+  const y = read(props['y']) as ChartChannel;
+  const color = read(props['color']) as ChartField | undefined;
+  const other = String(props['other-label'] ?? 'Other');
+  const missing = String(props['missing-value-label'] ?? '—');
+  const model = prepareData(data.rows, type, x, y, color, new Map(), other);
+  if (!model.bands.some((band) => band.values.length)) return undefined;
+
+  const options: PlotOptions = {
+    type,
+    orientation: props['orientation'] as ChartOrientation | undefined,
+    stacked: props['stacked'] === true,
+    highlight: props['highlight'] as string | undefined,
+    size: read(props['size']) as ChartField | undefined,
+    label: read(props['label']) as ChartField | undefined,
+    centerLabel: props['center-label'] as string | undefined,
+    missingValueLabel: missing,
+  };
+  const height = plotHeight(type, options.orientation, model.bands.length);
+  const context = plotContext(model, 640, height, false, x, y, 'en');
+  const donut = type === 'donut' ? donutParts(model.bands, other, x, y) : undefined;
+  const plot = drawPlot(context, options, x, y, -1, donut);
+  if (!plot) return undefined;
+
+  const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 0 });
+  const legend = donut
+    ? donut.parts.map(({ category, value, share, slot, label }) => ({
+        slot,
+        text: `${label ?? context.xText(category)} · ${value === undefined ? missing : context.yText(value)} · ${percent.format(share)}`,
+      }))
+    : model.series
+        .filter(({ label }) => label !== '')
+        .map(({ slot, label }) => ({ slot, text: label }));
+  const width = plot.width ?? context.width;
+  const image = svg(
+    'svg',
+    {
+      xmlns: 'http://www.w3.org/2000/svg',
+      viewBox: `0 0 ${String(width)} ${String(height + 40 + legend.length * 22)}`,
+      'font-family': 'system-ui, sans-serif',
+      role: 'img',
+    },
+    svg('title', {}, String(props['heading'])),
+    svg('desc', {}, String(props['description'])),
+    svg('style', {}, STYLE),
+    svg('rect', { width: '100%', height: '100%', fill: 'white' }),
+    svg('text', { x: 12, y: 22, 'font-weight': 600 }, String(props['heading'])),
+    svg('g', { transform: 'translate(0 32)' }, plot.grid, plot.marks),
+    legend.map(({ slot, text }, index) => {
+      const row = height + 42 + (index + 0.5) * 22;
+      return svg(
+        'g',
+        {},
+        svg('circle', { cx: 16, cy: row - 4, r: 4, fill: chartColor(slot) }),
+        svg('text', { x: 28, y: row, class: 'tick' }, text),
+      );
+    }),
+  );
+  return serialize(image);
+}
+
+interface ChartImageBlock {
+  type: 'image';
+  mimeType: 'image/svg+xml';
+  data: string;
+}
+
+export function chartImageBlocks(root: UiSpecNode): ChartImageBlock[] {
+  const images: ChartImageBlock[] = [];
+  const nodes = [root];
+  for (let node = nodes.pop(); node; node = nodes.pop()) {
+    if (node.component === 'ki-chart' && node.props) {
+      const svg = chartImage(node.props);
+      if (svg)
+        images.push({
+          type: 'image',
+          mimeType: 'image/svg+xml',
+          data: Buffer.from(svg).toString('base64'),
+        });
+    }
+    const children = Object.values(node.slots ?? {}).flat();
+    for (let index = children.length - 1; index >= 0; index--) {
+      const child = children[index];
+      if (child && typeof child !== 'string') nodes.push(child);
+    }
+  }
+  return images;
+}

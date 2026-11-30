@@ -5,7 +5,7 @@
  * committed component manifest (embedded at build time), guidance and
  * schema from the emitter's derivations. No component is named here.
  */
-import { type CatalogEntry, catalogData } from '@kimen/catalog';
+import { type CatalogEntry, catalogData, chartPropSchema } from '@kimen/catalog';
 import { catalogPrompt, uiSpecJsonSchema } from '@kimen/emitter';
 
 import {
@@ -34,6 +34,7 @@ export interface CatalogListing {
 /** One component's whole published contract plus its theming hooks. */
 export interface ComponentDescription extends ComponentSummary {
   readonly props: CatalogEntry['props'];
+  readonly structuredProps?: Readonly<Record<string, ReturnType<typeof chartPropSchema>>>;
   readonly slots: CatalogEntry['slots'];
   readonly events: CatalogEntry['events'];
   readonly actionDetails?: NonNullable<CatalogEntry['actionDetails']>;
@@ -76,12 +77,16 @@ export function describeComponent(tag: string): ComponentDescription | undefined
     return undefined;
   }
   const theming = Object.hasOwn(COMPONENT_THEMING, tag) ? COMPONENT_THEMING[tag] : undefined;
+  const structured = Object.entries(entry.props).flatMap(([name, prop]) =>
+    prop.structured ? [[name, chartPropSchema(prop.structured)] as const] : [],
+  );
   return {
     description: entry.description,
     events: entry.events,
     ...(entry.actionDetails === undefined ? {} : { actionDetails: entry.actionDetails }),
     parts: theming?.parts ?? [],
     props: entry.props,
+    ...(structured.length ? { structuredProps: Object.fromEntries(structured) } : {}),
     slots: entry.slots,
     tag,
     tokens: (theming?.tokens ?? []).map((index) => {
@@ -122,6 +127,15 @@ export function descriptionText(description: ComponentDescription): string {
   const guide = block.ok ? block.artifact : '';
   return [
     guide,
+    ...(description.structuredProps
+      ? [
+          '',
+          '## Structured props',
+          ...Object.entries(description.structuredProps).map(
+            ([name, schema]) => `- \`${name}\` ${JSON.stringify(schema)}`,
+          ),
+        ]
+      : []),
     ...hookLines(
       'Design tokens (CSS custom properties the host theme may set)',
       description.tokens,

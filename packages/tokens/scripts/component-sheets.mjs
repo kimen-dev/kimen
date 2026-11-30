@@ -4,7 +4,8 @@
 //
 // A token belongs to a COMPONENT SOURCE when its base definition lives in
 // `tokens/component/<name>.tokens.json`. The file name identifies the source
-// unless the token declares a narrower stylesheet group. Every other token belongs to the core,
+// unless the token declares a narrower stylesheet group. Typography, palette and
+// other shared tokens can also opt into a sheet group. Other tokens belong to the core,
 // except the `--ki-foundation-*` tokens, which no split sheet carries (spec 166
 // D1): no onmars token reads them, and material3 inlines the ones it reads.
 //

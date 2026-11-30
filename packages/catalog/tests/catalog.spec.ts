@@ -28,6 +28,7 @@ interface ManifestDeclaration {
     catalogRequired?: boolean;
     type?: { text?: string };
   }[];
+  members?: { name: string; catalogStructured?: string }[];
   slots?: { name?: string }[];
   events?: { name: string }[];
 }
@@ -76,9 +77,11 @@ describe('catalog derivation', () => {
       const entry =
         catalogData.components[declaration.tagName as keyof typeof catalogData.components];
       expect(entry.tag).toBe(declaration.tagName);
-      expect(Object.keys(entry.props).sort()).toEqual(
-        (declaration.attributes ?? []).map((attribute) => attribute.name).sort(),
-      );
+      const names = new Set((declaration.attributes ?? []).map((attribute) => attribute.name));
+      for (const member of declaration.members ?? []) {
+        if (member.catalogStructured !== undefined) names.add(member.name);
+      }
+      expect(Object.keys(entry.props).sort()).toEqual([...names].sort());
       expect(Object.keys(entry.slots).sort()).toEqual(
         (declaration.slots ?? []).map((slot) => slot.name ?? '').sort(),
       );

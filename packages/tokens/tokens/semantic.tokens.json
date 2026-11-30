@@ -2805,6 +2805,197 @@
           }
         }
       }
+    },
+    "chart": {
+      "$type": "color",
+      "1": {
+        "$value": "{ki.color.chart.1}",
+        "$description": "Rust series.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "2": {
+        "$value": "{ki.color.chart.2}",
+        "$description": "Petrol series.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "3": {
+        "$value": "{ki.color.chart.3}",
+        "$description": "Indigo series.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "4": {
+        "$value": "{ki.color.chart.4}",
+        "$description": "Rose series.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "5": {
+        "$value": "{ki.color.chart.5}",
+        "$description": "Gold series. 2.8:1 on white. Provide exact values.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "6": {
+        "$value": "{ki.color.chart.6}",
+        "$description": "Sky series.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "7": {
+        "$value": "{ki.color.chart.7}",
+        "$description": "Green series.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "8": {
+        "$value": "{ki.color.chart.8}",
+        "$description": "Violet series.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "neutral": {
+        "$value": "{ki.color.chart.neutral}",
+        "$description": "Neutral series.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "seq": {
+        "1": {
+          "$value": "{ki.color.chart.seq.1}",
+          "$description": "Lowest magnitude.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "2": {
+          "$value": "{ki.color.chart.seq.2}",
+          "$description": "Sequential step 2.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "3": {
+          "$value": "{ki.color.chart.seq.3}",
+          "$description": "Sequential step 3.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "4": {
+          "$value": "{ki.color.chart.seq.4}",
+          "$description": "Sequential step 4.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "5": {
+          "$value": "{ki.color.chart.seq.5}",
+          "$description": "Sequential step 5.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "6": {
+          "$value": "{ki.color.chart.seq.6}",
+          "$description": "Highest magnitude.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        }
+      },
+      "div": {
+        "below": {
+          "$value": "{ki.color.chart.div.below}",
+          "$description": "Below the midpoint.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "mid": {
+          "$value": "{ki.color.chart.div.mid}",
+          "$description": "Neutral midpoint.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "above": {
+          "$value": "{ki.color.chart.div.above}",
+          "$description": "Above the midpoint.",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        }
+      }
+    },
+    "data-graphic": {
+      "stroke": {
+        "$value": "{ki.chart-metric.stroke}",
+        "$type": "dimension",
+        "$description": "Data graphic stroke.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "sparkline-stroke": {
+        "$value": "{ki.chart-metric.sparkline-stroke}",
+        "$type": "dimension",
+        "$description": "Data graphic sparkline stroke.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "dot": {
+        "$value": "{ki.chart-metric.dot}",
+        "$type": "dimension",
+        "$description": "Data graphic dot.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "swatch-radius": {
+        "$value": "{ki.chart-metric.swatch-radius}",
+        "$type": "dimension",
+        "$description": "Data graphic swatch radius.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "area-opacity": {
+        "$value": "{ki.chart-metric.area-opacity}",
+        "$type": "number",
+        "$description": "Data graphic area opacity.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "dim-opacity": {
+        "$value": "{ki.chart-metric.dim-opacity}",
+        "$type": "number",
+        "$description": "Data graphic dim opacity.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "hairline": {
+        "$value": "{ki.chart-metric.hairline}",
+        "$type": "dimension",
+        "$description": "Data graphic hairline.",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      }
     }
   }
 }

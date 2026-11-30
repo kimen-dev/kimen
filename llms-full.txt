@@ -2004,6 +2004,173 @@ CSS custom properties:
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
+### ki-chart
+
+Displays data in a responsive SVG with keyboard inspection and a data table.
+
+When to use: Compare categories, show a trend, relate two measures or show parts of a whole.
+When NOT to use: For a single statistic or measures requiring different y scales.
+
+Examples:
+
+# Chart examples
+
+Use a bar to compare categories, a line for change over time, an area for one
+series whose volume matters, scatter to relate two measures and a donut for
+parts of one total. Give the chart a heading and state the finding in the
+description.
+
+```html
+<ki-chart id="runs" type="bar" heading="Agent runs per day"
+  description="Thursday had the most runs." highlight="Thu"></ki-chart>
+<script type="module">
+  const chart = document.querySelector('#runs');
+  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };
+  chart.x = { field: 'day', type: 'ordinal' };
+  chart.y = { field: 'runs', type: 'quantitative' };
+  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));
+</script>
+```
+
+With a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and
+assign `chart.resolveSource = (name) => datasets.get(name)`. The callback
+returns rows synchronously. Replace the callback or the data to refresh.
+
+For groups, provide `color: { field: 'team' }`. Use `stacked` for totals and
+`orientation="horizontal"` for long category labels. Set `y.aggregate` to
+`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In
+scatter, an aggregate on quantitative x combines x values for the same y
+and series. Supply `y.zero = false` for a tighter line or scatter scale.
+
+Scatter expects two quantitative channels. It supports a `size` field for
+dot area and a `label` field for the item name. Use up to three series.
+Donut expects a category and a positive measure. Values beyond five parts
+are combined with the localized Other category. Set `center-label` to
+caption the computed total. The legend shows each slice's value and share.
+
+Use the document language to localize numbers and dates. Channels accept a
+closed subset of the options from `ki-format-number` and `ki-format-date`.
+Use `title` in a channel to set its visible label. Read exact values with
+View data. Arrow keys, Home and End inspect the plot, Escape dismisses the
+tooltip, and Enter activates the current datum. When a band spans several
+series, activation returns its first series and inspection shows every value
+in the band.
+
+Gold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value
+is available in the table.
+
+Strict tool schemas use JSON text for inline rows. Named sources and channel
+objects retain their declared fields. Normalize null option placeholders
+before validating a strict emission.
+
+Attributes:
+- `center-label` (string | undefined): Optional caption underneath the donut total.
+- `chart-role-label` (string, default 'chart'): Accessible description of the group role. Defaults to chart.
+- `description` (string, required): Finding the chart communicates.
+- `empty-label` (string, default 'No data to display'): Message when no rows can be plotted. Defaults to No data to display.
+- `heading` (string, required): Name of the chart.
+- `heading-level` (number, default 3): Heading level in the surrounding document. Defaults to 3.
+- `hide-data-label` (string, default 'Hide data'): Open data action label. Defaults to Hide data.
+- `highlight` (string | undefined): Bar category to emphasize in a single series.
+- `keyboard-label` (string, default 'Use the arrow keys to inspect values. Press Enter to select a value.'): Screen reader instructions for value inspection.
+- `legend-label` (string, default 'Legend'): Accessible name of the legend. Defaults to Legend.
+- `missing-value-label` (string, default '—'): Fallback for missing or unrepresentable values. Defaults to an em dash.
+- `orientation` ("horizontal" | "vertical", default 'vertical'): Bar direction. Use horizontal for long category labels. Defaults to vertical.
+- `other-label` (string, default 'Other'): Label for combined categories. Defaults to Other.
+- `share-label` (string, default 'Share'): Donut share column label. Defaults to Share.
+- `stacked` (boolean, default false): Stack bar segments within a category. Defaults to false.
+- `total-label` (string, default 'Total'): Combined stack value label. Defaults to Total.
+- `type` ("area" | "bar" | "donut" | "line" | "scatter", required): Plot form.
+- `view-data-label` (string, default 'View data'): Disclosed data action label. Defaults to View data.
+
+Slots: none
+
+Parts:
+- `card`: Chart surface and outline.
+- `description`: Finding described by the chart author.
+- `heading`: Chart title.
+- `legend`: Series or donut legend.
+- `plot`: Focusable plot surface.
+- `table`: Accessible table of chart values.
+- `tooltip`: Popup with the active values.
+
+Events:
+- `ki-select` (CustomEvent<{
+    datum: ChartDatum;
+    category: Exclude<ChartValue, null>;
+    series: Exclude<ChartValue, null>;
+    value: number;
+  }>): Picks a datum using the mouse or Enter, with its scalar category, series and value.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-font-family`: font family used by the button component for font family. Default: `var(--ki-typography-family-body)`.
+- `--ki-button-font-weight`: font weight used by the button component for font weight. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-button-padding-block`: Block inset from the outer edge to the content (4px), including the border. Default: `var(--ki-space-xs)`.
+- `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-button-quaternary-neutral-hover-fg`: Neutral quaternary button text color on hover. Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-button-quaternary-neutral-rest-bg`: color used by the button component for quaternary neutral rest background. Default: `var(--ki-transparent-inverse)`.
+- `--ki-button-quaternary-neutral-rest-border`: Border color of the quaternary neutral button at rest. Transparent by default. Default: onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-primary-med-em)`.
+- `--ki-button-quaternary-neutral-rest-fg`: Neutral quaternary button text color at rest. Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-line-height`: dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-button-xs-min-target`: dimension used by the button component for xs min target. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-chart-area-opacity`: Area fill opacity. Default: `var(--ki-data-graphic-area-opacity)`.
+- `--ki-chart-axis`: Baseline ink. Default: `var(--ki-outline-med-em)`.
+- `--ki-chart-bg`: Chart surface. Default: `var(--ki-card-bg)`.
+- `--ki-chart-border-color`: Chart hairline. Default: `var(--ki-outline-low-em)`.
+- `--ki-chart-border-width`: Chart edge width. Default: `var(--ki-data-graphic-hairline)`.
+- `--ki-chart-description-gap`: Chart description gap. Default: `var(--ki-space-xxs)`.
+- `--ki-chart-dot-size`: Scatter mark size. Default: `var(--ki-data-graphic-dot)`.
+- `--ki-chart-fg`: Chart heading ink. Default: `var(--ki-card-fg)`.
+- `--ki-chart-gap`: Chart gap. Default: `var(--ki-space-md)`.
+- `--ki-chart-grid`: Grid ink. Default: `var(--ki-outline-low-em)`.
+- `--ki-chart-label`: Label ink. Default: `var(--ki-text-med-em)`.
+- `--ki-chart-label-gap`: Chart label gap. Default: `var(--ki-space-sm)`.
+- `--ki-chart-line-width`: Line and ring width. Default: `var(--ki-data-graphic-stroke)`.
+- `--ki-chart-padding`: Card inset. Default: `var(--ki-space-5xl)`.
+- `--ki-chart-radius`: Chart corner. Default: `var(--ki-radius-component-xl)`.
+- `--ki-chart-section-gap`: Chart section gap. Default: `var(--ki-space-xl)`.
+- `--ki-chart-swatch-radius`: Swatch corner. Default: `var(--ki-data-graphic-swatch-radius)`.
+- `--ki-chart-swatch-size`: Legend swatch size. Default: `var(--ki-data-graphic-dot)`.
+- `--ki-chart-tooltip-width`: Tooltip width. Default: `var(--ki-tooltip-max-inline-size)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-elevation-e3`: Elevation e3 shadow for floating surfaces such as menus. Default: onmars `0 2px 6px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 12px 28px 0 light-dark(rgba(24,22,19,0.09),transparent),0 10px 24px 0 light-dark(transparent,rgba(0,0,0,0.45))`, material3 `0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-surface-tooltip-inverse`: Opaque background for an inverse tooltip. Pair with ki.text.tooltip-inverse. Default: onmars `light-dark(var(--ki-color-gray-900),var(--ki-color-gray-100))`, material3 `var(--ki-color-gray-900)`.
+- `--ki-table-bg`: Table frame and caption surface. Default: `var(--ki-surface-s0)`.
+- `--ki-table-border`: Frame and row dividers. Default: `var(--ki-outline-low-em)`.
+- `--ki-table-border-width`: Frame and row divider stroke. Default: `var(--ki-layout-rule-width)`.
+- `--ki-table-cell-padding-inline`: Horizontal space inside cells. Default: `var(--ki-layout-spacing-xl)`.
+- `--ki-table-fg`: Primary record and caption ink. Default: `var(--ki-text-high-em)`.
+- `--ki-table-header-bg`: Column header surface, including when sticky. Default: `var(--ki-surface-s1)`.
+- `--ki-table-header-fg`: Column header ink. Default: `var(--ki-text-supporting)`.
+- `--ki-table-row-height-compact`: Compact data row height. Default: `var(--ki-layout-spacing-12xl)`.
+- `--ki-text-tooltip-inverse`: Content ink on the inverse tooltip surface. Default: onmars `light-dark(var(--ki-color-gray-50),var(--ki-color-gray-950))`, material3 `var(--ki-color-gray-50)`.
+- `--ki-tooltip-font-size`: Font size (13px). Default: onmars `var(--ki-typography-size-caption-2)`, material3 `var(--ki-font-size-caption-2)`.
+- `--ki-tooltip-line-height`: Line height (20px). Default: onmars `var(--ki-font-line-height-para)`, material3 `var(--ki-font-line-height-caption-2)`.
+- `--ki-tooltip-padding-block`: Block padding (12px). Default: onmars `var(--ki-space-sm)`, material3 `var(--ki-space-xs)`.
+- `--ki-tooltip-padding-inline`: Inline padding (12px). Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-md)`.
+- `--ki-tooltip-radius`: Radius (16px). Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
+- `--ki-typography-line-height-title-1`: semantic dimension for typography line height title 1. Default: `var(--ki-font-line-height-title-1)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
+- `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
+- `--ki-typography-size-heading-1`: semantic dimension for typography size heading 1. Default: `var(--ki-font-size-heading-1)`.
+- `--ki-typography-size-title-1`: semantic dimension for typography size title 1. Default: `var(--ki-font-size-title-1)`.
+- `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+
 ### ki-checkbox
 
 A form-associated checkbox for selecting independent options. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element.
@@ -3659,207 +3826,6 @@ CSS custom properties:
 - `--ki-counter-size`: Minimum width and height of a count pill. Default: `var(--ki-notification-marker-count-size)`.
 - `--ki-counter-success-bg`: Success notification indicator fill. Default: `var(--ki-text-success-high-em)`.
 - `--ki-counter-success-fg`: Success notification count text. Default: `var(--ki-surface-s0)`.
-
-### ki-data-table
-
-An interactive record grid with search, filtering, sorting, page navigation and selection.
-
-When to use: Let people find and act on records with shared fields, such as deployments or invoices.
-Supply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.
-When NOT to use: Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.
-
-Examples:
-
-## A grid with row actions
-
-```html
-<ki-data-table
-  caption="Deployments"
-  search-label="Search deployments"
-  selectable
-  row-actions='["Inspect","Re-run"]'
-  bulk-actions='["Re-run"]'
-  columns='[{"key":"service","label":"Service","sortable":true},{"key":"status","label":"Status","type":"status"}]'
-  rows='[{"id":"billing","service":"Billing API","status":"Passed"}]'
-  tones='{"Passed":"success"}'
-></ki-data-table>
-```
-
-Listen for `ki-row-action` to receive the action name and the record key.
-Use `ki-selection-change` to track selected keys across visible pages.
-
-## React to server queries
-
-```js
-const table = document.querySelector('ki-data-table');
-table.server = true;
-table.total = 250;
-let latestRequest = 0;
-table.addEventListener('ki-query-change', async ({ detail }) => {
-  const request = ++latestRequest;
-  table.loading = true;
-  try {
-    const page = await loadDeploymentPage(detail);
-    if (request === latestRequest) {
-      table.total = page.total;
-      table.rows = [...page.rows];
-    }
-  } catch (error) {
-    if (request === latestRequest) showDeploymentError(error);
-  } finally {
-    if (request === latestRequest) table.loading = false;
-  }
-});
-```
-
-Assign the response total and a fresh rows array together, even for an
-empty page. The range, row indexes and sort indicator stay with the
-displayed page until its replacement arrives. If a positive total makes
-the requested page unavailable, the table requests the last available page.
-
-## Bind guarded actions
-
-Use JSON text for `columns` and `rows`. Column types and formats are closed
-and records contain only scalar values or numeric trend arrays. Guarded
-specs accept up to 20 columns, 500 inline rows, 100 records per page and
-8 actions in each row menu.
-
-```json
-{
-  "version": 1,
-  "actions": ["inspect", "record-selection"],
-  "root": {
-    "component": "ki-data-table",
-    "props": {
-      "caption": "Deployments",
-      "columns": "[{\"key\":\"service\",\"label\":\"Service\"}]",
-      "rows": "[{\"id\":\"billing\",\"service\":\"Billing API\"}]",
-      "selectable": true,
-      "activatable": true
-    },
-    "action": {
-      "ki-row-activate": "inspect",
-      "ki-selection-change": "record-selection"
-    }
-  }
-}
-```
-
-
-Actions receive `key` for row activation, `keys` for selection changes,
-and the menu or bulk action's `action` label alongside the corresponding
-key or keys. Each string is limited to 128 UTF-16 code units and the keys
-array to 100 entries. Use short stable IDs and keep selection batches
-within those limits when binding guarded actions.
-
-Attributes:
-- `actions-label` (string, default 'Actions'): Name of the trailing action column.
-- `activatable` (boolean, default false): Makes the row header an activation button and enables Enter on data cells.
-- `bulk-actions` (string, default []): Action names offered when rows are selected. Pass an array of strings or its JSON text.
-- `bulk-actions-label` (string, default 'Bulk actions'): Accessible label of the bulk actions region.
-- `caption` (string, required, default ''): Accessible grid name and visible caption.
-- `clear-filters-label` (string, default 'Clear filters'): Clears the active search and filter.
-- `clear-selection-label` (string, default 'Clear selection'): Clears every selected record.
-- `columns` (string, required, default []): Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
-- `compact-page-label` (string, default 'Page {page} of {pages}'): Compact pagination template containing {page} and {pages}.
-- `density` ("compact" | "default", default 'default'): Uses the compact row height when set to compact.
-- `empty-description-label` (string, default 'Check the spelling or remove a filter.'): Supporting guidance when search or filters return no rows.
-- `empty-label` (string, default 'No matching rows'): Empty view heading and status when the query returns no rows.
-- `filter` (string): One filter group, {key,label,options}, where options is an array of strings.
-- `grid-label` (string, default 'Data table'): Grid name when no visible caption is supplied.
-- `loading` (boolean, default false): Keeps the grid busy and shows decorative placeholder rows.
-- `loading-label` (string, default 'Loading records'): Polite status while records are loading.
-- `next-page-label` (string, default 'Next page'): Name of the next-page button.
-- `page-label` (string, default 'Page {page}'): Page button template containing {page}.
-- `page-size` (number, default 5, minimum 1, maximum 100): Number of records on each page, clamped to 1–100.
-- `pagination-label` (string, default 'Table pages'): Name of the pagination navigation landmark.
-- `previous-page-label` (string, default 'Previous page'): Name of the previous-page button.
-- `result-count-label` (string, default 'Showing {from}–{to} of {total}'): Polite result range with {from}, {to} and {total} replaced by localized counts.
-- `row-actions` (string, default []): Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
-- `row-actions-label` (string, default 'Actions for {row}'): Row menu trigger name with {row} replaced by the row name.
-- `row-selection-label` (string, default 'Select {row}'): Checkbox name with {row} replaced by the row name.
-- `rows` (string, required, default []): Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
-- `search-label` (string, default 'Search records'): Accessible search field name.
-- `search-placeholder-label` (string, default 'Search'): Placeholder displayed in the empty search field.
-- `select-all-label` (string, default 'Select all rows on this page'): Name of the current-page selection checkbox.
-- `selectable` (boolean, default false): Adds a checkbox column. The header checkbox manages the current page.
-- `selection-count-label` (string, default '{count} selected'): Polite count with {count} replaced by the number of selected records.
-- `server` (boolean, default false): Report queries instead of filtering, sorting and paginating the supplied rows.
-- `sticky-header` (boolean, default false): Keeps column headers visible inside a vertically constrained frame.
-- `tones` (string): Maps status text to neutral, info, success, warning or danger badge tones.
-- `total` (number | undefined, minimum 0): Total matching records in server mode, across all pages.
-- `trend-label` (string, default 'Trend: {values}'): Text alternative for a trend with {values} replaced by the localized values.
-
-Slots:
-- `toolbar`: Application actions alongside the search and filters.
-
-Parts:
-- `bulk`: The region containing the selected count and bulk actions.
-- `footer`: The range announcement and pagination controls.
-- `frame`: The scrolling table frame. Set a maximum block size here for sticky headers.
-- `toolbar`: Search, filter chips and application actions.
-
-Events:
-- `ki-bulk-action` (CustomEvent<KiDataTableBulkAction>): A bulk action name and the selected record keys.
-- `ki-query-change` (CustomEvent<KiDataTableQuery>): Server-mode request carrying the complete current search, filters, sort and page.
-- `ki-row-action` (CustomEvent<KiDataTableRowAction>): A row menu action name and the record key.
-- `ki-row-activate` (CustomEvent<KiDataTableRowActivation>): The key of the activated record. Enable with activatable.
-- `ki-selection-change` (CustomEvent<KiTableSelectionDetail>): Selected record keys after a user changes the selection.
-
-Methods: none
-
-CSS custom properties:
-- `--ki-data-table-bulk-bg`: Bulk actions surface. Default: `var(--ki-table-row-selected-bg)`.
-- `--ki-data-table-bulk-fg`: Bulk actions ink. Default: `var(--ki-table-row-selected-fg)`.
-- `--ki-data-table-bulk-radius`: Bulk actions corner. Default: `var(--ki-radius-component-md)`.
-- `--ki-data-table-control-gap`: Gap between grid controls. Default: `var(--ki-layout-spacing-md)`.
-- `--ki-data-table-frame-max-block-size`: Scroll frame height with sticky headers. Default: `var(--ki-spacing-floating-surface-max-block)`.
-- `--ki-data-table-pagination-inline-size`: Preferred pagination width. Default: `var(--ki-layout-grid-min)`.
-- `--ki-data-table-section-gap`: Spacing between grid sections. Default: `var(--ki-table-cell-padding-inline)`.
-- `--ki-data-table-trend-block-size`: Height of a trend cell's line. Default: `var(--ki-layout-spacing-6xl)`.
-- `--ki-data-table-trend-inline-size`: Width of a trend cell's line. Default: `var(--ki-layout-spacing-19xl)`.
-- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-surface-transparent`: Transparent surface backing for a background image that carries its own opacity. Default: `var(--ki-color-transparent-black)`.
-- `--ki-table-backdrop-filter`: Complete filter applied behind the frame. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-table-bg`: Table frame and caption surface. Default: `var(--ki-surface-s0)`.
-- `--ki-table-bg-image`: Optional image layered over the table frame. Default: `var(--ki-surface-image-none)`.
-- `--ki-table-border`: Frame and row dividers. Default: `var(--ki-outline-low-em)`.
-- `--ki-table-border-width`: Frame and row divider stroke. Default: `var(--ki-layout-rule-width)`.
-- `--ki-table-caption-font-family`: Typeface of the native table caption. Default: `var(--ki-typography-family-heading)`.
-- `--ki-table-cell-padding-inline`: Horizontal space inside cells. Default: `var(--ki-layout-spacing-xl)`.
-- `--ki-table-fg`: Primary record and caption ink. Default: `var(--ki-text-high-em)`.
-- `--ki-table-focus-radius`: Corner radius of the sort button focus ring. Default: `var(--ki-corner-inline)`.
-- `--ki-table-focus-ring-color`: Keyboard focus outline ink. Default: `var(--ki-focus-ring-color)`.
-- `--ki-table-focus-ring-offset`: Space between a focus outline and its control. Default: `var(--ki-focus-ring-offset)`.
-- `--ki-table-focus-ring-width`: Keyboard focus outline stroke. Default: `var(--ki-focus-ring-width)`.
-- `--ki-table-header-bg`: Column header surface, including when sticky. Default: `var(--ki-surface-s1)`.
-- `--ki-table-header-bg-image`: Optional image layered over the column header. Default: `var(--ki-surface-image-none)`.
-- `--ki-table-header-fg`: Column header ink. Default: `var(--ki-text-supporting)`.
-- `--ki-table-header-height`: Column header row height. Default: `var(--ki-layout-spacing-12xl)`.
-- `--ki-table-meta-bg`: Surface behind secondary and numeric values at rest. Default: `var(--ki-surface-s0)`.
-- `--ki-table-meta-fg`: Secondary and numeric value ink. Default: `var(--ki-text-supporting)`.
-- `--ki-table-radius`: Outer frame corner radius. Default: `var(--ki-radius-component-lg)`.
-- `--ki-table-row-height`: Default data row height. Default: `var(--ki-layout-spacing-14xl)`.
-- `--ki-table-row-height-compact`: Compact data row height. Default: `var(--ki-layout-spacing-12xl)`.
-- `--ki-table-row-hover-bg`: Surface under a record on hover. Default: `var(--ki-surface-s1)`.
-- `--ki-table-row-hover-fg`: Record ink on hover. Default: `var(--ki-text-high-em)`.
-- `--ki-table-row-selected-bg`: Surface under a selected record. Default: `var(--ki-surface-primary-low-em)`.
-- `--ki-table-row-selected-fg`: Record ink when selected. Default: `var(--ki-text-high-em)`.
-- `--ki-table-skeleton`: Decorative loading bar fill. Default: `var(--ki-surface-s3)`.
-- `--ki-table-skeleton-height`: Loading bar height. Default: `var(--ki-layout-spacing-lg)`.
-- `--ki-table-skeleton-radius`: Loading bar corner radius. Default: `var(--ki-radius-round)`.
-- `--ki-table-sort-gap`: Space between a column label and sort indicator. Default: `var(--ki-layout-spacing-xs)`.
-- `--ki-table-sort-glyph-size`: Decorative sort indicator edge. Default: `var(--ki-layout-spacing-2xl)`.
-- `--ki-table-touch-target-min`: Minimum width and height of controls with a coarse pointer. Default: `var(--ki-layout-spacing-13xl)`.
-- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
-- `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
-- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
-- `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
-- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
-- `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-date-picker
 
@@ -10102,6 +10068,55 @@ CSS custom properties:
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+
+### ki-sparkline
+
+Displays a small inline trend with a named endpoint.
+
+When to use: Add recent shape to a statistic, table cell or short piece of text.
+When NOT to use: When readers need exact values, selection or axes.
+
+Examples:
+
+# Sparkline examples
+
+```html
+<ki-stat label="Runs" value="18" delta="3">
+  <ki-sparkline slot="chart" values="5,8,7,9,13,15,18" height="36"
+    label="Runs, last seven days" area></ki-sparkline>
+</ki-stat>
+```
+
+Set `width` for an inline cell or sentence. Omit it to fill the parent.
+Assign a number array or use a comma-separated attribute. Use a label that
+names the metric and period. The guarded catalog also requires a heading
+and description so agents provide a subject and finding.
+
+Attributes:
+- `area` (boolean, default false): Fill below the trend line. Defaults to false.
+- `description` (string | undefined, required): Finding to announce with an agent-generated trend.
+- `heading` (string | undefined, required): Subject of an agent-generated trend. Used as the name when label is omitted.
+- `height` (number, default 28, minimum 1): Height in pixels. Defaults to 28.
+- `label` (string | undefined): Name the trend and its period.
+- `tone` ("neutral" | "primary", default 'primary'): Ink for the trend. Defaults to primary, the rust categorical mark.
+- `values` (string, required): Finite observations, oldest first, as a number array or comma-separated attribute.
+- `width` (number | undefined, minimum 1): Width in pixels. Omit to fill the available space.
+
+Slots: none
+
+Parts:
+- `image`: SVG containing the trend.
+
+Events: none
+
+Methods: none
+
+CSS custom properties:
+- `--ki-sparkline-area-opacity`: Area fill opacity. Default: `var(--ki-data-graphic-area-opacity)`.
+- `--ki-sparkline-line-width`: Trend stroke width. Default: `var(--ki-data-graphic-sparkline-stroke)`.
+- `--ki-sparkline-neutral-ink`: Neutral trend ink. Default: `var(--ki-chart-neutral)`.
+- `--ki-sparkline-primary-ink`: Primary trend ink. Default: `var(--ki-chart-1)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
 ### ki-spinner
 

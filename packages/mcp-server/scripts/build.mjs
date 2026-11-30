@@ -32,6 +32,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const packageRoot = resolve(here, '..');
 const manifestFile = resolve(packageRoot, '../elements/generated/custom-elements.json');
 const generatedFile = resolve(packageRoot, 'src/generated/manifest.ts');
+const chartPaletteFile = resolve(packageRoot, 'src/generated/chart-palette.ts');
 const outFile = resolve(packageRoot, 'dist/kimen-mcp.mjs');
 const surfaceInventory = resolve(
   packageRoot,
@@ -183,10 +184,22 @@ async function same(file, expected) {
   }
 }
 
+const chartCss = await readFile(resolve(packageRoot, '../tokens/dist/css/ki-chart.css'), 'utf8');
+const chartColors = Object.fromEntries(
+  [...chartCss.matchAll(/--ki-color-chart-([1-8]|neutral):light-dark\((#[0-9a-f]{6}),/gu)].map(
+    ([, key, color]) => [`--ki-chart-${key}`, color],
+  ),
+);
+if (Object.keys(chartColors).length !== 9) throw new Error('mcp-server: incomplete chart palette');
+const chartPaletteSource = `// Generated from the onmars chart token stylesheet.\nexport const chartPalette: Readonly<Record<string, string>> = ${JSON.stringify(chartColors)};\n`;
+
 const manifestSource = await manifestModuleSource();
 if (CHECK) {
   if (!(await same(generatedFile, Buffer.from(manifestSource)))) {
     throw new Error('mcp-server: src/generated/manifest.ts is stale — run the build');
+  }
+  if (!(await same(chartPaletteFile, Buffer.from(chartPaletteSource)))) {
+    throw new Error('mcp-server: src/generated/chart-palette.ts is stale — run the build');
   }
   if (!(await same(outFile, await bundle()))) {
     throw new Error('mcp-server: dist/kimen-mcp.mjs differs from a fresh build');
@@ -194,6 +207,7 @@ if (CHECK) {
 } else {
   await mkdir(dirname(generatedFile), { recursive: true });
   await writeFile(generatedFile, manifestSource);
+  await writeFile(chartPaletteFile, chartPaletteSource);
   const binary = await bundle();
   await mkdir(dirname(outFile), { recursive: true });
   await writeFile(outFile, binary, { mode: 0o755 });

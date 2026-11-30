@@ -1,0 +1,26 @@
+---
+title: ki-sparkline
+description: Show a small trend beside a statistic or in a table cell.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Put a sparkline in the `chart` slot of a stat to show the recent shape of its
+value. The accessible name should identify the metric and the period.
+
+<Demo code={`<ki-stat label="Runs" value="18">
+  <ki-sparkline slot="chart" values="5,8,7,9,13,15,18" height="36" label="Runs, last seven days" area></ki-sparkline>
+</ki-stat>`} />
+
+Use a number array via the property or a comma-separated list in HTML. Omit
+width to fill the parent. Use `tone="neutral"` for a supporting metric. For
+exact values, choose a line chart with a data table.
+
+## API reference
+
+<CemApi tag="ki-sparkline" />
+
+## Workshop
+
+[Open ki-sparkline in Storybook](/storybook/?path=/docs/docs-components-ki-sparkline--docs)

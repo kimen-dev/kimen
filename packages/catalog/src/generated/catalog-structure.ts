@@ -368,6 +368,43 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-chart": {
+      "description": "",
+      "activationEvent": "ki-select",
+      "events": {
+        "ki-select": ""
+      },
+      "props": {
+        "center-label": {"type":"string","description":""},
+        "chart-role-label": {"type":"string","description":"","default":"chart"},
+        "color": {"type":"string","structured":"chart-field","description":""},
+        "data": {"type":"string","structured":"chart-data","format":"text","description":""},
+        "description": {"type":"string","description":"","required":true},
+        "empty-label": {"type":"string","description":"","default":"No data to display"},
+        "heading": {"type":"string","description":"","required":true},
+        "heading-level": {"type":"number","description":"","default":3},
+        "hide-data-label": {"type":"string","description":"","default":"Hide data"},
+        "highlight": {"type":"string","description":""},
+        "keyboard-label": {"type":"string","description":"","default":"Use the arrow keys to inspect values. Press Enter to select a value."},
+        "label": {"type":"string","structured":"chart-field","description":""},
+        "legend-label": {"type":"string","description":"","default":"Legend"},
+        "missing-value-label": {"type":"string","description":"","default":"—"},
+        "orientation": {"type":"enum","values":["horizontal","vertical"],"description":"","default":"vertical"},
+        "other-label": {"type":"string","description":"","default":"Other"},
+        "share-label": {"type":"string","description":"","default":"Share"},
+        "size": {"type":"string","structured":"chart-field","description":""},
+        "stacked": {"type":"boolean","description":"","default":false},
+        "total-label": {"type":"string","description":"","default":"Total"},
+        "type": {"type":"enum","values":["area","bar","donut","line","scatter"],"description":"","required":true},
+        "view-data-label": {"type":"string","description":"","default":"View data"},
+        "x": {"type":"string","structured":"chart-channel","description":""},
+        "y": {"type":"string","structured":"chart-scale-measure","description":""}
+      },
+      "slots": {},
+      "tag": "ki-chart",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-checkbox": {
       "description": "",
       "events": {
@@ -637,67 +674,6 @@ export const catalogStructure: Catalog = {
       },
       "slots": {},
       "tag": "ki-counter",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-data-table": {
-      "actionDetails": {
-        "ki-bulk-action": {"action":{"type":"string","maxLength":128},"keys":{"type":"string","maxLength":128,"maxItems":100}},
-        "ki-row-action": {"action":{"type":"string","maxLength":128},"key":{"type":"string","maxLength":128}},
-        "ki-row-activate": {"key":{"type":"string","maxLength":128}},
-        "ki-selection-change": {"keys":{"type":"string","maxLength":128,"maxItems":100}}
-      },
-      "description": "",
-      "activationEvent": "ki-row-activate",
-      "events": {
-        "ki-bulk-action": "",
-        "ki-query-change": "",
-        "ki-row-action": "",
-        "ki-row-activate": "",
-        "ki-selection-change": ""
-      },
-      "props": {
-        "actions-label": {"type":"string","description":"","default":"Actions"},
-        "activatable": {"type":"boolean","description":"","default":false},
-        "bulk-actions": {"type":"string","description":""},
-        "bulk-actions-label": {"type":"string","description":"","default":"Bulk actions"},
-        "caption": {"type":"string","description":"","default":"","required":true},
-        "clear-filters-label": {"type":"string","description":"","default":"Clear filters"},
-        "clear-selection-label": {"type":"string","description":"","default":"Clear selection"},
-        "columns": {"type":"string","description":"","required":true},
-        "compact-page-label": {"type":"string","description":"","default":"Page {page} of {pages}"},
-        "density": {"type":"enum","values":["compact","default"],"description":"","default":"default"},
-        "empty-description-label": {"type":"string","description":"","default":"Check the spelling or remove a filter."},
-        "empty-label": {"type":"string","description":"","default":"No matching rows"},
-        "filter": {"type":"string","description":""},
-        "grid-label": {"type":"string","description":"","default":"Data table"},
-        "loading": {"type":"boolean","description":"","default":false},
-        "loading-label": {"type":"string","description":"","default":"Loading records"},
-        "next-page-label": {"type":"string","description":"","default":"Next page"},
-        "page-label": {"type":"string","description":"","default":"Page {page}"},
-        "page-size": {"type":"number","description":"","default":5,"minimum":1,"maximum":100},
-        "pagination-label": {"type":"string","description":"","default":"Table pages"},
-        "previous-page-label": {"type":"string","description":"","default":"Previous page"},
-        "result-count-label": {"type":"string","description":"","default":"Showing {from}–{to} of {total}"},
-        "row-actions": {"type":"string","description":""},
-        "row-actions-label": {"type":"string","description":"","default":"Actions for {row}"},
-        "row-selection-label": {"type":"string","description":"","default":"Select {row}"},
-        "rows": {"type":"string","description":"","required":true},
-        "search-label": {"type":"string","description":"","default":"Search records"},
-        "search-placeholder-label": {"type":"string","description":"","default":"Search"},
-        "select-all-label": {"type":"string","description":"","default":"Select all rows on this page"},
-        "selectable": {"type":"boolean","description":"","default":false},
-        "selection-count-label": {"type":"string","description":"","default":"{count} selected"},
-        "server": {"type":"boolean","description":"","default":false},
-        "sticky-header": {"type":"boolean","description":"","default":false},
-        "tones": {"type":"string","description":""},
-        "total": {"type":"number","description":"","minimum":0},
-        "trend-label": {"type":"string","description":"","default":"Trend: {values}"}
-      },
-      "slots": {
-        "toolbar": ""
-      },
-      "tag": "ki-data-table",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1824,6 +1800,24 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-sources",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-sparkline": {
+      "description": "",
+      "events": {},
+      "props": {
+        "area": {"type":"boolean","description":"","default":false},
+        "description": {"type":"string","description":"","required":true},
+        "heading": {"type":"string","description":"","required":true},
+        "height": {"type":"number","description":"","default":28,"minimum":1},
+        "label": {"type":"string","description":""},
+        "tone": {"type":"enum","values":["neutral","primary"],"description":"","default":"primary"},
+        "values": {"type":"string","structured":"sparkline-values","description":"","required":true},
+        "width": {"type":"number","description":"","minimum":1}
+      },
+      "slots": {},
+      "tag": "ki-sparkline",
       "whenNotToUse": "",
       "whenToUse": ""
     },
