@@ -245,6 +245,15 @@ const INTEGRATOR_072_SHARED_DELTAS = {
   tokenStylesheets: { base: -22 },
 };
 
+// Lot L0b embeds split tokens in the data and form profiles. The new ceilings
+// use 208,558 / 56,582 / 49,040 B and 349,717 / 76,489 / 63,656 B respectively,
+// plus 0.1% raw, 2% gzip (Node's bundled zlib 1.3.1), and 1% Brotli, rounded up.
+// The full document and standalone server are byte-identical.
+const PROFILE_TOKEN_SHARED_DELTAS = {
+  mcpAppsData: { raw: -147_023, gzip: -14_403, brotli: -11_991 },
+  mcpAppsForm: { raw: -104_223, gzip: -10_869, brotli: -9_495 },
+};
+
 // Lot L16a page patterns. Measured from the branch base under Node 26.5.0.
 // Byte deltas below include 64 B per metric for build variance. The MCP
 // server raw allowance also covers the base's measured 2,622 B overage.
@@ -277,6 +286,7 @@ export function deriveBundleSizeBudgets(components) {
     FORM_DISABLED_STATE_SHARED_DELTAS,
     ENGINE_FIXES_071_SHARED_DELTAS,
     INTEGRATOR_072_SHARED_DELTAS,
+    PROFILE_TOKEN_SHARED_DELTAS,
     PAGE_PATTERN_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
