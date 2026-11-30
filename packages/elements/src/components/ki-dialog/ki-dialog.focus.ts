@@ -36,6 +36,25 @@ export function resolveFocusableTargets(host: HTMLElement, bodyFirst = false): H
   return targets.concat(footer);
 }
 
+/** Focus stops rendered through a slot, including content forwarded by another component. */
+export function resolveSlotFocusableTargets(slot: HTMLSlotElement): HTMLElement[] {
+  const targets: HTMLElement[] = [];
+  for (const root of slot.assignedElements({ flatten: true }) as HTMLElement[]) {
+    if (isFocusable(root)) targets.push(root);
+    for (const element of root.querySelectorAll<HTMLElement>('*')) {
+      if (isFocusable(element)) targets.push(element);
+    }
+  }
+  return targets;
+}
+
+function isFocusable(element: HTMLElement): boolean {
+  return (
+    !isDisabledOrHidden(element) &&
+    (isNativeFocusable(element) || shadowFocusTarget(element) !== null)
+  );
+}
+
 /**
  * A native media player: one focus stop for the page, yet it holds further
  * Tab stops of its own (its controls) that the page cannot see —
