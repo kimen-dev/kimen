@@ -15,6 +15,7 @@ import { isNativePrimitive, nativeEntryViolation } from './primitives.js';
 import { propNameViolation } from './prop-names.js';
 import { isCompatibleSchemaVersion } from './schema-version.js';
 import { tagGrammarViolation } from './tag-grammar.js';
+import { validActionDetails } from './action-detail.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
@@ -92,6 +93,19 @@ const propConstraintSchema = z.strictObject({
 });
 
 const entrySchema = z.strictObject({
+  actionDetails: z.optional(
+    z.record(
+      z.string(),
+      z.record(
+        z.string(),
+        z.strictObject({
+          type: z.enum(['boolean', 'number', 'string']),
+          maxLength: z.optional(z.number()),
+          maxItems: z.optional(z.number()),
+        }),
+      ),
+    ),
+  ),
   activationEvent: z.optional(z.string()),
   description: z.string(),
   events: z.record(z.string(), z.string()),
@@ -358,6 +372,13 @@ function checkEntry(
       value: action,
     });
   }
+  if (entry.actionDetails !== undefined && !validActionDetails(entry.actionDetails, entry.events)) {
+    issues.push({
+      code: 'malformed-definition',
+      message: `"${entry.tag}" actionDetails must bound fields of declared events`,
+      path: `${path}.actionDetails`,
+    });
+  }
   for (const field of GUIDANCE_FIELDS) {
     if (entry[field].trim() === '') {
       issues.push({
@@ -431,6 +452,25 @@ function normalizeConstraint(input: ParsedEntry['props'][string]): CatalogPropCo
 
 function normalizeEntry(input: ParsedEntry): CatalogEntry {
   return {
+    ...(input.actionDetails === undefined
+      ? {}
+      : {
+          actionDetails: sortedRecord(
+            Object.entries(input.actionDetails).map(([event, fields]) => [
+              event,
+              sortedRecord(
+                Object.entries(fields).map(([name, { type, maxLength, maxItems }]) => [
+                  name,
+                  {
+                    type,
+                    ...(maxLength === undefined ? {} : { maxLength }),
+                    ...(maxItems === undefined ? {} : { maxItems }),
+                  },
+                ]),
+              ),
+            ]),
+          ),
+        }),
     ...(input.activationEvent === undefined ? {} : { activationEvent: input.activationEvent }),
     description: input.description,
     events: sortedRecord(Object.entries(input.events)),

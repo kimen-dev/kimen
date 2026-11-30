@@ -91,6 +91,13 @@ export function readComponentMetadata(componentRoot, tag) {
   }
 
   if (
+    Object.hasOwn(metadata, 'catalogActionDetails') &&
+    (metadata.catalog !== true || !isRecord(metadata.catalogActionDetails))
+  ) {
+    invalid('catalogActionDetails');
+  }
+
+  if (
     Object.hasOwn(metadata, 'formBinding') &&
     (typeof metadata.formBinding !== 'string' || !Object.hasOwn(formBindings, metadata.formBinding))
   ) {

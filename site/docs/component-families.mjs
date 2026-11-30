@@ -131,6 +131,7 @@ export const componentFamilies = [
       'code-block',
       'conversation',
       'counter',
+      'data-table',
       'feature-icon',
       'format-date',
       'format-number',

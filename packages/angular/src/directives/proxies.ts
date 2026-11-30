@@ -34,6 +34,7 @@ import { defineCustomElement as defineKiConfirmation } from '@kimen/elements/com
 import { defineCustomElement as defineKiConversation } from '@kimen/elements/components/ki-conversation.js';
 import { defineCustomElement as defineKiCopyButton } from '@kimen/elements/components/ki-copy-button.js';
 import { defineCustomElement as defineKiCounter } from '@kimen/elements/components/ki-counter.js';
+import { defineCustomElement as defineKiDataTable } from '@kimen/elements/components/ki-data-table.js';
 import { defineCustomElement as defineKiDatePicker } from '@kimen/elements/components/ki-date-picker.js';
 import { defineCustomElement as defineKiDetails } from '@kimen/elements/components/ki-details.js';
 import { defineCustomElement as defineKiDialog } from '@kimen/elements/components/ki-dialog.js';
@@ -794,6 +795,31 @@ export class KiCounter {
 
 
 export declare interface KiCounter extends Components.KiCounter {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiDataTable,
+  inputs: ['actionsLabel', 'activatable', 'bulkActions', 'bulkActionsLabel', 'caption', 'clearFiltersLabel', 'clearSelectionLabel', 'columns', 'compactPageLabel', 'density', 'emptyDescriptionLabel', 'emptyLabel', 'filter', 'gridLabel', 'loading', 'loadingLabel', 'nextPageLabel', 'pageLabel', 'pageSize', 'paginationLabel', 'previousPageLabel', 'resultCountLabel', 'rowActions', 'rowActionsLabel', 'rowSelectionLabel', 'rows', 'searchLabel', 'searchPlaceholderLabel', 'selectAllLabel', 'selectable', 'selectionCountLabel', 'server', 'stickyHeader', 'tones', 'total', 'trendLabel']
+})
+@Component({
+  selector: 'ki-data-table',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['actionsLabel', 'activatable', 'bulkActions', 'bulkActionsLabel', 'caption', 'clearFiltersLabel', 'clearSelectionLabel', 'columns', 'compactPageLabel', 'density', 'emptyDescriptionLabel', 'emptyLabel', 'filter', 'gridLabel', 'loading', 'loadingLabel', 'nextPageLabel', 'pageLabel', 'pageSize', 'paginationLabel', 'previousPageLabel', 'resultCountLabel', 'rowActions', 'rowActionsLabel', 'rowSelectionLabel', 'rows', 'searchLabel', 'searchPlaceholderLabel', 'selectAllLabel', 'selectable', 'selectionCountLabel', 'server', 'stickyHeader', 'tones', 'total', 'trendLabel'],
+})
+export class KiDataTable {
+  protected el: HTMLKiDataTableElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiDataTable extends Components.KiDataTable {
+}
 
 
 @ProxyCmp({

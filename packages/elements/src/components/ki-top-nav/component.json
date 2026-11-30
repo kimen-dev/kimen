@@ -21,7 +21,7 @@
       "brotli": 6096
     },
     "worstCase": {
-      "brotli": 13426
+      "brotli": 13125
     },
     "tokenStylesheets": {
       "onmars": 253,
@@ -41,9 +41,6 @@
     "fullSheetPages": {
       "button": 60,
       "tenComponents": 68
-    },
-    "marginal": {
-      "brotli": 7083
     }
   }
 }

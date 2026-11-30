@@ -65,10 +65,10 @@ describe('compact catalog guidance', () => {
   it('S3 preserves the standard prompt with the current catalog guidance', () => {
     const standard = prompt({ components: ['ki-card', 'ki-button'] });
     // Normalize the elements version. Refresh the fixture for intentional
-    // catalog guidance changes, such as the button and card navigation patterns.
+    // catalog guidance and schema-version changes.
     const normalized = standard.replace(/; elements [^\n]+\.\n/u, '; elements 0.4.0.\n');
     expect(createHash('sha256').update(normalized).digest('hex')).toBe(
-      'c39e071edddd6bec0b3b82781160b7bd038b49a5a94bddc792a26757e54cc9c7',
+      '9cde3b510b5965026067be9fae5b370eeec78c0e3c18d403dce824825a949f66',
     );
   });
 });

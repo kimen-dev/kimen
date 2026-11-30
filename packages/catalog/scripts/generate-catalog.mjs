@@ -28,6 +28,7 @@ import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { validActionDetails } from '../src/action-detail.ts';
 import { NATIVE_PRIMITIVES } from './primitives.mjs';
 
 /**
@@ -65,8 +66,9 @@ import { NATIVE_PRIMITIVES } from './primitives.mjs';
  * (table, caption, thead, tbody, tr, th, td) under a strict content model.
  * Additive: a 1.8.0 spec keeps its meaning, and a 1.8.0 boundary refuses a
  * 1.9.0 spec rather than reading table tags it cannot guard.
+ * 1.10.0 (spec 185): entries can allow bounded action event fields explicitly.
  */
-export const CATALOG_SCHEMA_VERSION = '1.9.0';
+export const CATALOG_SCHEMA_VERSION = '1.10.0';
 
 /**
  * A spec owns no form, so a submit or reset button in it could only act on
@@ -235,6 +237,7 @@ export function deriveCatalog(
     elementsVersion,
     catalogTags = new Set(),
     catalogActions = new Map(),
+    catalogActionDetails = new Map(),
     primitives = NATIVE_PRIMITIVES,
   },
 ) {
@@ -320,10 +323,18 @@ export function deriveCatalog(
       if (activationEvent !== undefined && !events.some(({ name }) => name === activationEvent)) {
         violations.push(`${tag}: catalog action must name a declared event`);
       }
+      const actionDetails = catalogActionDetails.get(tag);
+      const eventDescriptions = sortedRecord(
+        events.map((event) => [event.name, event.description ?? '']),
+      );
+      if (actionDetails !== undefined && !validActionDetails(actionDetails, eventDescriptions)) {
+        violations.push(`${tag}: catalog action details must bound fields of declared events`);
+      }
       components.set(tag, {
+        ...(actionDetails === undefined ? {} : { actionDetails }),
         description: declaration.description,
         ...(activationEvent === undefined ? {} : { activationEvent }),
-        events: sortedRecord(events.map((event) => [event.name, event.description ?? ''])),
+        events: eventDescriptions,
         props: sortedRecord(props),
         slots: sortedRecord(
           (declaration.slots ?? []).map((slot) => [slot.name ?? '', slot.description ?? '']),
@@ -531,7 +542,15 @@ export async function readCatalogInputs(repoRoot) {
       .filter(([, entry]) => entry.catalogAction !== undefined)
       .map(([tag, entry]) => [tag, entry.catalogAction]),
   );
-  return { manifest, options: { elementsVersion, catalogTags, catalogActions } };
+  const catalogActionDetails = new Map(
+    [...metadata]
+      .filter(([, entry]) => entry.catalogActionDetails !== undefined)
+      .map(([tag, entry]) => [tag, entry.catalogActionDetails]),
+  );
+  return {
+    manifest,
+    options: { elementsVersion, catalogTags, catalogActions, catalogActionDetails },
+  };
 }
 
 // realpath both sides: a symlinked tmpdir (macOS /var -> /private/var) must

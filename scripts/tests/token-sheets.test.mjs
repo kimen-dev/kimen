@@ -329,6 +329,7 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     tags.map((tag) => `tag sheet ${tag}`),
   );
   assert.equal(limitOf('tag sheet ki-markdown'), '2547 B');
+  assert.equal(limitOf('tag sheet ki-data-table'), '4869 B');
   for (const [tag, sizeBudget] of allowances) {
     const limit = 2200 + (sizeBudget?.tokenTagSheet?.brotli ?? 0);
     assert.equal(limitOf(`tag sheet ${tag}`), `${limit} B`);

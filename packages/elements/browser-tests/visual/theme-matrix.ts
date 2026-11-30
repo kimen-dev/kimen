@@ -20,6 +20,7 @@ const MATERIAL3_DARK: ReadonlySet<string> = new Set([
   'ki-conversation',
   'ki-copy-button',
   'ki-counter',
+  'ki-data-table',
   'ki-date-picker',
   'ki-details',
   'ki-dialog-fullscreen-compact',

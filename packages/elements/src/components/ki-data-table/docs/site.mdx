@@ -1,0 +1,97 @@
+---
+title: ki-data-table
+description: Search, sort, filter and act on records in a keyboard-operable data grid.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+## Display and act on records
+
+Use `ki-data-table` for records that people need to search, filter, sort or
+act on. Supply a caption, columns with unique keys, and rows with stable
+string IDs. Assign arrays and objects as element properties, or supply
+their JSON text in HTML attributes and catalog specs.
+
+<Demo code={`<ki-data-table
+  caption="Deployments"
+  search-label="Search deployments"
+  page-size="2"
+  selectable
+  row-actions='["Inspect"]'
+  bulk-actions='["Export"]'
+  sticky-header
+  columns='[{"key":"service","label":"Service","sortable":true},{"key":"duration","label":"Duration","type":"number","unit":"s","sortable":true}]'
+  rows='[{"id":"billing","service":"Billing API","duration":142},{"id":"search","service":"Search index","duration":418},{"id":"auth","service":"Auth service","duration":63}]'
+></ki-data-table>`} />
+
+```html
+<ki-data-table
+  caption="Deployments"
+  search-label="Search deployments"
+  page-size="5"
+  selectable
+  sticky-header
+  columns='[{"key":"service","label":"Service","sortable":true},{"key":"duration","label":"Duration","type":"number","unit":"s","sortable":true}]'
+  rows='[{"id":"billing","service":"Billing API","duration":142}]'
+></ki-data-table>
+```
+
+Search matches the supplied column values. The optional `filter` accepts
+`{ key, label, options }`. Multiple choices match any option in that group.
+Search and filter apply together. Sorting compares raw numbers or dates
+before formatting them for display. The first column identifies the row.
+
+| Column type | Value and presentation |
+| --- | --- |
+| `text` | Plain text, number or boolean. |
+| `number` | A number formatted in the page language. `format.style` accepts `decimal`, `percent`, `currency` or `unit`. For currency or unit style, provide `format.currency` or `format.unit`. A column's optional `unit` is a plain suffix. |
+| `date` | An ISO date or timestamp. Set `format.dateStyle` or `format.timeStyle` to `full`, `long`, `medium` or `short`. |
+| `status` | Text in a badge. Set `tones` to associate statuses with a badge tone. |
+| `person` | A name with an initials avatar. |
+| `trend` | A numeric array displayed as a small line chart with a localized text alternative. |
+
+## Selection and actions
+
+`selectable` adds row checkboxes. The header checkbox selects or clears the
+current page and shows a mixed state when some visible rows are selected.
+Selection persists through sorting, filtering and paging. The selection
+change event carries every selected key.
+
+| Event | Detail |
+| --- | --- |
+| `ki-selection-change` | `{ keys }` |
+| `ki-bulk-action` | `{ action, keys }` from a button listed in `bulkActions` |
+| `ki-row-action` | `{ action, key }` from a menu option listed in `rowActions` |
+| `ki-row-activate` | `{ key }` when `activatable` is enabled |
+| `ki-query-change` | `{ q, filters, sort, page }` in server mode |
+
+Use the `toolbar` slot for application actions such as export. In server
+mode, supply the initial page and the total matching records. On each query
+event, set `loading` while fetching. Apply only the latest response and
+set its `total` and a fresh `rows` array together. The range, row indexes
+and sort stay with the visible records until the next page arrives. Page
+numbers start at one. If the requested page disappears, the grid requests
+the last available page.
+
+## Keyboard and labels
+
+Tab enters the grid once. Arrows move between cells, Home and End reach row
+edges, and Ctrl+Home and Ctrl+End reach grid edges. Page Up and Page Down
+move by the visible rows. Enter or Space operates the focused control.
+Shift+Space toggles the row and Ctrl+A selects the current page. F2 opens a
+row action menu from its cell. Escape closes the menu and restores focus.
+Tab moves on to the next control after the grid.
+
+Translate the `*-label` props for the search, selection, empty state, and
+pagination. Use `density="compact"` for shorter rows and `sticky-header`
+to keep headers visible within the scroll frame.
+
+
+## API reference
+
+<CemApi tag="ki-data-table" />
+
+## Workshop
+
+[Open ki-data-table in Storybook](/storybook/?path=/docs/docs-components-ki-data-table--docs)

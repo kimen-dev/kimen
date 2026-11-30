@@ -16,6 +16,8 @@
  * protocol revision is pinned in `COMPAT.md` and `MCP_APPS_PROTOCOL_VERSIONS`.
  */
 
+import type { ActionData } from '@kimen/catalog';
+
 /**
  * Exact MCP Apps protocol revision(s) this adapter supports (FR-006, SC-003).
  * `2026-01-26` is the only stable revision (apps.mdx, "Status: Stable") and
@@ -155,7 +157,7 @@ export interface ActionCallRequest {
     readonly name: typeof KIMEN_ACTION_TOOL;
     readonly arguments: {
       readonly action: string;
-      readonly data: Readonly<Record<string, boolean | number | string>>;
+      readonly data: ActionData;
       /** The bound node's stable id, when the spec gave it one (spec 157). */
       readonly id?: string;
       /** The page revision at the gesture (spec 157). */

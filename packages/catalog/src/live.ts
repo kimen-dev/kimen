@@ -598,7 +598,7 @@ function usersValue(
 function noteDelivered(
   node: MNode | undefined,
   name: string,
-  value: Scalar | undefined,
+  value: unknown,
   components: Readonly<Record<string, CatalogEntry>>,
 ): void {
   const constraint =
@@ -608,7 +608,7 @@ function noteDelivered(
   if (
     node?.dom !== undefined &&
     constraint !== undefined &&
-    value !== undefined &&
+    (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') &&
     value === readLiveScalar(node.dom, name, constraint)
   ) {
     (node.delivered ??= new Map()).set(name, value);
@@ -1269,7 +1269,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
               // Resolved at the gesture: the field the surface holds now.
               (id) => live.ids.get(id)?.dom,
               components,
-              (data) => {
+              (data, detail) => {
                 const path = pathOf(model);
                 if (path === null) {
                   return;
@@ -1299,6 +1299,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
                   onAction({
                     action,
                     data,
+                    ...(detail === undefined ? {} : { detail }),
                     ...(model.id === undefined ? {} : { id: model.id }),
                     path,
                     revision: firedAt,
