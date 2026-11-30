@@ -61697,6 +61697,11 @@
       "docstring": "",
       "path": "src/components/ki-select/ki-select.tsx"
     },
+    "src/components/ki-show-more/ki-show-more.tsx::KiShowMoreToggleDetail": {
+      "declaration": "export interface KiShowMoreToggleDetail {\n  open: boolean;\n}",
+      "docstring": "The resulting disclosure state.",
+      "path": "src/components/ki-show-more/ki-show-more.tsx"
+    },
     "src/components/ki-slider/ki-slider.tsx::KiSliderFormat": {
       "declaration": "export type KiSliderFormat = 'number' | 'percent' | 'currency';",
       "docstring": "",
@@ -61706,6 +61711,11 @@
       "declaration": "export type KiSliderOrientation = 'horizontal' | 'vertical';",
       "docstring": "",
       "path": "src/components/ki-slider/ki-slider.tsx"
+    },
+    "src/components/ki-split-panel/ki-split-panel.tsx::KiSplitPanelResizeDetail": {
+      "declaration": "export interface KiSplitPanelResizeDetail {\n  position: number;\n  collapsed: boolean;\n}",
+      "docstring": "The expanded start-pane percentage and its current collapsed state.",
+      "path": "src/components/ki-split-panel/ki-split-panel.tsx"
     },
     "src/components/ki-stack/ki-stack.tsx::KiStackDirection": {
       "declaration": "export type KiStackDirection = 'column' | 'row';",
@@ -61861,16 +61871,6 @@
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
       "path": "src/components/ki-combobox/ki-combobox.options.ts"
-    },
-    "src/components/ki-show-more/ki-show-more.tsx::KiShowMoreToggleDetail": {
-      "declaration": "export interface KiShowMoreToggleDetail {\n  open: boolean;\n}",
-      "docstring": "The resulting disclosure state.",
-      "path": "src/components/ki-show-more/ki-show-more.tsx"
-    },
-    "src/components/ki-split-panel/ki-split-panel.tsx::KiSplitPanelResizeDetail": {
-      "declaration": "export interface KiSplitPanelResizeDetail {\n  position: number;\n  collapsed: boolean;\n}",
-      "docstring": "The expanded start-pane percentage and its current collapsed state.",
-      "path": "src/components/ki-split-panel/ki-split-panel.tsx"
     },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",
