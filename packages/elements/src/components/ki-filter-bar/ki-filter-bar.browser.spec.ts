@@ -1,13 +1,16 @@
 // @spec:224-ki-filter-bar
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
 import type { KiFilterState, KiFilterValue } from './ki-filter-bar.state';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
+const { emulateReducedMotion } = commands as unknown as {
+  emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
+};
 
 beforeAll(() => {
   defineAllComponents();
@@ -127,8 +130,9 @@ it('S6 inherits a reassigned card surface token', async () => {
   const { bar } = mount();
   const theme = document.documentElement.style;
   const previous = theme.getPropertyValue('--ki-card-bg');
-  theme.setProperty('--ki-card-bg', 'rgb(25, 45, 70)');
   try {
+    await emulateReducedMotion('reduce');
+    theme.setProperty('--ki-card-bg', 'rgb(25, 45, 70)');
     await expect
       .poll(() => {
         const surface = bar.shadowRoot?.querySelector('[part="bar"]');
@@ -137,6 +141,7 @@ it('S6 inherits a reassigned card surface token', async () => {
       .toBe('rgb(25, 45, 70)');
   } finally {
     theme.setProperty('--ki-card-bg', previous);
+    await emulateReducedMotion(null);
   }
 });
 

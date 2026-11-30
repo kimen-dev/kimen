@@ -54,7 +54,9 @@ export const drawerGallery = {
         button.click();
         return;
       }
-      await new Promise(requestAnimationFrame);
+      await new Promise<number>((resolve) => {
+        requestAnimationFrame(resolve);
+      });
     }
     throw new Error('The compact navigation trigger did not render.');
   },

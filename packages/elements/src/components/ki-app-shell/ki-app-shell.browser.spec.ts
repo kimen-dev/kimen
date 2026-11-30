@@ -3,12 +3,15 @@ import '../../../icons/house.js';
 import '../../../icons/inbox.js';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
 
 const fixture = document.createElement('div');
 const style = document.createElement('style');
+const { emulateReducedMotion } = commands as unknown as {
+  emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
+};
 
 beforeAll(() => {
   defineAllComponents();
@@ -115,11 +118,13 @@ it('S6 inherits a reassigned base surface token', async () => {
   const shell = mount();
   const theme = document.documentElement.style;
   const previous = theme.getPropertyValue('--ki-surface-base');
-  theme.setProperty('--ki-surface-base', 'rgb(25, 45, 70)');
   try {
+    await emulateReducedMotion('reduce');
+    theme.setProperty('--ki-surface-base', 'rgb(25, 45, 70)');
     await expect.poll(() => getComputedStyle(shell).backgroundColor).toBe('rgb(25, 45, 70)');
   } finally {
     theme.setProperty('--ki-surface-base', previous);
+    await emulateReducedMotion(null);
   }
 });
 
@@ -142,6 +147,7 @@ it('S8 keeps authored native links and a functional skip target in an unenhanced
   frame.title = 'Static application';
   frame.sandbox.add('allow-same-origin');
   frame.srcdoc = `<!doctype html><html lang="en"><title>Workspace</title>
+    <base href="about:srcdoc">
     <ki-app-shell>
       <a slot="skip" href="#content">Skip to content</a>
       <header slot="header">Workspace</header>
