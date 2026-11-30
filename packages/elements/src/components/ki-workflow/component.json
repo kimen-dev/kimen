@@ -9,5 +9,48 @@
   "catalogAction": "ki-node-activate",
   "budgetGroup": {
     "members": ["ki-workflow", "ki-workflow-node"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 32615,
+      "gzip": 8542,
+      "brotli": 6755
+    },
+    "mcpAppsData": {
+      "raw": 785,
+      "gzip": 111,
+      "brotli": 44
+    },
+    "mcpAppsForm": {
+      "raw": 785,
+      "gzip": 115,
+      "brotli": 112
+    },
+    "mcpServer": {
+      "raw": 42283,
+      "gzip": 10390,
+      "brotli": 7863
+    },
+    "genuiHost": {
+      "raw": 2342,
+      "gzip": 332,
+      "brotli": 274
+    },
+    "tokenStylesheets": {
+      "onmars": 109
+    },
+    "fullSheetPages": {
+      "button": 114,
+      "tenComponents": 114
+    },
+    "tokenTagSheet": {
+      "brotli": 1128
+    },
+    "marginal": {
+      "brotli": 19171
+    },
+    "worstCase": {
+      "brotli": 25380
+    }
   }
 }

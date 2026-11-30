@@ -5,5 +5,51 @@
   "pointer": {
     "hoverWitness": false
   },
-  "catalog": true
+  "catalog": true,
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 6246,
+      "gzip": 1226,
+      "brotli": 854
+    },
+    "mcpAppsData": {
+      "raw": 550,
+      "gzip": 89,
+      "brotli": 131
+    },
+    "mcpAppsForm": {
+      "raw": 550,
+      "gzip": 81,
+      "brotli": 7
+    },
+    "mcpServer": {
+      "raw": 11693,
+      "gzip": 2238,
+      "brotli": 1873
+    },
+    "genuiHost": {
+      "raw": 842,
+      "gzip": 111,
+      "brotli": 125
+    },
+    "tokenStylesheets": {
+      "onmars": 102
+    },
+    "pages": {
+      "tenComponents": 30
+    },
+    "fullSheetPages": {
+      "button": 59,
+      "tenComponents": 98
+    },
+    "tokenTagSheet": {
+      "brotli": 344
+    },
+    "marginal": {
+      "brotli": 2640
+    },
+    "worstCase": {
+      "brotli": 9181
+    }
+  }
 }
