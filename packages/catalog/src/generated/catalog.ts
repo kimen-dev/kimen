@@ -1295,7 +1295,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly "close-label": {
           readonly type: "string";
-          readonly description: "Accessible name of the close button and legend label.";
+          readonly description: "Close action and legend label. The button name also includes the Escape keycap.";
           readonly default: "Close";
         };
         readonly "empty-label": {
@@ -3151,7 +3151,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "unread-label": {
           readonly type: "string";
-          readonly description: "Accessible name for an unread row. The component replaces {title}.";
+          readonly description: "Accessible name for an unread row. The component replaces {title} with the visible row text.";
           readonly default: "{title}, unread";
         };
         readonly value: {
@@ -5682,7 +5682,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "trigger-label": {
           readonly type: "string";
-          readonly description: "Accessible trigger label. The component replaces {name} with the account name.";
+          readonly description: "Accessible trigger label. The component replaces {name} and includes any avatar initials.";
           readonly default: "Account: {name}";
         };
         readonly value: {

@@ -1,0 +1,20 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-command-palette/attributes/close-label": "b1b8fe40de9f60f4fd5776b6fd9d7e3cc180d36baeefa68ccbfc31b605543d50",
+    "/packages/@kimen~1elements/components/ki-command-palette/properties/closeLabel": "b1b8fe40de9f60f4fd5776b6fd9d7e3cc180d36baeefa68ccbfc31b605543d50",
+    "/packages/@kimen~1elements/components/ki-notification-center/attributes/unread-label": "109f8769bd06a10db1c4e5ee9515b7e4f2189c40d23d98b8659976d7edd536b7",
+    "/packages/@kimen~1elements/components/ki-notification-center/properties/unreadLabel": "109f8769bd06a10db1c4e5ee9515b7e4f2189c40d23d98b8659976d7edd536b7",
+    "/packages/@kimen~1elements/components/ki-user-menu/attributes/trigger-label": "84282926067052a737dfbbae4828bebc899c05af87fa0f980f4d94885ea50f2e",
+    "/packages/@kimen~1elements/components/ki-user-menu/properties/triggerLabel": "84282926067052a737dfbbae4828bebc899c05af87fa0f980f4d94885ea50f2e"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Document accessible overlay names and the tour initialization lifecycle.",
+  "release": "major",
+  "schemaVersion": 2
+}

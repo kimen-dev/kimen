@@ -36,7 +36,7 @@ The search matches characters in order, even when letters are omitted. Up and Do
 
 ## Attributes
 
-- `close-label` (string, default 'Close'): Accessible name of the close button and legend label.
+- `close-label` (string, default 'Close'): Close action and legend label. The button name also includes the Escape keycap.
 - `empty-label` (string, default 'No commands match.'): Status message shown when no commands match.
 - `escape-label` (string, default 'Esc'): Keycap label for the Escape key.
 - `heading` (string, default 'Command palette'): Accessible name of the modal.

@@ -170,18 +170,31 @@ test('an armed visual gate keeps every committed linux baseline', async () => {
   );
 });
 
-test('every discovered component has a light and dark visual spec', async () => {
+test('every discovered component has light and dark coverage', async () => {
   const [components, specFiles] = await Promise.all([
     discoverComponents({ workspaceRoot: repositoryRoot }),
     visualSpecFiles(),
   ]);
   const specs = new Set(specFiles);
-  const missing = components.flatMap(({ tag }) =>
-    [`${tag}.visual.browser.spec.ts`, `${tag}.visual.dark.browser.spec.ts`].filter(
-      (spec) => !specs.has(spec),
-    ),
-  );
-  assert.deepEqual(missing, [], `missing visual specs:\n${missing.join('\n')}`);
+  const byTag = new Map(components.map((component) => [component.tag, component]));
+  const specsFor = (tag) => [`${tag}.visual.browser.spec.ts`, `${tag}.visual.dark.browser.spec.ts`];
+  for (const { tag, metadata } of components) {
+    const parent = metadata.visual?.coveredBy;
+    if (parent) {
+      const owner = byTag.get(parent);
+      assert.ok(
+        owner && !owner.metadata.visual?.coveredBy,
+        `${tag} must name a visual gallery owner`,
+      );
+      assert.ok(
+        specsFor(tag).every((spec) => !specs.has(spec)),
+        `${tag} is covered by ${parent} and must not have standalone visual specs`,
+      );
+    }
+    for (const spec of specsFor(parent ?? tag)) {
+      assert.ok(specs.has(spec), `missing visual coverage for ${tag}: ${spec}`);
+    }
+  }
 });
 
 test('a disarmed visual gate is a documented bootstrap, not a silent hole', async () => {

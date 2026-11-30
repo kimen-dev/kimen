@@ -2,6 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-tour.js';
 
@@ -44,7 +45,7 @@ function mount() {
 
 const importDialog = () => page.getByRole('dialog', { name: 'Import data' });
 
-it('S1: moves the spotlight to the next target', async () => {
+it('S1: opens before hydration and moves the spotlight to the next target', async () => {
   const tour = mount();
   tour.open = true;
   await page.getByRole('button', { name: 'Next' }).click();
@@ -57,9 +58,9 @@ it('S2: Escape restores focus to the current target', async () => {
   const tour = mount();
   tour.current = 1;
   tour.open = true;
-  await expect.element(importDialog()).toHaveFocus();
+  await expectFocused(importDialog());
   await userEvent.keyboard('{Escape}');
-  await expect.element(page.getByRole('button', { name: 'Import', exact: true })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Import', exact: true }));
   await expect.element(importDialog()).not.toBeInTheDocument();
   expect(tour.open).toBe(false);
 });
@@ -172,7 +173,7 @@ it('S9: defers a sibling tour anchored inside a modal and resumes when the modal
   expect(tour.open).toBe(true);
   expect(tour.shadowRoot?.querySelector('[part="panel"]')?.matches(':popover-open')).toBe(false);
   modal.close();
-  await expect.element(panel).toHaveFocus();
+  await expectFocused(panel);
 });
 
 it('S10: dismisses the tour before its modal when Escape is pressed on the spotlighted target', async () => {
@@ -187,13 +188,13 @@ it('S10: dismisses the tour before its modal when Escape is pressed on the spotl
   tour.steps = [{ target: 'modal-target', heading: 'Tour target', body: 'Instructions' }];
   tour.open = true;
   const panel = page.getByRole('dialog', { name: 'Tour target' });
-  await expect.element(panel).toHaveFocus();
+  await expectFocused(panel);
   await target.click();
-  await expect.element(target).toHaveFocus();
+  await expectFocused(target);
   await userEvent.keyboard('{Escape}');
   await expect.element(panel).not.toBeInTheDocument();
   expect(modal.open).toBe(true);
-  await expect.element(target).toHaveFocus();
+  await expectFocused(target);
 });
 
 it('follows a transformed ancestor and advances after the live target is removed', async () => {
@@ -204,7 +205,7 @@ it('follows a transformed ancestor and advances after the live target is removed
   target.before(wrapper);
   wrapper.append(target);
   tour.open = true;
-  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toHaveFocus();
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
   expectSpotlight(tour, target);
   const before = target.getBoundingClientRect().left;
   wrapper.style.transform = 'translateX(100px)';
@@ -219,7 +220,7 @@ it('follows a transformed ancestor and advances after the live target is removed
     .toBeLessThan(0.1);
   expectSpotlight(tour, target);
   target.remove();
-  await expect.element(importDialog()).toHaveFocus();
+  await expectFocused(importDialog());
   expectSpotlight(tour, page.getByRole('button', { name: 'Import', exact: true }).element());
 });
 
@@ -236,7 +237,7 @@ it.each(['hidden', 'clipped'])('ends when the active target becomes %s', async (
   const ended = vi.fn<(event: CustomEvent<KiTourEndDetail>) => void>();
   tour.addEventListener('ki-tour-end', ended);
   tour.open = true;
-  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toHaveFocus();
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
   if (mode === 'hidden') {
     const sheet = document.createElement('style');
     sheet.textContent = '.tour-hidden { visibility: hidden }';

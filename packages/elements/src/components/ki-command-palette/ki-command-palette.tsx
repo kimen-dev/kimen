@@ -94,7 +94,7 @@ export class KiCommandPalette {
   /** Visible label in the keyboard legend for activation. */
   @Prop() runLabel = 'Run';
 
-  /** Accessible name of the close button and legend label. */
+  /** Close action and legend label. The button name also includes the Escape keycap. */
   @Prop() closeLabel = 'Close';
 
   /** Keycap label for the Escape key. */
@@ -337,6 +337,9 @@ export class KiCommandPalette {
         }}
         onKi-close={this.onDialogClose}
       >
+        <div hidden>
+          <slot />
+        </div>
         <div part="search">
           <ki-icon name="search" aria-hidden="true" size="sm" />
           <input
@@ -361,7 +364,7 @@ export class KiCommandPalette {
           <button
             type="button"
             class="close"
-            aria-label={this.closeLabel}
+            aria-label={`${this.closeLabel}, ${this.escapeLabel}`}
             onKeyDown={startKeyboardPress}
             onKeyUp={releaseKeyboardPress}
             onBlur={endKeyboardPress}
@@ -369,7 +372,7 @@ export class KiCommandPalette {
               this.open = false;
             }}
           >
-            {this.keys(this.escapeLabel)}
+            <kbd part="key">{this.escapeLabel}</kbd>
           </button>
         </div>
         <div

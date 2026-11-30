@@ -3048,7 +3048,7 @@ The search matches characters in order, even when letters are omitted. Up and Do
 ```
 
 Attributes:
-- `close-label` (string, default 'Close'): Accessible name of the close button and legend label.
+- `close-label` (string, default 'Close'): Close action and legend label. The button name also includes the Escape keycap.
 - `empty-label` (string, default 'No commands match.'): Status message shown when no commands match.
 - `escape-label` (string, default 'Esc'): Keycap label for the Escape key.
 - `heading` (string, default 'Command palette'): Accessible name of the modal.
@@ -7489,7 +7489,7 @@ Attributes:
 - `settings-label` (string, default ''): Name of the optional settings action. Omit to hide it.
 - `trigger-label` (string, default '{heading}, {count} unread'): Unread trigger label. The component replaces {heading} and {count}.
 - `unread-filter-label` (string, default 'Unread · {count}'): Visible name of the unread filter. The component replaces {count}.
-- `unread-label` (string, default '{title}, unread'): Accessible name for an unread row. The component replaces {title}.
+- `unread-label` (string, default '{title}, unread'): Accessible name for an unread row. The component replaces {title} with the visible row text.
 - `value` (string, default ''): Last selection as JSON. It uses the same fields as the selection event.
 - `view-all-label` (string, default ''): Label of the optional action for opening the full feed.
 
@@ -13242,7 +13242,7 @@ Attributes:
 - `system-label` (string, default 'System'): Accessible label of the system scheme action.
 - `theme` ("dark" | "light" | "system" | undefined): Current appearance choice. Omit to hide the theme controls.
 - `theme-label` (string, default 'Theme'): Visible and accessible label for the appearance choice group.
-- `trigger-label` (string, default 'Account: {name}'): Accessible trigger label. The component replaces {name} with the account name.
+- `trigger-label` (string, default 'Account: {name}'): Accessible trigger label. The component replaces {name} and includes any avatar initials.
 - `value` (string, default ''): Last selected action value. Writing it does not activate an action.
 - `workspace` (string, default ''): Workspace name. Omit to hide the workspace switcher action.
 

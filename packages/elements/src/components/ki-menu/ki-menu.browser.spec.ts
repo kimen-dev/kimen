@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineDivider } from '../../../dist/components/ki-divider.js';
@@ -266,7 +267,7 @@ it('S20 Tab reaches the localized clear control and Enter clears the filter', as
   await userEvent.tab();
   await userEvent.tab();
   await expectClosed(menu);
-  await expect.element(page.getByRole('textbox', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'After' }));
 });
 
 it('S20 a Tab typed in the same burst as the query reaches the clear control', async () => {
@@ -573,11 +574,11 @@ it('lets the higher surface own dismissal and keeps the lower surface usable', a
   if (!palette) throw new Error('Missing palette fixture');
   await palette.setGlobalShortcut();
   await openMenu();
-  await expect.element(action('Rename')).toHaveFocus();
+  await expectFocused(action('Rename'));
   const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
   await userEvent.keyboard(apple ? '{Meta>}k{/Meta}' : '{Control>}k{/Control}');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect.element(action('Rename')).toHaveFocus();
+  await expectFocused(action('Rename'));
   await userEvent.keyboard('{Escape}');
   await expect.element(popup()).not.toBeInTheDocument();
 });

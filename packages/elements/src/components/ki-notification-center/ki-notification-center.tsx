@@ -111,7 +111,7 @@ export class KiNotificationCenter {
   /** Visible name of the unread filter. The component replaces {count}. */
   @Prop() unreadFilterLabel = 'Unread · {count}';
 
-  /** Accessible name for an unread row. The component replaces {title}. */
+  /** Accessible name for an unread row. The component replaces {title} with the visible row text. */
   @Prop() unreadLabel = '{title}, unread';
 
   /** Text shown when the selected filter has no matches. */
@@ -341,6 +341,7 @@ export class KiNotificationCenter {
 
   private renderItem(item: KiNotificationItem) {
     const unread = this.unread(item);
+    const rowText = [item.actor, item.title, item.body, item.time].filter(Boolean).join(' ');
     return (
       <li key={item.id} part="item" data-unread={unread ? '' : undefined}>
         <button
@@ -348,7 +349,7 @@ export class KiNotificationCenter {
           class="row-action"
           part="row-action"
           tabIndex={0}
-          aria-label={unread ? this.unreadLabel.replace('{title}', () => item.title) : undefined}
+          aria-label={unread ? this.unreadLabel.replace('{title}', () => rowText) : undefined}
           onKeyDown={startKeyboardPress}
           onKeyUp={releaseKeyboardPress}
           onBlur={endKeyboardPress}
@@ -364,9 +365,9 @@ export class KiNotificationCenter {
             </ki-feature-icon>
           )}
           <span class="row-content">
-            <strong>{item.title}</strong>
-            {item.body && <span class="supporting">{item.body}</span>}
-            {item.time && <span class="timestamp">{item.time}</span>}
+            <strong>{` ${item.title}`}</strong>
+            {item.body && <span class="supporting">{` ${item.body}`}</span>}
+            {item.time && <span class="timestamp">{` ${item.time}`}</span>}
           </span>
           {unread && <span class="unread-dot" aria-hidden="true" />}
         </button>
@@ -418,6 +419,9 @@ export class KiNotificationCenter {
     const count = String(unread.length);
     return (
       <div>
+        <div hidden>
+          <slot />
+        </div>
         {!this.for && (
           <ki-icon-button
             part="trigger"

@@ -100,7 +100,7 @@
       "trigger-label": {
         "default": "'Account: {name}'",
         "deprecatedSince": null,
-        "description": "Accessible trigger label. The component replaces {name} with the account name.",
+        "description": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -574,7 +574,7 @@
       "triggerLabel": {
         "default": "'Account: {name}'",
         "deprecatedSince": null,
-        "description": "Accessible trigger label. The component replaces {name} with the account name.",
+        "description": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
         "replacement": null,
         "required": false,
         "type": "string"

@@ -129,8 +129,11 @@ export class KiTour {
   };
 
   connectedCallback(): void {
+    if (this.panel) this.syncOpen();
+  }
+
+  componentWillLoad(): void {
     this.syncOpen();
-    this.showStep();
   }
 
   componentDidRender(): void {
@@ -328,6 +331,9 @@ export class KiTour {
       .replace('{total}', String(this.resolved.length));
     return (
       <div>
+        <div hidden>
+          <slot />
+        </div>
         <div
           part="spotlight"
           popover="manual"

@@ -54,9 +54,15 @@ export function readComponentMetadata(componentRoot, tag) {
   }
   if (
     Object.hasOwn(metadata, 'visual') &&
-    (!isRecord(metadata.visual) || typeof metadata.visual.material3Dark !== 'boolean')
+    (!isRecord(metadata.visual) ||
+      (metadata.visual.coveredBy === undefined &&
+        typeof metadata.visual.material3Dark !== 'boolean') ||
+      (metadata.visual.coveredBy !== undefined &&
+        (typeof metadata.visual.coveredBy !== 'string' ||
+          !COMPONENT_TAG.test(metadata.visual.coveredBy) ||
+          Object.hasOwn(metadata.visual, 'material3Dark'))))
   ) {
-    invalid('visual.material3Dark');
+    invalid('visual');
   }
   if (
     Object.hasOwn(metadata, 'tokenNamespace') &&
