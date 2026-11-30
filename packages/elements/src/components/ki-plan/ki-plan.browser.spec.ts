@@ -75,7 +75,7 @@ it('S3: announces the new running declarative step', async () => {
   chart.state = 'running';
   await expect
     .element(page.getByRole('status', { name: 'Plan updates' }))
-    .toHaveTextContent(/Running: .*Chart/);
+    .toHaveTextContent('Running: Chart (2/2)');
 });
 
 it('S4: represents failed and skipped outcomes in words', async () => {
@@ -119,10 +119,11 @@ it('announces different running steps with the same title', async () => {
 });
 
 it('offers no approval when a proposed plan has an invalid step', async () => {
-  const plan = mount();
-  plan.steps = undefined;
+  const plan = document.createElement('ki-plan');
+  plan.heading = 'Migration';
   plan.stepsJson = '[{"text":"Validate","state":"finished"}]';
   plan.state = 'proposed';
+  fixture.append(plan);
   await expect.element(page.getByRole('region', { name: 'Migration' })).toBeVisible();
   await expect
     .element(page.getByRole('button', { name: 'Approve Migration' }))
