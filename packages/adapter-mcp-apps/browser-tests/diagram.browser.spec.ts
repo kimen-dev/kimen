@@ -1,3 +1,4 @@
+// @spec:253-ki-diagram
 import { renderUiSpec } from '@kimen/catalog';
 import { afterEach, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';

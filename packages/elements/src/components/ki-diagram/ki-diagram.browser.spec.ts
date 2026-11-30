@@ -81,6 +81,23 @@ it('S1: draws a layered flowchart with a decision, labeled branches and a return
   expect(arrows[3]?.points.numberOfItems).toBeGreaterThan(4);
 });
 
+it('S1: renders competing branch labels in separate areas of the SVG', async () => {
+  mount('flowchart LR\nA -->|Alpha| B\nA -->|Bravo| C\nD -->|Charlie| B\nD -->|Delta| C');
+  await expect.element(image()).toBeVisible();
+  const svg = image().element();
+  const bounds = ['Alpha', 'Bravo', 'Charlie', 'Delta'].map((label) =>
+    svgText(svg, label).getBBox(),
+  );
+
+  for (const [index, a] of bounds.entries()) {
+    for (const b of bounds.slice(index + 1)) {
+      expect(a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left).toBe(
+        true,
+      );
+    }
+  }
+});
+
 it('S2: draws separate lanes and orders messages in time', async () => {
   mount(sequence);
   await expect.element(image()).toBeVisible();
@@ -111,6 +128,24 @@ it('S3: paints distinct state terminals and the transition label', async () => {
   expect(inner.cy.baseVal.value).toBe(outer.cy.baseVal.value);
   expect(inner.r.baseVal.value).toBeLessThan(outer.r.baseVal.value);
   expect(getComputedStyle(start).fill).not.toBe(getComputedStyle(outer).fill);
+});
+
+it('S3: keeps a multiline self-transition label inside the SVG', async () => {
+  const word = 'WideLabelWideLabel';
+  mount(`stateDiagram-v2\nA --> A: ${`${word} `.repeat(8).trim()}`);
+  await expect.element(image()).toBeVisible();
+  const svg = image().element();
+  if (!(svg instanceof SVGSVGElement)) throw new Error('Missing SVG image');
+  const view = svg.viewBox.baseVal;
+  const lines = [...svg.querySelectorAll('text')].filter((line) => line.textContent === word);
+  expect(lines.length).toBeGreaterThan(1);
+  for (const line of lines) {
+    const box = line.getBBox();
+    expect(box.x).toBeGreaterThanOrEqual(view.x);
+    expect(box.y).toBeGreaterThanOrEqual(view.y);
+    expect(box.x + box.width).toBeLessThanOrEqual(view.x + view.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(view.y + view.height);
+  }
 });
 
 it('S4: switches to copyable source by pointer and back when view is set', async () => {
