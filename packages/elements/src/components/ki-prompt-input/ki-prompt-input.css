@@ -33,10 +33,10 @@
 }
 
 .sizer::before,
-textarea {
+textarea,
+.token-mirror {
   grid-area: 1 / 1;
   box-sizing: border-box;
-  min-block-size: min(var(--ki-prompt-input-min-height), var(--ki-prompt-input-max-height));
   max-block-size: var(--ki-prompt-input-max-height);
   padding-block: var(--ki-prompt-input-editor-padding-block);
   padding-inline: var(--ki-prompt-input-editor-padding-inline);
@@ -45,6 +45,11 @@ textarea {
   line-height: var(--ki-typography-line-height-body-2);
   white-space: break-spaces;
   overflow-wrap: anywhere;
+}
+
+.sizer::before,
+textarea {
+  min-block-size: min(var(--ki-prompt-input-min-height), var(--ki-prompt-input-max-height));
 }
 
 .sizer::before {
@@ -234,20 +239,13 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
 }
 
 .token-mirror {
-  grid-area: 1 / 1;
-  box-sizing: border-box;
   min-inline-size: 0;
-  max-block-size: var(--ki-prompt-input-max-height);
-  padding-block: var(--ki-prompt-input-editor-padding-block);
-  padding-inline: var(--ki-prompt-input-editor-padding-inline);
   overflow: hidden;
-  color: transparent;
-  font: inherit;
-  font-size: var(--ki-typography-size-body-2);
-  line-height: var(--ki-typography-line-height-body-2);
-  white-space: break-spaces;
-  overflow-wrap: anywhere;
   pointer-events: none;
+}
+
+.mirror-text {
+  visibility: hidden;
 }
 
 [part="token"] {
@@ -295,9 +293,11 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
   cursor: pointer;
 }
 
-[part="suggestion"]:hover {
-  background-color: var(--ki-menu-item-hover-bg);
-  color: var(--ki-menu-item-hover-fg);
+@media (hover: hover) {
+  [part="suggestion"]:hover {
+    background-color: var(--ki-menu-item-hover-bg);
+    color: var(--ki-menu-item-hover-fg);
+  }
 }
 
 [part="suggestion"][aria-selected="true"] {

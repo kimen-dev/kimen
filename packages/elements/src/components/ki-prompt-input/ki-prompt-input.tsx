@@ -556,18 +556,20 @@ export class KiPromptInput {
           const prefix = text.slice(end, token.start);
           end = token.end;
           return [
-            prefix,
+            <span class="mirror-text">{prefix}</span>,
             <span
               key={token.start}
               part="token"
               data-command={text[token.start] === '/' ? '' : undefined}
             >
-              {text.slice(token.start, token.end)}
+              <span class="mirror-text">{text.slice(token.start, token.end)}</span>
             </span>,
           ];
         })}
-        {text.slice(end)}
-        {'\u200b'}
+        <span class="mirror-text">
+          {text.slice(end)}
+          {'\u200b'}
+        </span>
       </div>
     );
   }
@@ -864,8 +866,8 @@ export class KiPromptInput {
             }}
             onInput={this.onInput}
             {...{
-              onCompositionStart: this.onCompositionStart,
-              onCompositionEnd: this.onCompositionEnd,
+              'on-compositionstart': this.onCompositionStart,
+              'on-compositionend': this.onCompositionEnd,
             }}
             onBlur={() => {
               this.closeSuggestions();

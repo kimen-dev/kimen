@@ -650,7 +650,7 @@ describe('prompt mentions', () => {
     const andrew = people.getByRole('option', { name: 'Andrew' });
     await expect.element(andrew).toHaveAttribute('aria-selected', 'true');
     await expect.element(editor()).toHaveAttribute('aria-activedescendant', andrew.element().id);
-    await expect.element(editor()).toHaveFocus();
+    await expect.poll(() => host.shadowRoot?.activeElement).toBe(textbox(host));
     expect(page.getByRole('combobox').query()).toBeNull();
     await expectAccessible(requiredElement('main'));
   });
@@ -701,7 +701,7 @@ describe('prompt mentions', () => {
     await userEvent.keyboard('{Escape}');
     await expect.element(listbox()).not.toBeInTheDocument();
     await expect.element(editor()).toHaveValue('@an');
-    await expect.element(editor()).toHaveFocus();
+    await expect.poll(() => host.shadowRoot?.activeElement).toBe(textbox(host));
   });
 
   it.each(['Backspace', 'Delete'])(
@@ -800,6 +800,9 @@ describe('prompt mentions', () => {
     respond([csv]);
     await expect.element(listbox()).not.toBeInTheDocument();
     expect(submit).not.toHaveBeenCalled();
+    field.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    await expect.element(listbox()).toBeVisible();
+    expect(field.value).toBe('@q');
   });
 
   it('preserves punctuation when inserting into the middle of a draft', async () => {
@@ -821,21 +824,38 @@ describe('prompt mentions', () => {
     const prefix = field.value.length;
     field.setSelectionRange(prefix, prefix);
     await userEvent.keyboard('@q{Enter}');
-    field.setSelectionRange(prefix, prefix);
+    const draft = 'בדוק compare @q3-runs.csv';
+    await expect.element(editor()).toHaveValue(draft);
+    const end = draft.length;
     const native = document.createElement('textarea');
     native.dir = 'rtl';
-    native.value = field.value;
+    native.value = draft;
+    native.style.inlineSize = getComputedStyle(field).inlineSize;
     requiredElement('main').append(native);
-    native.focus();
-    native.setSelectionRange(prefix, prefix);
-    await userEvent.keyboard('{ArrowLeft}');
-    const expected = native.selectionStart;
-    native.remove();
-    expect(expected).toBeLessThan(prefix);
-    field.focus();
-    field.setSelectionRange(prefix, prefix);
-    await userEvent.keyboard('{ArrowLeft}');
-    expect(field.selectionStart).toBe(expected);
+
+    let entersToken = false;
+    try {
+      for (const boundary of [prefix, end]) {
+        for (const key of ['{ArrowLeft}', '{ArrowRight}']) {
+          native.focus();
+          native.setSelectionRange(boundary, boundary);
+          await userEvent.keyboard(key);
+          const position = native.selectionStart;
+          const inside = prefix < position && position < end;
+          entersToken ||= inside;
+          const expected = inside ? (boundary === prefix ? end : prefix) : position;
+
+          field.focus();
+          field.setSelectionRange(boundary, boundary);
+          await userEvent.keyboard(key);
+          await expect.poll(() => field.selectionStart).toBe(expected);
+          expect(field.selectionEnd).toBe(expected);
+        }
+      }
+      expect(entersToken).toBe(true);
+    } finally {
+      native.remove();
+    }
   });
 
   it('S31 keeps native form data text-only', async () => {
