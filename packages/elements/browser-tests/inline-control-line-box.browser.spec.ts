@@ -157,6 +157,26 @@ describe.each(THEMES)('%s controls on a page with a larger font', (theme) => {
     },
   );
 
+  it.each(['', 'help-text="Choose a notification channel"'])(
+    'measures a labeled block select with attributes %j',
+    async (attributes) => {
+      await withTheme(async () => {
+        const fixture = await render(
+          `<ki-select style="display:block" label="Channel" ${attributes}></ki-select>`,
+          '18px/1.6',
+        );
+        const host = fixture.firstElementChild;
+        if (!host) throw new Error('Missing select fixture');
+        const label = findDeep(host, byPart('label'));
+        const trigger = findDeep(host, byPart('trigger'));
+        const helpHeight = attributes ? height(findDeep(host, byPart('help'))) : 0;
+
+        expect(height(label)).toBeGreaterThan(0);
+        expect(height(host)).toBeCloseTo(height(label) + height(trigger) + helpHeight, 1);
+      });
+    },
+  );
+
   it('centers a bare switch in the list end slot', async () => {
     await withTheme(async () => {
       const fixture = await render(
