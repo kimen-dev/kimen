@@ -2,7 +2,7 @@ import { Component, Element, Event, type EventEmitter, Prop, State, Watch, h } f
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import type { OverlayPlacement } from '../../utils/anchored-overlay-position';
 import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
-import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
+import { shadowFocusTarget } from '../../utils/shadow-focus';
 import { resolvePopoverFocus } from './ki-popover.focus';
 import { normalizePopoverPlacement } from './ki-popover.placement';
 
@@ -56,7 +56,7 @@ export class KiPopover {
   /** Preferred side and logical alignment. Flips when room is limited. */
   @Prop() placement: KiPopoverPlacement = 'bottom-start';
 
-  /** Visibility. Reflects activation and native dismissal. */
+  /** Visibility. Reflects activation and dismissal. */
   @Prop({ mutable: true, reflect: true }) open = false;
 
   /** Accessible name of a dialog popover. */
@@ -97,9 +97,6 @@ export class KiPopover {
   });
   private controlObserver?: MutationObserver;
   private triggerListeners: AbortController | undefined;
-  private dismissListeners: AbortController | undefined;
-  private escape: KeyboardEvent | undefined;
-  private pressedWhileOpen = false;
   private shown = false;
 
   connectedCallback(): void {
@@ -116,7 +113,6 @@ export class KiPopover {
   disconnectedCallback(): void {
     this.treeObserver.disconnect();
     this.unbindTrigger();
-    this.stopDismissTracking();
     this.shown = false;
     this.announcement = '';
     this.overlay.hide();
@@ -189,13 +185,6 @@ export class KiPopover {
     this.triggerListeners = new AbortController();
     const options = { signal: this.triggerListeners.signal };
     anchor.addEventListener('click', this.handleActivation, options);
-    anchor.addEventListener(
-      'pointerdown',
-      () => {
-        this.pressedWhileOpen = this.shown;
-      },
-      options,
-    );
     this.observeControl(anchor);
     if (anchor.localName.includes('-') && !customElements.get(anchor.localName)) {
       void customElements.whenDefined(anchor.localName).then(() => {
@@ -243,7 +232,6 @@ export class KiPopover {
     }
     this.trigger = undefined;
     this.control = undefined;
-    this.pressedWhileOpen = false;
   }
 
   private updateTrigger(): void {
@@ -256,14 +244,10 @@ export class KiPopover {
 
   private handleActivation = (event: MouseEvent): void => {
     const trigger = this.control?.element ?? this.trigger;
-    // Some engines dismiss on pointerup before delivering a click to an
-    // external trigger. That click still means close if the press began open.
-    const dismiss = this.shown || (event.detail > 0 && this.pressedWhileOpen);
-    this.pressedWhileOpen = false;
     if (event.defaultPrevented || trigger?.matches(':disabled, [aria-disabled="true"]')) {
       return;
     }
-    this.open = !dismiss;
+    this.open = !this.shown;
   };
 
   private show(): void {
@@ -275,6 +259,8 @@ export class KiPopover {
     const source = this.control?.element ?? trigger;
     this.overlay.show(popup, trigger, {
       source,
+      outsidePointer: true,
+      escape: 'bubble',
       position: anchoredOverlayPosition({
         placement: normalizePopoverPlacement(this.placement),
         offset: (panel) => Number.parseFloat(getComputedStyle(panel).scrollMarginBlockStart) || 0,
@@ -293,13 +279,15 @@ export class KiPopover {
           popup.style.setProperty('--_ki-popover-arrow-center', `${String(center)}px`);
         },
       }),
-      onDismiss: this.syncVisibility,
+      onDismiss: (reason) => {
+        if (reason === 'escape') this.overlay.hide(true);
+        this.close();
+      },
     });
     this.syncVisibility();
   }
 
   private close(): void {
-    this.escape = undefined;
     this.overlay.hide();
     this.syncVisibility();
   }
@@ -313,7 +301,6 @@ export class KiPopover {
   private syncVisibility = (): void => {
     const visible = this.popup?.matches(':popover-open') === true;
     const changed = this.shown !== visible;
-    const restore = !visible && this.escape?.defaultPrevented === false;
     this.shown = visible;
     if (this.open !== visible) {
       this.open = visible;
@@ -324,7 +311,6 @@ export class KiPopover {
     this.updateTrigger();
     this.updateAnnouncement();
     if (visible) {
-      this.trackNativeDismiss();
       if (!this.isTextToggletip) {
         const focusTarget =
           resolvePopoverFocus(this.host) ?? (this.isRichToggletip ? this.popup : undefined);
@@ -332,41 +318,10 @@ export class KiPopover {
       }
       this.kiOpen.emit();
     } else {
-      this.stopDismissTracking();
       this.overlay.hide();
-      if (restore && this.trigger?.isConnected) {
-        focusThroughShadow(this.trigger);
-      }
       this.kiClose.emit();
     }
   };
-
-  private trackNativeDismiss(): void {
-    const events = new AbortController();
-    this.dismissListeners = events;
-    const doc = this.host.ownerDocument;
-    const options = { capture: true, signal: events.signal };
-    // Let the browser dismiss the auto popover. Observe its initiating
-    // keyboard event so Escape can return focus even after a scripted open.
-    const trackEscape = (event: KeyboardEvent): void => {
-      this.escape = event.key === 'Escape' ? event : undefined;
-    };
-    doc.addEventListener('keydown', trackEscape, options);
-    doc.addEventListener('keyup', trackEscape, options);
-    doc.addEventListener(
-      'pointerdown',
-      () => {
-        this.escape = undefined;
-      },
-      options,
-    );
-  }
-
-  private stopDismissTracking(): void {
-    this.dismissListeners?.abort();
-    this.dismissListeners = undefined;
-    this.escape = undefined;
-  }
 
   render() {
     const toggletip = this.isTextToggletip;
@@ -375,7 +330,7 @@ export class KiPopover {
       <div
         class={{ popup: true, rich: this.appearance === 'rich' }}
         part="surface"
-        popover="auto"
+        popover="manual"
         role={toggletip ? 'presentation' : 'dialog'}
         aria-label={toggletip ? undefined : label || 'Popover'}
         {...(this.isRichToggletip ? { tabIndex: -1 } : {})}

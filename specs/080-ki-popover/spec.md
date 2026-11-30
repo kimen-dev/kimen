@@ -113,10 +113,10 @@ The text toggletip scenarios above describe the default appearance.
 
 ## Requirements
 
-- A button identified by `for` in the same tree toggles the native auto popover. Its expanded state tracks actual visibility. The `open` attribute and property reflect changes from the trigger, application, and native dismissal. Each visible transition emits `ki-open` or `ki-close`.
+- A button identified by `for` in the same tree toggles the top-layer popover. Its expanded state tracks actual visibility. The `open` attribute and property reflect changes from the trigger, application, and dismissal. Each visible transition emits `ki-open` or `ki-close`.
 - Placement supports top, bottom, start, and end, all with optional start/end alignment. The default is bottom-start. The shared anchored-overlay geometry handles the opposite-side flip and viewport clamping. CSS anchor positioning uses the trigger where the engine resolves the native implicit anchor.
 - Dialog content is named by `label`. Opening focuses the first available control, respecting autofocus. Native Tab traversal stays available to the page. Escape closes and restores focus to the trigger.
-- A toggletip exposes its text as a polite status update without moving focus. Native light dismissal closes both kinds.
+- A toggletip exposes its text as a polite status update without moving focus. The shared overlay stack handles outside clicks and Escape for both kinds.
 - Both themes support semantic overrides, the contrast and reduced-transparency modes, and forced colours. The surface uses token-backed padding, size, border, radius, and elevation. The optional arrow faces the trigger after a flip.
 - The public surface discovers the component in wrappers, docs, and the guarded catalog. Open and close actions report UI transitions.
 

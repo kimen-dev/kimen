@@ -18,11 +18,11 @@ export type OverlayPositioner = (
 interface AnchoredOverlayOptions {
   /** Omit to let component CSS own placement (including its sizing and flip policy). */
   position?: OverlayPositioner;
-  /** Native auto popovers use an invoker and can close independently of this session. */
+  /** Native invoker used for implicit CSS anchoring and sequential focus order. */
   source?: HTMLElement;
   /** An optional additional boundary treated as inside for outside pointer events. */
   outsidePointer?: true | Element;
-  escape?: 'bubble' | 'capture';
+  escape?: 'bubble';
   onDismiss?: (reason: DismissReason) => void;
 }
 
@@ -64,28 +64,122 @@ export function isOutsideOverlay(event: PointerEvent, boundary: Element): boolea
   return !event.composedPath().includes(boundary);
 }
 
-/** Dismiss on a bubbling pointerdown outside every supplied element boundary. */
-function watchOverlayOutsidePointer(
-  boundary: Element,
-  dismiss: () => void,
-  ...inside: Element[]
-): () => void {
-  const doc = boundary.ownerDocument;
-  function pointerDown(event: PointerEvent): void {
-    if (
-      isOutsideOverlay(event, boundary) &&
-      inside.every((element) => isOutsideOverlay(event, element))
-    ) {
-      dismiss();
+interface OverlayLayer {
+  surface: HTMLElement;
+  order: number;
+  closedRoots?: Set<ShadowRoot> | undefined;
+  trigger?: Element;
+  outsidePointer?: true | Element;
+  escape?: boolean;
+}
+
+const layers = new WeakMap<Document, OverlayLayer[]>();
+const handledPointers = new WeakSet<PointerEvent>();
+let nextOrder = 0;
+
+/** Follow slots and shadow hosts as well as ordinary parents. */
+export function* overlayAncestors(element: Element): Generator<Element> {
+  let current: Element | null = element;
+  while (current) {
+    yield current;
+    const root = current.parentNode;
+    current =
+      current.assignedSlot ??
+      current.parentElement ??
+      (root instanceof ShadowRoot ? root.host : null);
+  }
+}
+
+export function isWithinOverlay(element: Element, surface: Element): boolean {
+  for (const ancestor of overlayAncestors(element)) {
+    if (ancestor === surface) return true;
+  }
+  return false;
+}
+
+export function overlayActiveElement(doc: Document): Element | null {
+  let active = doc.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}
+
+/** Locate the active modal, including native dialogs in an open shadow tree. */
+export function activeOverlayModal(doc: Document): Element | undefined {
+  const active = overlayActiveElement(doc);
+  if (active) {
+    for (const ancestor of overlayAncestors(active)) {
+      if (ancestor.matches(':modal')) return ancestor;
     }
   }
-  doc.addEventListener('pointerdown', pointerDown);
+  const stack = layers.get(doc) ?? [];
+  for (let index = stack.length - 1; index >= 0; index--) {
+    const surface = stack[index]?.surface;
+    if (surface?.matches(':modal')) return surface;
+  }
+  return doc.querySelector(':modal') ?? undefined;
+}
+
+/** A popup's trigger remains a return target if its formerly focused row is removed. */
+export function overlayFocusFallback(element: Element): HTMLElement | undefined {
+  const stack = layers.get(element.ownerDocument) ?? [];
+  for (let index = stack.length - 1; index >= 0; index--) {
+    const layer = stack[index];
+    if (layer?.trigger instanceof HTMLElement && isWithinOverlay(element, layer.surface)) {
+      return layer.trigger;
+    }
+  }
+  return undefined;
+}
+
+function registerLayer(layer: OverlayLayer): () => void {
+  const doc = layer.surface.ownerDocument;
+  const stack = layers.get(doc) ?? [];
+  if (!layers.has(doc)) layers.set(doc, stack);
+  const index = stack.findIndex(({ order }) => order > layer.order);
+  stack.splice(index === -1 ? stack.length : index, 0, layer);
   return () => {
-    doc.removeEventListener('pointerdown', pointerDown);
+    const index = stack.indexOf(layer);
+    if (index !== -1) stack.splice(index, 1);
+    if (!stack.length) layers.delete(doc);
   };
 }
 
+/** A native modal is a boundary for dismissing any popover behind it. */
+export function registerOverlayModal(surface: HTMLDialogElement): () => void {
+  return registerLayer({ surface, order: nextOrder++ });
+}
+
+function dismissalLayer(
+  doc: Document,
+  event: PointerEvent | KeyboardEvent,
+  reason: 'outside-pointer' | 'escape',
+): OverlayLayer | undefined {
+  const modal = activeOverlayModal(doc);
+  const stack = layers.get(doc) ?? [];
+  for (let index = stack.length - 1; index >= 0; index--) {
+    const layer = stack[index];
+    if (!layer?.surface.matches(':popover-open')) continue;
+    if (modal && !isWithinOverlay(layer.surface, modal)) continue;
+    if (reason === 'escape') {
+      if (layer.escape) return layer;
+    } else {
+      const path = event.composedPath();
+      if (
+        path.includes(layer.surface) ||
+        (layer.trigger && path.includes(layer.trigger)) ||
+        (layer.outsidePointer instanceof Element && path.includes(layer.outsidePointer)) ||
+        (event.currentTarget === doc &&
+          Array.from(layer.closedRoots ?? []).some((root) => path.includes(root.host)))
+      )
+        return undefined;
+      if (layer.outsidePointer) return layer;
+    }
+  }
+  return undefined;
+}
+
 interface ActiveOverlay {
+  order: number;
   popup: HTMLElement;
   trigger: Element;
   options: AnchoredOverlayOptions;
@@ -120,6 +214,10 @@ export class AnchoredOverlay {
       this.reposition();
       return true;
     }
+    const order =
+      this.active?.popup === popup && popup.matches(':popover-open')
+        ? this.active.order
+        : nextOrder++;
     if (this.active?.popup === popup) {
       this.active.cleanup();
     } else {
@@ -127,32 +225,58 @@ export class AnchoredOverlay {
     }
 
     const events = new AbortController();
+    const listener = { signal: events.signal };
     const onDismiss = options.onDismiss;
-    const boundary = options.outsidePointer === true ? trigger : options.outsidePointer;
-    const stopOutsidePointer =
-      boundary && onDismiss
-        ? watchOverlayOutsidePointer(
-            boundary,
-            () => {
-              onDismiss('outside-pointer');
-            },
-            trigger,
-            popup,
-          )
-        : undefined;
+    const closedRoots = new Set<ShadowRoot>();
+    if (options.outsidePointer) {
+      for (const node of overlayAncestors(popup)) {
+        const root = node.getRootNode();
+        if (root instanceof ShadowRoot && root.mode === 'closed') closedRoots.add(root);
+      }
+    }
+    const layer: OverlayLayer = {
+      order,
+      closedRoots,
+      surface: popup,
+      trigger,
+      outsidePointer: options.outsidePointer,
+      escape: options.escape !== undefined,
+    };
+    const unregister = registerLayer(layer);
+
+    if (options.outsidePointer && onDismiss) {
+      const pointerDown = (event: PointerEvent): void => {
+        if (
+          !handledPointers.has(event) &&
+          dismissalLayer(doc, event, 'outside-pointer') === layer
+        ) {
+          handledPointers.add(event);
+          onDismiss('outside-pointer');
+        }
+      };
+      doc.addEventListener('pointerdown', pointerDown, listener);
+      // A closed root's listener can see the real path. The document listener
+      // treats that root's host as inside to avoid dismissing a second layer.
+      for (const root of closedRoots) {
+        root.addEventListener('pointerdown', pointerDown as EventListener, listener);
+      }
+    }
 
     if (options.escape && onDismiss) {
-      const capture = options.escape === 'capture';
       doc.addEventListener(
         'keydown',
         (event) => {
-          if (event.key === 'Escape' && (capture || !event.defaultPrevented)) {
+          if (
+            event.key === 'Escape' &&
+            !event.defaultPrevented &&
+            !event.isComposing &&
+            dismissalLayer(doc, event, 'escape') === layer
+          ) {
             event.preventDefault();
-            event.stopPropagation();
             onDismiss('escape');
           }
         },
-        { capture, signal: events.signal },
+        listener,
       );
     }
 
@@ -170,13 +294,14 @@ export class AnchoredOverlay {
     );
 
     this.active = {
+      order,
       popup,
       trigger,
       options,
       position,
       cleanup: () => {
         events.abort();
-        stopOutsidePointer?.();
+        unregister();
         position?.cleanup();
       },
     };
@@ -193,15 +318,7 @@ export class AnchoredOverlay {
     if (!active?.popup.isConnected) {
       return;
     }
-    // Native light dismissal may close the surface before its toggle event
-    // tears down this session. A queued layout update must leave it closed.
-    if (active.options.source) {
-      if (!active.popup.matches(':popover-open')) {
-        return;
-      }
-    } else {
-      setOverlayOpen(active.popup, true);
-    }
+    setOverlayOpen(active.popup, true);
     active.position?.update();
   }
 

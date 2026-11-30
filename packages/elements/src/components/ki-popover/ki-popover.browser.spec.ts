@@ -6,6 +6,8 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as definePopover } from '../../../dist/components/ki-popover.js';
 
+import { defineCustomElement as defineOverlay0 } from '../../../dist/components/ki-notification-center.js';
+
 const style = document.createElement('style');
 const fixture = document.createElement('main');
 const browserCommands = commands as unknown as {
@@ -15,6 +17,7 @@ const browserCommands = commands as unknown as {
 const search = '<label>Search <input name="search" value="status:open"></label>';
 
 beforeAll(() => {
+  defineOverlay0();
   defineButton();
   definePopover();
   style.textContent = tokensCss;
@@ -95,7 +98,7 @@ it('S1 opens beside its trigger, expands it, and reports one open', async () => 
   expect(opened).toHaveBeenCalledTimes(1);
 });
 
-it('S2 dismisses natively on an outside click', async () => {
+it('S2 dismisses on an outside click', async () => {
   const { popover, trigger } = await mount(search);
   const closed = vi.fn();
   popover.addEventListener('ki-close', closed);
@@ -271,4 +274,20 @@ it('S13 a second pointer activation closes the same popover', async () => {
   await expect.element(surface()).not.toBeVisible();
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
   expect(closed).toHaveBeenCalledTimes(1);
+});
+
+it('lets the higher surface own dismissal and keeps the lower surface usable', async () => {
+  const { trigger } = await mount(search);
+  await trigger.click();
+  await expect.element(dialog()).toBeVisible();
+  fixture.insertAdjacentHTML('beforeend', '<ki-notification-center open></ki-notification-center>');
+  const notifications = page.getByRole('dialog', { name: 'Notifications' });
+  await expect.element(notifications).toBeVisible();
+  await notifications.getByRole('radio', { name: 'Mentions' }).click();
+  expect(surface().matches(':popover-open')).toBe(true);
+  await userEvent.keyboard('{Escape}');
+  await expect.element(notifications).not.toBeInTheDocument();
+  await expect.element(dialog()).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expectTriggerFocused(trigger.element());
 });

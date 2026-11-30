@@ -6,6 +6,7 @@ import {
   hasDialogAncestor,
   isDialogCommand,
 } from '../../utils/dialog-invoker';
+import { registerOverlayModal } from '../../utils/anchored-overlay';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
@@ -141,6 +142,7 @@ export class KiDialog {
   private closeRequestInProgress = false;
   private closeEventAlreadyEmitted = false;
   private dialog: HTMLDialogElement | undefined;
+  private releaseModal: (() => void) | undefined;
   private body: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
   private backdropArmed = false;
@@ -193,6 +195,8 @@ export class KiDialog {
   }
 
   disconnectedCallback(): void {
+    this.releaseModal?.();
+    this.releaseModal = undefined;
     this.stopWatchingCompactViewport();
     this.disconnectInvokers?.();
     this.disconnectInvokers = undefined;
@@ -369,6 +373,8 @@ export class KiDialog {
     const reopened = this.dialog?.open === true;
 
     if (!reopened) {
+      this.releaseModal?.();
+      this.releaseModal = undefined;
       if (this.open) {
         this.open = false;
       }
@@ -539,6 +545,8 @@ export class KiDialog {
       // close that never happened, so the stale attribute is dropped first.
       this.dialog.removeAttribute('open');
       this.dialog.showModal();
+      this.releaseModal?.();
+      this.releaseModal = registerOverlayModal(this.dialog);
       this.observeBody();
       this.assistFocusEntry();
       return;
