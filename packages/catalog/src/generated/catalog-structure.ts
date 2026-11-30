@@ -175,7 +175,9 @@ export const catalogStructure: Catalog = {
         "transcript-label": {"type":"string","description":"","default":"Read the transcript"},
         "unmute-label": {"type":"string","description":"","default":"Unmute"}
       },
-      "slots": {},
+      "slots": {
+        "transcript": ""
+      },
       "tag": "ki-audio",
       "whenNotToUse": "",
       "whenToUse": ""
@@ -783,6 +785,7 @@ export const catalogStructure: Catalog = {
         "variant": {"type":"enum","values":["primary","secondary","surface"],"description":"","default":"secondary"}
       },
       "slots": {
+        "": "",
         "icon": ""
       },
       "tag": "ki-fab",
@@ -1021,6 +1024,7 @@ export const catalogStructure: Catalog = {
         "error-text": {"type":"string","description":""},
         "help-text": {"type":"string","description":""},
         "label": {"type":"string","description":"","required":true},
+        "label-hidden": {"type":"boolean","description":"","default":false},
         "label-hint": {"type":"string","description":""},
         "maxlength": {"type":"number","description":"","minimum":0,"maximum":2147483647},
         "minlength": {"type":"number","description":"","minimum":0,"maximum":2147483647},
@@ -1220,7 +1224,7 @@ export const catalogStructure: Catalog = {
         "count": {"type":"number","description":""},
         "count-label": {"type":"string","description":"","default":"{count} new"},
         "current": {"type":"boolean","description":"","default":false},
-        "href": {"type":"string","description":"","required":true,"format":"url"},
+        "href": {"type":"string","description":"","format":"url"},
         "icon-name": {"type":"string","description":"","required":true}
       },
       "slots": {
@@ -1317,7 +1321,11 @@ export const catalogStructure: Catalog = {
         "total": {"type":"number","description":"","minimum":0},
         "variant": {"type":"enum","values":["compact","load-more","pages"],"description":"","default":"pages"}
       },
-      "slots": {},
+      "slots": {
+        "": "",
+        "next": "",
+        "previous": ""
+      },
       "tag": "ki-pagination",
       "whenNotToUse": "",
       "whenToUse": ""
@@ -1736,7 +1744,9 @@ export const catalogStructure: Catalog = {
         "source-id": {"type":"string","description":""},
         "title": {"type":"string","description":"","required":true}
       },
-      "slots": {},
+      "slots": {
+        "": ""
+      },
       "tag": "ki-source",
       "whenNotToUse": "",
       "whenToUse": ""
