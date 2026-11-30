@@ -42,7 +42,7 @@ Feature: Play a voice note or recording
 
   # S11
   Scenario: An unsafe audio or transcript URL is rejected
-    Given "Interview" supplies player attributes with URLs that use a non-HTTP scheme
+    Given "Interview" supplies URLs with a non-HTTP scheme
     When the player appears
     Then it offers neither playback nor a transcript link to those URLs
 

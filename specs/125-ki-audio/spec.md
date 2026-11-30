@@ -53,7 +53,7 @@ Feature: Play a voice note or recording
 
   # S11
   Scenario: An unsafe audio or transcript URL is rejected
-    Given "Interview" supplies player attributes with URLs that use a non-HTTP scheme
+    Given "Interview" supplies URLs with a non-HTTP scheme
     When the player appears
     Then it offers neither playback nor a transcript link to those URLs
 
@@ -170,3 +170,14 @@ The AudioPlayer direct entry measures 4.78 kB marginal and 23.85 kB with the Ste
 The onmars panel follows the card surface. Material 3 retains its previous raised surface. The speed selector has its own rest and hover tokens.
 
 **Founder decision, 2026-11-29.** This supersedes item 4 of the 2026-11-20 design-system review for the speed control only. In onmars, the speed selector rests in the select's ink (`audio.speed-fg` aliases `ki.text.high-em`, the semantic token the select's resting ink resolves to), so it no longer turns from grey to dark on hover. The mute control keeps the quaternary neutral ink of that review item. Material 3 keeps the quaternary neutral ink for both controls (S13).
+
+## Amendment (2026-11-30)
+
+For script-free HTML, author a direct native `<a href>` in the `transcript`
+slot. The anchor supplies its own destination and accessible name and takes
+precedence over the player's transcript URL. If the anchor loses its
+destination, the player uses the transcript URL again (S14–S18).
+
+S11's URL scheme check applies to the player's `src` and `transcript-href`
+attributes. An authored transcript anchor follows native HTML navigation
+using its own `href`.
