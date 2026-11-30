@@ -1,5 +1,6 @@
 :host {
   display: block;
+  font-family: var(--ki-diagram-font-family);
 }
 
 :host([hidden]) {
@@ -15,7 +16,6 @@
   border-radius: var(--ki-diagram-radius);
   background-color: var(--ki-diagram-bg);
   color: var(--ki-diagram-fg);
-  font-family: var(--ki-diagram-font-family);
 }
 
 [part="header"] {

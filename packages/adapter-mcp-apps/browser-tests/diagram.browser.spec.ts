@@ -47,10 +47,12 @@ it.each([true, false])(
   'S13 S14: exposes host delivery only with download support (%s)',
   async (supported) => {
     const outbound: Record<string, unknown>[] = [];
+    const origin = window.location.origin;
     const receive = (event: MessageEvent<Record<string, unknown> | null>): void => {
-      if (event.source === frame?.contentWindow && event.data?.['jsonrpc'] === '2.0') {
-        outbound.push(event.data);
+      if (event.origin !== origin || event.source !== frame?.contentWindow) {
+        return;
       }
+      if (event.data?.['jsonrpc'] === '2.0') outbound.push(event.data);
     };
     window.addEventListener('message', receive);
     try {
@@ -65,7 +67,7 @@ it.each([true, false])(
       await expect.poll(() => request('ui/initialize')).toBeDefined();
       host.postMessage(
         initializeResult(1, undefined, {}, supported ? { downloadFile: {} } : {}),
-        location.origin,
+        origin,
       );
       await expect.poll(() => request('ui/notifications/initialized')).toBeDefined();
       host.postMessage(
@@ -81,7 +83,7 @@ it.each([true, false])(
             },
           },
         }),
-        location.origin,
+        origin,
       );
 
       const diagram = () => frame?.contentDocument?.querySelector('ki-diagram')?.shadowRoot;

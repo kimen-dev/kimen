@@ -86,7 +86,7 @@ it('S1: renders competing branch labels in separate areas of the SVG', async () 
   await expect.element(image()).toBeVisible();
   const svg = image().element();
   const bounds = ['Alpha', 'Bravo', 'Charlie', 'Delta'].map((label) =>
-    svgText(svg, label).getBBox(),
+    svgText(svg, label).getBoundingClientRect(),
   );
 
   for (const [index, a] of bounds.entries()) {
@@ -185,26 +185,40 @@ it('S5: ArrowRight selects source when the drawing choice has focus', async () =
   await expect.element(radio('Diagram')).toBeChecked();
   (radio('Diagram').element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(radio('Source')).toHaveFocus();
+  await expect.poll(() => radio('Source').element().matches(':focus')).toBe(true);
   await expect.element(radio('Source')).toBeChecked();
   await expect.element(page.getByRole('button', { name: 'Copy source' })).toBeVisible();
 });
 
-it('S6: names and describes each image and keeps the source control separately reachable', async () => {
-  mount();
-  mount(state, { heading: 'Archive lifecycle', description: 'Archived orders are closed.' });
+it('S6: names and describes each image and gives each source its own landmark', async () => {
+  const order = mount();
+  const archive = mount(state, {
+    heading: 'Archive lifecycle',
+    description: 'Archived orders are closed.',
+  });
   await expect.element(image()).toHaveAccessibleDescription(description);
   await expect
     .element(page.getByRole('img', { name: 'Archive lifecycle' }))
     .toHaveAccessibleDescription('Archived orders are closed.');
   await expect.element(page.getByRole('radiogroup', { name: 'Show' }).first()).toBeVisible();
   await expectAccessible(fixture);
+
+  order.view = 'source';
+  archive.view = 'source';
+  await expect
+    .element(page.getByRole('region', { name: 'Source · Order lifecycle' }))
+    .toBeVisible();
+  await expect
+    .element(page.getByRole('region', { name: 'Source · Archive lifecycle' }))
+    .toBeVisible();
+  await expectAccessible(fixture);
 });
 
 it('S7: identifies the unsupported line and keeps the original source available', async () => {
   const element = mount(invalid);
-  await expect.element(page.getByRole('alert')).toHaveTextContent('Line 3');
-  await expect.element(page.getByText('Unsupported or incomplete diagram syntax.')).toBeVisible();
+  const alert = page.getByRole('alert');
+  await expect.element(alert.getByText('Line 3', { exact: true })).toBeVisible();
+  await expect.element(alert.getByText('Unsupported or incomplete diagram syntax.')).toBeVisible();
   await expect.element(page.getByRole('button', { name: 'Copy source' })).toBeVisible();
   await expect.element(page.getByText('subgraph Unsupported')).toBeVisible();
   await withClipboard(async (writeText) => {

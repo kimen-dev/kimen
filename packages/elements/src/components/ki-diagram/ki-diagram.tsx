@@ -226,7 +226,7 @@ export class KiDiagram {
         {showSource && (
           <ki-code-block
             part="source"
-            label={this.sourceLabel}
+            label={[this.sourceLabel, heading].filter(Boolean).join(' · ')}
             copyLabel={this.copyLabel}
             copiedLabel={this.copiedLabel}
             copyErrorLabel={this.copyErrorLabel}
