@@ -182,13 +182,52 @@ describe('anchored overlay lifecycle', () => {
     expect(document.activeElement).toBe(outside);
   });
 
+  it('dismisses only the top popup on a pointerdown inside a closed shadow root', () => {
+    const lower = mount();
+    const upper = mount();
+    const host = document.createElement('div');
+    const root = host.attachShadow({ mode: 'closed' });
+    const outside = document.createElement('button');
+    root.append(upper.trigger, upper.popup, outside);
+    fixture.append(host);
+    const top = new AnchoredOverlay();
+
+    try {
+      overlay.show(lower.popup, lower.trigger, {
+        outsidePointer: true,
+        onDismiss: () => {
+          overlay.hide();
+        },
+      });
+      top.show(upper.popup, upper.trigger, {
+        outsidePointer: true,
+        onDismiss: () => {
+          top.hide();
+        },
+      });
+
+      pointerDown(upper.trigger);
+      expect(upper.popup.matches(':popover-open')).toBe(true);
+      expect(lower.popup.matches(':popover-open')).toBe(true);
+
+      pointerDown(outside);
+      expect(upper.popup.matches(':popover-open')).toBe(false);
+      expect(lower.popup.matches(':popover-open')).toBe(true);
+
+      pointerDown(outside);
+      expect(lower.popup.matches(':popover-open')).toBe(false);
+    } finally {
+      top.hide();
+    }
+  });
+
   it('returns focus to the trigger when the caller accepts Escape dismissal', () => {
     const { trigger, popup } = mount();
     const popupButton = document.createElement('button');
     popup.append(popupButton);
     const reasons: string[] = [];
     overlay.show(popup, trigger, {
-      escape: 'bubble',
+      escape: true,
       onDismiss: (reason) => {
         reasons.push(reason);
         overlay.hide(true);

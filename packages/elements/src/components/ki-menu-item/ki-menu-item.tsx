@@ -20,7 +20,7 @@ export class KiMenuItem {
   @Prop() value = '';
 
   /** Action role. A checkbox stays open. A radio selects one action within its group. */
-  @Prop() type: KiMenuItemType = 'item';
+  @Prop({ reflect: true }) type: KiMenuItemType = 'item';
 
   /** Checked state for checkbox and radio actions. */
   @Prop({ mutable: true, reflect: true }) checked = false;

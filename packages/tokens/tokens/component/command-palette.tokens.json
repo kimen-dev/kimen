@@ -1,0 +1,42 @@
+{
+  "ki": {
+    "command-palette": {
+      "panel-width": {
+        "$value": "{ki.size.surface.md}",
+        "$description": "Modal width."
+      },
+      "panel-bg": {
+        "$value": "{ki.surface.raised}",
+        "$description": "Modal surface."
+      },
+      "panel-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Modal text."
+      },
+      "search-height": {
+        "$value": "{ki.button.xl.height}",
+        "$description": "Search row height."
+      },
+      "results-max-size": {
+        "$value": "{ki.size.surface.xs}",
+        "$description": "Results height limit."
+      },
+      "option-selected-bg": {
+        "$value": "{ki.list.item.selected-bg}",
+        "$description": "Active result fill."
+      },
+      "option-selected-fg": {
+        "$value": "{ki.list.item.selected-fg}",
+        "$description": "Active result text."
+      },
+      "key-bg": {
+        "$value": "{ki.surface.s2}",
+        "$description": "Keycap fill."
+      },
+      "key-fg": {
+        "$value": "{ki.text.supporting}",
+        "$description": "Keycap text."
+      }
+    }
+  }
+}

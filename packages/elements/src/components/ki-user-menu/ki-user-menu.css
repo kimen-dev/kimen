@@ -1,0 +1,157 @@
+:host {
+  display: inline-block;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+[part="trigger"],
+[part="theme"] button {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-radius: var(--ki-button-xs-radius);
+  cursor: pointer;
+}
+
+[part="theme"] button {
+  min-inline-size: max(var(--ki-button-xs-height), var(--ki-density-target-min));
+  min-block-size: max(var(--ki-button-xs-height), var(--ki-density-target-min));
+}
+
+[part="trigger"] {
+  min-inline-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
+  min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
+  border-radius: var(--ki-button-sm-radius);
+}
+
+@media (hover: hover) {
+  [part="trigger"]:hover,
+  [part="theme"] button:hover {
+    background: var(--ki-menu-item-hover-bg);
+  }
+}
+
+[part="theme"] [aria-checked="true"] {
+  background: var(--ki-radio-selected-rest-bg);
+  color: var(--ki-radio-selected-rest-fg);
+  outline: var(--ki-focus-ring-width) solid currentcolor;
+  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+}
+
+[part="trigger"]:focus-visible,
+[part="theme"] button:focus-visible,
+[part="menu"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+[part="panel"] {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  inline-size: min(var(--ki-user-menu-panel-width), calc(100% - var(--ki-layout-spacing-md)));
+  max-block-size: calc(100% - var(--ki-layout-spacing-md));
+  overflow: auto;
+  margin: 0;
+  padding: var(--ki-layout-spacing-md);
+  scroll-margin-block: var(--ki-popover-gap);
+  border: var(--ki-menu-border-width) solid var(--ki-menu-border);
+  border-radius: var(--ki-menu-radius);
+  background: var(--ki-user-menu-panel-bg);
+  color: var(--ki-user-menu-panel-fg);
+  box-shadow: var(--ki-menu-shadow);
+  font-family: var(--ki-menu-font-family);
+  font-size: var(--ki-menu-font-size);
+  line-height: var(--ki-typography-line-height-para);
+}
+
+::slotted(:not(ki-menu-item)),
+::slotted(ki-menu-item[type]:not([type="item"])) {
+  display: none;
+}
+
+[part="identity"] {
+  display: flex;
+  align-items: center;
+  gap: var(--ki-layout-spacing-xl);
+  padding: var(--ki-layout-spacing-md);
+}
+
+.identity-text {
+  min-inline-size: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.email {
+  color: var(--ki-text-med-em);
+  font-size: var(--ki-typography-size-caption-1);
+}
+
+[part="theme"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ki-layout-spacing-xs);
+  margin-block: var(--ki-layout-spacing-xs);
+  padding: var(--ki-layout-spacing-xs) var(--ki-layout-spacing-md);
+  border-block: var(--ki-menu-border-width) solid var(--ki-menu-border);
+}
+
+[part="theme"] span {
+  flex: 1;
+  margin-inline-end: var(--ki-layout-spacing-md);
+}
+
+[part="sign-out"] {
+  margin-block-start: var(--ki-layout-spacing-xs);
+  padding-block-start: var(--ki-layout-spacing-xs);
+  border-block-start: var(--ki-menu-border-width) solid var(--ki-menu-border);
+}
+
+.workspace-icon {
+  float: inline-end;
+}
+
+[part="trigger"]:is(:active, [data-ki-pressed]),
+[part="theme"] button:is(:active, [data-ki-pressed]) {
+  background: var(--ki-button-quaternary-neutral-active-bg);
+}
+
+@media (hover: hover) {
+  [part="theme"] [aria-checked="true"]:hover {
+    background: var(--ki-radio-selected-hover-bg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="trigger"],
+  [part="theme"] button {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  [part="trigger"]:is(:active, [data-ki-pressed]),
+  [part="theme"] button:is(:active, [data-ki-pressed]) {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
+}
+
+@media (forced-colors: active) {
+  [part="theme"] [aria-checked="true"] {
+    outline: var(--ki-focus-ring-width) solid Highlight;
+    outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  }
+}

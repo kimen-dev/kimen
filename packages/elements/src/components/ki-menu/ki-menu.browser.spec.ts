@@ -10,6 +10,8 @@ import { defineCustomElement as defineGroup } from '../../../dist/components/ki-
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-menu-item.js';
 import { defineCustomElement as defineMenu } from '../../../dist/components/ki-menu.js';
 
+import { defineCustomElement as defineOverlay0 } from '../../../dist/components/ki-command-palette.js';
+
 const style = document.createElement('style');
 const fixture = document.createElement('main');
 const trigger = () => page.getByRole('button', { name: 'Actions' });
@@ -24,6 +26,7 @@ const browserCommands = commands as unknown as {
 };
 
 beforeAll(() => {
+  defineOverlay0();
   defineButton();
   defineDivider();
   defineGroup();
@@ -561,4 +564,20 @@ it('S18 the menu themes action, shortcut, filter and group label backgrounds', a
   } finally {
     await browserCommands.emulateReducedMotion(null);
   }
+});
+
+it('lets the higher surface own dismissal and keeps the lower surface usable', async () => {
+  mount();
+  fixture.insertAdjacentHTML('beforeend', '<ki-command-palette></ki-command-palette>');
+  const palette = fixture.querySelector('ki-command-palette');
+  if (!palette) throw new Error('Missing palette fixture');
+  await palette.setGlobalShortcut();
+  await openMenu();
+  await expect.element(action('Rename')).toHaveFocus();
+  const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  await userEvent.keyboard(apple ? '{Meta>}k{/Meta}' : '{Control>}k{/Control}');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect.element(action('Rename')).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(popup()).not.toBeInTheDocument();
 });

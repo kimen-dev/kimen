@@ -77,13 +77,13 @@ methods, CSS custom properties and examples.
 - [ki-code-block](https://kimen.dev/llms/ki-code-block.md): display a multiline example, generated code or a tool result that readers should be able to inspect and copy.
 - [ki-code-input](https://kimen.dev/llms/ki-code-input.md): Collect a one-time code of four to eight characters for sign-in or verification.
 - [ki-combobox](https://kimen.dev/llms/ki-combobox.md): choose from a long list of options, let people search an option source, or allow multiple selections that remain visible as tags.
+- [ki-command](https://kimen.dev/llms/ki-command.md): Declare commands as children of ki-command-palette in HTML or a guarded spec.
+- [ki-command-palette](https://kimen.dev/llms/ki-command-palette.md): Search and run actions or jump to destinations from one place.
 - [ki-confirmation](https://kimen.dev/llms/ki-confirmation.md): Show the exact action and the details a person needs before granting permission.
 - [ki-conversation](https://kimen.dev/llms/ki-conversation.md): Display chronological user, assistant and event messages.
 - [ki-copy-button](https://kimen.dev/llms/ki-copy-button.md): let a person copy a link, identifier, token or code sample.
 - [ki-counter](https://kimen.dev/llms/ki-counter.md): mark unread or pending items on a trigger, or presence on an avatar.
 - [ki-date-picker](https://kimen.dev/llms/ki-date-picker.md): Choose a nearby date or date range when the weekday matters, such as a booking, a deadline or a schedule.
-- [ki-description](https://kimen.dev/llms/ki-description.md): place a name and a text or rich value inside ki-description-list.
-- [ki-description-list](https://kimen.dev/llms/ki-description-list.md): present details of one deployment, invoice, person or tool call.
 - [ki-details](https://kimen.dev/llms/ki-details.md): reveal a short explanation, FAQ answer, settings section or tool output on demand.
 - [ki-dialog](https://kimen.dev/llms/ki-dialog.md): destructive confirmations, blocking choices, and brief critical input that must be resolved before returning to the page.
 - [ki-divider](https://kimen.dev/llms/ki-divider.md): visually separate adjacent content when spacing alone is not enough: grouped settings sections, toolbar action groups, distinct regions inside a card — horizontal between stacked content, vertical between side-by-side content.
@@ -102,7 +102,6 @@ methods, CSS custom properties and examples.
 - [ki-image](https://kimen.dev/llms/ki-image.md): to show a photo, illustration, or diagram with a predictable layout.
 - [ki-indicator](https://kimen.dev/llms/ki-indicator.md): show the current position within a bounded, sequential set of peer views whose navigation lives elsewhere: carousel slides, unlabeled onboarding steps, gallery pages.
 - [ki-input](https://kimen.dev/llms/ki-input.md): collect one line of free text from a person, always with a visible `label`; choose the `type` and `autocomplete` that match the entry purpose.
-- [ki-kbd](https://kimen.dev/llms/ki-kbd.md): name shortcuts in instructions, menus or tooltips.
 - [ki-link](https://kimen.dev/llms/ki-link.md): navigate to a page, section, or resource.
 - [ki-list](https://kimen.dev/llms/ki-list.md): settings, contacts, results, navigation or visible choices composed from primary text, supporting text and optional media.
 - [ki-list-item](https://kimen.dev/llms/ki-list-item.md): as a direct child of `ki-list`, for a static entry, link, selection option, or a settings row with one control.
@@ -114,9 +113,10 @@ methods, CSS custom properties and examples.
 - [ki-mobile-nav](https://kimen.dev/llms/ki-mobile-nav.md): Place after the main content of a narrow layout.
 - [ki-mobile-nav-item](https://kimen.dev/llms/ki-mobile-nav-item.md): Place directly in ki-mobile-nav.
 - [ki-note](https://kimen.dev/llms/ki-note.md): Add a short constraint, tip or consequence next to the content it explains.
+- [ki-notification](https://kimen.dev/llms/ki-notification.md): Declare notification rows in HTML or a guarded spec.
+- [ki-notification-center](https://kimen.dev/llms/ki-notification-center.md): Collect mentions and recent activity for later review.
 - [ki-number-input](https://kimen.dev/llms/ki-number-input.md): Collect a number like a quantity, amount, or limit.
 - [ki-option](https://kimen.dev/llms/ki-option.md): declare one choice inside a `ki-select` or `ki-combobox`; its text is the human-facing label and its `value` is the submitted value.
-- [ki-page-header](https://kimen.dev/llms/ki-page-header.md): give a page a consistent heading and place for navigation and actions.
 - [ki-pagination](https://kimen.dev/llms/ki-pagination.md): paged tables, search results or long lists.
 - [ki-popover](https://kimen.dev/llms/ki-popover.md): Show filters, details, a small form, or an explanation opened by click.
 - [ki-progress](https://kimen.dev/llms/ki-progress.md): communicate advancement of an ongoing task such as upload, download, installation or multi-step processing.
@@ -133,7 +133,6 @@ methods, CSS custom properties and examples.
 - [ki-segment](https://kimen.dev/llms/ki-segment.md): offer one mutually exclusive choice with text or a named icon.
 - [ki-segmented-control](https://kimen.dev/llms/ki-segmented-control.md): apply a chart range, view mode, or another immediate setting.
 - [ki-select](https://kimen.dev/llms/ki-select.md): choose exactly one value from a known closed list, especially when there are roughly five or more choices or space is limited.
-- [ki-show-more](https://kimen.dev/llms/ki-show-more.md): preview long answers, notes or tool output until the reader asks for more.
 - [ki-sidebar](https://kimen.dev/llms/ki-sidebar.md): navigate more than five top-level destinations or organize application destinations in named groups.
 - [ki-sidebar-group](https://kimen.dev/llms/ki-sidebar-group.md): give related sidebar destinations a common heading.
 - [ki-sidebar-item](https://kimen.dev/llms/ki-sidebar-item.md): link to a named destination in ki-sidebar or ki-sidebar-group.
@@ -142,7 +141,6 @@ methods, CSS custom properties and examples.
 - [ki-source](https://kimen.dev/llms/ki-source.md): As a direct child of `ki-sources`.
 - [ki-sources](https://kimen.dev/llms/ki-sources.md): To show the evidence behind an answer.
 - [ki-spinner](https://kimen.dev/llms/ki-spinner.md): show brief inline activity such as saving a change or running a tool.
-- [ki-split-panel](https://kimen.dev/llms/ki-split-panel.md): let a reader balance a list and detail view or an editor and preview.
 - [ki-stack](https://kimen.dev/llms/ki-stack.md): keep the same spacing in hand-written and generated layouts.
 - [ki-stat](https://kimen.dev/llms/ki-stat.md): Summarize one numeric metric in a dashboard or report.
 - [ki-status](https://kimen.dev/llms/ki-status.md): mark a state with minimal footprint adjacent to (or overlaid on) the item it describes: presence on an avatar, health of a service list entry, connection state in a toolbar.
@@ -161,13 +159,15 @@ methods, CSS custom properties and examples.
 - [ki-timeline-item](https://kimen.dev/llms/ki-timeline-item.md): describe an activity, audit, or run event inside a ki-timeline.
 - [ki-toast](https://kimen.dev/llms/ki-toast.md): confirm an action that happened elsewhere on screen ("Changes saved", "Link copied"), report a background result ("Export ready"), or offer a quick undo.
 - [ki-toaster](https://kimen.dev/llms/ki-toaster.md): once per page (or once inside a modal `ki-dialog`), as the place every `ki-toast` of the application appears in: append toasts to it, or call `show()`.
-- [ki-toc](https://kimen.dev/llms/ki-toc.md): help readers jump through a report, guide or long article.
 - [ki-tool-call](https://kimen.dev/llms/ki-tool-call.md): show which tool ran, its state and duration, and let the reader inspect the supplied input, output or error.
 - [ki-toolbar](https://kimen.dev/llms/ki-toolbar.md): group a small set of related page actions, such as text formatting or the commands on a compact message screen.
 - [ki-tooltip](https://kimen.dev/llms/ki-tooltip.md): add a brief clarifying hint for an icon-only, abbreviated, or otherwise ambiguous control when the same information is discoverable elsewhere in the interface.
 - [ki-top-nav](https://kimen.dev/llms/ki-top-nav.md): group a brand, up to five primary sections and global controls, or set a screen title, leading control and screen actions in app-bar mode.
+- [ki-tour](https://kimen.dev/llms/ki-tour.md): Introduce a short sequence of features in place.
+- [ki-tour-step](https://kimen.dev/llms/ki-tour-step.md): Point a ki-tour step at an element with an ID in the same tree.
 - [ki-tree](https://kimen.dev/llms/ki-tree.md): browse nested files, categories or an outline, select items in a hierarchy, or navigate through linked destinations.
 - [ki-tree-item](https://kimen.dev/llms/ki-tree-item.md): label a file, category or destination in a hierarchy.
+- [ki-user-menu](https://kimen.dev/llms/ki-user-menu.md): Offer a signed-in identity, workspace, scheme choices, and account actions.
 - [ki-video](https://kimen.dev/llms/ki-video.md): playable content the person deliberately chooses to watch — product tours, talks, tutorials, announcements — presented as a poster with one play control.
 
 ## Generative UI

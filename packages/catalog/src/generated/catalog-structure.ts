@@ -559,6 +559,50 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-command": {
+      "description": "",
+      "events": {},
+      "props": {
+        "group": {"type":"string","description":"","default":""},
+        "icon-name": {"type":"string","description":"","default":""},
+        "shortcut": {"type":"string","description":"","default":""},
+        "value": {"type":"string","description":"","default":"","required":true}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-command",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-command-palette": {
+      "description": "",
+      "activationEvent": "ki-command",
+      "events": {
+        "ki-command": ""
+      },
+      "props": {
+        "close-label": {"type":"string","description":"","default":"Close"},
+        "empty-label": {"type":"string","description":"","default":"No commands match."},
+        "escape-label": {"type":"string","description":"","default":"Esc"},
+        "heading": {"type":"string","description":"","default":"Command palette"},
+        "move-label": {"type":"string","description":"","default":"Move"},
+        "open": {"type":"boolean","description":"","default":false},
+        "placeholder": {"type":"string","description":"","default":"Type a command or search…"},
+        "recent-label": {"type":"string","description":"","default":"Recent"},
+        "results-label": {"type":"string","description":"","default":"Commands"},
+        "run-label": {"type":"string","description":"","default":"Run"},
+        "search-label": {"type":"string","description":"","default":"Command"},
+        "shortcut": {"type":"string","description":"","default":"Mod+K"},
+        "value": {"type":"string","description":"","default":""}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-command-palette",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-confirmation": {
       "description": "",
       "events": {
@@ -670,34 +714,6 @@ export const catalogStructure: Catalog = {
       },
       "slots": {},
       "tag": "ki-date-picker",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-description": {
-      "description": "",
-      "events": {},
-      "props": {
-        "name": {"type":"string","description":"","default":"","required":true}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-description",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-description-list": {
-      "description": "",
-      "events": {},
-      "props": {
-        "density": {"type":"enum","values":["compact","default"],"description":"","default":"default"},
-        "label": {"type":"string","description":"","default":"","required":true},
-        "layout": {"type":"enum","values":["columns","rows"],"description":"","default":"rows"}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-description-list",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1074,26 +1090,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-kbd": {
-      "description": "",
-      "events": {},
-      "props": {
-        "alt-label": {"type":"string","description":"","default":"Alt"},
-        "command-label": {"type":"string","description":"","default":"Command"},
-        "control-label": {"type":"string","description":"","default":"Control"},
-        "enter-label": {"type":"string","description":"","default":"Enter"},
-        "escape-label": {"type":"string","description":"","default":"Escape"},
-        "keys": {"type":"string","description":"","default":"","required":true},
-        "meta-label": {"type":"string","description":"","default":"Meta"},
-        "option-label": {"type":"string","description":"","default":"Option"},
-        "shift-label": {"type":"string","description":"","default":"Shift"},
-        "size": {"type":"enum","values":["md","sm"],"description":"","default":"md"}
-      },
-      "slots": {},
-      "tag": "ki-kbd",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-link": {
       "description": "",
       "events": {},
@@ -1298,6 +1294,58 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-notification": {
+      "description": "",
+      "events": {},
+      "props": {
+        "action-label": {"type":"string","description":"","default":""},
+        "actor": {"type":"string","description":"","default":""},
+        "group": {"type":"string","description":"","default":""},
+        "heading": {"type":"string","description":"","default":"","required":true},
+        "icon-name": {"type":"string","description":"","default":""},
+        "mention": {"type":"boolean","description":"","default":false},
+        "read": {"type":"boolean","description":"","default":false},
+        "time": {"type":"string","description":"","default":""},
+        "value": {"type":"string","description":"","default":"","required":true}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-notification",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-notification-center": {
+      "description": "",
+      "activationEvent": "ki-select",
+      "events": {
+        "ki-select": ""
+      },
+      "props": {
+        "all-label": {"type":"string","description":"","default":"All"},
+        "empty-label": {"type":"string","description":"","default":"No notifications."},
+        "filter": {"type":"enum","values":["all","mentions","unread"],"description":"","default":"all"},
+        "filter-label": {"type":"string","description":"","default":"Show notifications"},
+        "for": {"type":"string","description":"","format":"idref"},
+        "heading": {"type":"string","description":"","default":"Notifications"},
+        "mark-all-label": {"type":"string","description":"","default":"Mark all as read"},
+        "marked-label": {"type":"string","description":"","default":"Notifications marked as read: {count}."},
+        "mentions-label": {"type":"string","description":"","default":"Mentions"},
+        "open": {"type":"boolean","description":"","default":false},
+        "settings-label": {"type":"string","description":"","default":""},
+        "trigger-label": {"type":"string","description":"","default":"{heading}, {count} unread"},
+        "unread-filter-label": {"type":"string","description":"","default":"Unread · {count}"},
+        "unread-label": {"type":"string","description":"","default":"{title}, unread"},
+        "value": {"type":"string","description":"","default":""},
+        "view-all-label": {"type":"string","description":"","default":""}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-notification-center",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-number-input": {
       "description": "",
       "events": {
@@ -1342,24 +1390,6 @@ export const catalogStructure: Catalog = {
         "start": ""
       },
       "tag": "ki-option",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-page-header": {
-      "description": "",
-      "events": {},
-      "props": {
-        "description": {"type":"string","description":""},
-        "heading": {"type":"string","description":"","default":"","required":true},
-        "heading-level": {"type":"enum","values":["1","2","3"],"description":"","default":"1"}
-      },
-      "slots": {
-        "actions": "",
-        "breadcrumb": "",
-        "meta": "",
-        "tabs": ""
-      },
-      "tag": "ki-page-header",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1705,27 +1735,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-show-more": {
-      "description": "",
-      "events": {
-        "ki-toggle": ""
-      },
-      "props": {
-        "all-lines-label": {"type":"string","description":"","default":"Show all {count} lines"},
-        "code-preview-label": {"type":"string","description":"","default":"Code preview"},
-        "less-label": {"type":"string","description":"","default":"Show less"},
-        "lines": {"type":"number","description":""},
-        "more-label": {"type":"string","description":"","default":"Show more"},
-        "open": {"type":"boolean","description":"","default":false},
-        "variant": {"type":"enum","values":["code","text"],"description":"","default":"text"}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-show-more",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-sidebar": {
       "description": "",
       "events": {
@@ -1864,39 +1873,6 @@ export const catalogStructure: Catalog = {
       },
       "slots": {},
       "tag": "ki-spinner",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-split-panel": {
-      "description": "",
-      "events": {
-        "ki-resize": ""
-      },
-      "props": {
-        "collapse-end-label": {"type":"string","description":"","default":"Collapse end pane"},
-        "collapse-start-label": {"type":"string","description":"","default":"Collapse start pane"},
-        "collapsed": {"type":"boolean","description":"","default":false},
-        "end-collapsed": {"type":"boolean","description":"","default":false},
-        "handle-label": {"type":"string","description":"","default":"Resize panels"},
-        "max": {"type":"number","description":"","default":80},
-        "maximum-label": {"type":"string","description":"","default":"Maximum"},
-        "menu-label": {"type":"string","description":"","default":"Resize options"},
-        "min": {"type":"number","description":"","default":20},
-        "minimum-label": {"type":"string","description":"","default":"Minimum"},
-        "orientation": {"type":"enum","values":["horizontal","vertical"],"description":"","default":"horizontal"},
-        "position": {"type":"number","description":"","default":40},
-        "position-25-label": {"type":"string","description":"","default":"25%"},
-        "position-50-label": {"type":"string","description":"","default":"50%"},
-        "position-75-label": {"type":"string","description":"","default":"75%"},
-        "restore-end-label": {"type":"string","description":"","default":"Restore end pane"},
-        "restore-start-label": {"type":"string","description":"","default":"Restore start pane"}
-      },
-      "slots": {
-        "": "",
-        "end": "",
-        "start": ""
-      },
-      "tag": "ki-split-panel",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -2332,6 +2308,45 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-tour": {
+      "description": "",
+      "activationEvent": "ki-tour-end",
+      "events": {
+        "ki-step-change": "",
+        "ki-tour-end": ""
+      },
+      "props": {
+        "back-label": {"type":"string","description":"","default":"Back"},
+        "current": {"type":"number","description":"","default":0},
+        "finish-label": {"type":"string","description":"","default":"Finish"},
+        "indicator-label": {"type":"string","description":"","default":"Tour progress"},
+        "next-label": {"type":"string","description":"","default":"Next"},
+        "open": {"type":"boolean","description":"","default":false},
+        "progress-label": {"type":"string","description":"","default":"Step {step} of {total}"},
+        "skip-label": {"type":"string","description":"","default":"Skip tour"},
+        "value": {"type":"string","description":"","default":""}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-tour",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-tour-step": {
+      "description": "",
+      "events": {},
+      "props": {
+        "for": {"type":"string","description":"","default":"","required":true,"format":"idref"},
+        "heading": {"type":"string","description":"","default":"","required":true}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-tour-step",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-tree": {
       "description": "",
       "events": {
@@ -2368,6 +2383,36 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-tree-item",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-user-menu": {
+      "description": "",
+      "activationEvent": "ki-select",
+      "events": {
+        "ki-select": ""
+      },
+      "props": {
+        "avatar-initials": {"type":"string","description":""},
+        "avatar-src": {"type":"string","description":"","format":"url"},
+        "dark-label": {"type":"string","description":"","default":"Dark"},
+        "email": {"type":"string","description":"","default":""},
+        "light-label": {"type":"string","description":"","default":"Light"},
+        "menu-label": {"type":"string","description":"","default":"Account"},
+        "name": {"type":"string","description":"","default":"","required":true},
+        "open": {"type":"boolean","description":"","default":false},
+        "sign-out-label": {"type":"string","description":"","default":"Sign out"},
+        "system-label": {"type":"string","description":"","default":"System"},
+        "theme": {"type":"enum","values":["dark","light","system"],"description":""},
+        "theme-label": {"type":"string","description":"","default":"Theme"},
+        "trigger-label": {"type":"string","description":"","default":"Account: {name}"},
+        "value": {"type":"string","description":"","default":""},
+        "workspace": {"type":"string","description":"","default":""}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-user-menu",
       "whenNotToUse": "",
       "whenToUse": ""
     },

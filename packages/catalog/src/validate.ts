@@ -1121,6 +1121,30 @@ function displayChildViolation(
   return null;
 }
 
+const overlayChildren: Readonly<Record<string, string>> = {
+  'ki-command-palette': 'ki-command',
+  'ki-user-menu': 'ki-menu-item',
+  'ki-notification-center': 'ki-notification',
+  'ki-tour': 'ki-tour-step',
+};
+
+function overlayChildViolation(parent: string, child: UiSpecNode | string): string | null {
+  const allowed = ownEntry(overlayChildren, parent);
+  if (!allowed) {
+    return parent === 'ki-command' && typeof child !== 'string'
+      ? 'ki-command accepts only plain text'
+      : null;
+  }
+  if (typeof child === 'string') {
+    return child.trim() ? `${parent} accepts only direct ${allowed} children` : null;
+  }
+  if (child.component !== allowed) return `${parent} accepts only direct ${allowed} children`;
+  const type = ownEntry(child.props, 'type');
+  return parent === 'ki-user-menu' && type !== undefined && type !== 'item'
+    ? 'ki-user-menu accepts only plain ki-menu-item actions'
+    : null;
+}
+
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
   const { entries, issues, scope } = context;
   checkId(node, path, scope.ids, issues);
@@ -1175,6 +1199,16 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
       }
     }
   }
+  if (
+    node.component === 'ki-command' &&
+    !ownEntry(node.slots, '')?.some((child) => typeof child === 'string' && child.trim())
+  ) {
+    issues.push({
+      code: 'invalid-child',
+      message: 'ki-command requires nonblank default-slot text',
+      path: `${path}.slots.`,
+    });
+  }
   checkAction(node, entry, path, context);
   checkCollect(node, entry, path, context);
   // Below a cell, at any depth, no table sits: tables never nest (158 D3).
@@ -1198,9 +1232,10 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
       const childPath = `${path}.slots.${slotName}[${String(index)}]`;
       if (typeof child === 'string') {
         const textual =
-          node.component === 'ki-description-list'
+          overlayChildViolation(node.component, child) ??
+          (node.component === 'ki-description-list'
             ? displayChildViolation(node, 'text', childContext)
-            : textViolation(node.component);
+            : textViolation(node.component));
         if (textual !== null) {
           issues.push({ code: 'invalid-child', message: textual, path: childPath });
         }
@@ -1208,6 +1243,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
       }
       const misplaced =
         displayChildViolation(node, child.component, childContext) ??
+        overlayChildViolation(node.component, child) ??
         contentModelViolation(node.component, child.component, previous) ??
         (childContext.insideCell === true ? belowCellViolation(child.component) : null);
       if (misplaced === null) {

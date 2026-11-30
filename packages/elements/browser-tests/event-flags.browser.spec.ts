@@ -418,6 +418,17 @@ const emitters: readonly EventCase[] = [
     }),
   ),
   {
+    tag: 'ki-command-palette',
+    type: 'ki-command',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-command-palette open><ki-command value="deploy">Deploy</ki-command></ki-command-palette>',
+      );
+      await page.getByRole('option', { name: 'Deploy' }).click();
+    },
+  },
+  {
     tag: 'ki-combobox',
     type: 'ki-input',
     flags: notice,
@@ -715,6 +726,17 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-notification-center',
+    type: 'ki-select',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-notification-center open><ki-notification value="deploy" heading="Deploy failed" read></ki-notification></ki-notification-center>',
+      );
+      await button('Deploy failed').click();
+    },
+  },
+  {
     tag: 'ki-pagination',
     type: 'ki-load-more',
     flags: notice,
@@ -963,6 +985,34 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-tour',
+    type: 'ki-step-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<button type="button" id="tour-first">Create</button>' +
+          '<button type="button" id="tour-second">Import</button>' +
+          '<ki-tour><ki-tour-step for="tour-first" heading="Create a run"></ki-tour-step>' +
+          '<ki-tour-step for="tour-second" heading="Import data"></ki-tour-step></ki-tour>',
+      );
+      element('ki-tour').setAttribute('open', '');
+      await button('Next').click();
+    },
+  },
+  {
+    tag: 'ki-tour',
+    type: 'ki-tour-end',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<button type="button" id="tour-first">Create</button>' +
+          '<ki-tour><ki-tour-step for="tour-first" heading="Create a run"></ki-tour-step></ki-tour>',
+      );
+      element('ki-tour').setAttribute('open', '');
+      await button('Skip tour').click();
+    },
+  },
+  {
     tag: 'ki-tree',
     type: 'ki-selection-change',
     flags: notice,
@@ -998,6 +1048,16 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       await mount('<ki-tree label="Files"><ki-tree-item lazy>Tokens</ki-tree-item></ki-tree>');
       await clickDisclosure('ki-tree-item');
+    },
+  },
+  {
+    tag: 'ki-user-menu',
+    type: 'ki-select',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-user-menu name="Mars"></ki-user-menu>');
+      await button('Account: Mars').click();
+      await page.getByRole('menuitem', { name: 'Sign out' }).click();
     },
   },
 ];

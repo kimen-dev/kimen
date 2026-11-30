@@ -1,0 +1,120 @@
+{
+  "component": {
+    "attributes": {
+      "group": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional group name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "icon-name": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional registered icon name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "shortcut": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Display-only shortcut, such as Mod+K.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Stable identifier reported when this command runs.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An authored command for a command palette.",
+    "events": {},
+    "methods": {},
+    "parts": {},
+    "properties": {
+      "group": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional group name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "iconName": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional registered icon name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "shortcut": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Display-only shortcut, such as Mod+K.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Stable identifier reported when this command runs.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plain text command name.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-command.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-command.d.ts",
+    "symbols": {
+      "KiCommand": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiCommand extends Components.KiCommand, HTMLElement {\n}\nexport const KiCommand: {\n    prototype: KiCommand;\n    new (): KiCommand;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-command.js"
+  }
+}

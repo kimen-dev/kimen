@@ -12,6 +12,17 @@ export function normalizeDocs(docs, options = {}) {
   const normalized = JSON.parse(JSON.stringify(docs));
   delete normalized.timestamp;
 
+  // The compiler inserts type references in discovery order. Canonicalize
+  // the dictionary so a clean build and an incremental build emit the same bytes.
+  const typeLibrary = normalized.typeLibrary;
+  if (typeLibrary) {
+    normalized.typeLibrary = Object.fromEntries(
+      Object.keys(typeLibrary)
+        .sort()
+        .map((key) => [key, typeLibrary[key]]),
+    );
+  }
+
   for (const component of normalized.components ?? []) {
     for (const key of ['filePath', 'dirPath', 'readmePath', 'usagesDir']) {
       if (component[key]) {

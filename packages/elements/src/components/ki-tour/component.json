@@ -1,0 +1,47 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "budgetGroup": {
+    "members": ["ki-tour", "ki-tour-step"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 11297,
+      "gzip": 2609,
+      "brotli": 1786
+    },
+    "mcpAppsData": {
+      "raw": 207,
+      "gzip": 57,
+      "brotli": 55
+    },
+    "mcpAppsForm": {
+      "raw": 207,
+      "gzip": 56
+    },
+    "mcpServer": {
+      "raw": 15952,
+      "gzip": 2835,
+      "brotli": 2496
+    },
+    "genuiHost": {
+      "raw": 984,
+      "gzip": 134,
+      "brotli": 107
+    },
+    "tokenStylesheets": {
+      "onmars": 19
+    },
+    "marginal": {
+      "brotli": 10806
+    },
+    "worstCase": {
+      "brotli": 17143
+    }
+  }
+}

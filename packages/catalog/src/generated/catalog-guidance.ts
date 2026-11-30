@@ -445,6 +445,47 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "use a select-only control for a short closed set or a plain\ntext field for unrestricted input with no choices.",
     "whenToUse": "choose from a long list of options, let people search an option\nsource, or allow multiple selections that remain visible as tags."
   },
+  "ki-command": {
+    "description": "An authored command for a command palette.",
+    "events": {},
+    "props": {
+      "group": "Optional group name.",
+      "icon-name": "Optional registered icon name.",
+      "shortcut": "Display-only shortcut, such as Mod+K.",
+      "value": "Stable identifier reported when this command runs."
+    },
+    "slots": {
+      "": "Plain text command name."
+    },
+    "whenNotToUse": "Standalone actions or navigation links.",
+    "whenToUse": "Declare commands as children of ki-command-palette in HTML or a guarded spec."
+  },
+  "ki-command-palette": {
+    "description": "A modal keyboard entry point to application commands.",
+    "events": {
+      "ki-command": "Reports the selected command after the native modal closes and focus returns."
+    },
+    "props": {
+      "close-label": "Accessible name of the close button and legend label.",
+      "empty-label": "Status message shown when no commands match.",
+      "escape-label": "Keycap label for the Escape key.",
+      "heading": "Accessible name of the modal.",
+      "move-label": "Visible label in the keyboard legend for movement.",
+      "open": "Opens the native modal and focuses the search field.",
+      "placeholder": "Query field placeholder.",
+      "recent-label": "Heading above recently used commands.",
+      "results-label": "Accessible name of the listbox.",
+      "run-label": "Visible label in the keyboard legend for activation.",
+      "search-label": "Accessible name of the command search field.",
+      "shortcut": "Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.",
+      "value": "Last command identifier. Writing it does not run a command."
+    },
+    "slots": {
+      "": "ki-command declarations when the commands property is omitted."
+    },
+    "whenNotToUse": "Search content or list actions for one object.",
+    "whenToUse": "Search and run actions or jump to destinations from one place."
+  },
   "ki-confirmation": {
     "description": "An inline prompt for a decision about a proposed assistant action.",
     "events": {
@@ -553,32 +594,6 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {},
     "whenNotToUse": "Enter a known distant date, such as a birth date, or choose a time.",
     "whenToUse": "Choose a nearby date or date range when the weekday matters, such as\na booking, a deadline or a schedule."
-  },
-  "ki-description": {
-    "description": "Supplies a named value to a description list.",
-    "events": {},
-    "props": {
-      "name": "Visible field name, rendered as the term by the parent description list."
-    },
-    "slots": {
-      "": "The field value, including any links, status badges or copy actions."
-    },
-    "whenNotToUse": "render a standalone term or a row in a multi-record table.",
-    "whenToUse": "place a name and a text or rich value inside ki-description-list."
-  },
-  "ki-description-list": {
-    "description": "Displays the named fields of a single record as a native description list.",
-    "events": {},
-    "props": {
-      "density": "Reduce the vertical space between fields with compact density.",
-      "label": "Accessible name for the list. Use the same text as the visible record heading.",
-      "layout": "Rows align field names. Columns stack each name above its value."
-    },
-    "slots": {
-      "": "Direct ki-description children, in reading order."
-    },
-    "whenNotToUse": "compare multiple records or collect input.",
-    "whenToUse": "present details of one deployment, invoice, person or tool call."
   },
   "ki-details": {
     "description": "A native disclosure for supporting information that can stay collapsed.",
@@ -935,25 +950,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.",
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
   },
-  "ki-kbd": {
-    "description": "Displays the keys in a keyboard shortcut using native keyboard-input markup.",
-    "events": {},
-    "props": {
-      "alt-label": "Spoken name for the Alt key.",
-      "command-label": "Spoken name for the Command glyph.",
-      "control-label": "Spoken name for the Control key.",
-      "enter-label": "Spoken name for the Return glyph.",
-      "escape-label": "Spoken name for the Escape key.",
-      "keys": "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.",
-      "meta-label": "Spoken name for the Meta key on non-Apple platforms.",
-      "option-label": "Spoken name for the Option glyph.",
-      "shift-label": "Spoken name for the Shift key.",
-      "size": "Use sm in menus and tooltips or md in running text."
-    },
-    "slots": {},
-    "whenNotToUse": "display source code or offer a clickable control.",
-    "whenToUse": "name shortcuts in instructions, menus or tooltips."
-  },
   "ki-link": {
     "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
     "events": {},
@@ -1147,6 +1143,55 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "For updates that must be announced, use ki-alert. Use Toast\nfor transient confirmations and the field's help-text for field guidance.",
     "whenToUse": "Add a short constraint, tip or consequence next to the content\nit explains. Put the consequence first when warning the reader."
   },
+  "ki-notification": {
+    "description": "An authored notification displayed by a notification center.",
+    "events": {},
+    "props": {
+      "action-label": "Optional visible action label. The action reports the value open.",
+      "actor": "Actor initials for a notification about a person.",
+      "group": "Optional heading for the group containing this item.",
+      "heading": "Notification title.",
+      "icon-name": "Decorative icon name for a system notification.",
+      "mention": "Whether this notification appears under Mentions.",
+      "read": "Whether the notification has been read.",
+      "time": "Optional time label, such as Yesterday.",
+      "value": "Stable identifier reported when this notification is activated."
+    },
+    "slots": {
+      "": "Plain text supporting content."
+    },
+    "whenNotToUse": "Standalone status messages or temporary feedback.",
+    "whenToUse": "Declare notification rows in HTML or a guarded spec."
+  },
+  "ki-notification-center": {
+    "description": "An anchored history of notifications with an unread count and item actions.",
+    "events": {
+      "ki-select": "Reports row, inline, or feed actions. The application handles their effect."
+    },
+    "props": {
+      "all-label": "Visible name of the all filter.",
+      "empty-label": "Text shown when the selected filter has no matches.",
+      "filter": "Active notification filter.",
+      "filter-label": "Accessible name of the filter controls.",
+      "for": "ID of an external trigger in the same tree. Omit for the built-in bell.",
+      "heading": "Visible heading and accessible name of the panel.",
+      "mark-all-label": "Visible label for the bulk read action.",
+      "marked-label": "Announced after marking unread notifications read. The component replaces {count}.",
+      "mentions-label": "Visible name of the mentions filter.",
+      "open": "Whether the anchored panel is open.",
+      "settings-label": "Name of the optional settings action. Omit to hide it.",
+      "trigger-label": "Unread trigger label. The component replaces {heading} and {count}.",
+      "unread-filter-label": "Visible name of the unread filter. The component replaces {count}.",
+      "unread-label": "Accessible name for an unread row. The component replaces {title}.",
+      "value": "Last selection as JSON. It uses the same fields as the selection event.",
+      "view-all-label": "Label of the optional action for opening the full feed."
+    },
+    "slots": {
+      "": "ki-notification declarations when the items property is omitted."
+    },
+    "whenNotToUse": "Transient feedback or an inline error.",
+    "whenToUse": "Collect mentions and recent activity for later review."
+  },
   "ki-number-input": {
     "description": "A form field for a numeric quantity with optional stepper buttons, bounds,\nlocale-aware formatting, and a visible unit.",
     "events": {
@@ -1192,23 +1237,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "`ki-option` standalone, authoring selection\non an option, or expecting it to paint its own row.",
     "whenToUse": "declare one choice inside a `ki-select` or `ki-combobox`; its text is the\nhuman-facing label and its `value` is the submitted value."
   },
-  "ki-page-header": {
-    "description": "Arranges a page title with its location, supporting details and actions.",
-    "events": {},
-    "props": {
-      "description": "Supporting copy below the heading.",
-      "heading": "Visible page title.",
-      "heading-level": "Use 1 for the page title and 2 or 3 for an embedded section."
-    },
-    "slots": {
-      "actions": "Page actions in keyboard order, with at most one primary action.",
-      "breadcrumb": "Named breadcrumb navigation, such as ki-breadcrumb.",
-      "meta": "Supporting details such as owners, timestamps and status.",
-      "tabs": "Optional ki-tabs or other authored section navigation."
-    },
-    "whenNotToUse": "title dialogs or cards. Use their own heading APIs.",
-    "whenToUse": "give a page a consistent heading and place for navigation and actions."
-  },
   "ki-pagination": {
     "description": "Controls for moving among pages of results or appending the next batch.",
     "events": {
@@ -1252,7 +1280,7 @@ export const catalogGuidance: CatalogGuidance = {
       "for": "ID of the button in the same document or shadow tree.",
       "kind": "Use dialog for controls or toggletip for supplemental information. Rich toggletips can contain actions.",
       "label": "Accessible name of a dialog popover.",
-      "open": "Visibility. Reflects activation and native dismissal.",
+      "open": "Visibility. Reflects activation and dismissal.",
       "placement": "Preferred side and logical alignment. Flips when room is limited."
     },
     "slots": {
@@ -1534,26 +1562,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.",
     "whenToUse": "choose exactly one value from a known closed list, especially\nwhen there are roughly five or more choices or space is limited."
   },
-  "ki-show-more": {
-    "description": "Shortens long prose or code in place with a disclosure control.",
-    "events": {
-      "ki-toggle": "Reports the open state after the reader activates the toggle."
-    },
-    "props": {
-      "all-lines-label": "Localized label template for expanding code. {count} is the total line count.",
-      "code-preview-label": "Accessible name of the scrollable code preview.",
-      "less-label": "Localized label for collapsing the expanded output.",
-      "lines": "Lines shown while collapsed. Defaults to three for prose and six for code.",
-      "more-label": "Localized label for expanding prose.",
-      "open": "Whether the full content is visible.",
-      "variant": "Use code for newline-separated text with monospaced styling."
-    },
-    "slots": {
-      "": "Noninteractive prose or literal plain text for the code variant."
-    },
-    "whenNotToUse": "hide required instructions or interactive content. Use a disclosure with a heading for rich interactive content.",
-    "whenToUse": "preview long answers, notes or tool output until the reader asks for more."
-  },
   "ki-sidebar": {
     "description": "Side navigation with an expanded panel and an optional icon rail.",
     "events": {
@@ -1686,38 +1694,6 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {},
     "whenNotToUse": "use ki-progress for page-level work or a known fraction of\na task. Use ki-alert for persistent notices.",
     "whenToUse": "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts."
-  },
-  "ki-split-panel": {
-    "description": "Displays two panes separated by a user-resizable handle.",
-    "events": {
-      "ki-resize": "User-committed resize or collapse. Persist position and collapsed in the application."
-    },
-    "props": {
-      "collapse-end-label": "Action label for hiding the end pane.",
-      "collapse-start-label": "Action label for hiding the start pane.",
-      "collapsed": "Hides the start pane while retaining its expanded position.",
-      "end-collapsed": "Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set.",
-      "handle-label": "Accessible name of the separator. Use the start pane's name where possible.",
-      "max": "Largest expanded start-pane percentage.",
-      "maximum-label": "Label for the maximum expanded position.",
-      "menu-label": "Accessible name of the resize menu button.",
-      "min": "Smallest expanded start-pane percentage.",
-      "minimum-label": "Label for the minimum expanded position.",
-      "orientation": "Horizontal arranges the panes side by side. Vertical stacks them.",
-      "position": "Expanded start-pane size as a percentage of the space available to the panes.",
-      "position-25-label": "Label for the 25 percent preset.",
-      "position-50-label": "Label for the 50 percent preset.",
-      "position-75-label": "Label for the 75 percent preset.",
-      "restore-end-label": "Action label for restoring the end pane.",
-      "restore-start-label": "Action label for restoring the start pane."
-    },
-    "slots": {
-      "": "Two unnamed elements in start then end order, or only the start pane when the end is named.",
-      "end": "Explicit end pane content.",
-      "start": "Explicit start pane content."
-    },
-    "whenNotToUse": "render fixed columns or the main navigation of an application.",
-    "whenToUse": "let a reader balance a list and detail view or an editor and preview."
   },
   "ki-stack": {
     "description": "An invisible flex container for one row or column with Kimen spacing steps.",
@@ -2129,6 +2105,42 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "more than five sections or a deep navigation tree (use a\nsidebar), or switches between in-page views (use ki-tabs).",
     "whenToUse": "group a brand, up to five primary sections and global controls,\nor set a screen title, leading control and screen actions in app-bar mode."
   },
+  "ki-tour": {
+    "description": "A non-modal tour of features anchored to controls on the page.",
+    "events": {
+      "ki-step-change": "Reports a successful user navigation to another target.",
+      "ki-tour-end": "Reports completion, dismissal, or loss of the targets. Can fire without a gesture."
+    },
+    "props": {
+      "back-label": "Label for the previous-step action.",
+      "current": "Current zero-based index in the authored steps.",
+      "finish-label": "Label for the final-step action.",
+      "indicator-label": "Accessible name of the progress graphic.",
+      "next-label": "Label for the next-step action.",
+      "open": "Whether the tour is active. Opening with no available target ends it.",
+      "progress-label": "Visible step count. The component replaces {step} and {total}.",
+      "skip-label": "Accessible name of the skip button.",
+      "value": "ID selected by the last navigation, or the reason the tour last ended."
+    },
+    "slots": {
+      "": "ki-tour-step declarations when the steps property is omitted."
+    },
+    "whenNotToUse": "Required decisions or help people need on every visit.",
+    "whenToUse": "Introduce a short sequence of features in place."
+  },
+  "ki-tour-step": {
+    "description": "An authored step in a feature tour.",
+    "events": {},
+    "props": {
+      "for": "Literal target ID in the same tree.",
+      "heading": "Visible heading and accessible name of the step."
+    },
+    "slots": {
+      "": "Plain text instructions displayed in the tour dialog."
+    },
+    "whenNotToUse": "Standalone help that should remain visible.",
+    "whenToUse": "Point a ki-tour step at an element with an ID in the same tree."
+  },
   "ki-tree": {
     "description": "A named hierarchy with collapsible branches and independent keyboard focus.",
     "events": {
@@ -2165,6 +2177,34 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "standalone controls, form checkboxes, or a row with other\ninteractive descendants.",
     "whenToUse": "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch."
+  },
+  "ki-user-menu": {
+    "description": "An avatar-triggered menu for account actions and appearance preferences.",
+    "events": {
+      "ki-select": "Reports the selected account action. The application performs it."
+    },
+    "props": {
+      "avatar-initials": "Avatar initials. Defaults to the first two initials of the name.",
+      "avatar-src": "Avatar image URL. Takes precedence over the convenience avatar property.",
+      "dark-label": "Accessible label of the dark scheme action.",
+      "email": "Account email displayed below the name.",
+      "light-label": "Accessible label of the light scheme action.",
+      "menu-label": "Accessible name of the popup.",
+      "name": "Account name displayed in the identity header.",
+      "open": "Whether the anchored account menu is open.",
+      "sign-out-label": "Visible label of the final account action.",
+      "system-label": "Accessible label of the system scheme action.",
+      "theme": "Current appearance choice. Omit to hide the theme controls.",
+      "theme-label": "Visible and accessible label for the appearance choice group.",
+      "trigger-label": "Accessible trigger label. The component replaces {name} with the account name.",
+      "value": "Last selected action value. Writing it does not activate an action.",
+      "workspace": "Workspace name. Omit to hide the workspace switcher action."
+    },
+    "slots": {
+      "": "Direct plain ki-menu-item actions (type omitted or item) placed before Sign out."
+    },
+    "whenNotToUse": "Object actions or a full settings page.",
+    "whenToUse": "Offer a signed-in identity, workspace, scheme choices, and account actions."
   },
   "ki-video": {
     "description": "A themed video surface: a calm poster facade with exactly one accessible\nplay control over a slotted native `<video>` element. From the first\nactivation on, playback, scrubbing, volume, captions and fullscreen belong\nto the native player — Kimen ships no custom chrome.",
