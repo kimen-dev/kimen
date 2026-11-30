@@ -254,16 +254,15 @@ const PROFILE_TOKEN_SHARED_DELTAS = {
   mcpAppsForm: { raw: -104_223, gzip: -10_869, brotli: -9_495 },
 };
 
-// Spec 263 shares the live renderer with the A2UI adapter. Measured against
-// 5fd2ab6c with identical build inputs, the necessary marginal is 99 B raw
-// and 349 B Brotli for the full MCP Apps document, 101 B raw for each
-// profile, and 99 B raw and 512 B Brotli for kimen-mcp. Existing compressed
-// headroom covers the other metrics.
+// Spec 263 measured after merging fb8b3ad3. These are overruns of the
+// inherited ceilings: 776 / 219 B (raw / Brotli) for the full document,
+// 476 and 459 B raw for data and form, and 1,704 / 478 B for kimen-mcp.
+// Add 64 B on raised Brotli ceilings for CI compression variance.
 const KIMEN_A2UI_LIVE_SHARED_DELTAS = {
-  mcpApps: { raw: 99, brotli: 349 },
-  mcpAppsData: { raw: 101 },
-  mcpAppsForm: { raw: 101 },
-  mcpServer: { raw: 99, brotli: 512 },
+  mcpApps: { raw: 776, brotli: 283 },
+  mcpAppsData: { raw: 476 },
+  mcpAppsForm: { raw: 459 },
+  mcpServer: { raw: 1_704, brotli: 542 },
 };
 
 export function deriveBundleSizeBudgets(components) {
