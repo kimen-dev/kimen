@@ -99,6 +99,9 @@ export class KiContextMeter {
         aria-valuenow={value}
         aria-valuetext={summary}
       />,
+      <span key="summary" id="context-summary" hidden>
+        {summary}
+      </span>,
       <button
         key="trigger"
         id="context-trigger"
@@ -108,7 +111,8 @@ export class KiContextMeter {
         onKeyDown={startKeyboardPress}
         onKeyUp={releaseKeyboardPress}
         onBlur={endKeyboardPress}
-        aria-label={`${this.label}: ${summary}${warning ? ` · ${this.warningLabel}` : ''}`}
+        aria-label={`${this.label}: ${percent}${warning ? ` ${this.warningLabel}` : ''}`}
+        aria-describedby="context-summary"
       >
         <ki-progress
           label={this.label}
@@ -119,7 +123,7 @@ export class KiContextMeter {
           value={value}
           max={capacity}
         />
-        {percent}
+        {warning ? `${percent} ` : percent}
         {warning && <span part="warning">{this.warningLabel}</span>}
       </button>,
       <ki-popover key="popover" for="context-trigger" label={this.breakdownLabel} arrow={false}>

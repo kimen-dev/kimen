@@ -54,8 +54,10 @@ ul {
   padding-inline-end: var(--ki-spacing-action-inset);
 }
 
-[part="row"]:hover {
-  background-color: var(--ki-conversation-list-row-hover-bg);
+@media (hover: hover) {
+  [part="row"]:hover {
+    background-color: var(--ki-conversation-list-row-hover-bg);
+  }
 }
 
 [part="row"][data-current] {

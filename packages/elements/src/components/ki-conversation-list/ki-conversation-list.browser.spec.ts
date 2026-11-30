@@ -40,8 +40,12 @@ it('S1: groups current and pinned conversations', async () => {
   const history = mount();
   history.current = 'chart';
   await expect
-    .element(page.getByRole('list', { name: 'Pinned' }))
-    .toHaveTextContent('Release notes');
+    .element(
+      page
+        .getByRole('list', { name: 'Pinned' })
+        .getByRole('button', { name: 'Release notes', exact: true }),
+    )
+    .toBeVisible();
   await expect
     .element(
       page
@@ -57,7 +61,9 @@ it('S2: filters conversations by name', async () => {
   await expect
     .element(page.getByRole('button', { name: 'Chart review', exact: true }))
     .toBeVisible();
-  expect(page.getByRole('button', { name: 'Release notes', exact: true }).query()).toBeNull();
+  await expect
+    .element(page.getByRole('button', { name: 'Release notes', exact: true }))
+    .not.toBeInTheDocument();
 });
 
 it('S3: opens the focused conversation', async () => {
@@ -111,8 +117,10 @@ it('S6: only requests deletion when the confirmation is approved', async () => {
   expect(request).not.toHaveBeenCalled();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect
-    .element(page.getByRole('button', { name: 'Options for Release notes' }))
-    .toHaveFocus();
+    .poll(() =>
+      page.getByRole('button', { name: 'Options for Release notes' }).query()?.matches(':focus'),
+    )
+    .toBe(true);
   expect(request).not.toHaveBeenCalled();
   await page.getByRole('button', { name: 'Options for Release notes' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
@@ -125,8 +133,10 @@ it('S6: only requests deletion when the confirmation is approved', async () => {
     .element(page.getByRole('button', { name: 'Release notes', exact: true }))
     .not.toBeInTheDocument();
   await expect
-    .element(page.getByRole('button', { name: 'Chart review', exact: true }))
-    .toHaveFocus();
+    .poll(() =>
+      page.getByRole('button', { name: 'Chart review', exact: true }).query()?.matches(':focus'),
+    )
+    .toBe(true);
 });
 
 it('preserves the focused rename draft when a live update regroups its conversation', async () => {
@@ -144,7 +154,7 @@ it('preserves the focused rename draft when a live update regroups its conversat
     .getByRole('list', { name: 'Today' })
     .getByRole('textbox', { name: 'Chat name' });
   await expect.element(regrouped).toHaveValue('Chart draft');
-  await expect.element(regrouped).toHaveFocus();
+  await expect.poll(() => regrouped.query()?.matches(':focus')).toBe(true);
   const rename = vi.fn<(detail: unknown) => void>();
   history.addEventListener('ki-rename', (event) => {
     rename((event as CustomEvent<unknown>).detail);

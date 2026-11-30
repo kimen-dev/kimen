@@ -8,6 +8,7 @@ import { defineCustomElement } from '../../../dist/components/ki-file-card.js';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
+const uploadStatus = () => page.getByRole('status').filter({ hasText: /\S/u });
 
 beforeAll(() => {
   defineCustomElement();
@@ -60,7 +61,7 @@ it('S3: exposes progress and announces progress updates', async () => {
   const file = mount();
   file.state = 'uploading';
   file.progress = 25;
-  const status = page.getByRole('status');
+  const status = uploadStatus();
   await expect.element(status).toHaveTextContent('Uploading · 25%');
   const liveRegion = status.element();
   file.progress = 64;
@@ -76,7 +77,7 @@ it('S4: exposes the upload error', async () => {
   file.name = 'recording.mov';
   file.errorLabel = 'Too large, 25 MB at most';
   file.state = 'uploading';
-  const status = page.getByRole('status');
+  const status = uploadStatus();
   await expect.element(status).toHaveTextContent('Uploading');
   const liveRegion = status.element();
   file.state = 'error';
@@ -99,7 +100,7 @@ it('localizes a mounted upload and dispatches Download once', async () => {
   file.progress = 64;
   file.action = 'download';
   const percent = new Intl.NumberFormat(file.locale, { style: 'percent' }).format(0.64);
-  await expect.element(page.getByRole('status')).toHaveTextContent(percent);
+  await expect.element(uploadStatus()).toHaveTextContent(`Uploading · ${percent}`);
   const download = vi.fn<(detail: unknown) => void>();
   file.addEventListener('ki-file-action', (event) => {
     download((event as CustomEvent<unknown>).detail);

@@ -25,8 +25,14 @@
   cursor: pointer;
 }
 
-[part="trigger"]:is(:hover, [aria-expanded="true"]) {
+[part="trigger"][aria-expanded="true"] {
   background: var(--ki-button-quaternary-neutral-hover-bg);
+}
+
+@media (hover: hover) {
+  [part="trigger"]:hover {
+    background: var(--ki-button-quaternary-neutral-hover-bg);
+  }
 }
 
 [part="trigger"]:is(:active, [data-ki-pressed]) {

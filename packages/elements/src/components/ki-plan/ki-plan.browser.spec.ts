@@ -45,8 +45,12 @@ it('S1: shows ordered steps and completed progress', async () => {
   const list = page.getByRole('list', { name: 'Migration' });
   await expect.element(list).toBeVisible();
   expect(list.getByRole('listitem').all()).toHaveLength(2);
-  await expect.element(list.getByRole('listitem').nth(0)).toHaveTextContent('Read');
-  await expect.element(list.getByRole('listitem').nth(1)).toHaveTextContent('Chart');
+  await expect
+    .element(list.getByRole('listitem').nth(0).getByText('Read', { exact: true }))
+    .toBeVisible();
+  await expect
+    .element(list.getByRole('listitem').nth(1).getByText('Chart', { exact: true }))
+    .toBeVisible();
   await expectAccessible(fixture);
 });
 
@@ -68,7 +72,9 @@ it('S2: authorizes a proposed plan using Enter', async () => {
 it('S3: announces the new running declarative step', async () => {
   fixture.innerHTML =
     '<ki-plan heading="Migration" state="running"><ki-plan-step state="running">Read</ki-plan-step><ki-plan-step>Chart</ki-plan-step></ki-plan>';
-  await expect.element(page.getByText('Read')).toBeVisible();
+  await expect
+    .element(page.getByRole('progressbar', { name: 'Plan progress' }))
+    .toHaveAttribute('aria-valuemax', '2');
   const [read, chart] = fixture.querySelectorAll('ki-plan-step');
   if (!read || !chart) throw new Error('Missing plan steps');
   read.state = 'done';
@@ -108,14 +114,12 @@ it('announces different running steps with the same title', async () => {
     { text: 'Validate', detail: 'Production', state: 'pending' },
   ];
   const status = page.getByRole('status', { name: 'Plan updates' });
-  await expect.element(status).toHaveTextContent('Validate');
-  const first = status.element().textContent;
+  await expect.element(status).toHaveTextContent('Running: Validate (1/2)');
   plan.steps = [
     { text: 'Validate', detail: 'Staging', state: 'done' },
     { text: 'Validate', detail: 'Production', state: 'running' },
   ];
-  await expect.poll(() => status.element().textContent).not.toBe(first);
-  await expect.element(status).toHaveTextContent('Validate');
+  await expect.element(status).toHaveTextContent('Running: Validate (2/2)');
 });
 
 it('offers no approval when a proposed plan has an invalid step', async () => {

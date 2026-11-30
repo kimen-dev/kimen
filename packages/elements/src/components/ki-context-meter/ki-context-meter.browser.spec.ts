@@ -40,7 +40,8 @@ it('S1: shows the breakdown and free capacity', async () => {
   mount();
   await page.getByRole('button', { name: /Context used/ }).click();
   await expect.element(page.getByRole('dialog', { name: 'Context window' })).toBeVisible();
-  const rows = page.getByRole('dialog').getByRole('listitem');
+  // The breakdown is slotted into the popover's shadow dialog.
+  const rows = page.getByRole('listitem');
   const files = rows.filter({ hasText: 'Files' });
   const free = rows.filter({ hasText: 'Free' });
   await expect.element(files.getByText('52.1K', { exact: true })).toBeVisible();
@@ -55,7 +56,7 @@ it('S2: opens by Enter and returns focus after Escape', async () => {
   await userEvent.keyboard('{Enter}');
   await expect.element(page.getByRole('dialog')).toBeVisible();
   await userEvent.keyboard('{Escape}');
-  await expect.element(trigger).toHaveFocus();
+  await expect.poll(() => trigger.query()?.matches(':focus')).toBe(true);
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -72,6 +73,10 @@ it('S4: shows a warning when the threshold is crossed', async () => {
   await expect.element(page.getByRole('button', { name: /64%/ })).toBeVisible();
   meter.used = 182000;
   await expect.element(page.getByText('Almost full')).toBeVisible();
+  await expect
+    .element(page.getByRole('button', { name: 'Context used: 91% Almost full' }))
+    .toHaveAccessibleDescription('91% of 200K tokens');
+  await expectAccessible(fixture);
 });
 
 it('S5: paints the custom trigger foreground', async () => {

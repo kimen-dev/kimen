@@ -210,7 +210,110 @@ async function clickDisclosure(selector: string): Promise<void> {
 const tree = (branch: string) =>
   `<ki-tree label="Files"><ki-tree-item ${branch}>Tokens<ki-tree-item>Preview</ki-tree-item></ki-tree-item></ki-tree>`;
 
+const conversation = `<ki-conversation-list current="release" items='[{"id":"release","title":"Release notes","updated":0,"pinned":true}]'></ki-conversation-list>`;
+const checkpoint =
+  '<ki-checkpoint checkpoint-id="c42" label="Before edits" restorable></ki-checkpoint>';
+const proposedPlan = `<ki-plan heading="Migration" state="proposed" steps='[{"text":"Read","state":"pending"}]'></ki-plan>`;
+
+async function conversationOption(name: string): Promise<void> {
+  await mount(conversation);
+  await button('Options for Release notes').click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
 const emitters: readonly EventCase[] = [
+  {
+    tag: 'ki-checkpoint',
+    type: 'ki-restore',
+    flags: notice,
+    trigger: async () => {
+      await mount(checkpoint);
+      await button('Restore').click();
+      await page
+        .getByRole('group', { name: 'Before edits' })
+        .getByRole('button', { name: 'Restore', exact: true })
+        .click();
+    },
+  },
+  {
+    tag: 'ki-context-meter',
+    type: 'ki-compact',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-context-meter used="64" max="100" compactable></ki-context-meter>');
+      await page.getByRole('button', { name: /Context used/ }).click();
+      await button('Compact conversation').click();
+    },
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-delete',
+    flags: notice,
+    trigger: async () => {
+      await conversationOption('Delete');
+      await button('Delete').click();
+    },
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-new-conversation',
+    flags: notice,
+    trigger: async () => {
+      await mount(conversation);
+      await button('New chat').click();
+    },
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-open-conversation',
+    flags: notice,
+    trigger: async () => {
+      await mount(conversation);
+      await button('Release notes').click();
+    },
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-pin',
+    flags: notice,
+    trigger: () => conversationOption('Unpin'),
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-rename',
+    flags: notice,
+    trigger: async () => {
+      await conversationOption('Rename');
+      await page.getByRole('textbox', { name: 'Chat name' }).fill('Release draft');
+      await userEvent.keyboard('{Enter}');
+    },
+  },
+  {
+    tag: 'ki-file-card',
+    type: 'ki-file-action',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-file-card name="report.csv" action="remove"></ki-file-card>');
+      await button('Remove report.csv').click();
+    },
+  },
+  ...(
+    [
+      ['ki-plan-approve', 'Approve Migration'],
+      ['ki-plan-edit', 'Edit Migration'],
+      ['ki-plan-reject', 'Reject Migration'],
+    ] as const
+  ).map(
+    ([type, label]): EventCase => ({
+      tag: 'ki-plan',
+      type,
+      flags: notice,
+      trigger: async () => {
+        await mount(proposedPlan);
+        await button(label).click();
+      },
+    }),
+  ),
   {
     tag: 'ki-ai-label',
     type: 'ki-revert',
@@ -696,6 +799,15 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       await mount('<ki-prompt-input label="Message" value="Hello"></ki-prompt-input>');
       await button('Send').click();
+    },
+  },
+  {
+    tag: 'ki-prompt-input',
+    type: 'ki-suggest',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-prompt-input label="Message"></ki-prompt-input>');
+      await page.getByRole('textbox', { name: 'Message' }).fill('@q');
     },
   },
   {

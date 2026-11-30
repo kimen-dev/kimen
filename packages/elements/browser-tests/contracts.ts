@@ -24,7 +24,7 @@ function deepElements(root: Element): HTMLElement[] {
     for (const child of node.shadowRoot?.children ?? []) {
       walk(child);
     }
-    for (const child of node.children) {
+    for (let child = node.firstElementChild; child !== null; child = child.nextElementSibling) {
       walk(child);
     }
   };

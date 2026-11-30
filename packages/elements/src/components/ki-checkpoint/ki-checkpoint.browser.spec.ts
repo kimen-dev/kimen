@@ -48,7 +48,12 @@ it('S2: restores only after keyboard approval', async () => {
   (trigger.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
   expect(restore).not.toHaveBeenCalled();
-  const approve = page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true });
+  await expect
+    .element(page.getByRole('dialog', { name: 'Restore this checkpoint?' }))
+    .toBeVisible();
+  const approve = page
+    .getByRole('group', { name: 'Before edits' })
+    .getByRole('button', { name: 'Restore', exact: true });
   await expect.element(approve).toBeVisible();
   (approve.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
@@ -63,10 +68,12 @@ it('S3: dismisses with Escape and returns focus', async () => {
   const restore = vi.fn<(event: Event) => void>();
   checkpoint.addEventListener('ki-restore', restore);
   const trigger = page.getByRole('button', { name: 'Restore', exact: true });
+  await expect.element(trigger).toBeVisible();
+  const opener = trigger.element();
   await trigger.click();
   await expect.element(page.getByRole('dialog')).toBeVisible();
   await userEvent.keyboard('{Escape}');
-  await expect.element(trigger).toHaveFocus();
+  await expect.poll(() => opener.matches(':focus')).toBe(true);
   expect(restore).not.toHaveBeenCalled();
 });
 
