@@ -56,12 +56,10 @@
   --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
   --ki-meter-track-color:var(--ki-progress-track-color);
   --ki-meter-track-size:var(--ki-space-md);
-  --ki-meter-radius:var(--ki-progress-linear-radius);
   --ki-meter-indicator-color:var(--ki-chart-1);
   --ki-meter-bullet-size:var(--ki-space-xl);
   --ki-meter-bullet-radius:var(--ki-radius-component-xxs);
   --ki-meter-target-color:var(--ki-text-high-em);
-  --ki-meter-target-size:var(--ki-data-graphic-stroke);
   --ki-meter-gauge-size:var(--ki-space-12xl);
   --ki-meter-success-color:var(--ki-text-success-high-em);
   --ki-meter-warning-color:var(--ki-text-warning-high-em);
@@ -70,6 +68,7 @@
   --ki-meter-label-gap:var(--ki-space-sm);
   --ki-meter-reading-gap:var(--ki-space-xl);
   --ki-meter-status-gap:var(--ki-space-xs);
+  --ki-meter-target-width:var(--ki-data-graphic-stroke);
   --ki-progress-linear-thickness:var(--ki-space-xs);
   --ki-progress-linear-radius:var(--ki-radius-round);
   --ki-progress-circular-size:var(--ki-space-12xl);

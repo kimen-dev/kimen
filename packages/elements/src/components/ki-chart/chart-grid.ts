@@ -24,7 +24,7 @@ const GRID_CELL_LIMIT = 4096;
 const CELL_HEIGHT = 28;
 const ROW_HEIGHT = 54;
 const AXIS_HEIGHT = 24;
-const EMPTY = 'var(--ki-chart-cell-empty)';
+const EMPTY = 'var(--ki-surface-s2)';
 
 export function prepareGrid(
   data: readonly ChartDatum[],
@@ -191,7 +191,7 @@ function sequenceInk(step: number) {
 }
 
 function trackerInk(tone: ChartStatus['tone'] | undefined) {
-  return !tone || tone === 'none' ? EMPTY : `var(--ki-chart-tracker-${tone})`;
+  return !tone || tone === 'none' ? EMPTY : `var(--ki-text-${tone}-high-em)`;
 }
 
 export function gridText(

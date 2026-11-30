@@ -88,15 +88,15 @@ None.
 - `--ki-meter-indicator-color`: Meter fill. Default: `var(--ki-chart-1)`.
 - `--ki-meter-label-gap`: Meter row gap. Default: `var(--ki-space-sm)`.
 - `--ki-meter-marker-inset`: Bullet marker inset. Default: `var(--ki-space-xxs)`.
-- `--ki-meter-radius`: Bar ends. Default: `var(--ki-progress-linear-radius)`.
 - `--ki-meter-reading-gap`: Gap between label and reading. Default: `var(--ki-space-xl)`.
 - `--ki-meter-status-gap`: Status icon gap. Default: `var(--ki-space-xs)`.
 - `--ki-meter-success-color`: Success fill. Default: `var(--ki-text-success-high-em)`.
 - `--ki-meter-target-color`: Reference marker. Default: `var(--ki-text-high-em)`.
-- `--ki-meter-target-size`: Reference marker width. Default: `var(--ki-data-graphic-stroke)`.
+- `--ki-meter-target-width`: Reference marker width. Default: `var(--ki-data-graphic-stroke)`.
 - `--ki-meter-track-color`: Meter track. Default: `var(--ki-progress-track-color)`.
 - `--ki-meter-track-size`: Bar thickness. Default: `var(--ki-space-md)`.
 - `--ki-meter-warning-color`: Warning fill. Default: `var(--ki-text-warning-high-em)`.
+- `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
 - `--ki-surface-s2`: semantic color for surface s2. Default: onmars `light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))`, material3 `light-dark(#f3edf7,#211f26)`.
 - `--ki-surface-s3`: semantic color for surface s3. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))`, material3 `light-dark(#ece6f0,#2b2930)`.
 - `--ki-surface-s4`: semantic color for surface s4. Default: onmars `light-dark(var(--ki-color-gray-300),var(--ki-color-dark-600))`, material3 `light-dark(#e6e0e9,#36343b)`.

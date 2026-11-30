@@ -204,10 +204,10 @@ const chartColorNames = [
   ...Array.from({ length: 8 }, (_, index) => `--ki-chart-${index + 1}`),
   '--ki-chart-neutral',
   ...Array.from({ length: 6 }, (_, index) => `--ki-chart-seq-${index + 1}`),
-  '--ki-chart-cell-empty',
-  '--ki-chart-tracker-success',
-  '--ki-chart-tracker-warning',
-  '--ki-chart-tracker-danger',
+  '--ki-surface-s2',
+  '--ki-text-success-high-em',
+  '--ki-text-warning-high-em',
+  '--ki-text-danger-high-em',
 ];
 const chartColors = Object.fromEntries(
   chartColorNames.map((name) => [name, lightChartColor(name)]),

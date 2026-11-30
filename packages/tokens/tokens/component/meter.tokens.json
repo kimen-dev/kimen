@@ -9,10 +9,6 @@
         "$value": "{ki.space.md}",
         "$description": "Bar thickness."
       },
-      "radius": {
-        "$value": "{ki.progress.linear.radius}",
-        "$description": "Bar ends."
-      },
       "indicator-color": {
         "$value": "{ki.chart.1}",
         "$description": "Meter fill."
@@ -28,10 +24,6 @@
       "target-color": {
         "$value": "{ki.text.high-em}",
         "$description": "Reference marker."
-      },
-      "target-size": {
-        "$value": "{ki.data-graphic.stroke}",
-        "$description": "Reference marker width."
       },
       "gauge-size": {
         "$value": "{ki.space.12xl}",
@@ -64,6 +56,10 @@
       "status-gap": {
         "$value": "{ki.space.xs}",
         "$description": "Status icon gap."
+      },
+      "target-width": {
+        "$value": "{ki.data-graphic.stroke}",
+        "$description": "Reference marker width."
       }
     }
   }

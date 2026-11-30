@@ -35702,11 +35702,6 @@
           "default": "var(--ki-space-xxs)"
         },
         {
-          "name": "--ki-meter-radius",
-          "description": "Bar ends.",
-          "default": "var(--ki-progress-linear-radius)"
-        },
-        {
           "name": "--ki-meter-reading-gap",
           "description": "Gap between label and reading.",
           "default": "var(--ki-space-xl)"
@@ -35727,7 +35722,7 @@
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-meter-target-size",
+          "name": "--ki-meter-target-width",
           "description": "Reference marker width.",
           "default": "var(--ki-data-graphic-stroke)"
         },
@@ -35745,6 +35740,11 @@
           "name": "--ki-meter-warning-color",
           "description": "Warning fill.",
           "default": "var(--ki-text-warning-high-em)"
+        },
+        {
+          "name": "--ki-progress-linear-radius",
+          "description": "dimension used by the progress component for linear radius.",
+          "default": "var(--ki-radius-round)"
         },
         {
           "name": "--ki-surface-s2",

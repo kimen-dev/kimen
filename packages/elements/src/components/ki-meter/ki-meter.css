@@ -56,7 +56,7 @@
 div[part="track"] {
   position: relative;
   block-size: var(--ki-meter-track-size);
-  border-radius: var(--ki-meter-radius);
+  border-radius: var(--ki-progress-linear-radius);
   background: var(--ki-meter-track-color);
 }
 
@@ -105,9 +105,9 @@ span[part="indicator"] {
 
 div[part="track"] > [part="target"] {
   inset-block: calc(-1 * var(--ki-meter-marker-inset));
-  inline-size: var(--ki-meter-target-size);
-  margin-inline-start: calc(-0.5 * var(--ki-meter-target-size));
-  border-radius: var(--ki-meter-radius);
+  inline-size: var(--ki-meter-target-width);
+  margin-inline-start: calc(-0.5 * var(--ki-meter-target-width));
+  border-radius: var(--ki-progress-linear-radius);
   background: var(--ki-meter-target-color);
 }
 
@@ -156,7 +156,7 @@ path[part="indicator"] {
 
 line[part="target"] {
   stroke: var(--ki-meter-target-color);
-  stroke-width: var(--ki-meter-target-size);
+  stroke-width: var(--ki-meter-target-width);
 }
 
 .target-text,

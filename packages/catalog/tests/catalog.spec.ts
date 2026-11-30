@@ -79,7 +79,10 @@ describe('catalog derivation', () => {
       expect(entry.tag).toBe(declaration.tagName);
       const names = new Set((declaration.attributes ?? []).map((attribute) => attribute.name));
       for (const member of declaration.members ?? []) {
-        if (member.catalogStructured !== undefined) names.add(member.name);
+        if (member.catalogStructured !== undefined) {
+          const attribute = member.name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+          names.add(attribute);
+        }
       }
       expect(Object.keys(entry.props).sort()).toEqual([...names].sort());
       expect(Object.keys(entry.slots).sort()).toEqual(
