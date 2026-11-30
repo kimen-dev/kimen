@@ -17,7 +17,8 @@ stylesheet is available at `@kimen/tokens/css/anchor-button.css`.
 - Give an HTML anchor an `href` and set `data-ki-button` to `primary`,
   `secondary`, `tertiary`, `quaternary`, `ghost` or `outline`. Prefer
   `primary`, `secondary`, `quaternary` and `ghost`. The tertiary appearance
-  is retained for parity with existing button designs.
+  is retained for parity with existing button designs. An empty or
+  unrecognized value uses the secondary palette.
 - Set `data-ki-size` to `xs`, `sm`, `md`, `lg` or `xl`. The default is `md`.
 - Set `data-ki-tone` to `neutral`, `success` or `danger`. Neutral is the default.
   Outline has one palette, as in `ki-button`.
@@ -37,7 +38,7 @@ stylesheet is available at `@kimen/tokens/css/anchor-button.css`.
 
 | Family | Scenarios | Justification if N/A |
 | --- | --- | --- |
-| Core behavior | S1, S4, S5 | |
+| Core behavior | S1, S4, S5, S9 | |
 | Keyboard path | S2, S5 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | N/A | Native links navigate and never participate in form submission. |
@@ -103,4 +104,10 @@ Feature: Native navigation with the Kimen button appearance
     When the reader changes their motion preference
     Then both use the same transitions when motion is permitted
     And both update immediately when reduced motion is requested
+
+  # S9
+  Scenario: A link with no recognized variant uses the secondary appearance
+    Given a button-styled link with an empty or unrecognized variant
+    When a reader views the link
+    Then the link has the secondary button appearance
 ```

@@ -55,3 +55,9 @@ Feature: Native navigation with the Kimen button appearance
     When the reader changes their motion preference
     Then both use the same transitions when motion is permitted
     And both update immediately when reduced motion is requested
+
+  # S9
+  Scenario: A link with no recognized variant uses the secondary appearance
+    Given a button-styled link with an empty or unrecognized variant
+    When a reader views the link
+    Then the link has the secondary button appearance

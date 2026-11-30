@@ -56,25 +56,7 @@ a[href][data-ki-button][data-ki-size="xl"] {
   --_ki-anchor-button-min-target: var(--ki-button-xl-min-target);
 }
 
-a[href][data-ki-button="primary"] {
-  --_ki-anchor-button-rest-bg: var(--ki-button-primary-neutral-rest-bg);
-  --_ki-anchor-button-rest-fg: var(--ki-button-primary-neutral-rest-fg);
-  --_ki-anchor-button-rest-border: var(--ki-button-primary-neutral-rest-border);
-  --_ki-anchor-button-hover-bg: var(--ki-button-primary-neutral-hover-bg);
-  --_ki-anchor-button-hover-fg: var(--ki-button-primary-neutral-hover-fg);
-  --_ki-anchor-button-hover-border: var(--ki-button-primary-neutral-hover-border);
-  --_ki-anchor-button-active-bg: var(--ki-button-primary-neutral-active-bg);
-  --_ki-anchor-button-active-fg: var(--ki-button-primary-neutral-active-fg);
-  --_ki-anchor-button-active-border: var(--ki-button-primary-neutral-active-border);
-  --_ki-anchor-button-rest-shadow: var(--ki-button-primary-rest-shadow);
-  --_ki-anchor-button-hover-shadow: var(--ki-button-primary-hover-shadow);
-  --_ki-anchor-button-active-shadow: var(--ki-button-primary-active-shadow);
-  --_ki-anchor-button-bevel: var(--ki-button-primary-rest-border-bottom);
-  --_ki-anchor-button-backdrop: var(--ki-button-backdrop-filter);
-  --_ki-anchor-button-hover-overlay: var(--ki-button-primary-hover-overlay);
-  --_ki-anchor-button-active-overlay: var(--ki-button-primary-active-overlay);
-}
-
+a[href][data-ki-button],
 a[href][data-ki-button="secondary"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-secondary-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-secondary-neutral-rest-fg);
@@ -94,6 +76,25 @@ a[href][data-ki-button="secondary"] {
   --_ki-anchor-button-active-overlay: var(--ki-button-secondary-active-overlay);
 }
 
+a[href][data-ki-button="primary"] {
+  --_ki-anchor-button-rest-bg: var(--ki-button-primary-neutral-rest-bg);
+  --_ki-anchor-button-rest-fg: var(--ki-button-primary-neutral-rest-fg);
+  --_ki-anchor-button-rest-border: var(--ki-button-primary-neutral-rest-border);
+  --_ki-anchor-button-hover-bg: var(--ki-button-primary-neutral-hover-bg);
+  --_ki-anchor-button-hover-fg: var(--ki-button-primary-neutral-hover-fg);
+  --_ki-anchor-button-hover-border: var(--ki-button-primary-neutral-hover-border);
+  --_ki-anchor-button-active-bg: var(--ki-button-primary-neutral-active-bg);
+  --_ki-anchor-button-active-fg: var(--ki-button-primary-neutral-active-fg);
+  --_ki-anchor-button-active-border: var(--ki-button-primary-neutral-active-border);
+  --_ki-anchor-button-rest-shadow: var(--ki-button-primary-rest-shadow);
+  --_ki-anchor-button-hover-shadow: var(--ki-button-primary-hover-shadow);
+  --_ki-anchor-button-active-shadow: var(--ki-button-primary-active-shadow);
+  --_ki-anchor-button-bevel: var(--ki-button-primary-rest-border-bottom);
+  --_ki-anchor-button-backdrop: var(--ki-button-backdrop-filter);
+  --_ki-anchor-button-hover-overlay: var(--ki-button-primary-hover-overlay);
+  --_ki-anchor-button-active-overlay: var(--ki-button-primary-active-overlay);
+}
+
 a[href][data-ki-button="tertiary"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-tertiary-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-tertiary-neutral-rest-fg);
@@ -111,6 +112,15 @@ a[href][data-ki-button="tertiary"] {
   --_ki-anchor-button-backdrop: var(--ki-button-backdrop-filter);
   --_ki-anchor-button-hover-overlay: var(--ki-button-tertiary-hover-overlay);
   --_ki-anchor-button-active-overlay: var(--ki-button-secondary-active-overlay);
+}
+
+/* Flat variants clear the bevel and overlay inherited from the secondary palette. */
+a[href][data-ki-button="quaternary"],
+a[href][data-ki-button="ghost"],
+a[href][data-ki-button="outline"] {
+  --_ki-anchor-button-bevel: initial;
+  --_ki-anchor-button-hover-overlay: initial;
+  --_ki-anchor-button-active-overlay: initial;
 }
 
 a[href][data-ki-button="quaternary"] {

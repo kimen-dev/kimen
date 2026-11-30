@@ -311,6 +311,19 @@ it('S7 extends a small touch link beyond its painted box', async () => {
   expect(document.elementFromPoint(left + width / 2, hitY)).toBe(native);
 });
 
+it.each(['', 'unknown'])('S9 uses the secondary appearance for variant "%s"', async (variant) => {
+  const container = region();
+  try {
+    await reduceMotion(container);
+    await parkPointer();
+    const { native, control } = await mount(container, 'secondary');
+    native.dataset.kiButton = variant;
+    expect(paint(native)).toEqual(paint(control));
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
 it.each(contexts)(
   'S5 S6 matches focus, hover and pressed paint in $theme / $scheme / $contrast',
   { timeout: 20_000 },
