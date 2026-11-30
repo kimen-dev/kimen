@@ -1,3 +1,5 @@
+import '../../../icons/circle-x.js';
+
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 
@@ -31,7 +33,7 @@ export const Playground: StoryObj = {
         heading="Deploy failed"
         group="Today"
         time="18 min ago"
-        icon="circle-x"
+        iconName="circle-x"
         actionLabel="View logs"
       >
         Search index

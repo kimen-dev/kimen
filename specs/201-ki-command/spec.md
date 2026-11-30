@@ -30,4 +30,4 @@ Feature: ki-command defines an authored palette command
 
 ## API decisions
 
-`value` identifies the command and default-slot text labels it. This data element has no separate visual surface. Theming is exercised by the parent palette.
+`value` identifies the command and default-slot text labels it. This data element has no separate visual surface. Use `icon-name` for an optional glyph, following Kimen naming and preserving the existing boolean `icon` attribute in the shared runtime. Theming is exercised by the parent palette.

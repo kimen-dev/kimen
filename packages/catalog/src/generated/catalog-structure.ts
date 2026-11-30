@@ -564,7 +564,7 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "group": {"type":"string","description":"","default":""},
-        "icon": {"type":"string","description":"","default":""},
+        "icon-name": {"type":"string","description":"","default":""},
         "shortcut": {"type":"string","description":"","default":""},
         "value": {"type":"string","description":"","default":"","required":true}
       },
@@ -1302,7 +1302,7 @@ export const catalogStructure: Catalog = {
         "actor": {"type":"string","description":"","default":""},
         "group": {"type":"string","description":"","default":""},
         "heading": {"type":"string","description":"","default":"","required":true},
-        "icon": {"type":"string","description":"","default":""},
+        "icon-name": {"type":"string","description":"","default":""},
         "mention": {"type":"boolean","description":"","default":false},
         "read": {"type":"boolean","description":"","default":false},
         "time": {"type":"string","description":"","default":""},

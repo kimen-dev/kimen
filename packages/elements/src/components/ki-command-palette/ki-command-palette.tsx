@@ -104,7 +104,7 @@ export class KiCommandPalette {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['value', 'group', 'icon', 'shortcut'],
+      attributeFilter: ['value', 'group', 'icon-name', 'shortcut'],
     });
     this.readCommands();
     this.syncShortcut();
@@ -155,7 +155,7 @@ export class KiCommandPalette {
         id: element.getAttribute('value') ?? '',
         label: element.innerText.trim(),
         group: element.getAttribute('group') ?? '',
-        icon: element.getAttribute('icon') ?? '',
+        icon: element.getAttribute('icon-name') ?? '',
         shortcut: element.getAttribute('shortcut') ?? '',
       }),
     );

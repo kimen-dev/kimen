@@ -1229,7 +1229,7 @@ export namespace Components {
           * Optional registered icon name.
           * @default ''
          */
-        "icon": string;
+        "iconName": string;
         /**
           * Display-only shortcut, such as Mod+K.
           * @default ''
@@ -2891,7 +2891,7 @@ export namespace Components {
           * Decorative icon name for a system notification.
           * @default ''
          */
-        "icon": string;
+        "iconName": string;
         /**
           * Whether this notification appears under Mentions.
           * @default false
@@ -9161,7 +9161,7 @@ declare namespace LocalJSX {
           * Optional registered icon name.
           * @default ''
          */
-        "icon"?: string;
+        "iconName"?: string;
         /**
           * Display-only shortcut, such as Mod+K.
           * @default ''
@@ -10915,7 +10915,7 @@ declare namespace LocalJSX {
           * Decorative icon name for a system notification.
           * @default ''
          */
-        "icon"?: string;
+        "iconName"?: string;
         /**
           * Whether this notification appears under Mentions.
           * @default false
@@ -13841,7 +13841,7 @@ declare namespace LocalJSX {
     interface KiCommandAttributes {
         "value": string;
         "group": string;
-        "icon": string;
+        "iconName": string;
         "shortcut": string;
     }
     interface KiCommandPaletteAttributes {
@@ -14180,7 +14180,7 @@ declare namespace LocalJSX {
         "read": boolean;
         "mention": boolean;
         "actor": string;
-        "icon": string;
+        "iconName": string;
         "actionLabel": string;
     }
     interface KiNotificationCenterAttributes {

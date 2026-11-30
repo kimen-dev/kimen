@@ -11457,8 +11457,8 @@
               "description": "Optional group name."
             },
             {
-              "name": "icon",
-              "fieldName": "icon",
+              "name": "icon-name",
+              "fieldName": "iconName",
               "type": {
                 "text": "string"
               },
@@ -11501,14 +11501,14 @@
             },
             {
               "kind": "field",
-              "name": "icon",
+              "name": "iconName",
               "privacy": "public",
               "type": {
                 "text": "string"
               },
               "default": "''",
               "description": "Optional registered icon name.",
-              "attribute": "icon",
+              "attribute": "icon-name",
               "reflects": true
             },
             {
@@ -29052,8 +29052,8 @@
               "catalogRequired": true
             },
             {
-              "name": "icon",
-              "fieldName": "icon",
+              "name": "icon-name",
+              "fieldName": "iconName",
               "type": {
                 "text": "string"
               },
@@ -29151,14 +29151,14 @@
             },
             {
               "kind": "field",
-              "name": "icon",
+              "name": "iconName",
               "privacy": "public",
               "type": {
                 "text": "string"
               },
               "default": "''",
               "description": "Decorative icon name for a system notification.",
-              "attribute": "icon",
+              "attribute": "icon-name",
               "reflects": true
             },
             {

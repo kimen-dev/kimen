@@ -21,4 +21,8 @@ export class KiTourStep {
    * @catalogRequired
    */
   @Prop({ reflect: true }) heading = '';
+
+  render(): null {
+    return null;
+  }
 }

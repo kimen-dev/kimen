@@ -76,4 +76,4 @@ Feature: ki-notification-center groups and filters recent events
 
 ## API decisions
 
-Use a property-only `items` array or `ki-notification` children. `heading` is the alert title on declarative children. `group` and `mention` extend the item model for grouping and filtering. `ki-select` reports the row or action identifier, and reports bulk mark-read with the affected IDs. Local read state resets when the authored item source is replaced. The trigger is optional and its external ID is scoped to the same tree. Row actions are buttons, with application navigation handled by the selection event.
+Use a property-only `items` array or `ki-notification` children. `heading` is the alert title and `icon-name` names a glyph on declarative children. `group` and `mention` extend the item model for grouping and filtering. `ki-select` reports the row or action identifier, and reports bulk mark-read with the affected IDs. Local read state resets when the authored item source is replaced. The trigger is optional and its external ID is scoped to the same tree. Row actions are buttons, with application navigation handled by the selection event.

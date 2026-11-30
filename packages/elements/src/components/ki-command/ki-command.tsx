@@ -19,8 +19,12 @@ export class KiCommand {
   @Prop({ reflect: true }) group = '';
 
   /** Optional registered icon name. */
-  @Prop({ reflect: true }) icon = '';
+  @Prop({ reflect: true }) iconName = '';
 
   /** Display-only shortcut, such as Mod+K. */
   @Prop({ reflect: true }) shortcut = '';
+
+  render(): null {
+    return null;
+  }
 }

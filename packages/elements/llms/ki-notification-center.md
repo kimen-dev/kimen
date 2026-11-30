@@ -21,7 +21,7 @@ Activate a row to mark it read. Mark all as read announces the number of items c
 ```html
 <ki-notification-center open settings-label="Notification settings" view-all-label="View all notifications">
   <ki-notification value="mention" heading="Ana mentioned you" group="Today" time="4 min ago" actor="AG" mention>Can you check the dark palette?</ki-notification>
-  <ki-notification value="deployment" heading="Deploy failed" group="Today" time="18 min ago" icon="circle-x" action-label="View logs">Search index</ki-notification>
+  <ki-notification value="deployment" heading="Deploy failed" group="Today" time="18 min ago" icon-name="circle-x" action-label="View logs">Search index</ki-notification>
   <ki-notification value="report" heading="Weekly report is ready" group="Earlier" time="Yesterday" read></ki-notification>
 </ki-notification-center>
 ```

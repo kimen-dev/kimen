@@ -6,11 +6,11 @@ description: Declare a named command with an optional shortcut hint.
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
-Place this element directly in `ki-command-palette` and provide a stable `value`. Its default slot is the command label. An optional `group` names a results group. The optional `shortcut` is shown beside the label. The application owns the command and its shortcut behavior.
+Place this element directly in `ki-command-palette` and provide a stable `value`. Its default slot is the command label. An optional `group` names a results group. Use `icon-name` for a registered glyph. The optional `shortcut` is shown beside the label. The application owns the command and its shortcut behavior.
 
 <Demo code={`<button id="command-demo-declaration-invoker" type="button">Open command palette</button>
 <ki-command-palette id="command-demo-declaration">
-  <ki-command value="settings" group="Go to" icon="settings" shortcut="Mod+,">Settings</ki-command>
+  <ki-command value="settings" group="Go to" icon-name="settings" shortcut="Mod+,">Settings</ki-command>
 </ki-command-palette>`} />
 
 ## API reference
@@ -22,6 +22,8 @@ Place this element directly in `ki-command-palette` and provide a stable `value`
 [Open ki-command in Storybook](/storybook/?path=/docs/docs-components-ki-command--docs)
 
 <script>
+  import '@kimen/elements/icons/settings';
+
   const trigger = document.getElementById('command-demo-declaration-invoker');
   const overlay = document.getElementById('command-demo-declaration');
   trigger?.addEventListener('click', () => overlay?.setAttribute('open', ''));

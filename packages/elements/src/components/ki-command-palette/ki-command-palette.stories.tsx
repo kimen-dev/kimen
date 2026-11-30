@@ -1,3 +1,7 @@
+import '../../../icons/layout-dashboard.js';
+import '../../../icons/rocket.js';
+import '../../../icons/settings.js';
+
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 
@@ -22,16 +26,16 @@ export const Playground: StoryObj = {
         Open command palette
       </button>
       <ki-command-palette>
-        <ki-command value="deploy" group="Actions" icon="rocket" shortcut="Mod+D">
+        <ki-command value="deploy" group="Actions" iconName="rocket" shortcut="Mod+D">
           Deploy Billing API
         </ki-command>
         <ki-command value="ask" group="Actions" shortcut="Mod+J">
           Ask the agent
         </ki-command>
-        <ki-command value="overview" group="Go to" icon="layout-dashboard">
+        <ki-command value="overview" group="Go to" iconName="layout-dashboard">
           Overview
         </ki-command>
-        <ki-command value="settings" group="Go to" icon="settings" shortcut="Mod+,">
+        <ki-command value="settings" group="Go to" iconName="settings" shortcut="Mod+,">
           Settings
         </ki-command>
       </ki-command-palette>

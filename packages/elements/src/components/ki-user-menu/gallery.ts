@@ -1,3 +1,6 @@
+import '../../../icons/settings.js';
+import '../../../icons/user.js';
+
 import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 
 export default {

@@ -37,8 +37,12 @@ export class KiNotification {
   @Prop({ reflect: true }) actor = '';
 
   /** Decorative icon name for a system notification. */
-  @Prop({ reflect: true }) icon = '';
+  @Prop({ reflect: true }) iconName = '';
 
   /** Optional visible action label. The action reports the value open. */
   @Prop({ reflect: true }) actionLabel = '';
+
+  render(): null {
+    return null;
+  }
 }

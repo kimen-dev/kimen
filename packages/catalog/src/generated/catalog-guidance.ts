@@ -450,7 +450,7 @@ export const catalogGuidance: CatalogGuidance = {
     "events": {},
     "props": {
       "group": "Optional group name.",
-      "icon": "Optional registered icon name.",
+      "icon-name": "Optional registered icon name.",
       "shortcut": "Display-only shortcut, such as Mod+K.",
       "value": "Stable identifier reported when this command runs."
     },
@@ -1151,7 +1151,7 @@ export const catalogGuidance: CatalogGuidance = {
       "actor": "Actor initials for a notification about a person.",
       "group": "Optional heading for the group containing this item.",
       "heading": "Notification title.",
-      "icon": "Decorative icon name for a system notification.",
+      "icon-name": "Decorative icon name for a system notification.",
       "mention": "Whether this notification appears under Mentions.",
       "read": "Whether the notification has been read.",
       "time": "Optional time label, such as Yesterday.",

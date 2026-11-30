@@ -33,7 +33,7 @@
         "required": false,
         "type": "string"
       },
-      "icon": {
+      "icon-name": {
         "default": "''",
         "deprecatedSince": null,
         "description": "Decorative icon name for a system notification.",
@@ -112,7 +112,7 @@
         "required": false,
         "type": "string"
       },
-      "icon": {
+      "iconName": {
         "default": "''",
         "deprecatedSince": null,
         "description": "Decorative icon name for a system notification.",

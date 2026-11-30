@@ -168,7 +168,7 @@ export class KiNotificationCenter {
         'read',
         'mention',
         'actor',
-        'icon',
+        'icon-name',
         'action-label',
       ],
     });
@@ -225,7 +225,9 @@ export class KiNotificationCenter {
           read: element.hasAttribute('read') && element.getAttribute('read') !== 'false',
           mention: element.hasAttribute('mention') && element.getAttribute('mention') !== 'false',
           actor: element.getAttribute('actor') ?? '',
-          ...(element.getAttribute('icon') ? { icon: element.getAttribute('icon') ?? '' } : {}),
+          ...(element.getAttribute('icon-name')
+            ? { icon: element.getAttribute('icon-name') ?? '' }
+            : {}),
           actions: actionLabel ? [{ id: 'open', label: actionLabel }] : [],
         };
       },

@@ -9,7 +9,7 @@
         "required": false,
         "type": "string"
       },
-      "icon": {
+      "icon-name": {
         "default": "''",
         "deprecatedSince": null,
         "description": "Optional registered icon name.",
@@ -48,7 +48,7 @@
         "required": false,
         "type": "string"
       },
-      "icon": {
+      "iconName": {
         "default": "''",
         "deprecatedSince": null,
         "description": "Optional registered icon name.",

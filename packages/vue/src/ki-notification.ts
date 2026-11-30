@@ -17,7 +17,7 @@ export const KiNotification: StencilVueComponent<JSX.KiNotification> = /*@__PURE
   'read',
   'mention',
   'actor',
-  'icon',
+  'iconName',
   'actionLabel'
 ]);
 

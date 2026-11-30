@@ -12,7 +12,7 @@ import { defineCustomElement as defineKiCommand } from '@kimen/elements/componen
 export const KiCommand: StencilVueComponent<JSX.KiCommand> = /*@__PURE__*/ defineContainer<JSX.KiCommand>('ki-command', defineKiCommand, [
   'value',
   'group',
-  'icon',
+  'iconName',
   'shortcut'
 ]);
 

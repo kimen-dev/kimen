@@ -13862,7 +13862,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-command\n\nPlace this element directly in `ki-command-palette` and provide a stable `value`. Its default slot is the command label. An optional `group` names a results group. The optional `shortcut` is shown beside the label. The application owns the command and its shortcut behavior.\n\n```html\n<ki-command-palette open>\n  <ki-command value=\"settings\" group=\"Go to\" icon=\"settings\" shortcut=\"Mod+,\">Settings</ki-command>\n</ki-command-palette>\n```\n"
+        "examples": "# Using ki-command\n\nPlace this element directly in `ki-command-palette` and provide a stable `value`. Its default slot is the command label. An optional `group` names a results group. Use `icon-name` for a registered glyph. The optional `shortcut` is shown beside the label. The application owns the command and its shortcut behavior.\n\n```html\n<ki-command-palette open>\n  <ki-command value=\"settings\" group=\"Go to\" icon-name=\"settings\" shortcut=\"Mod+,\">Settings</ki-command>\n</ki-command-palette>\n```\n"
       },
       "props": [
         {
@@ -13895,7 +13895,7 @@
           "setter": false
         },
         {
-          "name": "icon",
+          "name": "iconName",
           "type": "string",
           "complexType": {
             "original": "string",
@@ -13903,7 +13903,7 @@
             "references": {}
           },
           "mutable": false,
-          "attr": "icon",
+          "attr": "icon-name",
           "reflectToAttr": true,
           "docs": "Optional registered icon name.",
           "docsTags": [
@@ -14062,7 +14062,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-command-palette\n\nSet `open` from an application button or shortcut. Use the `commands` JavaScript property or direct `ki-command` children with unique values. Listen for `ki-command` and route its `detail.id` to an application action.\n\nThe search matches characters in order, even when letters are omitted. Up and Down move the active result, Enter runs it, and Escape returns focus to the invoker. Recent commands appear when the query is empty. Call `setGlobalShortcut()` in JavaScript to opt into the document shortcut. The default `shortcut` is `Mod+K`, which uses Command on Apple platforms and Control elsewhere. Change it with a modifier chord such as `Ctrl+Shift+K`.\n\n```html\n<ki-command-palette open>\n  <ki-command value=\"deploy\" group=\"Actions\" icon=\"rocket\" shortcut=\"Mod+D\">Deploy Billing API</ki-command>\n  <ki-command value=\"ask\" group=\"Actions\" shortcut=\"Mod+J\">Ask the agent</ki-command>\n  <ki-command value=\"overview\" group=\"Go to\" icon=\"layout-dashboard\">Overview</ki-command>\n  <ki-command value=\"settings\" group=\"Go to\" icon=\"settings\" shortcut=\"Mod+,\">Settings</ki-command>\n</ki-command-palette>\n```\n"
+        "examples": "# Using ki-command-palette\n\nSet `open` from an application button or shortcut. Use the `commands` JavaScript property or direct `ki-command` children with unique values. Listen for `ki-command` and route its `detail.id` to an application action.\n\nThe search matches characters in order, even when letters are omitted. Up and Down move the active result, Enter runs it, and Escape returns focus to the invoker. Recent commands appear when the query is empty. Call `setGlobalShortcut()` in JavaScript to opt into the document shortcut. The default `shortcut` is `Mod+K`, which uses Command on Apple platforms and Control elsewhere. Change it with a modifier chord such as `Ctrl+Shift+K`.\n\n```html\n<ki-command-palette open>\n  <ki-command value=\"deploy\" group=\"Actions\" icon-name=\"rocket\" shortcut=\"Mod+D\">Deploy Billing API</ki-command>\n  <ki-command value=\"ask\" group=\"Actions\" shortcut=\"Mod+J\">Ask the agent</ki-command>\n  <ki-command value=\"overview\" group=\"Go to\" icon-name=\"layout-dashboard\">Overview</ki-command>\n  <ki-command value=\"settings\" group=\"Go to\" icon-name=\"settings\" shortcut=\"Mod+,\">Settings</ki-command>\n</ki-command-palette>\n```\n"
       },
       "props": [
         {
@@ -35583,7 +35583,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-notification\n\nPlace this element directly in `ki-notification-center` with a stable `value` and a visible `heading`. Add plain text context in the default slot. Use `group`, `mention` and `read` to classify the row, and `action-label` to add one action that reports `open` with the notification ID.\n\n```html\n<ki-notification-center open>\n  <ki-notification value=\"deployment\" heading=\"Deploy failed\" group=\"Today\" time=\"4 min ago\" action-label=\"View logs\">Search index</ki-notification>\n</ki-notification-center>\n```\n"
+        "examples": "# Using ki-notification\n\nPlace this element directly in `ki-notification-center` with a stable `value` and a visible `heading`. Add plain text context in the default slot. Use `icon-name` for a registered glyph. Use `group`, `mention` and `read` to classify the row, and `action-label` to add one action that reports `open` with the notification ID.\n\n```html\n<ki-notification-center open>\n  <ki-notification value=\"deployment\" heading=\"Deploy failed\" group=\"Today\" time=\"4 min ago\" action-label=\"View logs\">Search index</ki-notification>\n</ki-notification-center>\n```\n"
       },
       "props": [
         {
@@ -35706,7 +35706,7 @@
           "setter": false
         },
         {
-          "name": "icon",
+          "name": "iconName",
           "type": "string",
           "complexType": {
             "original": "string",
@@ -35714,7 +35714,7 @@
             "references": {}
           },
           "mutable": false,
-          "attr": "icon",
+          "attr": "icon-name",
           "reflectToAttr": true,
           "docs": "Decorative icon name for a system notification.",
           "docsTags": [
@@ -35923,7 +35923,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-notification-center\n\nUse `items` in JavaScript for notification data with multiple actions, or direct `ki-notification` children for declarative data. An optional `for` points to your own notification button by ID. The built-in bell displays the unread count.\n\nActivate a row to mark it read. Mark all as read announces the number of items changed, including items outside the active filter. The `ki-select` event reports the row or action in `detail.value`, with `detail.id` on item actions and `detail.readIds` on read changes. Persist those changes in the application when supplying a new feed. Escape returns focus to the bell.\n\n```html\n<ki-notification-center open settings-label=\"Notification settings\" view-all-label=\"View all notifications\">\n  <ki-notification value=\"mention\" heading=\"Ana mentioned you\" group=\"Today\" time=\"4 min ago\" actor=\"AG\" mention>Can you check the dark palette?</ki-notification>\n  <ki-notification value=\"deployment\" heading=\"Deploy failed\" group=\"Today\" time=\"18 min ago\" icon=\"circle-x\" action-label=\"View logs\">Search index</ki-notification>\n  <ki-notification value=\"report\" heading=\"Weekly report is ready\" group=\"Earlier\" time=\"Yesterday\" read></ki-notification>\n</ki-notification-center>\n```\n"
+        "examples": "# Using ki-notification-center\n\nUse `items` in JavaScript for notification data with multiple actions, or direct `ki-notification` children for declarative data. An optional `for` points to your own notification button by ID. The built-in bell displays the unread count.\n\nActivate a row to mark it read. Mark all as read announces the number of items changed, including items outside the active filter. The `ki-select` event reports the row or action in `detail.value`, with `detail.id` on item actions and `detail.readIds` on read changes. Persist those changes in the application when supplying a new feed. Escape returns focus to the bell.\n\n```html\n<ki-notification-center open settings-label=\"Notification settings\" view-all-label=\"View all notifications\">\n  <ki-notification value=\"mention\" heading=\"Ana mentioned you\" group=\"Today\" time=\"4 min ago\" actor=\"AG\" mention>Can you check the dark palette?</ki-notification>\n  <ki-notification value=\"deployment\" heading=\"Deploy failed\" group=\"Today\" time=\"18 min ago\" icon-name=\"circle-x\" action-label=\"View logs\">Search index</ki-notification>\n  <ki-notification value=\"report\" heading=\"Weekly report is ready\" group=\"Earlier\" time=\"Yesterday\" read></ki-notification>\n</ki-notification-center>\n```\n"
       },
       "props": [
         {

@@ -1,3 +1,5 @@
+import '../../../icons/settings.js';
+
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 
@@ -22,7 +24,7 @@ export const Playground: StoryObj = {
         Open command palette
       </button>
       <ki-command-palette>
-        <ki-command value="settings" group="Go to" icon="settings" shortcut="Mod+,">
+        <ki-command value="settings" group="Go to" iconName="settings" shortcut="Mod+,">
           Settings
         </ki-command>
       </ki-command-palette>

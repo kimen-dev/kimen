@@ -14,7 +14,7 @@ Standalone status messages or temporary feedback.
 
 # Using ki-notification
 
-Place this element directly in `ki-notification-center` with a stable `value` and a visible `heading`. Add plain text context in the default slot. Use `group`, `mention` and `read` to classify the row, and `action-label` to add one action that reports `open` with the notification ID.
+Place this element directly in `ki-notification-center` with a stable `value` and a visible `heading`. Add plain text context in the default slot. Use `icon-name` for a registered glyph. Use `group`, `mention` and `read` to classify the row, and `action-label` to add one action that reports `open` with the notification ID.
 
 ```html
 <ki-notification-center open>
@@ -35,7 +35,7 @@ Place this element directly in `ki-notification-center` with a stable `value` an
 - `actor` (string, default ''): Actor initials for a notification about a person.
 - `group` (string, default ''): Optional heading for the group containing this item.
 - `heading` (string, required, default ''): Notification title.
-- `icon` (string, default ''): Decorative icon name for a system notification.
+- `icon-name` (string, default ''): Decorative icon name for a system notification.
 - `mention` (boolean, default false): Whether this notification appears under Mentions.
 - `read` (boolean, default false): Whether the notification has been read.
 - `time` (string, default ''): Optional time label, such as Yesterday.

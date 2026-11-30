@@ -652,14 +652,14 @@ export declare interface KiCombobox extends Components.KiCombobox {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiCommand,
-  inputs: ['group', 'icon', 'shortcut', 'value']
+  inputs: ['group', 'iconName', 'shortcut', 'value']
 })
 @Component({
   selector: 'ki-command',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['group', 'icon', 'shortcut', 'value'],
+  inputs: ['group', 'iconName', 'shortcut', 'value'],
 })
 export class KiCommand {
   protected el: HTMLKiCommandElement;
@@ -1514,14 +1514,14 @@ export declare interface KiNote extends Components.KiNote {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiNotification,
-  inputs: ['actionLabel', 'actor', 'group', 'heading', 'icon', 'mention', 'read', 'time', 'value']
+  inputs: ['actionLabel', 'actor', 'group', 'heading', 'iconName', 'mention', 'read', 'time', 'value']
 })
 @Component({
   selector: 'ki-notification',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['actionLabel', 'actor', 'group', 'heading', 'icon', 'mention', 'read', 'time', 'value'],
+  inputs: ['actionLabel', 'actor', 'group', 'heading', 'iconName', 'mention', 'read', 'time', 'value'],
 })
 export class KiNotification {
   protected el: HTMLKiNotificationElement;

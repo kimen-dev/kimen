@@ -1,3 +1,6 @@
+import '../../../icons/settings.js';
+import '../../../icons/user.js';
+
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 

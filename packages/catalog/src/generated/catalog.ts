@@ -1262,7 +1262,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Optional group name.";
           readonly default: "";
         };
-        readonly icon: {
+        readonly "icon-name": {
           readonly type: "string";
           readonly description: "Optional registered icon name.";
           readonly default: "";
@@ -3042,7 +3042,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "";
           readonly required: true;
         };
-        readonly icon: {
+        readonly "icon-name": {
           readonly type: "string";
           readonly description: "Decorative icon name for a system notification.";
           readonly default: "";

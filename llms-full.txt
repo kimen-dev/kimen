@@ -2997,17 +2997,17 @@ Examples:
 
 # Using ki-command
 
-Place this element directly in `ki-command-palette` and provide a stable `value`. Its default slot is the command label. An optional `group` names a results group. The optional `shortcut` is shown beside the label. The application owns the command and its shortcut behavior.
+Place this element directly in `ki-command-palette` and provide a stable `value`. Its default slot is the command label. An optional `group` names a results group. Use `icon-name` for a registered glyph. The optional `shortcut` is shown beside the label. The application owns the command and its shortcut behavior.
 
 ```html
 <ki-command-palette open>
-  <ki-command value="settings" group="Go to" icon="settings" shortcut="Mod+,">Settings</ki-command>
+  <ki-command value="settings" group="Go to" icon-name="settings" shortcut="Mod+,">Settings</ki-command>
 </ki-command-palette>
 ```
 
 Attributes:
 - `group` (string, default ''): Optional group name.
-- `icon` (string, default ''): Optional registered icon name.
+- `icon-name` (string, default ''): Optional registered icon name.
 - `shortcut` (string, default ''): Display-only shortcut, such as Mod+K.
 - `value` (string, required, default ''): Stable identifier reported when this command runs.
 
@@ -3039,10 +3039,10 @@ The search matches characters in order, even when letters are omitted. Up and Do
 
 ```html
 <ki-command-palette open>
-  <ki-command value="deploy" group="Actions" icon="rocket" shortcut="Mod+D">Deploy Billing API</ki-command>
+  <ki-command value="deploy" group="Actions" icon-name="rocket" shortcut="Mod+D">Deploy Billing API</ki-command>
   <ki-command value="ask" group="Actions" shortcut="Mod+J">Ask the agent</ki-command>
-  <ki-command value="overview" group="Go to" icon="layout-dashboard">Overview</ki-command>
-  <ki-command value="settings" group="Go to" icon="settings" shortcut="Mod+,">Settings</ki-command>
+  <ki-command value="overview" group="Go to" icon-name="layout-dashboard">Overview</ki-command>
+  <ki-command value="settings" group="Go to" icon-name="settings" shortcut="Mod+,">Settings</ki-command>
 </ki-command-palette>
 ```
 
@@ -7411,7 +7411,7 @@ Examples:
 
 # Using ki-notification
 
-Place this element directly in `ki-notification-center` with a stable `value` and a visible `heading`. Add plain text context in the default slot. Use `group`, `mention` and `read` to classify the row, and `action-label` to add one action that reports `open` with the notification ID.
+Place this element directly in `ki-notification-center` with a stable `value` and a visible `heading`. Add plain text context in the default slot. Use `icon-name` for a registered glyph. Use `group`, `mention` and `read` to classify the row, and `action-label` to add one action that reports `open` with the notification ID.
 
 ```html
 <ki-notification-center open>
@@ -7424,7 +7424,7 @@ Attributes:
 - `actor` (string, default ''): Actor initials for a notification about a person.
 - `group` (string, default ''): Optional heading for the group containing this item.
 - `heading` (string, required, default ''): Notification title.
-- `icon` (string, default ''): Decorative icon name for a system notification.
+- `icon-name` (string, default ''): Decorative icon name for a system notification.
 - `mention` (boolean, default false): Whether this notification appears under Mentions.
 - `read` (boolean, default false): Whether the notification has been read.
 - `time` (string, default ''): Optional time label, such as Yesterday.
@@ -7459,7 +7459,7 @@ Activate a row to mark it read. Mark all as read announces the number of items c
 ```html
 <ki-notification-center open settings-label="Notification settings" view-all-label="View all notifications">
   <ki-notification value="mention" heading="Ana mentioned you" group="Today" time="4 min ago" actor="AG" mention>Can you check the dark palette?</ki-notification>
-  <ki-notification value="deployment" heading="Deploy failed" group="Today" time="18 min ago" icon="circle-x" action-label="View logs">Search index</ki-notification>
+  <ki-notification value="deployment" heading="Deploy failed" group="Today" time="18 min ago" icon-name="circle-x" action-label="View logs">Search index</ki-notification>
   <ki-notification value="report" heading="Weekly report is ready" group="Earlier" time="Yesterday" read></ki-notification>
 </ki-notification-center>
 ```
