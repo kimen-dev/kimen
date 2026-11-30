@@ -77,11 +77,13 @@ export const catalogGuidance: CatalogGuidance = {
       "src": "Source URL for the recording. Use an HTTP(S) URL or a relative URL.",
       "time-label": "Accessible time template. Keep the {elapsed} and {duration} placeholders.",
       "title": "Visible title and accessible name of the player.",
-      "transcript-href": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.",
-      "transcript-label": "Text of the transcript link.",
+      "transcript-href": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.\nAn authored anchor in the transcript slot takes precedence.",
+      "transcript-label": "Text of the link created from transcript-href.",
       "unmute-label": "Accessible name of the unmute button."
     },
-    "slots": {},
+    "slots": {
+      "transcript": "One direct a[href] for script-free HTML. Use transcript-href in guarded specs."
+    },
     "whenNotToUse": "show video (use ki-video), play an ambient loop or start playback automatically, or record audio.",
     "whenToUse": "play a voice note, interview, or other prerecorded audio that a person deliberately starts. Provide a title and the equivalent text transcript URL when available."
   },
@@ -142,17 +144,17 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current."
   },
   "ki-breadcrumb-item": {
-    "description": "One declarative level in a breadcrumb path.",
+    "description": "One declarative level in a breadcrumb path.\n\nPlace one native a[href] in the default slot to link before registration.\nThat anchor owns its destination, link attributes and aria-current. The host\nhref and current apply to the text-label mode after registration.",
     "events": {},
     "props": {
       "current": "Explicitly marks the final level as current. The owning breadcrumb treats\nits final level as current by position, including when this marker is omitted.",
-      "href": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page."
+      "href": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page."
     },
     "slots": {
-      "": "Plain-text label mirrored by the owning breadcrumb."
+      "": "A native destination or a text label for the breadcrumb."
     },
     "whenNotToUse": "render a standalone link or display an interactive control inside the label.",
-    "whenToUse": "declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page."
+    "whenToUse": "declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation."
   },
   "ki-button": {
     "description": "A token-styled action button with native button semantics.",
@@ -183,7 +185,7 @@ export const catalogGuidance: CatalogGuidance = {
       "end": "Trailing icon or media in writing direction. Uses the start slot's sizing.",
       "start": "Leading icon or media in writing direction. Button tokens size a ki-icon glyph, overriding its size."
     },
-    "whenNotToUse": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).",
+    "whenNotToUse": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation with Kimen button styles, use `<a data-ki-button href=\"…\">`.\nThe `href` prop creates a link after registration.",
     "whenToUse": "trigger the single main action of a view, supporting actions\nin descending hierarchy, confirming/destructive actions through tone,\npersistent actions such as Bold with `toggle`, or with `href` a call to\naction that navigates.\nWhile the action a button started is in progress, set `loading` on that\nbutton instead of disabling it."
   },
   "ki-button-group": {
@@ -885,7 +887,8 @@ export const catalogGuidance: CatalogGuidance = {
       "disabled": "Prevents editing, removes the field from keyboard reach and exposes the\nunavailable state through the internal native input.\nWhen NOT to use: do not use disabled for readonly reference values.",
       "error-text": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required`, `type` or a length limit), and the field's `validationMessage`. Say\nhow to fix the answer (\"Enter an email address like name@example.com\").\nWithout it the browser's own message shows, in the browser's language. An\nerror set with `custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
       "help-text": "One line of help under the field, read with it as its description: the\nformat expected, or why the answer is asked. While an error shows, the\nerror takes its place.\nWhen NOT to use: do not repeat the label, and do not use it for error\nmessages; use `error-text`.",
-      "label": "Visible label rendered next to the entry area and used as the accessible\nname. This is mandatory for valid usage.\nWhen NOT to use: never use `placeholder` as a label substitute.",
+      "label": "Mandatory label that provides the field's accessible name, even when\n`label-hidden` is set.\nWhen NOT to use: never use `placeholder` as a label substitute.",
+      "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
       "label-hint": "Short text shown after the label and read with it as part of the field's\nname, so people know before submitting whether to answer: \"(optional)\" on\nthe few optional fields of a mostly required form, or \"(required)\" the\nother way round, in the page's own language. It changes no validation;\nset `required` for that, and keep the two consistent.\nWhen NOT to use: do not put instructions or formats in it (use\n`help-text`), errors (use `error-text`), or a repeat of the label.",
       "maxlength": "Native maximum length in UTF-16 code units. The input prevents user entry\npast this limit.\nWhen to use: cap the number of characters people can enter.",
       "minlength": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
@@ -907,23 +910,23 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
   },
   "ki-link": {
-    "description": "A native navigation link with Kimen ink, underline, and focus styles.",
+    "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
     "events": {},
     "props": {
       "download": "Native download attribute. Set it to an empty string to let the browser\nchoose the file name, or supply a suggested file name.",
       "external": "Requests a new tab with noopener and adds an icon and an accessible\nannouncement. An explicit download still follows native download rules.",
       "external-label": "Localizable text appended to the accessible name in external mode.",
-      "href": "Destination URL. Relative URLs and fragments use native anchor resolution.",
+      "href": "Destination URL in attribute mode. Required in guarded surfaces.",
       "rel": "Space-separated native link relationships. External links always include noopener.",
       "target": "Native browsing-context name. External links use _blank.",
       "underline": "Keep the underline in running text. Use hover for standalone navigation,\nwhere placement identifies the link and keyboard focus still underlines it.",
       "variant": "Ink role. Primary uses accent ink and neutral uses body ink."
     },
     "slots": {
-      "": "Descriptive link text. Use phrasing content without nested interactive controls.",
-      "end": "Trailing icon before the external marker. Use a decorative ki-icon with inherited size."
+      "": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.",
+      "end": "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor."
     },
-    "whenNotToUse": "perform an action on the current page. Use ki-button variant=\"ghost\" for that.",
+    "whenNotToUse": "perform an action on the current page. Use ki-button variant=\"ghost\" for that. For script-free navigation, use a native anchor directly or in the default slot.",
     "whenToUse": "navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation."
   },
   "ki-list": {
@@ -944,7 +947,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "settings, contacts, results, navigation or visible choices composed\nfrom primary text, supporting text and optional media. Name interactive lists."
   },
   "ki-list-item": {
-    "description": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.",
+    "description": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.\n\nFor static navigation in a non-selection list, put one native a[href] in\nthe default slot. It works before registration and owns its link attributes\nand name. The host href only applies to the generated link.",
     "events": {},
     "props": {
       "disabled": "Excludes this option from focus, selection by the user, and form data.",
@@ -954,7 +957,7 @@ export const catalogGuidance: CatalogGuidance = {
       "value": "Submitted option value. The primary row text supplies the default."
     },
     "slots": {
-      "": "Primary text line.",
+      "": "Primary text line or native destination.",
       "end": "Trailing media, meta text or the only control of a settings row.",
       "secondary": "Supporting text below the primary line. Its presence\nselects the multi-line min-height token.",
       "start": "Leading media such as an icon, avatar or image."
@@ -1069,7 +1072,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "Place after the main content of a narrow layout. Supply three to five direct ki-mobile-nav-item children and mark the current page on its item. The host reserves room for the bar in normal flow."
   },
   "ki-mobile-nav-item": {
-    "description": "An icon and visible label for one mobile navigation destination.",
+    "description": "An icon and visible label for one mobile navigation destination.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
     "events": {},
     "props": {
       "count": "Optional count of new items. Only finite counts of at least one are shown.\nThe painted count is abbreviated above 99.",
@@ -1079,7 +1082,7 @@ export const catalogGuidance: CatalogGuidance = {
       "icon-name": "Registered icon name. The visible destination text supplies the link name."
     },
     "slots": {
-      "": "Visible destination text. Use plain text or noninteractive phrasing content."
+      "": "The native destination or its visible label."
     },
     "whenNotToUse": "For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.",
     "whenToUse": "Place directly in ki-mobile-nav. Register a decorative icon and supply a short visible text label. Leave the catalog click action unset for native navigation."
@@ -1502,7 +1505,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "give related sidebar destinations a common heading."
   },
   "ki-sidebar-item": {
-    "description": "One destination in a sidebar.",
+    "description": "One destination in a sidebar.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
     "events": {},
     "props": {
       "count": "Positive unread count. Fractional values round down.",
@@ -1512,7 +1515,7 @@ export const catalogGuidance: CatalogGuidance = {
       "icon-name": "Name of a registered Lucide glyph. Import its per-icon entry point first."
     },
     "slots": {
-      "": "The destination name as text or static inline content.",
+      "": "The destination as a native anchor, text or static inline content.",
       "start": "One decorative icon that overrides icon-name. SVGs use the sidebar icon size."
     },
     "whenNotToUse": "for commands, nested controls, or standalone links outside the sidebar.",
@@ -2028,7 +2031,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "browse nested files, categories or an outline, select items in\na hierarchy, or navigate through linked destinations."
   },
   "ki-tree-item": {
-    "description": "An item or expandable branch inside a ki-tree.",
+    "description": "An item or expandable branch inside a ki-tree.\n\nFor static pages, use a direct native a[href] as the default-slot row\nlabel. It works before registration, owns its link attributes and receives\nthe tree's keyboard focus. The host href only applies to the generated link.",
     "events": {
       "ki-collapse": "Emitted when an existing branch collapses, also when `expanded` is\ncleared: it can fire without a gesture.",
       "ki-expand": "Emitted when an existing branch expands, also when `expanded` is set: it\ncan fire without a gesture.",
@@ -2044,7 +2047,7 @@ export const catalogGuidance: CatalogGuidance = {
       "selected": "Selected state. The tree keeps it in sync with single selection or fully checked branches."
     },
     "slots": {
-      "": "The row label and directly nested ki-tree-item children."
+      "": "The row label or native destination, and directly nested ki-tree-item children."
     },
     "whenNotToUse": "standalone controls, form checkboxes, or a row with other\ninteractive descendants.",
     "whenToUse": "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch."

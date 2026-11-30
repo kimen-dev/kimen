@@ -1503,6 +1503,10 @@
           "text": "show video (use ki-video), play an ambient loop or start playback automatically, or record audio."
         },
         {
+          "name": "slot",
+          "text": "transcript - One direct a[href] for script-free HTML. Use transcript-href in guarded specs."
+        },
+        {
           "name": "part",
           "text": "player - The named group and themed surface."
         },
@@ -1540,7 +1544,7 @@
         },
         {
           "name": "part",
-          "text": "transcript - Transcript link."
+          "text": "transcript - Link created from transcript-href."
         },
         {
           "name": "part",
@@ -1548,7 +1552,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-audio\n\nOffer a voice note or recording with a clear title and an adjacent transcript.\n\n```html\n<ki-audio\n  src=\"/ep4.mp3\"\n  title=\"Interview, episode 4\"\n  transcript-href=\"/ep4/transcript\"\n></ki-audio>\n```\n\nSet the speeds and translate the control labels in the language of the page.\nThe seek announcement substitutes the formatted elapsed and total times into\nthe `time-label` template.\n\n```html\n<ki-audio\n  lang=\"es\"\n  src=\"/notas/7.mp3\"\n  title=\"Nota de voz\"\n  rates=\"0.75,1,1.5\"\n  play-label=\"Reproducir\"\n  pause-label=\"Pausar\"\n  seek-label=\"Posición\"\n  time-label=\"{elapsed} de {duration}\"\n  speed-label=\"Velocidad\"\n  mute-label=\"Silenciar\"\n  unmute-label=\"Activar sonido\"\n  transcript-href=\"/notas/7/transcripcion\"\n  transcript-label=\"Leer la transcripción\"\n  error-label=\"No se pudo reproducir el audio\"\n></ki-audio>\n```\n\nListen on the player for `play`, `pause`, `timeupdate` and `ended`. For\nexample, an experiment can observe completion after the listener reaches the\nend of a recording.\n\n```js\nconst player = document.querySelector('ki-audio');\nplayer?.addEventListener('ended', () => {\n  document.querySelector('#next-recording')?.removeAttribute('hidden');\n});\n```\n"
+        "examples": "# Using ki-audio\n\nOffer a voice note or recording with a clear title and an adjacent transcript.\n\n```html\n<ki-audio src=\"/ep4.mp3\" title=\"Interview, episode 4\">\n  <a slot=\"transcript\" href=\"/ep4/transcript\">Read the transcript</a>\n</ki-audio>\n```\n\nThe transcript remains available without JavaScript. The authored anchor\nsupplies its own destination and label and takes precedence over\n`transcript-href`. In guarded specs, use the `transcript-href` prop.\n\nSet the speeds and translate the control labels in the language of the page.\nThe seek announcement substitutes the formatted elapsed and total times into\nthe `time-label` template.\n\n```html\n<ki-audio\n  lang=\"es\"\n  src=\"/notas/7.mp3\"\n  title=\"Nota de voz\"\n  rates=\"0.75,1,1.5\"\n  play-label=\"Reproducir\"\n  pause-label=\"Pausar\"\n  seek-label=\"Posición\"\n  time-label=\"{elapsed} de {duration}\"\n  speed-label=\"Velocidad\"\n  mute-label=\"Silenciar\"\n  unmute-label=\"Activar sonido\"\n  transcript-href=\"/notas/7/transcripcion\"\n  transcript-label=\"Leer la transcripción\"\n  error-label=\"No se pudo reproducir el audio\"\n></ki-audio>\n```\n\nListen on the player for `play`, `pause`, `timeupdate` and `ended`. For\nexample, an experiment can observe completion after the listener reaches the\nend of a recording.\n\n```js\nconst player = document.querySelector('ki-audio');\nplayer?.addEventListener('ended', () => {\n  document.querySelector('#next-recording')?.removeAttribute('hidden');\n});\n```\n"
       },
       "props": [
         {
@@ -1857,7 +1861,7 @@
           "mutable": false,
           "attr": "transcript-href",
           "reflectToAttr": false,
-          "docs": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.",
+          "docs": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.\nAn authored anchor in the transcript slot takes precedence.",
           "docsTags": [
             {
               "name": "format",
@@ -1888,7 +1892,7 @@
           "mutable": false,
           "attr": "transcript-label",
           "reflectToAttr": false,
-          "docs": "Text of the transcript link.",
+          "docs": "Text of the link created from transcript-href.",
           "docsTags": [
             {
               "name": "default",
@@ -1997,7 +2001,12 @@
       ],
       "listeners": [],
       "styles": [],
-      "slots": [],
+      "slots": [
+        {
+          "name": "transcript",
+          "docs": "One direct a[href] for script-free HTML. Use transcript-href in guarded specs."
+        }
+      ],
       "parts": [
         {
           "name": "mute",
@@ -2041,7 +2050,7 @@
         },
         {
           "name": "transcript",
-          "docs": "Transcript link."
+          "docs": "Link created from transcript-href."
         }
       ],
       "states": [],
@@ -3910,11 +3919,11 @@
       "filePath": "src/components/ki-breadcrumb-item/ki-breadcrumb-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-breadcrumb-item",
-      "docs": "One declarative level in a breadcrumb path.",
+      "docs": "One declarative level in a breadcrumb path.\n\nPlace one native a[href] in the default slot to link before registration.\nThat anchor owns its destination, link attributes and aria-current. The host\nhref and current apply to the text-label mode after registration.",
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page."
+          "text": "declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation."
         },
         {
           "name": "whenNotToUse",
@@ -3922,11 +3931,11 @@
         },
         {
           "name": "slot",
-          "text": "- Plain-text label mirrored by the owning breadcrumb."
+          "text": "- A native destination or a text label for the breadcrumb."
         }
       ],
       "usage": {
-        "examples": "Place each item directly inside a breadcrumb. Use the item's text for its\nlabel and add `href` to link to an ancestor page. A level without\n`href` provides context as text. Put the current page last.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item href=\"/workspace\">Workspace</ki-breadcrumb-item>\n  <ki-breadcrumb-item>Administration</ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item><a href=\"/workspace\">Workspace</a></ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n\nLeave the final level as plain text to present it as the current page. A final level containing an anchor keeps its authored destination. When overflow contains native anchors, the popup retains link semantics and supports arrow keys, Home, End and Escape.\n\nPlace each item directly inside a breadcrumb. Use the item's text for its\nlabel and add `href` to link to an ancestor page. A level without\n`href` provides context as text. Put the current page last.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item href=\"/workspace\">Workspace</ki-breadcrumb-item>\n  <ki-breadcrumb-item>Administration</ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n"
       },
       "props": [
         {
@@ -3969,7 +3978,7 @@
           "mutable": false,
           "attr": "href",
           "reflectToAttr": true,
-          "docs": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page.",
+          "docs": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page.",
           "docsTags": [
             {
               "name": "format",
@@ -3997,7 +4006,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "Plain-text label mirrored by the owning breadcrumb."
+          "docs": "A native destination or a text label for the breadcrumb."
         }
       ],
       "parts": [],
@@ -4007,9 +4016,80 @@
       "dependencyGraph": {},
       "cssProperties": [
         {
+          "name": "--ki-breadcrumb-bg",
+          "description": "Transparent backing for ancestor text and the overflow trigger.",
+          "default": "var(--ki-surface-transparent)"
+        },
+        {
+          "name": "--ki-breadcrumb-current-bg",
+          "description": "Transparent backing for the current level.",
+          "default": "var(--ki-surface-transparent)"
+        },
+        {
+          "name": "--ki-breadcrumb-current-fg",
+          "description": "Emphasized foreground of the current level.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-breadcrumb-fg",
+          "description": "Medium-emphasis ink for ancestors and the overflow trigger, strengthened in more-contrast mode.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-breadcrumb-hover-fg",
+          "description": "Foreground for the active overflow trigger and highlighted overflow links.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-breadcrumb-padding-block",
+          "description": "Block inset of a level label.",
+          "default": "var(--ki-layout-spacing-xxs)"
+        },
+        {
+          "name": "--ki-breadcrumb-padding-inline",
+          "description": "Inline inset of a level label.",
+          "default": "var(--ki-layout-spacing-xs)"
+        },
+        {
+          "name": "--ki-breadcrumb-radius",
+          "description": "Radius of the overflow trigger and level focus outlines.",
+          "default": "var(--ki-corner-inline)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-underline-offset",
+          "description": "Gap between text and its underline.",
+          "default": "var(--ki-size-text-decoration-offset)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
         }
       ]
     },
@@ -4025,7 +4105,7 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress)."
+          "text": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation with Kimen button styles, use `<a data-ki-button href=\"…\">`.\nThe `href` prop creates a link after registration."
         },
         {
           "name": "slot",
@@ -4053,7 +4133,7 @@
         }
       ],
       "usage": {
-        "examples": "A standalone primary action:\n\n```html\n<ki-button variant=\"primary\">Save</ki-button>\n```\n\nIn momentary mode `type` defaults to `submit`. Use `type=\"button\"` for an independent action inside a form.\n\n```html\n<form>\n  <ki-button type=\"button\">Cancel</ki-button>\n  <ki-button variant=\"primary\">Save changes</ki-button>\n</form>\n```\n\nA call to action that navigates takes `href`: the button renders a native link with the same look. Enter follows it, it never submits its form, and `target=\"_blank\"` without `rel` gets `rel=\"noreferrer noopener\"`.\n\n```html\n<ki-button variant=\"primary\" href=\"/start\">Get started</ki-button>\n```\n\nUse `toggle` for a persistent action. `selected` sets the starting state and each activation changes `aria-pressed` while keeping the label. Toggle mode acts independently of form submission and reset, regardless of `type`.\n\n```html\n<ki-button id=\"pin\" variant=\"outline\" toggle selected>Pin</ki-button>\n<script type=\"module\">\n  const button = document.getElementById('pin');\n  button.addEventListener('ki-change', ({ detail: { selected } }) => {\n    console.log('Pinned', selected);\n  });\n</script>\n```\n\nEnabled outline actions use `--ki-button-outline-hover-bg`,\n`--ki-button-outline-hover-fg` and `--ki-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-button-outline-selected-border`\nto set the selected outline edge.\n\nProgrammatic writes to `selected` are silent. A parent coordinating several toggles can listen for their bubbling `ki-change` events and update their `selected` values together.\n\nOpen a dialog with `command=\"show-modal\"` and its ID in `commandfor`. The\ndialog and invoker share a document or shadow root. The command takes\nprecedence over form submission or reset.\n\n```html\n<ki-button commandfor=\"draft-preview\" command=\"show-modal\">Preview draft</ki-button>\n<ki-dialog id=\"draft-preview\" heading=\"Draft preview\">\n  This draft is visible only to you.\n  <ki-button slot=\"footer\" commandfor=\"draft-preview\" command=\"close\">Done</ki-button>\n</ki-dialog>\n```\n\nProgrammatic creation after registration; string attributes and properties are interchangeable:\n\n```ts\nimport { defineCustomElement } from '@kimen/elements/ki-button';\n\ndefineCustomElement();\n\nconst saveButton = document.createElement('ki-button');\nsaveButton.setAttribute('type', 'button');\nsaveButton.textContent = 'Save';\ndocument.body.append(saveButton);\n```\n\nThe leading and trailing slots use `--ki-button-{size}-icon-size` for their\nbox and for a directly slotted `ki-icon` glyph. The button token takes\nprecedence over an explicit `size` on that icon.\n\nWhile the action a button started is in progress, set `loading` on it instead of `disabled`: it keeps its width and focus, ignores further activation (it neither submits nor resets its form), draws a spinner in place of its label and announces `loading-label` (default \"Loading\") as a polite status message. Clear it when the action ends:\n\n```html\n<form id=\"profile\">\n  <ki-button variant=\"primary\" loading-label=\"Saving\">Save changes</ki-button>\n</form>\n<script type=\"module\">\n  const form = document.getElementById('profile');\n  const save = form.querySelector('ki-button');\n  form.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    save.loading = true;\n    try {\n      await fetch('/profile', { method: 'POST', body: new FormData(form) });\n    } finally {\n      save.loading = false;\n    }\n  });\n</script>\n```\n\nA button or link fits its content by default. Set `--ki-button-inline-size`\nto `100%` to fill the containing block. The alignment tokens start-align the\ncontent and label lines of this two-line choice.\n\n```html\n<style>\n  .choice {\n    --ki-button-inline-size: 100%;\n    --ki-button-justify-content: start;\n    --ki-button-text-align: start;\n  }\n</style>\n<ki-button class=\"choice\" variant=\"outline\" toggle>\n  <strong>Starter</strong><br />One agent, one repository\n</ki-button>\n```\n"
+        "examples": "A standalone primary action:\n\n```html\n<ki-button variant=\"primary\">Save</ki-button>\n```\n\nIn momentary mode `type` defaults to `submit`. Use `type=\"button\"` for an independent action inside a form.\n\n```html\n<form>\n  <ki-button type=\"button\">Cancel</ki-button>\n  <ki-button variant=\"primary\">Save changes</ki-button>\n</form>\n```\n\nFor script-free HTML, use `<a data-ki-button href=\"/start\">Get started</a>` (see the ki-button docs).\nWith JavaScript, `href` on `ki-button` renders a native link after registration.\nEnter follows it, it never submits its form, and `target=\"_blank\"` without `rel` gets `rel=\"noreferrer noopener\"`.\n\n```html\n<ki-button variant=\"primary\" href=\"/start\">Get started</ki-button>\n```\n\nUse `toggle` for a persistent action. `selected` sets the starting state and each activation changes `aria-pressed` while keeping the label. Toggle mode acts independently of form submission and reset, regardless of `type`.\n\n```html\n<ki-button id=\"pin\" variant=\"outline\" toggle selected>Pin</ki-button>\n<script type=\"module\">\n  const button = document.getElementById('pin');\n  button.addEventListener('ki-change', ({ detail: { selected } }) => {\n    console.log('Pinned', selected);\n  });\n</script>\n```\n\nEnabled outline actions use `--ki-button-outline-hover-bg`,\n`--ki-button-outline-hover-fg` and `--ki-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-button-outline-selected-border`\nto set the selected outline edge.\n\nProgrammatic writes to `selected` are silent. A parent coordinating several toggles can listen for their bubbling `ki-change` events and update their `selected` values together.\n\nOpen a dialog with `command=\"show-modal\"` and its ID in `commandfor`. The\ndialog and invoker share a document or shadow root. The command takes\nprecedence over form submission or reset.\n\n```html\n<ki-button commandfor=\"draft-preview\" command=\"show-modal\">Preview draft</ki-button>\n<ki-dialog id=\"draft-preview\" heading=\"Draft preview\">\n  This draft is visible only to you.\n  <ki-button slot=\"footer\" commandfor=\"draft-preview\" command=\"close\">Done</ki-button>\n</ki-dialog>\n```\n\nProgrammatic creation after registration; string attributes and properties are interchangeable:\n\n```ts\nimport { defineCustomElement } from '@kimen/elements/ki-button';\n\ndefineCustomElement();\n\nconst saveButton = document.createElement('ki-button');\nsaveButton.setAttribute('type', 'button');\nsaveButton.textContent = 'Save';\ndocument.body.append(saveButton);\n```\n\nThe leading and trailing slots use `--ki-button-{size}-icon-size` for their\nbox and for a directly slotted `ki-icon` glyph. The button token takes\nprecedence over an explicit `size` on that icon.\n\nWhile the action a button started is in progress, set `loading` on it instead of `disabled`: it keeps its width and focus, ignores further activation (it neither submits nor resets its form), draws a spinner in place of its label and announces `loading-label` (default \"Loading\") as a polite status message. Clear it when the action ends:\n\n```html\n<form id=\"profile\">\n  <ki-button variant=\"primary\" loading-label=\"Saving\">Save changes</ki-button>\n</form>\n<script type=\"module\">\n  const form = document.getElementById('profile');\n  const save = form.querySelector('ki-button');\n  form.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    save.loading = true;\n    try {\n      await fetch('/profile', { method: 'POST', body: new FormData(form) });\n    } finally {\n      save.loading = false;\n    }\n  });\n</script>\n```\n\nA button or link fits its content by default. Set `--ki-button-inline-size`\nto `100%` to fill the containing block. The alignment tokens start-align the\ncontent and label lines of this two-line choice.\n\n```html\n<style>\n  .choice {\n    --ki-button-inline-size: 100%;\n    --ki-button-justify-content: start;\n    --ki-button-text-align: start;\n  }\n</style>\n<ki-button class=\"choice\" variant=\"outline\" toggle>\n  <strong>Starter</strong><br />One agent, one repository\n</ki-button>\n```\n\n## Links that must work without JavaScript\n\nLoad the anchor stylesheet with the button tokens in the page CSS. If you\nalready load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.\n\n```css\n@import '@kimen/tokens/css/core';\n@import '@kimen/tokens/css/ki-button';\n@import '@kimen/tokens/css/anchor-button';\n```\n\n```html\n<a href=\"/start\" data-ki-button=\"primary\" data-ki-size=\"lg\">Get started</a>\n```\n\nThe anchor follows its `href` on click or Enter. An empty or unrecognized\n`data-ki-button` value uses the secondary palette. Size defaults to `md`\nand tone to `neutral`. The anchor follows regional density and the reader's\nreduced-motion preference. When adding an inline SVG or `ki-icon` child, wrap\nthe label in a `span` to match the button's icon spacing. For disabled,\nloading, or toggle actions, use `ki-button`.\n"
       },
       "props": [
         {
@@ -4714,7 +4794,7 @@
         },
         {
           "name": "--ki-button-border-width",
-          "description": "Width of the button border (1px when enabled).",
+          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
           "default": "var(--ki-size-border-hairline)",
           "material3Default": "0.0625rem"
         },
@@ -5006,7 +5086,7 @@
         },
         {
           "name": "--ki-button-lg-padding-inline",
-          "description": "dimension used by the button component for lg padding inline.",
+          "description": "Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-xl)"
         },
         {
@@ -5052,7 +5132,7 @@
         },
         {
           "name": "--ki-button-md-padding-inline",
-          "description": "dimension used by the button component for md padding inline.",
+          "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-lg)"
         },
         {
@@ -5114,7 +5194,7 @@
         },
         {
           "name": "--ki-button-padding-block",
-          "description": "4px block padding shared across button sizes.",
+          "description": "Block inset from the outer edge to the content (4px), including the border.",
           "default": "var(--ki-space-xs)"
         },
         {
@@ -5852,7 +5932,7 @@
         },
         {
           "name": "--ki-button-sm-padding-inline",
-          "description": "dimension used by the button component for sm padding inline.",
+          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-md)"
         },
         {
@@ -6184,7 +6264,7 @@
         },
         {
           "name": "--ki-button-xl-padding-inline",
-          "description": "Inline padding at size xl (14px).",
+          "description": "Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-2xl)"
         },
         {
@@ -6230,7 +6310,7 @@
         },
         {
           "name": "--ki-button-xs-padding-inline",
-          "description": "dimension used by the button component for xs padding inline.",
+          "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-sm)"
         },
         {
@@ -7159,7 +7239,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-button-group\n\n## Spaced and attached groups\n\nUse a label that describes what the actions do together. In attached mode the\nfirst button provides the common variant and size. An explicit group size\napplies in both modes.\n\n```html\n<ki-button-group label=\"History\">\n  <ki-button type=\"button\">Undo</ki-button>\n  <ki-button type=\"button\">Redo</ki-button>\n</ki-button-group>\n\n<ki-button-group label=\"Clipboard\" attached size=\"sm\">\n  <ki-button type=\"button\">Copy</ki-button>\n  <ki-button type=\"button\">Paste</ki-button>\n</ki-button-group>\n```\n\n## Formatting toolbar\n\nImport the glyphs used by your page. Give each icon button a tooltip using the\nsame label. The application sets `pressed` as the formatting state changes. The native button exposes it as `aria-pressed`.\n\n```js\nimport '@kimen/elements/icons/bold';\nimport '@kimen/elements/icons/list';\n```\n\n```html\n<ki-button-group label=\"Formatting\" toolbar size=\"sm\">\n  <ki-tooltip label=\"Bold\">\n    <ki-icon-button label=\"Bold\" variant=\"ghost\" pressed=\"true\">\n      <ki-icon name=\"bold\"></ki-icon>\n    </ki-icon-button>\n  </ki-tooltip>\n  <span role=\"separator\" aria-orientation=\"vertical\"></span>\n  <ki-tooltip label=\"Bulleted list\">\n    <ki-icon-button label=\"Bulleted list\" variant=\"ghost\">\n      <ki-icon name=\"list\"></ki-icon>\n    </ki-icon-button>\n  </ki-tooltip>\n</ki-button-group>\n```\n\n## Split button\n\nWith a build that includes `ki-menu`, anchor the menu to the chevron action.\nImport `@kimen/elements/icons/chevron-down` before mounting the group. Handle the\nmain button's click and menu selection as separate actions.\n\n```html\n<ki-button-group label=\"Save actions\" attached>\n  <ki-button type=\"button\" variant=\"primary\">Save</ki-button>\n  <ki-tooltip label=\"More save options\">\n    <ki-icon-button id=\"save-options\" label=\"More save options\" aria-haspopup=\"menu\" expanded=\"false\">\n      <ki-icon name=\"chevron-down\"></ki-icon>\n    </ki-icon-button>\n  </ki-tooltip>\n</ki-button-group>\n\n<ki-menu anchor=\"save-options\">\n  <ki-menu-item value=\"draft\">Save as draft</ki-menu-item>\n  <ki-menu-item value=\"copy\">Save a copy</ki-menu-item>\n</ki-menu>\n```\n\nKeep the icon button's `expanded` property in sync with the menu's `open`\nstate. Its native button exposes that state as `aria-expanded`.\n"
+        "examples": "# Using ki-button-group\n\n## Spaced and attached groups\n\nUse a label that describes what the actions do together. In attached mode the\nfirst button provides the common variant and size. An explicit group size\napplies in both modes.\n\n```html\n<ki-button-group label=\"History\">\n  <ki-button type=\"button\">Undo</ki-button>\n  <ki-button type=\"button\">Redo</ki-button>\n</ki-button-group>\n\n<ki-button-group label=\"Clipboard\" attached size=\"sm\">\n  <ki-button type=\"button\">Copy</ki-button>\n  <ki-button type=\"button\">Paste</ki-button>\n</ki-button-group>\n```\n\n## Formatting toolbar\n\nImport the glyphs used by your page. Give each icon button a tooltip using the\nsame label. The application sets `pressed` as the formatting state changes. The native button exposes it as `aria-pressed`.\n\n```js\nimport '@kimen/elements/icons/bold';\nimport '@kimen/elements/icons/list';\n```\n\n```html\n<ki-button-group label=\"Formatting\" toolbar size=\"sm\">\n  <ki-tooltip label=\"Bold\">\n    <ki-icon-button label=\"Bold\" variant=\"quaternary\" pressed=\"true\">\n      <ki-icon name=\"bold\"></ki-icon>\n    </ki-icon-button>\n  </ki-tooltip>\n  <span role=\"separator\" aria-orientation=\"vertical\"></span>\n  <ki-tooltip label=\"Bulleted list\">\n    <ki-icon-button label=\"Bulleted list\" variant=\"quaternary\">\n      <ki-icon name=\"list\"></ki-icon>\n    </ki-icon-button>\n  </ki-tooltip>\n</ki-button-group>\n```\n\n## Split button\n\nWith a build that includes `ki-menu`, anchor the menu to the chevron action.\nImport `@kimen/elements/icons/chevron-down` before mounting the group. Handle the\nmain button's click and menu selection as separate actions.\n\n```html\n<ki-button-group label=\"Save actions\" attached>\n  <ki-button type=\"button\" variant=\"primary\">Save</ki-button>\n  <ki-tooltip label=\"More save options\">\n    <ki-icon-button id=\"save-options\" label=\"More save options\" aria-haspopup=\"menu\" expanded=\"false\">\n      <ki-icon name=\"chevron-down\"></ki-icon>\n    </ki-icon-button>\n  </ki-tooltip>\n</ki-button-group>\n\n<ki-menu anchor=\"save-options\">\n  <ki-menu-item value=\"draft\">Save as draft</ki-menu-item>\n  <ki-menu-item value=\"copy\">Save a copy</ki-menu-item>\n</ki-menu>\n```\n\nKeep the icon button's `expanded` property in sync with the menu's `open`\nstate. Its native button exposes that state as `aria-expanded`.\n"
       },
       "props": [
         {
@@ -10807,7 +10887,7 @@
         },
         {
           "name": "--ki-chip-grip-inset",
-          "description": "Leading inset for the reorder grip.",
+          "description": "Leading inset from the inner border edge to the reorder grip.",
           "default": "var(--ki-control-compact-pill-inset-action)"
         },
         {
@@ -10847,17 +10927,17 @@
         },
         {
           "name": "--ki-chip-inset",
-          "description": "Default inline padding of a compact pill.",
+          "description": "Default compact pill inline padding, measured from the inner edge of the border.",
           "default": "var(--ki-control-compact-pill-inset)"
         },
         {
           "name": "--ki-chip-inset-action",
-          "description": "Trailing inset beside a pill action.",
+          "description": "Trailing inset from the inner border edge beside a pill action.",
           "default": "var(--ki-control-compact-pill-inset-action)"
         },
         {
           "name": "--ki-chip-inset-sm",
-          "description": "Small inline padding of a compact pill.",
+          "description": "Small compact pill inline padding, measured from the inner edge of the border.",
           "default": "var(--ki-control-compact-pill-inset-sm)"
         },
         {
@@ -15219,7 +15299,7 @@
         },
         {
           "name": "--ki-button-border-width",
-          "description": "Width of the button border (1px when enabled).",
+          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
           "default": "var(--ki-size-border-hairline)",
           "material3Default": "0.0625rem"
         },
@@ -15451,7 +15531,7 @@
         },
         {
           "name": "--ki-button-lg-padding-inline",
-          "description": "dimension used by the button component for lg padding inline.",
+          "description": "Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-xl)"
         },
         {
@@ -15497,7 +15577,7 @@
         },
         {
           "name": "--ki-button-md-padding-inline",
-          "description": "dimension used by the button component for md padding inline.",
+          "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-lg)"
         },
         {
@@ -15559,7 +15639,7 @@
         },
         {
           "name": "--ki-button-padding-block",
-          "description": "4px block padding shared across button sizes.",
+          "description": "Block inset from the outer edge to the content (4px), including the border.",
           "default": "var(--ki-space-xs)"
         },
         {
@@ -16109,7 +16189,7 @@
         },
         {
           "name": "--ki-button-sm-padding-inline",
-          "description": "dimension used by the button component for sm padding inline.",
+          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-md)"
         },
         {
@@ -16357,7 +16437,7 @@
         },
         {
           "name": "--ki-button-xl-padding-inline",
-          "description": "Inline padding at size xl (14px).",
+          "description": "Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-2xl)"
         },
         {
@@ -16403,7 +16483,7 @@
         },
         {
           "name": "--ki-button-xs-padding-inline",
-          "description": "dimension used by the button component for xs padding inline.",
+          "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
           "default": "var(--ki-space-sm)"
         },
         {
@@ -24807,7 +24887,7 @@
         }
       ],
       "usage": {
-        "examples": "The default slot holds exactly one decorative icon; the mandatory `label` is the accessible name — the slot never contributes to it:\n\n```html\n<ki-icon-button label=\"Close\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n```\n\nVisual hierarchy comes from `variant` (default `secondary`). In the original momentary variants, `tone` (default `neutral`) carries semantic intent such as success or danger.\n\n```html\n<ki-icon-button variant=\"primary\" label=\"Play\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z\" fill=\"currentColor\" /></svg>\n</ki-icon-button>\n<ki-icon-button variant=\"ghost\" tone=\"danger\" label=\"Delete row\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 7h12M9 7V5h6v2m-8 0l1 12h8l1-12\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /></svg>\n</ki-icon-button>\n```\n\nAdd `toggle` for an action such as Bookmark that stays pressed until the next activation. `variant=\"outline\"` uses an outline at rest and a fill when selected. Give the pressed version a decorative icon in the `selected` slot.\n\n```html\n<ki-icon-button toggle variant=\"outline\" label=\"Bookmark\">\n  <svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">\n    <path d=\"M6 3h12v18l-6-4-6 4z\" stroke=\"currentColor\" stroke-width=\"2\" />\n  </svg>\n  <svg slot=\"selected\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\n    <path d=\"M6 3h12v18l-6-4-6 4z\" />\n  </svg>\n</ki-icon-button>\n```\n\nEnabled outline actions use `--ki-icon-button-outline-hover-bg`,\n`--ki-icon-button-outline-hover-fg` and `--ki-icon-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-icon-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-icon-button-outline-selected-border`\nto set the selected outline edge.\n\nWith an empty `selected` slot, the default inline SVG takes a `currentColor` fill while pressed. Let its paths inherit `fill`. Keep `label` the same in both states. Activating the control emits `ki-change` with `{ selected }`. Set the `selected` attribute for the initial state or write the property to update it silently.\n\nSizes run `xs` (24px, the WCAG 2.2 pointer-target floor) through `xl`,\nwith `md` as the default. The `--ki-icon-button-{size}-icon-size` token\nsizes the box and any directly slotted `ki-icon` glyph in either icon slot,\nincluding a glyph with an explicit `size`.\n\n```html\n<ki-icon-button size=\"xs\" label=\"Clear\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n<ki-icon-button size=\"xl\" variant=\"primary\" label=\"Record\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"currentColor\" /></svg>\n</ki-icon-button>\n```\n\nPair with `ki-tooltip` for sighted discoverability: the tooltip's `label` becomes the accessible description while the icon button's `label` stays the accessible name:\n\n```html\n<ki-tooltip label=\"Closes the dialog\">\n  <ki-icon-button label=\"Close\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n  </ki-icon-button>\n</ki-tooltip>\n```\n\nAn icon button in the dialog footer can dismiss it by ID. The dialog must be\nin the same document or shadow root as the icon button.\n\n```html\n<ki-icon-button slot=\"footer\" label=\"Close details\" commandfor=\"details\" command=\"close\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n```\n\nWhile the action it started is in progress, set `loading` instead of `disabled`: the icon button keeps its size, its focus and its `label`, ignores further activation, draws a spinner in place of the icon and announces `loading-label` (default \"Loading\") as a polite status message:\n\n```html\n<ki-icon-button label=\"Refresh\" loading loading-label=\"Refreshing\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /></svg>\n</ki-icon-button>\n```\n"
+        "examples": "The default slot holds exactly one decorative icon; the mandatory `label` is the accessible name — the slot never contributes to it:\n\n```html\n<ki-icon-button label=\"Close\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n```\n\nVisual hierarchy comes from `variant` (default `secondary`). In the original momentary variants, `tone` (default `neutral`) carries semantic intent such as success or danger.\n\n```html\n<ki-icon-button variant=\"primary\" label=\"Play\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z\" fill=\"currentColor\" /></svg>\n</ki-icon-button>\n<ki-icon-button variant=\"quaternary\" tone=\"danger\" label=\"Delete row\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 7h12M9 7V5h6v2m-8 0l1 12h8l1-12\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /></svg>\n</ki-icon-button>\n```\n\nAdd `toggle` for an action such as Bookmark that stays pressed until the next activation. `variant=\"outline\"` uses an outline at rest and a fill when selected. Give the pressed version a decorative icon in the `selected` slot.\n\n```html\n<ki-icon-button toggle variant=\"outline\" label=\"Bookmark\">\n  <svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">\n    <path d=\"M6 3h12v18l-6-4-6 4z\" stroke=\"currentColor\" stroke-width=\"2\" />\n  </svg>\n  <svg slot=\"selected\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\n    <path d=\"M6 3h12v18l-6-4-6 4z\" />\n  </svg>\n</ki-icon-button>\n```\n\nEnabled outline actions use `--ki-icon-button-outline-hover-bg`,\n`--ki-icon-button-outline-hover-fg` and `--ki-icon-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-icon-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-icon-button-outline-selected-border`\nto set the selected outline edge.\n\nWith an empty `selected` slot, the default inline SVG takes a `currentColor` fill while pressed. Let its paths inherit `fill`. Keep `label` the same in both states. Activating the control emits `ki-change` with `{ selected }`. Set the `selected` attribute for the initial state or write the property to update it silently.\n\nSizes run `xs` (24px, the WCAG 2.2 pointer-target floor) through `xl`,\nwith `md` as the default. The `--ki-icon-button-{size}-icon-size` token\nsizes the box and any directly slotted `ki-icon` glyph in either icon slot,\nincluding a glyph with an explicit `size`.\n\n```html\n<ki-icon-button size=\"xs\" label=\"Clear\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n<ki-icon-button size=\"xl\" variant=\"primary\" label=\"Record\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"currentColor\" /></svg>\n</ki-icon-button>\n```\n\nPair with `ki-tooltip` for sighted discoverability: the tooltip's `label` becomes the accessible description while the icon button's `label` stays the accessible name:\n\n```html\n<ki-tooltip label=\"Closes the dialog\">\n  <ki-icon-button label=\"Close\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n  </ki-icon-button>\n</ki-tooltip>\n```\n\nAn icon button in the dialog footer can dismiss it by ID. The dialog must be\nin the same document or shadow root as the icon button.\n\n```html\n<ki-icon-button slot=\"footer\" label=\"Close details\" commandfor=\"details\" command=\"close\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n```\n\nWhile the action it started is in progress, set `loading` instead of `disabled`: the icon button keeps its size, its focus and its `label`, ignores further activation, draws a spinner in place of the icon and announces `loading-label` (default \"Loading\") as a polite status message:\n\n```html\n<ki-icon-button label=\"Refresh\" loading loading-label=\"Refreshing\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /></svg>\n</ki-icon-button>\n```\n"
       },
       "props": [
         {
@@ -25334,7 +25414,7 @@
         },
         {
           "name": "--ki-button-border-width",
-          "description": "Width of the button border (1px when enabled).",
+          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
           "default": "var(--ki-size-border-hairline)",
           "material3Default": "0.0625rem"
         },
@@ -28346,7 +28426,7 @@
         },
         {
           "name": "part",
-          "text": "label - Visible label that provides the accessible name."
+          "text": "label - Native label that provides the accessible name."
         },
         {
           "name": "part",
@@ -28358,7 +28438,7 @@
         }
       ],
       "usage": {
-        "examples": "A labeled field participating in native form submission (`label` is mandatory; it is the accessible name):\n\n```html\n<form>\n  <ki-input label=\"Work email\" name=\"email\" type=\"email\" required>\n    <ki-button slot=\"action\" size=\"sm\" variant=\"primary\" type=\"submit\">Subscribe</ki-button>\n  </ki-input>\n</form>\n```\n\nPlace a one-field form's only submit action inside the field.\n\n```html\n<form role=\"search\">\n  <ki-input type=\"search\" name=\"q\" label=\"Search docs\" placeholder=\"Components, tokens…\">\n    <ki-button slot=\"action\" size=\"sm\" variant=\"secondary\" type=\"submit\">Search</ki-button>\n  </ki-input>\n</form>\n```\n\nThe action has a separate tab stop. Enter in the entry also submits the form.\nFor an icon-only action, give `ki-icon-button size=\"sm\"` a `label` and call\n`form.requestSubmit()` from its click handler.\n\nRead-only and disabled are distinct states — read-only stays focusable and is submitted, disabled is neither:\n\n```html\n<ki-input label=\"Plan\" value=\"Pro\" readonly></ki-input>\n<ki-input label=\"Legacy ID\" value=\"A-1042\" disabled></ki-input>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\nSet `minlength` and `maxlength` to use the native input limits. With\na maximum, `show-count` adds the current length to the field description\nand announces when the user reaches the limit.\n\n```html\n<ki-input label=\"Workspace name\" appearance=\"outlined\" minlength=\"3\" maxlength=\"30\" show-count help-text=\"Shown to members\" value=\"Kimen design\"></ki-input>\n<ki-input label=\"Price\" appearance=\"filled\" value=\"49.00\"><span slot=\"start\">EUR</span><span slot=\"end\">/ month</span></ki-input>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on a submitted answer,\nsuch as a server-side check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-input label=\"Work email\" name=\"email\" type=\"email\" value=\"ana@example.com\" custom-error=\"This email is already registered.\"></ki-input>\n```\n"
+        "examples": "A labeled field participating in native form submission (`label` is mandatory; it is the accessible name):\n\n```html\n<form>\n  <ki-input label=\"Work email\" name=\"email\" type=\"email\" required>\n    <ki-button slot=\"action\" size=\"sm\" variant=\"primary\" type=\"submit\">Subscribe</ki-button>\n  </ki-input>\n</form>\n```\n\n## Search in a table filter bar\n\nUse `label-hidden` when the layout already identifies the field. Keep the\nrequired `label` as its accessible name.\n\n```html\n<ki-input type=\"search\" label=\"Filter orders\" label-hidden placeholder=\"Order number\">\n  <ki-icon slot=\"start\" name=\"search\" aria-hidden=\"true\"></ki-icon>\n</ki-input>\n```\n\n## Submit action inside the field\n\nPlace a one-field form's only submit action inside the field.\n\n```html\n<form role=\"search\">\n  <ki-input type=\"search\" name=\"q\" label=\"Search docs\" placeholder=\"Components, tokens…\">\n    <ki-button slot=\"action\" size=\"sm\" variant=\"secondary\" type=\"submit\">Search</ki-button>\n  </ki-input>\n</form>\n```\n\nThe action has a separate tab stop. Enter in the entry also submits the form.\nFor an icon-only action, give `ki-icon-button size=\"sm\"` a `label` and call\n`form.requestSubmit()` from its click handler.\n\nRead-only and disabled are distinct states — read-only stays focusable and is submitted, disabled is neither:\n\n```html\n<ki-input label=\"Plan\" value=\"Pro\" readonly></ki-input>\n<ki-input label=\"Legacy ID\" value=\"A-1042\" disabled></ki-input>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances place a visible label above the field.\nThe default appearance follows the theme.\n\nSet `minlength` and `maxlength` to use the native input limits. With\na maximum, `show-count` adds the current length to the field description\nand announces when the user reaches the limit.\n\n```html\n<ki-input label=\"Workspace name\" appearance=\"outlined\" minlength=\"3\" maxlength=\"30\" show-count help-text=\"Shown to members\" value=\"Kimen design\"></ki-input>\n<ki-input label=\"Price\" appearance=\"filled\" value=\"49.00\"><span slot=\"start\">EUR</span><span slot=\"end\">/ month</span></ki-input>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on a submitted answer,\nsuch as a server-side check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-input label=\"Work email\" name=\"email\" type=\"email\" value=\"ana@example.com\" custom-error=\"This email is already registered.\"></ki-input>\n```\n"
       },
       "props": [
         {
@@ -28575,7 +28655,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": true,
-          "docs": "Visible label rendered next to the entry area and used as the accessible\nname. This is mandatory for valid usage.\nWhen NOT to use: never use `placeholder` as a label substitute.",
+          "docs": "Mandatory label that provides the field's accessible name, even when\n`label-hidden` is set.\nWhen NOT to use: never use `placeholder` as a label substitute.",
           "docsTags": [],
           "values": [
             {
@@ -28584,6 +28664,35 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "labelHidden",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label-hidden",
+          "reflectToAttr": true,
+          "docs": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -29010,7 +29119,7 @@
         },
         {
           "name": "label",
-          "docs": "Visible label that provides the accessible name."
+          "docs": "Native label that provides the accessible name."
         },
         {
           "name": "label-hint",
@@ -29853,7 +29962,7 @@
       "filePath": "src/components/ki-link/ki-link.tsx",
       "encapsulation": "shadow",
       "tag": "ki-link",
-      "docs": "A native navigation link with Kimen ink, underline, and focus styles.",
+      "docs": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -29861,23 +29970,23 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "perform an action on the current page. Use ki-button variant=\"ghost\" for that."
+          "text": "perform an action on the current page. Use ki-button variant=\"ghost\" for that. For script-free navigation, use a native anchor directly or in the default slot."
         },
         {
           "name": "slot",
-          "text": "- Descriptive link text. Use phrasing content without nested interactive controls."
+          "text": "- A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link."
         },
         {
           "name": "slot",
-          "text": "end - Trailing icon before the external marker. Use a decorative ki-icon with inherited size."
+          "text": "end - Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor."
         },
         {
           "name": "part",
-          "text": "link - The native anchor that renders the link and receives focus."
+          "text": "link - The internal anchor when the default slot has no direct a[href]."
         }
       ],
       "usage": {
-        "examples": "## Read a related page\n\n```html\n<p>Read the <ki-link href=\"/docs/catalog\">catalog contract</ki-link> before adding a component.</p>\n```\n\n## Open an external resource\n\n```html\n<ki-link href=\"https://github.com/kimen-dev/kimen\" external>Source on GitHub</ki-link>\n```\n\n## Link from standalone navigation\n\n```html\n<nav aria-label=\"Resources\">\n  <ki-link href=\"/docs\" underline=\"hover\">Documentation</ki-link>\n  <ki-link href=\"/changelog\" variant=\"neutral\" underline=\"hover\">Changelog</ki-link>\n</nav>\n```\n\n## Add a trailing icon\n\nRegister the `arrow-right` glyph with `@kimen/elements/icons/arrow-right` and\ndefine `ki-icon`. The `end` slot spaces the icon using the link's icon gap\ntoken. Keep the icon's default inherited size to use the link's icon size.\n\n```html\n<ki-link href=\"/docs/catalog\" variant=\"neutral\" style=\"--ki-link-font-weight: 500\">\n  Catalog contract<ki-icon slot=\"end\" name=\"arrow-right\"></ki-icon>\n</ki-link>\n```\n\n## Navigate from a guarded surface\n\nSupply `href` and the default text slot. The surface URL policy applies.\nLeave the action binding unset for native navigation.\n\n```json\n{\n  \"version\": 1,\n  \"root\": {\n    \"component\": \"ki-link\",\n    \"props\": { \"href\": \"/docs/catalog\" },\n    \"slots\": { \"\": [\"Catalog contract\"] }\n  }\n}\n```\n"
+        "examples": "## Read a related page\n\nFor script-free HTML, author a native `<a href>` or put one in the default\nslot of `ki-link`. Load `@kimen/tokens/css/base` for link styles before\nregistration. The `href` prop on `ki-link` creates a link only after registration.\n\n```html\n<p>Read the <ki-link><a href=\"/docs/catalog\">catalog contract</a></ki-link> before adding a component.</p>\n```\n\n## Open an external resource\n\nFor a slotted link, put native attributes and all link content inside the\nanchor, including any decorative icon, trailing content, and new-tab\nannouncement. The host's `href`, `target`, `rel`, `download`, `external`,\nand `external-label` props and the `end` slot have no effect in this mode.\n\n```html\n<ki-link>\n  <a href=\"https://github.com/kimen-dev/kimen\" target=\"_blank\" rel=\"noopener\">Source on GitHub (opens in a new tab)</a>\n</ki-link>\n```\n\n## Link from standalone navigation\n\n```html\n<nav aria-label=\"Resources\">\n  <ki-link href=\"/docs\" underline=\"hover\">Documentation</ki-link>\n  <ki-link href=\"/changelog\" variant=\"neutral\" underline=\"hover\">Changelog</ki-link>\n</nav>\n```\n\n## Add a trailing icon\n\nRegister the `arrow-right` glyph with `@kimen/elements/icons/arrow-right` and\ndefine `ki-icon`. The `end` slot spaces the icon using the link's icon gap\ntoken. Keep the icon's default inherited size to use the link's icon size.\n\n```html\n<ki-link href=\"/docs/catalog\" variant=\"neutral\" style=\"--ki-link-font-weight: 500\">\n  Catalog contract<ki-icon slot=\"end\" name=\"arrow-right\"></ki-icon>\n</ki-link>\n```\n\n## Navigate from a guarded surface\n\nSupply `href` and the default text slot. The surface URL policy applies.\nLeave the action binding unset for native navigation.\n\n```json\n{\n  \"version\": 1,\n  \"root\": {\n    \"component\": \"ki-link\",\n    \"props\": { \"href\": \"/docs/catalog\" },\n    \"slots\": { \"\": [\"Catalog contract\"] }\n  }\n}\n```\n"
       },
       "props": [
         {
@@ -29966,29 +30075,35 @@
         },
         {
           "name": "href",
-          "type": "string",
+          "type": "string | undefined",
           "complexType": {
             "original": "string",
-            "resolved": "string",
+            "resolved": "string | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "href",
           "reflectToAttr": false,
-          "docs": "Destination URL. Relative URLs and fragments use native anchor resolution.",
+          "docs": "Destination URL in attribute mode. Required in guarded surfaces.",
           "docsTags": [
             {
               "name": "format",
               "text": "url"
+            },
+            {
+              "name": "catalogRequired"
             }
           ],
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
             }
           ],
-          "optional": false,
-          "required": true,
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -30132,17 +30247,17 @@
       "slots": [
         {
           "name": "",
-          "docs": "Descriptive link text. Use phrasing content without nested interactive controls."
+          "docs": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link."
         },
         {
           "name": "end",
-          "docs": "Trailing icon before the external marker. Use a decorative ki-icon with inherited size."
+          "docs": "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor."
         }
       ],
       "parts": [
         {
           "name": "link",
-          "docs": "The native anchor that renders the link and receives focus."
+          "docs": "The internal anchor when the default slot has no direct a[href]."
         }
       ],
       "states": [],
@@ -30601,7 +30716,7 @@
       "filePath": "src/components/ki-list-item/ki-list-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-list-item",
-      "docs": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.",
+      "docs": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.\n\nFor static navigation in a non-selection list, put one native a[href] in\nthe default slot. It works before registration and owns its link attributes\nand name. The host href only applies to the generated link.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -30617,7 +30732,7 @@
         },
         {
           "name": "slot",
-          "text": "- Primary text line."
+          "text": "- Primary text line or native destination."
         },
         {
           "name": "slot",
@@ -30677,7 +30792,7 @@
         }
       ],
       "usage": {
-        "examples": "Valid only as a child of `ki-list`; the default slot is the primary text line:\n\n```html\n<ki-list>\n  <ki-list-item>Release 1.4 shipped</ki-list-item>\n</ki-list>\n```\n\n`secondary` adds a supporting line below the primary text; its presence selects the multi-line min-height token:\n\n```html\n<ki-list>\n  <ki-list-item>\n    Backups\n    <span slot=\"secondary\">Last run 2 hours ago</span>\n  </ki-list-item>\n</ki-list>\n```\n\n`start` leads with media and `end` trails with meta or a slotted control; media beside the visible primary text is decorative (unlabeled avatar, empty `alt`), while an unlabeled trailing control receives its name from the row:\n\n```html\n<ki-list label=\"Contacts\">\n  <ki-list-item>\n    <ki-avatar slot=\"start\" initials=\"GH\" size=\"sm\"></ki-avatar>\n    Grace Hopper\n    <span slot=\"secondary\">Compilers and COBOL</span>\n    <ki-icon-button slot=\"end\" size=\"sm\" label=\"Edit Grace Hopper\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1-4L16 5l3 3L8 19l-4 1z\" fill=\"currentColor\" /></svg>\n    </ki-icon-button>\n  </ki-list-item>\n</ki-list>\n```\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item href=\"/settings/account\">\n    Account\n    <span slot=\"secondary\">Name, email, password</span>\n  </ki-list-item>\n</ki-list>\n```\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item>\n    <a href=\"/settings/account\">Account</a>\n    <span slot=\"secondary\">Name, email and password</span>\n  </ki-list-item>\n</ki-list>\n```\n\nUse this markup in a list with selection off. Keep the start, secondary and end slots free of interactive controls. The native anchor supplies the link name.\n\nValid only as a child of `ki-list`; the default slot is the primary text line:\n\n```html\n<ki-list>\n  <ki-list-item>Release 1.4 shipped</ki-list-item>\n</ki-list>\n```\n\n`secondary` adds a supporting line below the primary text; its presence selects the multi-line min-height token:\n\n```html\n<ki-list>\n  <ki-list-item>\n    Backups\n    <span slot=\"secondary\">Last run 2 hours ago</span>\n  </ki-list-item>\n</ki-list>\n```\n\n`start` leads with media and `end` trails with meta or a slotted control; media beside the visible primary text is decorative (unlabeled avatar, empty `alt`), while an unlabeled trailing control receives its name from the row:\n\n```html\n<ki-list label=\"Contacts\">\n  <ki-list-item>\n    <ki-avatar slot=\"start\" initials=\"GH\" size=\"sm\"></ki-avatar>\n    Grace Hopper\n    <span slot=\"secondary\">Compilers and COBOL</span>\n    <ki-icon-button slot=\"end\" size=\"sm\" label=\"Edit Grace Hopper\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1-4L16 5l3 3L8 19l-4 1z\" fill=\"currentColor\" /></svg>\n    </ki-icon-button>\n  </ki-list-item>\n</ki-list>\n```\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item href=\"/settings/account\">\n    Account\n    <span slot=\"secondary\">Name, email, password</span>\n  </ki-list-item>\n</ki-list>\n```\n"
       },
       "props": [
         {
@@ -30846,12 +30961,23 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "focusin",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "focusout",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
           "name": "",
-          "docs": "Primary text line."
+          "docs": "Primary text line or native destination."
         },
         {
           "name": "end",
@@ -33650,7 +33776,7 @@
       "filePath": "src/components/ki-mobile-nav-item/ki-mobile-nav-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-mobile-nav-item",
-      "docs": "An icon and visible label for one mobile navigation destination.",
+      "docs": "An icon and visible label for one mobile navigation destination.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -33662,7 +33788,7 @@
         },
         {
           "name": "slot",
-          "text": "- Visible destination text. Use plain text or noninteractive phrasing content."
+          "text": "- The native destination or its visible label."
         },
         {
           "name": "part",
@@ -33678,7 +33804,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-mobile-nav-item\n\nUse a short label, a registered icon and a destination URL for each native\nlink inside `ki-mobile-nav`.\n\n```html\n<ki-mobile-nav-item href=\"/\" icon-name=\"house\" current>Home</ki-mobile-nav-item>\n<ki-mobile-nav-item href=\"/inbox\" icon-name=\"inbox\" count=\"125\" count-label=\"{count} unread\">\n  Inbox\n</ki-mobile-nav-item>\n```\n\nMark the active destination with `current`. The second link shows `99+` in the\nbadge and is announced as “Inbox, 125 unread”. A zero count hides the badge.\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<style>\n  .sr-only {\n    position: absolute;\n    inline-size: var(--ki-typography-visually-hidden-size);\n    block-size: var(--ki-typography-visually-hidden-size);\n    clip-path: inset(50%);\n    overflow: hidden;\n    white-space: nowrap;\n  }\n</style>\n<ki-mobile-nav label=\"Main\">\n  <ki-mobile-nav-item icon-name=\"house\">\n    <a href=\"/home\" aria-current=\"page\">Home</a>\n  </ki-mobile-nav-item>\n  <ki-mobile-nav-item icon-name=\"search\"><a href=\"/search\">Search</a></ki-mobile-nav-item>\n  <ki-mobile-nav-item icon-name=\"inbox\" count=\"3\">\n    <a href=\"/inbox\">Inbox<span class=\"sr-only\">, 3 new</span></a>\n  </ki-mobile-nav-item>\n</ki-mobile-nav>\n```\n\nRegister the icons used in the bar. Write the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count.\n\n# Using ki-mobile-nav-item\n\nUse a short label, a registered icon and a destination URL for each native\nlink inside `ki-mobile-nav`.\n\n```html\n<ki-mobile-nav-item href=\"/\" icon-name=\"house\" current>Home</ki-mobile-nav-item>\n<ki-mobile-nav-item href=\"/inbox\" icon-name=\"inbox\" count=\"125\" count-label=\"{count} unread\">\n  Inbox\n</ki-mobile-nav-item>\n```\n\nMark the active destination with `current`. The second link shows `99+` in the\nbadge and is announced as “Inbox, 125 unread”. A zero count hides the badge.\n"
       },
       "props": [
         {
@@ -33772,10 +33898,10 @@
         },
         {
           "name": "href",
-          "type": "string",
+          "type": "string | undefined",
           "complexType": {
             "original": "string",
-            "resolved": "string",
+            "resolved": "string | undefined",
             "references": {}
           },
           "mutable": false,
@@ -33791,10 +33917,13 @@
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
             }
           ],
-          "optional": false,
-          "required": true,
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -33824,12 +33953,23 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "focusin",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "focusout",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
           "name": "",
-          "docs": "Visible destination text. Use plain text or noninteractive phrasing content."
+          "docs": "The native destination or its visible label."
         }
       ],
       "parts": [
@@ -44186,7 +44326,7 @@
       "filePath": "src/components/ki-sidebar-item/ki-sidebar-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-sidebar-item",
-      "docs": "One destination in a sidebar.",
+      "docs": "One destination in a sidebar.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -44198,7 +44338,7 @@
         },
         {
           "name": "slot",
-          "text": "- The destination name as text or static inline content."
+          "text": "- The destination as a native anchor, text or static inline content."
         },
         {
           "name": "slot",
@@ -44222,7 +44362,7 @@
         }
       ],
       "usage": {
-        "examples": "# Sidebar item example\n\nLoad `@kimen/elements/icons/inbox` to use the named icon.\n\n```html\n<ki-sidebar label=\"Main\" collapsed>\n  <ki-sidebar-item href=\"/inbox\" icon-name=\"inbox\" count=\"12\" current>Inbox</ki-sidebar-item>\n</ki-sidebar>\n```\n"
+        "examples": "\n## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<style>\n  .sr-only {\n    position: absolute;\n    inline-size: var(--ki-typography-visually-hidden-size);\n    block-size: var(--ki-typography-visually-hidden-size);\n    clip-path: inset(50%);\n    overflow: hidden;\n    white-space: nowrap;\n  }\n</style>\n<ki-sidebar label=\"Workspace\">\n  <ki-sidebar-item icon-name=\"inbox\" count=\"3\">\n    <a href=\"/inbox\" aria-current=\"page\">Inbox<span class=\"sr-only\">, 3 new</span></a>\n  </ki-sidebar-item>\n</ki-sidebar>\n```\n\nWrite the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count. The rail tooltip also includes the authored count text.\n# Sidebar item example\n\nLoad `@kimen/elements/icons/inbox` to use the named icon.\n\n```html\n<ki-sidebar label=\"Main\" collapsed>\n  <ki-sidebar-item href=\"/inbox\" icon-name=\"inbox\" count=\"12\" current>Inbox</ki-sidebar-item>\n</ki-sidebar>\n```\n"
       },
       "props": [
         {
@@ -44369,12 +44509,23 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "focusin",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "focusout",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
           "name": "",
-          "docs": "The destination name as text or static inline content."
+          "docs": "The destination as a native anchor, text or static inline content."
         },
         {
           "name": "start",
@@ -46205,7 +46356,7 @@
         },
         {
           "name": "--ki-sources-summary-border-width",
-          "description": "Edge width of the source-count control.",
+          "description": "Border width drawn inside the source-count control's padding.",
           "default": "var(--ki-size-border-hairline)",
           "material3Default": "var(--ki-space-zero)"
         },
@@ -46273,7 +46424,7 @@
         },
         {
           "name": "--ki-sources-summary-padding-inline",
-          "description": "Inline inset of the source-count control.",
+          "description": "Border-inclusive inline inset. The count adds --ki-sources-summary-label-padding-inline at the start.",
           "default": "var(--ki-space-md)",
           "material3Default": "var(--ki-space-zero)"
         },
@@ -49207,7 +49358,7 @@
         }
       ],
       "usage": {
-        "examples": "The slotted label provides the accessible name.\n\n```html\n<ki-switch checked>Autosave</ki-switch>\n<ki-switch>Desktop notifications</ki-switch>\n```\n\nWhile on, a named switch contributes `name`/`value` to native form data (`on` when `value` is omitted, checkbox parity); while off it contributes nothing:\n\n```html\n<form>\n  <ki-switch name=\"tracking\" value=\"enabled\" checked>Usage analytics</ki-switch>\n</form>\n```\n\nUser toggles dispatch composed `input` and `change` events — apply the setting immediately, a switch never waits for a submit; `disabled` preserves the current state while removing the switch from keyboard reach and form data:\n\n```html\n<ki-switch checked disabled>Beta features (unavailable on this plan)</ki-switch>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on a setting it could\nnot apply. The switch is invalid, blocks its form and is announced as\ninvalid at once. Toggling it withdraws the error. Remove the attribute when\na new attempt starts: setting the same text again while it is still set\nshows nothing.\n\n```html\n<ki-switch name=\"two-step\" checked custom-error=\"Add a phone number before turning on two-step sign-in.\">Two-step sign-in</ki-switch>\n```\n\n## Settings row\n\nStretch the switch in a grid or set `display: block` on the host. Put the\ncurrent value in `slot=\"end\"`. The default slot supplies the switch name and\nthe value sits at the inline end. Update the value when the switch changes.\n\n```html\n<ki-switch style=\"display: block\" checked help-text=\"Get account updates by email.\">\n  Email notifications<span slot=\"end\">On</span>\n</ki-switch>\n```\n"
+        "examples": "The slotted label provides the accessible name.\n\n```html\n<ki-switch checked>Autosave</ki-switch>\n<ki-switch>Desktop notifications</ki-switch>\n```\n\nWhile on, a named switch contributes `name`/`value` to native form data (`on` when `value` is omitted, checkbox parity); while off it contributes nothing:\n\n```html\n<form>\n  <ki-switch name=\"tracking\" value=\"enabled\" checked>Usage analytics</ki-switch>\n</form>\n```\n\nUser toggles dispatch composed `input` and `change` events — apply the setting immediately, a switch never waits for a submit; `disabled` preserves the current state while removing the switch from keyboard reach and form data:\n\n```html\n<ki-switch checked disabled>Beta features (unavailable on this plan)</ki-switch>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on a setting it could\nnot apply. The switch is invalid, blocks its form and is announced as\ninvalid at once. Toggling it withdraws the error. Remove the attribute when\na new attempt starts: setting the same text again while it is still set\nshows nothing.\n\n```html\n<ki-switch name=\"two-step\" checked custom-error=\"Add a phone number before turning on two-step sign-in.\">Two-step sign-in</ki-switch>\n```\n\n## Settings row\n\nSet `display: block` on the host or stretch the switch across its grid cell.\nPut the current value in `slot=\"end\"` to align it at the end of the row. The\ndefault slot supplies the switch name. Update the value when the switch changes.\n\n```html\n<ki-switch style=\"display: block\" checked help-text=\"Get account updates by email.\">\n  Email notifications<span slot=\"end\">On</span>\n</ki-switch>\n```\n"
       },
       "props": [
         {
@@ -50794,7 +50945,7 @@
         }
       ],
       "usage": {
-        "examples": "# Table examples\n\nWrap one native table and keep the caption, column scope and row scope in\nthe markup. A selected row's `data-key` identifies its record after sorting\nor replacement.\n\n```html\n<ki-table id=\"services\" selectable sticky-header style=\"max-block-size: 14rem\">\n  <table>\n    <caption>Services</caption>\n    <thead>\n      <tr>\n        <th scope=\"col\" data-sort=\"name\" aria-sort=\"ascending\">Name</th>\n        <th scope=\"col\">Status</th>\n        <th scope=\"col\" data-numeric>Runs</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr data-key=\"billing\">\n        <th scope=\"row\">Billing API</th>\n        <td><ki-badge size=\"sm\" tone=\"success\">Ready</ki-badge></td>\n        <td data-numeric>64</td>\n      </tr>\n      <tr data-key=\"search\">\n        <th scope=\"row\">Search index</th>\n        <td><ki-badge size=\"sm\" tone=\"warning\">Slow</ki-badge></td>\n        <td data-numeric>18</td>\n      </tr>\n    </tbody>\n  </table>\n</ki-table>\n```\n\nWith individual imports or a framework wrapper, register `ki-checkbox` when\nusing `selectable`. The loader defines the checkbox when the table draws it.\n\n```js\nimport { defineCustomElement as defineTable } from '@kimen/elements/ki-table';\nimport { defineCustomElement as defineCheckbox } from '@kimen/elements/ki-checkbox';\n\ndefineTable();\ndefineCheckbox();\n```\n\nApply sort requests and update the native header state from the page.\n\n```js\nconst frame = document.querySelector('#services');\nconst table = frame.querySelector('table');\n\nframe.addEventListener('ki-sort', ({ detail: { key, direction } }) => {\n  if (key !== 'name') return;\n  const body = table.tBodies[0];\n  const nameOf = (row) => row.querySelector('th[scope=\"row\"]').textContent.trim();\n  const sign = direction === 'ascending' ? 1 : -1;\n  body.append(...Array.from(body.rows).sort((a, b) => sign * nameOf(a).localeCompare(nameOf(b))));\n\n  for (const header of table.tHead.querySelectorAll('th[data-sort]')) {\n    if (header.dataset.sort === key) header.setAttribute('aria-sort', direction);\n    else header.removeAttribute('aria-sort');\n  }\n});\n\nframe.addEventListener('ki-selection-change', ({ detail: { keys } }) => {\n  updateBulkActions(keys);\n});\n```\n\nUse `density=\"compact\"` where the available block space is tight.\nDuring a refresh, set `loading` to mark the native table busy and show\na placeholder below the existing records. Remove it once the refresh ends.\n\nFor a person column, place `<ki-avatar size=\"xs\" initials=\"AG\"></ki-avatar>`\nnext to the visible name. For a row menu, use a trailing \"Actions\" header\nand a button whose name includes the row. Import\n`@kimen/elements/icons/ellipsis` before mounting the glyph.\n\n```html\n<td>\n  <ki-icon-button\n    id=\"billing-actions\"\n    size=\"xs\"\n    variant=\"ghost\"\n    label=\"More actions for Billing API\"\n  >\n    <ki-icon name=\"ellipsis\"></ki-icon>\n  </ki-icon-button>\n  <ki-menu anchor=\"billing-actions\">\n    <ki-menu-item value=\"inspect\">View service</ki-menu-item>\n  </ki-menu>\n</td>\n```\n\nGive each row trigger a unique ID and handle the menu's `ki-select` event in\nthe application. Translate the checkbox labels with `select-all-label=\"Sélectionner toutes les lignes\"`\nand `row-selection-label=\"Sélectionner {row}\"` on a French page.\n"
+        "examples": "# Table examples\n\nWrap one native table and keep the caption, column scope and row scope in\nthe markup. A selected row's `data-key` identifies its record after sorting\nor replacement.\n\n```html\n<ki-table id=\"services\" selectable sticky-header style=\"max-block-size: 14rem\">\n  <table>\n    <caption>Services</caption>\n    <thead>\n      <tr>\n        <th scope=\"col\" data-sort=\"name\" aria-sort=\"ascending\">Name</th>\n        <th scope=\"col\">Status</th>\n        <th scope=\"col\" data-numeric>Runs</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr data-key=\"billing\">\n        <th scope=\"row\">Billing API</th>\n        <td><ki-badge size=\"sm\" tone=\"success\">Ready</ki-badge></td>\n        <td data-numeric>64</td>\n      </tr>\n      <tr data-key=\"search\">\n        <th scope=\"row\">Search index</th>\n        <td><ki-badge size=\"sm\" tone=\"warning\">Slow</ki-badge></td>\n        <td data-numeric>18</td>\n      </tr>\n    </tbody>\n  </table>\n</ki-table>\n```\n\nWith individual imports or a framework wrapper, register `ki-checkbox` when\nusing `selectable`. The loader defines the checkbox when the table draws it.\n\n```js\nimport { defineCustomElement as defineTable } from '@kimen/elements/ki-table';\nimport { defineCustomElement as defineCheckbox } from '@kimen/elements/ki-checkbox';\n\ndefineTable();\ndefineCheckbox();\n```\n\nApply sort requests and update the native header state from the page.\n\n```js\nconst frame = document.querySelector('#services');\nconst table = frame.querySelector('table');\n\nframe.addEventListener('ki-sort', ({ detail: { key, direction } }) => {\n  if (key !== 'name') return;\n  const body = table.tBodies[0];\n  const nameOf = (row) => row.querySelector('th[scope=\"row\"]').textContent.trim();\n  const sign = direction === 'ascending' ? 1 : -1;\n  body.append(...Array.from(body.rows).sort((a, b) => sign * nameOf(a).localeCompare(nameOf(b))));\n\n  for (const header of table.tHead.querySelectorAll('th[data-sort]')) {\n    if (header.dataset.sort === key) header.setAttribute('aria-sort', direction);\n    else header.removeAttribute('aria-sort');\n  }\n});\n\nframe.addEventListener('ki-selection-change', ({ detail: { keys } }) => {\n  updateBulkActions(keys);\n});\n```\n\nUse `density=\"compact\"` where the available block space is tight.\nDuring a refresh, set `loading` to mark the native table busy and show\na placeholder below the existing records. Remove it once the refresh ends.\n\nFor a person column, place `<ki-avatar size=\"xs\" initials=\"AG\"></ki-avatar>`\nnext to the visible name. For a row menu, use a trailing \"Actions\" header\nand a button whose name includes the row. Import\n`@kimen/elements/icons/ellipsis` before mounting the glyph.\n\n```html\n<td>\n  <ki-icon-button\n    id=\"billing-actions\"\n    size=\"xs\"\n    variant=\"quaternary\"\n    label=\"More actions for Billing API\"\n  >\n    <ki-icon name=\"ellipsis\"></ki-icon>\n  </ki-icon-button>\n  <ki-menu anchor=\"billing-actions\">\n    <ki-menu-item value=\"inspect\">View service</ki-menu-item>\n  </ki-menu>\n</td>\n```\n\nGive each row trigger a unique ID and handle the menu's `ki-select` event in\nthe application. Translate the checkbox labels with `select-all-label=\"Sélectionner toutes les lignes\"`\nand `row-selection-label=\"Sélectionner {row}\"` on a French page.\n"
       },
       "props": [
         {
@@ -57158,7 +57309,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using TopNav\n\n## Application header\n\nUse direct anchors for primary sections and keep the page's skip link before\nthe header. Import `@kimen/elements/icons/bell` for the notification glyph.\n\n```html\n<a href=\"#content\" class=\"skip-link\">Skip to content</a>\n<ki-top-nav label=\"Primary\" collapse-at=\"48rem\" sticky>\n  <a slot=\"brand\" href=\"/\">Kimen</a>\n  <a href=\"/overview\" aria-current=\"page\">Overview</a>\n  <a href=\"/projects\">Projects</a>\n  <ki-icon-button slot=\"actions\" variant=\"ghost\" label=\"Notifications, 3 unread\">\n    <ki-icon name=\"bell\"></ki-icon>\n    <ki-counter slot=\"counter\" value=\"3\"></ki-counter>\n  </ki-icon-button>\n</ki-top-nav>\n<main id=\"content\" tabindex=\"-1\">Workspace</main>\n```\n\n## Links that wrap instead of collapsing\n\nUse `collapse-at=\"none\"` to keep every link in the bar at every width. When\nspace runs out, the brand and actions keep the first row, and the links\nwrap across the full width below. Tab reaches the actions after the links.\nUse `--ki-top-nav-links-gap` for the column gap and\n`--ki-top-nav-links-justify: flex-end` to align the links with the trailing\nedge of their available space.\n\n```html\n<ki-top-nav label=\"Documentation\" collapse-at=\"none\"\n  style=\"--ki-top-nav-links-gap: var(--ki-layout-spacing-xs); --ki-top-nav-links-justify: flex-end\">\n  <a slot=\"brand\" href=\"/\">Kimen Design System</a>\n  <a href=\"/guide\" aria-current=\"page\">Guide</a>\n  <a href=\"/components\">Components</a>\n  <a href=\"/tokens\">Tokens</a>\n  <ki-icon-button slot=\"actions\" label=\"Search\" variant=\"ghost\">\n    <ki-icon name=\"search\"></ki-icon>\n  </ki-icon-button>\n</ki-top-nav>\n```\n\n## Per-screen bar with search\n\nUse the native `title` attribute in HTML and `screenTitle` for the framework\nprop. The leading button and search control keep their names and behavior.\nThe screen heading remains accessible when search occupies its visual space.\n\n```html\n<ki-top-nav variant=\"app-bar\" title=\"Projects\" heading-level=\"2\">\n  <button type=\"button\" slot=\"leading\">Back</button>\n  <input slot=\"search\" type=\"search\" aria-label=\"Search projects\">\n  <button type=\"button\" slot=\"actions\">Filters</button>\n</ki-top-nav>\n```\n\nWhen an app bar has more than three actions, slot the named controls directly.\nAttach handlers to those controls. TopNav uses their existing activation\nhandlers in the overflow menu. Keep application-specific account menus and\nnavigation destinations in the consuming app.\n"
+        "examples": "# Using TopNav\n\n## Application header\n\nUse direct anchors for primary sections and keep the page's skip link before\nthe header. Import `@kimen/elements/icons/bell` for the notification glyph.\n\n```html\n<a href=\"#content\" class=\"skip-link\">Skip to content</a>\n<ki-top-nav label=\"Primary\" collapse-at=\"48rem\" sticky>\n  <a slot=\"brand\" href=\"/\">Kimen</a>\n  <a href=\"/overview\" aria-current=\"page\">Overview</a>\n  <a href=\"/projects\">Projects</a>\n  <ki-icon-button slot=\"actions\" variant=\"quaternary\" label=\"Notifications, 3 unread\">\n    <ki-icon name=\"bell\"></ki-icon>\n    <ki-counter slot=\"counter\" value=\"3\"></ki-counter>\n  </ki-icon-button>\n</ki-top-nav>\n<main id=\"content\" tabindex=\"-1\">Workspace</main>\n```\n\n## Links that wrap instead of collapsing\n\nUse `collapse-at=\"none\"` to keep every link in the bar at every width. When\nspace runs out, the brand and actions keep the first row, and the links\nwrap across the full width below. Tab reaches the actions after the links.\nUse `--ki-top-nav-links-gap` for the column gap and\n`--ki-top-nav-links-justify: flex-end` to align the links with the trailing\nedge of their available space.\n\n```html\n<ki-top-nav label=\"Documentation\" collapse-at=\"none\"\n  style=\"--ki-top-nav-links-gap: var(--ki-layout-spacing-xs); --ki-top-nav-links-justify: flex-end\">\n  <a slot=\"brand\" href=\"/\">Kimen Design System</a>\n  <a href=\"/guide\" aria-current=\"page\">Guide</a>\n  <a href=\"/components\">Components</a>\n  <a href=\"/tokens\">Tokens</a>\n  <ki-icon-button slot=\"actions\" label=\"Search\" variant=\"quaternary\">\n    <ki-icon name=\"search\"></ki-icon>\n  </ki-icon-button>\n</ki-top-nav>\n```\n\n## Per-screen bar with search\n\nUse the native `title` attribute in HTML and `screenTitle` for the framework\nprop. The leading button and search control keep their names and behavior.\nThe screen heading remains accessible when search occupies its visual space.\n\n```html\n<ki-top-nav variant=\"app-bar\" title=\"Projects\" heading-level=\"2\">\n  <button type=\"button\" slot=\"leading\">Back</button>\n  <input slot=\"search\" type=\"search\" aria-label=\"Search projects\">\n  <button type=\"button\" slot=\"actions\">Filters</button>\n</ki-top-nav>\n```\n\nWhen an app bar has more than three actions, slot the named controls directly.\nAttach handlers to those controls. TopNav uses their existing activation\nhandlers in the overflow menu. Keep application-specific account menus and\nnavigation destinations in the consuming app.\n"
       },
       "props": [
         {
@@ -57953,6 +58104,11 @@
           "material3Default": "var(--ki-layout-menu-radius-sm)"
         },
         {
+          "name": "--ki-top-nav-wrap-padding-block-end",
+          "description": "Padding below the wrapped links row.",
+          "default": "var(--ki-layout-spacing-md)"
+        },
+        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
@@ -58219,7 +58375,7 @@
       "filePath": "src/components/ki-tree-item/ki-tree-item.tsx",
       "encapsulation": "shadow",
       "tag": "ki-tree-item",
-      "docs": "An item or expandable branch inside a ki-tree.",
+      "docs": "An item or expandable branch inside a ki-tree.\n\nFor static pages, use a direct native a[href] as the default-slot row\nlabel. It works before registration, owns its link attributes and receives\nthe tree's keyboard focus. The host href only applies to the generated link.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -58231,7 +58387,7 @@
         },
         {
           "name": "slot",
-          "text": "- The row label and directly nested ki-tree-item children."
+          "text": "- The row label or native destination, and directly nested ki-tree-item children."
         },
         {
           "name": "managedSlot",
@@ -58259,7 +58415,7 @@
         }
       ],
       "usage": {
-        "examples": "# Tree item examples\n\nPlace each item directly in a `ki-tree` or another `ki-tree-item`. Put the\nlabel text before the child items. A disabled item stays in the tree's\narrow-key sequence and cannot be activated.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item disabled>Archived code</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nImport the decorative glyph before the tree mounts if you set `icon-name`.\n\n```js\nimport '@kimen/elements/icons/file-code';\n```\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item icon-name=\"file-code\">ki-dialog.ts</ki-tree-item>\n</ki-tree>\n```\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\n```html\n<ki-tree label=\"Documentation\" selection=\"none\">\n  <ki-tree-item>\n    <a href=\"/guides\">Guides</a>\n    <ki-tree-item><a href=\"/guides/setup\">Setup</a></ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nThe tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.\n\nWhen a row is disabled, the registered tree marks the authored link as disabled and blocks activation. Without JavaScript, the anchor works like any link.\n\n# Tree item examples\n\nPlace each item directly in a `ki-tree` or another `ki-tree-item`. Put the\nlabel text before the child items. A disabled item stays in the tree's\narrow-key sequence and cannot be activated.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item disabled>Archived code</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nImport the decorative glyph before the tree mounts if you set `icon-name`.\n\n```js\nimport '@kimen/elements/icons/file-code';\n```\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item icon-name=\"file-code\">ki-dialog.ts</ki-tree-item>\n</ki-tree>\n```\n"
       },
       "props": [
         {
@@ -58525,12 +58681,23 @@
           "docsTags": []
         }
       ],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "focusin",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "focusout",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
           "name": "",
-          "docs": "The row label and directly nested ki-tree-item children."
+          "docs": "The row label or native destination, and directly nested ki-tree-item children."
         }
       ],
       "parts": [

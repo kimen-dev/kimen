@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "e74939f620161d8b3b9e50a0eedd81fb33c0e2b6bb2b34cda7a97c0faf397c16",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "1442257de313e625f9a059009bd49b7cb43ffc41f1c1c7a0319aea14875dc403",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "b551c10731725f4d7b76b1c9433cd49967e42c3656dab9209ba5afb1a5ce4934",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "098542d376e10570577e9a1c9f05d3db49887aab0fb8026f2c924b7809dfca4a"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Record the combined component contracts for native navigation and input labels.",
+  "release": "major",
+  "schemaVersion": 2
+}

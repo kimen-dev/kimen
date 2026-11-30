@@ -84,7 +84,7 @@ Leave the action binding unset for native navigation.
 - `download` (string | undefined): Native download attribute. Set it to an empty string to let the browser choose the file name, or supply a suggested file name.
 - `external` (boolean, default false): Requests a new tab with noopener and adds an icon and an accessible announcement. An explicit download still follows native download rules.
 - `external-label` (string, default '(opens in a new tab)'): Localizable text appended to the accessible name in external mode.
-- `href` (string | undefined, URL): Destination URL in attribute mode. Required in guarded surfaces.
+- `href` (string | undefined, required, URL): Destination URL in attribute mode. Required in guarded surfaces.
 - `rel` (string | undefined): Space-separated native link relationships. External links always include noopener.
 - `target` (string | undefined): Native browsing-context name. External links use _blank.
 - `underline` ("always" | "hover", default 'always'): Keep the underline in running text. Use hover for standalone navigation, where placement identifies the link and keyboard focus still underlines it.

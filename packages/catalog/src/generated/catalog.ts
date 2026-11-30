@@ -332,12 +332,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "transcript-href": {
           readonly type: "string";
-          readonly description: "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.";
+          readonly description: "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.\nAn authored anchor in the transcript slot takes precedence.";
           readonly format: "url";
         };
         readonly "transcript-label": {
           readonly type: "string";
-          readonly description: "Text of the transcript link.";
+          readonly description: "Text of the link created from transcript-href.";
           readonly default: "Read the transcript";
         };
         readonly "unmute-label": {
@@ -346,7 +346,9 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "Unmute";
         };
       };
-      readonly slots: {};
+      readonly slots: {
+        readonly transcript: "One direct a[href] for script-free HTML. Use transcript-href in guarded specs.";
+      };
       readonly tag: "ki-audio";
       readonly whenNotToUse: "show video (use ki-video), play an ambient loop or start playback automatically, or record audio.";
       readonly whenToUse: "play a voice note, interview, or other prerecorded audio that a person deliberately starts. Provide a title and the equivalent text transcript URL when available.";
@@ -456,7 +458,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current.";
     };
     readonly "ki-breadcrumb-item": {
-      readonly description: "One declarative level in a breadcrumb path.";
+      readonly description: "One declarative level in a breadcrumb path.\n\nPlace one native a[href] in the default slot to link before registration.\nThat anchor owns its destination, link attributes and aria-current. The host\nhref and current apply to the text-label mode after registration.";
       readonly events: {};
       readonly props: {
         readonly current: {
@@ -466,16 +468,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly href: {
           readonly type: "string";
-          readonly description: "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page.";
+          readonly description: "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page.";
           readonly format: "url";
         };
       };
       readonly slots: {
-        readonly "": "Plain-text label mirrored by the owning breadcrumb.";
+        readonly "": "A native destination or a text label for the breadcrumb.";
       };
       readonly tag: "ki-breadcrumb-item";
       readonly whenNotToUse: "render a standalone link or display an interactive control inside the label.";
-      readonly whenToUse: "declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page.";
+      readonly whenToUse: "declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation.";
     };
     readonly "ki-button": {
       readonly description: "A token-styled action button with native button semantics.";
@@ -574,7 +576,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly start: "Leading icon or media in writing direction. Button tokens size a ki-icon glyph, overriding its size.";
       };
       readonly tag: "ki-button";
-      readonly whenNotToUse: "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).";
+      readonly whenNotToUse: "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation with Kimen button styles, use `<a data-ki-button href=\"…\">`.\nThe `href` prop creates a link after registration.";
       readonly whenToUse: "trigger the single main action of a view, supporting actions\nin descending hierarchy, confirming/destructive actions through tone,\npersistent actions such as Bold with `toggle`, or with `href` a call to\naction that navigates.\nWhile the action a button started is in progress, set `loading` on that\nbutton instead of disabling it.";
     };
     readonly "ki-button-group": {
@@ -2400,8 +2402,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly label: {
           readonly type: "string";
-          readonly description: "Visible label rendered next to the entry area and used as the accessible\nname. This is mandatory for valid usage.\nWhen NOT to use: never use `placeholder` as a label substitute.";
+          readonly description: "Mandatory label that provides the field's accessible name, even when\n`label-hidden` is set.\nWhen NOT to use: never use `placeholder` as a label substitute.";
           readonly required: true;
+        };
+        readonly "label-hidden": {
+          readonly type: "boolean";
+          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
+          readonly default: false;
         };
         readonly "label-hint": {
           readonly type: "string";
@@ -2470,7 +2477,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose.";
     };
     readonly "ki-link": {
-      readonly description: "A native navigation link with Kimen ink, underline, and focus styles.";
+      readonly description: "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.";
       readonly events: {};
       readonly props: {
         readonly download: {
@@ -2489,7 +2496,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly href: {
           readonly type: "string";
-          readonly description: "Destination URL. Relative URLs and fragments use native anchor resolution.";
+          readonly description: "Destination URL in attribute mode. Required in guarded surfaces.";
           readonly required: true;
           readonly format: "url";
         };
@@ -2515,11 +2522,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Descriptive link text. Use phrasing content without nested interactive controls.";
-        readonly end: "Trailing icon before the external marker. Use a decorative ki-icon with inherited size.";
+        readonly "": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.";
+        readonly end: "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor.";
       };
       readonly tag: "ki-link";
-      readonly whenNotToUse: "perform an action on the current page. Use ki-button variant=\"ghost\" for that.";
+      readonly whenNotToUse: "perform an action on the current page. Use ki-button variant=\"ghost\" for that. For script-free navigation, use a native anchor directly or in the default slot.";
       readonly whenToUse: "navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.";
     };
     readonly "ki-list": {
@@ -2556,7 +2563,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "settings, contacts, results, navigation or visible choices composed\nfrom primary text, supporting text and optional media. Name interactive lists.";
     };
     readonly "ki-list-item": {
-      readonly description: "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.";
+      readonly description: "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.\n\nFor static navigation in a non-selection list, put one native a[href] in\nthe default slot. It works before registration and owns its link attributes\nand name. The host href only applies to the generated link.";
       readonly events: {};
       readonly props: {
         readonly disabled: {
@@ -2586,7 +2593,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Primary text line.";
+        readonly "": "Primary text line or native destination.";
         readonly end: "Trailing media, meta text or the only control of a settings row.";
         readonly secondary: "Supporting text below the primary line. Its presence\nselects the multi-line min-height token.";
         readonly start: "Leading media such as an icon, avatar or image.";
@@ -2831,7 +2838,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Place after the main content of a narrow layout. Supply three to five direct ki-mobile-nav-item children and mark the current page on its item. The host reserves room for the bar in normal flow.";
     };
     readonly "ki-mobile-nav-item": {
-      readonly description: "An icon and visible label for one mobile navigation destination.";
+      readonly description: "An icon and visible label for one mobile navigation destination.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.";
       readonly events: {};
       readonly props: {
         readonly count: {
@@ -2851,7 +2858,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly href: {
           readonly type: "string";
           readonly description: "Destination URL. Relative paths and fragments use native anchor resolution.";
-          readonly required: true;
           readonly format: "url";
         };
         readonly "icon-name": {
@@ -2861,7 +2867,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Visible destination text. Use plain text or noninteractive phrasing content.";
+        readonly "": "The native destination or its visible label.";
       };
       readonly tag: "ki-mobile-nav-item";
       readonly whenNotToUse: "For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.";
@@ -3927,7 +3933,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "give related sidebar destinations a common heading.";
     };
     readonly "ki-sidebar-item": {
-      readonly description: "One destination in a sidebar.";
+      readonly description: "One destination in a sidebar.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.";
       readonly events: {};
       readonly props: {
         readonly count: {
@@ -3955,7 +3961,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "The destination name as text or static inline content.";
+        readonly "": "The destination as a native anchor, text or static inline content.";
         readonly start: "One decorative icon that overrides icon-name. SVGs use the sidebar icon size.";
       };
       readonly tag: "ki-sidebar-item";
@@ -5203,7 +5209,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "browse nested files, categories or an outline, select items in\na hierarchy, or navigate through linked destinations.";
     };
     readonly "ki-tree-item": {
-      readonly description: "An item or expandable branch inside a ki-tree.";
+      readonly description: "An item or expandable branch inside a ki-tree.\n\nFor static pages, use a direct native a[href] as the default-slot row\nlabel. It works before registration, owns its link attributes and receives\nthe tree's keyboard focus. The host href only applies to the generated link.";
       readonly events: {
         readonly "ki-collapse": "Emitted when an existing branch collapses, also when `expanded` is\ncleared: it can fire without a gesture.";
         readonly "ki-expand": "Emitted when an existing branch expands, also when `expanded` is set: it\ncan fire without a gesture.";
@@ -5246,7 +5252,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "The row label and directly nested ki-tree-item children.";
+        readonly "": "The row label or native destination, and directly nested ki-tree-item children.";
       };
       readonly tag: "ki-tree-item";
       readonly whenNotToUse: "standalone controls, form checkboxes, or a row with other\ninteractive descendants.";
