@@ -15,7 +15,7 @@ import { isNativePrimitive, nativeEntryViolation } from './primitives.js';
 import { propNameViolation } from './prop-names.js';
 import { isCompatibleSchemaVersion } from './schema-version.js';
 import { tagGrammarViolation } from './tag-grammar.js';
-import { validActionDetails } from './action-detail.js';
+import { type ActionDetailField, validActionDetails } from './action-detail.js';
 import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
@@ -94,18 +94,29 @@ const propConstraintSchema = z.strictObject({
   values: z.optional(z.array(z.string())),
 });
 
+const scalarDetailFieldSchema = z.strictObject({
+  type: z.enum(['boolean', 'number', 'string', 'scalar', 'positive-integer']),
+  optional: z.optional(z.boolean()),
+  maxLength: z.optional(z.number()),
+  maxItems: z.optional(z.number()),
+  values: z.optional(z.array(z.string())),
+});
+
 const entrySchema = z.strictObject({
   actionDetails: z.optional(
     z.record(
       z.string(),
       z.record(
         z.string(),
-        z.strictObject({
-          type: z.enum(['boolean', 'number', 'string', 'scalar']),
-          optional: z.optional(z.boolean()),
-          maxLength: z.optional(z.number()),
-          maxItems: z.optional(z.number()),
-        }),
+        z.union([
+          scalarDetailFieldSchema,
+          z.strictObject({
+            type: z.literal('object'),
+            optional: z.optional(z.boolean()),
+            nullable: z.optional(z.boolean()),
+            fields: z.record(z.string(), scalarDetailFieldSchema),
+          }),
+        ]),
       ),
     ),
   ),
@@ -468,6 +479,36 @@ function normalizeConstraint(input: ParsedEntry['props'][string]): CatalogPropCo
   return constraint;
 }
 
+function normalizeScalarDetailField(
+  field: z.infer<typeof scalarDetailFieldSchema>,
+): Exclude<ActionDetailField, { type: 'object' }> {
+  const { type, optional, maxLength, maxItems, values } = field;
+  return {
+    type,
+    ...(optional === true ? { optional } : {}),
+    ...(maxLength === undefined ? {} : { maxLength }),
+    ...(maxItems === undefined ? {} : { maxItems }),
+    ...(values === undefined ? {} : { values }),
+  };
+}
+
+type ParsedDetailField = NonNullable<ParsedEntry['actionDetails']>[string][string];
+
+function normalizeDetailField(field: ParsedDetailField): ActionDetailField {
+  if (field.type !== 'object') return normalizeScalarDetailField(field);
+  return {
+    type: field.type,
+    ...(field.optional === true ? { optional: true } : {}),
+    ...(field.nullable === true ? { nullable: true } : {}),
+    fields: sortedRecord(
+      Object.entries(field.fields).map(([name, child]) => [
+        name,
+        normalizeScalarDetailField(child),
+      ]),
+    ),
+  };
+}
+
 function normalizeEntry(input: ParsedEntry): CatalogEntry {
   return {
     ...(input.actionDetails === undefined
@@ -477,15 +518,7 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
             Object.entries(input.actionDetails).map(([event, fields]) => [
               event,
               sortedRecord(
-                Object.entries(fields).map(([name, { type, maxLength, maxItems, optional }]) => [
-                  name,
-                  {
-                    type,
-                    ...(maxLength === undefined ? {} : { maxLength }),
-                    ...(maxItems === undefined ? {} : { maxItems }),
-                    ...(optional === true ? { optional } : {}),
-                  },
-                ]),
+                Object.entries(fields).map(([name, field]) => [name, normalizeDetailField(field)]),
               ),
             ]),
           ),

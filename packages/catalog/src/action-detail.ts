@@ -1,17 +1,32 @@
 export type ActionScalar = boolean | number | string;
 
-/** A guarded action can carry scalars and bounded arrays of scalars. */
-export type ActionData = Readonly<Record<string, ActionScalar | readonly ActionScalar[]>>;
+type ActionScalarValue = ActionScalar | readonly ActionScalar[];
 
-export interface ActionDetailField {
-  readonly type: 'boolean' | 'number' | 'string' | 'scalar';
+/** A guarded action can carry scalars, arrays of scalars, and one level of named fields. */
+export type ActionData = Readonly<
+  Record<string, ActionScalarValue | Readonly<Record<string, ActionScalarValue>> | null>
+>;
+
+interface ScalarDetailField {
+  readonly type: 'boolean' | 'number' | 'string' | 'scalar' | 'positive-integer';
   /** When set, the event may omit the field. */
   readonly optional?: boolean;
   /** Required for string and scalar fields, in UTF-16 code units. */
   readonly maxLength?: number;
   /** When set, the field is an array of the declared scalar type. */
   readonly maxItems?: number;
+  /** Allowed values for a string field, when its domain is closed. */
+  readonly values?: readonly string[];
 }
+
+export type ActionDetailField =
+  | ScalarDetailField
+  | {
+      readonly type: 'object';
+      readonly optional?: boolean;
+      readonly nullable?: boolean;
+      readonly fields: Readonly<Record<string, ScalarDetailField>>;
+    };
 
 export type ActionDetails = Readonly<Record<string, Readonly<Record<string, ActionDetailField>>>>;
 
@@ -21,6 +36,52 @@ const cappedInteger = (value: unknown, maximum: number): boolean =>
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+function validField(field: unknown, allowObject: boolean): boolean {
+  if (!record(field) || (field['optional'] !== undefined && typeof field['optional'] !== 'boolean'))
+    return false;
+  const { type, maxLength, maxItems, values } = field;
+  if (type === 'object') {
+    return (
+      allowObject &&
+      Object.keys(field).every((key) => ['type', 'optional', 'nullable', 'fields'].includes(key)) &&
+      (field['nullable'] === undefined || typeof field['nullable'] === 'boolean') &&
+      validFields(field['fields'], false)
+    );
+  }
+  const text = type === 'string' || type === 'scalar';
+  return (
+    Object.keys(field).every((key) =>
+      ['type', 'maxLength', 'maxItems', 'optional', 'values'].includes(key),
+    ) &&
+    (text
+      ? cappedInteger(maxLength, 1_024)
+      : (type === 'boolean' || type === 'number' || type === 'positive-integer') &&
+        maxLength === undefined) &&
+    (maxItems === undefined || cappedInteger(maxItems, 100)) &&
+    (values === undefined ||
+      (type === 'string' &&
+        typeof maxLength === 'number' &&
+        Array.isArray(values) &&
+        cappedInteger(values.length, 16) &&
+        values.every((item: unknown) => typeof item === 'string' && item.length <= maxLength)))
+  );
+}
+
+function validFields(fields: unknown, allowObject: boolean): boolean {
+  return (
+    record(fields) &&
+    Object.keys(fields).length <= 16 &&
+    Object.entries(fields).every(
+      ([name, field]) =>
+        /^[A-Za-z][A-Za-z0-9_]{0,63}$/u.test(name) &&
+        name !== 'constructor' &&
+        name !== 'prototype' &&
+        name !== 'toJSON' &&
+        validField(field, allowObject),
+    )
+  );
+}
+
 /** Shared by catalog registration and generation. */
 export function validActionDetails(
   details: unknown,
@@ -29,27 +90,7 @@ export function validActionDetails(
   return (
     record(details) &&
     Object.entries(details).every(
-      ([event, fields]) =>
-        Object.hasOwn(events, event) &&
-        record(fields) &&
-        Object.keys(fields).length <= 16 &&
-        Object.entries(fields).every(
-          ([name, field]) =>
-            /^[A-Za-z][A-Za-z0-9_]{0,63}$/u.test(name) &&
-            name !== 'constructor' &&
-            name !== 'prototype' &&
-            name !== 'toJSON' &&
-            record(field) &&
-            Object.keys(field).every((key) =>
-              ['type', 'maxLength', 'maxItems', 'optional'].includes(key),
-            ) &&
-            (field['optional'] === undefined || typeof field['optional'] === 'boolean') &&
-            (field['type'] === 'string' || field['type'] === 'scalar'
-              ? cappedInteger(field['maxLength'], 1_024)
-              : (field['type'] === 'boolean' || field['type'] === 'number') &&
-                field['maxLength'] === undefined) &&
-            (field['maxItems'] === undefined || cappedInteger(field['maxItems'], 100)),
-        ),
+      ([event, fields]) => Object.hasOwn(events, event) && validFields(fields, true),
     )
   );
 }
@@ -60,13 +101,16 @@ function ownValue(object: unknown, key: string | number): unknown {
     : undefined;
 }
 
-function matches(value: unknown, field: ActionDetailField): value is ActionScalar {
+function matches(value: unknown, field: ScalarDetailField): value is ActionScalar {
+  if (field.type === 'positive-integer')
+    return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
   if (field.type !== 'scalar' && typeof value !== field.type) return false;
-  if (typeof value === 'string') return value.length <= (field.maxLength ?? 0);
+  if (typeof value === 'string')
+    return value.length <= (field.maxLength ?? 0) && (field.values?.includes(value) ?? true);
   return typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value));
 }
 
-function readValue(value: unknown, field: ActionDetailField): ActionData[string] | undefined {
+function readScalar(value: unknown, field: ScalarDetailField): ActionScalarValue | undefined {
   if (field.maxItems === undefined) return matches(value, field) ? value : undefined;
   if (!Array.isArray(value) || value.length > Math.min(field.maxItems, 100)) return undefined;
   const items: ActionScalar[] = [];
@@ -78,29 +122,42 @@ function readValue(value: unknown, field: ActionDetailField): ActionData[string]
   return Object.freeze(items);
 }
 
+function readFields<F extends ActionDetailField, V>(
+  detail: unknown,
+  fields: Readonly<Record<string, F>>,
+  read: (value: unknown, field: F) => V | undefined,
+): Readonly<Record<string, V>> | undefined {
+  const data = Object.create(null) as Record<string, V>;
+  for (const [name, field] of Object.entries(fields)) {
+    const descriptor =
+      typeof detail === 'object' && detail !== null
+        ? Object.getOwnPropertyDescriptor(detail, name)
+        : undefined;
+    if (descriptor === undefined && field.optional === true) continue;
+    const value = read(descriptor?.value, field);
+    if (value === undefined) return undefined;
+    data[name] = value;
+  }
+  return Object.freeze(data);
+}
+
+function readValue(value: unknown, field: ActionDetailField): ActionData[string] | undefined {
+  if (field.type !== 'object') return readScalar(value, field);
+  if (value === null && field.nullable === true) return null;
+  return record(value) ? readFields(value, field.fields, readScalar) : undefined;
+}
+
 /** Leave room under the 8 KiB MCP relay ceiling for the envelope and action name. */
 const DETAIL_BYTES = 7_168;
 
 export function projectActionDetail(details: ActionDetails, event: Event): ActionData | null {
   const fields = Object.hasOwn(details, event.type) ? details[event.type] : undefined;
   const detail: unknown = 'detail' in event ? event.detail : undefined;
-  const data: Record<string, ActionData[string]> = Object.create(null) as Record<
-    string,
-    ActionData[string]
-  >;
-  for (const [name, field] of Object.entries(fields ?? {})) {
-    const descriptor =
-      typeof detail === 'object' && detail !== null
-        ? Object.getOwnPropertyDescriptor(detail, name)
-        : undefined;
-    if (descriptor === undefined && field.optional === true) continue;
-    const value = readValue(descriptor?.value, field);
-    if (value === undefined) return null;
-    data[name] = value;
-  }
+  const data = readFields(detail, fields ?? {}, readValue);
+  if (data === undefined) return null;
   // Upper-bound the relay's escaping by counting each non-ASCII UTF-16 code
   // unit as six bytes. JSON already escapes most controls and lone surrogates.
   const json = JSON.stringify(data);
   const bytes = json.replace(/[^\x20-\x7e]|\\[bfnrt]/g, '......').length;
-  return bytes <= DETAIL_BYTES ? Object.freeze(data) : null;
+  return bytes <= DETAIL_BYTES ? data : null;
 }
