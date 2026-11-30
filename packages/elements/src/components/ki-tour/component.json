@@ -8,5 +8,41 @@
   "catalog": true,
   "budgetGroup": {
     "members": ["ki-tour", "ki-tour-step"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 9826,
+      "gzip": 2196,
+      "brotli": 1456
+    },
+    "mcpAppsData": {
+      "raw": 182,
+      "gzip": 36,
+      "brotli": 31
+    },
+    "mcpAppsForm": {
+      "raw": 182,
+      "gzip": 38,
+      "brotli": 69
+    },
+    "mcpServer": {
+      "raw": 14441,
+      "gzip": 2751,
+      "brotli": 2271
+    },
+    "genuiHost": {
+      "raw": 959,
+      "gzip": 119,
+      "brotli": 68
+    },
+    "tokenStylesheets": {
+      "onmars": 19
+    },
+    "marginal": {
+      "brotli": 9909
+    },
+    "worstCase": {
+      "brotli": 16211
+    }
   }
 }

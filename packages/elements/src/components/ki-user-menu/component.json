@@ -6,5 +6,47 @@
     "hoverWitness": false
   },
   "catalog": true,
-  "catalogAction": "ki-select"
+  "catalogAction": "ki-select",
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 11062,
+      "gzip": 2683,
+      "brotli": 2086
+    },
+    "mcpAppsData": {
+      "raw": 142,
+      "gzip": 24,
+      "brotli": 124
+    },
+    "mcpAppsForm": {
+      "raw": 142,
+      "gzip": 26
+    },
+    "mcpServer": {
+      "raw": 15858,
+      "gzip": 3686,
+      "brotli": 2487
+    },
+    "genuiHost": {
+      "raw": 1029,
+      "gzip": 164,
+      "brotli": 146
+    },
+    "tokenStylesheets": {
+      "onmars": 37
+    },
+    "fullSheetPages": {
+      "button": 5,
+      "tenComponents": 5
+    },
+    "marginal": {
+      "brotli": 7972
+    },
+    "worstCase": {
+      "brotli": 14372
+    },
+    "tokenTagSheet": {
+      "brotli": 543
+    }
+  }
 }

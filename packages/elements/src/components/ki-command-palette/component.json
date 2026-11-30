@@ -9,5 +9,48 @@
   "catalogAction": "ki-command",
   "budgetGroup": {
     "members": ["ki-command-palette", "ki-command"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 12882,
+      "gzip": 3342,
+      "brotli": 2059
+    },
+    "mcpAppsData": {
+      "raw": 540,
+      "gzip": 76,
+      "brotli": 51
+    },
+    "mcpAppsForm": {
+      "raw": 540,
+      "gzip": 78,
+      "brotli": 76
+    },
+    "mcpServer": {
+      "raw": 19866,
+      "gzip": 4885,
+      "brotli": 3116
+    },
+    "genuiHost": {
+      "raw": 1294,
+      "gzip": 157,
+      "brotli": 141
+    },
+    "tokenStylesheets": {
+      "onmars": 84
+    },
+    "fullSheetPages": {
+      "button": 89,
+      "tenComponents": 72
+    },
+    "marginal": {
+      "brotli": 8567
+    },
+    "worstCase": {
+      "brotli": 14866
+    },
+    "tokenTagSheet": {
+      "brotli": 800
+    }
   }
 }
