@@ -56,6 +56,7 @@ export const DIRECTIVES = [
   d.KiMenuGroup,
   d.KiMenuItem,
   d.KiMessage,
+  d.KiMeter,
   d.KiMobileNav,
   d.KiMobileNavItem,
   d.KiNote,

@@ -1,0 +1,70 @@
+{
+  "ki": {
+    "meter": {
+      "track-color": {
+        "$value": "{ki.progress.track.color}",
+        "$description": "Meter track."
+      },
+      "track-size": {
+        "$value": "{ki.space.md}",
+        "$description": "Bar thickness."
+      },
+      "radius": {
+        "$value": "{ki.progress.linear.radius}",
+        "$description": "Bar ends."
+      },
+      "indicator-color": {
+        "$value": "{ki.chart.1}",
+        "$description": "Meter fill."
+      },
+      "bullet-size": {
+        "$value": "{ki.space.xl}",
+        "$description": "Bullet track thickness."
+      },
+      "bullet-radius": {
+        "$value": "{ki.radius.component.xxs}",
+        "$description": "Bullet corners."
+      },
+      "target-color": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Reference marker."
+      },
+      "target-size": {
+        "$value": "{ki.data-graphic.stroke}",
+        "$description": "Reference marker width."
+      },
+      "gauge-size": {
+        "$value": "{ki.space.12xl}",
+        "$description": "Gauge width unit."
+      },
+      "success-color": {
+        "$value": "{ki.text.success-high-em}",
+        "$description": "Success fill."
+      },
+      "warning-color": {
+        "$value": "{ki.text.warning-high-em}",
+        "$description": "Warning fill."
+      },
+      "danger-color": {
+        "$value": "{ki.text.danger-high-em}",
+        "$description": "Danger fill."
+      },
+      "marker-inset": {
+        "$value": "{ki.space.xxs}",
+        "$description": "Bullet marker inset."
+      },
+      "label-gap": {
+        "$value": "{ki.space.sm}",
+        "$description": "Meter row gap."
+      },
+      "reading-gap": {
+        "$value": "{ki.space.xl}",
+        "$description": "Gap between label and reading."
+      },
+      "status-gap": {
+        "$value": "{ki.space.xs}",
+        "$description": "Status icon gap."
+      }
+    }
+  }
+}

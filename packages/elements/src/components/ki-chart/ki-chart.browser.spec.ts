@@ -482,3 +482,89 @@ it('distinguishes forced-color series at a crossing and in the legend', async ()
     await media.emulateForcedColors(null);
   }
 });
+
+it('S15 shows numeric scale endpoints and distinguishes an empty cell from zero', async () => {
+  const chart = mount('heatmap');
+  await count(chart, 'rect.cell').toBe(12);
+  await expect
+    .element(page.elementLocator(chart).getByText('2,104', { exact: true }))
+    .toBeVisible();
+  const cells = part(chart, 'plot').querySelectorAll('rect.cell');
+  const zero = [...cells].at(8);
+  const empty = [...cells].at(9);
+  if (!zero || !empty) throw new Error('Missing heatmap cells');
+  expect(getComputedStyle(zero).fill).not.toBe(getComputedStyle(empty).fill);
+  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  expect(tableRows(chart)).toContainEqual(['Support', 'Mon', '0']);
+  expect(tableRows(chart)).toContainEqual(['Support', 'Tue', 'No data']);
+});
+
+it('S16 inspects a heatmap in two dimensions through one focus stop', async () => {
+  const chart = mount('heatmap');
+  await count(chart, 'rect.cell').toBe(12);
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{Home}{ArrowRight}{ArrowDown}');
+  expect(chart.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toBe(
+    'Research · Tue: 800',
+  );
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(() => chart.shadowRoot?.querySelector('[part="tooltip"]')).toBeNull();
+});
+
+it('S17 ranks complete labels and printed values at narrow widths', async () => {
+  const chart = mount('bar-list');
+  chart.style.inlineSize = '16rem';
+  await count(chart, 'ol li').toBe(3);
+  const items = [...part(chart, 'plot').querySelectorAll('li')];
+  expect(items.map((item) => item.textContent.trim())).toEqual([
+    'Search across the documentation and examples12,840',
+    'Create a support ticket9,320',
+    'Render the agent workspace2,610',
+  ]);
+  const first = items.at(0);
+  if (!first) throw new Error('Missing ranked row');
+  expect(first.scrollWidth).toBeLessThanOrEqual(first.clientWidth);
+  await expectAccessible(fixture);
+});
+
+it('S18 activates a native ranked link with Enter from the chart keyboard model', async () => {
+  const chart = mount('bar-list');
+  await count(chart, 'ol li').toBe(3);
+  const destination = page.elementLocator(chart).getByRole('link');
+  await expect.element(destination).toHaveAttribute('href', '#examples');
+  const followed = vi.fn((event: Event) => {
+    event.preventDefault();
+  });
+  destination.element().addEventListener('click', followed, { once: true });
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{Home}{Enter}');
+  expect(followed).toHaveBeenCalledOnce();
+});
+
+it('S19 presents tracker status words in the legend, popup and table', async () => {
+  const chart = mount('tracker');
+  await count(chart, 'rect.cell').toBe(8);
+  expect(part(chart, 'legend').textContent).toContain('Outage');
+  const plot = part(chart, 'plot');
+  const cell = [...plot.querySelectorAll('rect.cell')].at(5)?.getBoundingClientRect();
+  if (!cell) throw new Error('Missing tracker cell');
+  const { x, y } = plot.getBoundingClientRect();
+  await page.elementLocator(plot).hover({
+    position: { x: cell.x + cell.width / 2 - x, y: cell.y + cell.height / 2 - y },
+  });
+  await expect.poll(() => part(chart, 'tooltip').textContent).toBe('Search · TueOutage');
+  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  expect(tableRows(chart)).toContainEqual(['Search', 'Tue', 'Outage']);
+  await expectAccessible(fixture);
+});
+
+it('S20 repaints the highest value when the sequential token changes', async () => {
+  const chart = mount('heatmap');
+  await count(chart, 'rect.cell').toBe(12);
+  const mark = [...part(chart, 'plot').querySelectorAll('rect.cell')].at(3);
+  if (!mark) throw new Error('Missing heatmap peak');
+  const before = getComputedStyle(mark).fill;
+  chart.style.setProperty('--ki-chart-seq-6', 'rebeccapurple');
+  await expect.poll(() => getComputedStyle(mark).fill).not.toBe(before);
+  expect(getComputedStyle(mark).fill).toBe('rgb(102, 51, 153)');
+});

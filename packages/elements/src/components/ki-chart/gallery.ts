@@ -11,10 +11,13 @@ const states = [
   ['area', 'Platform runs', 'Runs nearly doubled by Thursday.'],
   ['scatter', 'Score and latency', 'Fine-tuned models score high at low latency.'],
   ['donut', 'Team share', 'Platform accounts for two thirds of runs.'],
+  ['heatmap', 'Runs by team and day', 'Platform peaked on Thursday.'],
+  ['bar-list', 'Tools used by agents', 'Documentation search took first place.'],
+  ['tracker', 'Service uptime', 'Search had an outage on Tuesday.'],
 ] as const;
 
 export default {
-  html: `<div lang="en-US" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ki-space-md)">
+  html: `<div lang="en-US" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--ki-space-md)">
     ${states
       .map(
         ([example, heading, description]) =>

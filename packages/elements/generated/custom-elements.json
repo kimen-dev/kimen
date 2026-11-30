@@ -7619,6 +7619,15 @@
               "description": "Accessible description of the group role. Defaults to chart."
             },
             {
+              "name": "dense-label",
+              "fieldName": "denseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'This chart has too many cells to plot. Open View data to read the values.'",
+              "description": "Message for a matrix too large to plot."
+            },
+            {
               "name": "description",
               "fieldName": "description",
               "type": {
@@ -7666,12 +7675,20 @@
               "description": "Open data action label. Defaults to Hide data."
             },
             {
+              "name": "high-label",
+              "fieldName": "highLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Heatmap scale caption at the highest value. Defaults to the formatted maximum."
+            },
+            {
               "name": "highlight",
               "fieldName": "highlight",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Bar category to emphasize in a single series."
+              "description": "Bar or bar-list category to emphasize in a single series."
             },
             {
               "name": "keyboard-label",
@@ -7692,6 +7709,14 @@
               "description": "Accessible name of the legend. Defaults to Legend."
             },
             {
+              "name": "low-label",
+              "fieldName": "lowLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Heatmap scale caption at the lowest value. Defaults to the formatted minimum."
+            },
+            {
               "name": "missing-value-label",
               "fieldName": "missingValueLabel",
               "type": {
@@ -7699,6 +7724,15 @@
               },
               "default": "'—'",
               "description": "Fallback for missing or unrepresentable values. Defaults to an em dash."
+            },
+            {
+              "name": "no-data-label",
+              "fieldName": "noDataLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No data'",
+              "description": "Words for an unreported matrix coordinate. Defaults to No data."
             },
             {
               "name": "orientation",
@@ -7749,7 +7783,7 @@
               "name": "type",
               "fieldName": "type",
               "type": {
-                "text": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+                "text": "\"area\" | \"bar\" | \"bar-list\" | \"donut\" | \"heatmap\" | \"line\" | \"scatter\" | \"tracker\""
               },
               "description": "Plot form.",
               "required": true,
@@ -7766,6 +7800,16 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "allowedUrlOrigins",
+              "privacy": "public",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "description": "Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy.",
+              "reflects": false
+            },
             {
               "kind": "field",
               "name": "centerLabel",
@@ -7794,11 +7838,11 @@
               "name": "color",
               "privacy": "public",
               "type": {
-                "text": "ChartField | undefined"
+                "text": "ChartField | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } | undefined"
               },
-              "description": "Field that identifies the series. Omit for a single series.",
+              "description": "Series or tracker status field, or quantitative heatmap measure.",
               "reflects": false,
-              "catalogStructured": "chart-field"
+              "catalogStructured": "chart-color"
             },
             {
               "kind": "field",
@@ -7810,6 +7854,18 @@
               "description": "Inline rows or the name of a dataset supplied by the host.",
               "reflects": false,
               "catalogStructured": "chart-data"
+            },
+            {
+              "kind": "field",
+              "name": "denseLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'This chart has too many cells to plot. Open View data to read the values.'",
+              "description": "Message for a matrix too large to plot.",
+              "attribute": "dense-label",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -7875,14 +7931,36 @@
             },
             {
               "kind": "field",
+              "name": "highLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Heatmap scale caption at the highest value. Defaults to the formatted maximum.",
+              "attribute": "high-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "highlight",
               "privacy": "public",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Bar category to emphasize in a single series.",
+              "description": "Bar or bar-list category to emphasize in a single series.",
               "attribute": "highlight",
               "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "hrefField",
+              "privacy": "public",
+              "type": {
+                "text": "ChartField | undefined"
+              },
+              "description": "Bar-list field containing optional HTTP(S) or relative destinations.",
+              "reflects": false,
+              "catalogStructured": "chart-field"
             },
             {
               "kind": "field",
@@ -7921,6 +7999,17 @@
             },
             {
               "kind": "field",
+              "name": "lowLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Heatmap scale caption at the lowest value. Defaults to the formatted minimum.",
+              "attribute": "low-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "missingValueLabel",
               "privacy": "public",
               "type": {
@@ -7929,6 +8018,18 @@
               "default": "'—'",
               "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
               "attribute": "missing-value-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "noDataLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No data'",
+              "description": "Words for an unreported matrix coordinate. Defaults to No data.",
+              "attribute": "no-data-label",
               "reflects": false
             },
             {
@@ -8002,6 +8103,28 @@
             },
             {
               "kind": "field",
+              "name": "statuses",
+              "privacy": "public",
+              "type": {
+                "text": "readonly ChartStatus[] | undefined"
+              },
+              "description": "Tracker status keys, visible labels and semantic tones.",
+              "reflects": false,
+              "catalogStructured": "chart-statuses"
+            },
+            {
+              "kind": "field",
+              "name": "summary",
+              "privacy": "public",
+              "type": {
+                "text": "ChartField | undefined"
+              },
+              "description": "Tracker field containing a short summary for each row.",
+              "reflects": false,
+              "catalogStructured": "chart-field"
+            },
+            {
+              "kind": "field",
               "name": "totalLabel",
               "privacy": "public",
               "type": {
@@ -8017,7 +8140,7 @@
               "name": "type",
               "privacy": "public",
               "type": {
-                "text": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+                "text": "\"area\" | \"bar\" | \"bar-list\" | \"donut\" | \"heatmap\" | \"line\" | \"scatter\" | \"tracker\""
               },
               "description": "Plot form.",
               "attribute": "type",
@@ -8055,9 +8178,9 @@
               "type": {
                 "text": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined"
               },
-              "description": "Measure channel. Use the same unit across every series.",
+              "description": "Measure channel, or row category for a heatmap or tracker.",
               "reflects": false,
-              "catalogStructured": "chart-scale-measure"
+              "catalogStructured": "chart-channel"
             }
           ],
           "events": [
@@ -8189,6 +8312,11 @@
               "material3Default": "var(--ki-radius-round)"
             },
             {
+              "name": "--ki-chart-1",
+              "description": "Rust series.",
+              "default": "var(--ki-color-chart-1)"
+            },
+            {
               "name": "--ki-chart-area-opacity",
               "description": "Area fill opacity.",
               "default": "var(--ki-data-graphic-area-opacity)"
@@ -8254,6 +8382,11 @@
               "default": "var(--ki-data-graphic-stroke)"
             },
             {
+              "name": "--ki-chart-neutral",
+              "description": "Neutral series.",
+              "default": "var(--ki-color-chart-neutral)"
+            },
+            {
               "name": "--ki-chart-padding",
               "description": "Card inset.",
               "default": "var(--ki-space-5xl)"
@@ -8262,6 +8395,16 @@
               "name": "--ki-chart-radius",
               "description": "Chart corner.",
               "default": "var(--ki-radius-component-xl)"
+            },
+            {
+              "name": "--ki-chart-ranked-radius",
+              "description": "Ranked row corner.",
+              "default": "var(--ki-button-sm-radius)"
+            },
+            {
+              "name": "--ki-chart-ranked-row-size",
+              "description": "Ranked row height.",
+              "default": "var(--ki-button-sm-height)"
             },
             {
               "name": "--ki-chart-section-gap",
@@ -8314,6 +8457,16 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-link-fg",
+              "description": "Accent ink for primary links.",
+              "default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-link-underline-thickness-hover",
+              "description": "Underline thickness under a hover-capable pointer.",
+              "default": "var(--ki-typography-underline-thickness-hover)"
             },
             {
               "name": "--ki-surface-tooltip-inverse",
@@ -28347,6 +28500,472 @@
           "declaration": {
             "name": "KiMessage",
             "module": "dist/components/ki-message.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-meter.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiMeter",
+          "customElement": true,
+          "tagName": "ki-meter",
+          "description": "Displays a measured level within known limits.",
+          "whenToUse": "Show usage, quota, score or a measured level against a target.",
+          "whenNotToUse": "For task advancement, use ki-progress. For a value without limits, use ki-stat.",
+          "attributes": [
+            {
+              "name": "bands",
+              "fieldName": "bands",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Up to two distinct interior bullet band edges, separated by commas."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Visible and accessible name of the measurement.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "max",
+              "fieldName": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Upper bound. Defaults to 100. An invalid range falls back to 0–100."
+            },
+            {
+              "name": "min",
+              "fieldName": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Lower bound. Defaults to zero."
+            },
+            {
+              "name": "status",
+              "fieldName": "status",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Explicit state words. Overrides a computed threshold and displays with an icon."
+            },
+            {
+              "name": "target",
+              "fieldName": "target",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Reference value for a bullet or gauge, clamped to the range."
+            },
+            {
+              "name": "target-label",
+              "fieldName": "targetLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Target'",
+              "description": "Caption for a bullet or gauge target. Defaults to Target."
+            },
+            {
+              "name": "tone",
+              "fieldName": "tone",
+              "type": {
+                "text": "\"danger\" | \"primary\" | \"success\" | \"warning\""
+              },
+              "default": "'primary'",
+              "description": "State tone for explicit status words. Defaults to primary."
+            },
+            {
+              "name": "unit",
+              "fieldName": "unit",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Unit printed beside the current level and target."
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Current measurement, clamped to the range.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "variant",
+              "fieldName": "variant",
+              "type": {
+                "text": "\"bar\" | \"bullet\" | \"gauge\""
+              },
+              "default": "'bar'",
+              "description": "Presentation of the measurement. Defaults to bar."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "bands",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Up to two distinct interior bullet band edges, separated by commas.",
+              "attribute": "bands",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Visible and accessible name of the measurement.",
+              "attribute": "label",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "100",
+              "description": "Upper bound. Defaults to 100. An invalid range falls back to 0–100.",
+              "attribute": "max",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Lower bound. Defaults to zero.",
+              "attribute": "min",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "status",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Explicit state words. Overrides a computed threshold and displays with an icon.",
+              "attribute": "status",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Reference value for a bullet or gauge, clamped to the range.",
+              "attribute": "target",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "targetLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Target'",
+              "description": "Caption for a bullet or gauge target. Defaults to Target.",
+              "attribute": "target-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "thresholds",
+              "privacy": "public",
+              "type": {
+                "text": "readonly MeterThreshold[] | undefined"
+              },
+              "description": "Inclusive lower thresholds with a tone and visible status words.",
+              "reflects": false,
+              "catalogStructured": "meter-thresholds"
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "privacy": "public",
+              "type": {
+                "text": "\"danger\" | \"primary\" | \"success\" | \"warning\""
+              },
+              "default": "'primary'",
+              "description": "State tone for explicit status words. Defaults to primary.",
+              "attribute": "tone",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "unit",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Unit printed beside the current level and target.",
+              "attribute": "unit",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Current measurement, clamped to the range.",
+              "attribute": "value",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "privacy": "public",
+              "type": {
+                "text": "\"bar\" | \"bullet\" | \"gauge\""
+              },
+              "default": "'bar'",
+              "description": "Presentation of the measurement. Defaults to bar.",
+              "attribute": "variant",
+              "reflects": false
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "band",
+              "description": "A neutral reference interval in bullet form."
+            },
+            {
+              "name": "indicator",
+              "description": "Filled portion showing the current level."
+            },
+            {
+              "name": "label",
+              "description": "Visible name of the measurement."
+            },
+            {
+              "name": "status",
+              "description": "State icon and words."
+            },
+            {
+              "name": "target",
+              "description": "Marker for a reference value."
+            },
+            {
+              "name": "track",
+              "description": "Full range of the measurement."
+            },
+            {
+              "name": "value",
+              "description": "Formatted measurement with its unit."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-meter-bullet-radius",
+              "description": "Bullet corners.",
+              "default": "var(--ki-radius-component-xxs)"
+            },
+            {
+              "name": "--ki-meter-bullet-size",
+              "description": "Bullet track thickness.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-meter-danger-color",
+              "description": "Danger fill.",
+              "default": "var(--ki-text-danger-high-em)"
+            },
+            {
+              "name": "--ki-meter-gauge-size",
+              "description": "Gauge width unit.",
+              "default": "var(--ki-space-12xl)"
+            },
+            {
+              "name": "--ki-meter-indicator-color",
+              "description": "Meter fill.",
+              "default": "var(--ki-chart-1)"
+            },
+            {
+              "name": "--ki-meter-label-gap",
+              "description": "Meter row gap.",
+              "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-meter-marker-inset",
+              "description": "Bullet marker inset.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-meter-radius",
+              "description": "Bar ends.",
+              "default": "var(--ki-progress-linear-radius)"
+            },
+            {
+              "name": "--ki-meter-reading-gap",
+              "description": "Gap between label and reading.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-meter-status-gap",
+              "description": "Status icon gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-meter-success-color",
+              "description": "Success fill.",
+              "default": "var(--ki-text-success-high-em)"
+            },
+            {
+              "name": "--ki-meter-target-color",
+              "description": "Reference marker.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-meter-target-size",
+              "description": "Reference marker width.",
+              "default": "var(--ki-data-graphic-stroke)"
+            },
+            {
+              "name": "--ki-meter-track-color",
+              "description": "Meter track.",
+              "default": "var(--ki-progress-track-color)"
+            },
+            {
+              "name": "--ki-meter-track-size",
+              "description": "Bar thickness.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-meter-warning-color",
+              "description": "Warning fill.",
+              "default": "var(--ki-text-warning-high-em)"
+            },
+            {
+              "name": "--ki-surface-s2",
+              "description": "semantic color for surface s2.",
+              "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
+              "material3Default": "light-dark(#f3edf7,#211f26)"
+            },
+            {
+              "name": "--ki-surface-s3",
+              "description": "semantic color for surface s3.",
+              "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
+              "material3Default": "light-dark(#ece6f0,#2b2930)"
+            },
+            {
+              "name": "--ki-surface-s4",
+              "description": "semantic color for surface s4.",
+              "default": "light-dark(var(--ki-color-gray-300),var(--ki-color-dark-600))",
+              "material3Default": "light-dark(#e6e0e9,#36343b)"
+            },
+            {
+              "name": "--ki-text-danger-high-em",
+              "description": "semantic color for text danger high em.",
+              "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
+              "material3Default": "light-dark(#8c1d18,#f2b8b5)"
+            },
+            {
+              "name": "--ki-text-high-em",
+              "description": "semantic color for text high em.",
+              "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+              "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-text-success-high-em",
+              "description": "semantic color for text success high em.",
+              "default": "light-dark(var(--ki-color-success-700),var(--ki-color-success-300))"
+            },
+            {
+              "name": "--ki-text-warning-high-em",
+              "description": "Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
+              "default": "light-dark(var(--ki-color-warning-800),var(--ki-color-warning-300))"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
+            },
+            {
+              "name": "--ki-typography-size-heading-1",
+              "description": "semantic dimension for typography size heading 1.",
+              "default": "var(--ki-font-size-heading-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-medium",
+              "description": "semantic font weight for typography weight body medium.",
+              "default": "var(--ki-font-weight-body-medium)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiMeter",
+          "declaration": {
+            "name": "KiMeter",
+            "module": "dist/components/ki-meter.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-meter",
+          "declaration": {
+            "name": "KiMeter",
+            "module": "dist/components/ki-meter.js"
           }
         }
       ]

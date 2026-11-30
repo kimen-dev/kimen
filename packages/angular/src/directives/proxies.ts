@@ -60,6 +60,7 @@ import { defineCustomElement as defineKiMenu } from '@kimen/elements/components/
 import { defineCustomElement as defineKiMenuGroup } from '@kimen/elements/components/ki-menu-group.js';
 import { defineCustomElement as defineKiMenuItem } from '@kimen/elements/components/ki-menu-item.js';
 import { defineCustomElement as defineKiMessage } from '@kimen/elements/components/ki-message.js';
+import { defineCustomElement as defineKiMeter } from '@kimen/elements/components/ki-meter.js';
 import { defineCustomElement as defineKiMobileNav } from '@kimen/elements/components/ki-mobile-nav.js';
 import { defineCustomElement as defineKiMobileNavItem } from '@kimen/elements/components/ki-mobile-nav-item.js';
 import { defineCustomElement as defineKiNote } from '@kimen/elements/components/ki-note.js';
@@ -451,14 +452,14 @@ export declare interface KiCarouselItem extends Components.KiCarouselItem {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiChart,
-  inputs: ['centerLabel', 'chartRoleLabel', 'color', 'data', 'description', 'emptyLabel', 'heading', 'headingLevel', 'hideDataLabel', 'highlight', 'keyboardLabel', 'label', 'legendLabel', 'missingValueLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'totalLabel', 'type', 'viewDataLabel', 'x', 'y']
+  inputs: ['allowedUrlOrigins', 'centerLabel', 'chartRoleLabel', 'color', 'data', 'denseLabel', 'description', 'emptyLabel', 'heading', 'headingLevel', 'hideDataLabel', 'highLabel', 'highlight', 'hrefField', 'keyboardLabel', 'label', 'legendLabel', 'lowLabel', 'missingValueLabel', 'noDataLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'statuses', 'summary', 'totalLabel', 'type', 'viewDataLabel', 'x', 'y']
 })
 @Component({
   selector: 'ki-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['centerLabel', 'chartRoleLabel', 'color', 'data', { name: 'description', required: true }, 'emptyLabel', { name: 'heading', required: true }, 'headingLevel', 'hideDataLabel', 'highlight', 'keyboardLabel', 'label', 'legendLabel', 'missingValueLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'totalLabel', { name: 'type', required: true }, 'viewDataLabel', 'x', 'y'],
+  inputs: ['allowedUrlOrigins', 'centerLabel', 'chartRoleLabel', 'color', 'data', 'denseLabel', { name: 'description', required: true }, 'emptyLabel', { name: 'heading', required: true }, 'headingLevel', 'hideDataLabel', 'highLabel', 'highlight', 'hrefField', 'keyboardLabel', 'label', 'legendLabel', 'lowLabel', 'missingValueLabel', 'noDataLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'statuses', 'summary', 'totalLabel', { name: 'type', required: true }, 'viewDataLabel', 'x', 'y'],
 })
 export class KiChart {
   protected el: HTMLKiChartElement;
@@ -1412,6 +1413,29 @@ export class KiMessage {
 
 export declare interface KiMessage extends Components.KiMessage {
 }
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiMeter,
+  inputs: ['bands', 'label', 'max', 'min', 'status', 'target', 'targetLabel', 'thresholds', 'tone', 'unit', 'value', 'variant']
+})
+@Component({
+  selector: 'ki-meter',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['bands', { name: 'label', required: true }, 'max', 'min', 'status', 'target', 'targetLabel', 'thresholds', 'tone', 'unit', 'value', 'variant'],
+})
+export class KiMeter {
+  protected el: HTMLKiMeterElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiMeter extends Components.KiMeter {}
 
 
 @ProxyCmp({

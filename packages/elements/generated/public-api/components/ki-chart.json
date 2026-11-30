@@ -17,6 +17,14 @@
         "required": false,
         "type": "string"
       },
+      "dense-label": {
+        "default": "'This chart has too many cells to plot. Open View data to read the values.'",
+        "deprecatedSince": null,
+        "description": "Message for a matrix too large to plot.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "description": {
         "default": null,
         "deprecatedSince": null,
@@ -57,10 +65,18 @@
         "required": false,
         "type": "string"
       },
+      "high-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heatmap scale caption at the highest value. Defaults to the formatted maximum.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "highlight": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Bar category to emphasize in a single series.",
+        "description": "Bar or bar-list category to emphasize in a single series.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -81,10 +97,26 @@
         "required": false,
         "type": "string"
       },
+      "low-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heatmap scale caption at the lowest value. Defaults to the formatted minimum.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "missing-value-label": {
         "default": "'—'",
         "deprecatedSince": null,
         "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "no-data-label": {
+        "default": "'No data'",
+        "deprecatedSince": null,
+        "description": "Words for an unreported matrix coordinate. Defaults to No data.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -135,7 +167,7 @@
         "description": "Plot form.",
         "replacement": null,
         "required": true,
-        "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+        "type": "\"area\" | \"bar\" | \"bar-list\" | \"donut\" | \"heatmap\" | \"line\" | \"scatter\" | \"tracker\""
       },
       "view-data-label": {
         "default": "'View data'",
@@ -275,6 +307,14 @@
         "required": false,
         "type": null
       },
+      "--ki-chart-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rust series.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-chart-area-opacity": {
         "default": null,
         "deprecatedSince": null,
@@ -379,6 +419,14 @@
         "required": false,
         "type": null
       },
+      "--ki-chart-neutral": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral series.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-chart-padding": {
         "default": null,
         "deprecatedSince": null,
@@ -391,6 +439,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Chart corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-ranked-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ranked row corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-ranked-row-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ranked row height.",
         "replacement": null,
         "required": false,
         "type": null
@@ -471,6 +535,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Accent ink for primary links.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-underline-thickness-hover": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Underline thickness under a hover-capable pointer.",
         "replacement": null,
         "required": false,
         "type": null
@@ -739,6 +819,14 @@
       }
     },
     "properties": {
+      "allowedUrlOrigins": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly string[] | undefined"
+      },
       "centerLabel": {
         "default": null,
         "deprecatedSince": null,
@@ -758,10 +846,10 @@
       "color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Field that identifies the series. Omit for a single series.",
+        "description": "Series or tracker status field, or quantitative heatmap measure.",
         "replacement": null,
         "required": false,
-        "type": "ChartField | undefined"
+        "type": "ChartField | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } | undefined"
       },
       "data": {
         "default": null,
@@ -770,6 +858,14 @@
         "replacement": null,
         "required": false,
         "type": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }"
+      },
+      "denseLabel": {
+        "default": "'This chart has too many cells to plot. Open View data to read the values.'",
+        "deprecatedSince": null,
+        "description": "Message for a matrix too large to plot.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "description": {
         "default": null,
@@ -811,13 +907,29 @@
         "required": false,
         "type": "string"
       },
-      "highlight": {
+      "highLabel": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Bar category to emphasize in a single series.",
+        "description": "Heatmap scale caption at the highest value. Defaults to the formatted maximum.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "highlight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bar or bar-list category to emphasize in a single series.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "hrefField": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bar-list field containing optional HTTP(S) or relative destinations.",
+        "replacement": null,
+        "required": false,
+        "type": "ChartField | undefined"
       },
       "keyboardLabel": {
         "default": "'Use the arrow keys to inspect values. Press Enter to select a value.'",
@@ -843,10 +955,26 @@
         "required": false,
         "type": "string"
       },
+      "lowLabel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heatmap scale caption at the lowest value. Defaults to the formatted minimum.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "missingValueLabel": {
         "default": "'—'",
         "deprecatedSince": null,
         "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "noDataLabel": {
+        "default": "'No data'",
+        "deprecatedSince": null,
+        "description": "Words for an unreported matrix coordinate. Defaults to No data.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -899,6 +1027,22 @@
         "required": false,
         "type": "boolean"
       },
+      "statuses": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Tracker status keys, visible labels and semantic tones.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly ChartStatus[] | undefined"
+      },
+      "summary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Tracker field containing a short summary for each row.",
+        "replacement": null,
+        "required": false,
+        "type": "ChartField | undefined"
+      },
       "totalLabel": {
         "default": "'Total'",
         "deprecatedSince": null,
@@ -913,7 +1057,7 @@
         "description": "Plot form.",
         "replacement": null,
         "required": true,
-        "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+        "type": "\"area\" | \"bar\" | \"bar-list\" | \"donut\" | \"heatmap\" | \"line\" | \"scatter\" | \"tracker\""
       },
       "viewDataLabel": {
         "default": "'View data'",
@@ -934,7 +1078,7 @@
       "y": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Measure channel. Use the same unit across every series.",
+        "description": "Measure channel, or row category for a heatmap or tracker.",
         "replacement": null,
         "required": false,
         "type": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined"

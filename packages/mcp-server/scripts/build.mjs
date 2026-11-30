@@ -184,13 +184,34 @@ async function same(file, expected) {
   }
 }
 
-const chartCss = await readFile(resolve(packageRoot, '../tokens/dist/css/ki-chart.css'), 'utf8');
+const chartCss = await readFile(resolve(packageRoot, '../tokens/dist/css/tokens.css'), 'utf8');
+const chartDeclarations = new Map();
+for (const [, name, value] of chartCss.matchAll(/(--ki-[\w-]+):([^;]+);/gu)) {
+  if (!chartDeclarations.has(name)) chartDeclarations.set(name, value.trim());
+}
+function lightChartColor(name) {
+  const declaration = chartDeclarations.get(name);
+  if (!declaration) throw new Error(`mcp-server: missing chart color ${name}`);
+  const light = declaration.startsWith('light-dark(')
+    ? declaration.slice('light-dark('.length).split(',')[0]
+    : declaration;
+  const alias = /^var\((--ki-[\w-]+)\)$/u.exec(light);
+  if (alias) return lightChartColor(alias[1]);
+  if (!/^#[a-f\d]{6}$/iu.test(light)) throw new Error(`mcp-server: invalid chart color ${name}`);
+  return light;
+}
+const chartColorNames = [
+  ...Array.from({ length: 8 }, (_, index) => `--ki-chart-${index + 1}`),
+  '--ki-chart-neutral',
+  ...Array.from({ length: 6 }, (_, index) => `--ki-chart-seq-${index + 1}`),
+  '--ki-chart-cell-empty',
+  '--ki-chart-tracker-success',
+  '--ki-chart-tracker-warning',
+  '--ki-chart-tracker-danger',
+];
 const chartColors = Object.fromEntries(
-  [...chartCss.matchAll(/--ki-color-chart-([1-8]|neutral):light-dark\((#[0-9a-f]{6}),/gu)].map(
-    ([, key, color]) => [`--ki-chart-${key}`, color],
-  ),
+  chartColorNames.map((name) => [name, lightChartColor(name)]),
 );
-if (Object.keys(chartColors).length !== 9) throw new Error('mcp-server: incomplete chart palette');
 const chartPaletteSource = `// Generated from the onmars chart token stylesheet.\nexport const chartPalette: Readonly<Record<string, string>> = ${JSON.stringify(chartColors)};\n`;
 
 const manifestSource = await manifestModuleSource();

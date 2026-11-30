@@ -1,3 +1,7 @@
+import '../../../icons/circle-check.js';
+import '../../../icons/circle-x.js';
+import '../../../icons/triangle-alert.js';
+
 import {
   Component,
   Element,
@@ -11,12 +15,14 @@ import {
 } from '@stencil/core';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { formatLocale } from '../../utils/format-locale';
-import { aggregate, chartColor, prepareData, type Datum } from './chart-data';
+import { rankedRows } from './chart-bar-list';
+import { aggregate, chartColor, type Datum } from './chart-data';
 import { donutParts } from './chart-donut';
 import { channelFormatter, scatterSize } from './chart-format';
+import { gridIndex, gridLegend, gridText } from './chart-grid';
 import { hitTest, type PlotTarget } from './chart-layout';
 import { nextIndex, type Point } from './chart-math';
-import { drawPlot, plotContext, plotHeight } from './chart-plot';
+import { drawPlot, plotContext, plotHeight, preparePlotData, type PlotData } from './chart-plot';
 import { isSvgNode, type SvgChild } from './chart-svg';
 import type {
   ChartChannel,
@@ -26,14 +32,21 @@ import type {
   ChartOrientation,
   ChartSourceResolver,
   ChartSpec,
+  ChartStatus,
   ChartType,
   ChartValue,
+  MeasureChannel,
 } from './chart-types';
 
 /** Complete input for a chart, discriminated by plot type. */
 export type KiChartSpec = ChartSpec;
 
-type PreparedData = ReturnType<typeof prepareData>;
+const statusIcons = {
+  success: 'circle-check',
+  warning: 'triangle-alert',
+  danger: 'circle-x',
+  none: undefined,
+} as const;
 
 type PaintedSvg = ReturnType<typeof h> | string | null | PaintedSvg[];
 
@@ -110,15 +123,42 @@ export class KiChart {
    */
   @Prop({ attribute: null }) x?: ChartChannel;
 
-  /** Measure channel. Use the same unit across every series.
-   * @catalogStructured chart-scale-measure
+  /** Measure channel, or row category for a heatmap or tracker.
+   * @catalogStructured chart-channel
    */
   @Prop({ attribute: null }) y?: ChartChannel;
 
-  /** Field that identifies the series. Omit for a single series.
+  /** Series or tracker status field, or quantitative heatmap measure.
+   * @catalogStructured chart-color
+   */
+  @Prop({ attribute: null }) color?: ChartField | MeasureChannel;
+
+  /** Bar-list field containing optional HTTP(S) or relative destinations.
    * @catalogStructured chart-field
    */
-  @Prop({ attribute: null }) color?: ChartField;
+  @Prop({ attribute: null }) hrefField?: ChartField;
+
+  /** Tracker status keys, visible labels and semantic tones.
+   * @catalogStructured chart-statuses
+   */
+  @Prop({ attribute: null }) statuses?: readonly ChartStatus[];
+
+  /** Tracker field containing a short summary for each row.
+   * @catalogStructured chart-field
+   */
+  @Prop({ attribute: null }) summary?: ChartField;
+
+  /** Heatmap scale caption at the lowest value. Defaults to the formatted minimum. */
+  @Prop() lowLabel?: string;
+
+  /** Heatmap scale caption at the highest value. Defaults to the formatted maximum. */
+  @Prop() highLabel?: string;
+
+  /** Words for an unreported matrix coordinate. Defaults to No data. */
+  @Prop() noDataLabel = 'No data';
+
+  /** Message for a matrix too large to plot. */
+  @Prop() denseLabel = 'This chart has too many cells to plot. Open View data to read the values.';
 
   /** Scatter field for dot area. Omit for fixed-size dots.
    * @catalogStructured chart-field
@@ -133,10 +173,13 @@ export class KiChart {
   /** Trusted host callback for named data. Replace the callback or data to refresh the dataset. */
   @Prop({ attribute: null }) resolveSource?: ChartSourceResolver;
 
+  /** Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy. */
+  @Prop({ attribute: null }) allowedUrlOrigins?: readonly string[];
+
   /** Stack bar segments within a category. Defaults to false. */
   @Prop() stacked = false;
 
-  /** Bar category to emphasize in a single series. */
+  /** Bar or bar-list category to emphasize in a single series. */
   @Prop() highlight?: string;
 
   /** Bar direction. Use horizontal for long category labels. Defaults to vertical. */
@@ -188,7 +231,7 @@ export class KiChart {
   @State() private pointerIndex = -1;
   @State() private announced = '';
   @State() private tableOpen = false;
-  @State() private model: PreparedData | undefined;
+  @State() private model: PlotData | undefined;
 
   private palette = new Map<ChartValue, number>();
   private plot: HTMLDivElement | undefined;
@@ -197,6 +240,7 @@ export class KiChart {
   private observer?: ResizeObserver;
   private observed: HTMLDivElement | undefined;
   private tooltip: HTMLDivElement | undefined;
+  private tooltipAnchor: HTMLElement | undefined;
   private tooltipPoint: Point | undefined;
 
   componentWillLoad() {
@@ -218,12 +262,14 @@ export class KiChart {
   }
 
   private positionTooltip() {
-    const { tooltip, plot, svg, tooltipPoint } = this;
-    if (!tooltip || !plot || !svg || !tooltipPoint) return;
+    const { tooltip, plot, svg, tooltipPoint, tooltipAnchor } = this;
+    if (!tooltip || !plot || (!svg && !tooltipAnchor)) return;
     const plotRect = plot.getBoundingClientRect();
-    const svgRect = svg.getBoundingClientRect();
-    const left = tooltipPoint[0] + svgRect.left - plotRect.left;
-    const top = tooltipPoint[1] + svgRect.top - plotRect.top;
+    const rect = (tooltipAnchor ?? svg)?.getBoundingClientRect();
+    if (!rect || (!tooltipPoint && !tooltipAnchor)) return;
+    const point = tooltipAnchor ? [rect.width / 2, rect.height / 2] : tooltipPoint;
+    const left = (point?.[0] ?? 0) + rect.left - plotRect.left;
+    const top = (point?.[1] ?? 0) + rect.top - plotRect.top;
     const rtl = this.host.matches(':dir(rtl)');
     const width = tooltip.offsetWidth;
     const height = tooltip.offsetHeight;
@@ -257,6 +303,10 @@ export class KiChart {
     this.updateData();
   }
 
+  @Watch('allowedUrlOrigins')
+  @Watch('hrefField')
+  @Watch('statuses')
+  @Watch('summary')
   @Watch('data')
   @Watch('x')
   @Watch('y')
@@ -264,14 +314,14 @@ export class KiChart {
   @Watch('otherLabel')
   private updateData() {
     this.clear();
-    if (!this.data || !this.x || this.y?.type !== 'quantitative') {
+    if (!this.data || !this.x || !this.y) {
       this.model = undefined;
       return;
     }
     const rows =
       this.data.rows ?? (this.data.source ? this.resolveSource?.(this.data.source) : undefined);
     this.model = Array.isArray(rows)
-      ? prepareData(rows, this.type, this.x, this.y, this.color, this.palette, this.otherLabel)
+      ? preparePlotData(rows, this, this.x, this.y, this.palette, this.otherLabel)
       : undefined;
   }
 
@@ -315,11 +365,20 @@ export class KiChart {
   }
 
   render() {
-    const { type, model, x, y } = this;
+    const { type, model, x, y, color, noDataLabel } = this;
+    const grid = model?.grid;
+    const tracker = type === 'tracker';
+    const list = type === 'bar-list';
+    const ranked = list && model ? rankedRows(model) : undefined;
     const rtl = this.host.matches(':dir(rtl)');
     const locale = formatLocale(this.host);
     const xText = this.x ? channelFormatter(this.x, locale) : String;
     const yText = this.y ? channelFormatter(this.y, locale) : String;
+    const measure = color && 'type' in color ? channelFormatter(color, locale) : String;
+    const matrixLegend =
+      grid && !grid.tooDense
+        ? gridLegend(grid, tracker, noDataLabel, measure, this.lowLabel, this.highLabel)
+        : [];
     const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
     const donut =
       type === 'donut' && model && x && y
@@ -329,29 +388,52 @@ export class KiChart {
     const valueText = (value: number | undefined) => (value === undefined ? missing : yText(value));
     const activeIndex = this.pointerIndex >= 0 ? this.pointerIndex : this.keyboardIndex;
     const width = Math.max(1, this.width);
-    const height = plotHeight(type, this.orientation, model?.bands.length ?? 0);
+    const height = plotHeight(type, this.orientation, model?.bands.length ?? 0, grid);
     const context =
-      model?.bands.length && this.width && x && y
+      model && this.width && x && y && !list
         ? plotContext(model, width, height, rtl, x, y, locale)
         : undefined;
-    const plot = context && x && y ? drawPlot(context, this, x, y, activeIndex, donut) : undefined;
+    const plot =
+      context && x && y
+        ? drawPlot(context, this, x, y, activeIndex, donut, grid, locale)
+        : undefined;
     const plotWidth = plot?.width ?? width;
-    const active = plot?.targets[activeIndex];
+    const targets = ranked
+      ? ranked.map(
+          ({ category, values }): PlotTarget => ({
+            title: xText(category),
+            values,
+            point: [0, 0],
+          }),
+        )
+      : (plot?.targets ?? []);
+    const active = targets[activeIndex];
     this.tooltipPoint = active?.point;
+    this.tooltipAnchor =
+      ranked && active ? this.plot?.querySelectorAll('li')[activeIndex] : undefined;
     const fields = model?.series ?? [];
     const size = type === 'scatter' ? this.size?.field : undefined;
-    const hasRows = Boolean(model?.bands.length);
-    const hasMarks =
-      (type !== 'scatter' || x?.type === 'quantitative') &&
-      Boolean(donut ? donut.parts.length : model?.bands.some((band) => band.values.length));
-    const columns = [
-      ...(this.label && type === 'scatter' ? [this.label.field] : []),
-      x?.title ?? x?.field,
-      ...(this.color && type !== 'donut' ? [this.color.field] : []),
-      y?.title ?? y?.field,
-      ...(size ? [size] : []),
-      ...(type === 'donut' ? [this.shareLabel] : []),
-    ];
+    const hasRows = Boolean(grid?.cells.length ?? model?.bands.length);
+    const hasMarks = grid
+      ? hasRows && !grid.tooDense
+      : list
+        ? hasRows
+        : (type !== 'scatter' || x?.type === 'quantitative') &&
+          Boolean(donut ? donut.parts.length : model?.bands.some((band) => band.values.length));
+    const columns = grid
+      ? [
+          y?.title ?? y?.field,
+          x?.title ?? x?.field,
+          color && 'title' in color ? (color.title ?? color.field) : color?.field,
+        ]
+      : [
+          ...(this.label && type === 'scatter' ? [this.label.field] : []),
+          x?.title ?? x?.field,
+          ...(this.color && type !== 'donut' ? [this.color.field] : []),
+          y?.title ?? y?.field,
+          ...(size ? [size] : []),
+          ...(type === 'donut' ? [this.shareLabel] : []),
+        ];
     const legend = donut
       ? donut.parts.map((part) => ({
           slot: part.slot,
@@ -362,37 +444,44 @@ export class KiChart {
         ? fields.map((item) => ({ ...item, value: undefined }))
         : [];
     const tableRows = this.tableOpen
-      ? donut
-        ? donut.table.map((part) => [
-            xText(part.category),
-            valueText(part.value),
-            part.value === undefined ? missing : share.format(part.share),
+      ? grid
+        ? grid.cells.map((cell) => [
+            yText(cell.row),
+            xText(cell.column),
+            gridText(cell, tracker, noDataLabel, measure),
           ])
-        : model?.bands.flatMap(({ category, values, missing: gaps }) => [
-            ...values.map((datum) => [
-              ...(this.label && type === 'scatter'
-                ? [
-                    Object.hasOwn(datum.row, this.label.field)
-                      ? String(datum.row[this.label.field])
-                      : missing,
-                  ]
-                : []),
-              xText(category),
-              ...(this.color ? [datum.series.label] : []),
-              yText(datum.value),
-              ...(size ? [valueText(scatterSize(datum.row, size))] : []),
-            ]),
-            ...(gaps ?? []).map((series) => [
-              ...(this.label && type === 'scatter' ? [missing] : []),
-              xText(category),
-              ...(this.color ? [series.label] : []),
-              missing,
-              ...(size ? [missing] : []),
-            ]),
-          ])
+        : donut
+          ? donut.table.map((part) => [
+              xText(part.category),
+              valueText(part.value),
+              part.value === undefined ? missing : share.format(part.share),
+            ])
+          : model?.bands.flatMap(({ category, values, missing: gaps }) => [
+              ...values.map((datum) => [
+                ...(this.label && type === 'scatter'
+                  ? [
+                      Object.hasOwn(datum.row, this.label.field)
+                        ? String(datum.row[this.label.field])
+                        : missing,
+                    ]
+                  : []),
+                xText(category),
+                ...(this.color ? [datum.series.label] : []),
+                yText(datum.value),
+                ...(size ? [valueText(scatterSize(datum.row, size))] : []),
+              ]),
+              ...(gaps ?? []).map((series) => [
+                ...(this.label && type === 'scatter' ? [missing] : []),
+                xText(category),
+                ...(this.color ? [series.label] : []),
+                missing,
+                ...(size ? [missing] : []),
+              ]),
+            ])
       : undefined;
     const Heading = `h${String([2, 3, 4, 5, 6].includes(this.headingLevel) ? this.headingLevel : 3)}`;
-    const details = ({ values, summary }: PlotTarget) => {
+    const details = ({ values, summary, text }: PlotTarget) => {
+      if (text !== undefined) return [{ label: undefined, text, slot: undefined }];
       if (summary) {
         return [
           {
@@ -444,14 +533,20 @@ export class KiChart {
       );
     };
     const keydown = (event: KeyboardEvent) => {
-      if (!plot) return;
-      const keyboardTarget = plot.targets[this.keyboardIndex];
+      if (!targets.length || event.target !== this.plot) return;
+      const keyboardTarget = targets[this.keyboardIndex];
       if (event.key === 'Enter' && keyboardTarget) {
         event.preventDefault();
-        this.select(keyboardTarget.values[0]);
+        const link = ranked?.[this.keyboardIndex]?.href
+          ? [...this.plot.querySelectorAll('li')].at(this.keyboardIndex)?.querySelector('a')
+          : undefined;
+        if (link) link.click();
+        else this.select(keyboardTarget.values[0]);
         return;
       }
-      const next = nextIndex(event.key, this.keyboardIndex, plot.targets.length, rtl);
+      const next = grid
+        ? gridIndex(event.key, this.keyboardIndex, targets.length, grid.columns.length, rtl)
+        : nextIndex(event.key, this.keyboardIndex, targets.length, rtl);
       if (next === undefined) return;
       event.preventDefault();
       if (next < 0) {
@@ -461,7 +556,7 @@ export class KiChart {
       }
       this.pointerIndex = -1;
       this.keyboardIndex = next;
-      const target = plot.targets[next];
+      const target = targets[next];
       if (!target) return;
       this.reveal(target.point);
       this.announced = `${target.title}: ${details(target)
@@ -479,6 +574,27 @@ export class KiChart {
           </p>
         </header>
         <div class={{ body: true, donut: type === 'donut' }}>
+          {matrixLegend.length > 0 && (
+            <ul
+              part="legend"
+              aria-label={this.legendLabel}
+              class={{ 'matrix-legend': true, scale: !tracker }}
+            >
+              {matrixLegend.map(({ label, color: ink, tone }, index) => {
+                const icon = tone && statusIcons[tone];
+                return (
+                  <li key={index} aria-hidden={label ? undefined : 'true'}>
+                    {icon ? (
+                      <ki-icon name={icon} size="sm" style={{ color: ink }} aria-hidden="true" />
+                    ) : (
+                      <span class="swatch" style={{ '--_series': ink }} aria-hidden="true" />
+                    )}
+                    {label && <span>{label}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           {legend.length > 0 && (
             <ul aria-label={this.legendLabel} part="legend">
               {legend.map(({ slot, label, value }) => (
@@ -508,20 +624,71 @@ export class KiChart {
             {...(hasMarks ? { tabIndex: 0 } : {})}
             onKeyDown={keydown}
             onPointerMove={(event) => {
-              if (this.tooltip?.contains(event.target as Node)) return;
+              if (list || this.tooltip?.contains(event.target as Node)) return;
               const target = move(event);
-              if (target >= 0) this.pointerIndex = target;
+              if (target >= 0 || grid) this.pointerIndex = target;
             }}
             onPointerLeave={() => {
               this.pointerIndex = -1;
             }}
             onBlur={this.clearKeyboard}
             onClick={(event) => {
-              if (!this.tooltip?.contains(event.target as Node))
+              if (this.tooltip?.contains(event.target as Node)) return;
+              if (list) {
+                const index = Number((event.target as Element).closest('li')?.dataset.rank);
+                const row = ranked?.[index];
+                if (!row?.href) this.select(row?.values[0]);
+              } else {
                 this.select(plot?.targets[move(event)]?.values[0]);
+              }
             }}
           >
-            {hasMarks ? (
+            {ranked?.length ? (
+              // Safari drops list semantics when list-style is none.
+              // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Preserve VoiceOver list navigation.
+              <ol class="ranking" role="list">
+                {ranked.map(({ category, values, start, size, href }, index) => {
+                  const value = values[0]?.value;
+                  return (
+                    <li
+                      key={index}
+                      data-rank={String(index)}
+                      class={{
+                        'ranked-row': true,
+                        active: index === activeIndex,
+                        highlighted: String(category) === this.highlight,
+                      }}
+                      onPointerEnter={() => {
+                        this.pointerIndex = index;
+                      }}
+                    >
+                      <span
+                        class="ranked-fill"
+                        aria-hidden="true"
+                        style={{
+                          insetInlineStart: `${String(start)}%`,
+                          inlineSize: `${String(size)}%`,
+                        }}
+                      />
+                      {href ? (
+                        <a
+                          href={href}
+                          onFocus={() => {
+                            this.keyboardIndex = index;
+                          }}
+                          onBlur={this.clearKeyboard}
+                        >
+                          {xText(category)}
+                        </a>
+                      ) : (
+                        <span class="ranked-label">{xText(category)}</span>
+                      )}
+                      <span class="ranked-value">{valueText(value)}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : hasMarks ? (
               <div
                 class={{ scroller: true, overflowing: plotWidth > width }}
                 ref={(element) => {
@@ -568,7 +735,7 @@ export class KiChart {
                 </svg>
               </div>
             ) : (
-              <p class="empty">{this.emptyLabel}</p>
+              <p class="empty">{grid?.tooDense ? this.denseLabel : this.emptyLabel}</p>
             )}
             {active && (
               <div

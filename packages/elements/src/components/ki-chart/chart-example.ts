@@ -1,4 +1,10 @@
-import type { ChartChannel, ChartDatum, ChartType } from './chart-types';
+import type {
+  ChartChannel,
+  ChartDatum,
+  ChartStatus,
+  ChartType,
+  MeasureChannel,
+} from './chart-types';
 
 const comparisons = [
   { period: 'Mon', team: 'Platform', value: 1250 },
@@ -40,6 +46,47 @@ export const chartExamples = {
     data: { rows: scatter },
     color: { field: 'team' },
     label: { field: 'name' },
+  },
+  heatmap: {
+    x,
+    y: { field: 'team', type: 'nominal' } as ChartChannel,
+    color: { field: 'value', type: 'quantitative' } as MeasureChannel,
+    data: { rows: [...comparisons.slice(0, 7), { period: 'Mon', team: 'Support', value: 0 }] },
+  },
+  'bar-list': {
+    x: { field: 'name', type: 'nominal' } as ChartChannel,
+    y,
+    hrefField: { field: 'url' },
+    highlight: 'Search across the documentation and examples',
+    data: {
+      rows: [
+        { name: 'Create a support ticket', value: 9320 },
+        { name: 'Search across the documentation and examples', value: 12840, url: '#examples' },
+        { name: 'Render the agent workspace', value: 2610 },
+      ],
+    },
+  },
+  tracker: {
+    x,
+    y: { field: 'team', type: 'nominal' } as ChartChannel,
+    color: { field: 'state' },
+    summary: { field: 'summary' },
+    statuses: [
+      { key: 'ok', label: 'Operational', tone: 'success' },
+      { key: 'slow', label: 'Degraded', tone: 'warning' },
+      { key: 'down', label: 'Outage', tone: 'danger' },
+    ] satisfies ChartStatus[],
+    data: {
+      rows: [
+        { period: 'Mon', team: 'API', state: 'ok', summary: '99.98%' },
+        { period: 'Tue', team: 'API', state: 'slow' },
+        { period: 'Wed', team: 'API', state: 'ok' },
+        { period: 'Thu', team: 'API', state: 'ok' },
+        { period: 'Mon', team: 'Search', state: 'ok', summary: '98.71%' },
+        { period: 'Tue', team: 'Search', state: 'down' },
+        { period: 'Wed', team: 'Search', state: 'ok' },
+      ],
+    },
   },
   donut: {
     x: { field: 'team', type: 'nominal' } as ChartChannel,

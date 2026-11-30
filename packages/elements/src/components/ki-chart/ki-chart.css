@@ -404,3 +404,106 @@ th {
     stroke: Highlight;
   }
 }
+
+[part="legend"].scale {
+  align-items: center;
+  gap: var(--ki-chart-description-gap);
+}
+
+.matrix-legend .swatch {
+  mask-image: none;
+}
+
+.matrix-legend li {
+  align-items: center;
+}
+
+.scale li:last-child:not([aria-hidden]) {
+  margin-inline-start: var(--ki-chart-label-gap);
+}
+
+.cell.point-active {
+  stroke-width: var(--ki-chart-line-width);
+}
+
+.ranking {
+  display: grid;
+  gap: var(--ki-chart-label-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranked-row {
+  position: relative;
+  display: grid;
+  min-block-size: var(--ki-chart-ranked-row-size);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ki-chart-section-gap);
+  padding-inline: var(--ki-chart-gap);
+  border-radius: var(--ki-chart-ranked-radius);
+  font-size: var(--ki-typography-size-body-1);
+}
+
+.ranked-fill {
+  position: absolute;
+  inset-block: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ki-chart-neutral), var(--ki-chart-bg) 78%);
+}
+
+.highlighted .ranked-fill {
+  background: color-mix(in srgb, var(--ki-chart-1), var(--ki-chart-bg) 76%);
+}
+
+.ranked-label,
+.ranked-value,
+.ranked-row a {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.ranked-row a {
+  display: flex;
+  min-block-size: var(--ki-density-target-min);
+  align-items: center;
+  color: var(--ki-link-fg);
+  text-decoration: underline;
+}
+
+.ranked-row a:hover {
+  text-decoration-thickness: var(--ki-link-underline-thickness-hover);
+}
+
+.ranked-row a:focus-visible,
+.ranked-row.active {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+}
+
+.ranked-value,
+.highlighted .ranked-label {
+  font-weight: var(--ki-typography-weight-body-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .cell,
+  .ranked-fill {
+    stroke: CanvasText;
+  }
+
+  .cell {
+    fill: Canvas;
+  }
+
+  .cell.point-active {
+    stroke: Highlight;
+  }
+
+  .ranked-fill {
+    border: thin solid CanvasText;
+  }
+}

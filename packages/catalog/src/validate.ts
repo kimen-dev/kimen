@@ -1012,7 +1012,8 @@ export function ownEntry<T>(
   return record !== undefined && Object.hasOwn(record, name) ? record[name] : undefined;
 }
 
-function checkChartPlot(node: UiSpecNode, path: string, issues: ValidationIssue[]): void {
+function checkChartPlot(node: UiSpecNode, path: string, context: CheckContext): void {
+  const { issues } = context;
   if (node.component !== 'ki-chart') return;
   const type = ownEntry(node.props, 'type');
   const plot = chartPlotContract(type);
@@ -1040,6 +1041,27 @@ function checkChartPlot(node: UiSpecNode, path: string, issues: ValidationIssue[
       path: `${path}.props.${name}`,
       value: name,
     });
+  }
+  if (type !== 'bar-list') return;
+  const href = ownEntry(node.props, 'href-field');
+  const data = ownEntry(node.props, 'data');
+  if (typeof href !== 'string' || typeof data !== 'string') return;
+  const field = (readChartProp(href, 'chart-field') as { field: string } | undefined)?.field;
+  const rows = (
+    readChartProp(data, 'chart-data') as { rows?: Record<string, unknown>[] } | undefined
+  )?.rows;
+  if (!field) return;
+  for (const [index, row] of (rows ?? []).entries()) {
+    const destination = ownEntry(row, field);
+    if (typeof destination !== 'string' || !destination.trim()) continue;
+    checkUrl(
+      node.component,
+      'href',
+      destination,
+      { type: 'string', description: '' },
+      `${path}.props.data.rows[${String(index)}]`,
+      context,
+    );
   }
 }
 
@@ -1082,7 +1104,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     checkRequiredProps(node, entry, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
-      checkChartPlot(node, path, issues);
+      checkChartPlot(node, path, context);
     }
     // The image contract requires a description only for informative media.
     if (node.component === 'ki-image' && ownEntry(node.props, 'decorative') !== true) {

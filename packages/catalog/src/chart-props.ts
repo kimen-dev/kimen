@@ -1,4 +1,9 @@
-import { chartContracts, chartOrientations, chartUnits } from './generated/chart-contract.js';
+import {
+  chartContracts,
+  chartOrientations,
+  chartUnits,
+  measurementTones,
+} from './generated/chart-contract.js';
 
 /** The finite set of structured values supported by the built-in chart contracts. */
 export type ChartPropKind =
@@ -9,6 +14,10 @@ export type ChartPropKind =
   | 'chart-position'
   | 'chart-scale-measure'
   | 'chart-field'
+  | 'chart-color'
+  | 'chart-period'
+  | 'chart-statuses'
+  | 'meter-thresholds'
   | 'sparkline-values';
 
 export const chartPropKinds = [
@@ -19,6 +28,10 @@ export const chartPropKinds = [
   'chart-position',
   'chart-scale-measure',
   'chart-field',
+  'chart-color',
+  'chart-period',
+  'chart-statuses',
+  'meter-thresholds',
   'sparkline-values',
 ] as const;
 
@@ -100,6 +113,8 @@ const date = channel(
 );
 const position: ChartPropShape = { anyOf: [category, number, date] };
 
+const field = object({ field: nonBlank }, ['field']);
+
 const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-data': {
     anyOf: [
@@ -120,7 +135,32 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-position': position,
   'chart-measure': measure,
   'chart-scale-measure': scaleMeasure,
-  'chart-field': object({ field: nonBlank }, ['field']),
+  'chart-field': field,
+  'chart-color': { anyOf: [field, measure] },
+  'chart-period': { anyOf: [category, date] },
+  'chart-statuses': {
+    type: 'array',
+    minItems: 1,
+    items: object(
+      {
+        key: nonBlank,
+        label: nonBlank,
+        tone: enumeration(...measurementTones, 'none'),
+      },
+      ['key', 'label', 'tone'],
+    ),
+  },
+  'meter-thresholds': {
+    type: 'array',
+    items: object(
+      {
+        at: { type: 'number' },
+        tone: enumeration(...measurementTones),
+        status: nonBlank,
+      },
+      ['at', 'tone', 'status'],
+    ),
+  },
   'sparkline-values': {
     anyOf: [
       { type: 'array', minItems: 2, items: { type: 'number' } },
@@ -261,11 +301,14 @@ export function acceptsChartPlotProp(value: unknown, profile: ChartPlotProfile):
 /** The renderer may write only these built-in element properties as structured data. */
 export function chartProperty(tag: unknown, name: string): ChartPropKind | undefined {
   if (tag === 'ki-sparkline' && name === 'values') return 'sparkline-values';
+  if (tag === 'ki-meter' && name === 'thresholds') return 'meter-thresholds';
   if (tag !== 'ki-chart') return undefined;
   if (name === 'data') return 'chart-data';
-  if (name === 'x') return 'chart-channel';
-  if (name === 'y') return 'chart-scale-measure';
-  if (name === 'color' || name === 'size' || name === 'label') return 'chart-field';
+  if (name === 'x' || name === 'y') return 'chart-channel';
+  if (name === 'color') return 'chart-color';
+  if (name === 'statuses') return 'chart-statuses';
+  if (name === 'size' || name === 'label' || name === 'href-field' || name === 'summary')
+    return 'chart-field';
   return undefined;
 }
 

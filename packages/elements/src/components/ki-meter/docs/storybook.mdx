@@ -1,0 +1,16 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-meter" />
+
+# Meter
+
+Choose a bar for a level such as quota usage, a bullet to compare it with
+reference bands and a target, or a gauge for a reading on a half ring.
+
+```html
+<ki-meter label="Response time" variant="bullet" value="380" max="800"
+  target="450" bands="450,600" unit="ms"></ki-meter>
+```
+
+Keep a name and a unit visible. Status words appear alongside an icon and
+are included in the accessible value. A meter is read-only.

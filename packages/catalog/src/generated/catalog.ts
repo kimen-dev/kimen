@@ -778,14 +778,19 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly color: {
           readonly type: "string";
-          readonly structured: "chart-field";
-          readonly description: "Field that identifies the series. Omit for a single series.";
+          readonly structured: "chart-color";
+          readonly description: "Series or tracker status field, or quantitative heatmap measure.";
         };
         readonly data: {
           readonly type: "string";
           readonly structured: "chart-data";
           readonly format: "text";
           readonly description: "Inline rows or the name of a dataset supplied by the host.";
+        };
+        readonly "dense-label": {
+          readonly type: "string";
+          readonly description: "Message for a matrix too large to plot.";
+          readonly default: "This chart has too many cells to plot. Open View data to read the values.";
         };
         readonly description: {
           readonly type: "string";
@@ -812,9 +817,18 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Open data action label. Defaults to Hide data.";
           readonly default: "Hide data";
         };
+        readonly "high-label": {
+          readonly type: "string";
+          readonly description: "Heatmap scale caption at the highest value. Defaults to the formatted maximum.";
+        };
         readonly highlight: {
           readonly type: "string";
-          readonly description: "Bar category to emphasize in a single series.";
+          readonly description: "Bar or bar-list category to emphasize in a single series.";
+        };
+        readonly "href-field": {
+          readonly type: "string";
+          readonly structured: "chart-field";
+          readonly description: "Bar-list field containing optional HTTP(S) or relative destinations.";
         };
         readonly "keyboard-label": {
           readonly type: "string";
@@ -831,10 +845,19 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Accessible name of the legend. Defaults to Legend.";
           readonly default: "Legend";
         };
+        readonly "low-label": {
+          readonly type: "string";
+          readonly description: "Heatmap scale caption at the lowest value. Defaults to the formatted minimum.";
+        };
         readonly "missing-value-label": {
           readonly type: "string";
           readonly description: "Fallback for missing or unrepresentable values. Defaults to an em dash.";
           readonly default: "—";
+        };
+        readonly "no-data-label": {
+          readonly type: "string";
+          readonly description: "Words for an unreported matrix coordinate. Defaults to No data.";
+          readonly default: "No data";
         };
         readonly orientation: {
           readonly type: "enum";
@@ -862,6 +885,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Stack bar segments within a category. Defaults to false.";
           readonly default: false;
         };
+        readonly statuses: {
+          readonly type: "string";
+          readonly structured: "chart-statuses";
+          readonly description: "Tracker status keys, visible labels and semantic tones.";
+        };
+        readonly summary: {
+          readonly type: "string";
+          readonly structured: "chart-field";
+          readonly description: "Tracker field containing a short summary for each row.";
+        };
         readonly "total-label": {
           readonly type: "string";
           readonly description: "Combined stack value label. Defaults to Total.";
@@ -869,7 +902,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly type: {
           readonly type: "enum";
-          readonly values: readonly ["area", "bar", "donut", "line", "scatter"];
+          readonly values: readonly ["area", "bar", "bar-list", "donut", "heatmap", "line", "scatter", "tracker"];
           readonly description: "Plot form.";
           readonly required: true;
         };
@@ -885,8 +918,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly y: {
           readonly type: "string";
-          readonly structured: "chart-scale-measure";
-          readonly description: "Measure channel. Use the same unit across every series.";
+          readonly structured: "chart-channel";
+          readonly description: "Measure channel, or row category for a heatmap or tracker.";
         };
       };
       readonly slots: {};
@@ -2947,6 +2980,77 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-message";
       readonly whenNotToUse: "Prompt input, page alerts or tool execution.";
       readonly whenToUse: "Display an entry in ki-conversation.";
+    };
+    readonly "ki-meter": {
+      readonly description: "Displays a measured level within known limits.";
+      readonly events: {};
+      readonly props: {
+        readonly bands: {
+          readonly type: "string";
+          readonly description: "Up to two distinct interior bullet band edges, separated by commas.";
+          readonly default: "";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Visible and accessible name of the measurement.";
+          readonly required: true;
+        };
+        readonly max: {
+          readonly type: "number";
+          readonly description: "Upper bound. Defaults to 100. An invalid range falls back to 0–100.";
+          readonly default: 100;
+        };
+        readonly min: {
+          readonly type: "number";
+          readonly description: "Lower bound. Defaults to zero.";
+          readonly default: 0;
+        };
+        readonly status: {
+          readonly type: "string";
+          readonly description: "Explicit state words. Overrides a computed threshold and displays with an icon.";
+        };
+        readonly target: {
+          readonly type: "number";
+          readonly description: "Reference value for a bullet or gauge, clamped to the range.";
+        };
+        readonly "target-label": {
+          readonly type: "string";
+          readonly description: "Caption for a bullet or gauge target. Defaults to Target.";
+          readonly default: "Target";
+        };
+        readonly thresholds: {
+          readonly type: "string";
+          readonly structured: "meter-thresholds";
+          readonly description: "Inclusive lower thresholds with a tone and visible status words.";
+        };
+        readonly tone: {
+          readonly type: "enum";
+          readonly values: readonly ["danger", "primary", "success", "warning"];
+          readonly description: "State tone for explicit status words. Defaults to primary.";
+          readonly default: "primary";
+        };
+        readonly unit: {
+          readonly type: "string";
+          readonly description: "Unit printed beside the current level and target.";
+          readonly default: "";
+        };
+        readonly value: {
+          readonly type: "number";
+          readonly description: "Current measurement, clamped to the range.";
+          readonly default: 0;
+          readonly required: true;
+        };
+        readonly variant: {
+          readonly type: "enum";
+          readonly values: readonly ["bar", "bullet", "gauge"];
+          readonly description: "Presentation of the measurement. Defaults to bar.";
+          readonly default: "bar";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-meter";
+      readonly whenNotToUse: "For task advancement, use ki-progress. For a value without limits, use ki-stat.";
+      readonly whenToUse: "Show usage, quota, score or a measured level against a target.";
     };
     readonly "ki-mobile-nav": {
       readonly description: "A fixed or floating navigation bar for the main destinations of a phone layout.";

@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 596 semantic and 2672
+The value tables list 596 semantic and 2694
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1569,6 +1569,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-chart-bg` | `#ffffff` | Chart surface. |
 | `--ki-chart-border-color` | `rgba(24, 22, 19, 0.1)` | Chart hairline. |
 | `--ki-chart-border-width` | `1px` | Chart edge width. |
+| `--ki-chart-cell-empty` | `#f3f0eb` | Empty matrix cell. |
 | `--ki-chart-description-gap` | `0.125rem` | Chart description gap. |
 | `--ki-chart-dot-size` | `10px` | Scatter mark size. |
 | `--ki-chart-fg` | `#181613` | Chart heading ink. |
@@ -1579,10 +1580,15 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-chart-line-width` | `2px` | Line and ring width. |
 | `--ki-chart-padding` | `1.25rem` | Card inset. |
 | `--ki-chart-radius` | `14px` | Chart corner. |
+| `--ki-chart-ranked-radius` | `8px` | Ranked row corner. |
+| `--ki-chart-ranked-row-size` | `2rem` | Ranked row height. |
 | `--ki-chart-section-gap` | `0.75rem` | Chart section gap. |
 | `--ki-chart-swatch-radius` | `3px` | Swatch corner. |
 | `--ki-chart-swatch-size` | `10px` | Legend swatch size. |
 | `--ki-chart-tooltip-width` | `18rem` | Tooltip width. |
+| `--ki-chart-tracker-danger` | `#c21a45` | Tracker danger. |
+| `--ki-chart-tracker-success` | `#2c6a2b` | Tracker success. |
+| `--ki-chart-tracker-warning` | `#945b05` | Tracker warning. |
 | `--ki-contrast-more-chart-axis` | `rgba(0, 0, 0, 0.48)` | Read the baseline under more contrast. |
 | `--ki-contrast-more-chart-grid` | `rgba(0, 0, 0, 0.48)` | Read the grid under more contrast. |
 
@@ -2588,6 +2594,27 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-menu-radius` | `12px` | Popup corner radius. |
 | `--ki-menu-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Popup elevation shadow. |
 | `--ki-menu-touch-target` | `44px` | Minimum action and filter height for coarse pointers. |
+
+### `ki-meter`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-meter-bullet-radius` | `4px` | Bullet corners. |
+| `--ki-meter-bullet-size` | `0.75rem` | Bullet track thickness. |
+| `--ki-meter-danger-color` | `#c21a45` | Danger fill. |
+| `--ki-meter-gauge-size` | `2.5rem` | Gauge width unit. |
+| `--ki-meter-indicator-color` | `light-dark(#bc4c26, #dd6f48)` | Meter fill. |
+| `--ki-meter-label-gap` | `0.375rem` | Meter row gap. |
+| `--ki-meter-marker-inset` | `0.125rem` | Bullet marker inset. |
+| `--ki-meter-radius` | `1000px` | Bar ends. |
+| `--ki-meter-reading-gap` | `0.75rem` | Gap between label and reading. |
+| `--ki-meter-status-gap` | `0.25rem` | Status icon gap. |
+| `--ki-meter-success-color` | `#2c6a2b` | Success fill. |
+| `--ki-meter-target-color` | `#181613` | Reference marker. |
+| `--ki-meter-target-size` | `2px` | Reference marker width. |
+| `--ki-meter-track-color` | `#ebe7e1` | Meter track. |
+| `--ki-meter-track-size` | `0.5rem` | Bar thickness. |
+| `--ki-meter-warning-color` | `#945b05` | Warning fill. |
 
 ### `ki-mobile-nav`
 

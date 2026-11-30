@@ -319,13 +319,18 @@ export function deriveCatalog(
             'chart-measure',
             'chart-scale-measure',
             'chart-field',
+            'chart-color',
+            'chart-period',
+            'chart-statuses',
+            'meter-thresholds',
             'sparkline-values',
           ].includes(member.catalogStructured)
         ) {
           violations.push(`${tag}.${member.name}: unknown structured catalog property`);
           continue;
         }
-        props.set(member.name, {
+        const name = member.name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+        props.set(name, {
           type: 'string',
           structured: member.catalogStructured,
           // This structured property is assigned to ki-chart.data, never to an HTML URL attribute.

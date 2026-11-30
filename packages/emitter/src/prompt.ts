@@ -67,12 +67,18 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
     case 'chart-channel':
     case 'chart-category':
     case 'chart-position':
+    case 'chart-period':
       return 'a structured chart position channel';
     case 'chart-scale-measure':
     case 'chart-measure':
       return '{"field":"value","type":"quantitative"}';
+    case 'chart-color':
     case 'chart-field':
       return '{"field":"category"}';
+    case 'chart-statuses':
+      return '[{"key":"ok","label":"Operational","tone":"success"}]';
+    case 'meter-thresholds':
+      return '[{"at":90,"tone":"warning","status":"Near limit"}]';
     case 'sparkline-values':
       return '1,2,3';
   }

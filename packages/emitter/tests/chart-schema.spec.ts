@@ -59,3 +59,24 @@ it.each(['draft-2020-12', 'openai-strict'] as const)(
     expect(branch('donut')?.properties).not.toHaveProperty('color');
   },
 );
+
+it.each(['draft-2020-12', 'openai-strict'] as const)(
+  'publishes the measurement and status profiles as closed schemas in %s',
+  (target) => {
+    const result = uiSpecJsonSchema(catalogData, { components: ['ki-chart', 'ki-meter'], target });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const defs = result.artifact['$defs'] as Record<
+      string,
+      { properties: Record<string, unknown> }
+    >;
+    const meter = JSON.stringify(defs['ki-meter']);
+    expect(meter).toContain('"enum":["bar","bullet","gauge"]');
+    expect(meter).toContain('"enum":["success","warning","danger"]');
+    const chart = JSON.stringify(defs['ki-chart']);
+    expect(chart).toContain('"enum":["success","warning","danger","none"]');
+    expect(chart).toContain('"const":"heatmap"');
+    expect(chart).toContain('"const":"bar-list"');
+    expect(chart).toContain('"const":"tracker"');
+  },
+);
