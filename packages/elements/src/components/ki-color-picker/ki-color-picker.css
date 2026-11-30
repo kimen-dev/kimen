@@ -165,6 +165,7 @@ ki-popover .editor {
   inline-size: max(var(--ki-color-picker-swatch-size), var(--ki-density-target-min));
   block-size: max(var(--ki-color-picker-swatch-size), var(--ki-density-target-min));
   padding: 0;
+  font: inherit;
   cursor: pointer;
 }
 

@@ -776,12 +776,13 @@ describe('bare-page state-delta contract', () => {
         );
       };
 
-      // Focus the inner control, not the host: ki-radio ships inside a
-      // ki-radio-group whose roster sets `tabIndex = -1` on every input that is
-      // not the group's single tab stop, so focusing the host lands nowhere and
-      // the key press never reaches anything.
+      // Focus the inner control. Native radios can have tabIndex = -1 in a
+      // roving group. A non-native tabIndex = -1 can be a validation focus
+      // fallback, like the time picker's slot group, with no press behavior.
       const focusable =
-        host.shadowRoot?.querySelector<HTMLElement>('input, button, [tabindex]') ?? host;
+        host.shadowRoot?.querySelector<HTMLElement>(
+          'input, button, [tabindex]:not([tabindex="-1"])',
+        ) ?? host;
       focusable.focus();
       await nextFrame();
       const focused = painted();

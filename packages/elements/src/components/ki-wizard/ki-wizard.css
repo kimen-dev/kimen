@@ -1,5 +1,6 @@
 :host {
   display: block;
+  font-family: var(--ki-typography-family-body);
 }
 
 :host([hidden]) {

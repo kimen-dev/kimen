@@ -1,5 +1,6 @@
 :host {
   display: block;
+  font-family: var(--ki-typography-family-body);
 }
 
 :host([hidden]) {
@@ -14,7 +15,6 @@
   border-radius: var(--ki-card-radius);
   background-color: var(--ki-card-bg);
   color: var(--ki-card-fg);
-  font-family: var(--ki-typography-family-body);
 }
 
 header,
