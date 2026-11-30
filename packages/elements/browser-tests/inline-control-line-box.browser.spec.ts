@@ -147,6 +147,25 @@ describe.each(THEMES)('%s controls on a page with a larger font', (theme) => {
     });
   });
 
+  it.each(buttonCases)(
+    '%s stays inside a button-height scroll container',
+    async (_name, markup, font) => {
+      await withTheme(async () => {
+        const fixture = await render(markup, font);
+        const host = fixture.firstElementChild;
+        if (!(host instanceof HTMLElement)) throw new Error('Missing button fixture');
+        host.style.display = 'block';
+        const buttonHeight = height(findDeep(host, byPart('button')));
+        fixture.style.position = 'relative';
+        fixture.style.overflow = 'auto';
+        fixture.style.blockSize = `${String(buttonHeight)}px`;
+
+        expect(buttonHeight).toBeGreaterThan(0);
+        expect(fixture.scrollHeight).toBe(Math.round(buttonHeight));
+      });
+    },
+  );
+
   it.each(blockCases)(
     '%s measures its visible control with a block host',
     async (name, markup, isControl) => {
