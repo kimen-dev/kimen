@@ -18,16 +18,9 @@
   color: var(--ki-link-neutral-fg, var(--ki-text-high-em));
 }
 
-@media (hover: hover) {
-  :where(ki-link:not(:defined)[underline="hover"] > a[href]:not(:hover, :focus-visible)) {
-    text-decoration-line: none;
-  }
-}
-
 :where(ki-link > a[href] > ki-icon) {
   font-size: var(--ki-link-icon-size);
   margin-inline-start: var(--ki-link-icon-gap);
-  vertical-align: middle;
 }
 
 :where(ki-confirmation > dl:has(> dt)) {
