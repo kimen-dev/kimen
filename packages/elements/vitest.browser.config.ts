@@ -242,16 +242,16 @@ export default defineConfig({
               : `<ki-link style="--ki-link-fg: rgb(10, 20, 30); --ki-link-underline-thickness: 2px; --ki-link-underline-offset: 3px">
                 <a href="#catalog">${name}</a>
               </ki-link>`;
-            const pageCss = readFileSync(
-              new URL('../tokens/dist/css/base.css', import.meta.url),
-              'utf8',
-            );
+            const cssPath = fileURLToPath(new URL('../tokens/dist/css/base.css', import.meta.url));
             try {
+              await context.route(new URL('/base.css', url).href, (route) =>
+                route.fulfill({ contentType: 'text/css', path: cssPath }),
+              );
               await context.route(url, (route) =>
                 route.fulfill({
                   contentType: 'text/html',
                   body: `<!doctype html><html lang="en"><title>Script-free navigation</title>
-                  <style>${pageCss}</style>
+                  <link rel="stylesheet" href="/base.css">
                   <main>${markup}<section id="${kind}">Destination</section></main>
                   <script>customElements.define('${tag}', class extends HTMLElement {})</script>`,
                 }),
