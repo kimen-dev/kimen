@@ -3314,7 +3314,7 @@
           "tagName": "ki-button",
           "description": "A token-styled action button with native button semantics.",
           "whenToUse": "trigger the single main action of a view, supporting actions\nin descending hierarchy, confirming/destructive actions through tone,\npersistent actions such as Bold with `toggle`, or with `href` a call to\naction that navigates.\nWhile the action a button started is in progress, set `loading` on that\nbutton instead of disabling it.",
-          "whenNotToUse": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).",
+          "whenNotToUse": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation, use a native `<a data-ki-button href=\"…\">`\n(see the ki-button docs). The `href` prop creates a link after registration.",
           "attributes": [
             {
               "name": "command",
@@ -24526,9 +24526,9 @@
           "name": "KiLink",
           "customElement": true,
           "tagName": "ki-link",
-          "description": "A native navigation link with Kimen ink, underline, and focus styles.",
+          "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
           "whenToUse": "navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.",
-          "whenNotToUse": "perform an action on the current page. Use ki-button variant=\"ghost\" for that.",
+          "whenNotToUse": "perform an action on the current page. Use ki-button variant=\"ghost\" for that. For script-free navigation, use a native anchor directly or in the default slot.",
           "attributes": [
             {
               "name": "download",
@@ -24560,10 +24560,10 @@
               "name": "href",
               "fieldName": "href",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "description": "Destination URL. Relative URLs and fragments use native anchor resolution.",
-              "required": true,
+              "description": "Destination URL in attribute mode. Required in guarded surfaces.",
+              "catalogRequired": true,
               "format": "url"
             },
             {
@@ -24642,12 +24642,11 @@
               "name": "href",
               "privacy": "public",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "description": "Destination URL. Relative URLs and fragments use native anchor resolution.",
+              "description": "Destination URL in attribute mode. Required in guarded surfaces.",
               "attribute": "href",
               "reflects": false,
-              "required": true,
               "format": "url"
             },
             {
@@ -24701,17 +24700,17 @@
           "slots": [
             {
               "name": "",
-              "description": "Descriptive link text. Use phrasing content without nested interactive controls."
+              "description": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link."
             },
             {
               "name": "end",
-              "description": "Trailing icon before the external marker. Use a decorative ki-icon with inherited size."
+              "description": "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor."
             }
           ],
           "cssParts": [
             {
               "name": "link",
-              "description": "The native anchor that renders the link and receives focus."
+              "description": "The internal anchor when the default slot has no direct a[href]."
             }
           ],
           "cssProperties": [
@@ -46937,11 +46936,6 @@
               "description": "Corner radius of the navigation and overflow menu trigger.",
               "default": "var(--ki-corner-action-frame)",
               "material3Default": "var(--ki-layout-menu-radius-sm)"
-            },
-            {
-              "name": "--ki-top-nav-wrap-padding-block-end",
-              "description": "Padding below the wrapped links row.",
-              "default": "var(--ki-layout-spacing-md)"
             },
             {
               "name": "--ki-typography-family-body",

@@ -40,6 +40,8 @@ export type KiButtonType = 'submit' | 'reset' | 'button';
  * button instead of disabling it.
  * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
  * the progress of a page or region (use ki-progress).
+ * For script-free navigation, use a native `<a data-ki-button href="…">`
+ * (see the ki-button docs). The `href` prop creates a link after registration.
  *
  * @slot - Label content. This is the accessible name source.
  * @slot start - Leading icon or media in writing direction. Button tokens size a ki-icon glyph, overriding its size.

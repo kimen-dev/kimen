@@ -1,30 +1,35 @@
-import { Component, Prop, h } from '@stencil/core';
+import { Component, Element, Prop, State, h } from '@stencil/core';
 
 export type KiLinkVariant = 'primary' | 'neutral';
 export type KiLinkUnderline = 'always' | 'hover';
 
 /**
  * A native navigation link with Kimen ink, underline, and focus styles.
+ * For script-free HTML, author a direct `<a href>` in the default slot.
+ * It supplies all navigation attributes and content, including any trailing
+ * icon or new-tab announcement. `variant` and `underline` still apply.
  *
  * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
- * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
- * @slot - Descriptive link text. Use phrasing content without nested interactive controls.
- * @slot end - Trailing icon before the external marker. Use a decorative ki-icon with inherited size.
- * @part link - The native anchor that renders the link and receives focus.
+ * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
+ * @slot - A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.
+ * @slot end - Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor.
+ * @part link - The internal anchor when the default slot has no direct a[href].
  */
-// Shadow DOM keeps the styling private while the native anchor names itself
-// from the default slot and keeps the browser's own navigation behavior.
 @Component({
   tag: 'ki-link',
   styleUrl: 'ki-link.css',
   shadow: true,
 })
 export class KiLink {
+  @Element() private readonly host!: HTMLElement;
+  @State() private hasNativeAnchor = false;
+
   /**
-   * Destination URL. Relative URLs and fragments use native anchor resolution.
+   * Destination URL in attribute mode. Required in guarded surfaces.
    * @format url
+   * @catalogRequired
    */
-  @Prop() href!: string;
+  @Prop() href?: string;
 
   /**
    * Ink role. Primary uses accent ink and neutral uses body ink.
@@ -68,6 +73,22 @@ export class KiLink {
    */
   @Prop() rel?: string;
 
+  private observer?: MutationObserver;
+
+  connectedCallback(): void {
+    this.syncNativeAnchor();
+    this.observer = new MutationObserver(this.syncNativeAnchor);
+    this.observer.observe(this.host, { childList: true, subtree: true, attributeFilter: ['href'] });
+  }
+
+  disconnectedCallback(): void {
+    this.observer?.disconnect();
+  }
+
+  private syncNativeAnchor = (): void => {
+    this.hasNativeAnchor = this.host.querySelector(':scope > a[href]') !== null;
+  };
+
   private get externalRel(): string {
     const tokens = this.rel?.split(/[\t\n\f\r ]+/u).filter(Boolean) ?? [];
     if (!tokens.some((token) => token.toLowerCase() === 'noopener')) tokens.push('noopener');
@@ -75,12 +96,14 @@ export class KiLink {
   }
 
   render() {
+    if (this.hasNativeAnchor) return <slot />;
+
     const target = this.external ? '_blank' : this.target;
     const rel = this.external ? this.externalRel : this.rel;
     return (
       <a
         part="link"
-        href={this.href}
+        {...(this.href !== undefined ? { href: this.href } : {})}
         {...(this.download !== undefined ? { download: this.download } : {})}
         {...(target !== undefined ? { target } : {})}
         {...(rel !== undefined ? { rel } : {})}

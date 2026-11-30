@@ -15,6 +15,8 @@ button instead of disabling it.
 
 links in text (ki-link), icon-only actions, form values, or
 the progress of a page or region (use ki-progress).
+For script-free navigation, use a native `<a data-ki-button href="…">`
+(see the ki-button docs). The `href` prop creates a link after registration.
 
 ## Examples
 
@@ -33,7 +35,9 @@ In momentary mode `type` defaults to `submit`. Use `type="button"` for an indepe
 </form>
 ```
 
-A call to action that navigates takes `href`: the button renders a native link with the same look. Enter follows it, it never submits its form, and `target="_blank"` without `rel` gets `rel="noreferrer noopener"`.
+For script-free HTML, use `<a data-ki-button href="/start">Get started</a>` (see the ki-button docs).
+With JavaScript, `href` on `ki-button` renders a native link after registration.
+Enter follows it, it never submits its form, and `target="_blank"` without `rel` gets `rel="noreferrer noopener"`.
 
 ```html
 <ki-button variant="primary" href="/start">Get started</ki-button>
@@ -125,28 +129,6 @@ content and label lines of this two-line choice.
   <strong>Starter</strong><br />One agent, one repository
 </ki-button>
 ```
-
-## Links that must work without JavaScript
-
-Load the anchor stylesheet with the button tokens in the page CSS. If you
-already load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.
-
-```css
-@import '@kimen/tokens/css/core';
-@import '@kimen/tokens/css/ki-button';
-@import '@kimen/tokens/css/anchor-button';
-```
-
-```html
-<a href="/start" data-ki-button="primary" data-ki-size="lg">Get started</a>
-```
-
-The anchor follows its `href` on click or Enter. An empty or unrecognized
-`data-ki-button` value uses the secondary palette. Size defaults to `md`
-and tone to `neutral`. The anchor follows regional density and the reader's
-reduced-motion preference. When adding an inline SVG or `ki-icon` child, wrap
-the label in a `span` to match the button's icon spacing. For disabled,
-loading, or toggle actions, use `ki-button`.
 
 ## Token stylesheets
 

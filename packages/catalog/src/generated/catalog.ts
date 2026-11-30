@@ -574,7 +574,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly start: "Leading icon or media in writing direction. Button tokens size a ki-icon glyph, overriding its size.";
       };
       readonly tag: "ki-button";
-      readonly whenNotToUse: "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).";
+      readonly whenNotToUse: "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation, use a native `<a data-ki-button href=\"…\">`\n(see the ki-button docs). The `href` prop creates a link after registration.";
       readonly whenToUse: "trigger the single main action of a view, supporting actions\nin descending hierarchy, confirming/destructive actions through tone,\npersistent actions such as Bold with `toggle`, or with `href` a call to\naction that navigates.\nWhile the action a button started is in progress, set `loading` on that\nbutton instead of disabling it.";
     };
     readonly "ki-button-group": {
@@ -2399,13 +2399,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly label: {
           readonly type: "string";
-          readonly description: "Mandatory label that provides the field's accessible name, even when\n`label-hidden` is set.\nWhen NOT to use: never use `placeholder` as a label substitute.";
+          readonly description: "Visible label rendered next to the entry area and used as the accessible\nname. This is mandatory for valid usage.\nWhen NOT to use: never use `placeholder` as a label substitute.";
           readonly required: true;
-        };
-        readonly "label-hidden": {
-          readonly type: "boolean";
-          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
-          readonly default: false;
         };
         readonly "label-hint": {
           readonly type: "string";
@@ -2474,7 +2469,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose.";
     };
     readonly "ki-link": {
-      readonly description: "A native navigation link with Kimen ink, underline, and focus styles.";
+      readonly description: "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.";
       readonly events: {};
       readonly props: {
         readonly download: {
@@ -2493,7 +2488,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly href: {
           readonly type: "string";
-          readonly description: "Destination URL. Relative URLs and fragments use native anchor resolution.";
+          readonly description: "Destination URL in attribute mode. Required in guarded surfaces.";
           readonly required: true;
           readonly format: "url";
         };
@@ -2519,11 +2514,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Descriptive link text. Use phrasing content without nested interactive controls.";
-        readonly end: "Trailing icon before the external marker. Use a decorative ki-icon with inherited size.";
+        readonly "": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.";
+        readonly end: "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor.";
       };
       readonly tag: "ki-link";
-      readonly whenNotToUse: "perform an action on the current page. Use ki-button variant=\"ghost\" for that.";
+      readonly whenNotToUse: "perform an action on the current page. Use ki-button variant=\"ghost\" for that. For script-free navigation, use a native anchor directly or in the default slot.";
       readonly whenToUse: "navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.";
     };
     readonly "ki-list": {

@@ -272,6 +272,21 @@ Before a component, or a visual change to one, is ready for review:
 - [ ] Contrast: text 4.5:1, boundaries and marks 3:1, in light, dark and more contrast.
 - [ ] onmars visual tests in light and dark, and a gallery that shows the real states.
 
+### 11. Navigation without JavaScript
+
+Navigation must reach the HTML as a native `<a href>`. For script-free HTML,
+author the native anchor directly. Use `<ki-link><a href="…">…</a></ki-link>`
+for Kimen link styles, `<a data-ki-button href="…">…</a>` for button-look
+links (see the ki-button docs), and native anchors in the default and `brand`
+slots of `ki-top-nav`.
+
+`ki-link`, `ki-button`, `ki-breadcrumb-item`, `ki-card`, `ki-fab`,
+`ki-fab-menu-item`, `ki-list-item`, `ki-mobile-nav-item`, `ki-pagination`
+(`href-template`), `ki-sidebar-item`, `ki-source`, `ki-step`, and
+`ki-tree-item` create links from their URL attributes only after registration.
+For static pages, SEO, or pages that agents read without running scripts,
+author native anchors and slot them where the component accepts them.
+
 ### Exceptions
 
 A component may break a rule only with a reason written in its spec and the founder's approval. Without both, the rule wins.

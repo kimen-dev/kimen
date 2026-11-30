@@ -14,7 +14,7 @@ import type { StencilReactComponent } from './runtime.js';
 
 export type KiLinkEvents = NonNullable<unknown>;
 
-export const KiLink: StencilReactComponent<KiLinkElement, KiLinkEvents, Components.KiLink, 'href'> = /*@__PURE__*/ createComponent<KiLinkElement, KiLinkEvents, Components.KiLink, 'href'>({
+export const KiLink: StencilReactComponent<KiLinkElement, KiLinkEvents, Components.KiLink> = /*@__PURE__*/ createComponent<KiLinkElement, KiLinkEvents, Components.KiLink>({
     tagName: 'ki-link',
     elementClass: KiLinkElement,
     events: {} as KiLinkEvents,

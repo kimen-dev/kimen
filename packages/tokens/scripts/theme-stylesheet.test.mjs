@@ -60,6 +60,15 @@ test('S21 the page stylesheet lays out confirmation description lists with theme
   );
 });
 
+// @spec:070-ki-link
+test('S13 the page stylesheet styles native links before ki-link registration', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const link = css.match(/ki-link:not\(:defined\) > a\[href\]\)\s*\{([^}]+)\}/u)?.[1];
+  assert.ok(link, 'The page contract styles native anchors before ki-link registers');
+  assert.match(link, /color: var\(--ki-link-fg,/u);
+});
+
 /** A composition as the emitter sees it: name -> emitted expression + resolved value. */
 const composition = (entries) =>
   new Map(

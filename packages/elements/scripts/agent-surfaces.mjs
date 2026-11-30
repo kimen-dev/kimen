@@ -190,6 +190,8 @@ export function buildManifest(docs, inputs = {}) {
               default: prop.default,
               description: prop.docs ?? '',
               required: requiredFlag(prop),
+              catalogRequired:
+                prop.docsTags?.some((tag) => tag.name === 'catalogRequired') || undefined,
               deprecatedValues: deprecatedValues(prop),
               ...numericBounds(prop),
               format: propFormat(prop),

@@ -1,0 +1,24 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-link/attributes/href": "0828098c16c17aa12f737d1d60e83e63756d8b6f01cd79f5de1788a2db35a492",
+    "/packages/@kimen~1elements/components/ki-link/description": "f677d5d337f4465d9ed80981a005d73b31edb3cd98fb3dc6b90f3b65bc691160",
+    "/packages/@kimen~1elements/components/ki-link/parts/link": "1f4fd71ee890d00a66ec8706e3497111e0fb540a216a0781193ccc91eb72f956",
+    "/packages/@kimen~1elements/components/ki-link/properties/href": "0828098c16c17aa12f737d1d60e83e63756d8b6f01cd79f5de1788a2db35a492",
+    "/packages/@kimen~1elements/components/ki-link/slots/": "202fdb9eb4288ec6ef9efc61f42dca4cd27c851fe4a4b100c1345472615a9780",
+    "/packages/@kimen~1elements/components/ki-link/slots/end": "d749c0c6cdee5f4d3c6df778a751e28d6902bbb1f7f230f581f662240758f263",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "a64e2306bb8b9ba7e3a136e4936ad5d63f6f3c565fb7f382544644be53b56e09",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "d45b7b052b2141cdc87a4213e39f7e077a118438e58e80df532169ec651b6eb5",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "efafbfe618712298442c6b0d3b462b1ef71822497c593a45a8d1b826890288f6",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "8928be67497e7a7a7b1c160e4e30350a29c85aeb0286cd3a5a2db17432db66dc"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Support an authored native anchor in the ki-link default slot and make the host href optional while preserving the guarded catalog requirement.",
+  "release": "major",
+  "schemaVersion": 2
+}

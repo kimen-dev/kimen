@@ -13,7 +13,9 @@ In momentary mode `type` defaults to `submit`. Use `type="button"` for an indepe
 </form>
 ```
 
-A call to action that navigates takes `href`: the button renders a native link with the same look. Enter follows it, it never submits its form, and `target="_blank"` without `rel` gets `rel="noreferrer noopener"`.
+For script-free HTML, use `<a data-ki-button href="/start">Get started</a>` (see the ki-button docs).
+With JavaScript, `href` on `ki-button` renders a native link after registration.
+Enter follows it, it never submits its form, and `target="_blank"` without `rel` gets `rel="noreferrer noopener"`.
 
 ```html
 <ki-button variant="primary" href="/start">Get started</ki-button>

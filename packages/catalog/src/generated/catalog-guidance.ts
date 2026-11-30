@@ -183,7 +183,7 @@ export const catalogGuidance: CatalogGuidance = {
       "end": "Trailing icon or media in writing direction. Uses the start slot's sizing.",
       "start": "Leading icon or media in writing direction. Button tokens size a ki-icon glyph, overriding its size."
     },
-    "whenNotToUse": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).",
+    "whenNotToUse": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation, use a native `<a data-ki-button href=\"…\">`\n(see the ki-button docs). The `href` prop creates a link after registration.",
     "whenToUse": "trigger the single main action of a view, supporting actions\nin descending hierarchy, confirming/destructive actions through tone,\npersistent actions such as Bold with `toggle`, or with `href` a call to\naction that navigates.\nWhile the action a button started is in progress, set `loading` on that\nbutton instead of disabling it."
   },
   "ki-button-group": {
@@ -884,8 +884,7 @@ export const catalogGuidance: CatalogGuidance = {
       "disabled": "Prevents editing, removes the field from keyboard reach and exposes the\nunavailable state through the internal native input.\nWhen NOT to use: do not use disabled for readonly reference values.",
       "error-text": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required`, `type` or a length limit), and the field's `validationMessage`. Say\nhow to fix the answer (\"Enter an email address like name@example.com\").\nWithout it the browser's own message shows, in the browser's language. An\nerror set with `custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
       "help-text": "One line of help under the field, read with it as its description: the\nformat expected, or why the answer is asked. While an error shows, the\nerror takes its place.\nWhen NOT to use: do not repeat the label, and do not use it for error\nmessages; use `error-text`.",
-      "label": "Mandatory label that provides the field's accessible name, even when\n`label-hidden` is set.\nWhen NOT to use: never use `placeholder` as a label substitute.",
-      "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+      "label": "Visible label rendered next to the entry area and used as the accessible\nname. This is mandatory for valid usage.\nWhen NOT to use: never use `placeholder` as a label substitute.",
       "label-hint": "Short text shown after the label and read with it as part of the field's\nname, so people know before submitting whether to answer: \"(optional)\" on\nthe few optional fields of a mostly required form, or \"(required)\" the\nother way round, in the page's own language. It changes no validation;\nset `required` for that, and keep the two consistent.\nWhen NOT to use: do not put instructions or formats in it (use\n`help-text`), errors (use `error-text`), or a repeat of the label.",
       "maxlength": "Native maximum length in UTF-16 code units. The input prevents user entry\npast this limit.\nWhen to use: cap the number of characters people can enter.",
       "minlength": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
@@ -907,23 +906,23 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
   },
   "ki-link": {
-    "description": "A native navigation link with Kimen ink, underline, and focus styles.",
+    "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
     "events": {},
     "props": {
       "download": "Native download attribute. Set it to an empty string to let the browser\nchoose the file name, or supply a suggested file name.",
       "external": "Requests a new tab with noopener and adds an icon and an accessible\nannouncement. An explicit download still follows native download rules.",
       "external-label": "Localizable text appended to the accessible name in external mode.",
-      "href": "Destination URL. Relative URLs and fragments use native anchor resolution.",
+      "href": "Destination URL in attribute mode. Required in guarded surfaces.",
       "rel": "Space-separated native link relationships. External links always include noopener.",
       "target": "Native browsing-context name. External links use _blank.",
       "underline": "Keep the underline in running text. Use hover for standalone navigation,\nwhere placement identifies the link and keyboard focus still underlines it.",
       "variant": "Ink role. Primary uses accent ink and neutral uses body ink."
     },
     "slots": {
-      "": "Descriptive link text. Use phrasing content without nested interactive controls.",
-      "end": "Trailing icon before the external marker. Use a decorative ki-icon with inherited size."
+      "": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.",
+      "end": "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor."
     },
-    "whenNotToUse": "perform an action on the current page. Use ki-button variant=\"ghost\" for that.",
+    "whenNotToUse": "perform an action on the current page. Use ki-button variant=\"ghost\" for that. For script-free navigation, use a native anchor directly or in the default slot.",
     "whenToUse": "navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation."
   },
   "ki-list": {

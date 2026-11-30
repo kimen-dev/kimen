@@ -25,6 +25,7 @@ interface ManifestDeclaration {
     maximum?: number;
     minimum?: number;
     required?: boolean;
+    catalogRequired?: boolean;
     type?: { text?: string };
   }[];
   slots?: { name?: string }[];
@@ -137,7 +138,7 @@ describe('catalog derivation', () => {
     }
   });
 
-  it('S15 marks as required exactly the props the manifest marks required by the component contract', () => {
+  it('S15 applies component and catalog requirements declared by the manifest', () => {
     const label: { required?: boolean } = catalogData.components['ki-textarea'].props.label;
     expect(label.required).toBe(true);
     for (const declaration of manifestElements) {
@@ -146,7 +147,7 @@ describe('catalog derivation', () => {
       const props: Readonly<Record<string, CatalogPropConstraint>> = entry.props;
       for (const attribute of declaration.attributes ?? []) {
         expect(props[attribute.name]?.required, `${declaration.tagName}.${attribute.name}`).toBe(
-          attribute.required === true ? true : undefined,
+          attribute.required === true || attribute.catalogRequired === true ? true : undefined,
         );
       }
     }

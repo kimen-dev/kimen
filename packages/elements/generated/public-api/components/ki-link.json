@@ -28,10 +28,10 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Destination URL. Relative URLs and fragments use native anchor resolution.",
+        "description": "Destination URL in attribute mode. Required in guarded surfaces.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       },
       "rel": {
         "default": null,
@@ -228,14 +228,14 @@
         "type": null
       }
     },
-    "description": "A native navigation link with Kimen ink, underline, and focus styles.",
+    "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
     "events": {},
     "methods": {},
     "parts": {
       "link": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The native anchor that renders the link and receives focus.",
+        "description": "The internal anchor when the default slot has no direct a[href].",
         "replacement": null,
         "required": false,
         "type": null
@@ -269,10 +269,10 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Destination URL. Relative URLs and fragments use native anchor resolution.",
+        "description": "Destination URL in attribute mode. Required in guarded surfaces.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       },
       "rel": {
         "default": null,
@@ -311,7 +311,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Descriptive link text. Use phrasing content without nested interactive controls.",
+        "description": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.",
         "replacement": null,
         "required": false,
         "type": null
@@ -319,7 +319,7 @@
       "end": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Trailing icon before the external marker. Use a decorative ki-icon with inherited size.",
+        "description": "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor.",
         "replacement": null,
         "required": false,
         "type": null

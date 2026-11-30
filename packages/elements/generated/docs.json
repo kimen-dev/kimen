@@ -4025,7 +4025,7 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress)."
+          "text": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation, use a native `<a data-ki-button href=\"…\">`\n(see the ki-button docs). The `href` prop creates a link after registration."
         },
         {
           "name": "slot",
@@ -4053,7 +4053,7 @@
         }
       ],
       "usage": {
-        "examples": "A standalone primary action:\n\n```html\n<ki-button variant=\"primary\">Save</ki-button>\n```\n\nIn momentary mode `type` defaults to `submit`. Use `type=\"button\"` for an independent action inside a form.\n\n```html\n<form>\n  <ki-button type=\"button\">Cancel</ki-button>\n  <ki-button variant=\"primary\">Save changes</ki-button>\n</form>\n```\n\nA call to action that navigates takes `href`: the button renders a native link with the same look. Enter follows it, it never submits its form, and `target=\"_blank\"` without `rel` gets `rel=\"noreferrer noopener\"`.\n\n```html\n<ki-button variant=\"primary\" href=\"/start\">Get started</ki-button>\n```\n\nUse `toggle` for a persistent action. `selected` sets the starting state and each activation changes `aria-pressed` while keeping the label. Toggle mode acts independently of form submission and reset, regardless of `type`.\n\n```html\n<ki-button id=\"pin\" variant=\"outline\" toggle selected>Pin</ki-button>\n<script type=\"module\">\n  const button = document.getElementById('pin');\n  button.addEventListener('ki-change', ({ detail: { selected } }) => {\n    console.log('Pinned', selected);\n  });\n</script>\n```\n\nEnabled outline actions use `--ki-button-outline-hover-bg`,\n`--ki-button-outline-hover-fg` and `--ki-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-button-outline-selected-border`\nto set the selected outline edge.\n\nProgrammatic writes to `selected` are silent. A parent coordinating several toggles can listen for their bubbling `ki-change` events and update their `selected` values together.\n\nOpen a dialog with `command=\"show-modal\"` and its ID in `commandfor`. The\ndialog and invoker share a document or shadow root. The command takes\nprecedence over form submission or reset.\n\n```html\n<ki-button commandfor=\"draft-preview\" command=\"show-modal\">Preview draft</ki-button>\n<ki-dialog id=\"draft-preview\" heading=\"Draft preview\">\n  This draft is visible only to you.\n  <ki-button slot=\"footer\" commandfor=\"draft-preview\" command=\"close\">Done</ki-button>\n</ki-dialog>\n```\n\nProgrammatic creation after registration; string attributes and properties are interchangeable:\n\n```ts\nimport { defineCustomElement } from '@kimen/elements/ki-button';\n\ndefineCustomElement();\n\nconst saveButton = document.createElement('ki-button');\nsaveButton.setAttribute('type', 'button');\nsaveButton.textContent = 'Save';\ndocument.body.append(saveButton);\n```\n\nThe leading and trailing slots use `--ki-button-{size}-icon-size` for their\nbox and for a directly slotted `ki-icon` glyph. The button token takes\nprecedence over an explicit `size` on that icon.\n\nWhile the action a button started is in progress, set `loading` on it instead of `disabled`: it keeps its width and focus, ignores further activation (it neither submits nor resets its form), draws a spinner in place of its label and announces `loading-label` (default \"Loading\") as a polite status message. Clear it when the action ends:\n\n```html\n<form id=\"profile\">\n  <ki-button variant=\"primary\" loading-label=\"Saving\">Save changes</ki-button>\n</form>\n<script type=\"module\">\n  const form = document.getElementById('profile');\n  const save = form.querySelector('ki-button');\n  form.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    save.loading = true;\n    try {\n      await fetch('/profile', { method: 'POST', body: new FormData(form) });\n    } finally {\n      save.loading = false;\n    }\n  });\n</script>\n```\n\nA button or link fits its content by default. Set `--ki-button-inline-size`\nto `100%` to fill the containing block. The alignment tokens start-align the\ncontent and label lines of this two-line choice.\n\n```html\n<style>\n  .choice {\n    --ki-button-inline-size: 100%;\n    --ki-button-justify-content: start;\n    --ki-button-text-align: start;\n  }\n</style>\n<ki-button class=\"choice\" variant=\"outline\" toggle>\n  <strong>Starter</strong><br />One agent, one repository\n</ki-button>\n```\n\n## Links that must work without JavaScript\n\nLoad the anchor stylesheet with the button tokens in the page CSS. If you\nalready load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.\n\n```css\n@import '@kimen/tokens/css/core';\n@import '@kimen/tokens/css/ki-button';\n@import '@kimen/tokens/css/anchor-button';\n```\n\n```html\n<a href=\"/start\" data-ki-button=\"primary\" data-ki-size=\"lg\">Get started</a>\n```\n\nThe anchor follows its `href` on click or Enter. An empty or unrecognized\n`data-ki-button` value uses the secondary palette. Size defaults to `md`\nand tone to `neutral`. The anchor follows regional density and the reader's\nreduced-motion preference. When adding an inline SVG or `ki-icon` child, wrap\nthe label in a `span` to match the button's icon spacing. For disabled,\nloading, or toggle actions, use `ki-button`.\n"
+        "examples": "A standalone primary action:\n\n```html\n<ki-button variant=\"primary\">Save</ki-button>\n```\n\nIn momentary mode `type` defaults to `submit`. Use `type=\"button\"` for an independent action inside a form.\n\n```html\n<form>\n  <ki-button type=\"button\">Cancel</ki-button>\n  <ki-button variant=\"primary\">Save changes</ki-button>\n</form>\n```\n\nFor script-free HTML, use `<a data-ki-button href=\"/start\">Get started</a>` (see the ki-button docs).\nWith JavaScript, `href` on `ki-button` renders a native link after registration.\nEnter follows it, it never submits its form, and `target=\"_blank\"` without `rel` gets `rel=\"noreferrer noopener\"`.\n\n```html\n<ki-button variant=\"primary\" href=\"/start\">Get started</ki-button>\n```\n\nUse `toggle` for a persistent action. `selected` sets the starting state and each activation changes `aria-pressed` while keeping the label. Toggle mode acts independently of form submission and reset, regardless of `type`.\n\n```html\n<ki-button id=\"pin\" variant=\"outline\" toggle selected>Pin</ki-button>\n<script type=\"module\">\n  const button = document.getElementById('pin');\n  button.addEventListener('ki-change', ({ detail: { selected } }) => {\n    console.log('Pinned', selected);\n  });\n</script>\n```\n\nEnabled outline actions use `--ki-button-outline-hover-bg`,\n`--ki-button-outline-hover-fg` and `--ki-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-button-outline-selected-border`\nto set the selected outline edge.\n\nProgrammatic writes to `selected` are silent. A parent coordinating several toggles can listen for their bubbling `ki-change` events and update their `selected` values together.\n\nOpen a dialog with `command=\"show-modal\"` and its ID in `commandfor`. The\ndialog and invoker share a document or shadow root. The command takes\nprecedence over form submission or reset.\n\n```html\n<ki-button commandfor=\"draft-preview\" command=\"show-modal\">Preview draft</ki-button>\n<ki-dialog id=\"draft-preview\" heading=\"Draft preview\">\n  This draft is visible only to you.\n  <ki-button slot=\"footer\" commandfor=\"draft-preview\" command=\"close\">Done</ki-button>\n</ki-dialog>\n```\n\nProgrammatic creation after registration; string attributes and properties are interchangeable:\n\n```ts\nimport { defineCustomElement } from '@kimen/elements/ki-button';\n\ndefineCustomElement();\n\nconst saveButton = document.createElement('ki-button');\nsaveButton.setAttribute('type', 'button');\nsaveButton.textContent = 'Save';\ndocument.body.append(saveButton);\n```\n\nThe leading and trailing slots use `--ki-button-{size}-icon-size` for their\nbox and for a directly slotted `ki-icon` glyph. The button token takes\nprecedence over an explicit `size` on that icon.\n\nWhile the action a button started is in progress, set `loading` on it instead of `disabled`: it keeps its width and focus, ignores further activation (it neither submits nor resets its form), draws a spinner in place of its label and announces `loading-label` (default \"Loading\") as a polite status message. Clear it when the action ends:\n\n```html\n<form id=\"profile\">\n  <ki-button variant=\"primary\" loading-label=\"Saving\">Save changes</ki-button>\n</form>\n<script type=\"module\">\n  const form = document.getElementById('profile');\n  const save = form.querySelector('ki-button');\n  form.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    save.loading = true;\n    try {\n      await fetch('/profile', { method: 'POST', body: new FormData(form) });\n    } finally {\n      save.loading = false;\n    }\n  });\n</script>\n```\n\nA button or link fits its content by default. Set `--ki-button-inline-size`\nto `100%` to fill the containing block. The alignment tokens start-align the\ncontent and label lines of this two-line choice.\n\n```html\n<style>\n  .choice {\n    --ki-button-inline-size: 100%;\n    --ki-button-justify-content: start;\n    --ki-button-text-align: start;\n  }\n</style>\n<ki-button class=\"choice\" variant=\"outline\" toggle>\n  <strong>Starter</strong><br />One agent, one repository\n</ki-button>\n```\n"
       },
       "props": [
         {
@@ -29826,7 +29826,7 @@
       "filePath": "src/components/ki-link/ki-link.tsx",
       "encapsulation": "shadow",
       "tag": "ki-link",
-      "docs": "A native navigation link with Kimen ink, underline, and focus styles.",
+      "docs": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -29834,23 +29834,23 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "perform an action on the current page. Use ki-button variant=\"ghost\" for that."
+          "text": "perform an action on the current page. Use ki-button variant=\"ghost\" for that. For script-free navigation, use a native anchor directly or in the default slot."
         },
         {
           "name": "slot",
-          "text": "- Descriptive link text. Use phrasing content without nested interactive controls."
+          "text": "- A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link."
         },
         {
           "name": "slot",
-          "text": "end - Trailing icon before the external marker. Use a decorative ki-icon with inherited size."
+          "text": "end - Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor."
         },
         {
           "name": "part",
-          "text": "link - The native anchor that renders the link and receives focus."
+          "text": "link - The internal anchor when the default slot has no direct a[href]."
         }
       ],
       "usage": {
-        "examples": "## Read a related page\n\n```html\n<p>Read the <ki-link href=\"/docs/catalog\">catalog contract</ki-link> before adding a component.</p>\n```\n\n## Open an external resource\n\n```html\n<ki-link href=\"https://github.com/kimen-dev/kimen\" external>Source on GitHub</ki-link>\n```\n\n## Link from standalone navigation\n\n```html\n<nav aria-label=\"Resources\">\n  <ki-link href=\"/docs\" underline=\"hover\">Documentation</ki-link>\n  <ki-link href=\"/changelog\" variant=\"neutral\" underline=\"hover\">Changelog</ki-link>\n</nav>\n```\n\n## Add a trailing icon\n\nRegister the `arrow-right` glyph with `@kimen/elements/icons/arrow-right` and\ndefine `ki-icon`. The `end` slot spaces the icon using the link's icon gap\ntoken. Keep the icon's default inherited size to use the link's icon size.\n\n```html\n<ki-link href=\"/docs/catalog\" variant=\"neutral\" style=\"--ki-link-font-weight: 500\">\n  Catalog contract<ki-icon slot=\"end\" name=\"arrow-right\"></ki-icon>\n</ki-link>\n```\n\n## Navigate from a guarded surface\n\nSupply `href` and the default text slot. The surface URL policy applies.\nLeave the action binding unset for native navigation.\n\n```json\n{\n  \"version\": 1,\n  \"root\": {\n    \"component\": \"ki-link\",\n    \"props\": { \"href\": \"/docs/catalog\" },\n    \"slots\": { \"\": [\"Catalog contract\"] }\n  }\n}\n```\n"
+        "examples": "## Read a related page\n\nFor script-free HTML, author a native `<a href>` or put one in the default\nslot of `ki-link`. Load `@kimen/tokens/css/base` for link styles before\nregistration. The `href` prop on `ki-link` creates a link only after registration.\n\n```html\n<p>Read the <ki-link><a href=\"/docs/catalog\">catalog contract</a></ki-link> before adding a component.</p>\n```\n\n## Open an external resource\n\nFor a slotted link, put native attributes and all link content inside the\nanchor, including any decorative icon, trailing content, and new-tab\nannouncement. The host's `href`, `target`, `rel`, `download`, `external`,\nand `external-label` props and the `end` slot have no effect in this mode.\n\n```html\n<ki-link>\n  <a href=\"https://github.com/kimen-dev/kimen\" target=\"_blank\" rel=\"noopener\">Source on GitHub (opens in a new tab)</a>\n</ki-link>\n```\n\n## Link from standalone navigation\n\n```html\n<nav aria-label=\"Resources\">\n  <ki-link href=\"/docs\" underline=\"hover\">Documentation</ki-link>\n  <ki-link href=\"/changelog\" variant=\"neutral\" underline=\"hover\">Changelog</ki-link>\n</nav>\n```\n\n## Add a trailing icon\n\nRegister the `arrow-right` glyph with `@kimen/elements/icons/arrow-right` and\ndefine `ki-icon`. The `end` slot spaces the icon using the link's icon gap\ntoken. Keep the icon's default inherited size to use the link's icon size.\n\n```html\n<ki-link href=\"/docs/catalog\" variant=\"neutral\" style=\"--ki-link-font-weight: 500\">\n  Catalog contract<ki-icon slot=\"end\" name=\"arrow-right\"></ki-icon>\n</ki-link>\n```\n\n## Navigate from a guarded surface\n\nSupply `href` and the default text slot. The surface URL policy applies.\nLeave the action binding unset for native navigation.\n\n```json\n{\n  \"version\": 1,\n  \"root\": {\n    \"component\": \"ki-link\",\n    \"props\": { \"href\": \"/docs/catalog\" },\n    \"slots\": { \"\": [\"Catalog contract\"] }\n  }\n}\n```\n"
       },
       "props": [
         {
@@ -29939,29 +29939,35 @@
         },
         {
           "name": "href",
-          "type": "string",
+          "type": "string | undefined",
           "complexType": {
             "original": "string",
-            "resolved": "string",
+            "resolved": "string | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "href",
           "reflectToAttr": false,
-          "docs": "Destination URL. Relative URLs and fragments use native anchor resolution.",
+          "docs": "Destination URL in attribute mode. Required in guarded surfaces.",
           "docsTags": [
             {
               "name": "format",
               "text": "url"
+            },
+            {
+              "name": "catalogRequired"
             }
           ],
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
             }
           ],
-          "optional": false,
-          "required": true,
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -30105,17 +30111,17 @@
       "slots": [
         {
           "name": "",
-          "docs": "Descriptive link text. Use phrasing content without nested interactive controls."
+          "docs": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link."
         },
         {
           "name": "end",
-          "docs": "Trailing icon before the external marker. Use a decorative ki-icon with inherited size."
+          "docs": "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor."
         }
       ],
       "parts": [
         {
           "name": "link",
-          "docs": "The native anchor that renders the link and receives focus."
+          "docs": "The internal anchor when the default slot has no direct a[href]."
         }
       ],
       "states": [],

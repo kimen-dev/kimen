@@ -278,9 +278,9 @@ export function deriveCatalog(
             continue;
           }
         }
-        // Required by the component contract (a prop declared with `!`):
-        // carried only when set, so optional props stay byte-identical.
-        if (attribute.required === true) {
+        // The catalog can require a prop when authored HTML has another
+        // way to supply the value, such as a native link in a slot.
+        if (attribute.required === true || attribute.catalogRequired === true) {
           entry.required = true;
         }
         const { bounds, violation } = parseBounds(attribute, constraint);

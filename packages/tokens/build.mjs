@@ -341,6 +341,14 @@ const pageContractCss = `:root {
   display: block;
 }
 
+:where(ki-link:not(:defined) > a[href]) {
+  color: var(--ki-link-fg, var(--ki-text-primary-high-em));
+}
+
+:where(ki-link:not(:defined)[variant="neutral"] > a[href]) {
+  color: var(--ki-link-neutral-fg, var(--ki-text-high-em));
+}
+
 :where(ki-confirmation > dl:has(> dt)) {
   display: grid;
   grid-template-columns: fit-content(50%) minmax(0, 1fr);

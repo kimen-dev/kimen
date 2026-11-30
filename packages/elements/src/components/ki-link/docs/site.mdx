@@ -10,7 +10,18 @@ Use `ki-link` for navigation. Use `ki-button variant="ghost"` for actions on
 the current page. Write link text that identifies its destination when read
 on its own.
 
-<Demo code={`<p>Read the <ki-link href="#api-reference">API reference</ki-link>, or browse <ki-link href="https://github.com/kimen-dev/kimen" external>the source on GitHub</ki-link>.</p>`} />
+For script-free HTML, author a native `<a href>` directly or place it in
+the default slot of `ki-link`. Include `@kimen/tokens/css/base` for link
+styles before registration. The `href` prop on `ki-link` creates a link
+only after registration.
+
+<Demo code={`<p>Read the <ki-link><a href="#api-reference">API reference</a></ki-link>, or browse <a href="https://github.com/kimen-dev/kimen">the source on GitHub</a>.</p>`} />
+
+With a slotted anchor, write `href`, `target`, `rel`, and `download` on the
+anchor. The anchor owns its content too, including any trailing icon or
+new-tab announcement. The host's `href`, `target`, `rel`, `download`,
+`external`, and `external-label` props and the `end` slot have no effect.
+Set `variant` and `underline` on the host to style the link.
 
 ## Standalone links
 
@@ -22,14 +33,14 @@ devices without hover. Use `variant="neutral"` to match the body ink.
 
 ## External destinations
 
-`external` requests a new tab with `noopener` and adds an icon and a spoken
+In attribute mode, `external` requests a new tab with `noopener` and adds an icon and a spoken
 announcement. Override `external-label` to localize the announcement.
 `download`, `target`, and `rel` follow native anchor behavior, with
 `external` taking precedence over `target`.
 
 ## Trailing icon
 
-Use `slot="end"` for a decorative `ki-icon` with its default inherited
+In attribute mode, use `slot="end"` for a decorative `ki-icon` with its default inherited
 size. It uses `--ki-link-icon-size` and `--ki-link-icon-gap`. When
 `external` is set, the external marker follows the custom icon.
 

@@ -486,6 +486,8 @@ export namespace Components {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
+     * For script-free navigation, use a native `<a data-ki-button href="…">`
+     * (see the ki-button docs). The `href` prop creates a link after registration.
      */
     interface KiButton {
         /**
@@ -2294,14 +2296,9 @@ export namespace Components {
          */
         "helpText"?: string;
         /**
-          * Mandatory label that provides the field's accessible name, even when `label-hidden` is set. When NOT to use: never use `placeholder` as a label substitute.
+          * Visible label rendered next to the entry area and used as the accessible name. This is mandatory for valid usage. When NOT to use: never use `placeholder` as a label substitute.
          */
         "label": string;
-        /**
-          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
-          * @default false
-         */
-        "labelHidden": boolean;
         /**
           * Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or formats in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
          */
@@ -2359,8 +2356,11 @@ export namespace Components {
     }
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
+     * For script-free HTML, author a direct `<a href>` in the default slot.
+     * It supplies all navigation attributes and content, including any trailing
+     * icon or new-tab announcement. `variant` and `underline` still apply.
      * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
-     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
+     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
      */
     interface KiLink {
         /**
@@ -2378,10 +2378,11 @@ export namespace Components {
          */
         "externalLabel": string;
         /**
-          * Destination URL. Relative URLs and fragments use native anchor resolution.
+          * Destination URL in attribute mode. Required in guarded surfaces.
           * @format url
+          * @catalogRequired
          */
-        "href": string;
+        "href"?: string;
         /**
           * Space-separated native link relationships. External links always include noopener.
          */
@@ -5332,6 +5333,8 @@ declare global {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
+     * For script-free navigation, use a native `<a data-ki-button href="…">`
+     * (see the ki-button docs). The `href` prop creates a link after registration.
      */
     interface HTMLKiButtonElement extends Components.KiButton, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiButtonElementEventMap>(type: K, listener: (this: HTMLKiButtonElement, ev: KiButtonCustomEvent<HTMLKiButtonElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -6088,8 +6091,11 @@ declare global {
     };
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
+     * For script-free HTML, author a direct `<a href>` in the default slot.
+     * It supplies all navigation attributes and content, including any trailing
+     * icon or new-tab announcement. `variant` and `underline` still apply.
      * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
-     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
+     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
      */
     interface HTMLKiLinkElement extends Components.KiLink, HTMLStencilElement {
     }
@@ -7713,6 +7719,8 @@ declare namespace LocalJSX {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
+     * For script-free navigation, use a native `<a data-ki-button href="…">`
+     * (see the ki-button docs). The `href` prop creates a link after registration.
      */
     interface KiButton {
         /**
@@ -9649,14 +9657,9 @@ declare namespace LocalJSX {
          */
         "helpText"?: string;
         /**
-          * Mandatory label that provides the field's accessible name, even when `label-hidden` is set. When NOT to use: never use `placeholder` as a label substitute.
+          * Visible label rendered next to the entry area and used as the accessible name. This is mandatory for valid usage. When NOT to use: never use `placeholder` as a label substitute.
          */
         "label": string;
-        /**
-          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
-          * @default false
-         */
-        "labelHidden"?: boolean;
         /**
           * Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or formats in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
          */
@@ -9714,8 +9717,11 @@ declare namespace LocalJSX {
     }
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
+     * For script-free HTML, author a direct `<a href>` in the default slot.
+     * It supplies all navigation attributes and content, including any trailing
+     * icon or new-tab announcement. `variant` and `underline` still apply.
      * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
-     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
+     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
      */
     interface KiLink {
         /**
@@ -9733,10 +9739,11 @@ declare namespace LocalJSX {
          */
         "externalLabel"?: string;
         /**
-          * Destination URL. Relative URLs and fragments use native anchor resolution.
+          * Destination URL in attribute mode. Required in guarded surfaces.
           * @format url
+          * @catalogRequired
          */
-        "href": string;
+        "href"?: string;
         /**
           * Space-separated native link relationships. External links always include noopener.
          */
@@ -12935,7 +12942,6 @@ declare namespace LocalJSX {
         "minlength": number;
         "showCount": boolean;
         "label": string;
-        "labelHidden": boolean;
         "labelHint": string;
         "placeholder": string;
         "value": string;
@@ -13517,7 +13523,7 @@ declare namespace LocalJSX {
         "ki-image": Omit<KiImage, keyof KiImageAttributes> & { [K in keyof KiImage & keyof KiImageAttributes]?: KiImage[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `attr:${K}`]?: KiImageAttributes[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `prop:${K}`]?: KiImage[K] } & OneOf<"src", KiImage["src"], KiImageAttributes["src"]>;
         "ki-indicator": Omit<KiIndicator, keyof KiIndicatorAttributes> & { [K in keyof KiIndicator & keyof KiIndicatorAttributes]?: KiIndicator[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `attr:${K}`]?: KiIndicatorAttributes[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `prop:${K}`]?: KiIndicator[K] } & OneOf<"label", KiIndicator["label"], KiIndicatorAttributes["label"]>;
         "ki-input": Omit<KiInput, keyof KiInputAttributes> & { [K in keyof KiInput & keyof KiInputAttributes]?: KiInput[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `attr:${K}`]?: KiInputAttributes[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `prop:${K}`]?: KiInput[K] } & OneOf<"label", KiInput["label"], KiInputAttributes["label"]>;
-        "ki-link": Omit<KiLink, keyof KiLinkAttributes> & { [K in keyof KiLink & keyof KiLinkAttributes]?: KiLink[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `attr:${K}`]?: KiLinkAttributes[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `prop:${K}`]?: KiLink[K] } & OneOf<"href", KiLink["href"], KiLinkAttributes["href"]>;
+        "ki-link": Omit<KiLink, keyof KiLinkAttributes> & { [K in keyof KiLink & keyof KiLinkAttributes]?: KiLink[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `attr:${K}`]?: KiLinkAttributes[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `prop:${K}`]?: KiLink[K] };
         "ki-list": Omit<KiList, keyof KiListAttributes> & { [K in keyof KiList & keyof KiListAttributes]?: KiList[K] } & { [K in keyof KiList & keyof KiListAttributes as `attr:${K}`]?: KiListAttributes[K] } & { [K in keyof KiList & keyof KiListAttributes as `prop:${K}`]?: KiList[K] };
         "ki-list-item": Omit<KiListItem, keyof KiListItemAttributes> & { [K in keyof KiListItem & keyof KiListItemAttributes]?: KiListItem[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `attr:${K}`]?: KiListItemAttributes[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `prop:${K}`]?: KiListItem[K] };
         "ki-markdown": Omit<KiMarkdown, keyof KiMarkdownAttributes> & { [K in keyof KiMarkdown & keyof KiMarkdownAttributes]?: KiMarkdown[K] } & { [K in keyof KiMarkdown & keyof KiMarkdownAttributes as `attr:${K}`]?: KiMarkdownAttributes[K] } & { [K in keyof KiMarkdown & keyof KiMarkdownAttributes as `prop:${K}`]?: KiMarkdown[K] };
@@ -13686,6 +13692,8 @@ declare module "@stencil/core" {
              * button instead of disabling it.
              * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
              * the progress of a page or region (use ki-progress).
+             * For script-free navigation, use a native `<a data-ki-button href="…">`
+             * (see the ki-button docs). The `href` prop creates a link after registration.
              */
             "ki-button": LocalJSX.IntrinsicElements["ki-button"] & JSXBase.HTMLAttributes<HTMLKiButtonElement>;
             /**
@@ -14030,8 +14038,11 @@ declare module "@stencil/core" {
             "ki-input": LocalJSX.IntrinsicElements["ki-input"] & JSXBase.HTMLAttributes<HTMLKiInputElement>;
             /**
              * A native navigation link with Kimen ink, underline, and focus styles.
+             * For script-free HTML, author a direct `<a href>` in the default slot.
+             * It supplies all navigation attributes and content, including any trailing
+             * icon or new-tab announcement. `variant` and `underline` still apply.
              * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
-             * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
+             * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
              */
             "ki-link": LocalJSX.IntrinsicElements["ki-link"] & JSXBase.HTMLAttributes<HTMLKiLinkElement>;
             /**
