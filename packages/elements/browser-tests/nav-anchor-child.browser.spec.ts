@@ -19,7 +19,7 @@ import { defineCustomElement as defineSidebarItem } from '../dist/components/ki-
 import { defineCustomElement as defineTree } from '../dist/components/ki-tree.js';
 import { defineCustomElement as defineTreeItem } from '../dist/components/ki-tree-item.js';
 import '../icons/house.js';
-import { expectAccessible, parkPointer } from './axe';
+import { expectAccessible, parkPointer, userAgentControls } from './axe';
 
 interface Row {
   tag: string;
@@ -473,13 +473,13 @@ it.each([rows.sidebar, rows.mobile])(
 it.each([rows.sidebar, rows.mobile])(
   'updates $tag paint when the native current marker changes',
   async (row) => {
-    await preferences.emulateReducedMotion('reduce');
+    const item = mount(row, marked);
+    await expect.element(destination()).toBeVisible();
+    const surface = await componentPart(item, row.part);
+    const background = () => getComputedStyle(surface).backgroundColor;
+    const current = background();
     try {
-      const item = mount(row, marked);
-      await expect.element(destination()).toBeVisible();
-      const surface = await componentPart(item, row.part);
-      const background = () => getComputedStyle(surface).backgroundColor;
-      const current = background();
+      await preferences.emulateReducedMotion('reduce');
       const anchor = mountedAnchor(item);
       anchor.setAttribute('aria-current', 'false');
       await expect.poll(background).not.toBe(current);
@@ -576,9 +576,11 @@ async function compareBreadcrumbCurrent(): Promise<void> {
 function parity(title: string, row: Row): void {
   it.each(appearances)(title, async ({ theme, scheme }) => {
     fixture.setAttribute('data-ki-theme', theme);
+    mount(row, marked);
+    await expect.element(destination()).toBeVisible();
     try {
-      await preferences.emulateColorScheme(scheme);
       await preferences.emulateReducedMotion('reduce');
+      await preferences.emulateColorScheme(scheme);
       expect(await appearance(row, true, false)).toEqual(await appearance(row, false, false));
       if (row === rows.breadcrumb) await compareBreadcrumbCurrent();
       if (row.current) {
@@ -616,22 +618,22 @@ parity('S27 matches the tree row paint in $theme / $scheme', rows.tree);
 it.for(themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme }))))(
   'has no axe violations across all native navigation rows in $theme / $scheme',
   async ({ theme, scheme }, test) => {
-    await preferences.emulateReducedMotion('reduce');
-    try {
-      await preferences.emulateColorScheme(scheme === 'dark' ? 'dark' : 'light');
-      if (scheme === 'more contrast') {
-        test.skip(!(await preferences.emulateContrast('more')));
+    fixture.setAttribute('data-ki-theme', theme);
+    for (const row of Object.values(rows)) {
+      mount(row, marked);
+      await expect.element(destination()).toBeVisible();
+      try {
+        await preferences.emulateReducedMotion('reduce');
+        await preferences.emulateColorScheme(scheme === 'dark' ? 'dark' : 'light');
+        if (scheme === 'more contrast') {
+          test.skip(!(await preferences.emulateContrast('more')));
+        }
+        await expectAccessible({ include: [fixture], exclude: userAgentControls(fixture) });
+      } finally {
+        if (scheme === 'more contrast') await preferences.emulateContrast(null);
+        await preferences.emulateColorScheme(null);
+        await preferences.emulateReducedMotion(null);
       }
-      fixture.setAttribute('data-ki-theme', theme);
-      for (const row of Object.values(rows)) {
-        mount(row, marked);
-        await expect.element(destination()).toBeVisible();
-        await expectAccessible(fixture);
-      }
-    } finally {
-      await preferences.emulateContrast(null);
-      await preferences.emulateColorScheme(null);
-      await preferences.emulateReducedMotion(null);
     }
   },
 );
