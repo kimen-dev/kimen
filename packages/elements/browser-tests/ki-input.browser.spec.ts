@@ -1,3 +1,4 @@
+import '../icons/search.js';
 import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:003-ki-input
 // Real-browser tests consume the BUILT custom-elements output (what ships is
@@ -6,6 +7,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { defineCustomElement as defineKiIcon } from '../dist/components/ki-icon.js';
 import { defineCustomElement } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
@@ -28,6 +30,7 @@ const MATERIAL3_STYLE_ID = 'ki-input-browser-material3-token-style';
 
 beforeAll(() => {
   defineCustomElement();
+  defineKiIcon();
 });
 
 function ensureTokens(): void {
@@ -417,7 +420,8 @@ describe('ki-input in a real browser', () => {
     'S34 a hidden label names the search field and passes axe in %s',
     async (_, scheme, contrast) => {
       cleanup();
-      const { ariaSnapshot, emulateReducedMotion } = commands as unknown as {
+      const { accessibilityTree, ariaSnapshot, emulateReducedMotion } = commands as unknown as {
+        accessibilityTree: () => Promise<readonly { role: string; name: string }[] | null>;
         ariaSnapshot: (selector: string) => Promise<string>;
         emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
       };
@@ -429,7 +433,12 @@ describe('ki-input in a real browser', () => {
         const main = document.createElement('main');
         main.style.backgroundColor = 'var(--ki-surface-s0)';
         document.body.append(main);
-        await mount(
+        // The table-filter example of the docs: a search glyph in start.
+        const icon = document.createElement('ki-icon');
+        icon.slot = 'start';
+        icon.setAttribute('name', 'search');
+        icon.setAttribute('aria-hidden', 'true');
+        const el = await mount(
           {
             type: 'search',
             label: 'Filter orders',
@@ -438,10 +447,26 @@ describe('ki-input in a real browser', () => {
           },
           main,
         );
+        el.append(icon);
+        const label = requireLabel(el);
 
+        // Out of view, yet still rendered (never display: none) and still the
+        // native input's own label, so every engine names the field from it.
+        await expect
+          .poll(() => getComputedStyle(label).clipPath, { message: 'the label is out of view' })
+          .toBe('inset(50%)');
+        expect(label.getClientRects()).toHaveLength(1);
+        expect([...(requireInput(el).labels ?? [])]).toEqual([label]);
         await expect
           .poll(() => ariaSnapshot('ki-input[label-hidden] input'))
-          .toContain('searchbox "Filter orders"');
+          .toBe('- searchbox "Filter orders"');
+        if (navigator.userAgent.includes('Chrome/')) {
+          // The engine's own tree (CDP exists on Chromium alone).
+          const nodes = await accessibilityTree();
+          expect(nodes?.filter(({ role }) => role === 'searchbox').map(({ name }) => name)).toEqual(
+            ['Filter orders'],
+          );
+        }
         await expectAccessible(main);
       } finally {
         cleanup();
