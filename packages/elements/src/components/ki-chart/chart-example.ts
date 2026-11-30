@@ -90,6 +90,8 @@ export const advancedCharts = {
   },
 };
 
+type ChartExampleName = ChartType | 'single' | 'stacked' | 'horizontal';
+
 export const chartExamples = {
   ...advancedCharts,
   single: { x, y, data: { rows: comparisons.slice(0, 4) }, highlight: 'Thu' },
@@ -105,19 +107,19 @@ export const chartExamples = {
   line: { x, y, data: { rows: comparisons }, color: { field: 'team' } },
   area: { x, y, data: { rows: comparisons.slice(0, 4) } },
   scatter: {
-    x: { field: 'duration', type: 'quantitative', title: 'Latency (ms)' } as ChartChannel,
-    y: { field: 'value', type: 'quantitative', title: 'Score', zero: false } as ChartChannel,
+    x: { field: 'duration', type: 'quantitative', title: 'Latency (ms)' },
+    y: { field: 'value', type: 'quantitative', title: 'Score', zero: false },
     data: { rows: scatter },
     color: { field: 'team' },
     label: { field: 'name' },
   },
   donut: {
-    x: { field: 'team', type: 'nominal' } as ChartChannel,
-    y: { field: 'value', type: 'quantitative' } as ChartChannel,
+    x: { field: 'team', type: 'nominal' },
+    y: { field: 'value', type: 'quantitative' },
     data: { rows: comparisons },
     centerLabel: 'This week',
   },
-};
+} satisfies Record<ChartExampleName, Partial<HTMLKiChartElement>>;
 
 export const chartExampleType = (example: keyof typeof chartExamples): ChartType =>
   example === 'single' || example === 'stacked' || example === 'horizontal' ? 'bar' : example;

@@ -23,16 +23,19 @@ import { chartPalette } from './generated/chart-palette.js';
 const STYLE =
   '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch,.flow-hit{display:none}.radar-ring{fill:none}.flow{fill-opacity:.28}.flow-highlight{fill-opacity:.56}.chart-halo{paint-order:stroke;stroke:white;stroke-width:2}.reference{stroke:#4d4d4d;stroke-dasharray:4 3}';
 
+const xmlEntities: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+};
+
 function escapeXml(value: string | number): string {
-  return (
-    String(value)
-      // XML 1.0 accepts these control characters only in escaped JSON, not in an SVG.
-      // eslint-disable-next-line no-control-regex -- Strip characters XML cannot represent.
-      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/gu, '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
+  // Encode text and quoted attributes from the typed SVG tree in one pass.
+  return String(value).replace(
+    // eslint-disable-next-line no-control-regex -- Strip characters XML 1.0 cannot represent.
+    /[&<>"\x00-\x08\x0B\x0C\x0E-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/gu,
+    (character) => xmlEntities[character] ?? '',
   );
 }
 

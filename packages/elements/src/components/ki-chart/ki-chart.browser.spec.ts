@@ -34,6 +34,15 @@ const tableRows = (chart: HTMLKiChartElement) =>
   [...part(chart, 'table').querySelectorAll('tbody tr')].map((row) =>
     [...row.children].map((cell) => cell.textContent),
   );
+const announcement = (chart: HTMLKiChartElement) =>
+  expect.poll(() => chart.shadowRoot?.querySelector('[aria-live]')?.textContent);
+
+async function openTable(chart: HTMLKiChartElement) {
+  const host = page.elementLocator(chart);
+  await host.getByRole('button', { name: 'View data' }).click();
+  await expect.element(host.getByRole('table', { name: chart.heading })).toBeVisible();
+}
+
 const paintRatio = (ink: string, surface: string, opacity = 1) => {
   const rgba = parseColor(ink);
   const bg = parseColor(surface);
@@ -176,9 +185,7 @@ it('S5 announces keyboard navigation, selects a value and dismisses on Escape', 
   expect(plot.tabIndex).toBe(0);
   plot.focus();
   await userEvent.keyboard('{End}');
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
-    'Thu: Platform 2,104, Research 960',
-  );
+  await announcement(chart).toBe('Thu: Platform 2,104, Research 960');
   await count(chart, 'line.crosshair').toBe(1);
   await userEvent.keyboard('{Enter}');
   expect(selected).toHaveBeenCalledTimes(1);
@@ -191,9 +198,7 @@ it('S5 announces keyboard navigation, selects a value and dismisses on Escape', 
     },
   });
   await userEvent.keyboard('{Home}{ArrowRight}');
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
-    'Tue: Platform 1,710, Research 800',
-  );
+  await announcement(chart).toBe('Tue: Platform 1,710, Research 800');
   await userEvent.keyboard('{Escape}');
   await count(chart, '[part="tooltip"]').toBe(0);
 });
@@ -235,7 +240,7 @@ it('S7 reads a dataset through the supplied resolver', async () => {
   const chart = mount('single', { data: { source: 'weekly-runs' }, resolveSource });
   await count(chart, 'path.bar').toBe(4);
   expect(resolveSource).toHaveBeenCalledWith('weekly-runs');
-  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  await openTable(chart);
   expect(tableRows(chart)).toEqual([
     ['Mon', '1,250'],
     ['Tue', '1,710'],
@@ -281,18 +286,23 @@ it('S10 strengthens the grid and baseline when the page requests more contrast',
   const grid = chart.shadowRoot?.querySelector('line.grid');
   const baseline = chart.shadowRoot?.querySelector('line.axis');
   if (!grid || !baseline) throw new Error('Chart axes did not render');
-  const surface = getComputedStyle(part(chart, 'card')).backgroundColor;
-  const ratios = () =>
-    [grid, baseline].map((rule) => paintRatio(getComputedStyle(rule).stroke, surface));
+  const card = part(chart, 'card');
+  const ratios = () => {
+    const surface = getComputedStyle(card).backgroundColor;
+    return [grid, baseline].map((rule) => paintRatio(getComputedStyle(rule).stroke, surface));
+  };
+  const root = document.documentElement;
+  const previous = root.getAttribute('data-ki-contrast');
   await media.emulateReducedMotion('reduce');
   try {
     const before = ratios();
-    fixture.setAttribute('data-ki-contrast', 'more');
+    root.setAttribute('data-ki-contrast', 'more');
     await expect
       .poll(() => ratios().every((ratio, i) => ratio >= 3 && ratio > (before[i] ?? 0)))
       .toBe(true);
   } finally {
-    fixture.removeAttribute('data-ki-contrast');
+    if (previous === null) root.removeAttribute('data-ki-contrast');
+    else root.setAttribute('data-ki-contrast', previous);
     await media.emulateReducedMotion(null);
   }
 });
@@ -312,7 +322,7 @@ it('keeps missing values in the table and breaks the trend at the missing catego
   });
   await count(chart, 'circle.marker').toBe(1);
   await count(chart, 'path.line').toBe(1);
-  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  await openTable(chart);
   expect(tableRows(chart)).toEqual([
     ['Mon', '31'],
     ['Tue', '—'],
@@ -327,21 +337,26 @@ it('keeps keyboard selection stable during pointer preview and lets Escape dismi
   chart.addEventListener('ki-select', select);
   await count(chart, '.bar').toBe(4);
   const plot = part(chart, 'plot');
-  const mon = plot.querySelector('path.bar');
+  const mon = plot.querySelector('path.bar')?.getBoundingClientRect();
   if (!mon) throw new Error('No Monday mark');
+  const position = { x: mon.x + mon.width / 2 - plot.getBoundingClientRect().x, y: 17 };
   plot.focus();
   await userEvent.keyboard('{End}');
-  await page.elementLocator(mon).hover();
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toContain('Thu');
+  await announcement(chart).toContain('Thu');
+  await page.elementLocator(plot).hover({ position });
+  await count(chart, '[part="tooltip"]').toBe(1);
+  const tooltip = page.elementLocator(part(chart, 'tooltip'));
+  const monday = tooltip.getByText('Mon', { exact: true });
+  await expect.element(monday).toBeVisible();
+  await announcement(chart).toContain('Thu');
   await userEvent.keyboard('{Enter}');
   expect(select.mock.calls[0]?.[0]).toMatchObject({
     detail: { datum: { period: 'Thu', value: 2104 } },
   });
   const button = chart.shadowRoot?.querySelector<HTMLElement>('.disclosure button');
   button?.focus();
-  await page.elementLocator(mon).hover();
-  await page.elementLocator(part(chart, 'tooltip')).hover();
-  await count(chart, '[part="tooltip"]').toBe(1);
+  await tooltip.hover();
+  await expect.element(monday).toBeVisible();
   await userEvent.keyboard('{Escape}');
   await count(chart, '[part="tooltip"]').toBe(0);
   expect(chart.shadowRoot?.activeElement).toBe(button);
@@ -355,7 +370,7 @@ it('lists all donut categories and the size encoded by scatter area', async () =
     },
   });
   await count(donut, 'path.slice').toBe(5);
-  await page.elementLocator(donut).getByRole('button', { name: 'View data' }).click();
+  await openTable(donut);
   expect(tableRows(donut)).toEqual([
     ['A', '1', '5%'],
     ['B', '2', '10%'],
@@ -368,7 +383,7 @@ it('lists all donut categories and the size encoded by scatter area', async () =
     size: { field: 'samples' },
     data: { rows: [{ duration: 230, value: 81, team: 'Hosted', name: 'Hosted S', samples: 49 }] },
   });
-  await page.elementLocator(scatter).getByRole('button', { name: 'View data' }).click();
+  await openTable(scatter);
   expect(part(scatter, 'table').querySelector('thead')?.textContent).toContain('samples');
   expect(tableRows(scatter)).toEqual([['Hosted S', '230', 'Hosted', '81', '49']]);
 });
@@ -394,7 +409,7 @@ it('S13 scrolls dense grouped bars without losing widths or keyboard targets', a
   expect(chart.getBoundingClientRect().width).toBe(300);
   part(chart, 'plot').focus();
   await userEvent.keyboard('{End}');
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toContain('119: A 2, B 4');
+  await announcement(chart).toContain('119: A 2, B 4');
   expect(scroller?.scrollLeft).toBeGreaterThan(0);
 });
 

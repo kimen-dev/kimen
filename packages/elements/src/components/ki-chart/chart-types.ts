@@ -17,14 +17,14 @@ interface ChartNumberFormatOptions {
 type SimpleUnit = (typeof chartUnits)[number];
 type ChartUnit = SimpleUnit | `${SimpleUnit}-per-${SimpleUnit}`;
 
-export type ChartNumberFormat = ChartNumberFormatOptions &
+type ChartNumberFormat = ChartNumberFormatOptions &
   (
     | { style?: 'decimal' | 'percent'; currency?: never; unit?: never }
     | { style?: 'currency'; currency: string; unit?: never }
     | { style: 'unit'; unit: ChartUnit; currency?: never }
   );
 
-export interface ChartDateFormat {
+interface ChartDateFormat {
   dateStyle?: 'full' | 'long' | 'medium' | 'short';
   timeStyle?: 'full' | 'long' | 'medium' | 'short';
   timeZone?: string;

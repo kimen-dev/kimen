@@ -14,7 +14,7 @@ const states = [
 ] as const;
 
 export default {
-  html: `<div lang="en-US" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ki-space-md)">
+  html: `<div lang="en-US" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--ki-space-md)">
     ${states
       .map(
         ([example, heading, description]) =>

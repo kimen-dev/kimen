@@ -55,6 +55,22 @@ describe('chart catalog profiles', () => {
     ).toBe(false);
   });
 
+  it('accepts a compound unit and rejects an unknown denominator', () => {
+    const withUnit = (unit: string) => ({
+      ...props,
+      y: { ...props.y, format: { style: 'unit', unit } },
+    });
+    expect(validateUiSpec(spec(withUnit('kilometer-per-hour'))).ok).toBe(true);
+    expect(validateUiSpec(spec(withUnit('kilometer-per-unknown'))).ok).toBe(false);
+  });
+
+  it('accepts a finite decimal list and rejects a nondecimal number form', () => {
+    const withValues = (values: string) =>
+      spec({ heading: 'Daily runs', description: 'Runs rose.', values }, 'ki-sparkline');
+    expect(validateUiSpec(withValues(' +.5, 2., -1e-2 ')).ok).toBe(true);
+    expect(validateUiSpec(withValues('0x10, 2')).ok).toBe(false);
+  });
+
   it('passes validated data to the component property without mutating the input', () => {
     const surface = document.createElement('div');
     expect(renderUiSpec(spec(props), { surface }).ok).toBe(true);

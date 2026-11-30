@@ -195,7 +195,7 @@ function describe(element: Element): string {
 }
 
 function measure(
-  styled: HTMLElement,
+  styled: Element,
   color: string,
   text: string,
   kind: TextMeasurement['kind'],
@@ -216,6 +216,11 @@ function measure(
     text: text.trim().slice(0, 32),
     where: describe(styled),
   };
+}
+
+/** SVG text gets its visible ink from fill, independently of CSS color. */
+export function svgTextMeasurement(element: SVGTextElement): TextMeasurement {
+  return measure(element, getComputedStyle(element).fill, element.textContent, 'text');
 }
 
 /**
@@ -240,7 +245,11 @@ export function textMeasurements(
         continue;
       }
       seen.add(styled);
-      measurements.push(measure(styled, getComputedStyle(styled).color, node.data, 'text'));
+      measurements.push(
+        styled instanceof SVGTextElement
+          ? svgTextMeasurement(styled)
+          : measure(styled, getComputedStyle(styled).color, node.data, 'text'),
+      );
     }
     if (
       (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) &&

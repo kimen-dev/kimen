@@ -61,10 +61,14 @@ const object = (
   required,
   additionalProperties: false,
 });
-const text = (pattern?: string): ChartPropShape =>
-  pattern ? { type: 'string', pattern } : { type: 'string' };
+const textPatterns = new Map<string, RegExp>();
+const text = (pattern?: RegExp): ChartPropShape => {
+  if (!pattern) return { type: 'string' };
+  textPatterns.set(pattern.source, pattern);
+  return { type: 'string', pattern: pattern.source };
+};
 const enumeration = (...values: string[]): ChartPropShape => ({ type: 'string', enum: values });
-const nonBlank = text('\\S');
+const nonBlank = text(/\S/u);
 const fraction: ChartPropShape = { type: 'integer', minimum: 0, maximum: 100 };
 const common = { field: nonBlank, title: text() };
 const aggregate = enumeration('sum', 'mean', 'count', 'min', 'max');
@@ -88,6 +92,8 @@ const cell: ChartPropShape = {
 };
 
 const unit = `(?:${chartUnits.join('|')})`;
+// Compile the built-in unit vocabulary once, alongside the literal patterns.
+const unitPattern = new RegExp(`^${unit}(?:-per-${unit})?$`, 'u');
 const numberOptions = {
   notation: enumeration('standard', 'compact'),
   minimumFractionDigits: fraction,
@@ -96,13 +102,13 @@ const numberOptions = {
 const numberFormat: ChartPropShape = {
   anyOf: [
     object({ ...numberOptions, style: enumeration('decimal', 'percent') }, []),
-    object({ ...numberOptions, style: enumeration('currency'), currency: text('^[A-Za-z]{3}$') }, [
+    object({ ...numberOptions, style: enumeration('currency'), currency: text(/^[A-Za-z]{3}$/u) }, [
       'currency',
     ]),
-    object(
-      { ...numberOptions, style: enumeration('unit'), unit: text(`^${unit}(?:-per-${unit})?$`) },
-      ['style', 'unit'],
-    ),
+    object({ ...numberOptions, style: enumeration('unit'), unit: text(unitPattern) }, [
+      'style',
+      'unit',
+    ]),
   ],
 };
 const quantity = enumeration('quantitative');
@@ -175,7 +181,7 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
     anyOf: [
       { type: 'array', minItems: 2, items: { type: 'number' } },
       text(
-        '^\\s*[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?(?:\\s*,\\s*[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)+\\s*$',
+        /^\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:\s*,\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)+\s*$/u,
       ),
     ],
   },
@@ -192,7 +198,7 @@ function accepts(data: unknown, shape: ChartPropShape): boolean {
       return (
         typeof data === 'string' &&
         (!shape.enum || shape.enum.includes(data)) &&
-        (!shape.pattern || new RegExp(shape.pattern, 'u').test(data))
+        (!shape.pattern || textPatterns.get(shape.pattern)?.test(data) === true)
       );
     case 'boolean':
       return typeof data === 'boolean';

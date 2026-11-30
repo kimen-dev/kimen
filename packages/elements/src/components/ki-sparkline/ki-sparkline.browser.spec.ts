@@ -80,13 +80,15 @@ it('S4 omits the image with fewer than two observations', async () => {
 
 it('S5 resizes a fluid sparkline to fit the stat', async () => {
   const trend = mount();
+  const width = () => trend.getBoundingClientRect().width;
+  const viewBoxWidth = () => trend.shadowRoot?.querySelector('svg')?.viewBox.baseVal.width;
   fixture.style.inlineSize = '300px';
   await expect.element(page.getByRole('img', { name: label })).toBeVisible();
-  const before = trend.getBoundingClientRect().width;
+  await expect.poll(viewBoxWidth).toBeCloseTo(width(), 1);
+  const before = width();
   fixture.style.inlineSize = '200px';
-  await expect
-    .poll(() => trend.shadowRoot?.querySelector('svg')?.viewBox.baseVal.width ?? before)
-    .toBeLessThan(before);
+  expect(width()).toBeLessThan(before);
+  await expect.poll(viewBoxWidth).toBeCloseTo(width(), 1);
   const svg = trend.shadowRoot?.querySelector('svg');
   const slot = fixture.querySelector('ki-stat')?.shadowRoot?.querySelector('slot[name="chart"]');
   const container = slot?.parentElement;

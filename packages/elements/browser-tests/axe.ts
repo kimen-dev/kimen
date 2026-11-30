@@ -13,6 +13,7 @@
 import axe from 'axe-core';
 import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { svgTextMeasurement } from './contracts';
 
 /**
  * Upper bound on waiting for entry micro-motion, not an assertion: on expiry
@@ -179,6 +180,21 @@ function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   );
 }
 
+function hasVerifiedChartTextContrast(element: Element | undefined): boolean {
+  if (
+    !(element instanceof SVGTextElement) ||
+    !element.matches('[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total)')
+  ) {
+    return false;
+  }
+  const root = element.getRootNode();
+  if (!(root instanceof ShadowRoot) || root.host.localName !== 'ki-chart') return false;
+  // Axe cannot infer the background of SVG text or judge single-character
+  // ticks. Measure the actual fill over the chart's painted surface.
+  const { ratio, required } = svgTextMeasurement(element);
+  return ratio >= required;
+}
+
 function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
@@ -192,7 +208,10 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
         const verified =
-          key === 'aria-valid-attr-value/controlsWithinPopup' && hasVerifiedMenuPopup(node.element);
+          (key === 'aria-valid-attr-value/controlsWithinPopup' &&
+            hasVerifiedMenuPopup(node.element)) ||
+          ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
+            hasVerifiedChartTextContrast(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
       }),
     ),
