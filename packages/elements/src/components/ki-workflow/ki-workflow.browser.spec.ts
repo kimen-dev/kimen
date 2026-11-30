@@ -5,7 +5,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-workflow.js';
-import type { KiWorkflowChangeDetail, KiWorkflowNodeData } from './workflow-graph';
+import type { KiWorkflowChangeDetail, KiWorkflowEdge, KiWorkflowNodeData } from './workflow-graph';
 
 const browser = commands as unknown as {
   pressAndReleasePointer(start: Point, end?: Point): Promise<void>;
@@ -21,12 +21,12 @@ const fixture = document.createElement('main');
 const viewport = () => page.getByRole('region', { name: 'Urgent tickets' });
 const step = (name: string) => page.getByRole('group', { name: new RegExp(name) });
 const button = (name: string) => page.getByRole('button', { name, exact: true });
-const edges = [{ from: 'ticket', to: 'classify', label: 'Urgent', state: 'active' as const }];
-const nodes: readonly KiWorkflowNodeData[] = [
+const edges = [{ from: 'ticket', to: 'classify', label: 'Urgent', state: 'active' }] as const;
+const nodes = [
   { id: 'ticket', type: 'Trigger', title: 'New ticket', x: 0, y: 0 },
   { id: 'classify', type: 'Agent', title: 'Classify ticket', x: 240, y: 64, status: 'running' },
   { id: 'page', type: 'Action', title: 'Page on-call', x: 470, y: 0 },
-];
+] as const satisfies readonly KiWorkflowNodeData[];
 
 beforeAll(() => {
   defineCustomElement();
@@ -42,7 +42,7 @@ afterAll(() => {
   styles.remove();
 });
 
-function mount(editable = false, initialEdges = edges) {
+function mount(editable = false, initialEdges: readonly KiWorkflowEdge[] = edges) {
   const element = document.createElement('ki-workflow');
   element.label = 'Urgent tickets';
   element.editable = editable;
@@ -102,8 +102,21 @@ function separation(element: HTMLKiWorkflowElement, atEnd: boolean) {
 }
 
 async function action(name: string) {
-  await button('Workflow actions').click();
-  await page.getByRole('menuitem', { name, exact: true }).click();
+  const trigger = button('Workflow actions');
+  await expect.element(trigger).toBeVisible();
+  trigger.element().focus();
+  await userEvent.keyboard('{Enter}');
+  const item = page.getByRole('menuitem', { name, exact: true });
+  await expect.element(item).toBeVisible();
+  await userEvent.keyboard('{Home}');
+  const count = view(one(fixture, 'ki-workflow') as HTMLKiWorkflowElement).querySelectorAll(
+    'ki-menu-item',
+  ).length;
+  for (let index = 0; index < count && !item.element().matches(':focus'); index++) {
+    await userEvent.keyboard('{ArrowDown}');
+  }
+  await expect.element(item).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
 }
 
 async function focusStep(name: string) {
@@ -323,13 +336,15 @@ it('S12 keeps read-only graphs unchanged', async () => {
 });
 
 it('S13 leaves active connections distinguishable and still under reduced motion', async () => {
-  const { element } = mount();
-  await expect.poll(() => path(element)).toBeTruthy();
-  const edge = one(view(element), '[part="connection"]');
+  const { element } = mount(false, [...edges, { from: 'classify', to: 'page' }]);
+  await expect.poll(() => view(element).querySelectorAll('[part="connection"]').length).toBe(2);
+  const edge = one(view(element), '[part="connection"][data-state="active"]');
+  const idle = one(view(element), '[part="connection"]:not([data-state])');
   await browser.emulateReducedMotion('reduce');
   try {
     await expect.poll(() => getComputedStyle(edge).animationName).toBe('none');
-    expect(getComputedStyle(edge).strokeDasharray).not.toBe('none');
+    expect(getComputedStyle(idle).strokeDasharray).toBe('none');
+    expect(getComputedStyle(edge).strokeDasharray).not.toBe(getComputedStyle(idle).strokeDasharray);
   } finally {
     await browser.emulateReducedMotion(null);
   }
@@ -352,4 +367,277 @@ it('S5 reads slotted headings, native IDs and JSON edges from HTML children', as
   const list = page.getByRole('list', { name: 'Urgent tickets' });
   await expect.element(list).toHaveTextContent('Classify ticket · Urgent');
   await expect.element(button('New ticket')).toBeVisible();
+});
+
+function firstProposal(calls: readonly [KiWorkflowChangeDetail][]) {
+  const value = calls[0]?.[0];
+  if (!value) throw new Error('Workflow did not propose the edit');
+  return value;
+}
+
+function confirm(element: HTMLKiWorkflowElement, proposal: KiWorkflowChangeDetail) {
+  element.nodes = proposal.nodes;
+  element.edges = proposal.edges;
+}
+
+function dispatchPointers(region: Element) {
+  // Synthetic contacts have no native capture. The component still handles real
+  // PointerEvents through the viewport, including secondary touch contacts.
+  const captures = new Set<number>();
+  const set = vi.spyOn(region, 'setPointerCapture').mockImplementation((id) => {
+    captures.add(id);
+  });
+  const has = vi.spyOn(region, 'hasPointerCapture').mockImplementation((id) => captures.has(id));
+  const release = vi.spyOn(region, 'releasePointerCapture').mockImplementation((id) => {
+    captures.delete(id);
+  });
+  return {
+    dispatch(type: string, target: Element, point: Point, pointerId = 1, pointerType = 'mouse') {
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId,
+          pointerType,
+          isPrimary: pointerId === 1,
+          clientX: point.x,
+          clientY: point.y,
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+        }),
+      );
+    },
+    restore() {
+      set.mockRestore();
+      has.mockRestore();
+      release.mockRestore();
+    },
+  };
+}
+
+it('S1 keeps Arabic labels centred and reattaches to mirrored ports when inherited direction changes', async () => {
+  const { element } = mount(false, [{ ...edges[0], label: 'عاجل' }]);
+  await expect.poll(() => separation(element, false)).toBeLessThan(1);
+  const label = one(view(element), '[part="connection-label"]');
+  const assertMidpoint = () => {
+    const start = centre(port(element, 'ticket', 'output'));
+    const end = centre(port(element, 'classify', 'input'));
+    const midpoint = centre(label);
+    return Math.hypot(midpoint.x - (start.x + end.x) / 2, midpoint.y - (start.y + end.y) / 2);
+  };
+  await expect.poll(assertMidpoint).toBeLessThan(2);
+  const old = path(element)?.getAttribute('d');
+  fixture.dir = 'rtl';
+  try {
+    await expect.poll(() => path(element)?.getAttribute('d')).not.toBe(old);
+    await expect.poll(() => separation(element, false)).toBeLessThan(1);
+    await expect.poll(() => separation(element, true)).toBeLessThan(1);
+    await expect.poll(assertMidpoint).toBeLessThan(2);
+  } finally {
+    fixture.removeAttribute('dir');
+  }
+});
+
+it('S2 pinches about the midpoint and clamps zoom at 50% and 200% without moving focus', async () => {
+  const { element } = mount();
+  await expect.poll(() => path(element)).toBeTruthy();
+  const region = viewport().element();
+  region.focus();
+  const point = centre(node(element, 'classify'));
+  const width = () => node(element, 'classify').getBoundingClientRect().width;
+  const pointers = dispatchPointers(region);
+  const touch = (type: string, offset: number, id: number) => {
+    pointers.dispatch(type, region, { x: point.x + offset, y: point.y }, id, 'touch');
+  };
+  try {
+    touch('pointerdown', -20, 1);
+    touch('pointerdown', 20, 2);
+    touch('pointermove', -120, 1);
+    touch('pointermove', 120, 2);
+    await expect.element(page.getByRole('status')).toHaveTextContent('Zoom 200%');
+    const maximum = width();
+    expect(centre(node(element, 'classify')).x).toBeCloseTo(point.x, 0);
+    touch('pointermove', -2, 1);
+    touch('pointermove', 2, 2);
+    await expect.element(page.getByRole('status')).toHaveTextContent('Zoom 50%');
+    await expect.poll(width).toBeCloseTo(maximum / 4, 0);
+    expect(centre(node(element, 'classify')).x).toBeCloseTo(point.x, 0);
+    touch('pointerup', 2, 2);
+    touch('pointerup', -2, 1);
+    expect(view(element).activeElement).toBe(region);
+  } finally {
+    pointers.restore();
+  }
+});
+
+it('S5 lists a confirmed successor and its connection only after the host applies it', async () => {
+  const { edit, element } = mount(true);
+  await button('Show list').click();
+  await button('Classify ticket').click();
+  await button('Add step').click();
+  await expect.element(button('New step 1')).not.toBeInTheDocument();
+  confirm(element, firstProposal(edit.mock.calls));
+  await expect.element(button('New step 1')).toBeVisible();
+  await expect
+    .element(page.getByRole('list', { name: 'Connections' }).last())
+    .toHaveTextContent('New step 1');
+});
+
+it('S6 preserves an earlier confirmation when another move is still outstanding', async () => {
+  const { element, edit } = mount(true);
+  await focusStep('New ticket');
+  await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+  await focusStep('Classify ticket');
+  await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+  confirm(element, firstProposal(edit.mock.calls));
+  await expect.element(page.getByRole('status')).toHaveTextContent('Workflow updated: Move step');
+  expect(element.nodes?.[0]?.x).toBe(16);
+  expect(element.nodes?.[1]?.y).toBe(64);
+  await expect.element(step('Classify ticket')).toHaveFocus();
+});
+
+it('S8 announces delayed Add while leaving focus after the workflow', async () => {
+  const { element, edit } = mount(true);
+  const outside = document.createElement('input');
+  fixture.append(outside);
+  await button('Add step').click();
+  const toggle = button('Show list');
+  toggle.element().focus();
+  await userEvent.keyboard('{Tab}');
+  expect(document.activeElement).toBe(outside);
+  confirm(element, firstProposal(edit.mock.calls));
+  await expect.element(page.getByRole('status')).toHaveTextContent('Workflow updated: Add step');
+  expect(document.activeElement).toBe(outside);
+});
+
+it.each(['status', 'source', 'cancel'] as const)(
+  'S6 handles %s during a captured move',
+  async (change) => {
+    const { element, edit } = mount(true);
+    await expect.poll(() => path(element)).toBeTruthy();
+    const region = viewport().element();
+    const source = node(element, 'classify');
+    const start = centre(source);
+    const end = { x: start.x + 32, y: start.y };
+    const pointers = dispatchPointers(region);
+    try {
+      pointers.dispatch('pointerdown', source, start);
+      pointers.dispatch('pointermove', region, end);
+      await expect.poll(() => centre(source).x).toBeGreaterThan(start.x + 20);
+      if (change === 'cancel') pointers.dispatch('pointercancel', region, end);
+      else {
+        element.nodes = nodes.map((item) =>
+          change === 'status'
+            ? item.id === 'page'
+              ? { ...item, status: 'done' }
+              : item
+            : item.id === 'classify'
+              ? { ...item, x: item.x + 8 }
+              : item,
+        );
+        if (change === 'status') await expect.element(step('Page on-call, Done')).toBeVisible();
+        else await expect.poll(() => centre(source).x).toBeLessThan(start.x + 12);
+      }
+      pointers.dispatch('pointerup', region, end);
+      if (change === 'status') {
+        expect(edit.mock.calls[0]?.[0].nodes[2]?.status).toBe('done');
+        expect(edit.mock.calls[0]?.[0].nodes[1]?.x).toBeGreaterThan(240);
+      } else {
+        await expect.poll(() => centre(source).x).toBeLessThan(start.x + 12);
+        expect(edit).not.toHaveBeenCalled();
+      }
+    } finally {
+      pointers.restore();
+    }
+  },
+);
+
+it('S9 rejects releasing a captured connection over a clipped step', async () => {
+  const { element, edit } = mount(true, []);
+  element.style.inlineSize = '240px';
+  const region = viewport();
+  await expect.element(region).toBeVisible();
+  await button('Fit to view').click();
+  await focusStep('New ticket');
+  const start = centre(port(element, 'ticket', 'output'));
+  const target = () => centre(node(element, 'page'));
+  const right = region.element().getBoundingClientRect().right;
+  await expect
+    .poll(() => node(element, 'page').getBoundingClientRect().left)
+    .toBeGreaterThan(right);
+  expect(start.x).toBeLessThan(right);
+  await browser.pressAndReleasePointer(start, target());
+  expect(edit).not.toHaveBeenCalled();
+});
+
+it('S10 restores focus after the host removes a focused list step and then the last step', async () => {
+  const { element } = mount();
+  await button('Show list').click();
+  button('New ticket').element().focus();
+  await userEvent.keyboard('{Tab}');
+  await expect.element(button('Classify ticket')).toHaveFocus();
+  expect(element.selected).toBe('');
+  element.nodes = [nodes[0], nodes[2]];
+  await expect.element(button('Page on-call')).toHaveFocus();
+  element.nodes = [nodes[0]];
+  await expect.element(button('New ticket')).toHaveFocus();
+  element.nodes = [];
+  await expect.element(button('Show canvas')).toHaveFocus();
+});
+
+it('S2 pans without rereading all port rectangles or building the hidden list', async () => {
+  const { element } = mount();
+  element.nodes = Array.from({ length: 200 }, (_, index) => ({
+    ...nodes[0],
+    id: String(index),
+    x: index * 240,
+  }));
+  element.edges = Array.from({ length: 199 }, (_, index) => ({
+    from: String(index),
+    to: String(index + 1),
+  }));
+  await expect.poll(() => view(element).querySelectorAll('[part="connection"]').length).toBe(199);
+  const region = viewport().element();
+  region.focus();
+  const sample = port(element, '1', 'input');
+  const readRect = vi.spyOn(sample, 'getBoundingClientRect');
+  try {
+    const start = centre(node(element, '0')).x;
+    expect(view(element).querySelector('[part="list"]')).toBeNull();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.poll(() => centre(node(element, '0')).x).toBeGreaterThan(start);
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+    expect(readRect).not.toHaveBeenCalled();
+  } finally {
+    readRect.mockRestore();
+  }
+});
+
+it('leaves a visible non-colour selection marker when focus moves to the editor', async () => {
+  const { element } = mount(true);
+  await focusStep('Classify ticket');
+  await userEvent.keyboard('{Enter}');
+  button('Add step').element().focus();
+  await expect.element(step('Classify ticket')).toHaveAttribute('aria-current', 'true');
+  const selected = node(element, 'classify').firstElementChild?.shadowRoot;
+  const idle = node(element, 'ticket').firstElementChild?.shadowRoot;
+  if (!selected || !idle) throw new Error('Step cards did not render');
+  const marker = (root: ShadowRoot) => getComputedStyle(one(root, '[part="card"]'), '::after');
+  expect(marker(selected).display).not.toBe('none');
+  expect(marker(selected).content).not.toBe('none');
+  expect(marker(idle).content).toBe('none');
+});
+
+it('uses a flat inline toolbar and gives zoom controls visible labels on hover', async () => {
+  const { element } = mount();
+  const bar = page.getByRole('group', { name: 'Workflow view' });
+  await expect.element(bar).toHaveStyle({ boxShadow: 'none' });
+  await button('Zoom in').hover();
+  await expect.element(page.getByText('Zoom in', { exact: true })).toBeVisible();
+  expect(view(element).querySelector('[part="view-controls"]')).toBe(bar.element());
 });

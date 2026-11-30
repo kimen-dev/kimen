@@ -2,15 +2,15 @@
   "ki": {
     "workflow": {
       "canvas-bg": {
-        "$value": "{ki.surface.base}",
+        "$value": "{ki.card.bg}",
         "$description": "Canvas surface."
       },
       "canvas-border": {
-        "$value": "{ki.card.border-color}",
+        "$value": "{ki.card.outlined-border}",
         "$description": "Canvas hairline."
       },
       "canvas-radius": {
-        "$value": "{ki.card.radius}",
+        "$value": "{ki.radius.component.xl}",
         "$description": "Canvas corner."
       },
       "grid-color": {

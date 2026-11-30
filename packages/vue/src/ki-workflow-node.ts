@@ -15,7 +15,7 @@ export const KiWorkflowNode: StencilVueComponent<JSX.KiWorkflowNode> = /*@__PURE
   'heading',
   'status',
   'statusText',
-  'icon',
+  'iconName',
   'x',
   'y',
   'selected',

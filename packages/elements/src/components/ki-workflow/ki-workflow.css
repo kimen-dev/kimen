@@ -22,6 +22,7 @@
   position: relative;
   block-size: calc(var(--ki-workflow-grid-gap) * 20);
   overflow: clip;
+  border-radius: inherit;
   touch-action: none;
   user-select: none;
   cursor: grab;
@@ -45,6 +46,18 @@
   pointer-events: none;
 }
 
+/* The port sides can mirror without any step changing size. */
+.direction-probe {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  visibility: hidden;
+}
+
+:host(:dir(rtl)) .direction-probe {
+  inline-size: var(--ki-outline-hairline-width);
+}
+
 .step,
 .edges,
 [part="connection-label"] {
@@ -59,7 +72,10 @@
   border-radius: var(--ki-workflow-node-radius);
 }
 
-.step:hover ki-workflow-node,
+.step:hover ki-workflow-node {
+  --ki-workflow-node-border: var(--ki-outline-control);
+}
+
 .step[data-target] ki-workflow-node {
   --ki-workflow-node-border: var(--ki-workflow-edge-active-color);
 }
@@ -106,13 +122,13 @@
 }
 
 [part="connection-label"] {
-  inset-inline-end: auto;
+  pointer-events: none;
   color: var(--ki-workflow-edge-label-fg);
   background-color: var(--ki-workflow-edge-label-bg);
   border: var(--ki-outline-hairline-width) solid var(--ki-workflow-canvas-border);
-  border-radius: var(--ki-button-xs-radius);
-  padding-inline: var(--ki-layout-spacing-sm);
-  font-size: var(--ki-typography-size-caption-1);
+  border-radius: var(--ki-badge-sm-radius);
+  padding-inline: var(--ki-badge-sm-padding-inline);
+  font-size: var(--ki-badge-sm-font-size);
 }
 
 .actions,
@@ -140,12 +156,11 @@
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--ki-layout-spacing-xxs);
-  padding: var(--ki-layout-spacing-xs);
+  gap: var(--ki-toolbar-gap);
+  padding: var(--ki-toolbar-padding);
   background-color: var(--ki-workflow-controls-surface);
   border: var(--ki-outline-hairline-width) solid var(--ki-workflow-canvas-border);
   border-radius: var(--ki-workflow-controls-radius);
-  box-shadow: var(--ki-toolbar-shadow);
 }
 
 .empty {
@@ -153,8 +168,7 @@
 }
 
 .list {
-  padding-block: var(--ki-layout-spacing-md);
-  padding-inline: var(--ki-layout-spacing-xl);
+  padding: var(--ki-layout-spacing-3xl);
   overflow-wrap: anywhere;
 }
 
@@ -169,16 +183,21 @@
 }
 
 .list-step {
+  position: relative;
   border: 0;
-  padding-inline: var(--ki-layout-spacing-md);
+  padding-inline: var(--ki-button-sm-padding-inline);
   padding-block: var(--ki-layout-spacing-xs);
-  min-block-size: var(--ki-density-target-min);
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(var(--ki-button-sm-height) + var(--ki-density-control-offset))
+  );
   min-inline-size: var(--ki-density-target-min);
   max-inline-size: 100%;
   cursor: pointer;
   background-color: transparent;
   color: inherit;
   font: inherit;
+  font-size: var(--ki-button-sm-font-size);
   font-weight: var(--ki-typography-weight-body-semibold);
   border-radius: var(--ki-button-sm-radius);
   text-align: start;
@@ -189,14 +208,19 @@
   color: var(--ki-workflow-node-selected-fg);
 }
 
-.list-step:hover {
-  background-color: var(--ki-list-item-hover-bg);
-  color: var(--ki-list-item-hover-fg);
+.list-step[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--ki-layout-spacing-xs);
+  inset-inline-start: var(--ki-layout-spacing-xs);
+  inline-size: var(--ki-workflow-edge-selected-width);
+  background-color: var(--ki-workflow-node-selected-fg);
+  pointer-events: none;
 }
 
 .list-detail {
   display: block;
-  margin-inline-start: var(--ki-layout-spacing-md);
+  margin-inline-start: var(--ki-button-sm-padding-inline);
   color: var(--ki-text-med-em);
 }
 
@@ -206,6 +230,18 @@
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
   box-shadow: var(--ki-focus-primary);
+}
+
+.list-step:hover:not([aria-current]) {
+  background-color: var(--ki-list-item-hover-bg);
+  color: var(--ki-list-item-hover-fg);
+}
+
+.list-step[aria-current]:is(:hover, :active, [data-ki-pressed]) {
+  background-image: linear-gradient(
+    var(--ki-surface-hover-overlay),
+    var(--ki-surface-hover-overlay)
+  );
 }
 
 :host([editable]) .step {
@@ -231,6 +267,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .list-step,
+  .step ki-workflow-node {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
   .edges [data-state="active"] {
     animation: edge-flow var(--ki-motion-duration-activity-rotation) linear infinite;
   }

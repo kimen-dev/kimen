@@ -10,11 +10,11 @@
         "$description": "Step text."
       },
       "border": {
-        "$value": "{ki.outline.med-em}",
+        "$value": "{ki.card.outlined-border}",
         "$description": "Step outline."
       },
       "radius": {
-        "$value": "{ki.button.md.radius}",
+        "$value": "{ki.radius.component.xl}",
         "$description": "Step corner."
       },
       "selected-bg": {
@@ -24,6 +24,10 @@
       "selected-fg": {
         "$value": "{ki.list.item.selected-fg}",
         "$description": "Selected step ink."
+      },
+      "selected-marker-width": {
+        "$value": "{ki.size.border.medium}",
+        "$description": "Selection marker width."
       },
       "port-color": {
         "$value": "{ki.outline.control}",

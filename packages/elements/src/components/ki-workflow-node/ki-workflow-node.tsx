@@ -41,7 +41,7 @@ export class KiWorkflowNode {
   @Prop({ reflect: true }) statusText?: string;
 
   /** Registered Kimen icon name for the step type. */
-  @Prop({ reflect: true }) icon = 'square';
+  @Prop({ reflect: true }) iconName = 'square';
 
   /** Horizontal position in canvas coordinates. */
   @Prop({ reflect: true }) x?: number;
@@ -49,7 +49,7 @@ export class KiWorkflowNode {
   /** Vertical position in canvas coordinates. */
   @Prop({ reflect: true }) y?: number;
 
-  /** Applies the selected step tint. */
+  /** Marks this step as selected. */
   @Prop({ reflect: true }) selected = false;
 
   /** Default text for status done. */
@@ -77,7 +77,7 @@ export class KiWorkflowNode {
         <span part="output-port" aria-hidden="true" />
         <div class="type-row">
           <span class="icon" aria-hidden="true">
-            <ki-icon name={this.icon} />
+            <ki-icon name={this.iconName} />
           </span>
           <bdi part="type">{this.type}</bdi>
         </div>

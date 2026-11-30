@@ -35,6 +35,7 @@ import {
   INITIAL_VIEW,
   type Point,
   pointInWorld,
+  pinchView,
   snap,
   type View,
   zoomAt,
@@ -63,7 +64,7 @@ type Gesture = {
 );
 type DrawnEdge = { key: string; edge: KiWorkflowEdge } & ReturnType<typeof edgeCurve>;
 interface PendingEdit {
-  graph: KiWorkflowChangeDetail;
+  revision: number;
   focus: string | undefined;
   select: string | undefined;
   message: string;
@@ -73,9 +74,17 @@ const EMPTY_GRAPH: KiWorkflowChangeDetail = { nodes: [], edges: [] };
 const EDIT_ANCHOR = 'workflow-edit';
 const NODE_INTERVAL = 176;
 
+function touchSpan(touches: Iterable<Point>) {
+  const [first, second] = [...touches] as [Point, Point];
+  return {
+    midpoint: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 },
+    distance: Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)),
+  };
+}
+
 function stepChildren(host: HTMLElement): KiWorkflowNodeData[] {
   return [...host.children]
-    .filter((child) => child.localName === 'ki-workflow-node')
+    .filter((child) => child.localName === 'ki-workflow-node' && !child.slot)
     .map((child, index) => {
       const stepId = child.getAttribute('step-id') ?? '';
       const heading = child.getAttribute('heading') ?? '';
@@ -83,7 +92,7 @@ function stepChildren(host: HTMLElement): KiWorkflowNodeData[] {
       const y = child.getAttribute('y');
       const status = child.getAttribute('status') as KiWorkflowNodeStatus | null;
       const statusText = child.getAttribute('status-text');
-      const icon = child.getAttribute('icon');
+      const icon = child.getAttribute('icon-name');
       return {
         id: stepId === '' ? child.id : stepId,
         type: child.getAttribute('type') ?? '',
@@ -97,22 +106,13 @@ function stepChildren(host: HTMLElement): KiWorkflowNodeData[] {
     });
 }
 
-function sameGraph(a: KiWorkflowChangeDetail, b: KiWorkflowChangeDetail): boolean {
-  const values = ({ nodes, edges }: KiWorkflowChangeDetail) =>
-    JSON.stringify([
-      nodes.map(({ id, type, title, x, y, status, statusText, icon }) => [
-        id,
-        type,
-        title,
-        x,
-        y,
-        status,
-        statusText,
-        icon,
-      ]),
-      edges.map(({ from, to, label, state }) => [from, to, label, state]),
-    ]);
-  return values(a) === values(b);
+// A proposal edits topology and positions. Live execution status and copy
+// may change independently while the application is deciding.
+function graphRevision({ nodes, edges }: KiWorkflowChangeDetail): string {
+  return JSON.stringify([
+    nodes.map(({ id, x, y }) => [id, x, y]),
+    edges.map(({ from, to }) => [from, to]),
+  ]);
 }
 
 /**
@@ -250,7 +250,7 @@ export class KiWorkflow {
   private edgeData: readonly KiWorkflowEdge[] = [];
   private viewport: HTMLElement | undefined;
   private world: HTMLElement | undefined;
-  private addButton: HTMLKiButtonElement | undefined;
+  private directionProbe: HTMLElement | undefined;
   private list: HTMLOListElement | undefined;
   private observer?: MutationObserver;
   private resize?: ResizeObserver;
@@ -258,7 +258,17 @@ export class KiWorkflow {
   private frame = 0;
   private hasFit = false;
   private gesture: Gesture | undefined;
-  private pending: PendingEdit | undefined;
+  private inputs = new Map<string, Point>();
+  private outputs = new Map<string, Point>();
+  private outgoing = new Map<string, KiWorkflowEdge[]>();
+  private titles = new Map<string, string>();
+  private graphDirty = true;
+  private layoutDirty = true;
+  private revision = 0;
+  private committedGraph = '';
+  private pending = new Map<string, PendingEdit>();
+  private touches = new Map<number, Point>();
+  private pinch: { midpoint: Point; distance: number; view: View } | undefined;
   private focusAfterRender: string | undefined;
 
   connectedCallback() {
@@ -269,6 +279,7 @@ export class KiWorkflow {
       attributes: true,
       attributeFilter: [
         'step-id',
+        'slot',
         'id',
         'type',
         'heading',
@@ -293,6 +304,7 @@ export class KiWorkflow {
     this.observed.clear();
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+    this.pending.clear();
     this.cancelGesture();
   }
 
@@ -306,22 +318,54 @@ export class KiWorkflow {
   private syncGraph() {
     const nodes = validNodes(this.nodes ?? stepChildren(this.host));
     const edges = validEdges(this.edges, nodes);
-    const previousCurrent = this.current;
-    const previousIndex = this.graph.nodes.findIndex(({ id }) => id === previousCurrent);
-    const active = this.host.shadowRoot?.activeElement;
-    const selected = nodes.find(({ id }) => id === this.selected);
-    const removedSelection = !selected && this.graph.nodes.some(({ id }) => id === this.selected);
-    const fallback = nodes[Math.min(Math.max(0, previousIndex), nodes.length - 1)];
-    this.graph = { nodes, edges };
-    if (!nodes.some(({ id }) => id === this.current)) {
-      this.current = selected?.id ?? fallback?.id ?? '';
-      if (active?.getAttribute('data-step') === previousCurrent) {
-        this.focusAfterRender = this.current;
-      }
+    const previous = this.graph;
+    const activeId = this.host.shadowRoot?.activeElement?.getAttribute('data-step');
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    const fallback = (id: string) => {
+      const index = previous.nodes.findIndex((node) => node.id === id);
+      return nodes[Math.min(Math.max(0, index), nodes.length - 1)]?.id ?? '';
+    };
+    const removedFocus = previous.nodes.some(({ id }) => id === activeId)
+      ? activeId
+      : this.focusAfterRender;
+    if (removedFocus && !byId.has(removedFocus)) this.focusAfterRender = fallback(removedFocus);
+    if (!byId.has(this.current)) {
+      this.current = byId.has(this.selected) ? this.selected : fallback(this.current);
     }
-    if (removedSelection) this.selected = '';
+    if (!byId.has(this.selected) && previous.nodes.some(({ id }) => id === this.selected)) {
+      this.selected = '';
+    }
     if (!edges.some((edge) => edgeKey(edge) === this.selectedEdge)) this.selectedEdge = '';
-    if (this.gesture) this.cancelGesture();
+
+    const positionChanged = (before: KiWorkflowNodeData) => {
+      const after = byId.get(before.id);
+      return before.x !== after?.x || before.y !== after.y;
+    };
+    const gesture = this.gesture;
+    if (gesture?.kind === 'move' || gesture?.kind === 'connect') {
+      const target = this.connection?.target;
+      const before = target && previous.nodes.find(({ id }) => id === target);
+      if (
+        positionChanged(gesture.node) ||
+        (before && positionChanged(before)) ||
+        edges.some(({ from, to }) => from === gesture.node.id && to === target)
+      ) {
+        this.cancelGesture();
+      }
+    } else if (gesture?.kind === 'edge' && !edges.some((edge) => edgeKey(edge) === gesture.key)) {
+      this.cancelGesture();
+    }
+
+    this.titles = new Map(nodes.map(({ id, title }) => [id, title]));
+    this.outgoing = new Map();
+    for (const edge of edges) {
+      const outgoing = this.outgoing.get(edge.from);
+      if (outgoing) outgoing.push(edge);
+      else this.outgoing.set(edge.from, [edge]);
+    }
+    this.graphDirty = true;
+    this.layoutDirty = true;
+    this.graph = { nodes, edges };
   }
 
   @Watch('editable')
@@ -345,13 +389,13 @@ export class KiWorkflow {
   }
 
   componentDidRender() {
-    this.observeSteps();
-    this.queueLayout();
-    if (this.pending && sameGraph(this.pending.graph, this.graph)) {
-      this.announce(this.pending.message);
-      if (this.pending.focus !== undefined) this.focusAfterRender = this.pending.focus;
-      if (this.pending.select !== undefined) this.selected = this.pending.select;
-      this.pending = undefined;
+    if (!this.listView && this.layoutDirty) {
+      this.observeSteps();
+      this.queueLayout();
+    }
+    if (this.graphDirty) {
+      this.graphDirty = false;
+      this.confirmEdit();
     }
     if (this.focusAfterRender !== undefined) {
       const id = this.focusAfterRender;
@@ -360,15 +404,39 @@ export class KiWorkflow {
         this.current = id;
         this.focusStep(id);
       } else {
-        this.addButton?.shadowRoot?.querySelector('button')?.focus();
+        this.host.shadowRoot?.getElementById('toggle-view')?.focus();
       }
     }
+  }
+
+  private confirmEdit() {
+    const key = graphRevision(this.graph);
+    if (key === this.committedGraph) return;
+    this.committedGraph = key;
+    const base = this.revision++;
+    const pending = this.pending.get(key);
+    if (!pending) {
+      // An independent host revision supersedes all outstanding proposals.
+      this.pending.clear();
+      return;
+    }
+
+    this.pending.delete(key);
+    this.announce(pending.message);
+    // A delayed snapshot can still be acknowledged after another proposal.
+    // Only the current revision can change selection or request focus.
+    if (pending.revision !== base) return;
+    if (pending.focus !== undefined && this.host.shadowRoot?.activeElement) {
+      this.focusAfterRender = pending.focus;
+    }
+    if (pending.select !== undefined) this.selected = pending.select;
   }
 
   private observeLayout() {
     if (!this.viewport) return;
     this.resize = new ResizeObserver(this.queueLayout);
     this.resize.observe(this.viewport);
+    if (this.directionProbe) this.resize.observe(this.directionProbe);
     this.viewport.addEventListener('wheel', this.onWheel, { passive: false });
     this.observeSteps();
     this.queueLayout();
@@ -394,12 +462,13 @@ export class KiWorkflow {
     if (this.frame || !this.host.isConnected || this.listView) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
+      this.layoutDirty = false;
       this.layout();
     });
   };
 
   private get rtl() {
-    return getComputedStyle(this.host).direction === 'rtl';
+    return this.host.matches(':dir(rtl)');
   }
 
   private layout() {
@@ -430,8 +499,9 @@ export class KiWorkflow {
     if (!this.hasFit && outputs.size && outputs.size === this.graph.nodes.length) {
       this.fit();
       this.hasFit = true;
-      return;
     }
+    this.inputs = inputs;
+    this.outputs = outputs;
     const direction = this.rtl ? -1 : 1;
     const drawn = this.graph.edges.flatMap((edge) => {
       const from = outputs.get(edge.from);
@@ -446,10 +516,15 @@ export class KiWorkflow {
       })
     )
       this.drawn = drawn;
-    const source = this.gesture?.kind === 'connect' ? outputs.get(this.gesture.node.id) : undefined;
-    const target = this.connection?.target ? inputs.get(this.connection.target) : undefined;
+    this.updatePreview();
+  }
+
+  private updatePreview() {
+    const source =
+      this.gesture?.kind === 'connect' ? this.outputs.get(this.gesture.node.id) : undefined;
+    const target = this.connection?.target ? this.inputs.get(this.connection.target) : undefined;
     const point = target ?? this.connection?.point;
-    const preview = source && point ? edgeCurve(source, point, direction).path : '';
+    const preview = source && point ? edgeCurve(source, point, this.rtl ? -1 : 1).path : '';
     if (preview !== this.preview) this.preview = preview;
   }
 
@@ -516,6 +591,10 @@ export class KiWorkflow {
       point ?? { x: this.viewport.clientWidth / 2, y: this.viewport.clientHeight / 2 },
       factor,
     );
+    this.announceZoom();
+  }
+
+  private announceZoom() {
     this.announce(this.zoomLabel.replace('{percent}', String(Math.round(this.view.scale * 100))));
   }
 
@@ -597,7 +676,19 @@ export class KiWorkflow {
   }
 
   private onPointerDown = (event: PointerEvent) => {
-    if (!event.isPrimary || event.button !== 0 || this.gesture || !this.viewport) return;
+    if (!this.viewport || event.button !== 0) return;
+    if (event.pointerType === 'touch') {
+      if (this.touches.size === 2 || (this.gesture && !this.touches.size)) return;
+      this.touches.set(event.pointerId, this.viewportPoint(event));
+      if (this.touches.size === 2) {
+        this.pinch = { ...touchSpan(this.touches.values()), view: this.view };
+        this.gesture = undefined;
+        this.clearDraft();
+        this.viewport.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        return;
+      }
+    } else if (!event.isPrimary || this.gesture || this.touches.size) return;
     const path = event.composedPath();
     const step = path.find(
       (target) => target instanceof HTMLElement && target.hasAttribute('data-step'),
@@ -622,25 +713,35 @@ export class KiWorkflow {
   };
 
   private connectionTarget(event: PointerEvent, from: string) {
-    const id = this.steps()
-      .reverse()
-      .find((step) => {
-        const rect = step.getBoundingClientRect();
-        return (
-          event.clientX >= rect.left &&
-          event.clientX <= rect.right &&
-          event.clientY >= rect.top &&
-          event.clientY <= rect.bottom
-        );
-      })
-      ?.getAttribute('data-step');
-    return id && this.canConnect(from, id) ? id : undefined;
+    const bounds = this.viewport?.getBoundingClientRect();
+    const { clientX: x, clientY: y } = event;
+    if (!bounds || x < bounds.left || x >= bounds.right || y < bounds.top || y >= bounds.bottom) {
+      return undefined;
+    }
+    const hit = this.host.shadowRoot?.elementFromPoint(x, y)?.closest('[data-step]');
+    const id = hit?.getAttribute('data-step');
+    return id && this.world?.contains(hit ?? null) && this.canConnect(from, id) ? id : undefined;
   }
 
   private onPointerMove = (event: PointerEvent) => {
+    const point = this.viewportPoint(event);
+    if (this.touches.has(event.pointerId)) {
+      this.touches.set(event.pointerId, point);
+      if (this.pinch) {
+        const { midpoint, distance } = touchSpan(this.touches.values());
+        this.hasFit = true;
+        this.view = pinchView(
+          this.pinch.view,
+          this.pinch.midpoint,
+          midpoint,
+          distance / this.pinch.distance,
+        );
+        this.announceZoom();
+        return;
+      }
+    }
     const gesture = this.gesture;
     if (event.pointerId !== gesture?.pointer) return;
-    const point = this.viewportPoint(event);
     const x = point.x - gesture.start.x;
     const y = point.y - gesture.start.y;
     if (!gesture.moved && Math.hypot(x, y) < 3) return;
@@ -648,6 +749,7 @@ export class KiWorkflow {
     if (gesture.kind === 'pan')
       this.view = { ...gesture.view, x: gesture.view.x + x, y: gesture.view.y + y };
     else if (gesture.kind === 'move' && this.editable) {
+      this.layoutDirty = true;
       this.draft = snap({
         x: gesture.node.x + x / this.view.scale,
         y: gesture.node.y + y / this.view.scale,
@@ -657,10 +759,15 @@ export class KiWorkflow {
         point: pointInWorld(point, this.view),
         target: this.connectionTarget(event, gesture.node.id),
       };
+      this.updatePreview();
     }
   };
 
   private onPointerUp = (event: PointerEvent) => {
+    if (this.pinch && this.touches.has(event.pointerId)) {
+      this.cancelGesture();
+      return;
+    }
     const gesture = this.gesture;
     if (event.pointerId !== gesture?.pointer) return;
     const draft = this.draft;
@@ -688,15 +795,26 @@ export class KiWorkflow {
   };
 
   private onPointerCancel = (event: PointerEvent) => {
-    if (event.pointerId === this.gesture?.pointer) this.cancelGesture();
+    if (event.pointerId === this.gesture?.pointer || this.touches.has(event.pointerId)) {
+      this.cancelGesture();
+    }
   };
 
   private cancelGesture() {
-    const pointer = this.gesture?.pointer;
+    const pointers = this.touches.size ? [...this.touches.keys()] : [this.gesture?.pointer];
     this.gesture = undefined;
-    if (pointer !== undefined && this.viewport?.hasPointerCapture(pointer)) {
-      this.viewport.releasePointerCapture(pointer);
+    this.pinch = undefined;
+    this.touches.clear();
+    for (const pointer of pointers) {
+      if (pointer !== undefined && this.viewport?.hasPointerCapture(pointer)) {
+        this.viewport.releasePointerCapture(pointer);
+      }
     }
+    this.clearDraft();
+  }
+
+  private clearDraft() {
+    if (this.draft) this.layoutDirty = true;
     this.draft = undefined;
     this.connection = undefined;
     this.preview = '';
@@ -714,7 +832,12 @@ export class KiWorkflow {
       nodes: nodes.map((node) => ({ ...node })),
       edges: edges.map((edge) => ({ ...edge })),
     };
-    this.pending = { graph, focus, select, message: this.updatedLabel.replace('{action}', action) };
+    this.pending.set(graphRevision(graph), {
+      revision: this.revision,
+      focus,
+      select,
+      message: this.updatedLabel.replace('{action}', action),
+    });
     this.change.emit(graph);
   }
 
@@ -724,7 +847,6 @@ export class KiWorkflow {
       this.graph.nodes.map((item) => (item.id === node.id ? { ...item, ...point } : item)),
       this.graph.edges,
       label,
-      node.id,
     );
   }
 
@@ -782,7 +904,7 @@ export class KiWorkflow {
   };
 
   private canConnect(from: string, to: string) {
-    return from !== to && !this.graph.edges.some((edge) => edge.from === from && edge.to === to);
+    return from !== to && !this.outgoing.get(from)?.some((edge) => edge.to === to);
   }
 
   private connect(from: string, to: string) {
@@ -857,6 +979,7 @@ export class KiWorkflow {
   private toggleView = () => {
     this.cancelGesture();
     this.listView = !this.listView;
+    if (!this.listView) this.layoutDirty = true;
   };
 
   private renderGraph() {
@@ -887,6 +1010,13 @@ export class KiWorkflow {
         onLostPointerCapture={this.onPointerCancel}
       >
         {!this.graph.nodes.length && <p class="empty">{this.emptyLabel}</p>}
+        <span
+          class="direction-probe"
+          aria-hidden="true"
+          ref={(element) => {
+            this.directionProbe = element;
+          }}
+        />
         <div
           class="world"
           ref={(element) => {
@@ -911,15 +1041,15 @@ export class KiWorkflow {
           {this.drawn.map(
             ({ key, edge, midpoint }) =>
               edge.label && (
-                <bdi
+                <span
                   part="connection-label"
                   key={key}
                   style={{
                     transform: `translate(${String(midpoint.x)}px, ${String(midpoint.y)}px) translate(-50%, -50%)`,
                   }}
                 >
-                  {edge.label}
-                </bdi>
+                  <bdi>{edge.label}</bdi>
+                </span>
               ),
           )}
           {this.graph.nodes.map((node) => {
@@ -957,7 +1087,7 @@ export class KiWorkflow {
                 {h('ki-workflow-node', {
                   heading: node.title,
                   type: node.type,
-                  icon: node.icon,
+                  iconName: node.icon,
                   status: node.status,
                   statusText: this.status(node),
                   doneLabel: this.doneLabel,
@@ -979,9 +1109,8 @@ export class KiWorkflow {
   }
 
   private renderList() {
-    const names = new Map(this.graph.nodes.map(({ id, title }) => [id, title]));
     return (
-      <div class="list" hidden={!this.listView}>
+      <div class="list">
         {!this.graph.nodes.length && <p class="empty">{this.emptyLabel}</p>}
         <ol
           part="list"
@@ -991,7 +1120,7 @@ export class KiWorkflow {
           }}
         >
           {this.graph.nodes.map((node) => {
-            const outgoing = this.graph.edges.filter(({ from }) => from === node.id);
+            const outgoing = this.outgoing.get(node.id);
             return (
               <li key={node.id}>
                 <button
@@ -1019,12 +1148,12 @@ export class KiWorkflow {
                 <span class="list-detail">
                   {[node.type, this.status(node)].filter(Boolean).join(' · ')}
                 </span>
-                {outgoing.length > 0 && (
+                {outgoing && (
                   <ul aria-label={this.connectionsLabel}>
                     {outgoing.map((edge) => (
                       <li key={edgeKey(edge)}>
                         {[
-                          names.get(edge.to),
+                          this.titles.get(edge.to),
                           edge.label,
                           edge.state === 'active'
                             ? this.activeLabel
@@ -1054,21 +1183,11 @@ export class KiWorkflow {
     const linked = selected ? targets.filter(({ id }) => !this.canConnect(selected.id, id)) : [];
     return (
       <div part="edit-controls" class="controls" role="group" aria-label={this.editControlsLabel}>
-        <ki-button
-          size="sm"
-          variant="quaternary"
-          type="button"
-          onClick={this.addStep}
-          ref={(element) => {
-            this.addButton = element;
-          }}
-        >
+        <ki-button size="sm" variant="quaternary" type="button" onClick={this.addStep}>
           <ki-icon slot="start" name="plus" />
           {this.addLabel}
         </ki-button>
-        <ki-icon-button id={EDIT_ANCHOR} size="sm" variant="quaternary" label={this.actionsLabel}>
-          <ki-icon name="ellipsis" />
-        </ki-icon-button>
+        {this.toolButton(EDIT_ANCHOR, 'ellipsis', this.actionsLabel, 'sm')}
         <ki-menu anchor={EDIT_ANCHOR} onKi-select={this.chooseAction}>
           <ki-menu-item value="add">{this.addLabel}</ki-menu-item>
           {selected && (
@@ -1102,16 +1221,39 @@ export class KiWorkflow {
             <ki-menu-item value="delete">{deleteLabel}</ki-menu-item>
           )}
         </ki-menu>
-        <ki-icon-button
-          size="sm"
-          variant="quaternary"
-          label={deleteLabel}
-          disabled={!selected && !this.selectedEdge}
-          onClick={this.deleteSelected}
-        >
-          <ki-icon name="trash-2" />
-        </ki-icon-button>
+        {this.toolButton(
+          'delete-step',
+          'trash-2',
+          deleteLabel,
+          'sm',
+          this.deleteSelected,
+          !selected && !this.selectedEdge,
+        )}
       </div>
+    );
+  }
+
+  private toolButton(
+    id: string,
+    icon: string,
+    label: string,
+    size: 'xs' | 'sm',
+    onClick?: () => void,
+    disabled = false,
+  ) {
+    return (
+      <ki-tooltip key={id} label={label}>
+        <ki-icon-button
+          id={id}
+          size={size}
+          variant="quaternary"
+          label={label}
+          disabled={disabled}
+          {...(onClick && { onClick })}
+        >
+          <ki-icon name={icon} />
+        </ki-icon-button>
+      </ki-tooltip>
     );
   }
 
@@ -1126,7 +1268,7 @@ export class KiWorkflow {
           {this.editable && this.renderEditor()}
         </div>
         {this.renderGraph()}
-        {this.renderList()}
+        {this.listView && this.renderList()}
         <div class="view">
           <div
             part="view-controls"
@@ -1135,44 +1277,21 @@ export class KiWorkflow {
             aria-label={this.viewControlsLabel}
           >
             {!this.listView && [
-              <ki-icon-button
-                size="xs"
-                variant="quaternary"
-                label={this.zoomInLabel}
-                onClick={() => {
-                  this.zoom(1.25);
-                }}
-              >
-                <ki-icon name="zoom-in" />
-              </ki-icon-button>,
-              <ki-icon-button
-                size="xs"
-                variant="quaternary"
-                label={this.zoomOutLabel}
-                onClick={() => {
-                  this.zoom(0.8);
-                }}
-              >
-                <ki-icon name="zoom-out" />
-              </ki-icon-button>,
-              <ki-icon-button
-                size="xs"
-                variant="quaternary"
-                label={this.fitLabel}
-                onClick={this.fit}
-              >
-                <ki-icon name="maximize-2" />
-              </ki-icon-button>,
+              this.toolButton('zoom-in', 'zoom-in', this.zoomInLabel, 'xs', () => {
+                this.zoom(1.25);
+              }),
+              this.toolButton('zoom-out', 'zoom-out', this.zoomOutLabel, 'xs', () => {
+                this.zoom(0.8);
+              }),
+              this.toolButton('fit-view', 'maximize-2', this.fitLabel, 'xs', this.fit),
             ]}
-            <ki-icon-button
-              key="toggle-view"
-              size="xs"
-              variant="quaternary"
-              label={this.listView ? this.canvasLabel : this.listLabel}
-              onClick={this.toggleView}
-            >
-              <ki-icon name={this.listView ? 'maximize-2' : 'list'} />
-            </ki-icon-button>
+            {this.toolButton(
+              'toggle-view',
+              this.listView ? 'maximize-2' : 'list',
+              this.listView ? this.canvasLabel : this.listLabel,
+              'xs',
+              this.toggleView,
+            )}
           </div>
         </div>
         <span class="announcement" role="status">

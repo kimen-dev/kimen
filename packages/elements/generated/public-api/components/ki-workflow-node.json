@@ -25,7 +25,7 @@
         "required": false,
         "type": "string"
       },
-      "icon": {
+      "icon-name": {
         "default": "'square'",
         "deprecatedSince": null,
         "description": "Registered Kimen icon name for the step type.",
@@ -44,7 +44,7 @@
       "selected": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Applies the selected step tint.",
+        "description": "Marks this step as selected.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -107,6 +107,54 @@
       }
     },
     "cssProperties": {
+      "--ki-badge-danger-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Danger badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-danger-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the badge component for danger foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline padding at size sm (8px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Radius at size sm (8px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-success-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Success badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-success-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the badge component for success foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-xs-font-size": {
         "default": null,
         "deprecatedSince": null,
@@ -127,6 +175,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
         "replacement": null,
         "required": false,
         "type": null
@@ -155,14 +211,6 @@
         "required": false,
         "type": null
       },
-      "--ki-layout-spacing-xl": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "The xl spacing step for a stack or grid gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-layout-spacing-xs": {
         "default": null,
         "deprecatedSince": null,
@@ -171,10 +219,18 @@
         "required": false,
         "type": null
       },
-      "--ki-layout-spacing-xxs": {
+      "--ki-motion-duration-fast": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The xxs spacing step for a stack or grid gap.",
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
         "replacement": null,
         "required": false,
         "type": null
@@ -183,6 +239,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-strong": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline strong.",
         "replacement": null,
         "required": false,
         "type": null
@@ -203,14 +267,6 @@
         "required": false,
         "type": null
       },
-      "--ki-text-danger-high-em": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic color for text danger high em.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-text-high-em": {
         "default": null,
         "deprecatedSince": null,
@@ -227,34 +283,10 @@
         "required": false,
         "type": null
       },
-      "--ki-text-primary-high-em": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic color for text primary high em.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-text-success-high-em": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic color for text success high em.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font family for typography family body.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-typography-letter-spacing-spaced-out": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Expanded letter spacing for overlines (0.02em).",
         "replacement": null,
         "required": false,
         "type": null
@@ -363,6 +395,14 @@
         "required": false,
         "type": null
       },
+      "--ki-workflow-node-selected-marker-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Selection marker width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-workflow-node-size-unit": {
         "default": null,
         "deprecatedSince": null,
@@ -450,7 +490,7 @@
         "required": false,
         "type": "string"
       },
-      "icon": {
+      "iconName": {
         "default": "'square'",
         "deprecatedSince": null,
         "description": "Registered Kimen icon name for the step type.",
@@ -469,7 +509,7 @@
       "selected": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Applies the selected step tint.",
+        "description": "Marks this step as selected.",
         "replacement": null,
         "required": false,
         "type": "boolean"

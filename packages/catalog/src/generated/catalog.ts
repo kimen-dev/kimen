@@ -5472,7 +5472,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "";
           readonly required: true;
         };
-        readonly icon: {
+        readonly "icon-name": {
           readonly type: "string";
           readonly description: "Registered Kimen icon name for the step type.";
           readonly default: "square";
@@ -5484,7 +5484,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly selected: {
           readonly type: "boolean";
-          readonly description: "Applies the selected step tint.";
+          readonly description: "Marks this step as selected.";
           readonly default: false;
         };
         readonly status: {

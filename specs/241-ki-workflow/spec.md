@@ -7,22 +7,22 @@
 - `nodes` is a JavaScript array of `{ id, type, title, status?, statusText?, icon?, x, y }` in reading order. When omitted, direct `ki-workflow-node` children supply the graph, using their step IDs (or HTML IDs) and headings or slot text. Positions are physical canvas coordinates. IDs must be unique, positions finite. Missing child positions are laid out in a row.
 - `edges` accepts a JavaScript array of `{ from, to, label?, state? }` or the same array as JSON in the HTML attribute. Endpoints reference node IDs. Dangling, repeated directed pairs and self-connections are ignored. `state` can be `done` or `active`.
 - `label` names the canvas. `selected` is the reflected ID of the selected step. `ki-node-activate` reports `{ id }` when the user opens a step. Selection clears on Escape or a background click.
-- `editable` enables edits. `ki-change` reports proposed `{ nodes, edges }` snapshots. The host confirms an edit by applying the proposed graph to the properties. Canceling a pointer gesture restores the last confirmed graph. The component announces confirmed edits.
-- The canvas supports dragging, arrow-key panning from the canvas region, Ctrl/Meta+wheel, plus/minus, zoom buttons and fit-to-view. Enter or Space opens the focused step. Home and End reach the first and last step. Left/right follow incoming/outgoing connections and up/down traverse branches. The ordered list view offers the same step activation and shows every connection and status.
-- Shift+Arrow moves 16 pixels, dragging snaps to 8 pixels, and Delete removes a step or a selected connection. Add, move, connect, disconnect and delete are also menu actions. Linking by pointer begins at the output port.
+- `editable` enables edits. `ki-change` reports proposed `{ nodes, edges }` snapshots. The host confirms an edit by applying the proposed graph to the properties. Canceling a pointer gesture restores the last confirmed graph. Status and label updates can arrive during an edit. The canvas announces confirmed edits and keeps focus outside the workflow if the user has left it.
+- The canvas supports dragging, arrow-key panning from the canvas region, Ctrl/Meta+wheel, plus/minus, zoom buttons, two-finger pinch and fit-to-view. Pinch scales around the touch midpoint between 50% and 200%. Enter or Space opens the focused step. Home and End reach the first and last step. Left/right follow incoming/outgoing connections and up/down traverse branches. The ordered list view offers the same step activation and shows every connection and status. If the host removes the focused step, focus goes to the next step, the previous step, or the view toggle.
+- Shift+Arrow moves 16 pixels, dragging snaps to 8 pixels, and Delete removes a step or a selected connection. Add, move, connect, disconnect and delete are also menu actions. Linking by pointer begins at the output port and finishes on a visible target inside the canvas.
 - The optional `action` slot lets an application supply its Run control. The graph has no execution behavior.
-- Guarded renderers accept read-only workflows with declarative node children and edges. The edit flag and edit event are excluded from the guarded catalog. Localization uses documented label props, including editable actions and a live confirmation label.
+- Guarded renderers accept read-only workflows with declarative node children and edges. The default slot accepts only steps with unique graph-local IDs. The edge JSON uses only from, to, label and state and links distinct steps in that slot without duplicate directed links. The edit flag and edit event are excluded from the guarded catalog. Localization uses documented label props, including editable actions and a live confirmation label.
 
 ## Derived from
 
-| Part | Source | |
+| Part | Source |
 | --- | --- |
-| Canvas border, corner and dot grid | Card shell, base surface and outline ramp |
-| Zoom and editing controls | Toolbar surface, quaternary button and icon button |
-| Edit actions | Anchored menu, menu item and menu group |
+| Canvas surface, border and corner | `ki-card` surface and outlined border, with the semantic outline ramp for the grid |
+| Zoom and editing controls | Inline `ki-toolbar`, quaternary `ki-button` and `ki-icon-button`, with `ki-tooltip` for icon-only actions |
+| Edit actions | `ki-menu`, `ki-menu-item` and `ki-menu-group` |
 | Graph step and ports | ki-workflow-node |
-| Edges and edge label | Control outline, active link ink, and badge label surface |
-| Ordered steps and connections | List and list-item hierarchy |
+| Edges and edge label | Control outline and active connection ink, with the `ki-badge` label scale on a card surface |
+| Ordered steps and connections | `ki-list` and `ki-list-item` hierarchy and selected state, on the `ki-button` small control scale |
 
 ## API decisions
 

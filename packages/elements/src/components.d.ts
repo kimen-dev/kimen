@@ -5226,14 +5226,14 @@ export namespace Components {
           * Registered Kimen icon name for the step type.
           * @default 'square'
          */
-        "icon": string;
+        "iconName": string;
         /**
           * Default text for status running.
           * @default 'Running'
          */
         "runningLabel": string;
         /**
-          * Applies the selected step tint.
+          * Marks this step as selected.
           * @default false
          */
         "selected": boolean;
@@ -13127,14 +13127,14 @@ declare namespace LocalJSX {
           * Registered Kimen icon name for the step type.
           * @default 'square'
          */
-        "icon"?: string;
+        "iconName"?: string;
         /**
           * Default text for status running.
           * @default 'Running'
          */
         "runningLabel"?: string;
         /**
-          * Applies the selected step tint.
+          * Marks this step as selected.
           * @default false
          */
         "selected"?: boolean;
@@ -14176,7 +14176,7 @@ declare namespace LocalJSX {
         "heading": string;
         "status": KiWorkflowNodeStatus;
         "statusText": string;
-        "icon": string;
+        "iconName": string;
         "x": number;
         "y": number;
         "selected": boolean;

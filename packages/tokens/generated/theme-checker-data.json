@@ -3610,6 +3610,7 @@
     ["workflow-node-radius",10,"px"],
     ["workflow-node-selected-bg",9],
     ["workflow-node-selected-fg",9],
+    ["workflow-node-selected-marker-width",10,"px"],
     ["workflow-node-size-unit",10,"rem"]
   ],
   "onmars": {
@@ -5782,11 +5783,12 @@
       ["video-play-shadow","0var(--ki-shadow-distance-1)var(--ki-shadow-distance-1)var(--ki-shadow-spread-1)var(--ki-elevation-shadow),0var(--ki-shadow-distance-2)var(--ki-shadow-distance-2)var(--ki-shadow-spread-2)var(--ki-elevation-shadow),0var(--ki-shadow-distance-3)var(--ki-shadow-distance-3)var(--ki-shadow-spread-3)var(--ki-elevation-shadow),0var(--ki-shadow-distance-4)var(--ki-shadow-distance-4)var(--ki-shadow-spread-4)var(--ki-elevation-shadow),0var(--ki-shadow-distance-5)var(--ki-shadow-distance-5)var(--ki-shadow-spread-5)var(--ki-elevation-shadow),0var(--ki-shadow-distance-6)var(--ki-shadow-distance-6)var(--ki-shadow-spread-6)var(--ki-elevation-shadow),var(--ki-shadow-inner-primary-default)"],
       ["video-focus-ring-width","var(--ki-focus-ring-width)"],
       ["video-focus-ring-offset","var(--ki-focus-ring-offset)"],
-      ["workflow-node-radius","var(--ki-button-md-radius)"],
+      ["workflow-node-radius","var(--ki-radius-component-xl)"],
+      ["workflow-node-selected-marker-width","var(--ki-size-border-medium)"],
       ["workflow-node-port-ring","var(--ki-status-ring-width)"],
       ["workflow-node-port-size","var(--ki-button-md-radius)"],
       ["workflow-node-size-unit","var(--ki-button-md-height)"],
-      ["workflow-canvas-radius","var(--ki-card-radius)"],
+      ["workflow-canvas-radius","var(--ki-radius-component-xl)"],
       ["workflow-grid-gap","var(--ki-space-3xl)"],
       ["workflow-grid-dot","var(--ki-size-border-hairline)"],
       ["workflow-edge-width","var(--ki-size-border-thin)"],

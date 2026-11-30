@@ -980,4 +980,9 @@
   --ki-video-play-fg:var(--ki-text-primary-on-primary);
   --ki-video-play-border-color:var(--ki-outline-none);
   --ki-video-play-shadow:0 0 #0000;
+  --ki-workflow-node-border:var(--ki-outline-med-em);
+  --ki-workflow-node-radius:var(--ki-button-md-radius);
+  --ki-workflow-canvas-bg:var(--ki-surface-base);
+  --ki-workflow-canvas-border:var(--ki-card-border-color);
+  --ki-workflow-canvas-radius:var(--ki-card-radius);
 }

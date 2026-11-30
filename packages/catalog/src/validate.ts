@@ -40,6 +40,7 @@ import {
 } from './primitives.js';
 import { sourceTags } from './source-reference.js';
 import { isUrlProp, urlViolation } from './url-policy.js';
+import { checkWorkflow } from './workflow.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
 /** One prop constraint, exactly as narrow as the manifest documents. */
@@ -1022,6 +1023,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
   }
   if (entry !== undefined) {
     checkRequiredProps(node, entry, path, issues);
+    if (node.component === 'ki-workflow') checkWorkflow(node, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
     }

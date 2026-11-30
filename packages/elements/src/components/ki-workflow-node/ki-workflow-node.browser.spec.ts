@@ -1,7 +1,7 @@
 // @spec:242-ki-workflow-node
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-workflow-node.js';
@@ -46,6 +46,10 @@ it('S2 presents explicit status text with decorative ports and status icon', asy
   expect(node.shadowRoot?.querySelector('[part="output-port"]')?.getAttribute('aria-hidden')).toBe(
     'true',
   );
+  const browser = commands as unknown as {
+    ariaSnapshot(selector: string): Promise<string>;
+  };
+  expect(await browser.ariaSnapshot('ki-workflow-node')).toContain('Done in 1.2 seconds');
   await expectAccessible(fixture);
 });
 
@@ -59,4 +63,25 @@ it('S3 applies the selected step token override', async () => {
       return card && getComputedStyle(card).backgroundColor;
     })
     .toBe('rgb(220, 207, 240)');
+});
+
+it('S1 uses the registered icon named by the icon-name attribute', async () => {
+  const node = mount('done');
+  node.setAttribute('icon-name', 'circle-check');
+  await expect
+    .poll(() => node.shadowRoot?.querySelector<HTMLKiIconElement>('.type-row ki-icon')?.name)
+    .toBe('circle-check');
+});
+
+it('uses the flat card surface and the onmars card corner', async () => {
+  const node = mount('done');
+  await expect
+    .poll(() => {
+      const card = node.shadowRoot?.querySelector('[part="card"]');
+      return card && getComputedStyle(card).borderStartStartRadius;
+    })
+    .toBe('14px');
+  const card = node.shadowRoot?.querySelector('[part="card"]');
+  if (!card) throw new Error('Step card did not render');
+  expect(getComputedStyle(card).boxShadow).toBe('none');
 });

@@ -66,3 +66,8 @@ export function snap({ x, y }: Point): Point {
   const step = GRID / 2;
   return { x: Math.round(x / step) * step, y: Math.round(y / step) * step };
 }
+
+export function pinchView(view: View, before: Point, after: Point, factor: number): View {
+  const zoomed = zoomAt(view, before, factor);
+  return { ...zoomed, x: zoomed.x + after.x - before.x, y: zoomed.y + after.y - before.y };
+}

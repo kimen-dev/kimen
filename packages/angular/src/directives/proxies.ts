@@ -2691,14 +2691,14 @@ export declare interface KiWorkflow extends Components.KiWorkflow {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiWorkflowNode,
-  inputs: ['doneLabel', 'failedLabel', 'heading', 'icon', 'runningLabel', 'selected', 'status', 'statusText', 'stepId', 'type', 'waitingLabel', 'x', 'y']
+  inputs: ['doneLabel', 'failedLabel', 'heading', 'iconName', 'runningLabel', 'selected', 'status', 'statusText', 'stepId', 'type', 'waitingLabel', 'x', 'y']
 })
 @Component({
   selector: 'ki-workflow-node',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['doneLabel', 'failedLabel', 'heading', 'icon', 'runningLabel', 'selected', 'status', 'statusText', 'stepId', 'type', 'waitingLabel', 'x', 'y'],
+  inputs: ['doneLabel', 'failedLabel', 'heading', 'iconName', 'runningLabel', 'selected', 'status', 'statusText', 'stepId', 'type', 'waitingLabel', 'x', 'y'],
 })
 export class KiWorkflowNode {
   protected el: HTMLKiWorkflowNodeElement;

@@ -14,9 +14,8 @@
   position: relative;
   box-sizing: border-box;
   display: grid;
-  gap: var(--ki-layout-spacing-xxs);
-  padding-block: var(--ki-layout-spacing-md);
-  padding-inline: var(--ki-layout-spacing-xl);
+  gap: var(--ki-layout-spacing-xs);
+  padding: var(--ki-card-body-padding);
   border: var(--ki-outline-hairline-width) solid var(--ki-workflow-node-border);
   border-radius: var(--ki-workflow-node-radius);
   background-color: var(--ki-workflow-node-bg);
@@ -30,6 +29,16 @@
   color: var(--ki-workflow-node-selected-fg);
 }
 
+:host([selected]) [part="card"]::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--ki-layout-spacing-md);
+  inset-inline-start: var(--ki-layout-spacing-xs);
+  inline-size: var(--ki-workflow-node-selected-marker-width);
+  background-color: var(--ki-workflow-node-selected-fg);
+  pointer-events: none;
+}
+
 [part="heading"],
 [part="type"] {
   text-align: start;
@@ -38,8 +47,7 @@
 
 [part="type"] {
   font-size: var(--ki-typography-size-caption-1);
-  letter-spacing: var(--ki-typography-letter-spacing-spaced-out);
-  text-transform: uppercase;
+  color: var(--ki-text-med-em);
 }
 
 .type-row,
@@ -54,7 +62,7 @@
   font-size: var(--ki-button-xs-font-size);
 }
 
-:host([selected]) :is([part="status"], [part="type"]) {
+:host([selected]) [part="type"] {
   color: var(--ki-workflow-node-selected-fg);
 }
 
@@ -75,12 +83,20 @@ ki-icon {
   flex: none;
 }
 
-[data-status="done"] ki-icon {
-  color: var(--ki-text-success-high-em);
+[part="status"][data-status] {
+  justify-self: start;
+  padding-inline: var(--ki-badge-sm-padding-inline);
+  border-radius: var(--ki-badge-sm-radius);
+}
+
+[data-status="done"] {
+  color: var(--ki-badge-success-fg);
+  background-color: var(--ki-badge-success-bg);
 }
 
 [data-status="failed"] {
-  color: var(--ki-text-danger-high-em);
+  color: var(--ki-badge-danger-fg);
+  background-color: var(--ki-badge-danger-bg);
 }
 
 [part$="-port"] {
@@ -119,6 +135,16 @@ ki-icon {
   cursor: crosshair;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  [part="card"] {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      border-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+}
+
 :host([data-editable]) [part="output-port"]::before {
   content: "";
   position: absolute;
@@ -136,5 +162,5 @@ ki-icon {
 }
 
 :host([data-editable]) [part="output-port"]:hover {
-  border-color: var(--ki-text-primary-high-em);
+  border-color: var(--ki-outline-strong);
 }

@@ -1,0 +1,12 @@
+{
+  "ki": {
+    "workflow-node": {
+      "border": {
+        "$value": "{ki.outline.med-em}"
+      },
+      "radius": {
+        "$value": "{ki.button.md.radius}"
+      }
+    }
+  }
+}

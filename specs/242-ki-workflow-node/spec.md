@@ -8,17 +8,17 @@ Use `step-id` (or native `id`), `type`, `heading`, `status`, `status-text`, `ico
 
 ## Derived from
 
-| Part | Source | |
+| Part | Source |
 | --- | --- |
-| Card surface, border and spacing | ki-card |
-| Card corner and type glyph scale | ki-button md corner and xs icon |
-| Selected card | ki-list-item selected tint and ink | |
-| Input and output ports | Circular ki-status mark and control outline |
-| Status | ki-status text, success icon and running ki-spinner | |
+| Card surface, border, corner and padding | `ki-card` surface scale |
+| Type glyph | `ki-icon` at the `ki-button` xs icon scale |
+| Selected card | `ki-list-item` selected tint and ink with an inset start marker |
+| Input and output ports | Circular `ki-status` mark and control outline |
+| Status | `ki-status` text, `ki-badge` tone, success icon and running `ki-spinner` |
 
 ## API decisions
 
-The HTML heading uses `heading` to avoid the native `title` tooltip. The graph's JavaScript node record retains `title`. The workflow reads declarative step data and projects its own interactive cards, so the authored example also reads as static markup before registration.
+The HTML heading uses `heading` to avoid the native `title` tooltip. The graph's JavaScript node record retains `title`. The element uses `icon-name` for the glyph, leaving `icon` as the JavaScript graph field. This avoids a collision with the boolean `icon` attribute on `ki-note`. The workflow reads declarative step data and projects its own interactive cards, so the authored example also reads as static markup before registration.
 
 ## Scenario Family Coverage
 
