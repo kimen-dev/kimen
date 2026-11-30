@@ -93,10 +93,14 @@ export class KiReasoning {
 
     return [
       <details
-        open={this.open}
         onToggle={this.handleToggle}
         ref={(details) => {
-          if (details instanceof HTMLDetailsElement) this.details = details;
+          // Only a new element takes the property; a later render never
+          // rewrites a native toggle with a stale value.
+          if (details instanceof HTMLDetailsElement && details !== this.details) {
+            this.details = details;
+            details.open = this.open;
+          }
         }}
       >
         <summary part="summary" tabIndex={0}>

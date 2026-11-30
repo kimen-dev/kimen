@@ -88,6 +88,15 @@
   white-space: nowrap;
 }
 
+[part="title"].authored {
+  overflow: visible;
+  background-color: transparent;
+}
+
+.authored slot::slotted(ki-step) {
+  display: block;
+}
+
 [data-state="current"] [part="title"] {
   font-weight: var(--ki-typography-weight-body-semibold);
 }
@@ -104,6 +113,7 @@ a[part="title"],
 }
 
 a[part="title"] {
+  display: block;
   align-content: center;
 }
 

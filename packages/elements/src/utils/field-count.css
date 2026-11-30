@@ -37,7 +37,7 @@
   font-weight: var(--ki-typography-weight-body-semibold);
 }
 
-.count-announcement {
+.visually-hidden {
   position: absolute;
   inline-size: var(--ki-typography-visually-hidden-size);
   block-size: var(--ki-typography-visually-hidden-size);

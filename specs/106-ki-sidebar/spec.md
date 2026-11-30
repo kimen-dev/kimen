@@ -8,6 +8,8 @@ navigation for a few sections and mobile navigation or a drawer on small screens
 
 ## Behavior contract
 
+**2026-11-30** — A direct `a[href]` in the default slot supplies the native destination. Anchor-child navigation has no form participation.
+
 ```gherkin
 Feature: Sidebar navigation for grouped application sections
   The sidebar presents routes and account access in a full navigation panel or icon rail.
@@ -126,17 +128,44 @@ Feature: Sidebar navigation for grouped application sections
       | mode     |
       | expanded |
       | rail     |
+
+  # S17
+  Scenario: Use a native destination before and after registration
+    Given a sidebar row with a native destination in its default content
+    When the page becomes interactive
+    Then the same link remains available with its authored destination
+    And the row creates no second navigation control
+
+  # S18
+  Scenario: Reach the native destination by keyboard
+    Given a sidebar row with a native destination
+    When the user tabs through the navigation
+    Then the native link is the row's only tab stop
+    And focus moves to the next control on the following Tab
+
+  # S19
+  Scenario: Expose the native destination to assistive technology
+    Given a sidebar row with a named native destination
+    When the user explores the row with assistive technology
+    Then the destination is announced as a link with its authored name
+    And the link exposes its own current-page marker
+
+  # S20
+  Scenario: Style the native and attribute destinations consistently
+    Given a sidebar with native and attribute destinations
+    When the theme styles the rows
+    Then both modes use the same token-backed resting and interaction styles
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S10, S13, S14 | |
-| Keyboard path | S4, S5 | |
-| Assistive-tech outcome | S3, S5, S6 | |
+| Core behavior | S1, S2, S10, S13, S14, S17 | |
+| Keyboard path | S4, S5, S18 | |
+| Assistive-tech outcome | S3, S5, S6, S19 | |
 | Form participation | — | Sidebar navigation supplies no form value, and the collapse control is a non-submit button. |
-| Theming | S7, S8, S9, S11, S12, S14, S15, S16 | |
+| Theming | S7, S8, S9, S11, S12, S14, S15, S16, S20 | |
 
 ## Requirements
 

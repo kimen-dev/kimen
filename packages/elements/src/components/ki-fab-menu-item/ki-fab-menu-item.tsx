@@ -1,4 +1,5 @@
-import { Component, Element, Event, type EventEmitter, h, Prop } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+import { anchorChild, observeAnchorChildren } from '../../utils/anchor-child';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -13,7 +14,10 @@ import { fabMenuActionValue } from '../ki-fab-menu/ki-fab-menu.actions';
  *
  * @whenToUse as a direct child of ki-fab-menu, with a short, visible action label.
  * @whenNotToUse for a standalone action, a form control, or a container of interactive content.
- * @slot - The visible action label.
+ * For static pages, search engines and agents, put a direct `<a href="/events/new">New event</a>`
+ * in the label slot. It is a native link before registration. Inside the
+ * registered menu it receives menuitem semantics and arrow-key focus.
+ * @slot - The visible action label or a direct native anchor.
  * @part control - The native action button or link.
  * @part icon - The decorative glyph next to the label.
  */
@@ -25,7 +29,8 @@ export class KiFabMenuItem {
   @Prop() iconName?: string;
 
   /**
-   * A nonempty destination renders a native link and preserves relative URL resolution.
+   * A nonempty destination renders a native link after registration. A
+   * direct author anchor takes precedence and keeps its own attributes.
    * @format url
    */
   @Prop() href?: string;
@@ -39,6 +44,46 @@ export class KiFabMenuItem {
   /** Local command selection for a direct action binding. Links use native navigation. */
   @Event({ eventName: 'ki-select', bubbles: false, composed: false, cancelable: false })
   selected!: EventEmitter<KiFabMenuSelectDetail>;
+
+  @State() private anchor: HTMLAnchorElement | undefined;
+
+  private observer?: MutationObserver;
+  private restoreAnchor: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.observer = observeAnchorChildren(this.host, this.syncAnchor);
+  }
+
+  disconnectedCallback(): void {
+    this.observer?.disconnect();
+    this.restoreAnchor?.();
+    this.anchor = undefined;
+  }
+
+  private readonly syncAnchor = (): void => {
+    const anchor = anchorChild(this.host);
+    if (anchor === this.anchor) return;
+    this.restoreAnchor?.();
+    this.anchor = anchor;
+    if (!anchor) return;
+
+    const attributes = { role: 'menuitem', tabindex: '-1' };
+    const previous = Object.entries(attributes).map(([name, value]) => {
+      const original = anchor.getAttribute(name);
+      anchor.setAttribute(name, value);
+      return { name, original, value };
+    });
+    anchor.addEventListener('keydown', this.onLinkKeyDown);
+    this.restoreAnchor = () => {
+      anchor.removeEventListener('keydown', this.onLinkKeyDown);
+      for (const { name, original, value } of previous) {
+        if (anchor.getAttribute(name) !== value) continue;
+        if (original === null) anchor.removeAttribute(name);
+        else anchor.setAttribute(name, original);
+      }
+      this.restoreAnchor = undefined;
+    };
+  };
 
   private readonly onCommandClick = (event: MouseEvent): void => {
     if (!event.defaultPrevented) {
@@ -57,8 +102,19 @@ export class KiFabMenuItem {
   render() {
     const href = this.href?.trim();
     const attributes = { part: 'control', role: 'menuitem', tabIndex: -1 };
+    const icon = this.iconName && (
+      <ki-icon key="icon" part="icon" name={this.iconName} aria-hidden="true" />
+    );
+    if (this.anchor) {
+      return (
+        <div class={{ authored: true, 'has-icon': Boolean(this.iconName) }}>
+          {icon}
+          <slot />
+        </div>
+      );
+    }
     const content = [
-      this.iconName && <ki-icon key="icon" part="icon" name={this.iconName} aria-hidden="true" />,
+      icon,
       <span key="label" class="label">
         <slot />
       </span>,

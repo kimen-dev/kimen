@@ -67,7 +67,8 @@
 
 label {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  inline-size: fit-content;
   align-items: center;
   gap: var(--_ki-radio-gap);
   min-block-size: var(--_ki-radio-min-target);

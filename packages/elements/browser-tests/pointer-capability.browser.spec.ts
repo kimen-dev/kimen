@@ -216,30 +216,58 @@ function isHoverable(element: HTMLElement): boolean {
   return rect.width > 0 && rect.height > 0;
 }
 
+function splitSelectorList(selectorList: string): string[] {
+  const selectors: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < selectorList.length; index += 1) {
+    const character = selectorList[index];
+    if (character === '(') {
+      depth += 1;
+    } else if (character === ')') {
+      depth -= 1;
+    } else if (character === ',' && depth === 0) {
+      selectors.push(selectorList.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  selectors.push(selectorList.slice(start).trim());
+  return selectors;
+}
+
 /**
  * The elements a hover rule waits for. `:host(…:hover…)` names the host
- * itself; every other form in this library keys off a shadow part, so the part
- * name reaches it.
+ * itself. Slotted rules use assigned light DOM elements, and part selectors
+ * use the named shadow elements.
  */
-function hoverSubjects(host: HTMLElement, rule: StyleRule): HTMLElement[] {
+function hoverSubjects(host: HTMLElement, rule: StyleRule): Set<HTMLElement> {
   const shadow = host.shadowRoot;
   if (shadow === null) {
-    return [];
+    return new Set();
   }
-  // A rule rooted at :host fires when the pointer rests anywhere on the host,
-  // so the host is the element to hover — regardless of which inner part the
-  // rule then paints. Checked before the [part] extraction: hovering the
-  // painted part instead asks vitest-browser to build a selector for a shadow
-  // element it cannot always express (ki-card's media variant crashes it),
-  // for a hover the host would have received anyway.
-  if (rule.selector.startsWith(':host')) {
-    return [host];
-  }
-  const parts = [...rule.selector.matchAll(/\[part="([^"]+)"\]/gu)].map((match) => match[1] ?? '');
-  if (parts.length > 0) {
-    return parts.flatMap((part) => [...shadow.querySelectorAll<HTMLElement>(`[part~="${part}"]`)]);
-  }
-  return [...shadow.querySelectorAll<HTMLElement>(rule.selector.replaceAll(':hover', ''))];
+  return new Set(
+    splitSelectorList(rule.selector)
+      .filter((selector) => selector.includes(':hover'))
+      .flatMap((selector) => {
+        // Hover the host directly for :host rules. Vitest cannot always build
+        // a locator for the shadow part that the rule paints (e.g. ki-card media).
+        if (selector.startsWith(':host')) {
+          return [host];
+        }
+        if (selector.includes('::slotted(')) {
+          return [...shadow.querySelectorAll('slot')].flatMap(
+            (slot) => slot.assignedElements({ flatten: true }) as HTMLElement[],
+          );
+        }
+        const parts = [...selector.matchAll(/\[part="([^"]+)"\]/gu)].map((match) => match[1] ?? '');
+        if (parts.length > 0) {
+          return parts.flatMap((part) => [
+            ...shadow.querySelectorAll<HTMLElement>(`[part~="${part}"]`),
+          ]);
+        }
+        return [...shadow.querySelectorAll<HTMLElement>(selector.replaceAll(':hover', ''))];
+      }),
+  );
 }
 
 const PAINTED_PROPERTIES = [
@@ -297,8 +325,10 @@ function measurementPlan(gallery: HTMLElement): {
     for (const host of hosts.slice(0, HOSTS_PER_TAG)) {
       for (const rule of hoverRulesOf(host)) {
         rules.push(rule);
-        for (const subject of hoverSubjects(host, rule).filter(isHoverable)) {
-          subjects.set(subject, `${rule.owner} { ${rule.selector} }`);
+        for (const subject of hoverSubjects(host, rule)) {
+          if (isHoverable(subject)) {
+            subjects.set(subject, `${rule.owner} { ${rule.selector} }`);
+          }
         }
       }
     }

@@ -169,13 +169,26 @@ Feature: Check Kimen theme CSS
     Given an onmars stylesheet sizes a touch row with a height that aliases a target size
     When the author checks it as onmars
     Then the checker does not warn about that height
+
+  # S20
+  Scenario: A unitless line height gets a length fix that preserves row sizing
+    Given a theme sets paired and unpaired line-height tokens to "1.5"
+    When the author checks the stylesheet
+    Then the checker explains that components use line-height lengths to size rows
+    And it suggests multiplying the paired size token by "1.5" or using a rem length when there is no pair
+
+  # S21
+  Scenario: Unitless letter spacing gets a font-relative fix
+    Given a theme sets "--ki-font-letter-spacing-spaced-out" to "0.02"
+    When the author checks the stylesheet
+    Then the checker reports an error and suggests "0.02em"
 ```
 
 ### Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21 | |
 | Keyboard path | | This tool has no component interaction. |
 | Assistive-tech outcome | | This tool has no rendered surface. |
 | Form participation | | This tool has no form control. |
@@ -209,3 +222,11 @@ A height that aliases a target size (`--ki-size-target-*`, such as the 44px
 touch row minimum) is a touch target, not a control height, so the onmars
 control height rule ignores it (S19). A 44px height that does not alias a
 target size is still reported.
+
+## Amendment, 2026-11-30
+
+Kimen uses line-height lengths for text and row sizing. For a nonzero bare
+number, the checker suggests multiplying the paired font-size token in
+`calc()`, with a `rem` example when no public pair exists (S20). Other
+dimension fixes follow the token's default unit when available, including
+`em` for letter spacing (S21). Bare zero still gets `0px` (S2).

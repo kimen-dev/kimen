@@ -1,0 +1,16 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-copy-button/attributes/variant": "08708538a66a783ffe6986dae4e85c3991d10d60537993f5d5b4b2ba60d49616",
+    "/packages/@kimen~1elements/components/ki-copy-button/properties/variant": "08708538a66a783ffe6986dae4e85c3991d10d60537993f5d5b4b2ba60d49616"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "The default copy-button variant changes from ghost to quaternary. Set variant=ghost to retain the previous appearance.",
+  "release": "major",
+  "schemaVersion": 2
+}

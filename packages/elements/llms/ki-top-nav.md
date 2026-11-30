@@ -27,7 +27,7 @@ the header. Import `@kimen/elements/icons/bell` for the notification glyph.
   <a slot="brand" href="/">Kimen</a>
   <a href="/overview" aria-current="page">Overview</a>
   <a href="/projects">Projects</a>
-  <ki-icon-button slot="actions" variant="ghost" label="Notifications, 3 unread">
+  <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
     <ki-icon name="bell"></ki-icon>
     <ki-counter slot="counter" value="3"></ki-counter>
   </ki-icon-button>
@@ -51,7 +51,7 @@ edge of their available space.
   <a href="/guide" aria-current="page">Guide</a>
   <a href="/components">Components</a>
   <a href="/tokens">Tokens</a>
-  <ki-icon-button slot="actions" label="Search" variant="ghost">
+  <ki-icon-button slot="actions" label="Search" variant="quaternary">
     <ki-icon name="search"></ki-icon>
   </ki-icon-button>
 </ki-top-nav>
@@ -187,6 +187,7 @@ None.
 - `--ki-top-nav-padding-inline`: Padding at the inline edges of both bars. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-top-nav-sticky-padding-block-start`: Start inset that balances the sticky bar border. Default: onmars `var(--ki-layout-border-width)`, material3 `var(--ki-layout-spacing-zero)`.
 - `--ki-top-nav-trigger-radius`: Corner radius of the navigation and overflow menu trigger. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-layout-menu-radius-sm)`.
+- `--ki-top-nav-wrap-padding-block-end`: Padding below the wrapped links row. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-line-height-heading-2`: semantic dimension for typography line height heading 2. Default: `var(--ki-font-line-height-heading-2)`.

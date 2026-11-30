@@ -271,13 +271,14 @@ it('S10 puts the sparkles at the logical start in RTL', async () => {
 });
 
 it('S11 preserves the outlines of the mark and panel in forced colors', async (context) => {
-  const result = await browserCommands.emulateForcedColors('active');
+  const label = mountLabel(explanation);
+  await expect.element(trigger()).toBeVisible();
   try {
+    const result = await browserCommands.emulateForcedColors('active');
     if (result === false) {
       expect(isChromium).toBe(false);
       context.skip('this engine cannot emulate a forced palette');
     }
-    const label = mountLabel(explanation);
     await trigger().click();
     await expect.element(dialog()).toBeVisible();
     const witness = document.createElement('span');
@@ -301,9 +302,10 @@ it('S11 preserves the outlines of the mark and panel in forced colors', async (c
 });
 
 it('S12 opens without animation under reduced motion', async () => {
-  await browserCommands.emulateReducedMotion('reduce');
+  const label = mountLabel(explanation);
+  await expect.element(trigger()).toBeVisible();
   try {
-    const label = mountLabel(explanation);
+    await browserCommands.emulateReducedMotion('reduce');
     await trigger().click();
 
     await expect.element(dialog()).toBeVisible();
@@ -350,9 +352,10 @@ it('S15 paints the same hover layer as the filled secondary button', async (test
     test.skip('The primary pointer does not support hover');
   const label = mountLabel(explanation);
   const reference = mountReferenceButton();
-  await browserCommands.emulateReducedMotion('reduce');
+  await expect.element(reference).toBeVisible();
+  await expect.element(trigger()).toBeVisible();
   try {
-    await expect.element(trigger()).toBeVisible();
+    await browserCommands.emulateReducedMotion('reduce');
     const mark = part(label, 'label');
     const rest = getComputedStyle(mark).backgroundImage;
     await reference.hover();
@@ -371,12 +374,20 @@ it.each(['no-preference', 'reduce'] as const)(
   async (motion) => {
     const label = mountLabel(explanation);
     const reference = mountReferenceButton();
-    await browserCommands.emulateReducedMotion(motion);
+    await expect.element(reference).toBeVisible();
+    await expect.element(trigger()).toBeVisible();
+    const button = reference.element();
+    const disclosure = trigger().element();
+    const durations = () =>
+      [button, disclosure].map((control) => getComputedStyle(control).transitionDuration);
+    // Prime the style resolvers before WebKit processes the preference change.
+    durations();
     try {
-      await expect.element(reference).toBeVisible();
-      await expect.element(trigger()).toBeVisible();
+      await browserCommands.emulateReducedMotion(motion);
+      await expect
+        .poll(() => durations().every((duration) => duration === '0s'))
+        .toBe(motion === 'reduce');
       await browserCommands.setMousePressed('ki-button [part="button"]');
-      const button = reference.element();
       await expect
         .poll(() => getComputedStyle(button).transform)
         .toBe(motion === 'reduce' ? 'none' : 'matrix(0.98, 0, 0, 0.98, 0, 0)');
@@ -385,7 +396,6 @@ it.each(['no-preference', 'reduce'] as const)(
       expect(backgroundImage).toContain('linear-gradient');
       await browserCommands.setMousePressed(null);
       await browserCommands.setMousePressed('ki-ai-label [part="trigger"]');
-      const disclosure = trigger().element();
       expect(disclosure.matches(':active')).toBe(true);
       expect(stateLayer(part(label, 'label'))).toBe(backgroundImage);
       await expect.poll(() => getComputedStyle(disclosure).transform).toBe(transform);

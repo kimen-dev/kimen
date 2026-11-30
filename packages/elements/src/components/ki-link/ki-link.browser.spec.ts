@@ -1,6 +1,7 @@
 // @spec:070-ki-link
 import tokensCss from '@kimen/tokens/css?raw';
 import pageCss from '@kimen/tokens/css/base?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, server, userEvent } from 'vitest/browser';
 
@@ -13,13 +14,25 @@ const styles = document.createElement('style');
 const fixture = document.createElement('main');
 const media = commands as unknown as {
   emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
+  emulateContrast: (mode: 'more' | null) => Promise<boolean>;
+  emulateForcedColors: (mode: 'active' | null) => Promise<void>;
+};
+const nativeLinkCommands = commands as unknown as {
+  ariaSnapshot: (selector: string) => Promise<string>;
+  followScriptFreeLink: () => Promise<{
+    registered: boolean;
+    color: string;
+    underline: string;
+    thickness: string;
+    offset: string;
+  }>;
 };
 
 beforeAll(() => {
   defineCustomElement();
   defineIcon();
   // Give the entire text run the same typeface and canvas as a consumer page.
-  styles.textContent = `${tokensCss}\n${pageCss}`;
+  styles.textContent = `${tokensCss}\n${material3Css}\n${pageCss}`;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -287,3 +300,213 @@ it.each([
     }
   },
 );
+
+it('S13 follows a styled native link with JavaScript disabled', async () => {
+  expect(await nativeLinkCommands.followScriptFreeLink()).toEqual({
+    registered: false,
+    color: 'rgb(10, 20, 30)',
+    underline: 'underline',
+    thickness: '2px',
+    offset: '3px',
+  });
+});
+
+it('S14 follows the authored destination with only the authored attributes and content', async () => {
+  fixture.innerHTML = `<ki-link href="#wrong" target="other" rel="alternate" download="wrong" external external-label="Wrong announcement">
+    <a href="#native-catalog" target="_self" rel="help">Catalog <strong>contract</strong><span aria-hidden="true"> &#8599;</span></a>
+    <span slot="end">Wrong trailing content</span>
+  </ki-link><section id="native-catalog">Catalog</section>`;
+  const host = fixture.querySelector('ki-link');
+  const native = fixture.querySelector('ki-link > a');
+  await expect.poll(() => native?.assignedSlot).toBeInstanceOf(HTMLSlotElement);
+  expect(native?.assignedSlot?.getRootNode()).toBe(host?.shadowRoot);
+  expect(host?.shadowRoot?.querySelector('a, [name="end"], svg')).toBeNull();
+  expect(native?.getAttribute('target')).toBe('_self');
+  expect(native?.getAttribute('rel')).toBe('help');
+  expect(native?.hasAttribute('download')).toBe(false);
+  expect(Array.from(document.links)).toContain(native);
+
+  const url = location.href;
+  try {
+    await page.getByRole('link', { name: 'Catalog contract', exact: true }).click();
+    await expect.poll(() => location.hash).toBe('#native-catalog');
+  } finally {
+    history.replaceState(history.state, '', url);
+  }
+});
+
+it('S15 gives the authored anchor one visible keyboard stop', async () => {
+  fixture.innerHTML = `<input aria-label="Before link">
+    <ki-link href="#wrong"><a href="#catalog">Catalog contract</a></ki-link>
+    <input aria-label="After link">`;
+  const native = fixture.querySelector('ki-link > a');
+  await expect.poll(() => native?.assignedSlot).toBeInstanceOf(HTMLSlotElement);
+  fixture.querySelector<HTMLInputElement>('[aria-label="Before link"]')?.focus();
+  const tab =
+    server.browser === 'webkit' && server.platform === 'darwin' ? '{Alt>}{Tab}{/Alt}' : '{Tab}';
+  await userEvent.keyboard(tab);
+  expect(document.activeElement).toBe(native);
+  expect(native?.matches(':focus-visible')).toBe(true);
+  await userEvent.keyboard(tab);
+  expect(document.activeElement).toBe(fixture.querySelector('[aria-label="After link"]'));
+});
+
+it.for(['light', 'dark', 'more contrast'])(
+  'S16 exposes one named native link and passes axe in %s',
+  async (mode, { skip }) => {
+    const root = document.documentElement;
+    const scheme = root.getAttribute('data-ki-color-scheme');
+    await media.emulateReducedMotion('reduce');
+    try {
+      root.setAttribute('data-ki-color-scheme', mode === 'dark' ? 'dark' : 'light');
+      if (mode === 'more contrast') {
+        if (!(await media.emulateContrast('more'))) skip('Browser cannot emulate prefers-contrast');
+        await expect.poll(() => matchMedia('(prefers-contrast: more)').matches).toBe(true);
+      }
+      fixture.innerHTML =
+        '<p>Read the <ki-link id="native-link" href="#wrong"><a href="/docs/catalog">Catalog <strong>contract</strong></a></ki-link>.</p>';
+      await expect
+        .poll(() => fixture.querySelector('a')?.assignedSlot)
+        .toBeInstanceOf(HTMLSlotElement);
+      const tree = await nativeLinkCommands.ariaSnapshot('#native-link');
+      expect(tree.match(/^\s*- link\b/gmu)).toHaveLength(1);
+      expect(tree).toContain('link "Catalog contract"');
+      await expect
+        .element(page.getByRole('link', { name: 'Catalog contract', exact: true }))
+        .toBeVisible();
+      await expectAccessible(fixture);
+    } finally {
+      if (scheme === null) root.removeAttribute('data-ki-color-scheme');
+      else root.setAttribute('data-ki-color-scheme', scheme);
+      await media.emulateContrast(null);
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
+
+function linkPaint(link: HTMLElement) {
+  const style = getComputedStyle(link);
+  return {
+    color: style.color,
+    background: style.backgroundColor,
+    fontWeight: style.fontWeight,
+    fontFamily: style.fontFamily,
+    underline: style.textDecorationLine,
+    thickness: style.textDecorationThickness,
+    offset: style.textUnderlineOffset,
+    outline: style.outlineStyle,
+    outlineColor: style.outlineColor,
+    outlineWidth: style.outlineWidth,
+    outlineOffset: style.outlineOffset,
+  };
+}
+
+it.for([
+  ['onmars', 'primary'],
+  ['onmars', 'neutral'],
+  ['material3', 'primary'],
+  ['material3', 'neutral'],
+] as const)('S17 matches attribute link paint in %j', async ([theme, variant], { skip }) => {
+  if (!matchMedia('(hover: hover)').matches)
+    skip('Browser reports no hover-capable primary pointer');
+  await media.emulateReducedMotion('reduce');
+  try {
+    fixture.innerHTML = `<div data-ki-theme="${theme}" style="--ki-link-hover-fg: rgb(24, 80, 112); --ki-link-neutral-hover-fg: rgb(24, 80, 112); --ki-link-font-weight: 650">
+      <input aria-label="Start">
+      <ki-link href="#catalog" variant="${variant}" underline="hover">Attribute link</ki-link>
+      <ki-link variant="${variant}" underline="hover"><a href="#catalog">Native link</a></ki-link>
+    </div>`;
+    const native = fixture.querySelector<HTMLAnchorElement>('ki-link > a');
+    if (!native) throw new Error('Missing authored anchor');
+    const internal = await anchor();
+    await expect.poll(() => native.assignedSlot).toBeInstanceOf(HTMLSlotElement);
+    const resting = linkPaint(internal);
+    expect(linkPaint(native)).toEqual(resting);
+    expect(resting.fontWeight).toBe('650');
+    expect(resting.underline).toBe('none');
+
+    await page.getByRole('link', { name: 'Attribute link' }).hover();
+    const hovered = linkPaint(internal);
+    expect(hovered.color).toBe('rgb(24, 80, 112)');
+    expect(hovered.underline).toBe('underline');
+    await page.getByRole('link', { name: 'Native link' }).hover();
+    expect(linkPaint(native)).toEqual(hovered);
+
+    await parkPointer();
+    fixture.querySelector('input')?.focus();
+    internal.focus();
+    const focused = linkPaint(internal);
+    expect(focused.outline).toBe('solid');
+    expect(Number.parseFloat(focused.outlineWidth)).toBeGreaterThan(0);
+    expect(focused.underline).toBe('underline');
+    native.focus();
+    expect(linkPaint(native)).toEqual(focused);
+
+    await media.emulateForcedColors('active');
+    if (server.browser === 'chromium') {
+      await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
+    }
+    if (matchMedia('(forced-colors: active)').matches) {
+      const themed = fixture.querySelector<HTMLElement>('[data-ki-theme]');
+      // Reveal the stylesheet's color choice rather than the UA's automatic
+      // LinkText substitution, which would mask a specificity regression.
+      themed?.style.setProperty('forced-color-adjust', 'none');
+      const linkText = document.createElement('span');
+      linkText.style.color = 'LinkText';
+      themed?.append(linkText);
+      const systemInk = getComputedStyle(linkText).color;
+      fixture.querySelector('input')?.focus();
+      await page.getByRole('link', { name: 'Attribute link' }).hover();
+      const forcedHover = linkPaint(internal);
+      expect(forcedHover.color).toBe(systemInk);
+      await page.getByRole('link', { name: 'Native link' }).hover();
+      expect(linkPaint(native)).toEqual(forcedHover);
+    }
+  } finally {
+    await media.emulateForcedColors(null);
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it('S18 switches when a direct child gains or loses href and when it is removed', async () => {
+  fixture.innerHTML = '<ki-link href="#attribute"><span>Attribute link</span></ki-link>';
+  const host = fixture.querySelector('ki-link');
+  const native = document.createElement('a');
+  native.textContent = 'Native link';
+  await anchor();
+  host?.append(native);
+  native.href = '#native';
+  const link = page.getByRole('link', { name: /Native link/u });
+  await expect.element(link).toBeVisible();
+  await expect.poll(() => host?.shadowRoot?.querySelector('a')).toBeNull();
+  native.removeAttribute('href');
+  await expect.poll(() => host?.shadowRoot?.querySelector('a')?.hash).toBe('#attribute');
+  native.href = '#native';
+  await expect.poll(() => host?.shadowRoot?.querySelector('a')).toBeNull();
+  native.remove();
+  await expect
+    .element(page.getByRole('link', { name: 'Attribute link', exact: true }))
+    .toBeVisible();
+  await anchor();
+});
+
+it('gives a ki-icon inside an authored anchor the same size and gap as the end slot', async () => {
+  await media.emulateReducedMotion('reduce');
+  try {
+    fixture.innerHTML = `<div style="--ki-link-icon-size: 20px; --ki-link-icon-gap: 6px">
+      <ki-link href="#catalog">Catalog <ki-icon slot="end" name="arrow-right"></ki-icon></ki-link>
+      <ki-link><a href="#catalog">Catalog <ki-icon name="arrow-right"></ki-icon></a></ki-link>
+    </div>`;
+    const authored = fixture.querySelector('ki-link > a > ki-icon');
+    const end = fixture.querySelector('ki-link > ki-icon');
+    const ink = (icon: typeof authored) => ({
+      width: icon?.shadowRoot?.querySelector('svg')?.getBoundingClientRect().width,
+      gap: icon && getComputedStyle(icon).marginInlineStart,
+      alignment: icon && getComputedStyle(icon).verticalAlign,
+    });
+    await expect.poll(() => ink(end)).toEqual({ width: 20, gap: '6px', alignment: 'middle' });
+    await expect.poll(() => ink(authored)).toEqual(ink(end));
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});

@@ -1,7 +1,13 @@
 import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
 import '../../../icons/minus.js';
-import { Component, Element, Event, Prop, State, Watch, h } from '@stencil/core';
+import { Component, Element, Event, Listen, Prop, State, Watch, h } from '@stencil/core';
+import {
+  defaultSlotAnchor,
+  isNativeAnchorCurrent,
+  isNativeAnchorFocusVisible,
+  watchDefaultSlotAnchor,
+} from '../../utils/default-slot-anchor';
 import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { CHILDREN_SLOT, itemChildren, rowReady } from '../ki-tree/ki-tree.dom';
 
@@ -12,11 +18,15 @@ interface EventEmitter<T> {
 /**
  * An item or expandable branch inside a ki-tree.
  *
+ * For static pages, use a direct native a[href] as the default-slot row
+ * label. It works before registration, owns its link attributes and receives
+ * the tree's keyboard focus. The host href only applies to the generated link.
+ *
  * @whenToUse label a file, category or destination in a hierarchy. Nest more
  * ki-tree-item children for a branch.
  * @whenNotToUse standalone controls, form checkboxes, or a row with other
  * interactive descendants.
- * @slot - The row label and directly nested ki-tree-item children.
+ * @slot - The row label or native destination, and directly nested ki-tree-item children.
  * @managedSlot children - Direct child items are projected into the branch group by ki-tree.
  * @part row - The painted and focus-highlighted item row.
  * @part disclosure - Leading hit area and direction indicator of a branch.
@@ -74,10 +84,51 @@ export class KiTreeItem {
   @Event({ eventName: 'ki-load', bubbles: true, composed: true, cancelable: false })
   kiLoad!: EventEmitter<{ item: HTMLKiTreeItemElement }>;
 
+  @State() private nativeLink = false;
+  @State() private nativeCurrent = false;
+  @State() private nativeFocusVisible = false;
+  private observer?: MutationObserver;
+  private disabledAnchor: { element: HTMLAnchorElement; previous: string | null } | undefined;
+
+  connectedCallback(): void {
+    this.observer = watchDefaultSlotAnchor(this.host, (anchor) => {
+      this.nativeLink = Boolean(anchor);
+      this.nativeCurrent = isNativeAnchorCurrent(anchor);
+      this.nativeFocusVisible = isNativeAnchorFocusVisible(anchor);
+      this.syncAnchorDisabled(anchor);
+    });
+  }
+
+  disconnectedCallback(): void {
+    this.observer?.disconnect();
+    this.syncAnchorDisabled(undefined);
+  }
+
+  @Watch('disabled')
+  private disabledChanged(): void {
+    this.syncAnchorDisabled(defaultSlotAnchor(this.host.children));
+  }
+
+  private syncAnchorDisabled(anchor: HTMLAnchorElement | undefined): void {
+    const next = this.disabled ? anchor : undefined;
+    const previous = this.disabledAnchor;
+    if (previous?.element === next) return;
+    if (previous) {
+      if (previous.previous === null) previous.element.removeAttribute('aria-disabled');
+      else previous.element.setAttribute('aria-disabled', previous.previous);
+    }
+    this.disabledAnchor = undefined;
+    if (next) {
+      this.disabledAnchor = { element: next, previous: next.getAttribute('aria-disabled') };
+      next.setAttribute('aria-disabled', 'true');
+    }
+  }
+
   @State() private loading = false;
   private loadRequested = false;
 
   componentDidLoad(): void {
+    this.syncAnchorDisabled(defaultSlotAnchor(this.host.children));
     const tree = this.host.closest<HTMLElement>('ki-tree');
     if (tree) rowReady.get(tree)?.(this.host);
     this.requestChildren();
@@ -116,10 +167,26 @@ export class KiTreeItem {
     if (this.loading && itemChildren(this.host).length > 0) this.loading = false;
   };
 
+  @Listen('focusin')
+  @Listen('focusout')
+  private nativeFocusChanged(event: FocusEvent): void {
+    this.nativeFocusVisible = isNativeAnchorFocusVisible(
+      defaultSlotAnchor(this.host.children),
+      event,
+    );
+  }
+
   render() {
     const icon = this.iconName && <ki-icon class="item-icon" name={this.iconName} size="sm" />;
     return [
-      <div part="row" key="row">
+      <div
+        part="row"
+        key="row"
+        class={{
+          'native-current': this.nativeCurrent,
+          'native-focus-visible': this.nativeFocusVisible,
+        }}
+      >
         <span part="disclosure" aria-hidden="true">
           <ki-icon name="chevron-right" size="sm" />
         </span>
@@ -129,7 +196,7 @@ export class KiTreeItem {
             <ki-icon name="minus" size="sm" class="mixed" />
           </span>
         </span>
-        {this.href && !this.disabled ? (
+        {!this.nativeLink && this.href && !this.disabled ? (
           <a
             id="label"
             part="label"
@@ -142,7 +209,12 @@ export class KiTreeItem {
           </a>
         ) : (
           // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The tree owns activation. This handler controls selection.
-          <span id="label" part="label" onMouseDown={preventMultiClickSelection}>
+          <span
+            id="label"
+            part="label"
+            class={{ 'native-link': this.nativeLink }}
+            onMouseDown={preventMultiClickSelection}
+          >
             {icon}
             <slot />
           </span>

@@ -11,14 +11,14 @@
   },
   "sizeBudget": {
     "mcpApps": {
-      "raw": 12730,
-      "gzip": 3225,
-      "brotli": 2550
+      "raw": 13478,
+      "gzip": 3380,
+      "brotli": 2740
     },
     "mcpServer": {
       "raw": 22506,
-      "gzip": 4460,
-      "brotli": 3034
+      "gzip": 4789,
+      "brotli": 3224
     },
     "tokenStylesheets": {
       "onmars": 101

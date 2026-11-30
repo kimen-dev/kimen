@@ -2,7 +2,8 @@
   font-family: var(--ki-link-font-family);
 }
 
-a[href] {
+a[href],
+::slotted(a[href]) {
   --_ki-link-fg: var(--ki-link-fg);
   --_ki-link-hover-fg: var(--ki-link-hover-fg);
 
@@ -16,21 +17,24 @@ a[href] {
   text-underline-offset: var(--ki-link-underline-offset);
 }
 
-:host([variant="neutral"]) a[href] {
+:host([variant="neutral"]) a[href],
+:host([variant="neutral"]) ::slotted(a[href]) {
   --_ki-link-fg: var(--ki-link-neutral-fg);
   --_ki-link-hover-fg: var(--ki-link-neutral-hover-fg);
 
   background-color: var(--ki-link-neutral-bg);
 }
 
-a:focus-visible {
+a:focus-visible,
+::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
 
 /* Inline links flow with the paragraph. Standalone navigation has room
  * to meet the target floor of the surrounding density region. */
-:host([underline="hover"]) a[href] {
+:host([underline="hover"]) a[href],
+:host([underline="hover"]) ::slotted(a[href]) {
   display: inline-flex;
   align-items: center;
   min-inline-size: var(--ki-density-target-min);
@@ -38,12 +42,14 @@ a:focus-visible {
 }
 
 @media (hover: hover) {
-  a[href]:where(:hover) {
+  a[href]:where(:hover),
+  ::slotted(a[href]:where(:hover)) {
     color: var(--_ki-link-hover-fg, var(--_ki-link-fg));
     text-decoration-thickness: var(--ki-link-underline-thickness-hover);
   }
 
-  :host([underline="hover"]) a[href]:not(:hover, :focus-visible) {
+  :host([underline="hover"]) a[href]:not(:hover, :focus-visible),
+  :host([underline="hover"]) ::slotted(a[href]:not(:hover, :focus-visible)) {
     text-decoration-line: none;
   }
 }
@@ -79,11 +85,13 @@ slot[name="end"]::slotted(ki-icon) {
 }
 
 @media (forced-colors: active) {
-  a[href] {
+  a[href],
+  ::slotted(a[href]) {
     color: LinkText;
   }
 
-  a:focus-visible {
+  a:focus-visible,
+  ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
   }
 }

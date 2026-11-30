@@ -156,3 +156,40 @@ Feature: Sources
     When the summary is displayed
     Then it retains the native marker and body typography
     And the summary keeps its original size and surface across pointer states
+
+  # S22
+  Scenario: The authored link owns navigation
+    Given an expanded source list with a direct link named "Study" in a source
+    When the reader activates the source card
+    Then the authored link opens the study destination
+
+  # S23
+  Scenario: The authored link follows the keyboard path
+    Given an expanded source list with a direct link named "Study" in a source
+    When the reader navigates with the keyboard
+    Then Tab reaches the source link once and a citation can focus it
+
+  # S24
+  Scenario: The authored link exposes its name and state
+    Given an expanded source list with a direct link named "Study" in a source
+    When assistive technology reads the navigation
+    Then link "Study" has the authored name in the ordered sources
+
+  # S25
+  Scenario: The authored link matches the themed link treatment
+    Given an expanded source list with a direct link named "Study" in a source
+    When the link is displayed in onmars or Material 3
+    Then the source card uses the same surface and focus appearance as a generated source link
+
+  # S26
+  Scenario: The authored destination is available before registration
+    Given an expanded source list with a direct link named "Study" in a source
+    When the page loads without JavaScript
+    Then the link is readable and available to follow
+
+  # Family: core behavior
+  # S27
+  Scenario: Two quick activations leave the source list closed
+    Given a closed source list
+    When the reader activates its summary twice in quick succession
+    Then the source list stays closed after the second activation

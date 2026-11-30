@@ -130,7 +130,7 @@ export class KiCodeBlock {
               <ki-copy-button
                 key="copy"
                 size="xs"
-                variant="ghost"
+                variant="quaternary"
                 value={this.source}
                 label={this.copyLabel}
                 copiedLabel={this.copiedLabel}

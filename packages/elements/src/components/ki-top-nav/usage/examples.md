@@ -11,7 +11,7 @@ the header. Import `@kimen/elements/icons/bell` for the notification glyph.
   <a slot="brand" href="/">Kimen</a>
   <a href="/overview" aria-current="page">Overview</a>
   <a href="/projects">Projects</a>
-  <ki-icon-button slot="actions" variant="ghost" label="Notifications, 3 unread">
+  <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
     <ki-icon name="bell"></ki-icon>
     <ki-counter slot="counter" value="3"></ki-counter>
   </ki-icon-button>
@@ -35,7 +35,7 @@ edge of their available space.
   <a href="/guide" aria-current="page">Guide</a>
   <a href="/components">Components</a>
   <a href="/tokens">Tokens</a>
-  <ki-icon-button slot="actions" label="Search" variant="ghost">
+  <ki-icon-button slot="actions" label="Search" variant="quaternary">
     <ki-icon name="search"></ki-icon>
   </ki-icon-button>
 </ki-top-nav>

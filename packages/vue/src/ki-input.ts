@@ -17,6 +17,7 @@ export const KiInput: StencilVueComponent<JSX.KiInput, JSX.KiInput["value"]> = /
   'minlength',
   'showCount',
   'label',
+  'labelHidden',
   'labelHint',
   'placeholder',
   'value',

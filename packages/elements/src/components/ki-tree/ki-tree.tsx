@@ -1,4 +1,5 @@
 import { Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
+import { defaultSlotAnchor } from '../../utils/default-slot-anchor';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
@@ -7,7 +8,9 @@ import {
   itemChildren,
   itemControl,
   itemFlag,
+  itemFocusTarget,
   itemLabel,
+  itemLink,
   rowReady,
 } from './ki-tree.dom';
 import { branchCheck, type TreeCheck } from './ki-tree.selection';
@@ -59,6 +62,10 @@ export class KiTree {
   private rows: Row[] = [];
   private tabStop: HTMLKiTreeItemElement | undefined;
   private entered = false;
+  private readonly nativeTabStops = new Map<
+    HTMLKiTreeItemElement,
+    { anchor: HTMLAnchorElement; authored: string | null }
+  >();
   private readonly resolvedSelections = new WeakMap<HTMLKiTreeItemElement, boolean>();
   private typed = '';
   private lastTypedAt = -Infinity;
@@ -91,8 +98,10 @@ export class KiTree {
         'disabled',
         'expanded',
         'hidden',
+        'href',
         'lazy',
         'selected',
+        'slot',
       ],
     });
     this.reconcile();
@@ -101,6 +110,7 @@ export class KiTree {
   disconnectedCallback(): void {
     this.observer?.disconnect();
     rowReady.delete(this.host);
+    for (const item of this.nativeTabStops.keys()) this.restoreNativeTabStop(item);
   }
 
   componentDidLoad(): void {
@@ -159,10 +169,23 @@ export class KiTree {
     tabStop ??= visible.find((row) => row.checked === 'true' && this.mode !== 'none') ?? visible[0];
     this.tabStop = tabStop?.item;
 
+    for (const [item, { anchor }] of this.nativeTabStops) {
+      if (!rows.some((row) => row.item === item) || defaultSlotAnchor(item.children) !== anchor) {
+        this.restoreNativeTabStop(item);
+      }
+    }
     for (const row of rows) this.updateRow(row);
     if (hadFocus && this.tabStop && previous !== this.tabStop) {
-      itemControl(this.tabStop)?.focus();
+      itemFocusTarget(this.tabStop)?.focus();
     }
+  }
+
+  private restoreNativeTabStop(item: HTMLKiTreeItemElement): void {
+    const entry = this.nativeTabStops.get(item);
+    if (!entry) return;
+    if (entry.authored === null) entry.anchor.removeAttribute('tabindex');
+    else entry.anchor.setAttribute('tabindex', entry.authored);
+    this.nativeTabStops.delete(item);
   }
 
   private updateRow(row: Row): void {
@@ -187,7 +210,22 @@ export class KiTree {
     control.ariaSelected = item.ariaSelected ?? (this.mode === 'single' ? row.checked : null);
     control.ariaChecked = item.ariaChecked ?? (this.mode === 'multiple' ? row.checked : null);
     item.style.setProperty('--_ki-tree-depth', String(row.level - 1));
-    control.tabIndex = item === this.tabStop ? 0 : -1;
+    const native = defaultSlotAnchor(item.children);
+    const tabIndex = item === this.tabStop ? 0 : -1;
+    if (native) {
+      if (!this.nativeTabStops.has(item)) {
+        this.nativeTabStops.set(item, {
+          anchor: native,
+          authored: native.getAttribute('tabindex'),
+        });
+      }
+      const transferFocus = item.shadowRoot?.activeElement === control;
+      control.removeAttribute('tabindex');
+      native.tabIndex = tabIndex;
+      if (transferFocus) native.focus();
+    } else {
+      control.tabIndex = tabIndex;
+    }
   }
 
   private setSelected(item: HTMLKiTreeItemElement, selected: boolean): void {
@@ -271,11 +309,11 @@ export class KiTree {
 
   private moveFocus(row: Row | undefined, focus: boolean): void {
     if (!row) return;
-    const control = itemControl(row.item);
+    const control = itemFocusTarget(row.item);
     if (!control) return;
     this.entered = true;
     if (this.tabStop && this.tabStop !== row.item) {
-      const previous = itemControl(this.tabStop);
+      const previous = itemFocusTarget(this.tabStop);
       if (previous) previous.tabIndex = -1;
     }
     this.tabStop = row.item;
@@ -299,7 +337,7 @@ export class KiTree {
       return;
     }
     this.moveFocus(row, true);
-    if (row.disabled) {
+    if (itemFlag(row.item, 'disabled')) {
       event.preventDefault();
       return;
     }
@@ -309,13 +347,26 @@ export class KiTree {
       )
     ) {
       this.setExpanded(row, !row.expanded);
-    } else if (this.mode !== 'none') {
-      this.select(row);
-    } else {
-      const link = row.item.shadowRoot?.querySelector<HTMLAnchorElement>('a[part="label"]');
-      if (!link) this.setExpanded(row, !row.expanded);
-      else if (withinRow.length === 0) link.click();
+      return;
     }
+    const link = itemLink(row.item);
+    if (
+      link?.parentElement === row.item &&
+      !withinRow.includes(link) &&
+      withinRow.some((part) => part instanceof HTMLElement && part.getAttribute('part') === 'label')
+    ) {
+      event.stopPropagation();
+      link.click();
+      return;
+    }
+    if (this.mode !== 'none') this.select(row);
+    else if (!link) this.setExpanded(row, !row.expanded);
+    else if (withinRow.length === 0) link.click();
+  };
+
+  private readonly onAuxClick = (event: MouseEvent): void => {
+    const row = this.rowFrom(event.composedPath());
+    if (row && itemFlag(row.item, 'disabled')) event.preventDefault();
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -358,10 +409,12 @@ export class KiTree {
       const to = rovingFocusIndex(visible, from, intent);
       if (to !== null) this.moveFocus(visible[to], true);
     } else if (intent === 'activate') {
+      const link = itemLink(row.item);
+      const disabled = itemFlag(row.item, 'disabled');
+      if (!disabled && event.key === 'Enter' && link === event.target) return;
       event.preventDefault();
-      if (row.disabled) return;
-      const link = row.item.shadowRoot?.querySelector('a[part="label"]');
-      if (event.key === 'Enter' && link instanceof HTMLAnchorElement) link.click();
+      if (disabled) return;
+      if (event.key === 'Enter' && link) link.click();
       else if (this.mode !== 'none') this.select(row);
       else if (!link) this.setExpanded(row, !row.expanded);
     } else if (event.key.length === 1) {
@@ -383,6 +436,7 @@ export class KiTree {
         aria-multiselectable={this.mode === 'multiple' ? 'true' : undefined}
         onFocusin={this.onFocusIn}
         onClick={this.onClick}
+        onAuxClick={this.onAuxClick}
         onKeyDown={this.onKeyDown}
       >
         <div part="base">

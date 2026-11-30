@@ -1,6 +1,6 @@
 # ki-mobile-nav-item
 
-> An icon and visible label for one mobile navigation destination.
+> An icon and visible label for one mobile navigation destination. For static pages, put one native a[href] in the default slot. It works before registration and owns its link attributes, current state and name. The host href and current only apply to the generated link.
 
 ## When to use
 
@@ -11,6 +11,36 @@ Place directly in ki-mobile-nav. Register a decorative icon and supply a short v
 For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.
 
 ## Examples
+
+## Links that work before registration
+
+Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.
+
+Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
+
+```html
+<style>
+  .sr-only {
+    position: absolute;
+    inline-size: var(--ki-typography-visually-hidden-size);
+    block-size: var(--ki-typography-visually-hidden-size);
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+</style>
+<ki-mobile-nav label="Main">
+  <ki-mobile-nav-item icon-name="house">
+    <a href="/home" aria-current="page">Home</a>
+  </ki-mobile-nav-item>
+  <ki-mobile-nav-item icon-name="search"><a href="/search">Search</a></ki-mobile-nav-item>
+  <ki-mobile-nav-item icon-name="inbox" count="3">
+    <a href="/inbox">Inbox<span class="sr-only">, 3 new</span></a>
+  </ki-mobile-nav-item>
+</ki-mobile-nav>
+```
+
+Register the icons used in the bar. Write the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count.
 
 # Using ki-mobile-nav-item
 
@@ -39,12 +69,12 @@ badge and is announced as “Inbox, 125 unread”. A zero count hides the badge.
 - `count` (number | undefined): Optional count of new items. Only finite counts of at least one are shown. The painted count is abbreviated above 99.
 - `count-label` (string, default '{count} new'): Localized suffix for the link name. Use {count} for the full rounded count.
 - `current` (boolean, default false): Marks this link as the current page.
-- `href` (string, required, URL): Destination URL. Relative paths and fragments use native anchor resolution.
+- `href` (string | undefined, required, URL): Destination URL. Relative paths and fragments use native anchor resolution.
 - `icon-name` (string, required): Registered icon name. The visible destination text supplies the link name.
 
 ## Slots
 
-- (default): Visible destination text. Use plain text or noninteractive phrasing content.
+- (default): The native destination or its visible label.
 
 ## Parts
 

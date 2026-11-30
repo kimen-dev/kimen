@@ -60,6 +60,44 @@ test('S21 the page stylesheet lays out confirmation description lists with theme
   );
 });
 
+// @spec:070-ki-link
+test('S13 the page stylesheet styles native links before ki-link registration', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const link = css.match(/ki-link:not\(:defined\) > a\[href\]\)\s*\{([^}]+)\}/u)?.[1];
+  assert.ok(link, 'The page contract styles native anchors before ki-link registers');
+  assert.match(link, /color: var\(--ki-link-fg,/u);
+});
+
+test('unregistered ki-link anchors use tokenized underline geometry', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const link = css.match(/ki-link:not\(:defined\) > a\[href\]\)\s*\{([^}]+)\}/u)?.[1];
+  assert.ok(link);
+  assert.match(link, /text-decoration-thickness: var\(--ki-link-underline-thickness\)/u);
+  assert.match(link, /text-underline-offset: var\(--ki-link-underline-offset\)/u);
+});
+
+test('the page stylesheet sizes and spaces an icon inside an authored ki-link anchor', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const icon = css.match(/:where\(ki-link > a\[href\] > ki-icon\)\s*\{([^}]+)\}/u)?.[1];
+  assert.ok(icon, 'The page stylesheet styles icons inside authored anchors');
+  assert.match(icon, /font-size: var\(--ki-link-icon-size\)/u);
+  assert.match(icon, /margin-inline-start: var\(--ki-link-icon-gap\)/u);
+});
+
+test('the page stylesheet passes the authored card title font to its heading', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const heading = css.match(
+    /:where\(ki-card > a\[slot="header"\]\) :where\(h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6\)\s*\{([^}]+)\}/u,
+  )?.[1];
+  assert.ok(heading, 'The page contract styles headings inside authored card links');
+  assert.match(heading, /margin: var\(--ki-layout-spacing-zero\);/u);
+  assert.match(heading, /font: inherit;/u);
+});
+
 /** A composition as the emitter sees it: name -> emitted expression + resolved value. */
 const composition = (entries) =>
   new Map(

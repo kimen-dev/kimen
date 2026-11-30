@@ -28,7 +28,23 @@ it('reports findings in source order with a useful location and fix', () => {
     fix: 'Did you mean --ki-switch-track-width?',
     severity: 'error',
   });
+  expect(findings[1].fix).toBe('Add a length unit, for example 0px.');
   expect(findings.at(-1).fix).toContain('--ki-contrast-more-text-supporting');
+});
+
+it('uses paired font sizes and default units in dimension fixes', () => {
+  const css = `:root {
+    --ki-switch-label-line-height: 1.5;
+    --ki-alert-message-line-height: 1.5;
+    --ki-font-letter-spacing-spaced-out: 0.02;
+    --ki-button-md-padding-inline: 2;
+  }`;
+  const fixes = checkTheme(css).map(({ fix }) => fix);
+  expect(fixes).toHaveLength(4);
+  expect(fixes[0]).toContain('calc(1.5 * var(--ki-switch-label-font-size))');
+  expect(fixes[1]).toContain('1.5rem');
+  expect(fixes[2]).toContain('0.02em');
+  expect(fixes[3]).toContain('2rem');
 });
 
 it('allows CSS functions and keywords and ignores declarations in CSS strings', () => {

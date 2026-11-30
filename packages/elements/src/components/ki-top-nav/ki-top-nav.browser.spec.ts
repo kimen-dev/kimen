@@ -850,6 +850,21 @@ it.each([375, 260, 110])(
 // 1/64 px in Blink and WebKit): a real one-unit offset still fails.
 const edgeDigits = 3;
 
+function textBounds(element: Element): DOMRect {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect();
+}
+
+// A text range can report fractional glyph advances beyond layout precision in WebKit.
+function contentInlineEnd(element: Element): number {
+  const box = element.getBoundingClientRect();
+  const style = getComputedStyle(element);
+  return (
+    box.right - Number.parseFloat(style.paddingRight) - Number.parseFloat(style.borderRightWidth)
+  );
+}
+
 function inlineGeometry(host: HTMLElement) {
   const bar = part(host, 'bar').getBoundingClientRect();
   return [...host.children].map((child) => {
@@ -923,23 +938,25 @@ it.each([
   async (collapseAt, width) => {
     await media.emulateReducedMotion('reduce');
     try {
+      const wrapped = width === '375px';
       const host = integratorHeader(collapseAt, width);
+      if (wrapped) host.style.removeProperty('--ki-top-nav-padding-inline');
       const last = page.getByRole('link', { name: 'English' });
       await expect.element(last).toBeVisible();
       await expect
         .element(page.getByRole('button', { name: 'Notifications, 3 unread' }))
         .toBeVisible();
-      if (width === '375px') await expectLinksBelowActions(host);
+      if (wrapped) await expectLinksBelowActions(host);
       const trailingSpace = () =>
         part(host, 'navigation').getBoundingClientRect().right -
-        last.element().getBoundingClientRect().right;
+        (wrapped ? contentInlineEnd(last.element()) : last.element().getBoundingClientRect().right);
       expect(trailingSpace()).toBeGreaterThan(0);
 
       host.style.setProperty('--ki-top-nav-links-justify', 'flex-end');
       await expect.poll(trailingSpace).toBeCloseTo(0, edgeDigits);
       const nav = part(host, 'navigation').getBoundingClientRect();
       const action = part(host, 'actions').getBoundingClientRect();
-      if (width === '375px') {
+      if (wrapped) {
         expect(nav.right).toBeCloseTo(action.right, edgeDigits);
         expect(nav.top).toBeGreaterThanOrEqual(action.bottom);
       } else {
@@ -949,6 +966,77 @@ it.each([
     } finally {
       await media.emulateReducedMotion(null);
     }
+  },
+);
+
+it.each(['onmars', 'material3'])(
+  'S40: leaves a themeable 8px below wrapped links in %s',
+  async (theme) => {
+    try {
+      await media.emulateReducedMotion('reduce');
+      const host = mountHeader(
+        `data-ki-theme="${theme}" collapse-at="none" style="inline-size: 375px"`,
+        integratorContent,
+      );
+      await expect.element(integratorLinks()).toHaveLength(3);
+      await expectLinksBelowActions(host);
+      const clearance = () =>
+        part(host, 'bar').getBoundingClientRect().bottom -
+        Math.max(
+          ...integratorLinks()
+            .elements()
+            .map((link) => link.getBoundingClientRect().bottom),
+        );
+
+      await expect.poll(clearance).toBeCloseTo(8, edgeDigits);
+      host.style.setProperty('--ki-top-nav-wrap-padding-block-end', '16px');
+      await expect.poll(clearance).toBeCloseTo(16, edgeDigits);
+      host.style.inlineSize = '48rem';
+      await expect.poll(clearance).toBeCloseTo(0, edgeDigits);
+    } finally {
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
+
+it.each(['onmars', 'material3'])(
+  'S41: aligns the brand and first wrapped link text in %s',
+  async (theme) => {
+    const host = mountHeader(
+      `data-ki-theme="${theme}" collapse-at="none" style="inline-size: 375px"`,
+      integratorContent,
+    );
+    const first = page.getByRole('link', { name: 'Documentación' });
+    const brandLink = page.getByRole('link', { name: 'Gate-Driven Development' });
+    await expect.element(first).toBeVisible();
+    await expect.element(brandLink).toBeVisible();
+    await expectLinksBelowActions(host);
+
+    expect(textBounds(first.element()).left).toBeCloseTo(
+      brandLink.element().getBoundingClientRect().left,
+      edgeDigits,
+    );
+  },
+);
+
+it.each(['onmars', 'material3'])(
+  'S42: centers a linked logo and name in the %s bar',
+  async (theme) => {
+    const host = mountHeader(
+      `data-ki-theme="${theme}" collapse-at="1px" style="inline-size: 48rem; font: 16px/1.5 sans-serif"`,
+      `<a slot="brand" href="#home" style="display: inline-flex; align-items: center">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <circle cx="14" cy="14" r="12" fill="currentColor" />
+        </svg>
+        <span>Kimen</span>
+      </a>${links}${notifications}`,
+    );
+    const brandLink = page.getByRole('link', { name: 'Kimen' });
+    await expect.element(brandLink).toBeVisible();
+
+    const bar = part(host, 'bar').getBoundingClientRect();
+    const box = brandLink.element().getBoundingClientRect();
+    expect(Math.abs((box.top + box.bottom - bar.top - bar.bottom) / 2)).toBeLessThanOrEqual(0.5);
   },
 );
 

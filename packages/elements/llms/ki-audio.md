@@ -17,12 +17,14 @@ show video (use ki-video), play an ambient loop or start playback automatically,
 Offer a voice note or recording with a clear title and an adjacent transcript.
 
 ```html
-<ki-audio
-  src="/ep4.mp3"
-  title="Interview, episode 4"
-  transcript-href="/ep4/transcript"
-></ki-audio>
+<ki-audio src="/ep4.mp3" title="Interview, episode 4">
+  <a slot="transcript" href="/ep4/transcript">Read the transcript</a>
+</ki-audio>
 ```
+
+The transcript remains available without JavaScript. The authored anchor
+supplies its own destination and label and takes precedence over
+`transcript-href`. In guarded specs, use the `transcript-href` prop.
 
 Set the speeds and translate the control labels in the language of the page.
 The seek announcement substitutes the formatted elapsed and total times into
@@ -77,13 +79,13 @@ player?.addEventListener('ended', () => {
 - `speed-label` (string, default 'Playback speed'): Accessible label for the playback-rate picker.
 - `src` (string, required, URL): Source URL for the recording. Use an HTTP(S) URL or a relative URL.
 - `time-label` (string | undefined, default '{elapsed} of {duration}'): Accessible time template. Keep the {elapsed} and {duration} placeholders.
-- `transcript-href` (string | undefined, URL): URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.
-- `transcript-label` (string, default 'Read the transcript'): Text of the transcript link.
+- `transcript-href` (string | undefined, URL): URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL. An authored anchor in the transcript slot takes precedence.
+- `transcript-label` (string, default 'Read the transcript'): Text of the link created from transcript-href.
 - `unmute-label` (string, default 'Unmute'): Accessible name of the unmute button.
 
 ## Slots
 
-None.
+- `transcript`: One direct a[href] for script-free HTML. Use transcript-href in guarded specs.
 
 ## Parts
 
@@ -97,7 +99,7 @@ None.
 - `time`: Elapsed and total time readouts.
 - `title`: Visible recording title.
 - `track`: Timeline rail.
-- `transcript`: Transcript link.
+- `transcript`: Link created from transcript-href.
 
 ## Events
 

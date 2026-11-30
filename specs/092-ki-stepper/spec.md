@@ -1,5 +1,7 @@
 # Stepper
 
+**2026-11-30 founder decision (Y8).** Static navigation uses an authored native anchor. Component registration adds the themed layout and keyboard integration.
+
 **Issue** #394
 
 **Branch** `feat/394-ki-stepper`
@@ -13,11 +15,11 @@ authoring API.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S12 | |
-| Keyboard path | S4, S5 | |
-| Assistive-tech outcome | S6 | |
+| Core behavior | S1, S2, S3, S12, S13, S17 | |
+| Keyboard path | S4, S5, S14 | |
+| Assistive-tech outcome | S6, S15 | |
 | Form participation | N/A | The stepper reports progress and offers optional links. It has no form value, validity or submission behavior. |
-| Theming | S7, S8, S9, S10, S11 | |
+| Theming | S7, S8, S9, S10, S11, S16 | |
 
 ## Interpretations
 
@@ -129,4 +131,34 @@ Feature: Stepper shows progress through named steps
     Given a narrow stepper with localized summary text and no current step
     When its count is presented
     Then the summary uses the localized step count without inventing a current position
+
+  # S13
+  Scenario: The authored link owns navigation
+    Given a stepper with a direct link named "Account" in a step
+    When the reader follows the step link
+    Then one native link opens the account destination
+
+  # S14
+  Scenario: The authored link follows the keyboard path
+    Given a stepper with a direct link named "Account" in a step
+    When the reader navigates with the keyboard
+    Then the step link is reached once and compact disclosure still works
+
+  # S15
+  Scenario: The authored link exposes its name and state
+    Given a stepper with a direct link named "Account" in a step
+    When assistive technology reads the navigation
+    Then link "Account" keeps its name and the current step is exposed
+
+  # S16
+  Scenario: The authored link matches the themed link treatment
+    Given a stepper with a direct link named "Account" in a step
+    When the link is displayed in onmars or Material 3
+    Then the step link has the same appearance as a generated step link
+
+  # S17
+  Scenario: The authored destination is available before registration
+    Given a stepper with a direct link named "Account" in a step
+    When the page loads without JavaScript
+    Then the link is readable and available to follow
 ```

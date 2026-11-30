@@ -151,7 +151,7 @@ label {
 }
 
 .base {
-  display: inline-flex;
+  display: flex;
   inline-size: 100%;
 }
 

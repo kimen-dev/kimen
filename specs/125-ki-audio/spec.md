@@ -57,6 +57,24 @@ Feature: Play a voice note or recording
     When the player appears
     Then it offers neither playback nor a transcript link to those URLs
 
+  # S14
+  Scenario: The transcript is available when scripts are disabled
+    Given the page includes a native link to the "Interview" transcript
+    When the listener follows the link with scripts disabled
+    Then the transcript opens
+
+  # S15
+  Scenario: An authored transcript takes precedence over the player URL
+    Given "Interview" includes an authored transcript link and a different transcript URL
+    When the player appears
+    Then the player offers only the authored link with its supplied destination and name
+
+  # S18
+  Scenario: The player URL takes over when the authored transcript link is withdrawn
+    Given "Interview" includes an authored transcript link and a fallback transcript URL
+    When the authored link loses its destination
+    Then the player offers the fallback transcript link
+
   # Family: keyboard path
   # S4
   Scenario: Space pauses playback while the seek control has focus
@@ -70,6 +88,12 @@ Feature: Play a voice note or recording
     Given the "Interview" seek control has focus at 1 minute 24 seconds in a left-to-right layout
     When the listener presses Right Arrow
     Then playback moves to 1 minute 29 seconds
+
+  # S16
+  Scenario: The authored transcript takes one stop in the keyboard path
+    Given the "Interview" player has an authored transcript link
+    When the listener tabs through the transcript
+    Then the transcript receives focus once before the next control
 
   # Family: assistive-tech outcome
   # S6
@@ -98,17 +122,23 @@ Feature: Play a voice note or recording
     When the player is at rest
     Then the speed selector uses the resting ink of a select
     And the mute control keeps the neutral ink of a quaternary button
+
+  # S17
+  Scenario: An authored transcript uses the player transcript styles
+    Given two otherwise identical players use the authored link and the transcript URL respectively
+    When the listener focuses each transcript with the keyboard
+    Then the two links have the same text styling, target size, and focus ring
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S8, S9, S10, S11 | |
-| Keyboard path | S4, S5 | |
+| Core behavior | S1, S2, S3, S8, S9, S10, S11, S14, S15, S18 | |
+| Keyboard path | S4, S5, S16 | |
 | Assistive-tech outcome | S6 | |
 | Form participation | | Transport state is local to playback and contributes no form value. |
-| Theming | S7, S12, S13 | |
+| Theming | S7, S12, S13, S17 | |
 
 ## Interpretations
 
@@ -117,7 +147,7 @@ Each interpretation below is the agent's choice, pending founder confirmation.
 - A missing or whitespace-only title displays and names the group “Audio player”. The published A2UI 0.9/0.9.1 and 1.0 schemas supply `url` and optional `description`, mapped to `src` and `title`. The component exposes local controls and media notifications with `ended` as the sole catalog action trigger.
 - The seek control uses a native range input with digital clock values for assistive technology. The speed picker uses the platform select menu. The first composed build with `ki-slider`, `ki-menu`, and icon buttons measured 15.52 kB marginal and 34.35 kB worst case against the 9 kB and 25 kB limits. Horizontal arrows seek five seconds in the timeline direction. Space on Seek toggles playback. Buttons and the speed picker retain their standard activation.
 - Seek is available once a finite positive duration is known. At the beginning or end, seeks stay within the recording. Rates use unique numeric entries from 0.25× to 4×. The default rates apply if all entries are invalid, and 1× is always available for returning to normal speed.
-- The default URL scheme policy applies to both URLs. The catalog also honors configured origins. Playback failures have a localizable status and source changes reset the timeline.
+- The default URL scheme policy applies to both URL attributes. In authored HTML, a direct native transcript link supplies its own destination and accessible name and takes precedence over the transcript URL attribute. The catalog also honors configured origins. Playback failures have a localizable status and source changes reset the timeline.
 - The transcript link sits inside the themed panel. The panel follows the 32 rem surface size and wraps the controls at narrow widths. The generated wrapper property for the title is `audioTitle`, and HTML uses the native `title` attribute.
 
 ## Size measurements
@@ -140,3 +170,14 @@ The AudioPlayer direct entry measures 4.78 kB marginal and 23.85 kB with the Ste
 The onmars panel follows the card surface. Material 3 retains its previous raised surface. The speed selector has its own rest and hover tokens.
 
 **Founder decision, 2026-11-29.** This supersedes item 4 of the 2026-11-20 design-system review for the speed control only. In onmars, the speed selector rests in the select's ink (`audio.speed-fg` aliases `ki.text.high-em`, the semantic token the select's resting ink resolves to), so it no longer turns from grey to dark on hover. The mute control keeps the quaternary neutral ink of that review item. Material 3 keeps the quaternary neutral ink for both controls (S13).
+
+## Amendment (2026-11-30)
+
+For script-free HTML, author a direct native `<a href>` in the `transcript`
+slot. The anchor supplies its own destination and accessible name and takes
+precedence over the player's transcript URL. If the anchor loses its
+destination, the player uses the transcript URL again (S14–S18).
+
+S11's URL scheme check applies to the player's `src` and `transcript-href`
+attributes. An authored transcript anchor follows native HTML navigation
+using its own `href`.

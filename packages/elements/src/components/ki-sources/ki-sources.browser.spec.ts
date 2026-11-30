@@ -9,6 +9,7 @@ import {
   sourcesFixture,
 } from '../../../browser-tests/sources-fixture';
 import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
+import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineIcon } from '../../../dist/components/ki-icon.js';
 
@@ -122,6 +123,36 @@ it('S17 double-clicking the sources summary leaves it closed without selecting t
   if (!host) throw new Error('Missing sources');
   expect(host.shadowRoot?.querySelector('details')?.open).toBe(false);
   expectNoTextSelection(host);
+});
+
+it('S27 keeps the sources list closed after a second activation before render', async () => {
+  fixture.innerHTML = `<ki-sources>${definitions}</ki-sources>`;
+  await expect.element(page.getByText('2 sources', { exact: true })).toBeVisible();
+  const host = fixture.querySelector('ki-sources');
+  const disclosure = host?.shadowRoot?.querySelector('details');
+  const summary = disclosure?.querySelector('summary');
+  if (!host || !disclosure || !summary) throw new Error('Missing sources disclosure');
+  await settleFrames(3);
+
+  const beforeRender = new Promise<boolean>((resolve) => {
+    // Capture the first native toggle so our frame runs before Stencil's update.
+    disclosure.addEventListener(
+      'toggle',
+      () => {
+        requestAnimationFrame(() => {
+          const pending = host.open && !host.hasAttribute('open');
+          summary.click();
+          resolve(pending);
+        });
+      },
+      { capture: true, once: true },
+    );
+  });
+  summary.click();
+  expect(await beforeRender).toBe(true);
+  await settleFrames(3);
+  expect(disclosure.open).toBe(false);
+  expect(host.open).toBe(false);
 });
 
 // The reference control of S18 and S19: a real small secondary ki-button with
@@ -239,8 +270,8 @@ async function pressed<T>(target: Element, read: () => T): Promise<T> {
 }
 
 it('S18 renders the onmars summary as a small outlined control with one visible marker', async () => {
+  const { summary, button } = await summaryAndButton();
   try {
-    const { summary, button } = await summaryAndButton();
     await preferReducedMotion(true);
     const style = getComputedStyle(summary.box);
     expect(style.blockSize).toBe('32px');
@@ -269,9 +300,9 @@ it('S18 renders the onmars summary as a small outlined control with one visible 
 });
 
 it('S19 shows a hover layer and dips while the onmars summary is pressed', async () => {
+  await parkPointer();
+  const { summary, button, host } = await summaryAndButton();
   try {
-    await parkPointer();
-    const { summary, button, host } = await summaryAndButton();
     await preferReducedMotion(true);
     const resting = appearance(summary);
     await userEvent.hover(summary.box);
@@ -295,10 +326,10 @@ it('S19 shows a hover layer and dips while the onmars summary is pressed', async
 });
 
 it('S20 toggles the native named summary from the keyboard and turns the chevron without motion', async () => {
+  fixture.innerHTML = `<input aria-label="Before sources"><ki-sources>${definitions}</ki-sources><input aria-label="After sources">`;
+  const summary = page.getByText('2 sources', { exact: true });
+  await expect.element(summary).toBeVisible();
   try {
-    fixture.innerHTML = `<input aria-label="Before sources"><ki-sources>${definitions}</ki-sources><input aria-label="After sources">`;
-    const summary = page.getByText('2 sources', { exact: true });
-    await expect.element(summary).toBeVisible();
     await preferReducedMotion(true);
     const control = summary.element();
     const host = fixture.querySelector('ki-sources');
@@ -353,6 +384,7 @@ it('S21 preserves the Material 3 native marker, appearance and pointer states', 
   const styles = document.createElement('style');
   styles.textContent = material3Css;
   document.head.append(styles);
+  let emulated = false;
   try {
     fixture.setAttribute('data-ki-theme', 'material3');
     fixture.innerHTML = `
@@ -362,6 +394,7 @@ it('S21 preserves the Material 3 native marker, appearance and pointer states', 
     const summary = page.getByText('2 sources', { exact: true });
     await expect.element(summary).toBeVisible();
     // Motion allowed, so a press that dipped would show.
+    emulated = true;
     await preferReducedMotion(false);
     const control = summary.element();
     const native = page.getByText('Native marker', { exact: true }).element();
@@ -399,7 +432,7 @@ it('S21 preserves the Material 3 native marker, appearance and pointer states', 
     await expect.element(page.getByRole('link', { name: 'Methods', exact: true })).toBeVisible();
     expect(chevron.checkVisibility()).toBe(false);
   } finally {
+    if (emulated) await emulateReducedMotion(null);
     styles.remove();
-    await emulateReducedMotion(null);
   }
 });

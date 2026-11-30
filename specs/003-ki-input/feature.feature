@@ -209,3 +209,18 @@ Feature: Input
     When an application error marks each field invalid
     Then each field displays the default field's danger border on all four sides
     And each field displays the default field's danger ring
+
+  # Family: core behavior
+  # S33
+  Scenario: Hiding the label leaves the field and its supporting text visible
+    Given inputs for a table filter with help, an error, and character counts
+    When the page hides their labels
+    Then the labels are out of view and each field keeps its height
+    And the help, error, and character counts stay visible
+
+  # Family: assistive-tech outcome
+  # S34
+  Scenario: A hidden label still names the search field
+    Given a search input with its label "Filter orders" hidden and placeholder "Order number"
+    When the accessibility tree is queried
+    Then it exposes a search field named "Filter orders"

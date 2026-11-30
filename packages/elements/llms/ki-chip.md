@@ -116,15 +116,15 @@ None.
 - `--ki-chip-font-size-sm`: Small chip label size. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-chip-font-weight`: Weight for a chip label. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-chip-gap`: Gap between content in a compact pill. Default: `var(--ki-control-compact-pill-gap)`.
-- `--ki-chip-grip-inset`: Leading inset for the reorder grip. Default: `var(--ki-control-compact-pill-inset-action)`.
+- `--ki-chip-grip-inset`: Leading inset from the inner border edge to the reorder grip. Default: `var(--ki-control-compact-pill-inset-action)`.
 - `--ki-chip-height`: Default height of a compact pill. Default: `var(--ki-control-compact-pill-height)`.
 - `--ki-chip-height-sm`: Small height of a compact pill. Default: `var(--ki-control-compact-pill-height-sm)`.
 - `--ki-chip-icon-size`: Icon size inside a compact pill. Default: `var(--ki-control-compact-pill-icon-size)`.
 - `--ki-chip-input-bg`: Surface of a picked value. Default: `var(--ki-surface-s2)`.
 - `--ki-chip-input-fg`: Label of a picked value. Default: `var(--ki-text-high-em)`.
-- `--ki-chip-inset`: Default inline padding of a compact pill. Default: `var(--ki-control-compact-pill-inset)`.
-- `--ki-chip-inset-action`: Trailing inset beside a pill action. Default: `var(--ki-control-compact-pill-inset-action)`.
-- `--ki-chip-inset-sm`: Small inline padding of a compact pill. Default: `var(--ki-control-compact-pill-inset-sm)`.
+- `--ki-chip-inset`: Default compact pill inline padding, measured from the inner edge of the border. Default: `var(--ki-control-compact-pill-inset)`.
+- `--ki-chip-inset-action`: Trailing inset from the inner border edge beside a pill action. Default: `var(--ki-control-compact-pill-inset-action)`.
+- `--ki-chip-inset-sm`: Small compact pill inline padding, measured from the inner edge of the border. Default: `var(--ki-control-compact-pill-inset-sm)`.
 - `--ki-chip-line-height`: Default line height of the chip label. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-chip-line-height-sm`: Small line height of the chip label. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-chip-radius`: Corners of an unselected, input or assist chip. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.

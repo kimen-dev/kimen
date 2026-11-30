@@ -260,7 +260,7 @@
         "type": null
       }
     },
-    "description": "An item or expandable branch inside a ki-tree.",
+    "description": "An item or expandable branch inside a ki-tree.\n\nFor static pages, use a direct native a[href] as the default-slot row\nlabel. It works before registration, owns its link attributes and receives\nthe tree's keyboard focus. The host href only applies to the generated link.",
     "events": {
       "ki-collapse": {
         "default": null,
@@ -392,7 +392,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The row label and directly nested ki-tree-item children.",
+        "description": "The row label or native destination, and directly nested ki-tree-item children.",
         "replacement": null,
         "required": false,
         "type": null

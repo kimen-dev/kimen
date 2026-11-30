@@ -14,7 +14,7 @@ import type { StencilReactComponent } from './runtime.js';
 
 export type KiMobileNavItemEvents = NonNullable<unknown>;
 
-export const KiMobileNavItem: StencilReactComponent<KiMobileNavItemElement, KiMobileNavItemEvents, Components.KiMobileNavItem, 'href' | 'iconName'> = /*@__PURE__*/ createComponent<KiMobileNavItemElement, KiMobileNavItemEvents, Components.KiMobileNavItem, 'href' | 'iconName'>({
+export const KiMobileNavItem: StencilReactComponent<KiMobileNavItemElement, KiMobileNavItemEvents, Components.KiMobileNavItem, 'iconName'> = /*@__PURE__*/ createComponent<KiMobileNavItemElement, KiMobileNavItemEvents, Components.KiMobileNavItem, 'iconName'>({
     tagName: 'ki-mobile-nav-item',
     elementClass: KiMobileNavItemElement,
     events: {} as KiMobileNavItemEvents,

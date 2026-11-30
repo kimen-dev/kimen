@@ -11,6 +11,13 @@ immediately — always with a slotted label.
 
 <Demo code={`<ki-switch checked>Email notifications</ki-switch>`} />
 
+## Layout
+
+Like a native checkbox, this control is inline-level by default. In running
+text, it sits on the paragraph's baseline and takes part in its line height.
+For a single-line label, the host measures exactly the control height in a
+flex or grid layout with automatic row sizing, or with `display: block`.
+
 ## Examples
 
 ### States
@@ -23,7 +30,7 @@ immediately — always with a slotted label.
 
 ### Settings row
 
-Set `display: block` in a block layout or stretch the switch in a grid.
+Set `display: block` on the host or stretch the switch across its grid cell.
 The optional `end` slot holds a value at the inline end, outside the
 switch's native label. Help and error messages appear below the row.
 

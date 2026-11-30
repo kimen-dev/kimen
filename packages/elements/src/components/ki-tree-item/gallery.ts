@@ -8,6 +8,7 @@ export default {
       <ki-tree-item expanded>Guides
         <ki-tree-item icon-name="file-text" selected>Setup</ki-tree-item>
         <ki-tree-item icon-name="file-text" disabled>Migration</ki-tree-item>
+        <ki-tree-item icon-name="file-text"><a href="#reference">Reference</a></ki-tree-item>
       </ki-tree-item>
     </ki-tree>
   `,

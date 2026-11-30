@@ -228,6 +228,55 @@ export default defineConfig({
         },
       },
       commands: {
+        followScriptFreeLink: defineBrowserCommand(
+          async ({ page }, kind: 'catalog' | 'transcript' = 'catalog') => {
+            const browser = page.context().browser();
+            if (!browser) throw new Error('The script-free fixture needs a browser context');
+            const context = await browser.newContext({ javaScriptEnabled: false });
+            const url = 'https://kimen-script-free.test/';
+            const isTranscript = kind === 'transcript';
+            const tag = isTranscript ? 'ki-audio' : 'ki-link';
+            const name = isTranscript ? 'Read the transcript' : 'Catalog contract';
+            const markup = isTranscript
+              ? `<ki-audio title="Interview" transcript-href="#wrong"><a href="#transcript" slot="transcript">${name}</a></ki-audio>`
+              : `<ki-link style="--ki-link-fg: rgb(10, 20, 30); --ki-link-underline-thickness: 2px; --ki-link-underline-offset: 3px">
+                <a href="#catalog">${name}</a>
+              </ki-link>`;
+            const cssPath = fileURLToPath(new URL('../tokens/dist/css/base.css', import.meta.url));
+            try {
+              await context.route(new URL('/base.css', url).href, (route) =>
+                route.fulfill({ contentType: 'text/css', path: cssPath }),
+              );
+              await context.route(url, (route) =>
+                route.fulfill({
+                  contentType: 'text/html',
+                  body: `<!doctype html><html lang="en"><title>Script-free navigation</title>
+                  <link rel="stylesheet" href="/base.css">
+                  <main>${markup}<section id="${kind}">Destination</section></main>
+                  <script>customElements.define('${tag}', class extends HTMLElement {})</script>`,
+                }),
+              );
+              const scriptFreePage = await context.newPage();
+              await scriptFreePage.goto(url);
+              const link = scriptFreePage.getByRole('link', { name });
+              const paint = await link.evaluate((element) => {
+                const style = getComputedStyle(element);
+                return {
+                  registered: element.parentElement?.matches(':defined'),
+                  color: style.color,
+                  underline: style.textDecorationLine,
+                  thickness: style.textDecorationThickness,
+                  offset: style.textUnderlineOffset,
+                };
+              });
+              await link.click();
+              await scriptFreePage.waitForURL(`${url}#${kind}`);
+              return paint;
+            } finally {
+              await context.close();
+            }
+          },
+        ),
         pressAndReleasePointer: defineBrowserCommand(
           async ({ page, iframe }, start: { x: number; y: number }, end = start) => {
             const bounds = await iframe.owner().boundingBox();
@@ -599,6 +648,31 @@ export default defineConfig({
         // exactly — visual-baselines runs only visual specs, mouse untouched.
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
+        }),
+        nativeAnchorWithoutJavaScript: defineBrowserCommand(async ({ page }, css: string) => {
+          const browser = page.context().browser();
+          if (browser === null) throw new Error('Expected a Playwright browser');
+          const context = await browser.newContext({
+            javaScriptEnabled: false,
+            colorScheme: 'light',
+          });
+          try {
+            const staticPage = await context.newPage();
+            await staticPage.setContent(`<!doctype html>
+              <html lang="en"><title>Get started</title><style>${css}</style>
+              <a href="#start" data-ki-button="primary">Start with your agents</a>
+              <h1 id="start">Get started</h1>
+              <script>document.querySelector('a').remove()</script></html>`);
+            const link = staticPage.getByRole('link', { name: 'Start with your agents' });
+            const appearance = await link.evaluate((element) => {
+              const style = getComputedStyle(element);
+              return [style.display, style.textDecorationLine, style.backgroundColor];
+            });
+            await link.click();
+            return { appearance, destination: new URL(staticPage.url()).hash };
+          } finally {
+            await context.close();
+          }
         }),
         setMousePressed: defineBrowserCommand(async ({ iframe, page }, selector: string | null) => {
           if (selector === null) {

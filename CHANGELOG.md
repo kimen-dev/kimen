@@ -7,6 +7,36 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [Unreleased]
+
+### Added
+
+- `ki-input` supports `label-hidden` for compact layouts such as table filters. The required label still names the field.
+- `--ki-top-nav-wrap-padding-block-end` controls the clearance below wrapped links and defaults to 8 px in both themes.
+- `@kimen/tokens/css/anchor-button` gives a native `<a data-ki-button>` the Kimen button variants, sizes, tones, and interaction states.
+- Native anchor children enable navigation before registration in `ki-link`, `ki-breadcrumb-item`, `ki-sidebar-item`, `ki-mobile-nav-item`, `ki-list-item`, `ki-tree-item`, `ki-card`, `ki-source`, `ki-step`, `ki-fab`, `ki-fab-menu-item`, and `ki-pagination`. `ki-audio` accepts a native transcript link in its `transcript` slot.
+
+### Changed
+
+**Migrating from 0.7.1**
+
+- A wrapped `ki-top-nav` uses the new bottom clearance and gives links a minimum height of 44 px on coarse pointers at default density. Let the header grow with its content if you previously fixed its height.
+- At large inherited font sizes, `ki-switch` and other inline controls size their hosts to the control. Recheck layouts with compensating margins or hard-coded row heights. The shared button status region sits 1 px higher, including inside the toast dismiss control.
+- In an authored linked `ki-card`, a plain click on non-interactive body content follows the header link. Readers can still select body text and use independent footer controls. Use an unlinked card when only the heading should navigate.
+- When carrying forward a custom `ki-popover` arrow from an earlier theme, use the panel background, border, and border-width tokens for its paint. The `arrow` part in 0.7.1 and later still controls placement and visibility.
+
+### Fixed
+
+- Theme-checker suggestions use the matching font-size token for a bare line-height ratio and the default unit for other dimensions, including letter spacing.
+- Wrapped TopNav link text aligns with the brand, linked logo-and-name brands center vertically, and coarse-pointer targets also cover disclosure and app-bar overflow links.
+- Buttons, choices, status indicators, and select triggers avoid an extra line box. Trailing switches center in list rows, explicitly sized copy buttons fill their hosts, and button status text stays within the control height.
+
+### Docs
+
+- Document native navigation before registration, including button-look anchors and the slots used by navigation rows and link surfaces.
+- Clarify border-inclusive padding and label insets for buttons and source counts, and inner-border padding for chips.
+- Use `quaternary` for tool actions in table rows, toolbars, message controls, and navigation demos. Document how to center controls whose hosts use block layout.
+
 ## [0.7.1] - 2026-11-29
 
 0.7.0 was tagged but never reached npm (its release run stopped at the package size gate), so 0.7.1 is the first published release with every change listed under 0.7.0 below.

@@ -41,6 +41,14 @@
       "types": "./css/css.d.ts",
       "default": "./dist/css/base.css"
     },
+    "./css/anchor-button": {
+      "types": "./css/css.d.ts",
+      "default": "./css/anchor-button.css"
+    },
+    "./css/anchor-button.css": {
+      "types": "./css/css.d.ts",
+      "default": "./css/anchor-button.css"
+    },
     "./css/core": {
       "types": "./css/css.d.ts",
       "default": "./dist/css/core.css"

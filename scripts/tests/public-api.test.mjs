@@ -205,6 +205,40 @@ test('adding declarations to a stylesheet is MINOR and removing them is MAJOR', 
   );
 });
 
+test('anchor button attribute additions are MINOR and removals or renames are MAJOR', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const sheet = './css/anchor-button';
+  const target = './dist/css/anchor-button.css';
+  const tokens = surface.packages[tokensPackage];
+  tokens.exports[sheet] = publicExport(target);
+  tokens.exports['./css/base'] = publicExport('./dist/css/base.css');
+  const contract = { target, anchorButton: true };
+  tokens.stylesheets = {
+    [sheet]: contract,
+    './css/base': { target: './dist/css/base.css', pageContract: true },
+  };
+  const legacy = createPublicApiSnapshot(surface);
+  contract.attributeValues = {
+    'data-ki-button': ['primary', 'secondary'],
+    'data-ki-size': ['md'],
+    'data-ki-tone': ['neutral'],
+  };
+  const baseline = createPublicApiSnapshot(surface);
+  const classify = (before, after) =>
+    classifyPublicApiChange({ baseline: before, candidate: after }).release;
+  assert.equal(classify(legacy, baseline), 'minor');
+
+  contract.attributeValues['data-ki-tone'].push('success');
+  const added = createPublicApiSnapshot(surface);
+  assert.equal(classify(baseline, added), 'minor');
+  assert.equal(classify(added, baseline), 'major');
+
+  contract.attributeValues['data-ki-tone'] = ['neutral'];
+  contract.attributeValues['data-ki-size'] = ['medium'];
+  assert.equal(classify(baseline, createPublicApiSnapshot(surface)), 'major');
+});
+
 test('[S10] a description-only delta is PATCH', async () => {
   const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
   const baseline = createPublicApiSnapshot(aSurface());

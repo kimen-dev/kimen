@@ -35,6 +35,12 @@ Standalone navigation rows may opt into `underline="hover"`. See the
   the major floor the gate reports for changes to its exported loader
   `Components` and `JSX` namespace signatures.
 
+## Amendment (2026-11-30)
+
+For script-free HTML, author a native `<a href>` directly in the default slot.
+The anchor supplies its own destination, attributes, and content. `variant`
+and `underline` continue to style the link.
+
 ## Behavior
 
 ```gherkin
@@ -123,14 +129,51 @@ Feature: ki-link provides native navigation in Kimen interfaces
       | variant |
       | primary |
       | neutral |
+  # S13
+  Scenario: A native child link works before registration
+    Given a page with the Kimen page stylesheet and a native link inside ki-link
+    When the reader follows the link with JavaScript disabled
+    Then the link is underlined and navigates to its destination
+
+  # S14
+  Scenario: The native child controls navigation and link content
+    Given a direct native link child and conflicting navigation settings on ki-link
+    When the reader clicks the link
+    Then the browser follows the child's destination and browsing settings
+    And the child supplies the full link content
+
+  # S15
+  Scenario: The native child is the only keyboard stop
+    Given a ki-link with one native link child
+    When the reader tabs through the component
+    Then the native link receives visible focus once
+
+  # S16
+  Scenario: A native child exposes one named link to assistive technology
+    Given the native link child contains the text "Catalog contract"
+    When assistive technology reads the component
+    Then it exposes one link named "Catalog contract"
+
+  # S17
+  Scenario: Native child links follow the same theme as attribute links
+    Given an attribute link and a native child link with the same settings
+    When the reader views, hovers, or focuses each link in either theme
+    Then the two links use the same ink, weight, underline, and focus treatment
+
+  # S18
+  Scenario: The link follows changes to its authored child
+    Given a rendered attribute link
+    When the author adds or removes a direct native link child
+    Then the component uses the child while it has a destination
+    And the component uses the attribute link otherwise
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S5, S10, S11 | |
-| Keyboard path | S3 | |
-| Assistive-tech outcome | S4, S5 | |
+| Core behavior | S1, S2, S5, S10, S11, S13, S14, S18 | |
+| Keyboard path | S3, S15 | |
+| Assistive-tech outcome | S4, S5, S16 | |
 | Form participation | | Links navigate. They contribute no form value or validity state. |
-| Theming | S6, S7, S8, S9, S12 | |
+| Theming | S6, S7, S8, S9, S12, S17 | |

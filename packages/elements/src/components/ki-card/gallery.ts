@@ -1,6 +1,6 @@
 import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 
-// Seven cards: two columns in the 640px capture keep the clickable modes
+// Eight cards: two columns in the 640px capture keep the clickable modes
 // inside its 700px height. The contract audit's 414px viewport gets one
 // column, so no card sits outside the viewport axe measures.
 export default {
@@ -19,6 +19,7 @@ export default {
     '<ki-card variant="filled"><h3 slot="header" style="margin:0;">Filled</h3><p style="margin:0;">Tinted surface for grouped content.</p></ki-card>',
     '<ki-card variant="outlined" href="#incident-42"><h3 slot="header">Search index rebuild</h3><p style="margin:0;">Clickable outlined card.</p><button type="button" slot="footer">Bookmark</button></ki-card>',
     '<ki-card variant="filled" interactive><h3 slot="header">Preview report</h3><p style="margin:0;">Clickable card with a primary action.</p></ki-card>',
+    '<ki-card variant="outlined"><a slot="header" href="/projects">Projects</a><p style="margin:0;">Browse active and archived work.</p></ki-card>',
     '</div>',
   ].join(''),
 } satisfies VisualGallery;

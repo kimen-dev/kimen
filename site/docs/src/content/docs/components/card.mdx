@@ -85,9 +85,33 @@ When both options are present, the card follows `href`.
 Supply a heading in the `header` slot at the level required by the page
 outline. In a clickable card, the title is the name of the primary link or
 button. Tab reaches it once, with a focus ring around the card, and reaches
-each secondary control separately. Supporting text remains selectable. Use
+each secondary control separately. Supporting text remains selectable in generated-link and action cards. Use
 the title link for native link gestures such as opening a new tab.
 
 ## Workshop
 
 [Open ki-card in Storybook](/storybook/?path=/docs/docs-components-ki-card--docs)
+
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot. After registration, a plain click on the card follows the link. Readers can select body text and use footer controls independently. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-card variant="outlined">
+  <a slot="header" href="/projects" aria-current="page">Projects</a>
+  <p>Browse active and archived work.</p>
+</ki-card>
+```
+
+A generated link sits inside the heading you supply, such as an `h3`. A direct
+anchor supplies its own semantics. To expose a level-three heading with an
+authored link, put the heading inside the anchor so the anchor stays a direct
+child of the card. Load `@kimen/tokens/css/base` so the heading inherits the card title styles.
+
+```html
+<ki-card>
+  <a slot="header" href="/projects"><h3>Projects</h3></a>
+</ki-card>
+```

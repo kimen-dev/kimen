@@ -51,7 +51,8 @@ export const packageContentRules = Object.freeze({
     // with 3 % packed and 0.1 % unpacked headroom.
     // The 0.6.0 batch measures +6,603 B packed and -63,740 B unpacked.
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
-    budget: Object.freeze({ packed: 226_320, unpacked: 1_220_660 }),
+    // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
+    budget: Object.freeze({ packed: 226_320, unpacked: 1_228_067 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -61,7 +62,8 @@ export const packageContentRules = Object.freeze({
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +19,407 B packed and -12,491 B unpacked.
     // The v0.6.0 unpacked package was already above its limit. Use zero headroom.
-    budget: Object.freeze({ packed: 658_816, unpacked: 3_164_631 }),
+    // Lot Z measures 659,051 B packed with bundled zlib and 3,182,310 B unpacked.
+    budget: Object.freeze({ packed: 659_115, unpacked: 3_182_310 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

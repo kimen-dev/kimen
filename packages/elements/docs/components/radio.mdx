@@ -19,6 +19,17 @@ the default slot.
 are intentionally unnamed), or to author selection — set the group's
 `value` instead.
 
+## Layout
+
+Like a native radio button, this control is inline-level by default. In
+running text, it sits on the paragraph's baseline and takes part in its line
+height.
+For a single-line label, the host measures exactly the control height in a
+flex or grid layout with automatic row sizing, or with `display: block`.
+
+With `display: block`, the control sits at the inline start. To center it,
+use a flex or grid parent.
+
 ## Examples
 
 Each radio owns its `value` (default `on`) and label; everything else

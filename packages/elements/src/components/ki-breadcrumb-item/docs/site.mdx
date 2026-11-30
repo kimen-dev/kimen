@@ -1,15 +1,15 @@
 ---
 title: ki-breadcrumb-item
-description: Declare one level of a breadcrumb with a plain-text label and an optional destination.
+description: Declare one level of a breadcrumb with a native destination or a text label.
 ---
 
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
 Place `ki-breadcrumb-item` directly inside [Breadcrumb](../breadcrumb/).
-Give each level a plain-text label. An ancestor with an `href` becomes a
-link, and an ancestor without one provides context as text. In the
-overflow menu, a level without a destination is announced as unavailable.
+Use native anchors for ancestor destinations and text for the current page.
+For text-label markup, the host `href` turns an ancestor into a link after
+registration. Levels without destinations can provide context.
 
 <Demo code={`<ki-breadcrumb label="Settings path">
   <ki-breadcrumb-item href="#workspace">Workspace</ki-breadcrumb-item>
@@ -19,6 +19,21 @@ overflow menu, a level without a destination is announced as unavailable.
 
 The order supplies the hierarchy. Place the current page last. You can
 mark it with `current` to make the authored trail easier to read.
+
+## Links that work before registration
+
+Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.
+
+Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
+
+```html
+<ki-breadcrumb label="Settings path">
+  <ki-breadcrumb-item><a href="/workspace">Workspace</a></ki-breadcrumb-item>
+  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>
+</ki-breadcrumb>
+```
+
+Leave the final level as plain text to present it as the current page. A final level containing an anchor keeps its authored destination. When overflow contains native anchors, the popup retains link semantics and supports arrow keys, Home, End and Escape.
 
 ## API reference
 

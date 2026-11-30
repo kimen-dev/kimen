@@ -211,7 +211,8 @@
   }
 }
 
-[part="transcript"] {
+[part="transcript"],
+::slotted(a[href]) {
   display: inline-flex;
   align-items: center;
   justify-self: start;
@@ -233,18 +234,14 @@
 
 [part="time"],
 [part="transcript"],
-[part="status"] {
+[part="status"],
+::slotted(a[href]) {
   font-size: var(--ki-typography-size-caption-2);
   line-height: var(--ki-typography-line-height-caption-2);
 }
 
-:is(
-  [part="play"],
-  [part="mute"],
-  [part="speed"],
-  [part="seek"],
-  [part="transcript"]
-):focus-visible {
+:is([part="play"], [part="mute"], [part="speed"], [part="seek"], [part="transcript"]):focus-visible,
+::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -301,7 +298,8 @@
     [part="speed"],
     [part="seek"],
     [part="transcript"]
-  ):focus-visible {
+  ):focus-visible,
+  ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
   }
 }

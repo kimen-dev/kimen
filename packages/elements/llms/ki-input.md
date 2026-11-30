@@ -25,6 +25,19 @@ A labeled field participating in native form submission (`label` is mandatory; i
 </form>
 ```
 
+## Search in a table filter bar
+
+Use `label-hidden` when the layout already identifies the field. Keep the
+required `label` as its accessible name.
+
+```html
+<ki-input type="search" label="Filter orders" label-hidden placeholder="Order number">
+  <ki-icon slot="start" name="search" aria-hidden="true"></ki-icon>
+</ki-input>
+```
+
+## Submit action inside the field
+
 Place a one-field form's only submit action inside the field.
 
 ```html
@@ -50,7 +63,7 @@ Read-only and disabled are distinct states — read-only stays focusable and is 
 
 Set `appearance` to `outlined` for a full border or `filled` for a
 tinted surface. Onmars draws a hairline on all four sides of filled fields.
-Material 3 draws a bottom indicator. Both appearances keep the label above the field.
+Material 3 draws a bottom indicator. Both appearances place a visible label above the field.
 The default appearance follows the theme.
 
 Set `minlength` and `maxlength` to use the native input limits. With
@@ -90,7 +103,8 @@ again while it is still set shows nothing.
 - `disabled` (boolean, default false): Prevents editing, removes the field from keyboard reach and exposes the unavailable state through the internal native input. When NOT to use: do not use disabled for readonly reference values.
 - `error-text` (string | undefined): Message shown in place of the help text once the person's answer fails a constraint (`required`, `type` or a length limit), and the field's `validationMessage`. Say how to fix the answer ("Enter an email address like name@example.com"). Without it the browser's own message shows, in the browser's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
 - `help-text` (string | undefined): One line of help under the field, read with it as its description: the format expected, or why the answer is asked. While an error shows, the error takes its place. When NOT to use: do not repeat the label, and do not use it for error messages; use `error-text`.
-- `label` (string, required): Visible label rendered next to the entry area and used as the accessible name. This is mandatory for valid usage. When NOT to use: never use `placeholder` as a label substitute.
+- `label` (string, required): Mandatory label that provides the field's accessible name, even when `label-hidden` is set. When NOT to use: never use `placeholder` as a label substitute.
+- `label-hidden` (boolean, default false): Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or formats in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
 - `maxlength` (number | undefined, minimum 0, maximum 2147483647): Native maximum length in UTF-16 code units. The input prevents user entry past this limit. When to use: cap the number of characters people can enter.
 - `minlength` (number | undefined, minimum 0, maximum 2147483647): Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
@@ -116,7 +130,7 @@ again while it is still set shows nothing.
 - `field`: Enclosure wrapper for background, border, radius and focus ring.
 - `help`: Help line under the field, read as the field's description.
 - `input`: Internal native input that owns entry text, caret and selection.
-- `label`: Visible label that provides the accessible name.
+- `label`: Native label that provides the accessible name.
 - `label-hint`: The `label-hint` text after the label text, inside the label and part of the accessible name; rendered only while a hint is set.
 
 ## Events

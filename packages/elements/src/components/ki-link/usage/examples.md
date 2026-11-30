@@ -1,13 +1,24 @@
 ## Read a related page
 
+For script-free HTML, author a native `<a href>` or put one in the default
+slot of `ki-link`. Load `@kimen/tokens/css/base` for link styles before
+registration. The `href` prop on `ki-link` creates a link only after registration.
+
 ```html
-<p>Read the <ki-link href="/docs/catalog">catalog contract</ki-link> before adding a component.</p>
+<p>Read the <ki-link><a href="/docs/catalog">catalog contract</a></ki-link> before adding a component.</p>
 ```
 
 ## Open an external resource
 
+For a slotted link, put native attributes and all link content inside the
+anchor, including any decorative icon, trailing content, and new-tab
+announcement. The host's `href`, `target`, `rel`, `download`, `external`,
+and `external-label` props and the `end` slot have no effect in this mode.
+
 ```html
-<ki-link href="https://github.com/kimen-dev/kimen" external>Source on GitHub</ki-link>
+<ki-link>
+  <a href="https://github.com/kimen-dev/kimen" target="_blank" rel="noopener">Source on GitHub (opens in a new tab)</a>
+</ki-link>
 ```
 
 ## Link from standalone navigation

@@ -15,8 +15,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiAlert } from '../dist/components/ki-alert.js';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
+import { defineCustomElement as defineKiIconButton } from '../dist/components/ki-icon-button.js';
 import { defineCustomElement } from '../dist/components/ki-toast.js';
 import { expectAccessible, parkPointer } from './axe';
+import { expectMatchingButtonPaint } from './button-paint';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { resolvedShadowToken } from './resolved-token';
 
@@ -643,6 +645,28 @@ describe('ki-toast assistive-technology outcome', () => {
 });
 
 describe('ki-toast theming', () => {
+  it.each(['onmars', 'material3'])('S48 paints dismiss as quaternary in %s', async (theme) => {
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
+      defineKiIconButton();
+      ensureStyle(MATERIAL3_STYLE_ID, material3Css);
+      document.documentElement.setAttribute('data-ki-theme', theme);
+      await mountToast({ duration: 0 });
+      const reference = document.createElement('ki-icon-button');
+      reference.variant = 'quaternary';
+      reference.size = 'xs';
+      reference.label = 'Reference';
+      document.body.append(reference);
+
+      await expectMatchingButtonPaint(
+        page.getByRole('button', { name: 'Dismiss' }),
+        page.getByRole('button', { name: 'Reference' }),
+      );
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+    }
+  });
+
   it.each(['light', 'dark'])('S47 uses the alert dismiss ink in onmars %s', async (scheme) => {
     await browserCommands.emulateReducedMotion('reduce');
     try {
@@ -777,6 +801,22 @@ describe('ki-toast theming', () => {
       expect(getComputedStyle(part(el, 'icon')).color).toBe(forced);
     } finally {
       await browserCommands.emulateForcedColors(null);
+    }
+  });
+
+  it('uses the forced button color for the dismiss glyph', async (test) => {
+    const toast = await mountToast({ duration: 0 });
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
+      if ((await browserCommands.emulateForcedColors('active')) === false) {
+        test.skip('this engine cannot emulate forced colors');
+      }
+      const dismissPath = part(toast, 'dismiss').querySelector('path');
+      if (dismissPath === null) throw new Error('Expected a dismiss glyph');
+      expect(getComputedStyle(dismissPath).fill).toBe(getComputedStyle(dismissButton(toast)).color);
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+      await browserCommands.emulateReducedMotion(null);
     }
   });
 

@@ -4,10 +4,10 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname.",
+        "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       },
       "snippet": {
         "default": null,
@@ -28,13 +28,53 @@
       "title": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Required plain-text source title. In HTML use the `title` attribute.",
+        "description": "Plain-text title of the generated source link. In HTML use the `title`\nattribute. A direct anchor supplies its own visible and accessible name.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       }
     },
     "cssProperties": {
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-source-card-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border width of a source card.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-source-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of a source card.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,
@@ -52,10 +92,10 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname.",
+        "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       },
       "snippet": {
         "default": null,
@@ -76,13 +116,22 @@
       "sourceTitle": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Required plain-text source title. In HTML use the `title` attribute.",
+        "description": "Plain-text title of the generated source link. In HTML use the `title`\nattribute. A direct anchor supplies its own visible and accessible name.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       }
     },
-    "slots": {}
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct native source link. Use a named HTTP(S) or relative web link.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
   },
   "exports": {
     "deprecatedSince": null,

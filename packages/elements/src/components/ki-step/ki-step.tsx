@@ -7,9 +7,10 @@ export type KiStepState = 'done' | 'current' | 'upcoming' | 'error';
  *
  * @whenToUse Place directly inside ki-stepper in task order. Its default slot
  * is the step label and its properties describe the step to the owning list.
- * @whenNotToUse Standalone or with interactive content in the label.
- * A completed step can make the label itself a link.
- * @slot - The visible label. Use text or passive inline markup.
+ * @whenNotToUse Standalone or with extra interactive controls in the label.
+ * For static pages, search engines and agents, use `<a href="#account">Account</a>`
+ * as the direct step label. The anchor owns the destination and its attributes.
+ * @slot - The visible label. Use a direct native anchor for navigation, or passive text and markup.
  * @cssprop --ki-step-description-bg - Backing of the description text.
  * @cssprop --ki-step-description-fg - Description ink against its backing surface.
  */
@@ -26,6 +27,7 @@ export class KiStep {
   @Prop({ reflect: true }) state: KiStepState = 'upcoming';
 
   /** Destination for a completed step. Omit for a passive step.
+   * Links after registration. A direct label anchor takes precedence.
    * @format url
    */
   @Prop({ reflect: true }) href?: string;

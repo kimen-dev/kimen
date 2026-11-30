@@ -9,7 +9,6 @@ const meta = {
   args: {
     value: 'https://kimen.dev/i/4f9a',
     label: 'Copy invite link',
-    variant: 'ghost',
     size: 'md',
   },
   argTypes: {
@@ -39,7 +38,7 @@ export const ReferencedField: Story = {
         value="https://kimen.dev/i/4f9a"
         readonly
       />
-      <ki-copy-button from="copy-story-invite" label="Copy invite link" variant="secondary" />
+      <ki-copy-button from="copy-story-invite" label="Copy invite link" />
     </div>
   ),
 };

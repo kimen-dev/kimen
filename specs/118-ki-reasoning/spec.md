@@ -8,11 +8,13 @@ Readers can open the disclosure to follow the supplied steps as they arrive.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S13 | |
+| Core behavior | S1, S2, S3, S4, S13, S14 | |
 | Keyboard path | S5 | |
 | Assistive-tech outcome | S6, S7 | |
 | Form participation | | The disclosure contains supporting content and has no form value, validation, or reset behavior. |
 | Theming | S8, S9, S10, S11, S12 | |
+
+**Z6 bug-fix amendment (S14).** Two quick summary activations keep the reasoning disclosure closed after the second activation.
 
 ## Interpretations
 
@@ -127,4 +129,11 @@ Feature: Reasoning keeps the assistant's plan available on demand
     Given a closed reasoning disclosure
     When the reader double-clicks its summary text
     Then the disclosure is closed and no text is selected
+
+  # Family: core behavior
+  # S14
+  Scenario: Two quick activations leave the reasoning disclosure closed
+    Given a closed reasoning disclosure
+    When the reader activates its summary twice in quick succession
+    Then the reasoning disclosure stays closed after the second activation
 ```

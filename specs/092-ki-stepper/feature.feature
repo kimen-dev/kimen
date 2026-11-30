@@ -79,3 +79,33 @@ Feature: Stepper shows progress through named steps
     Given a narrow stepper with localized summary text and no current step
     When its count is presented
     Then the summary uses the localized step count without inventing a current position
+
+  # S13
+  Scenario: The authored link owns navigation
+    Given a stepper with a direct link named "Account" in a step
+    When the reader follows the step link
+    Then one native link opens the account destination
+
+  # S14
+  Scenario: The authored link follows the keyboard path
+    Given a stepper with a direct link named "Account" in a step
+    When the reader navigates with the keyboard
+    Then the step link is reached once and compact disclosure still works
+
+  # S15
+  Scenario: The authored link exposes its name and state
+    Given a stepper with a direct link named "Account" in a step
+    When assistive technology reads the navigation
+    Then link "Account" keeps its name and the current step is exposed
+
+  # S16
+  Scenario: The authored link matches the themed link treatment
+    Given a stepper with a direct link named "Account" in a step
+    When the link is displayed in onmars or Material 3
+    Then the step link has the same appearance as a generated step link
+
+  # S17
+  Scenario: The authored destination is available before registration
+    Given a stepper with a direct link named "Account" in a step
+    When the page loads without JavaScript
+    Then the link is readable and available to follow

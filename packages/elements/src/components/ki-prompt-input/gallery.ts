@@ -5,7 +5,7 @@ export default {
   width: 392,
   html: [
     '<ki-prompt-input label="Message Kimen Assistant" placeholder="Ask anything, or drop a file" accept=".csv"></ki-prompt-input>',
-    '<ki-prompt-input data-gallery-draft label="Draft with attachments" accept=".csv" value="Summarise the incidents and flag recurring ones."><ki-button slot="tools" variant="ghost" size="sm">Model: Standard</ki-button></ki-prompt-input>',
+    '<ki-prompt-input data-gallery-draft label="Draft with attachments" accept=".csv" value="Summarise the incidents and flag recurring ones."><ki-button slot="tools" variant="quaternary" size="sm">Model: Standard</ki-button></ki-prompt-input>',
     '<ki-prompt-input data-gallery-focus label="Focused draft" value="Compare the latest results"></ki-prompt-input>',
     '<ki-prompt-input label="Next message" accept=".csv" status="streaming" placeholder="Prepare your next message"></ki-prompt-input>',
     '<ki-prompt-input label="Right-to-left draft" value="Review the report" accept=".csv" dir="rtl"></ki-prompt-input>',

@@ -3,9 +3,13 @@ import { Component, Prop, h } from '@stencil/core';
 /**
  * One declarative level in a breadcrumb path.
  *
- * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page.
+ * Place one native a[href] in the default slot to link before registration.
+ * That anchor owns its destination, link attributes and aria-current. The host
+ * href and current apply to the text-label mode after registration.
+ *
+ * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation.
  * @whenNotToUse render a standalone link or display an interactive control inside the label.
- * @slot - Plain-text label mirrored by the owning breadcrumb.
+ * @slot - A native destination or a text label for the breadcrumb.
  */
 @Component({
   tag: 'ki-breadcrumb-item',
@@ -15,7 +19,7 @@ import { Component, Prop, h } from '@stencil/core';
 export class KiBreadcrumbItem {
   /**
    * Native destination for an ancestor level. Leaves the label as text when omitted.
-   * The final level never links away from the current page.
+   * The final text-label level is presented as the current page.
    * @format url
    */
   @Prop({ reflect: true }) href?: string;

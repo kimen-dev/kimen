@@ -16,9 +16,10 @@ level, from the root to the page the reader is on.
   <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>
 </ki-breadcrumb>`} />
 
-Each item's text supplies its label. Ancestors with an `href` are links. The
-last item appears as text and is announced as the current page, with or
-without the explicit `current` marker.
+Use a native anchor in each ancestor's default slot for links that work
+before registration. The host `href` creates a link after registration.
+A final text label is announced as the current page. If the final level
+contains a native anchor, put `aria-current="page"` on that anchor.
 
 ## Long paths
 

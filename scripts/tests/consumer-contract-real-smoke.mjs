@@ -53,6 +53,22 @@ function packedTarball(packageDirectory, destination, environment) {
   return join(destination, report[0].filename);
 }
 
+function assertPackedAnchorButton(tarball) {
+  const readPacked = (path) => run('tar', ['-xOf', tarball, `package/${path}`]).stdout;
+  const metadata = JSON.parse(readPacked('package.json'));
+  const expected = { types: './css/css.d.ts', default: './css/anchor-button.css' };
+  for (const subpath of ['./css/anchor-button', './css/anchor-button.css']) {
+    const entry = metadata.exports[subpath];
+    if (entry?.types !== expected.types || entry?.default !== expected.default) {
+      throw new Error(`Packed @kimen/tokens has an invalid ${subpath} export`);
+    }
+  }
+  if (!readPacked(expected.default.slice(2)).includes('a[href][data-ki-button]')) {
+    throw new Error('Packed @kimen/tokens is missing native anchor button styles');
+  }
+  readPacked(expected.types.slice(2));
+}
+
 async function main() {
   const temporaryRoot = await mkdtemp(join(tmpdir(), 'kimen-real-consumer-smoke-'));
   try {
@@ -164,6 +180,7 @@ async function main() {
       ...isolatedEnvironment,
       npm_config_offline: 'true',
     });
+    assertPackedAnchorButton(tokensTarball);
     const llms = join(temporaryRoot, 'packed-llms.txt');
     await writeFile(llms, readPackedLlmsFromTarball(elementsTarball));
     const reportPath = join(temporaryRoot, 'consumer-report.json');

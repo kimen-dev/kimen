@@ -1,6 +1,6 @@
 # ki-link
 
-> A native navigation link with Kimen ink, underline, and focus styles.
+> A native navigation link with Kimen ink, underline, and focus styles. For script-free HTML, author a direct `<a href>` in the default slot. It supplies all navigation attributes and content, including any trailing icon or new-tab announcement. `variant` and `underline` still apply.
 
 ## When to use
 
@@ -8,20 +8,31 @@ navigate to a page, section, or resource. Use a descriptive label and keep the d
 
 ## When not to use
 
-perform an action on the current page. Use ki-button variant="ghost" for that.
+perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
 
 ## Examples
 
 ## Read a related page
 
+For script-free HTML, author a native `<a href>` or put one in the default
+slot of `ki-link`. Load `@kimen/tokens/css/base` for link styles before
+registration. The `href` prop on `ki-link` creates a link only after registration.
+
 ```html
-<p>Read the <ki-link href="/docs/catalog">catalog contract</ki-link> before adding a component.</p>
+<p>Read the <ki-link><a href="/docs/catalog">catalog contract</a></ki-link> before adding a component.</p>
 ```
 
 ## Open an external resource
 
+For a slotted link, put native attributes and all link content inside the
+anchor, including any decorative icon, trailing content, and new-tab
+announcement. The host's `href`, `target`, `rel`, `download`, `external`,
+and `external-label` props and the `end` slot have no effect in this mode.
+
 ```html
-<ki-link href="https://github.com/kimen-dev/kimen" external>Source on GitHub</ki-link>
+<ki-link>
+  <a href="https://github.com/kimen-dev/kimen" target="_blank" rel="noopener">Source on GitHub (opens in a new tab)</a>
+</ki-link>
 ```
 
 ## Link from standalone navigation
@@ -73,7 +84,7 @@ Leave the action binding unset for native navigation.
 - `download` (string | undefined): Native download attribute. Set it to an empty string to let the browser choose the file name, or supply a suggested file name.
 - `external` (boolean, default false): Requests a new tab with noopener and adds an icon and an accessible announcement. An explicit download still follows native download rules.
 - `external-label` (string, default '(opens in a new tab)'): Localizable text appended to the accessible name in external mode.
-- `href` (string, required, URL): Destination URL. Relative URLs and fragments use native anchor resolution.
+- `href` (string | undefined, required, URL): Destination URL in attribute mode. Required in guarded surfaces.
 - `rel` (string | undefined): Space-separated native link relationships. External links always include noopener.
 - `target` (string | undefined): Native browsing-context name. External links use _blank.
 - `underline` ("always" | "hover", default 'always'): Keep the underline in running text. Use hover for standalone navigation, where placement identifies the link and keyboard focus still underlines it.
@@ -81,12 +92,12 @@ Leave the action binding unset for native navigation.
 
 ## Slots
 
-- (default): Descriptive link text. Use phrasing content without nested interactive controls.
-- `end`: Trailing icon before the external marker. Use a decorative ki-icon with inherited size.
+- (default): A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.
+- `end`: Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor.
 
 ## Parts
 
-- `link`: The native anchor that renders the link and receives focus.
+- `link`: The internal anchor when the default slot has no direct a[href].
 
 ## Events
 

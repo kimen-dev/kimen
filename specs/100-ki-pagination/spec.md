@@ -1,5 +1,7 @@
 # Feature Specification: Pagination
 
+**2026-11-30 founder decision (Y8).** Static navigation uses an authored native anchor. Component registration adds the themed layout and keyboard integration.
+
 **Branch** `feat/380-ki-pagination` · **Issue** #380 · **Date** 2026-11-20
 
 ## User scenarios
@@ -121,17 +123,47 @@ Feature: ki-pagination navigates paged results
     Given onmars pagination with an available next page
     When the application displays the numbered or compact layout
     Then the chevron is the medium icon-button size and is centered in its control
+
+  # S16
+  Scenario: The authored link owns navigation
+    Given pagination with authored previous, numbered and next links
+    When the reader follows the next-page link
+    Then the authored next link opens its destination without generating extra controls
+
+  # S17
+  Scenario: The authored link follows the keyboard path
+    Given pagination with authored previous, numbered and next links
+    When the reader navigates with the keyboard
+    Then Tab reaches the authored links once each in reading order
+
+  # S18
+  Scenario: The authored link exposes its name and state
+    Given pagination with authored previous, numbered and next links
+    When assistive technology reads the navigation
+    Then the page links keep their names and the current page is exposed
+
+  # S19
+  Scenario: The authored link matches the themed link treatment
+    Given pagination with authored previous, numbered and next links
+    When the link is displayed in onmars or Material 3
+    Then authored page links use the same states and colors as generated page links
+
+  # S20
+  Scenario: The authored destination is available before registration
+    Given pagination with authored previous, numbered and next links
+    When the page loads without JavaScript
+    Then the link is readable and available to follow
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1–S5, S11, S12 | |
-| Keyboard path | S6, S8 | |
-| Assistive-tech outcome | S4, S7, S8, S13 | |
+| Core behavior | S1–S5, S11, S12, S16, S20 | |
+| Keyboard path | S6, S8, S17 | |
+| Assistive-tech outcome | S4, S7, S8, S13, S18 | |
 | Form participation | N/A | Pagination navigates results and carries no form value. Its controls do not submit a form. |
-| Theming | S9, S10, S14, S15 | |
+| Theming | S9, S10, S14, S15, S19 | |
 
 ## Requirements
 

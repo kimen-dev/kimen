@@ -30,8 +30,8 @@
         "deprecatedSince": null,
         "description": "Destination URL. Relative paths and fragments use native anchor resolution.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       },
       "icon-name": {
         "default": null,
@@ -276,7 +276,7 @@
         "type": null
       }
     },
-    "description": "An icon and visible label for one mobile navigation destination.",
+    "description": "An icon and visible label for one mobile navigation destination.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
     "events": {},
     "methods": {},
     "parts": {
@@ -335,8 +335,8 @@
         "deprecatedSince": null,
         "description": "Destination URL. Relative paths and fragments use native anchor resolution.",
         "replacement": null,
-        "required": true,
-        "type": "string"
+        "required": false,
+        "type": "string | undefined"
       },
       "iconName": {
         "default": null,
@@ -351,7 +351,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Visible destination text. Use plain text or noninteractive phrasing content.",
+        "description": "The native destination or its visible label.",
         "replacement": null,
         "required": false,
         "type": null

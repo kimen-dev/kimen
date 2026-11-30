@@ -45,7 +45,7 @@ export type KiInputType = 'text' | 'email' | 'password' | 'url' | 'tel' | 'searc
  * @part field - Enclosure wrapper for background, border, radius and focus ring.
  * @part help - Help line under the field, read as the field's description.
  * @part input - Internal native input that owns entry text, caret and selection.
- * @part label - Visible label that provides the accessible name.
+ * @part label - Native label that provides the accessible name.
  * @part label-hint - The `label-hint` text after the label text, inside the label and
  * part of the accessible name; rendered only while a hint is set.
  * @event change - Fired when the user commits an edited value (native text-field
@@ -144,11 +144,19 @@ export class KiInput {
   @Prop({ reflect: true }) showCount?: boolean = false;
 
   /**
-   * Visible label rendered next to the entry area and used as the accessible
-   * name. This is mandatory for valid usage.
+   * Mandatory label that provides the field's accessible name, even when
+   * `label-hidden` is set.
    * When NOT to use: never use `placeholder` as a label substitute.
    */
   @Prop({ reflect: true }) label!: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden = false;
 
   /**
    * Short text shown after the label and read with it as part of the field's
@@ -556,16 +564,18 @@ export class KiInput {
 
     const suggestion = this.hasAiLabel ? fieldText(this.aiSuggestionText) : '';
     const messageId = countedFieldDescription(messages, this.countLimit);
-    const description = [messageId, suggestion ? aiSuggestionId : undefined]
-      .filter(Boolean)
-      .join(' ');
+    const description = [messageId, suggestion && aiSuggestionId].filter(Boolean).join(' ');
 
     return (
       <div class="root">
         {/* Review round 1 (Critical-1): the label is a SIBLING of the field so
             slotted adornments never join the control's accessible name
             (research D1 anatomy); for/id keeps click-to-focus. */}
-        <label part="label" htmlFor={this.inputId}>
+        <label
+          part="label"
+          htmlFor={this.inputId}
+          {...(this.labelHidden && { class: 'visually-hidden' })}
+        >
           {this.label}
           <LabelHint hint={fieldText(this.labelHint)} />
         </label>

@@ -46,6 +46,24 @@ Feature: Play a voice note or recording
     When the player appears
     Then it offers neither playback nor a transcript link to those URLs
 
+  # S14
+  Scenario: The transcript is available when scripts are disabled
+    Given the page includes a native link to the "Interview" transcript
+    When the listener follows the link with scripts disabled
+    Then the transcript opens
+
+  # S15
+  Scenario: An authored transcript takes precedence over the player URL
+    Given "Interview" includes an authored transcript link and a different transcript URL
+    When the player appears
+    Then the player offers only the authored link with its supplied destination and name
+
+  # S18
+  Scenario: The player URL takes over when the authored transcript link is withdrawn
+    Given "Interview" includes an authored transcript link and a fallback transcript URL
+    When the authored link loses its destination
+    Then the player offers the fallback transcript link
+
   # Family: keyboard path
   # S4
   Scenario: Space pauses playback while the seek control has focus
@@ -59,6 +77,12 @@ Feature: Play a voice note or recording
     Given the "Interview" seek control has focus at 1 minute 24 seconds in a left-to-right layout
     When the listener presses Right Arrow
     Then playback moves to 1 minute 29 seconds
+
+  # S16
+  Scenario: The authored transcript takes one stop in the keyboard path
+    Given the "Interview" player has an authored transcript link
+    When the listener tabs through the transcript
+    Then the transcript receives focus once before the next control
 
   # Family: assistive-tech outcome
   # S6
@@ -87,3 +111,9 @@ Feature: Play a voice note or recording
     When the player is at rest
     Then the speed selector uses the resting ink of a select
     And the mute control keeps the neutral ink of a quaternary button
+
+  # S17
+  Scenario: An authored transcript uses the player transcript styles
+    Given two otherwise identical players use the authored link and the transcript URL respectively
+    When the listener focuses each transcript with the keyboard
+    Then the two links have the same text styling, target size, and focus ring

@@ -11,6 +11,16 @@ submits later. Always provide a visible label in the default slot.
 
 <Demo code={`<ki-checkbox name="tos" required>I accept the terms</ki-checkbox>`} />
 
+## Layout
+
+Like a native checkbox, this control is inline-level by default. In running
+text, it sits on the paragraph's baseline and takes part in its line height.
+For a single-line label, the host measures exactly the control height in a
+flex or grid layout with automatic row sizing, or with `display: block`.
+
+With `display: block`, the control sits at the inline start. To center it,
+use a flex or grid parent.
+
 ## Examples
 
 ### States

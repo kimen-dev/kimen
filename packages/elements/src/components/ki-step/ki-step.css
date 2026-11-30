@@ -5,3 +5,20 @@
 :host([hidden]) {
   display: none;
 }
+
+::slotted(a[href]) {
+  display: block;
+  box-sizing: border-box;
+  align-content: center;
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+  overflow: hidden;
+  color: inherit;
+  background-color: var(--ki-stepper-label-bg);
+  text-overflow: ellipsis;
+}
+
+::slotted(a[href]:focus-visible) {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+}

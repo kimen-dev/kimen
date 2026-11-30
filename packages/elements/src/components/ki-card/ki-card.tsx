@@ -1,4 +1,15 @@
-import { Component, Element, Event, type EventEmitter, Prop, State, h } from '@stencil/core';
+import {
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Listen,
+  Prop,
+  State,
+  h,
+} from '@stencil/core';
+
+import { anchorChild } from '../../utils/anchor-child';
 
 import { type CardTitle, getCardHref, getCardTitle } from './card-interaction';
 
@@ -54,7 +65,11 @@ function hasAssignedContent(slot: HTMLSlotElement): boolean {
  * supporting content.
  *
  * @slot media - Leading visual region for an image, video or illustration.
- * @slot header - Title region. Supply one nonempty text heading at the surrounding document level for a clickable card.
+ * For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`.
+ * Plain surface clicks follow the link. Body text remains selectable and footer controls act independently.
+ * The authored anchor owns navigation and current state, taking precedence over href and interactive.
+ *
+ * @slot header - Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.
  * @slot - Body region for supporting text or arbitrary composed content.
  * @slot footer - Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.
  * @part card - Card surface: background, border, radius, elevation and region gap.
@@ -84,6 +99,7 @@ export class KiCard {
   /**
    * Destination for the card's title link. Supply a text heading in the
    * header slot. A nonblank href takes precedence over interactive.
+   * Links after registration. A direct header anchor takes precedence.
    * @format url
    */
   @Prop() href?: string;
@@ -98,6 +114,10 @@ export class KiCard {
   /** Fires once when the user activates an action card by pointer or keyboard. */
   @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
   kiActivate!: EventEmitter<void>;
+
+  @State() private authored = false;
+
+  @State() private authoredFocusVisible = false;
 
   @State() private title: CardTitle | undefined;
 
@@ -118,7 +138,7 @@ export class KiCard {
       this.syncAllRegions();
     });
     this.observer.observe(this.host, {
-      attributeFilter: ['aria-hidden', 'hidden'],
+      attributeFilter: ['aria-hidden', 'hidden', 'href', 'slot'],
       characterData: true,
       childList: true,
       subtree: true,
@@ -160,9 +180,23 @@ export class KiCard {
   }
 
   private syncAllRegions(): void {
+    const anchor = anchorChild(this.host, 'header');
+    this.authored = anchor !== undefined;
+    this.authoredFocusVisible = anchor?.matches(':focus-visible') ?? false;
     for (const region of this.slots.keys()) {
       this.syncRegion(region);
     }
+  }
+
+  @Listen('focusin')
+  protected onFocusIn(event: FocusEvent): void {
+    const anchor = anchorChild(this.host, 'header');
+    this.authoredFocusVisible = anchor === event.target && anchor.matches(':focus-visible');
+  }
+
+  @Listen('focusout')
+  protected onFocusOut(): void {
+    this.authoredFocusVisible = false;
   }
 
   private syncTitle(slot: HTMLSlotElement | undefined): void {
@@ -184,16 +218,19 @@ export class KiCard {
     if (event.defaultPrevented) {
       return;
     }
-    const trigger = this.host.shadowRoot?.querySelector<HTMLAnchorElement | HTMLButtonElement>(
-      '[part="trigger"]',
-    );
+    const { authored, host } = this;
+    const trigger = authored
+      ? anchorChild(host, 'header')
+      : host.shadowRoot?.querySelector<HTMLAnchorElement | HTMLButtonElement>('[part="trigger"]');
     if (!trigger) {
       return;
     }
 
     const path = event.composedPath();
     const fromTitle = path.includes(trigger);
-    if (!fromTitle) {
+    if (fromTitle) {
+      if (authored) return;
+    } else {
       // The visible regions sit above the stretched trigger so native
       // selection and controls get the original pointer event.
       if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -205,23 +242,24 @@ export class KiCard {
       }
     }
 
-    const selection = this.host.ownerDocument.getSelection();
+    const selection = host.ownerDocument.getSelection();
     if (
       event.detail > 0 &&
-      selection &&
-      !selection.isCollapsed &&
-      (this.host.contains(selection.anchorNode) || this.host.contains(selection.focusNode))
+      selection?.isCollapsed === false &&
+      (host.contains(selection.anchorNode) || host.contains(selection.focusNode))
     ) {
       if (fromTitle) event.preventDefault();
       return;
     }
 
-    if (trigger instanceof HTMLButtonElement) {
+    if (authored) {
+      // The forwarded anchor click bubbles through the card.
+      event.stopPropagation();
+      trigger.click();
+    } else if (trigger instanceof HTMLButtonElement) {
       this.kiActivate.emit();
     } else if (!fromTitle) {
-      // Let the native link resolve the URL against the document's base.
-      // This click stays inside the shadow root. The original surface click
-      // is the only click the surrounding page receives.
+      // Keep delegated clicks on generated links inside the shadow root.
       trigger.dispatchEvent(new MouseEvent('click', { cancelable: true }));
     }
   };
@@ -269,14 +307,18 @@ export class KiCard {
   render() {
     const href = getCardHref(this.href);
     const primaryTitle =
-      this.title && (href || this.interactive) ? this.renderTitle(this.title, href) : undefined;
+      !this.authored && this.title && (href || this.interactive)
+        ? this.renderTitle(this.title, href)
+        : undefined;
 
     return (
       <div
         part="card"
         data-variant={this.variant}
-        data-clickable={primaryTitle ? '' : undefined}
-        {...(primaryTitle ? { onClick: this.activateSurface } : {})}
+        data-clickable={primaryTitle || this.authored ? '' : undefined}
+        data-generated-trigger={primaryTitle ? '' : undefined}
+        data-focus-visible={this.authoredFocusVisible ? '' : undefined}
+        {...(primaryTitle || this.authored ? { onClick: this.activateSurface } : {})}
       >
         {this.region('media', 'media')}
         {this.region('header', 'header', primaryTitle)}

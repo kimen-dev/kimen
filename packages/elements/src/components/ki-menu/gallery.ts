@@ -40,7 +40,7 @@ export default {
         </ki-menu>
       </div>
       <div style="flex:1 1 var(--ki-menu-min-inline-size);padding-block-end:var(--ki-size-surface-xs)">
-        <ki-icon-button id="gallery-account" type="button" variant="ghost" label="Account for Ana García">
+        <ki-icon-button id="gallery-account" type="button" variant="quaternary" label="Account for Ana García">
           ${overflow}
         </ki-icon-button>
         <ki-menu anchor="gallery-account">

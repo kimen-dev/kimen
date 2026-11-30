@@ -31,13 +31,13 @@ import '@kimen/elements/icons/list';
 ```html
 <ki-button-group label="Formatting" toolbar size="sm">
   <ki-tooltip label="Bold">
-    <ki-icon-button label="Bold" variant="ghost" pressed="true">
+    <ki-icon-button label="Bold" variant="quaternary" pressed="true">
       <ki-icon name="bold"></ki-icon>
     </ki-icon-button>
   </ki-tooltip>
   <span role="separator" aria-orientation="vertical"></span>
   <ki-tooltip label="Bulleted list">
-    <ki-icon-button label="Bulleted list" variant="ghost">
+    <ki-icon-button label="Bulleted list" variant="quaternary">
       <ki-icon name="list"></ki-icon>
     </ki-icon-button>
   </ki-tooltip>

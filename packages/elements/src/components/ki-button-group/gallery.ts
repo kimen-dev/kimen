@@ -16,7 +16,7 @@ const splitActions =
   '<ki-icon name="chevron-down"></ki-icon></ki-icon-button></ki-tooltip>';
 
 const toolbarButton = (label: string, icon: string, attributes = ''): string =>
-  `<ki-tooltip label="${label}"><ki-icon-button label="${label}" variant="ghost"${attributes}>` +
+  `<ki-tooltip label="${label}"><ki-icon-button label="${label}" variant="quaternary"${attributes}>` +
   `<ki-icon name="${icon}"></ki-icon></ki-icon-button></ki-tooltip>`;
 
 export default {

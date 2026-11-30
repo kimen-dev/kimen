@@ -16,7 +16,8 @@
   display: none;
 }
 
-a {
+[part="link"] {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--ki-mobile-nav-item-gap);
@@ -34,30 +35,39 @@ a {
   text-decoration: none;
 }
 
-a:focus-visible {
+.native-link {
+  color: var(--ki-mobile-nav-item-fg);
+}
+
+[part="link"]:focus-visible,
+.native-link.native-focus-visible {
   border-radius: var(--ki-mobile-nav-item-focus-radius);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
 }
 
-a[aria-current="page"] {
+[part="link"][aria-current="page"],
+.native-link.native-current {
   background-color: var(--ki-mobile-nav-item-current-bg);
+  color: var(--ki-mobile-nav-item-current-fg);
 }
 
 @media (hover: hover) {
-  a:not([aria-current]):hover {
+  a:not([aria-current]):hover,
+  .native-link:not(.native-current):hover {
     background-color: var(--ki-mobile-nav-item-hover-bg);
     color: var(--_mobile-nav-hover-fg, var(--ki-mobile-nav-item-hover-fg));
   }
 }
 
-a:not([aria-current]):active {
+a:not([aria-current]):active,
+.native-link:not(.native-current):active {
   background-color: var(--ki-mobile-nav-item-active-bg);
   color: var(--_mobile-nav-hover-fg, var(--ki-mobile-nav-item-hover-fg));
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  a {
+  [part="link"] {
     transition:
       background-color var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard),
       color var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard);
@@ -89,7 +99,8 @@ a:not([aria-current]):active {
   font-size: var(--ki-mobile-nav-item-icon-size);
 }
 
-:host([current]) [part="indicator"] {
+[part="link"][aria-current="page"] [part="indicator"],
+.native-link.native-current [part="indicator"] {
   --_mobile-nav-indicator-outline-width: var(
     --ki-mobile-nav-indicator-outline-width,
     var(--ki-mobile-nav-border-width)
@@ -108,20 +119,38 @@ ki-counter {
 }
 
 @media (forced-colors: active) {
-  a {
+  [part="link"],
+  [part="link"][aria-current="page"],
+  .native-link.native-current {
     --_mobile-nav-hover-fg: LinkText;
 
     color: LinkText;
   }
 
-  a:focus-visible {
+  [part="link"]:focus-visible,
+  .native-link.native-focus-visible {
     outline-color: Highlight;
   }
 
-  :host([current]) [part="indicator"] {
+  [part="link"][aria-current="page"] [part="indicator"],
+  .native-link.native-current [part="indicator"] {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
     outline-color: Highlight;
   }
+}
+
+.native-link ::slotted(a[href]) {
+  color: inherit;
+  outline: none;
+  text-decoration: inherit;
+}
+
+/* stylelint-disable-next-line selector-no-invalid -- CSS Scoping allows tree-abiding pseudo-elements after ::slotted(). */
+.native-link ::slotted(a[href])::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
 }

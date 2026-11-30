@@ -1,10 +1,13 @@
 // @spec:086-ki-copy-button
+import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { expectMatchingButtonPaint } from '../../../browser-tests/button-paint';
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
+import { defineCustomElement as defineKiButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement } from '../../../dist/components/ki-copy-button.js';
 
 const styles = document.createElement('style');
@@ -26,7 +29,8 @@ let clipboardDescriptor: PropertyDescriptor | undefined;
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  defineKiButton();
+  styles.textContent = `${tokensCss}\n${material3Css}`;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -79,6 +83,45 @@ async function mount(html: string, root: HTMLElement | ShadowRoot = fixture): Pr
 function outcome(host: HTMLElement): string | undefined {
   return part(host, 'icon').querySelector('ki-icon')?.name;
 }
+
+async function expectPaintWithReducedMotion(name: string): Promise<void> {
+  const copy = page.getByRole('button', { name });
+  const reference = page.getByRole('button', { name: 'Reference' });
+  await expect.element(copy).toBeVisible();
+  await expect.element(reference).toBeVisible();
+  const controls = [copy.element(), reference.element()];
+  const durations = () => controls.map((control) => getComputedStyle(control).transitionDuration);
+  // WebKit must have resolved both shadow styles before the preference changes.
+  durations();
+  try {
+    await browser.emulateReducedMotion('reduce');
+    await expect.poll(durations).toEqual(['0s', '0s']);
+    await expectMatchingButtonPaint(copy, reference);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+}
+
+it.each(['onmars', 'material3'])('S11 matches quaternary paint by default in %s', async (theme) => {
+  fixture.setAttribute('data-ki-theme', theme);
+  try {
+    await mount(
+      '<ki-copy-button value="invite" label="Copy invite link"></ki-copy-button>' +
+        '<ki-button variant="quaternary">Reference</ki-button>',
+    );
+    await expectPaintWithReducedMotion('Copy invite link');
+  } finally {
+    fixture.removeAttribute('data-ki-theme');
+  }
+});
+
+it('uses ghost paint when explicitly requested', async () => {
+  await mount(
+    '<ki-copy-button value="invite" variant="ghost"></ki-copy-button>' +
+      '<ki-button variant="ghost">Reference</ki-button>',
+  );
+  await expectPaintWithReducedMotion('Copy');
+});
 
 it('S1 copies the exact explicit value and emits a composed ki-copy event', async () => {
   const host = await mount(`<ki-copy-button value="${link}"></ki-copy-button>`);

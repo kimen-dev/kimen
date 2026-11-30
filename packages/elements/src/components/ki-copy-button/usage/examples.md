@@ -2,6 +2,8 @@
 
 ## Copy an invite link
 
+This example uses the default quaternary variant.
+
 ```html
 <ki-copy-button value="https://kimen.dev/i/4f9a" label="Copy invite link"></ki-copy-button>
 ```

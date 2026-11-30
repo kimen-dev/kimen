@@ -6,6 +6,8 @@ Use a bottom navigation landmark for three to five top-level destinations in a p
 
 ## Gherkin scenarios
 
+**2026-11-30** — A direct `a[href]` in the default slot supplies the native destination. Anchor-child navigation has no form participation.
+
 ```gherkin
 Feature: Mobile navigation keeps the main destinations visible
   A phone layout offers three to five labeled destinations in a bottom bar.
@@ -89,17 +91,44 @@ Feature: Mobile navigation keeps the main destinations visible
     Then the bar is as tall as the button, not counting its border and the bottom safe area
     And every destination target is at least 48 by 48 pixels and 4 pixels from the top and bottom of the bar
     And the Material 3 bar remains 64 pixels tall
+
+  # S12
+  Scenario: Use a native destination before and after registration
+    Given a mobile navigation bar row with a native destination in its default content
+    When the page becomes interactive
+    Then the same link remains available with its authored destination
+    And the row creates no second navigation control
+
+  # S13
+  Scenario: Reach the native destination by keyboard
+    Given a mobile navigation bar row with a native destination
+    When the user tabs through the navigation
+    Then the native link is the row's only tab stop
+    And focus moves to the next control on the following Tab
+
+  # S14
+  Scenario: Expose the native destination to assistive technology
+    Given a mobile navigation bar row with a named native destination
+    When the user explores the row with assistive technology
+    Then the destination is announced as a link with its authored name
+    And the link exposes its own current-page marker
+
+  # S15
+  Scenario: Style the native and attribute destinations consistently
+    Given a mobile navigation bar with native and attribute destinations
+    When the theme styles the rows
+    Then both modes use the same token-backed resting and interaction styles
 ```
 
 ## Scenario families
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3 | |
-| Keyboard path | S4 | |
-| Assistive-tech outcome | S5 | |
+| Core behavior | S1, S2, S3, S12 | |
+| Keyboard path | S4, S13 | |
+| Assistive-tech outcome | S5, S14 | |
 | Form participation | | Navigation links have no form value, validity or submission behavior. |
-| Theming | S6, S7, S8, S9, S10, S11 | |
+| Theming | S6, S7, S8, S9, S10, S11, S15 | |
 
 ## Requirements
 

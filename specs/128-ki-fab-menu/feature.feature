@@ -178,3 +178,33 @@ Feature: Floating action menu
       | control          |
       | menu trigger     |
       | command action   |
+
+  # S25
+  Scenario: The authored link owns navigation
+    Given a floating menu with a direct link named "New event" in an item
+    When the reader activates the linked menu item
+    Then the authored link opens the event destination
+
+  # S26
+  Scenario: The authored link follows the keyboard path
+    Given a floating menu with a direct link named "New event" in an item
+    When the reader navigates with the keyboard
+    Then arrow keys reach the link, Space activates it and Escape closes the menu
+
+  # S27
+  Scenario: The authored link exposes its name and state
+    Given a floating menu with a direct link named "New event" in an item
+    When assistive technology reads the navigation
+    Then menu item "New event" keeps the authored name
+
+  # S28
+  Scenario: The authored link matches the themed link treatment
+    Given a floating menu with a direct link named "New event" in an item
+    When the link is displayed in onmars or Material 3
+    Then the linked item uses the same floating menu appearance as a generated link
+
+  # S29
+  Scenario: The authored destination is available before registration
+    Given a floating menu with a direct link named "New event" in an item
+    When the page loads without JavaScript
+    Then the link is readable and available to follow

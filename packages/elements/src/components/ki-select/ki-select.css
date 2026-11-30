@@ -84,6 +84,7 @@
 
 [part="label"] {
   color: var(--_ki-select-label-fg);
+  display: block;
   font-size: var(--_ki-select-label-font-size);
   font-weight: var(--ki-select-label-font-weight);
   line-height: var(--_ki-select-label-line-height);
@@ -107,7 +108,7 @@
   box-shadow: var(--ki-effect-component-secondary-default-shadow);
   color: var(--_ki-select-fg);
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
   gap: var(--ki-select-gap);
   isolation: isolate;
   justify-content: space-between;

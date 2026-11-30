@@ -10,3 +10,18 @@ inline markup for the label and `description` for supporting text.
   <ki-step>Review</ki-step>
 </ki-stepper>
 ```
+
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Use a direct anchor in the default slot. The anchor’s destination takes precedence over the step’s `href`. Its own `aria-current` is preserved, and `state` still controls the progress marker and current-step summary. The completed step’s `href` attribute form links after registration. Open the disclosure in a compact stepper to reach the link after registration.
+
+Use the step label as the link text. The stepper supplies the state text after the link. Keep native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-stepper label="Workspace setup" orientation="vertical">
+  <ki-step state="done">
+    <a href="/setup/account">Account</a>
+  </ki-step>
+  <ki-step state="current">Review</ki-step>
+</ki-stepper>
+```

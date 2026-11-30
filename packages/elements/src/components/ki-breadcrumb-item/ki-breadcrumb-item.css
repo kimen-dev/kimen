@@ -1,5 +1,66 @@
-/* The owning breadcrumb renders the level in its ordered list or menu. */
+/* Text-label levels are rendered by the owning breadcrumb. */
 :host {
   display: none;
   font-family: var(--ki-typography-family-body);
+}
+
+:host([slot^="destination-"]) {
+  display: contents;
+}
+
+::slotted(a[href]) {
+  box-sizing: border-box;
+  display: var(--_ki-breadcrumb-link-display, inline-flex);
+  align-items: center;
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+  border-radius: var(--ki-breadcrumb-radius);
+  background-color: var(--_ki-breadcrumb-link-bg, var(--ki-breadcrumb-bg));
+  color: var(--_ki-breadcrumb-link-fg, var(--ki-breadcrumb-fg));
+  padding-block: var(--ki-breadcrumb-padding-block);
+  padding-inline: var(--ki-breadcrumb-padding-inline);
+  overflow-wrap: anywhere;
+  text-decoration: var(--_ki-breadcrumb-link-decoration, underline);
+  text-underline-offset: var(--ki-typography-underline-offset);
+}
+
+::slotted(a[href]:focus-visible) {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--_ki-breadcrumb-link-outline-offset, var(--ki-focus-ring-offset));
+  background-color: var(--_ki-breadcrumb-link-focus-bg, var(--ki-breadcrumb-bg));
+  color: var(--_ki-breadcrumb-link-focus-fg, var(--ki-breadcrumb-fg));
+}
+
+@media (hover: hover) {
+  ::slotted(a[href]:hover) {
+    background-color: var(--_ki-breadcrumb-link-hover-bg, var(--ki-breadcrumb-bg));
+    color: var(--ki-breadcrumb-hover-fg);
+  }
+
+  ::slotted(a[href]:not(:hover, :focus-visible)) {
+    text-decoration: none;
+  }
+}
+
+::slotted(a[href][aria-current]:not([aria-current="false"])) {
+  background-color: var(--ki-breadcrumb-current-bg);
+  color: var(--ki-breadcrumb-current-fg);
+  font-weight: var(--ki-typography-weight-body-medium);
+}
+
+@media (forced-colors: active) {
+  ::slotted(a[href]),
+  ::slotted(a[href]:is(:active, :focus-visible)) {
+    color: LinkText;
+  }
+
+  ::slotted(a[href]:focus-visible) {
+    outline-color: Highlight;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  ::slotted(a[href]:hover) {
+    color: LinkText;
+  }
 }

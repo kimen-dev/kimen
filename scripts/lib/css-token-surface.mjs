@@ -1,8 +1,24 @@
 const CSS_EXPORT = /^\.\/css(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?$/u;
 /** The default theme: the stylesheet every other theme overrides. */
 const DEFAULT_THEME_EXPORT = './css';
-/** The one exported stylesheet that consumes tokens instead of publishing them. */
 const PAGE_CONTRACT_EXPORT = './css/base';
+const ANCHOR_BUTTON_EXPORT = './css/anchor-button';
+const ANCHOR_BUTTON_ATTRIBUTES = ['data-ki-button', 'data-ki-size', 'data-ki-tone'];
+const ANCHOR_BUTTON_SHARED_TOKENS = new Set([
+  // The outline shadow mirrors ki-button.toggle.css.
+  '--ki-elevation-none',
+  // The density sizing and hit area mirror ki-button.css and ki-button.surface.css.
+  '--ki-density-control-offset',
+  '--ki-density-target-min',
+  // The micro-motion mirrors ki-button.surface.css.
+  '--ki-motion-duration-fast',
+  '--ki-motion-easing-out',
+]);
+const ANCHOR_BUTTON_MEDIA = new Set([
+  '@media (hover: hover)',
+  '@media (prefers-reduced-motion: no-preference)',
+  '@media (forced-colors: active)',
+]);
 const THEME_FONT_EXPORTS = new Set(['./css/onmars-fonts.css', './css/material3-fonts.css']);
 /**
  * Spec 166: the default theme split in two. The core carries every token but
@@ -276,7 +292,7 @@ function spacedPrelude(prelude) {
 }
 
 /** The top-level rules of a theme stylesheet. It has no conditional rules at all. */
-function parseRules(source, label, { allowFontFace = false } = {}) {
+function parseRules(source, label, { allowFontFace = false, allowedMedia } = {}) {
   const rules = [];
   let cursor = 0;
   while (cursor < source.length) {
@@ -293,10 +309,12 @@ function parseRules(source, label, { allowFontFace = false } = {}) {
       // a conditional rule here would be a second, divergent scheme switch.
       // The only conditional rules are the preference blocks of the modes.
       const media = spacedPrelude(prelude);
-      if (!MODE_CONTRACT.some((mode) => mode.media === media)) {
+      if (!(allowedMedia?.has(media) ?? MODE_CONTRACT.some((mode) => mode.media === media))) {
         throw new Error(`${label} contains unsupported conditional rule ${prelude}`);
       }
-      const nested = parseRules(source.slice(opening + 1, closing), `${label} ${media}`);
+      const nested = parseRules(source.slice(opening + 1, closing), `${label} ${media}`, {
+        allowedMedia: allowedMedia === undefined ? undefined : new Set(),
+      });
       rules.push({ selector, prelude, media, nested });
       cursor = closing + 1;
       continue;
@@ -816,7 +834,8 @@ function isPreRegistrationLayout(rule, property, value) {
  * The exemption is narrow and fails closed in both directions: declaring any
  * `--ki-*` custom property here would smuggle a token past the surface gate,
  * and declaring a literal visual value would bypass Art. VI. Both are rejected.
- * Only the scoped pre-registration and confirmation grid layouts use literals.
+ * The scoped pre-registration and confirmation grids use layout keywords.
+ * An authored card heading inherits the tokenized title font from its link.
  * The default theme stylesheet owns `color-scheme`. A
  * `:root { color-scheme }` loaded after it would tie with
  * `[data-ki-color-scheme]` on the root and win by order, silently undoing a
@@ -839,6 +858,12 @@ function onePageContract({ subpath, target, css }) {
           (property === 'grid-template-columns' && value === 'fit-content(50%) minmax(0, 1fr)'))
       )
         continue;
+      if (
+        rule.selector === ":where(ki-card>a[slot='header']):where(h1,h2,h3,h4,h5,h6)" &&
+        property === 'font' &&
+        value === 'inherit'
+      )
+        continue;
       const references = [...value.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)/gu)].map(
         (match) => match[1],
       );
@@ -854,6 +879,48 @@ function onePageContract({ subpath, target, css }) {
   }
   if (rules.length === 0) throw new Error(`${label} declares no page contract`);
   return { target, pageContract: true };
+}
+
+/** Validate the opt-in sheet without treating its private mappings as public tokens. */
+function oneAnchorButtonContract({ target, css, names }) {
+  const label = `${ANCHOR_BUTTON_EXPORT} stylesheet`;
+  const rules = parseRules(stripComments(css, label), label, {
+    allowedMedia: ANCHOR_BUTTON_MEDIA,
+  });
+  const values = Object.fromEntries(ANCHOR_BUTTON_ATTRIBUTES.map((name) => [name, new Set()]));
+  for (const rule of rules.flatMap((rule) => rule.nested ?? [rule])) {
+    for (const selector of splitTopLevel(rule.prelude, ',', label)) {
+      if (!/^a\[href\]\[data-ki-button(?:[=\]])/u.test(canonicalPrelude(selector))) {
+        throw new Error(`${label} styles an unscoped selector ${rule.prelude}`);
+      }
+      // Only positive attributes on the link advertise values. State
+      // exclusions such as :not([data-ki-button="outline"]) do not.
+      const compound = selector.trim().match(/^a(?:\[[^\]]+\]|:where\(\s*\[[^\]]+\]\s*\))+/u)?.[0];
+      for (const [, name, doubleQuoted, singleQuoted, bare] of (compound ?? '').matchAll(
+        /\[(data-ki-(?:button|size|tone))\s*=\s*(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\s*\]/gu,
+      )) {
+        values[name].add(doubleQuoted ?? singleQuoted ?? bare);
+      }
+    }
+    for (const [property, value] of plainDeclarations(rule.body, label)) {
+      if (property.startsWith('--ki-')) {
+        throw new Error(`${label} must not publish token ${property}`);
+      }
+      for (const [, reference] of value.matchAll(/var\(\s*(--ki-[a-z0-9-]+)/gu)) {
+        if (
+          !(reference.startsWith('--ki-button-') || ANCHOR_BUTTON_SHARED_TOKENS.has(reference)) ||
+          !names.has(reference)
+        ) {
+          throw new Error(`${label} reads unsupported button token ${reference}`);
+        }
+      }
+    }
+  }
+  if (rules.length === 0) throw new Error(`${label} declares no anchor button styles`);
+  const attributeValues = Object.fromEntries(
+    Object.entries(values).map(([name, options]) => [name, [...options].sort()]),
+  );
+  return { target, anchorButton: true, attributeValues };
 }
 
 function assertFontStylesheet(css, label) {
@@ -1000,6 +1067,9 @@ export function buildPublicStylesheetSurface({
       }
       if (subpath === PAGE_CONTRACT_EXPORT) {
         return [subpath, onePageContract({ subpath, target, css })];
+      }
+      if (subpath === ANCHOR_BUTTON_EXPORT) {
+        return [subpath, oneAnchorButtonContract({ target, css, names: new Set(names) })];
       }
       const match = CSS_EXPORT.exec(subpath);
       if (match === null) throw new Error(`${subpath} is not a supported public CSS export`);

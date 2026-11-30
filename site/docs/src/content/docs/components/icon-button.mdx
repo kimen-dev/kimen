@@ -15,13 +15,19 @@ A token-styled, icon-only action button with native button semantics and a
 </ki-icon-button>`}
 />
 
+## Layout
+
+With `display: block`, the control sits at the inline start. To center it,
+use a flex or grid parent.
+
 ## Examples
 
 ### Variants and tones
 
 Use filled `primary` for the main action and outlined `secondary` (the default)
 for supporting actions. Use `quaternary` for neutral icon actions and `ghost`
-for accent icon actions. Use `outline` for a transparent outline at rest
+for accent icon actions. Use `quaternary` for toolbar commands and table row actions.
+Use `outline` for a transparent outline at rest
 and a filled selected state in toggle mode. The `tone` prop carries intent
 for momentary actions in the primary, secondary, quaternary and ghost variants.
 

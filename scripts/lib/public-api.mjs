@@ -229,15 +229,28 @@ function validateStylesheets(packageName, packageSurface) {
         `${packageName}.stylesheets.${subpath}.target must match its public export`,
       );
     }
-    // The page contract (`./css/base`) consumes tokens instead of publishing
-    // them, so it carries no per-context token map — declaring one would mean
-    // it had smuggled tokens past the surface gate. See
-    // scripts/lib/css-token-surface.mjs onePageContract().
-    if (stylesheet.pageContract === true) {
+    // The opt-in style contracts consume tokens and publish no token contexts.
+    if (stylesheet.pageContract === true || stylesheet.anchorButton === true) {
       if (stylesheet.contexts !== undefined) {
         throw new TypeError(
-          `${packageName}.stylesheets.${subpath} is a page contract and must publish no token contexts`,
+          `${packageName}.stylesheets.${subpath} is a style contract and must publish no token contexts`,
         );
+      }
+      // The first anchor button snapshot had only the stylesheet marker.
+      if (stylesheet.anchorButton === true && stylesheet.attributeValues !== undefined) {
+        const path = `${packageName}.stylesheets.${subpath}.attributeValues`;
+        for (const [name, values] of Object.entries(
+          assertRecord(stylesheet.attributeValues, path),
+        )) {
+          if (
+            !/^data-ki-[a-z-]+$/u.test(name) ||
+            !Array.isArray(values) ||
+            values.some((value) => typeof value !== 'string' || !/^[\w-]+$/u.test(value)) ||
+            new Set(values).size !== values.length
+          ) {
+            throw new TypeError(`${path}.${name} must list unique attribute values`);
+          }
+        }
       }
       continue;
     }
@@ -643,6 +656,28 @@ function compareStylesheets(before, after, path, packageName, addChange) {
     if (beforeStylesheet.target !== afterStylesheet.target) {
       addChange('major', [...stylesheetPath, 'target'], 'target', packageName);
     }
+    if (beforeStylesheet.pageContract === true || afterStylesheet.pageContract === true) {
+      // The base sheet records a marker and has no token contexts to compare.
+      changedUnknownKeys(
+        beforeStylesheet,
+        afterStylesheet,
+        new Set(['target']),
+        stylesheetPath,
+        addChange,
+        packageName,
+      );
+      continue;
+    }
+    if (beforeStylesheet.anchorButton === true || afterStylesheet.anchorButton === true) {
+      compareAnchorButtonStylesheets(
+        beforeStylesheet,
+        afterStylesheet,
+        stylesheetPath,
+        packageName,
+        addChange,
+      );
+      continue;
+    }
     if (beforeStylesheet.sheets !== undefined || afterStylesheet.sheets !== undefined) {
       compareTagSheets(beforeStylesheet, afterStylesheet, stylesheetPath, packageName, addChange);
       continue;
@@ -696,6 +731,34 @@ function compareStylesheets(before, after, path, packageName, addChange) {
       packageName,
     );
   }
+}
+
+function compareAnchorButtonStylesheets(before, after, path, packageName, addChange) {
+  if (before.anchorButton !== after.anchorButton) {
+    addChange('major', [...path, 'anchorButton'], 'signature', packageName);
+    return;
+  }
+  const beforeValues = before.attributeValues ?? {};
+  const afterValues = after.attributeValues ?? {};
+  for (const name of new Set([...Object.keys(beforeValues), ...Object.keys(afterValues)])) {
+    const previous = new Set(beforeValues[name]);
+    const next = new Set(afterValues[name]);
+    const attributePath = [...path, 'attributeValues', name];
+    for (const value of previous) {
+      if (!next.has(value)) addChange('major', [...attributePath, value], 'removed', packageName);
+    }
+    for (const value of next) {
+      if (!previous.has(value)) addChange('minor', [...attributePath, value], 'added', packageName);
+    }
+  }
+  changedUnknownKeys(
+    before,
+    after,
+    new Set(['target', 'anchorButton', 'attributeValues']),
+    path,
+    addChange,
+    packageName,
+  );
 }
 
 function comparePackage(packageName, before, after, addChange, removals, newRootSymbols) {

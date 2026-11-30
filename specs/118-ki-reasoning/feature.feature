@@ -79,3 +79,10 @@ Feature: Reasoning keeps the assistant's plan available on demand
     Given a closed reasoning disclosure
     When the reader double-clicks its summary text
     Then the disclosure is closed and no text is selected
+
+  # Family: core behavior
+  # S14
+  Scenario: Two quick activations leave the reasoning disclosure closed
+    Given a closed reasoning disclosure
+    When the reader activates its summary twice in quick succession
+    Then the reasoning disclosure stays closed after the second activation

@@ -1,8 +1,10 @@
 :host {
+  --_ki-fab-authored-icon: var(--ki-fab-fg);
   --_ki-fab-target-min: var(--ki-density-target-min);
 }
 
-.fab-control {
+.fab-control,
+slot:not([name])::slotted(a[href]) {
   --_ki-fab-rest-bg: var(--ki-fab-bg);
   --_ki-fab-ink: var(--ki-fab-fg);
   --_ki-fab-hover-bg: var(--ki-fab-hover-bg);
@@ -23,7 +25,20 @@
   box-shadow: var(--_ki-fab-shadow, var(--ki-fab-shadow));
 }
 
-.fab-control[data-variant="primary"] {
+.authored .icon {
+  color: var(--_ki-fab-authored-icon);
+}
+
+:host([variant="primary"]) {
+  --_ki-fab-authored-icon: var(--ki-fab-primary-fg);
+}
+
+:host([variant="surface"]) {
+  --_ki-fab-authored-icon: var(--ki-fab-surface-fg);
+}
+
+.fab-control[data-variant="primary"],
+:host([variant="primary"]) slot:not([name])::slotted(a[href]) {
   --_ki-fab-rest-bg: var(--ki-fab-primary-bg);
   --_ki-fab-ink: var(--ki-fab-primary-fg);
   --_ki-fab-hover-bg: var(--ki-fab-primary-hover-bg);
@@ -32,7 +47,8 @@
   --_ki-fab-active-overlay: var(--ki-fab-primary-active-overlay);
 }
 
-.fab-control[data-variant="surface"] {
+.fab-control[data-variant="surface"],
+:host([variant="surface"]) slot:not([name])::slotted(a[href]) {
   --_ki-fab-rest-bg: var(--ki-fab-surface-bg);
   --_ki-fab-ink: var(--ki-fab-surface-fg);
   --_ki-fab-hover-bg: var(--ki-fab-surface-hover-bg);
@@ -48,14 +64,16 @@
 }
 
 @media (hover: hover) {
-  .fab-control:not(:disabled):hover {
+  .fab-control:not(:disabled):hover,
+  slot:not([name])::slotted(a[href]:hover) {
     --_ki-fab-state-bg: var(--_ki-fab-hover-bg);
     --_ki-fab-overlay: var(--_ki-fab-hover-overlay);
     --_ki-fab-shadow: var(--ki-fab-hover-shadow);
   }
 }
 
-.fab-control:not(:disabled):is(:active, [data-ki-pressed]) {
+.fab-control:not(:disabled):is(:active, [data-ki-pressed]),
+slot:not([name])::slotted(a[href]:active) {
   --_ki-fab-state-bg: var(--_ki-fab-active-bg);
   --_ki-fab-overlay: var(--_ki-fab-active-overlay);
   --_ki-fab-shadow: var(--ki-fab-shadow);
@@ -65,21 +83,29 @@
   .fab-control:not(:disabled):is(:active, [data-ki-pressed]) {
     transform: scale(0.98);
   }
+
+  :host(:active) .authored {
+    transform: scale(0.98);
+  }
 }
 
 @media (forced-colors: active) {
-  .fab-control {
+  .fab-control,
+  slot:not([name])::slotted(a[href]) {
     border: var(--ki-fab-forced-colors-border-width) solid ButtonBorder;
     background-color: ButtonFace;
     background-image: none;
     color: ButtonText;
   }
 
-  a.fab-control {
+  .authored .icon,
+  a.fab-control,
+  slot:not([name])::slotted(a[href]) {
     color: LinkText;
   }
 
   .fab-control:focus-visible,
+  slot:not([name])::slotted(a[href]:is(:focus-visible, :active)),
   .fab-control:not(:disabled):is(:active, [data-ki-pressed]) {
     outline: var(--ki-focus-ring-width) solid Highlight;
     outline-offset: var(--ki-focus-ring-offset);

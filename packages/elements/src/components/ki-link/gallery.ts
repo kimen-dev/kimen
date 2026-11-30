@@ -9,6 +9,11 @@ export default {
       '<ki-link href="#catalog" underline="hover">Documentation</ki-link>' +
         '<ki-link href="#changelog" variant="neutral" underline="hover">Changelog</ki-link>',
     ),
+    '<p>Read the <ki-link><a href="#catalog">catalog contract</a></ki-link> in script-free HTML.</p>',
+    row(
+      '<ki-link underline="hover"><a href="#catalog">Documentation</a></ki-link>' +
+        '<ki-link variant="neutral" underline="hover"><a href="#changelog">Changelog</a></ki-link>',
+    ),
   ].join(''),
   // Keep the running-text sample inside the shared audit's mobile viewport.
   width: 400,

@@ -328,6 +328,7 @@ const PRE_REGISTRATION_BLOCKS = [
   'ki-tree-item',
   'ki-step',
   'ki-timeline-item',
+  'ki-breadcrumb-item',
   'ki-sidebar-item',
   'ki-mobile-nav-item',
 ];
@@ -339,6 +340,26 @@ const pageContractCss = `:root {
 
 :where(${PRE_REGISTRATION_BLOCKS.join(', ')}):where(:not(:defined)) {
   display: block;
+}
+
+:where(ki-link:not(:defined) > a[href]) {
+  color: var(--ki-link-fg, var(--ki-text-primary-high-em));
+  text-decoration-thickness: var(--ki-link-underline-thickness);
+  text-underline-offset: var(--ki-link-underline-offset);
+}
+
+:where(ki-link:not(:defined)[variant="neutral"] > a[href]) {
+  color: var(--ki-link-neutral-fg, var(--ki-text-high-em));
+}
+
+:where(ki-link > a[href] > ki-icon) {
+  font-size: var(--ki-link-icon-size);
+  margin-inline-start: var(--ki-link-icon-gap);
+}
+
+:where(ki-card > a[slot="header"]) :where(h1, h2, h3, h4, h5, h6) {
+  margin: var(--ki-layout-spacing-zero);
+  font: inherit;
 }
 
 :where(ki-confirmation > dl:has(> dt)) {

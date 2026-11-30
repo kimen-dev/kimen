@@ -1,4 +1,9 @@
-import { Component, Element, Prop, State, h, type VNode } from '@stencil/core';
+import { Component, Element, Listen, Prop, State, h, type VNode } from '@stencil/core';
+import {
+  defaultSlotAnchor,
+  isNativeAnchorCurrent,
+  isNativeAnchorFocusVisible,
+} from '../../utils/default-slot-anchor';
 import { getIcon } from '../../utils/icon-registry.mjs';
 import {
   DEFAULT_COUNT_LABEL,
@@ -14,10 +19,14 @@ const tooltipTag = ['ki', 'tooltip'].join('-');
 /**
  * One destination in a sidebar.
  *
+ * For static pages, put one native a[href] in the default slot. It works
+ * before registration and owns its link attributes, current state and name.
+ * The host href and current only apply to the generated link.
+ *
  * @whenToUse link to a named destination in ki-sidebar or ki-sidebar-group.
  * Register ki-tooltip once when using direct component imports for a rail.
  * @whenNotToUse for commands, nested controls, or standalone links outside the sidebar.
- * @slot - The destination name as text or static inline content.
+ * @slot - The destination as a native anchor, text or static inline content.
  * @slot start - One decorative icon that overrides icon-name. SVGs use the sidebar icon size.
  * @part item - Navigation link or static row.
  * @part start - Leading icon holder.
@@ -53,6 +62,9 @@ export class KiSidebarItem {
   @State() private rail = false;
   @State() private name = '';
   @State() private hasStart = false;
+  @State() private nativeLink = false;
+  @State() private nativeCurrent = false;
+  @State() private nativeFocusVisible = false;
 
   private observer?: MutationObserver;
 
@@ -75,7 +87,7 @@ export class KiSidebarItem {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['slot'],
+      attributeFilter: ['href', 'slot', 'aria-current'],
     });
     if (sidebar)
       this.observer.observe(sidebar, { attributes: true, attributeFilter: ['collapsed'] });
@@ -87,6 +99,15 @@ export class KiSidebarItem {
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
+  }
+
+  @Listen('focusin')
+  @Listen('focusout')
+  private nativeFocusChanged(event: FocusEvent): void {
+    this.nativeFocusVisible = isNativeAnchorFocusVisible(
+      defaultSlotAnchor(this.host.children),
+      event,
+    );
   }
 
   private readContent(): void {
@@ -101,6 +122,10 @@ export class KiSidebarItem {
         text.push(node.textContent ?? '');
       }
     }
+    const anchor = defaultSlotAnchor(this.host.children);
+    this.nativeLink = Boolean(anchor);
+    this.nativeCurrent = isNativeAnchorCurrent(anchor);
+    this.nativeFocusVisible = isNativeAnchorFocusVisible(anchor);
     this.hasStart = hasStart;
     this.name = text.join('').replace(/\s+/gu, ' ').trim();
   }
@@ -109,9 +134,13 @@ export class KiSidebarItem {
   // instead of the Stencil compiler, which consumers do not install.
   render(): VNode {
     const count = normalizeSidebarCount(this.count);
-    const [before, after] = sidebarCountLabelParts(this.name, count, this.countLabel);
+    const [before, after] = sidebarCountLabelParts(
+      this.name,
+      this.nativeLink ? undefined : count,
+      this.countLabel,
+    );
     const icon = this.iconName && getIcon(this.iconName) ? this.iconName : undefined;
-    const isLink = typeof this.href === 'string';
+    const isLink = !this.nativeLink && typeof this.href === 'string';
     const glyph = icon ? h('ki-icon', { name: icon }) : (Array.from(this.name)[0] ?? '');
 
     const start = h(
@@ -119,8 +148,8 @@ export class KiSidebarItem {
       { part: 'start', 'aria-hidden': 'true', class: { 'no-start': !this.hasStart && !icon } },
       h('slot', { name: 'start' }, glyph),
     );
-    // Keep the live slot in the link's name in both modes. Counter only paints
-    // the pill or dot, so the localized full count comes from adjacent text.
+    // The generated link names the count through adjacent text. An authored
+    // link includes its own count text inside the anchor.
     const countText = (text: string) =>
       isLink && text ? h('span', { class: { 'sr-only': true } }, text) : null;
     const text = h('span', { part: 'label' }, [countText(before), h('slot'), countText(after)]);
@@ -137,7 +166,12 @@ export class KiSidebarItem {
       isLink ? 'a' : 'span',
       {
         part: 'item',
-        href: this.href,
+        class: {
+          'native-link': this.nativeLink,
+          'native-current': this.nativeCurrent,
+          'native-focus-visible': this.nativeFocusVisible,
+        },
+        href: this.nativeLink ? undefined : this.href,
         tabIndex: isLink ? 0 : undefined,
         'aria-current': isLink && this.current ? 'page' : undefined,
       },

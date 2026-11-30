@@ -7,8 +7,8 @@ import CemApi from '../../../components/CemApi.astro';
 import Demo from '../../../components/Demo.astro';
 
 A token-styled single-line text field with native input semantics. Always
-provide a visible `label`; choose the `type` and `autocomplete` that match
-the entry purpose.
+provide a `label` and choose the `type` and `autocomplete` that match the
+entry purpose.
 
 <Demo
   layout="block"
@@ -53,6 +53,18 @@ RTL:
 </ki-input>`}
 />
 
+### Search in a table filter bar
+
+Use `label-hidden` when the surrounding layout makes the field's purpose
+clear. The required `label` still names the field for assistive technology.
+
+<Demo
+  layout="block"
+  code={`<ki-input type="search" label="Filter orders" label-hidden placeholder="Order number">
+  <ki-icon slot="start" name="search" aria-hidden="true"></ki-icon>
+</ki-input>`}
+/>
+
 ### Submit action inside the field
 
 Use `action` for a one-field form with a single submit button. The button sits
@@ -76,7 +88,7 @@ actions beside the field. Use `end` for clear or reveal controls.
 
 Set `appearance` to `outlined` for a full border or `filled` for a
 tinted surface. Onmars draws a hairline on all four sides of filled fields.
-Material 3 draws a bottom indicator. Both appearances keep the label above the field.
+Material 3 draws a bottom indicator. Both appearances place a visible label above the field.
 The default appearance follows the theme.
 
 Set `minlength` and `maxlength` to use the native input limits. With

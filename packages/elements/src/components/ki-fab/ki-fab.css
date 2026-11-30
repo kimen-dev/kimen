@@ -19,7 +19,8 @@
   display: none;
 }
 
-.control {
+.control,
+slot:not([name])::slotted(a[href]) {
   display: grid;
   grid-template-columns: var(--ki-fab-icon-size) minmax(0, 0fr);
   place-content: center;
@@ -46,31 +47,8 @@
   padding-inline: var(--ki-fab-padding-inline-start) var(--ki-fab-padding-inline-end);
 }
 
-.control:focus-visible {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
-}
-
-:host([size="lg"]) .control {
-  --ki-fab-size: var(--ki-fab-lg-size);
-  --ki-fab-radius: var(--ki-fab-lg-radius);
-  --ki-fab-icon-size: var(--ki-fab-lg-icon-size);
-}
-
-:host([size="xl"]) .control {
-  --ki-fab-size: var(--ki-fab-xl-size);
-  --ki-fab-radius: var(--ki-fab-xl-radius);
-  --ki-fab-icon-size: var(--ki-fab-xl-icon-size);
-}
-
-:host(:is([size="lg"], [size="xl"])) .control {
-  --ki-fab-font-size: var(--ki-fab-lg-font-size);
-  --ki-fab-font-weight: var(--ki-fab-lg-font-weight);
-  --ki-fab-line-height: var(--ki-fab-lg-line-height);
-  --ki-fab-gap: var(--ki-fab-lg-gap);
-  --ki-fab-padding-block: var(--ki-fab-lg-padding-block);
-  --ki-fab-padding-inline-start: var(--ki-fab-lg-padding-inline-start);
-  --ki-fab-padding-inline-end: var(--ki-fab-lg-padding-inline-end);
+.authored {
+  position: relative;
 }
 
 .icon {
@@ -82,7 +60,67 @@
   line-height: 1;
 }
 
-::slotted(*) {
+.authored .icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  margin-inline: auto;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.authored[data-expanded] .icon {
+  inset-inline: var(--ki-fab-padding-inline-start) auto;
+  margin-inline: 0;
+}
+
+slot:not([name])::slotted(a[href]) {
+  display: block;
+  align-content: center;
+  overflow-wrap: anywhere;
+  font-size: 0;
+}
+
+.authored[data-expanded] ::slotted(a[href]) {
+  padding-block: var(--ki-fab-padding-block);
+  padding-inline: calc(
+      var(--ki-fab-padding-inline-start) +
+      var(--ki-fab-icon-size) +
+      var(--ki-fab-gap)
+    )
+    var(--ki-fab-padding-inline-end);
+  font-size: var(--ki-fab-font-size);
+}
+
+.control:focus-visible,
+slot:not([name])::slotted(a[href]:focus-visible) {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+}
+
+:host([size="lg"]) {
+  --ki-fab-size: var(--ki-fab-lg-size);
+  --ki-fab-radius: var(--ki-fab-lg-radius);
+  --ki-fab-icon-size: var(--ki-fab-lg-icon-size);
+}
+
+:host([size="xl"]) {
+  --ki-fab-size: var(--ki-fab-xl-size);
+  --ki-fab-radius: var(--ki-fab-xl-radius);
+  --ki-fab-icon-size: var(--ki-fab-xl-icon-size);
+}
+
+:host(:is([size="lg"], [size="xl"])) {
+  --ki-fab-font-size: var(--ki-fab-lg-font-size);
+  --ki-fab-font-weight: var(--ki-fab-lg-font-weight);
+  --ki-fab-line-height: var(--ki-fab-lg-line-height);
+  --ki-fab-gap: var(--ki-fab-lg-gap);
+  --ki-fab-padding-block: var(--ki-fab-lg-padding-block);
+  --ki-fab-padding-inline-start: var(--ki-fab-lg-padding-inline-start);
+  --ki-fab-padding-inline-end: var(--ki-fab-lg-padding-inline-end);
+}
+
+slot[name="icon"]::slotted(*) {
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -101,7 +139,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .control {
+  .control,
+  slot:not([name])::slotted(a[href]) {
     transition:
       grid-template-columns var(--ki-fab-collapse-duration) var(--ki-fab-collapse-easing),
       column-gap var(--ki-fab-collapse-duration) var(--ki-fab-collapse-easing),

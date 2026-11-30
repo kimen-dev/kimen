@@ -1,5 +1,7 @@
 # Feature specification · Floating action button
 
+**2026-11-30 founder decision (Y8).** Static navigation uses an authored native anchor. Component registration adds the themed layout and keyboard integration.
+
 **Branch** `feat/401-ki-fab`  
 **Issue** #401  
 **Sources** Issue #401 and the design system FAB README and preview. The current repository governs token names and conventions.
@@ -186,17 +188,47 @@ Feature: Floating action button
     When the pointer hovers over it
     Then the tint stays under the hover layer, one step darker, at level 3 elevation
     And the FAB does not take the neutral secondary button's hover fill
+
+  # S25
+  Scenario: The authored link owns navigation
+    Given a floating action with a direct link named "Compose"
+    When the reader activates the floating action
+    Then the authored link opens the compose destination
+
+  # S26
+  Scenario: The authored link follows the keyboard path
+    Given a floating action with a direct link named "Compose"
+    When the reader navigates with the keyboard
+    Then Tab reaches the floating link once
+
+  # S27
+  Scenario: The authored link exposes its name and state
+    Given a floating action with a direct link named "Compose"
+    When assistive technology reads the navigation
+    Then link "Compose" has the name supplied by the anchor
+
+  # S28
+  Scenario: The authored link matches the themed link treatment
+    Given a floating action with a direct link named "Compose"
+    When the link is displayed in onmars or Material 3
+    Then the anchor uses the same floating action appearance as a generated link
+
+  # S29
+  Scenario: The authored destination is available before registration
+    Given a floating action with a direct link named "Compose"
+    When the page loads without JavaScript
+    Then the link is readable and available to follow
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1–S6, S15, S17, S18 | |
-| Keyboard path | S7, S8, S23 | |
-| Assistive-tech outcome | S9, S10 | |
+| Core behavior | S1–S6, S15, S17, S18, S25, S29 | |
+| Keyboard path | S7, S8, S23, S26 | |
+| Assistive-tech outcome | S9, S10, S27 | |
 | Form participation | N/A | The action has no form value. Its native button is type="button" and its link navigates. |
-| Theming | S11–S14, S16, S19–S22, S24 | |
+| Theming | S11–S14, S16, S19–S22, S24, S28 | |
 
 ## Requirements
 

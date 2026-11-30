@@ -323,6 +323,46 @@ test('[S10] the page contract publishes no token contexts', () => {
   });
 });
 
+test('the anchor button sheet consumes public button tokens on scoped links', () => {
+  const subpath = './css/anchor-button';
+  const target = './css/anchor-button.css';
+  const token = '--ki-button-primary-neutral-rest-bg';
+  const rule = `a[href][data-ki-button="primary"] { background-color: var(${token}); }`;
+  const build = (css) =>
+    buildPublicStylesheetSurface({
+      packageExports: { [subpath]: publicExport(target) },
+      publicTokenNames: [token, '--ki-color'],
+      stylesheetSources: { [subpath]: css },
+    });
+
+  const sizes = `a[href][data-ki-button][data-ki-size='md'],
+    a[href][data-ki-button][data-ki-size=lg] { color: var(${token}); }`;
+  const tones = `a[href][data-ki-button]:where([data-ki-tone="neutral"]),
+    a[href][data-ki-button="primary"][data-ki-tone="success"] { color: var(${token}); }`;
+  const excluded = `a[href][data-ki-button]:not([data-ki-button="outline"]) {
+    color: var(${token});
+  }`;
+  assert.deepEqual(
+    build(`${sizes} ${tones} ${excluded} @media (hover: hover) { ${rule} }`)[subpath],
+    {
+      anchorButton: true,
+      attributeValues: {
+        'data-ki-button': ['primary'],
+        'data-ki-size': ['lg', 'md'],
+        'data-ki-tone': ['neutral', 'success'],
+      },
+      target,
+    },
+  );
+  assert.throws(() => build(rule.replace('] {', '], body {')), /unscoped selector/u);
+  assert.throws(() => build(rule.replace(token, '--ki-color')), /unsupported button token/u);
+  assert.throws(
+    () => build(rule.replace(token, '--ki-button-unknown')),
+    /unsupported button token/u,
+  );
+  assert.throws(() => build(rule.replace('background-color', token)), /must not publish token/u);
+});
+
 test('[S10] the page contract may only consume public tokens', () => {
   assert.throws(
     () =>
@@ -399,6 +439,25 @@ test('the page contract permits the confirmation details grid as scoped layout',
         `${pageContract}${grid.replace('display: grid;', 'display: grid; color: red;')}`,
       ),
     /color: red/u,
+  );
+});
+
+test('the page contract permits font inheritance for headings in the authored card link', () => {
+  const heading = ':where(ki-card > a[slot="header"]) :where(h1, h2, h3, h4, h5, h6)';
+  assert.deepEqual(
+    buildPageContract(`${pageContract}${heading} { font: inherit; }`)['./css/base'],
+    {
+      pageContract: true,
+      target: './dist/css/base.css',
+    },
+  );
+  assert.throws(
+    () => buildPageContract(`${pageContract}${heading} { font: 2rem serif; }`),
+    /declares the hardcoded value font: 2rem serif/u,
+  );
+  assert.throws(
+    () => buildPageContract(`${pageContract}:where(h3) { font: inherit; }`),
+    /declares the hardcoded value font: inherit/u,
   );
 });
 

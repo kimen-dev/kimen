@@ -9,7 +9,7 @@
   display: none;
 }
 
-slot {
+slot:not([name]) {
   display: none;
 }
 
@@ -102,6 +102,10 @@ slot {
   backdrop-filter: var(--ki-source-card-backdrop-filter, none);
   color: var(--ki-source-card-fg);
   text-decoration: none;
+}
+
+.authored {
+  position: relative;
 }
 
 [part="number"] {

@@ -40,7 +40,7 @@ test('S1: an unknown name gets the unprefixed public token and a source location
 
 test('S2: bare zero suggests an explicit length while CSS functions and sizing keywords pass', () => {
   assert.equal(findings()[1].code, 'unitless-dimension');
-  assert.match(findings()[1].fix, /0px/u);
+  assert.equal(findings()[1].fix, 'Add a length unit, for example 0px.');
   assert.deepEqual(
     checkTheme(`:root {
       --ki-button-md-height: auto;
@@ -50,6 +50,52 @@ test('S2: bare zero suggests an explicit length while CSS functions and sizing k
       --ki-switch-track-width: var(--size, clamp(1px, 50%, 3rem));
     }`),
     [],
+  );
+});
+
+test('S20: line-height fixes use the paired font size or a rem example and explain row sizing', () => {
+  const pairs = [
+    ['--ki-typography-line-height-body-1', '--ki-typography-size-body-1'],
+    ['--ki-font-line-height-body-1', '--ki-font-size-body-1'],
+    ['--ki-switch-label-line-height', '--ki-switch-label-font-size'],
+    ['--ki-alert-message-line-height', null],
+    ['--ki-font-line-height-para', null],
+    ['--ki-typography-line-height-para', null],
+  ];
+  for (const [name, size] of pairs) {
+    const [finding] = checkTheme(`:root { ${name}: 1.5 }`);
+    const example = size ? `calc(1.5 * var(${size}))` : '1.5rem';
+    assert.equal(finding.code, 'unitless-dimension', name);
+    assert.ok(finding.fix.includes(example), finding.fix);
+    assert.ok(
+      finding.fix.includes('Kimen line heights are lengths; components also size rows with them.'),
+      finding.fix,
+    );
+    assert.deepEqual(checkTheme(`:root { ${name}: ${example} }`), []);
+  }
+});
+
+test('S21: a bare letter-spacing value gets the default em unit', () => {
+  const [finding] = checkTheme(':root { --ki-font-letter-spacing-spaced-out: 0.02 }');
+  assert.equal(finding.code, 'unitless-dimension');
+  assert.equal(finding.severity, 'error');
+  assert.match(finding.fix, /0\.02em\b/u);
+});
+
+test('other dimension fixes follow the default unit through aliases, with 0px for any bare zero', () => {
+  const css = `:root {
+    --ki-button-md-padding-inline: 2;
+    --ki-button-border-width: 2;
+    --ki-switch-label-font-size: 2;
+    --ki-font-letter-spacing-spaced-out: -0;
+    --ki-typography-line-height-body-1: 0.0;
+  }`;
+  assert.deepEqual(
+    checkTheme(css).map(({ code, fix }) => [code, fix]),
+    ['2rem', '2px', '2rem', '0px', '0px'].map((example) => [
+      'unitless-dimension',
+      `Add a length unit, for example ${example}.`,
+    ]),
   );
 });
 
@@ -276,6 +322,7 @@ test('the CLI reports each mistake and preserves input order across files', () =
   assert.equal(result.status, 1, result.stderr);
   const actual = JSON.parse(result.stdout);
   assert.deepEqual(actual, findings());
+  assert.equal(actual[1].fix, 'Add a length unit, for example 0px.');
   assert.deepEqual(
     actual.map(({ code }) => code),
     [
@@ -315,8 +362,8 @@ test('token detection respects CSS strings, selectors, nesting, escapes and comm
     }
   `;
   assert.deepEqual(
-    checkTheme(css).map(({ code, token, line }) => [code, token, line]),
-    [['unitless-dimension', '--ki-button-padding-block', 6]],
+    checkTheme(css).map(({ code, token, line, fix }) => [code, token, line, fix]),
+    [['unitless-dimension', '--ki-button-padding-block', 6, 'Add a length unit, for example 0px.']],
   );
 });
 
@@ -447,13 +494,15 @@ test('S17: reference-family tokens are exempt from all component rules', () => {
     --ki-button-md-padding-inline: 0;
     --ki-search-bar-radius: var(--ki-radius-round);
   }`;
+  const actual = checkTheme(css, onmars);
   assert.deepEqual(
-    checkTheme(css, onmars).map(({ code, token }) => [code, token]),
+    actual.map(({ code, token }) => [code, token]),
     [
       ['unitless-dimension', '--ki-button-md-padding-inline'],
       ['onmars-round', '--ki-search-bar-radius'],
     ],
   );
+  assert.equal(actual[0].fix, 'Add a length unit, for example 0px.');
 });
 
 test('S18: a shadow that aliases a focus ring is a focus halo, not an onmars elevation', () => {

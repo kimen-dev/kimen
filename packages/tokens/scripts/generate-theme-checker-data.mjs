@@ -1,12 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { brotliCompressSync } from 'node:zlib';
 
-import { componentSourceOf, declaredNames } from './component-sheets.mjs';
+import { componentSourceOf, declaredNames, expandReferences } from './component-sheets.mjs';
 import { onmarsInventory } from './onmars-inventory.mjs';
 import { referenceSources } from './onmars-reference-families.mjs';
 
 const CUSTOM_PROPERTY = /\bvar\(\s*(--ki-[a-z0-9-]+)/giu;
 const TYPE_FLAGS = { color: 1, dimension: 2, duration: 3, time: 3 };
+const DIMENSION_UNIT = /^[+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?([a-z]+|%)$/iu;
 // Match the role at the end of a surface name, so children such as menu
 // items and scrims stay out. The paired filter must exist in the same inventory.
 const PANEL_BG =
@@ -33,9 +34,21 @@ export function packThemeCheckerData({
 }) {
   const groups = Map.groupBy(tokens, ([, flags]) => flags);
   // Both sides already have the same alphabetical list of public names.
-  // Reuse those indexes for geometry partners and aliases in the MCP bundle.
+  // Reuse that order for geometry partners and aliases in the MCP bundle.
   const index = new Map(tokens.map(([name], offset) => [name, offset]));
   const values = new Map(onmars?.defaults);
+  const units = [...new Set(['px', ...tokens.map(([, , unit]) => unit ?? 'px')])];
+  const defaults = tokens.map(([name, , unit]) => {
+    const value = values.get(name);
+    const unitIndex = units.indexOf(unit ?? 'px');
+    // Negative entries record units whose defaults the onmars audit omits.
+    if (value === undefined) return -unitIndex;
+    const alias = /^var\(--ki-([a-z0-9-]+)\)$/u.exec(value);
+    const target = index.get(alias?.[1]);
+    if (target !== undefined) return target + 1;
+    // A private alias still needs its original text for the onmars audit.
+    return alias && unitIndex ? [value, unitIndex] : value;
+  });
   const packed = [
     modes,
     [...groups].map(([flags, rows]) => [flags, nameTree(rows.map(([name]) => name))]),
@@ -43,15 +56,10 @@ export function packThemeCheckerData({
     privateDefaults,
     onmars && [
       onmars.controls.map(([height, radius]) => [index.get(height), index.get(radius)]),
-      tokens.map(([name]) => {
-        const value = values.get(name);
-        if (value === undefined) return 0;
-        const alias = /^var\(--ki-([a-z0-9-]+)\)$/u.exec(value);
-        const target = index.get(alias?.[1]);
-        return target === undefined ? value : target + 1;
-      }),
       onmars.actions.map(([source, names]) => [source, names.map((name) => index.get(name))]),
     ],
+    units,
+    defaults,
   ];
   return brotliCompressSync(JSON.stringify(packed)).toString('base64');
 }
@@ -73,6 +81,11 @@ export async function writeThemeCheckerData({
     return token.$type ?? typeOf(byPath.get(token.original.$value));
   };
   const byName = new Map(sharedTokens.map((token) => [`--${token.name}`, token]));
+  const dimensionDefaults = expandReferences(
+    new Map([...onmars].filter(([name]) => typeOf(byName.get(name)) === 'dimension')),
+    onmars,
+    (name) => onmars.has(name),
+  );
   const names = new Set(sheets.flatMap((css) => [...declaredNames(css)]));
   const reads = new Set(
     sheets.flatMap((css) => [...css.matchAll(CUSTOM_PROPERTY)].map((m) => m[1])),
@@ -112,13 +125,16 @@ export async function writeThemeCheckerData({
         const modes = baseModes.reduce((mask, { declarations }, index) => {
           return declarations.has(name) ? mask | (1 << (index + 4)) : mask;
         }, 0);
-        return [
+        const entry = [
           name.slice('--ki-'.length),
           (TYPE_FLAGS[typeOf(token)] ?? 0) |
             (warn ? 4 : 0) |
             (onmarsSources.has(name) ? 8 : 0) |
             modes,
         ];
+        const unit = DIMENSION_UNIT.exec(dimensionDefaults.get(name) ?? '')?.[1];
+        if (unit !== undefined) entry.push(unit);
+        return entry;
       }),
   };
   const generated = new URL('../generated/', import.meta.url);

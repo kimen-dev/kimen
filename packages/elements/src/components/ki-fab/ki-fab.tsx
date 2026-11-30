@@ -1,5 +1,6 @@
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
 
+import { anchorChild, observeAnchorChildren } from '../../utils/anchor-child';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -16,6 +17,10 @@ export type KiFabPosition = 'static' | 'fixed';
  *
  * @whenToUse give a mobile screen one primary action, such as composing a draft or creating a project. Supply a descriptive label and a registered icon or decorative icon slot. Reserve page clearance for fixed placement, and leave the action binding unset for native link navigation.
  * @whenNotToUse for secondary or destructive actions, for multiple actions on the same screen, or on a desktop screen that already has a visible primary ki-button.
+ * For static pages, search engines and agents, use a direct `<a href="/compose">Compose</a>`.
+ * The anchor owns navigation and its accessible name. An icon-only link may
+ * use aria-label. The href attribute on ki-fab links after registration.
+ * @slot - Direct native link. Use a short label or give an icon-only link an aria-label.
  * @slot icon - Decorative, noninteractive icon replacing the named glyph.
  * @part control - The native button or link, including its surface and focus ring.
  * @part icon - Wrapper for the decorative named or slotted glyph.
@@ -31,8 +36,11 @@ export type KiFabPosition = 'static' | 'fixed';
 export class KiFab {
   @Element() private readonly host!: HTMLElement;
 
-  /** Accessible name of the action. Also the visible text in the extended state. */
-  @Prop() label!: string;
+  /**
+   * Accessible name of the generated action. Also its visible text in the extended state.
+   * @catalogRequired Required for the generated control in guarded specs.
+   */
+  @Prop() label?: string;
 
   /** Registered Lucide name. Import the icon module before rendering. The icon slot takes precedence. */
   @Prop() iconName?: string;
@@ -53,22 +61,30 @@ export class KiFab {
   @Prop({ reflect: true }) position: KiFabPosition = 'static';
 
   /**
-   * A nonempty destination renders an anchor. Relative URLs and fragments retain native resolution.
+   * A nonempty destination renders an anchor after registration. Relative URLs
+   * and fragments retain native resolution. A direct child anchor takes precedence.
    * @format url
    */
   @Prop() href?: string;
 
+  @State() private authored = false;
+
   @State() private collapsed = false;
 
+  private observer?: MutationObserver;
   private scrollView: Window | null = null;
   private previousScroll = 0;
 
   connectedCallback(): void {
     this.syncScrollListener();
+    this.observer = observeAnchorChildren(this.host, () => {
+      this.authored = anchorChild(this.host) !== undefined;
+    });
   }
 
   disconnectedCallback(): void {
     this.stopWatchingScroll();
+    this.observer?.disconnect();
   }
 
   @Watch('extended')
@@ -120,10 +136,22 @@ export class KiFab {
       'aria-label': this.label,
       'data-expanded': this.extended && !this.collapsed ? '' : undefined,
     };
-    const content = [
+    const icon = (
       <span key="icon" class="icon" part="icon" aria-hidden="true">
         <slot name="icon">{this.iconName && <ki-icon name={this.iconName} />}</slot>
-      </span>,
+      </span>
+    );
+    if (this.authored) {
+      return (
+        <div class="authored" data-expanded={attrs['data-expanded']}>
+          {icon}
+          <slot />
+        </div>
+      );
+    }
+
+    const content = [
+      icon,
       this.extended && (
         <span key="label" class="label" part="label" aria-hidden="true">
           {this.label}

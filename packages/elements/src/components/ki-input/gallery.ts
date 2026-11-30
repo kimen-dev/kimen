@@ -1,3 +1,5 @@
+import '../../../icons/search.js';
+
 import { checkTextFieldGalleryFit } from '../../../browser-tests/visual/fixtures';
 import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 
@@ -16,6 +18,9 @@ export default {
     '<ki-input label="Amount"><span slot="start">EUR</span><span slot="end">.00</span></ki-input>',
     '<ki-input label="Workspace name" appearance="outlined" value="Kimen design" maxlength="30" show-count help-text="Shown to members"></ki-input>',
     '<ki-input label="Price" appearance="filled" value="49.00"><span slot="start">EUR</span><span slot="end">/ month</span></ki-input>',
+    `<ki-input type="search" label="Filter orders" label-hidden placeholder="Order number">
+      <ki-icon slot="start" name="search" aria-hidden="true"></ki-icon>
+    </ki-input>`,
     `<form role="search" aria-label="Documentation" style="min-inline-size:0" onsubmit="event.preventDefault()">
       <ki-input label="Search docs" type="search" name="q" placeholder="Components, tokens…" style="max-inline-size:100%">
         <svg slot="start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

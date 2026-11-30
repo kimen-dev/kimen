@@ -80,7 +80,7 @@ and a button whose name includes the row. Import
   <ki-icon-button
     id="billing-actions"
     size="xs"
-    variant="ghost"
+    variant="quaternary"
     label="More actions for Billing API"
   >
     <ki-icon name="ellipsis"></ki-icon>

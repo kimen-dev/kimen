@@ -9,6 +9,9 @@ as a direct child of ki-fab-menu, with a short, visible action label.
 ## When not to use
 
 for a standalone action, a form control, or a container of interactive content.
+For static pages, search engines and agents, put a direct `<a href="/events/new">New event</a>`
+in the label slot. It is a native link before registration. Inside the
+registered menu it receives menuitem semantics and arrow-key focus.
 
 ## Examples
 
@@ -26,6 +29,19 @@ Place commands and links directly inside a menu and supply visible labels.
 The command reports `message` through the parent menu's `ki-select` event.
 The link reports `New event` and follows its native destination.
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. Its URL takes precedence over the item’s `href`, which links after registration. Before registration it is an ordinary link. Inside the registered menu, the component sets the anchor’s role to `menuitem` and its `tabindex` to `-1`. Open the menu with Enter or an arrow key, move with the arrows, activate with Enter or Space, and use Escape to return to the trigger.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-fab-menu label="Create">
+  <ki-fab-menu-item><a href="/messages/new">New message</a></ki-fab-menu-item>
+  <ki-fab-menu-item><a href="/events/new">New event</a></ki-fab-menu-item>
+</ki-fab-menu>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-fab-menu-item`: the default, only the tokens ki-fab-menu-item needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -35,14 +51,14 @@ The link reports `New event` and follows its native destination.
 
 ## Attributes
 
-- `href` (string | undefined, URL): A nonempty destination renders a native link and preserves relative URL resolution.
+- `href` (string | undefined, URL): A nonempty destination renders a native link after registration. A direct author anchor takes precedence and keeps its own attributes.
 - `icon-name` (string | undefined): Registered Lucide glyph. Import the desired icon before rendering.
 - `value` (string | undefined): Stable selection identifier. When omitted, the menu reports the trimmed visible label.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Color variant of this action. The default uses the theme's menu action palette.
 
 ## Slots
 
-- (default): The visible action label.
+- (default): The visible action label or a direct native anchor.
 
 ## Parts
 

@@ -9,6 +9,9 @@ give a mobile screen one primary action, such as composing a draft or creating a
 ## When not to use
 
 for secondary or destructive actions, for multiple actions on the same screen, or on a desktop screen that already has a visible primary ki-button.
+For static pages, search engines and agents, use a direct `<a href="/compose">Compose</a>`.
+The anchor owns navigation and its accessible name. An icon-only link may
+use aria-label. The href attribute on ki-fab links after registration.
 
 ## Examples
 
@@ -74,6 +77,18 @@ and use the actual expanded height if the label wraps. The label hides as the
 user scrolls down the document and reappears on upward scroll. The native
 control retains its accessible name and focus.
 
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the default slot. The anchor owns the visible and accessible label and destination, superseding `label` and `href` on the FAB. Put visible text inside the anchor so readers can find the link before registration. For the icon-only layout, omit `extended`. Once registered, the FAB hides the text visually and keeps it as the link’s accessible name. The `href` attribute form links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-fab icon-name="pencil">
+  <a href="/messages/new">Compose</a>
+</ki-fab>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-fab`: the default, only the tokens ki-fab needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -85,15 +100,16 @@ control retains its accessible name and focus.
 
 - `collapse-on-scroll` (boolean, default false): Compact an extended FAB on viewport scroll down and restore on scroll up.
 - `extended` (boolean, default false): Show the action label next to its icon.
-- `href` (string | undefined, URL): A nonempty destination renders an anchor. Relative URLs and fragments retain native resolution.
+- `href` (string | undefined, URL): A nonempty destination renders an anchor after registration. Relative URLs and fragments retain native resolution. A direct child anchor takes precedence.
 - `icon-name` (string | undefined): Registered Lucide name. Import the icon module before rendering. The icon slot takes precedence.
-- `label` (string, required): Accessible name of the action. Also the visible text in the extended state.
+- `label` (string | undefined, required): Accessible name of the generated action. Also its visible text in the extended state.
 - `position` ("fixed" | "static", default 'static'): Fixed sits at the viewport's block-end inline-end corner. Reserve page clearance there.
 - `size` ("lg" | "md" | "xl", default 'md'): Square footprint when icon-only, and minimum size when extended.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Surface and ink: strong primary, tinted secondary or raised surface.
 
 ## Slots
 
+- (default): Direct native link. Use a short label or give an icon-only link an aria-label.
 - `icon`: Decorative, noninteractive icon replacing the named glyph.
 
 ## Parts

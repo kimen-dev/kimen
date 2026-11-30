@@ -12,6 +12,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { anchorChild } from '../../utils/anchor-child';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import {
@@ -191,7 +192,9 @@ export class KiFabMenu {
   private focusItem(intent: 'first' | 'last' | 'next' | 'previous', current = -1): void {
     const items = this.items();
     const item = items[menuNavigationIndex(intent, current, items.length)];
-    const itemControl = () => item?.shadowRoot?.querySelector<HTMLElement>('[part="control"]');
+    const itemControl = () =>
+      item &&
+      (anchorChild(item) ?? item.shadowRoot?.querySelector<HTMLElement>('[part="control"]'));
     const control = itemControl();
     if (control) {
       control.focus();

@@ -1,6 +1,6 @@
 # ki-list-item
 
-> A row inside `ki-list`, composed from leading media, primary text, optional secondary text and trailing content.
+> A row inside `ki-list`, composed from leading media, primary text, optional secondary text and trailing content. For static navigation in a non-selection list, put one native a[href] in the default slot. It works before registration and owns its link attributes and name. The host href only applies to the generated link.
 
 ## When to use
 
@@ -12,6 +12,23 @@ selection option, or a settings row with one control.
 as a menu item, tabular row, or row with several actions.
 
 ## Examples
+
+## Links that work before registration
+
+Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.
+
+Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
+
+```html
+<ki-list label="Settings">
+  <ki-list-item>
+    <a href="/settings/account">Account</a>
+    <span slot="secondary">Name, email and password</span>
+  </ki-list-item>
+</ki-list>
+```
+
+Use this markup in a list with selection off. Keep the start, secondary and end slots free of interactive controls. The native anchor supplies the link name.
 
 Valid only as a child of `ki-list`; the default slot is the primary text line:
 
@@ -73,7 +90,7 @@ Valid only as a child of `ki-list`; the default slot is the primary text line:
 
 ## Slots
 
-- (default): Primary text line.
+- (default): Primary text line or native destination.
 - `end`: Trailing media, meta text or the only control of a settings row.
 - `secondary`: Supporting text below the primary line. Its presence selects the multi-line min-height token.
 - `start`: Leading media such as an icon, avatar or image.

@@ -14,7 +14,7 @@ import type { StencilReactComponent } from './runtime.js';
 
 export type KiFabEvents = NonNullable<unknown>;
 
-export const KiFab: StencilReactComponent<KiFabElement, KiFabEvents, Components.KiFab, 'label'> = /*@__PURE__*/ createComponent<KiFabElement, KiFabEvents, Components.KiFab, 'label'>({
+export const KiFab: StencilReactComponent<KiFabElement, KiFabEvents, Components.KiFab> = /*@__PURE__*/ createComponent<KiFabElement, KiFabEvents, Components.KiFab>({
     tagName: 'ki-fab',
     elementClass: KiFabElement,
     events: {} as KiFabEvents,

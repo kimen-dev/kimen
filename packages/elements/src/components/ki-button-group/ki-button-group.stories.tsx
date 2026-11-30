@@ -46,23 +46,23 @@ export const FormattingToolbar: Story = {
   render: (args) => (
     <ki-button-group {...args}>
       <ki-tooltip label="Bold">
-        <ki-icon-button label="Bold" variant="ghost" pressed onClick={togglePressed}>
+        <ki-icon-button label="Bold" variant="quaternary" pressed onClick={togglePressed}>
           <ki-icon name="bold" />
         </ki-icon-button>
       </ki-tooltip>
       <ki-tooltip label="Italic">
-        <ki-icon-button label="Italic" variant="ghost" pressed={false} onClick={togglePressed}>
+        <ki-icon-button label="Italic" variant="quaternary" pressed={false} onClick={togglePressed}>
           <ki-icon name="italic" />
         </ki-icon-button>
       </ki-tooltip>
       <ki-tooltip label="Underline">
-        <ki-icon-button label="Underline" variant="ghost" disabled>
+        <ki-icon-button label="Underline" variant="quaternary" disabled>
           <ki-icon name="underline" />
         </ki-icon-button>
       </ki-tooltip>
       <span role="separator" aria-orientation="vertical" />
       <ki-tooltip label="Bulleted list">
-        <ki-icon-button label="Bulleted list" variant="ghost">
+        <ki-icon-button label="Bulleted list" variant="quaternary">
           <ki-icon name="list" />
         </ki-icon-button>
       </ki-tooltip>

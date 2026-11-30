@@ -1,0 +1,39 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-top-nav/cssProperties/--ki-top-nav-wrap-padding-block-end": "f1ea591f3fc335985a47693eb91bcd145bd50c6aa6b59a72895ceedff25cf8d3",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-top-nav": "4037906bef025fd05e3683a4297566403c7f38473cc7e5141f6c94f43a1b518b",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-top-nav-wrap-padding-block-end": "0ae641a64e4e7063a58ebc35581cd5410541054a0f138d835fd0a7d2849bf159",
+    "/packages/@kimen~1tokens/tokens/--ki-top-nav-wrap-padding-block-end": "c57cdc6a795a9e1ad62e4255c02ab52a89452635f5338e39beda727dbecf67e5"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Add a token for the padding below wrapped TopNav links.",
+  "release": "minor",
+  "schemaVersion": 2
+}

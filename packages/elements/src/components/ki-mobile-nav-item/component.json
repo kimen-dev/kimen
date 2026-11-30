@@ -5,10 +5,16 @@
   "visual": { "material3Dark": true },
   "sizeBudget": {
     "mcpApps": {
-      "brotli": 159
+      "brotli": 169,
+      "raw": 1593,
+      "gzip": 340
     },
     "mcpAppsForm": {
       "brotli": 11
+    },
+    "mcpServer": {
+      "gzip": 475,
+      "brotli": 15
     }
   }
 }

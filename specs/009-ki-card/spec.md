@@ -1,5 +1,7 @@
 # Feature Specification: ki-card
 
+**2026-11-30 founder decision (Y8).** Static navigation uses an authored native anchor. Component registration adds the themed layout and keyboard integration.
+
 <!-- KIMEN OVERRIDE of spec-template. Resolved with priority 1 by resolve_template().
      Constitutional basis: .specify/memory/constitution.md Art. II (Specs Before Code).
      Kept in sync with constitutional amendments (no-drift rule). -->
@@ -260,17 +262,53 @@ Feature: Card
     When a card with media enters the page
     Then the card renders fully opaque in place without an entrance animation
     And its hover elevation and media emphasis apply without transitions
+
+  # S10
+  Scenario: The authored link owns navigation
+    Given a card with a direct header link named "Project"
+    When the reader activates the card surface
+    Then the authored link opens the project destination
+
+  # S11
+  Scenario: The authored link follows the keyboard path
+    Given a card with a direct header link named "Project"
+    When the reader navigates with the keyboard
+    Then the next Tab reaches the header link once
+
+  # S12
+  Scenario: The authored link exposes its name and state
+    Given a card with a direct header link named "Project"
+    When assistive technology reads the navigation
+    Then link "Project" carries its authored current-page state
+
+  # S13
+  Scenario: The authored link matches the themed link treatment
+    Given a card with a direct header link named "Project"
+    When the link is displayed in onmars or Material 3
+    Then the linked card uses the same surface and focus appearance as a generated title link
+
+  # S14
+  Scenario: The authored destination is available before registration
+    Given a card with a direct header link named "Project"
+    When the page loads without JavaScript
+    Then the link is readable and available to follow
+
+  # S15
+  Scenario: A footer control acts independently of the authored link
+    Given a card with a direct header link named "Project" and a footer button named "Bookmark"
+    When the reader clicks "Bookmark"
+    Then the footer action runs once and the reader stays on the current page
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S8 | |
-| Keyboard path | S4 | |
-| Assistive-tech outcome | S5 | |
+| Core behavior | S1, S2, S3, S8, S10, S14, S15 | |
+| Keyboard path | S4, S11 | |
+| Assistive-tech outcome | S5, S12 | |
 | Form participation | | The passive card holds no form value. See CardVariants S7 for activation inside a form. |
-| Theming | S6, S7 | |
+| Theming | S6, S7, S13 | |
 
 ## Requirements *(mandatory)*
 

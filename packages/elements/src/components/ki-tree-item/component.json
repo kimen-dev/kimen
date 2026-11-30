@@ -1,5 +1,19 @@
 {
   "barePage": { "keyboardPressed": false },
   "pointer": { "hoverWitness": false },
-  "catalog": true
+  "catalog": true,
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 2659,
+      "gzip": 607,
+      "brotli": 562
+    },
+    "mcpServer": {
+      "gzip": 750,
+      "brotli": 636
+    },
+    "worstCase": {
+      "brotli": 12750
+    }
+  }
 }

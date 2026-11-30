@@ -22,7 +22,7 @@
 }
 
 .status {
-  display: inline-flex;
+  display: flex;
   min-inline-size: 0;
   align-items: center;
   gap: var(--ki-spinner-label-gap);

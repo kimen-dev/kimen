@@ -8,5 +8,16 @@
   "visual": {
     "material3Dark": true
   },
-  "catalog": true
+  "catalog": true,
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 1821,
+      "gzip": 430,
+      "brotli": 283
+    },
+    "mcpServer": {
+      "gzip": 600,
+      "brotli": 203
+    }
+  }
 }

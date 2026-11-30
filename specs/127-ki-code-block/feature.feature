@@ -131,3 +131,10 @@ Feature: ki-code-block presents a source snippet with syntax and copy controls
     When the theme sets the syntax keyword weight to "500"
     Then the keyword uses weight "500"
     And the step text retains its inherited weight
+
+  # 2026-11-30 founder amendment (Y9)
+  # S21
+  Scenario: The code copy control uses quaternary paint
+    Given a copyable code block beside a quaternary button
+    When the person compares the controls at rest and while hovering each one
+    Then both controls use the same foreground, fill, border and shadow at each state

@@ -564,7 +564,7 @@
         "type": null
       }
     },
-    "description": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.",
+    "description": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.\n\nFor static navigation in a non-selection list, put one native a[href] in\nthe default slot. It works before registration and owns its link attributes\nand name. The host href only applies to the generated link.",
     "events": {},
     "methods": {},
     "parts": {
@@ -655,7 +655,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Primary text line.",
+        "description": "Primary text line or native destination.",
         "replacement": null,
         "required": false,
         "type": null

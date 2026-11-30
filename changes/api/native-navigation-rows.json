@@ -1,0 +1,49 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/attributes/href": "18c86c864fce20d7c1b55d34bc20e652ab48017494c55856a4450e06e8299aed",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-breadcrumb-bg": "903ddaf1c85020ef0ed483c81f7ac04520671d7fe068f89595f892dd04ab7ea8",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-breadcrumb-current-bg": "3462c6188a08b66ede75ab3c096e6d291150c024f14c9e9f15269cd707635ba9",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-breadcrumb-current-fg": "2f9bbc1b698b18b37de3aebeea3c254427bcb90d4a92550b5c73ae14f2b81e0c",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-breadcrumb-fg": "cc4142dca26c9c98ffde936b1add2240860c8eb9716d4cec75a81bb97f282c1a",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-breadcrumb-hover-fg": "ec7f063df986fca978f85d2197de746954ccd08e14c0770089278358b40a3d1e",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-breadcrumb-padding-block": "a057310186ef46edc9006cbc2ecc8f277dfee9fedd0bc036654dd32930cf6a77",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-breadcrumb-padding-inline": "1f36923239d77cc900334e580a6b8897e0fa212fd18f888a919fb64e16e6aba5",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-breadcrumb-radius": "ca59aa238973884c2981e33b699a2a2c1113b7b6ae22dc0c07d3a52ccff61ccf",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-density-target-min": "d6275d065fe928836944e22fdf637d54eebd1fc7c0d5b18ac76de9374665a3e4",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-focus-ring-color": "c33fe12665679cb7e86fdd87aaa3f2f788c1ae7cf58777e256b1531cec3b9475",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-focus-ring-offset": "a4a34dc1ec4a03d62f86277d465a9ce07af35b9082c05f8435fa8e5d39400ac5",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-focus-ring-width": "16cd8e6364bb82ddf68a04d82b13e5984955e07bbebbb2fc26d172cf04e1847f",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-typography-underline-offset": "499d6aaa133fc7d2be2d771797b899ca3ca359d6394a892e85a96b75b681ff2a",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-typography-weight-body-medium": "b01ba2553b3ba3939da91a9ddb7e88b702be276ab06ee8b6d6c0b5a8d1633cee",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/description": "1527e1c076824699343d8727cb86eb50dd40532074b6002c4a013785096fbc6d",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/properties/href": "18c86c864fce20d7c1b55d34bc20e652ab48017494c55856a4450e06e8299aed",
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/slots/": "a4c9355a1c5c259ab3bcc31c1842efa58d443f05f0389bcbfcaaaed19b55bc80",
+    "/packages/@kimen~1elements/components/ki-list-item/description": "326ddd3edcf5a59258b73654c410e9259465a90f9e92230ec11ef00735241455",
+    "/packages/@kimen~1elements/components/ki-list-item/slots//description": "2f2968ae8ae8ba4c2d608e37cf895569296af18c81b6d8362af8303f730e749b",
+    "/packages/@kimen~1elements/components/ki-mobile-nav-item/attributes/href": "1e02714b57665a9e9d40cbcac48ea94cf7000d76224de0caf5c7b737c3074742",
+    "/packages/@kimen~1elements/components/ki-mobile-nav-item/description": "567f6df38cc84b248fe0bc65d209602057eb45eb55a89120d2ed41c029a8411d",
+    "/packages/@kimen~1elements/components/ki-mobile-nav-item/properties/href": "1e02714b57665a9e9d40cbcac48ea94cf7000d76224de0caf5c7b737c3074742",
+    "/packages/@kimen~1elements/components/ki-mobile-nav-item/slots/": "53f1be4ab5947bc7504f199351a423fb965bb1e7a2d06f76f11998d29a843df2",
+    "/packages/@kimen~1elements/components/ki-sidebar-item/description": "c4b9862096044f924d18133e6e2c514af2a3775c61e182fd826afca7e3cbbde0",
+    "/packages/@kimen~1elements/components/ki-sidebar-item/slots/": "704b8fc77af4f3cf57b025ab08658b0c13edb5492555bf38567e8e961f2430e9",
+    "/packages/@kimen~1elements/components/ki-tree-item/description": "cc785dc4a8a0fe385abf1f251488484ad6b79adde62ce0ff89178351061604ce",
+    "/packages/@kimen~1elements/components/ki-tree-item/slots/": "3d4f15283927673eba6948d65d40c228b85c5463897c1f70e846609f991c2cc9",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "60738eaeaa61721da4eebaf7a53a811dbed4cdf681f1e8879cf2ab586f179fd1",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "3ed03134b5367d277c0c508cb59192abff487e232caee34f6264b50438806535",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "52e8cf056461654bfc52af97659a25f898ebbf9abea5097158f446b7ba38a778",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "dc43f786727c40a661b540e4cfe70eefb8c08a94b34b9f72fcfe642454805cbb",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-breadcrumb-item": "e7226b4498db7f0f826a57b2452a79b45cde3e914809ce7a82317625d3c99605"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "A direct native anchor owns navigation in breadcrumb, sidebar, mobile navigation, list and tree rows.",
+  "release": "major",
+  "schemaVersion": 2
+}

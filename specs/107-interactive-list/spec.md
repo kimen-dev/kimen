@@ -44,13 +44,15 @@ hold one independently focusable control in its trailing slot.
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1, S2, S3, S4 |
-| Keyboard path | S5, S6, S7 |
-| Assistive-tech outcome | S8, S9 |
+| Core behavior | S1, S2, S3, S4, S19 |
+| Keyboard path | S5, S6, S7, S20 |
+| Assistive-tech outcome | S8, S9, S21 |
 | Form participation | S10, S11, S12 |
-| Theming | S13, S14, S15, S16, S17, S18 |
+| Theming | S13, S14, S15, S16, S17, S18, S22 |
 
 ## Gherkin Scenarios
+
+**2026-11-30** — A direct `a[href]` in the default slot supplies the native destination. Anchor-child navigation has no form participation.
 
 ```gherkin
 Feature: Interactive list rows
@@ -176,6 +178,33 @@ Feature: Interactive list rows
     When the first option is selected
     Then its background is inset from the list edges
     And a gap separates its background from the next row
+
+  # S19
+  Scenario: Use a native destination before and after registration
+    Given a non-selection list row with a native destination in its default content
+    When the page becomes interactive
+    Then the same link remains available with its authored destination
+    And the row creates no second navigation control
+
+  # S20
+  Scenario: Reach the native destination by keyboard
+    Given a non-selection list row with a native destination
+    When the user tabs through the navigation
+    Then the native link is the row's only tab stop
+    And focus moves to the next control on the following Tab
+
+  # S21
+  Scenario: Expose the native destination to assistive technology
+    Given a non-selection list row with a named native destination
+    When the user explores the row with assistive technology
+    Then the destination is announced as a link with its authored name
+    And the link exposes its own current-page marker
+
+  # S22
+  Scenario: Style the native and attribute destinations consistently
+    Given a non-selection list with native and attribute destinations
+    When the theme styles the rows
+    Then both modes use the same token-backed resting and interaction styles
 ```
 
 ## Amendment (2026-11-29)

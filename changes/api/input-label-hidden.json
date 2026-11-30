@@ -1,0 +1,24 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-input/attributes/label-hidden": "1c05e2293e9d28a8f9bdc3198dd8ed6600e0a460ed40f2b3736a5ecd90a2a7f9",
+    "/packages/@kimen~1elements/components/ki-input/attributes/label/description": "d5035d7e238bd1f43804f0dd108995511ab863fbd03a5fead6e8d9a34ca4eff3",
+    "/packages/@kimen~1elements/components/ki-input/parts/label/description": "280ad9d9bdaad72574776113d1c5bdff5644a9bb0fca564e8201a63e01dd34c0",
+    "/packages/@kimen~1elements/components/ki-input/properties/label/description": "d5035d7e238bd1f43804f0dd108995511ab863fbd03a5fead6e8d9a34ca4eff3",
+    "/packages/@kimen~1elements/components/ki-input/properties/labelHidden": "1c05e2293e9d28a8f9bdc3198dd8ed6600e0a460ed40f2b3736a5ecd90a2a7f9",
+    "/packages/@kimen~1elements/modules/./symbols/KiInput": "d9cfdaa2b4bf3227f1be22a2844966d6891687d427969c43d4d3f71fbb5f491e",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "adad208ce0cd2682c9e014c75a17dcfd0774a68aa3dbc450c421ec7454cadfe2",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "664f4c68cca6dec37bcd6da1b11b3acf9ca164112c765957e282a1e1d8d4b6b0",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "2c312b9a5b681439ea29bb16cf21ba3d6ae8e5719c4f2a3aa6498e4c7c571d22",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "e05596ada9b052c9c7aeacac329018cda2064bd4df1dce2ee9bd77c050e38be1"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add opt-in ki-input label hiding. The required TypeScript member extends the exported KiInput signature and the loader Components and JSX namespaces.",
+  "release": "major",
+  "schemaVersion": 2
+}

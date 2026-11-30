@@ -29,6 +29,23 @@ A row in `ki-list` with primary text and optional leading media, supporting text
 </ki-list>
 ```
 
+## Links that work before registration
+
+Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.
+
+Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
+
+```html
+<ki-list label="Settings">
+  <ki-list-item>
+    <a href="/settings/account">Account</a>
+    <span slot="secondary">Name, email and password</span>
+  </ki-list-item>
+</ki-list>
+```
+
+Use this markup in a list with selection off. Keep the start, secondary and end slots free of interactive controls. The native anchor supplies the link name.
+
 ## API reference
 
 <CemApi tag="ki-list-item" />
@@ -37,7 +54,7 @@ A row in `ki-list` with primary text and optional leading media, supporting text
 
 Keep the primary text in the default slot. Mark decorative media as hidden
 from assistive technology or give decorative images empty alternative text.
-Use `href` for a native link or place the row in a selection list to create an
+Use a default-slot anchor for a destination or place the row in a selection list to create an
 option. To show a control, put one control in `end` on a default-mode row.
 The primary text names the control when it has no authored name.
 

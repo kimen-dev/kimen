@@ -313,7 +313,7 @@
   box-shadow: var(--_ki-button-shadow);
   color: var(--_ki-button-fg);
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
 
   /* The pointer target below paints behind the content, inside the button's
      own stacking context. */
@@ -499,12 +499,15 @@
 
 /* The status region (D7): read by assistive technology, painted nowhere.
    Clipped away entirely; one pixel rather than none, because some screen
-   readers skip a node that has no size. Out of flow, beside the button, so
-   it never takes part in the button's layout. */
+   readers skip a node that has no size. Its static position is below the
+   button. Move it up by its own height to keep it within the button's box. */
 .status {
   block-size: 1px;
   clip-path: inset(50%);
   inline-size: 1px;
+
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- Matches the clipped region's fixed height. */
+  margin-block-start: -1px;
   overflow: hidden;
   position: absolute;
   white-space: nowrap;

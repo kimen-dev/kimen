@@ -56,8 +56,8 @@ export class KiCopyButton {
   /** Accessible name for the icon-only control. Visible slot text supplies the name when present. */
   @Prop() label = 'Copy';
 
-  /** Button emphasis. Use ghost for compact actions and secondary for a visible supporting action. */
-  @Prop({ reflect: true }) variant: KiCopyButtonVariant = 'ghost';
+  /** Button emphasis. Quaternary is the default for tool actions. Choose ghost for a link-like appearance. */
+  @Prop({ reflect: true }) variant: KiCopyButtonVariant = 'quaternary';
 
   /** Token-backed button size. Match the size of adjacent controls. */
   @Prop({ reflect: true }) size: KiButtonSize = 'md';

@@ -897,7 +897,7 @@ export declare interface KiEmptyState extends Components.KiEmptyState {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['collapseOnScroll', 'extended', 'href', 'iconName', { name: 'label', required: true }, 'position', 'size', 'variant'],
+  inputs: ['collapseOnScroll', 'extended', 'href', 'iconName', 'label', 'position', 'size', 'variant'],
 })
 export class KiFab {
   protected el: HTMLKiFabElement;
@@ -1176,14 +1176,14 @@ export declare interface KiIndicator extends Components.KiIndicator {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiInput,
-  inputs: ['aiSuggestionText', 'appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHint', 'maxlength', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'showCount', 'size', 'type', 'value']
+  inputs: ['aiSuggestionText', 'appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHidden', 'labelHint', 'maxlength', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'showCount', 'size', 'type', 'value']
 })
 @Component({
   selector: 'ki-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['aiSuggestionText', 'appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHint', 'maxlength', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'showCount', 'size', 'type', 'value'],
+  inputs: ['aiSuggestionText', 'appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHidden', 'labelHint', 'maxlength', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'showCount', 'size', 'type', 'value'],
 })
 export class KiInput {
   protected el: HTMLKiInputElement;
@@ -1206,7 +1206,7 @@ export declare interface KiInput extends Components.KiInput {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['download', 'external', 'externalLabel', { name: 'href', required: true }, 'rel', 'target', 'underline', 'variant'],
+  inputs: ['download', 'external', 'externalLabel', 'href', 'rel', 'target', 'underline', 'variant'],
 })
 export class KiLink {
   protected el: HTMLKiLinkElement;
@@ -1419,7 +1419,7 @@ export declare interface KiMobileNav extends Components.KiMobileNav {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['count', 'countLabel', 'current', { name: 'href', required: true }, { name: 'iconName', required: true }],
+  inputs: ['count', 'countLabel', 'current', 'href', { name: 'iconName', required: true }],
 })
 export class KiMobileNavItem {
   protected el: HTMLKiMobileNavItemElement;
@@ -2010,7 +2010,7 @@ export declare interface KiSlider extends Components.KiSlider {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: [{ name: 'href', required: true }, 'snippet', 'sourceId', { name: 'sourceTitle', required: true }],
+  inputs: ['href', 'snippet', 'sourceId', 'sourceTitle'],
 })
 export class KiSource {
   protected el: HTMLKiSourceElement;

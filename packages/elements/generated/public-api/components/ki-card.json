@@ -4,7 +4,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Destination for the card's title link. Supply a text heading in the\nheader slot. A nonblank href takes precedence over interactive.",
+        "description": "Destination for the card's title link. Supply a text heading in the\nheader slot. A nonblank href takes precedence over interactive.\nLinks after registration. A direct header anchor takes precedence.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -430,7 +430,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Destination for the card's title link. Supply a text heading in the\nheader slot. A nonblank href takes precedence over interactive.",
+        "description": "Destination for the card's title link. Supply a text heading in the\nheader slot. A nonblank href takes precedence over interactive.\nLinks after registration. A direct header anchor takes precedence.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -472,7 +472,7 @@
       "header": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Title region. Supply one nonempty text heading at the surrounding document level for a clickable card.",
+        "description": "Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.",
         "replacement": null,
         "required": false,
         "type": null
@@ -480,7 +480,7 @@
       "media": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Leading visual region for an image, video or illustration.",
+        "description": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nPlain surface clicks follow the link. Body text remains selectable and footer controls act independently.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive.",
         "replacement": null,
         "required": false,
         "type": null

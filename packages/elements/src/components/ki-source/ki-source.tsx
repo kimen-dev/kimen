@@ -1,4 +1,4 @@
-import { Component, Host, Prop, h } from '@stencil/core';
+import { Component, Prop, h } from '@stencil/core';
 
 /**
  * Declares one named web source for a `ki-sources` list.
@@ -7,6 +7,10 @@ import { Component, Host, Prop, h } from '@stencil/core';
  * `href` and `title`; in guarded specs provide `source-id`, `href` and
  * `title`. Use the same identifier on any citation of the source.
  * @whenNotToUse For standalone links outside a source list; use `ki-link`.
+ * For static pages, search engines and agents, give the source an id and a
+ * direct `<a href="https://example.org/study">Study</a>`. Its name and
+ * destination take precedence over the title and href on ki-source.
+ * @slot - Direct native source link. Use a named HTTP(S) or relative web link.
  */
 @Component({ tag: 'ki-source', styleUrl: 'ki-source.css', shadow: true })
 export class KiSource {
@@ -19,15 +23,19 @@ export class KiSource {
 
   /**
    * Source destination. Accepts HTTP(S) URLs and relative web references.
-   * The source list shows the resolved hostname.
+   * The source list shows the resolved hostname. The attribute form links
+   * after registration. A direct child anchor owns its own URL and link attributes.
+   * @catalogRequired Required for the generated control in guarded specs.
    * @format url
    */
-  @Prop({ reflect: true }) href!: string;
+  @Prop({ reflect: true }) href?: string;
 
   /**
-   * Required plain-text source title. In HTML use the `title` attribute.
+   * Plain-text title of the generated source link. In HTML use the `title`
+   * attribute. A direct anchor supplies its own visible and accessible name.
+   * @catalogRequired Required for the generated control in guarded specs.
    */
-  @Prop({ attribute: 'title', reflect: true }) sourceTitle!: string;
+  @Prop({ attribute: 'title', reflect: true }) sourceTitle?: string;
 
   /**
    * Optional plain-text excerpt displayed in the source card.
@@ -36,6 +44,6 @@ export class KiSource {
   @Prop({ reflect: true }) snippet?: string;
 
   render() {
-    return <Host />;
+    return <slot />;
   }
 }

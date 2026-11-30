@@ -12,13 +12,109 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page.",
+        "description": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
       }
     },
     "cssProperties": {
+      "--ki-breadcrumb-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transparent backing for ancestor text and the overflow trigger.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-breadcrumb-current-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transparent backing for the current level.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-breadcrumb-current-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emphasized foreground of the current level.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-breadcrumb-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Medium-emphasis ink for ancestors and the overflow trigger, strengthened in more-contrast mode.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-breadcrumb-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Foreground for the active overflow trigger and highlighted overflow links.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-breadcrumb-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block inset of a level label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-breadcrumb-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline inset of a level label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-breadcrumb-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Radius of the overflow trigger and level focus outlines.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,
@@ -26,9 +122,25 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "--ki-typography-underline-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between text and its underline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
-    "description": "One declarative level in a breadcrumb path.",
+    "description": "One declarative level in a breadcrumb path.\n\nPlace one native a[href] in the default slot to link before registration.\nThat anchor owns its destination, link attributes and aria-current. The host\nhref and current apply to the text-label mode after registration.",
     "events": {},
     "methods": {},
     "parts": {},
@@ -44,7 +156,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page.",
+        "description": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -54,7 +166,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Plain-text label mirrored by the owning breadcrumb.",
+        "description": "A native destination or a text label for the breadcrumb.",
         "replacement": null,
         "required": false,
         "type": null

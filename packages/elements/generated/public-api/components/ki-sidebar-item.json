@@ -292,7 +292,7 @@
         "type": null
       }
     },
-    "description": "One destination in a sidebar.",
+    "description": "One destination in a sidebar.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
     "events": {},
     "methods": {},
     "parts": {
@@ -375,7 +375,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The destination name as text or static inline content.",
+        "description": "The destination as a native anchor, text or static inline content.",
         "replacement": null,
         "required": false,
         "type": null

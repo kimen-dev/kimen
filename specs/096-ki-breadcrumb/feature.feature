@@ -69,3 +69,30 @@ Feature: ki-breadcrumb shows the path to the current page
     When the user opens the overflow menu
     Then the focused destination has a visible focus indicator
     And the menu is displayed without animation
+
+  # S11
+  Scenario: Use a native destination before and after registration
+    Given a breadcrumb row with a native destination in its default content
+    When the page becomes interactive
+    Then the same link remains available with its authored destination
+    And the row creates no second navigation control
+
+  # S12
+  Scenario: Reach the native destination by keyboard
+    Given a breadcrumb row with a native destination
+    When the user tabs through the navigation
+    Then the native link is the row's only tab stop
+    And the overflow still opens and moves focus to a collapsed destination
+
+  # S13
+  Scenario: Expose the native destination to assistive technology
+    Given a breadcrumb row with a named native destination
+    When the user explores the row with assistive technology
+    Then the destination is announced as a link with its authored name
+    And the link exposes its own current-page marker
+
+  # S14
+  Scenario: Style the native and attribute destinations consistently
+    Given a breadcrumb with native and attribute destinations
+    When the theme styles the rows
+    Then both modes use the same token-backed resting and interaction styles

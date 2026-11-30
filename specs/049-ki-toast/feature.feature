@@ -331,3 +331,10 @@ Feature: Toast
     When the page changes only the toast's dismiss ink
     Then before the change both dismiss glyphs use the same ink
     And after the change only the toast's dismiss glyph uses the new ink
+
+  # 2026-11-30 founder amendment (Y9)
+  # S48
+  Scenario: The toast dismiss control uses quaternary paint
+    Given a dismissible toast beside a quaternary icon button
+    When the person compares the controls at rest and while hovering each one
+    Then both controls use the same fill, border and shadow at each state, and the dismiss glyph keeps the toast's dismiss ink.

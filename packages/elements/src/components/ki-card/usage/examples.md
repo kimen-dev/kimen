@@ -45,3 +45,27 @@ and keep secondary controls in their own slot content.
   <p>Review the new report before publishing it.</p>
 </ki-card>
 ```
+
+## Native links for static pages
+
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot. After registration, a plain click on the card follows the link. Readers can select body text and use footer controls independently. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
+
+Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
+
+```html
+<ki-card variant="outlined">
+  <a slot="header" href="/projects" aria-current="page">Projects</a>
+  <p>Browse active and archived work.</p>
+</ki-card>
+```
+
+A generated link sits inside the heading you supply, such as an `h3`. A direct
+anchor supplies its own semantics. To expose a level-three heading with an
+authored link, put the heading inside the anchor so the anchor stays a direct
+child of the card. Load `@kimen/tokens/css/base` so the heading inherits the card title styles.
+
+```html
+<ki-card>
+  <a slot="header" href="/projects"><h3>Projects</h3></a>
+</ki-card>
+```
