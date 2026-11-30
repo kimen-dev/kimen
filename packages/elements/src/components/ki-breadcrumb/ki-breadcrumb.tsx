@@ -3,11 +3,13 @@ import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
 
 import { AnchoredOverlay } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
+import { defaultSlotAnchor } from '../../utils/default-slot-anchor';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { typeaheadIndex } from '../../utils/typeahead';
 import { formatMoreLabel, getCollapsedRange } from './ki-breadcrumb.layout';
 
+let nextDestination = 0;
 const ITEM_TAG = 'ki-breadcrumb-item';
 const DEFAULT_LABEL = 'Breadcrumb';
 const DEFAULT_MORE_LABEL = 'Show {n} more levels';
@@ -21,6 +23,8 @@ function resolveLabel(value: string | null | undefined, fallback: string): strin
 interface BreadcrumbLevel {
   label: string;
   href: string | null;
+  anchor: HTMLAnchorElement | undefined;
+  slot: string | undefined;
 }
 
 /**
@@ -67,6 +71,7 @@ export class KiBreadcrumb {
 
   private readonly overlay = new AnchoredOverlay();
   private observer?: MutationObserver;
+  private readonly destinationSlots = new Map<Element, { name: string; authored: string | null }>();
   private menu: HTMLElement | undefined;
   private trigger: HTMLButtonElement | undefined;
 
@@ -78,13 +83,14 @@ export class KiBreadcrumb {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['href', 'hidden'],
+      attributeFilter: ['href', 'hidden', 'slot'],
     });
   }
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
     this.closeMenu();
+    for (const item of this.destinationSlots.keys()) this.releaseDestinationSlot(item);
   }
 
   @Watch('maxItems')
@@ -92,18 +98,60 @@ export class KiBreadcrumb {
     this.closeMenu(getCollapsedRange(this.levels.length, this.maxItems) !== undefined);
   }
 
+  private useDestinationSlot(item: Element): string {
+    let slot = this.destinationSlots.get(item);
+    if (!slot) {
+      slot = {
+        name: `destination-${String(++nextDestination)}`,
+        authored: item.getAttribute('slot'),
+      };
+      this.destinationSlots.set(item, slot);
+    }
+    if (item.getAttribute('slot') !== slot.name) item.setAttribute('slot', slot.name);
+    return slot.name;
+  }
+
+  private releaseDestinationSlot(item: Element): void {
+    const slot = this.destinationSlots.get(item);
+    if (item.getAttribute('slot') === slot?.name) {
+      if (slot.authored === null) item.removeAttribute('slot');
+      else item.setAttribute('slot', slot.authored);
+    }
+    this.destinationSlots.delete(item);
+  }
+
   private readonly refreshLevels = (): void => {
-    const levels = Array.from(this.host.children)
-      .filter((child) => child.localName === ITEM_TAG && !child.hasAttribute('hidden'))
-      .map((child) => ({
-        label: (child.textContent || '').trim().replace(/\s+/gu, ' '),
+    const levels: BreadcrumbLevel[] = [];
+    const nativeItems = new Set<Element>();
+    for (const child of this.host.children) {
+      if (child.localName !== ITEM_TAG || child.hasAttribute('hidden')) continue;
+      const anchor = defaultSlotAnchor(child.children);
+      if (anchor) nativeItems.add(child);
+      levels.push({
+        label: [...child.childNodes]
+          .filter((node) => !(node instanceof globalThis.Element && node.getAttribute('slot')))
+          .map((node) => node.textContent ?? '')
+          .join('')
+          .trim()
+          .replace(/\s+/gu, ' '),
         href: (child as HTMLElement & { href?: string }).href ?? child.getAttribute('href'),
-      }));
+        anchor,
+        slot: anchor ? this.useDestinationSlot(child) : undefined,
+      });
+    }
+    for (const item of this.destinationSlots.keys()) {
+      if (!nativeItems.has(item)) this.releaseDestinationSlot(item);
+    }
     if (
       levels.length === this.levels.length &&
       levels.every((level, index) => {
         const previous = this.levels[index];
-        return level.label === previous?.label && level.href === previous.href;
+        return (
+          level.label === previous?.label &&
+          level.href === previous.href &&
+          level.anchor === previous.anchor &&
+          level.slot === previous.slot
+        );
       })
     ) {
       return;
@@ -113,7 +161,15 @@ export class KiBreadcrumb {
   };
 
   private get menuItems(): HTMLElement[] {
-    return Array.from(this.menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    return [...(this.menu?.querySelectorAll<HTMLElement>('[part="menu-item"], slot') ?? [])]
+      .map((item) => {
+        if (item instanceof HTMLSlotElement) {
+          const level = item.assignedElements()[0];
+          return (level && defaultSlotAnchor(level.children)) ?? item;
+        }
+        return item;
+      })
+      .filter((item) => item instanceof HTMLAnchorElement || item.hasAttribute('tabindex'));
   }
 
   private openMenu(edge: 'first' | 'last'): void {
@@ -160,7 +216,8 @@ export class KiBreadcrumb {
 
   private readonly handleOverflowFocusOut = (event: FocusEvent): void => {
     const boundary = event.currentTarget as HTMLLIElement;
-    if (!boundary.contains(event.relatedTarget as Node | null)) {
+    const next = event.relatedTarget;
+    if (!boundary.contains(next as Node | null) && !this.menuItems.includes(next as HTMLElement)) {
       this.closeMenu();
     }
   };
@@ -196,15 +253,19 @@ export class KiBreadcrumb {
     }
   };
 
-  private readonly handleDestination = (): void => {
-    this.closeMenu(true);
+  private readonly handleDestination = (event: MouseEvent): void => {
+    if (event.composedPath().some((target) => target instanceof HTMLAnchorElement)) {
+      this.closeMenu(true);
+    }
   };
 
   private renderLevel(level: BreadcrumbLevel, index: number) {
     const current = index === this.levels.length - 1;
     return (
-      <li key={index} part="list-item">
-        {current ? (
+      <li key={level.slot ?? index} part="list-item">
+        {level.slot ? (
+          <slot name={level.slot} />
+        ) : current ? (
           <span part="current" aria-current="page">
             <span>{level.label}</span>
           </span>
@@ -223,6 +284,8 @@ export class KiBreadcrumb {
 
   private renderOverflow(levels: BreadcrumbLevel[]) {
     const name = formatMoreLabel(resolveLabel(this.moreLabel, DEFAULT_MORE_LABEL), levels.length);
+    const menuRole = levels.some((level) => level.anchor) ? undefined : 'menu';
+    const itemRole = menuRole ? 'menuitem' : undefined;
     return (
       <li key="overflow" part="list-item" onFocusout={this.handleOverflowFocusOut}>
         <button
@@ -233,7 +296,8 @@ export class KiBreadcrumb {
           type="button"
           tabIndex={0}
           aria-label={name}
-          aria-haspopup="menu"
+          aria-haspopup={menuRole}
+          aria-controls="overflow-menu"
           aria-expanded={this.open ? 'true' : 'false'}
           onClick={this.handleTriggerClick}
           onKeyDown={this.handleTriggerKeyDown}
@@ -245,26 +309,33 @@ export class KiBreadcrumb {
           ref={(menu) => {
             this.menu = menu;
           }}
-          role="menu"
+          id="overflow-menu"
+          role={menuRole ?? 'group'}
           tabIndex={-1}
           aria-label={name}
           popover="manual"
           onKeyDown={this.handleMenuKeyDown}
+          onClick={this.handleDestination}
         >
           {levels.map((level, index) =>
-            level.href !== null ? (
+            level.slot ? (
+              <slot key={level.slot} name={level.slot} />
+            ) : level.href !== null ? (
               <a
                 key={index}
                 part="menu-item"
-                role="menuitem"
+                {...(itemRole ? { role: itemRole } : {})}
                 href={level.href}
                 tabIndex={-1}
-                onClick={this.handleDestination}
               >
                 <span>{level.label}</span>
               </a>
             ) : (
-              <span key={index} part="menu-item" role="menuitem" aria-disabled="true" tabIndex={-1}>
+              <span
+                key={index}
+                part="menu-item"
+                {...(itemRole ? { role: itemRole, 'aria-disabled': 'true', tabIndex: -1 } : {})}
+              >
                 <span>{level.label}</span>
               </span>
             ),

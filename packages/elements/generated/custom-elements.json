@@ -1337,7 +1337,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.\nAn authored anchor in the transcript slot takes precedence.",
+              "description": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.",
               "format": "url"
             },
             {
@@ -1347,7 +1347,7 @@
                 "text": "string"
               },
               "default": "'Read the transcript'",
-              "description": "Text of the link created from transcript-href."
+              "description": "Text of the transcript link."
             },
             {
               "name": "unmute-label",
@@ -1488,7 +1488,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.\nAn authored anchor in the transcript slot takes precedence.",
+              "description": "URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.",
               "attribute": "transcript-href",
               "reflects": false,
               "format": "url"
@@ -1501,7 +1501,7 @@
                 "text": "string"
               },
               "default": "'Read the transcript'",
-              "description": "Text of the link created from transcript-href.",
+              "description": "Text of the transcript link.",
               "attribute": "transcript-label",
               "reflects": false
             },
@@ -1548,12 +1548,7 @@
               "description": "Forwarded when the native playback position is updated."
             }
           ],
-          "slots": [
-            {
-              "name": "transcript",
-              "description": "One direct a[href] for script-free HTML. Use transcript-href in guarded specs."
-            }
-          ],
+          "slots": [],
           "cssParts": [
             {
               "name": "mute",
@@ -1597,7 +1592,7 @@
             },
             {
               "name": "transcript",
-              "description": "Link created from transcript-href."
+              "description": "Transcript link."
             }
           ],
           "cssProperties": [
@@ -3223,8 +3218,8 @@
           "name": "KiBreadcrumbItem",
           "customElement": true,
           "tagName": "ki-breadcrumb-item",
-          "description": "One declarative level in a breadcrumb path.",
-          "whenToUse": "declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page.",
+          "description": "One declarative level in a breadcrumb path.\n\nPlace one native a[href] in the default slot to link before registration.\nThat anchor owns its destination, link attributes and aria-current. The host\nhref and current apply to the text-label mode after registration.",
+          "whenToUse": "declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation.",
           "whenNotToUse": "render a standalone link or display an interactive control inside the label.",
           "attributes": [
             {
@@ -3242,7 +3237,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page.",
+              "description": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page.",
               "format": "url"
             }
           ],
@@ -3266,7 +3261,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final level never links away from the current page.",
+              "description": "Native destination for an ancestor level. Leaves the label as text when omitted.\nThe final text-label level is presented as the current page.",
               "attribute": "href",
               "reflects": true,
               "format": "url"
@@ -3276,15 +3271,86 @@
           "slots": [
             {
               "name": "",
-              "description": "Plain-text label mirrored by the owning breadcrumb."
+              "description": "A native destination or a text label for the breadcrumb."
             }
           ],
           "cssParts": [],
           "cssProperties": [
             {
+              "name": "--ki-breadcrumb-bg",
+              "description": "Transparent backing for ancestor text and the overflow trigger.",
+              "default": "var(--ki-surface-transparent)"
+            },
+            {
+              "name": "--ki-breadcrumb-current-bg",
+              "description": "Transparent backing for the current level.",
+              "default": "var(--ki-surface-transparent)"
+            },
+            {
+              "name": "--ki-breadcrumb-current-fg",
+              "description": "Emphasized foreground of the current level.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-breadcrumb-fg",
+              "description": "Medium-emphasis ink for ancestors and the overflow trigger, strengthened in more-contrast mode.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
+              "name": "--ki-breadcrumb-hover-fg",
+              "description": "Foreground for the active overflow trigger and highlighted overflow links.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-breadcrumb-padding-block",
+              "description": "Block inset of a level label.",
+              "default": "var(--ki-layout-spacing-xxs)"
+            },
+            {
+              "name": "--ki-breadcrumb-padding-inline",
+              "description": "Inline inset of a level label.",
+              "default": "var(--ki-layout-spacing-xs)"
+            },
+            {
+              "name": "--ki-breadcrumb-radius",
+              "description": "Radius of the overflow trigger and level focus outlines.",
+              "default": "var(--ki-corner-inline)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-underline-offset",
+              "description": "Gap between text and its underline.",
+              "default": "var(--ki-size-text-decoration-offset)"
+            },
+            {
+              "name": "--ki-typography-weight-body-medium",
+              "description": "semantic font weight for typography weight body medium.",
+              "default": "var(--ki-font-weight-body-medium)"
             }
           ]
         }
@@ -3319,7 +3385,7 @@
           "tagName": "ki-button",
           "description": "A token-styled action button with native button semantics.",
           "whenToUse": "trigger the single main action of a view, supporting actions\nin descending hierarchy, confirming/destructive actions through tone,\npersistent actions such as Bold with `toggle`, or with `href` a call to\naction that navigates.\nWhile the action a button started is in progress, set `loading` on that\nbutton instead of disabling it.",
-          "whenNotToUse": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation with Kimen button styles, use `<a data-ki-button href=\"…\">`.\nThe `href` prop creates a link after registration.",
+          "whenNotToUse": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).",
           "attributes": [
             {
               "name": "command",
@@ -24531,9 +24597,9 @@
           "name": "KiLink",
           "customElement": true,
           "tagName": "ki-link",
-          "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
+          "description": "A native navigation link with Kimen ink, underline, and focus styles.",
           "whenToUse": "navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.",
-          "whenNotToUse": "perform an action on the current page. Use ki-button variant=\"ghost\" for that. For script-free navigation, use a native anchor directly or in the default slot.",
+          "whenNotToUse": "perform an action on the current page. Use ki-button variant=\"ghost\" for that.",
           "attributes": [
             {
               "name": "download",
@@ -24565,10 +24631,10 @@
               "name": "href",
               "fieldName": "href",
               "type": {
-                "text": "string | undefined"
+                "text": "string"
               },
-              "description": "Destination URL in attribute mode. Required in guarded surfaces.",
-              "catalogRequired": true,
+              "description": "Destination URL. Relative URLs and fragments use native anchor resolution.",
+              "required": true,
               "format": "url"
             },
             {
@@ -24647,11 +24713,12 @@
               "name": "href",
               "privacy": "public",
               "type": {
-                "text": "string | undefined"
+                "text": "string"
               },
-              "description": "Destination URL in attribute mode. Required in guarded surfaces.",
+              "description": "Destination URL. Relative URLs and fragments use native anchor resolution.",
               "attribute": "href",
               "reflects": false,
+              "required": true,
               "format": "url"
             },
             {
@@ -24705,17 +24772,17 @@
           "slots": [
             {
               "name": "",
-              "description": "A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link."
+              "description": "Descriptive link text. Use phrasing content without nested interactive controls."
             },
             {
               "name": "end",
-              "description": "Trailing icon before the external marker in attribute mode. In native anchor mode, put the icon inside the anchor."
+              "description": "Trailing icon before the external marker. Use a decorative ki-icon with inherited size."
             }
           ],
           "cssParts": [
             {
               "name": "link",
-              "description": "The internal anchor when the default slot has no direct a[href]."
+              "description": "The native anchor that renders the link and receives focus."
             }
           ],
           "cssProperties": [
@@ -25088,7 +25155,7 @@
           "name": "KiListItem",
           "customElement": true,
           "tagName": "ki-list-item",
-          "description": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.",
+          "description": "A row inside `ki-list`, composed from leading media, primary text,\noptional secondary text and trailing content.\n\nFor static navigation in a non-selection list, put one native a[href] in\nthe default slot. It works before registration and owns its link attributes\nand name. The host href only applies to the generated link.",
           "whenToUse": "as a direct child of `ki-list`, for a static entry, link,\nselection option, or a settings row with one control.",
           "whenNotToUse": "as a menu item, tabular row, or row with several actions.",
           "attributes": [
@@ -25202,7 +25269,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Primary text line."
+              "description": "Primary text line or native destination."
             },
             {
               "name": "end",
@@ -27550,7 +27617,7 @@
           "name": "KiMobileNavItem",
           "customElement": true,
           "tagName": "ki-mobile-nav-item",
-          "description": "An icon and visible label for one mobile navigation destination.",
+          "description": "An icon and visible label for one mobile navigation destination.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
           "whenToUse": "Place directly in ki-mobile-nav. Register a decorative icon and supply a short visible text label. Leave the catalog click action unset for native navigation.",
           "whenNotToUse": "For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.",
           "attributes": [
@@ -27584,10 +27651,9 @@
               "name": "href",
               "fieldName": "href",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
               "description": "Destination URL. Relative paths and fragments use native anchor resolution.",
-              "required": true,
               "format": "url"
             },
             {
@@ -27641,12 +27707,11 @@
               "name": "href",
               "privacy": "public",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
               "description": "Destination URL. Relative paths and fragments use native anchor resolution.",
               "attribute": "href",
               "reflects": false,
-              "required": true,
               "format": "url"
             },
             {
@@ -27666,7 +27731,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Visible destination text. Use plain text or noninteractive phrasing content."
+              "description": "The native destination or its visible label."
             }
           ],
           "cssParts": [
@@ -36085,7 +36150,7 @@
           "name": "KiSidebarItem",
           "customElement": true,
           "tagName": "ki-sidebar-item",
-          "description": "One destination in a sidebar.",
+          "description": "One destination in a sidebar.\n\nFor static pages, put one native a[href] in the default slot. It works\nbefore registration and owns its link attributes, current state and name.\nThe host href and current only apply to the generated link.",
           "whenToUse": "link to a named destination in ki-sidebar or ki-sidebar-group.\nRegister ki-tooltip once when using direct component imports for a rail.",
           "whenNotToUse": "for commands, nested controls, or standalone links outside the sidebar.",
           "attributes": [
@@ -36197,7 +36262,7 @@
           "slots": [
             {
               "name": "",
-              "description": "The destination name as text or static inline content."
+              "description": "The destination as a native anchor, text or static inline content."
             },
             {
               "name": "start",
@@ -47192,7 +47257,7 @@
           "name": "KiTreeItem",
           "customElement": true,
           "tagName": "ki-tree-item",
-          "description": "An item or expandable branch inside a ki-tree.",
+          "description": "An item or expandable branch inside a ki-tree.\n\nFor static pages, use a direct native a[href] as the default-slot row\nlabel. It works before registration, owns its link attributes and receives\nthe tree's keyboard focus. The host href only applies to the generated link.",
           "whenToUse": "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch.",
           "whenNotToUse": "standalone controls, form checkboxes, or a row with other\ninteractive descendants.",
           "attributes": [
@@ -47370,7 +47435,7 @@
           "slots": [
             {
               "name": "",
-              "description": "The row label and directly nested ki-tree-item children."
+              "description": "The row label or native destination, and directly nested ki-tree-item children."
             }
           ],
           "cssParts": [

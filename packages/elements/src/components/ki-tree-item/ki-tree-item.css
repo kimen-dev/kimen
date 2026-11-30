@@ -122,7 +122,8 @@
   color: inherit;
 }
 
-[part="row"]:focus-visible {
+[part="row"]:focus-visible,
+:host(:where(:has(> a:focus-visible))) [part="row"] {
   outline: var(--ki-tree-focus-ring-width) solid var(--ki-tree-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-tree-focus-ring-width));
 }
@@ -176,7 +177,8 @@
     color: HighlightText;
   }
 
-  [part="row"]:focus-visible {
+  [part="row"]:focus-visible,
+  :host(:where(:has(> a:focus-visible))) [part="row"] {
     outline-color: CanvasText;
   }
 
@@ -184,7 +186,24 @@
     color: GrayText;
   }
 
-  [part="row"]:is([aria-selected="true"], [aria-checked="true"]):focus-visible {
+  [part="row"]:is([aria-selected="true"], [aria-checked="true"]):focus-visible,
+  :host(:where(:has(> a:focus-visible)))
+    [part="row"]:is([aria-selected="true"], [aria-checked="true"]) {
     outline-color: HighlightText;
   }
+}
+
+.native-link ::slotted(a[href]) {
+  align-self: stretch;
+  display: flex;
+  flex: auto;
+  align-items: center;
+  min-inline-size: 0;
+  color: inherit;
+  outline: none;
+}
+
+:host([disabled]) .native-link ::slotted(a[href]) {
+  cursor: default;
+  text-decoration: none;
 }

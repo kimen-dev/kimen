@@ -1,3 +1,18 @@
+## Links that work before registration
+
+Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.
+
+```html
+<ki-list label="Settings">
+  <ki-list-item>
+    <a href="/settings/account">Account</a>
+    <span slot="secondary">Name, email and password</span>
+  </ki-list-item>
+</ki-list>
+```
+
+Use this markup in a list with selection off. Keep the start, secondary and end slots free of interactive controls. The native anchor supplies the link name.
+
 Valid only as a child of `ki-list`; the default slot is the primary text line:
 
 ```html

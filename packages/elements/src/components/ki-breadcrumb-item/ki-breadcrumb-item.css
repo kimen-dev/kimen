@@ -1,5 +1,59 @@
-/* The owning breadcrumb renders the level in its ordered list or menu. */
+/* Text-label levels are rendered by the owning breadcrumb. */
 :host {
   display: none;
   font-family: var(--ki-typography-family-body);
+}
+
+:host(:has(> a[href]:is(:not([slot]), [slot=""]))) {
+  display: contents;
+}
+
+::slotted(a[href]) {
+  box-sizing: border-box;
+  display: var(--_ki-breadcrumb-link-display, inline-flex);
+  align-items: center;
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+  border-radius: var(--ki-breadcrumb-radius);
+  background-color: var(--_ki-breadcrumb-link-bg, var(--ki-breadcrumb-bg));
+  color: var(--_ki-breadcrumb-link-fg, var(--ki-breadcrumb-fg));
+  padding-block: var(--ki-breadcrumb-padding-block);
+  padding-inline: var(--ki-breadcrumb-padding-inline);
+  overflow-wrap: anywhere;
+  text-decoration: var(--_ki-breadcrumb-link-decoration, underline);
+  text-underline-offset: var(--ki-typography-underline-offset);
+}
+
+:host(:has(> a:focus-visible)) ::slotted(a[href]) {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--_ki-breadcrumb-link-outline-offset, var(--ki-focus-ring-offset));
+  background-color: var(--_ki-breadcrumb-link-focus-bg, var(--ki-breadcrumb-bg));
+  color: var(--_ki-breadcrumb-link-focus-fg, var(--ki-breadcrumb-fg));
+}
+
+@media (hover: hover) {
+  :host(:has(> a:hover)) ::slotted(a[href]) {
+    background-color: var(--_ki-breadcrumb-link-hover-bg, var(--ki-breadcrumb-bg));
+    color: var(--ki-breadcrumb-hover-fg);
+  }
+
+  :host(:not(:has(> a:is(:hover, :focus-visible)))) ::slotted(a[href]) {
+    text-decoration: none;
+  }
+}
+
+:host(:has(> a[aria-current]:not([aria-current="false"]))) ::slotted(a[href]) {
+  background-color: var(--ki-breadcrumb-current-bg);
+  color: var(--ki-breadcrumb-current-fg);
+  font-weight: var(--ki-typography-weight-body-medium);
+}
+
+@media (forced-colors: active) {
+  ::slotted(a[href]) {
+    color: LinkText;
+  }
+
+  :host(:has(> a:focus-visible)) ::slotted(a[href]) {
+    outline-color: Highlight;
+  }
 }

@@ -15,7 +15,7 @@ export default {
       <ki-mobile-nav label="Item states" variant="floating">
         <ki-mobile-nav-item href="#home" icon-name="house">Home</ki-mobile-nav-item>
         <ki-mobile-nav-item href="#search" icon-name="search">Search</ki-mobile-nav-item>
-        <ki-mobile-nav-item href="#inbox" icon-name="inbox" current count="125">Inbox</ki-mobile-nav-item>
+        <ki-mobile-nav-item icon-name="inbox" count="125"><a href="#inbox" aria-current="page">Inbox</a></ki-mobile-nav-item>
         <ki-mobile-nav-item href="#profile" icon-name="circle-user" count="0">Profile</ki-mobile-nav-item>
       </ki-mobile-nav>
     </div>

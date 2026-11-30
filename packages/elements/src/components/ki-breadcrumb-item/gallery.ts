@@ -4,6 +4,7 @@ export default {
   html: [
     '<ki-breadcrumb label="Breadcrumb item states">',
     '<ki-breadcrumb-item href="#workspace">Workspace</ki-breadcrumb-item>',
+    '<ki-breadcrumb-item><a href="#projects">Projects</a></ki-breadcrumb-item>',
     '<ki-breadcrumb-item>Administration</ki-breadcrumb-item>',
     '<ki-breadcrumb-item current>Settings</ki-breadcrumb-item>',
     '</ki-breadcrumb>',

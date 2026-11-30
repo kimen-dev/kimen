@@ -328,6 +328,7 @@ const PRE_REGISTRATION_BLOCKS = [
   'ki-tree-item',
   'ki-step',
   'ki-timeline-item',
+  'ki-breadcrumb-item',
   'ki-sidebar-item',
   'ki-mobile-nav-item',
 ];

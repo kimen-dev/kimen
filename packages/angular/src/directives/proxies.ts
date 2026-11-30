@@ -1206,7 +1206,7 @@ export declare interface KiInput extends Components.KiInput {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['download', 'external', 'externalLabel', 'href', 'rel', 'target', 'underline', 'variant'],
+  inputs: ['download', 'external', 'externalLabel', { name: 'href', required: true }, 'rel', 'target', 'underline', 'variant'],
 })
 export class KiLink {
   protected el: HTMLKiLinkElement;
@@ -1419,7 +1419,7 @@ export declare interface KiMobileNav extends Components.KiMobileNav {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['count', 'countLabel', 'current', { name: 'href', required: true }, { name: 'iconName', required: true }],
+  inputs: ['count', 'countLabel', 'current', 'href', { name: 'iconName', required: true }],
 })
 export class KiMobileNavItem {
   protected el: HTMLKiMobileNavItemElement;

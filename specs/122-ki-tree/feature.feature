@@ -198,3 +198,30 @@ Feature: Tree exposes an expandable hierarchy
     Given a tree in multiple selection mode and a standalone checkbox
     When both labels are displayed
     Then the box-to-label gap is the same
+
+  # S24
+  Scenario: Use a native destination before and after registration
+    Given a tree row with a native destination in its default content
+    When the page becomes interactive
+    Then the same link remains available with its authored destination
+    And the row creates no second navigation control
+
+  # S25
+  Scenario: Reach the native destination by keyboard
+    Given a tree row with a native destination
+    When the user tabs through the navigation
+    Then the native link is the row's only tab stop
+    And the arrow keys still move focus and expand and collapse branches
+
+  # S26
+  Scenario: Expose the native destination to assistive technology
+    Given a tree row with a named native destination
+    When the user explores the row with assistive technology
+    Then the destination is announced as a link with its authored name
+    And the containing tree item exposes its expansion and selection state
+
+  # S27
+  Scenario: Style the native and attribute destinations consistently
+    Given a tree with native and attribute destinations
+    When the theme styles the rows
+    Then both modes use the same token-backed resting and interaction styles

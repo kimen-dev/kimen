@@ -1,6 +1,6 @@
 # ki-tree-item
 
-> An item or expandable branch inside a ki-tree.
+> An item or expandable branch inside a ki-tree. For static pages, use a direct native a[href] as the default-slot row label. It works before registration, owns its link attributes and receives the tree's keyboard focus. The host href only applies to the generated link.
 
 ## When to use
 
@@ -13,6 +13,21 @@ standalone controls, form checkboxes, or a row with other
 interactive descendants.
 
 ## Examples
+
+## Links that work before registration
+
+Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.
+
+```html
+<ki-tree label="Documentation" selection="none">
+  <ki-tree-item>
+    <a href="/guides">Guides</a>
+    <ki-tree-item><a href="/guides/setup">Setup</a></ki-tree-item>
+  </ki-tree-item>
+</ki-tree>
+```
+
+The tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.
 
 # Tree item examples
 
@@ -61,7 +76,7 @@ import '@kimen/elements/icons/file-code';
 
 ## Slots
 
-- (default): The row label and directly nested ki-tree-item children.
+- (default): The row label or native destination, and directly nested ki-tree-item children.
 
 ## Parts
 

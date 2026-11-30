@@ -342,12 +342,12 @@ export namespace Components {
          */
         "timeLabel"?: string;
         /**
-          * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL. An authored anchor in the transcript slot takes precedence.
+          * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.
           * @format url
          */
         "transcriptHref"?: string;
         /**
-          * Text of the link created from transcript-href.
+          * Text of the transcript link.
           * @default 'Read the transcript'
          */
         "transcriptLabel": string;
@@ -461,7 +461,10 @@ export namespace Components {
     }
     /**
      * One declarative level in a breadcrumb path.
-     * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page.
+     * Place one native a[href] in the default slot to link before registration.
+     * That anchor owns its destination, link attributes and aria-current. The host
+     * href and current apply to the text-label mode after registration.
+     * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation.
      * @whenNotToUse render a standalone link or display an interactive control inside the label.
      */
     interface KiBreadcrumbItem {
@@ -471,7 +474,7 @@ export namespace Components {
          */
         "current": boolean;
         /**
-          * Native destination for an ancestor level. Leaves the label as text when omitted. The final level never links away from the current page.
+          * Native destination for an ancestor level. Leaves the label as text when omitted. The final text-label level is presented as the current page.
           * @format url
          */
         "href"?: string;
@@ -486,8 +489,6 @@ export namespace Components {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
-     * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
-     * The `href` prop creates a link after registration.
      */
     interface KiButton {
         /**
@@ -2356,11 +2357,8 @@ export namespace Components {
     }
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
-     * For script-free HTML, author a direct `<a href>` in the default slot.
-     * It supplies all navigation attributes and content, including any trailing
-     * icon or new-tab announcement. `variant` and `underline` still apply.
      * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
-     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
+     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
      */
     interface KiLink {
         /**
@@ -2378,11 +2376,10 @@ export namespace Components {
          */
         "externalLabel": string;
         /**
-          * Destination URL in attribute mode. Required in guarded surfaces.
+          * Destination URL. Relative URLs and fragments use native anchor resolution.
           * @format url
-          * @catalogRequired
          */
-        "href"?: string;
+        "href": string;
         /**
           * Space-separated native link relationships. External links always include noopener.
          */
@@ -2437,6 +2434,9 @@ export namespace Components {
     /**
      * A row inside `ki-list`, composed from leading media, primary text,
      * optional secondary text and trailing content.
+     * For static navigation in a non-selection list, put one native a[href] in
+     * the default slot. It works before registration and owns its link attributes
+     * and name. The host href only applies to the generated link.
      * @whenToUse as a direct child of `ki-list`, for a static entry, link,
      * selection option, or a settings row with one control.
      * @whenNotToUse as a menu item, tabular row, or row with several actions.
@@ -2666,6 +2666,9 @@ export namespace Components {
     }
     /**
      * An icon and visible label for one mobile navigation destination.
+     * For static pages, put one native a[href] in the default slot. It works
+     * before registration and owns its link attributes, current state and name.
+     * The host href and current only apply to the generated link.
      * @whenToUse Place directly in ki-mobile-nav. Register a decorative icon and supply a short visible text label. Leave the catalog click action unset for native navigation.
      * @whenNotToUse For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.
      */
@@ -2689,7 +2692,7 @@ export namespace Components {
           * Destination URL. Relative paths and fragments use native anchor resolution.
           * @format url
          */
-        "href": string;
+        "href"?: string;
         /**
           * Registered icon name. The visible destination text supplies the link name.
          */
@@ -3681,6 +3684,9 @@ export namespace Components {
     }
     /**
      * One destination in a sidebar.
+     * For static pages, put one native a[href] in the default slot. It works
+     * before registration and owns its link attributes, current state and name.
+     * The host href and current only apply to the generated link.
      * @whenToUse link to a named destination in ki-sidebar or ki-sidebar-group.
      * Register ki-tooltip once when using direct component imports for a rail.
      * @whenNotToUse for commands, nested controls, or standalone links outside the sidebar.
@@ -4909,6 +4915,9 @@ export namespace Components {
     }
     /**
      * An item or expandable branch inside a ki-tree.
+     * For static pages, use a direct native a[href] as the default-slot row
+     * label. It works before registration, owns its link attributes and receives
+     * the tree's keyboard focus. The host href only applies to the generated link.
      * @whenToUse label a file, category or destination in a hierarchy. Nest more
      * ki-tree-item children for a branch.
      * @whenNotToUse standalone controls, form checkboxes, or a row with other
@@ -5311,7 +5320,10 @@ declare global {
     };
     /**
      * One declarative level in a breadcrumb path.
-     * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page.
+     * Place one native a[href] in the default slot to link before registration.
+     * That anchor owns its destination, link attributes and aria-current. The host
+     * href and current apply to the text-label mode after registration.
+     * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation.
      * @whenNotToUse render a standalone link or display an interactive control inside the label.
      */
     interface HTMLKiBreadcrumbItemElement extends Components.KiBreadcrumbItem, HTMLStencilElement {
@@ -5333,8 +5345,6 @@ declare global {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
-     * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
-     * The `href` prop creates a link after registration.
      */
     interface HTMLKiButtonElement extends Components.KiButton, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiButtonElementEventMap>(type: K, listener: (this: HTMLKiButtonElement, ev: KiButtonCustomEvent<HTMLKiButtonElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -6091,11 +6101,8 @@ declare global {
     };
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
-     * For script-free HTML, author a direct `<a href>` in the default slot.
-     * It supplies all navigation attributes and content, including any trailing
-     * icon or new-tab announcement. `variant` and `underline` still apply.
      * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
-     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
+     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
      */
     interface HTMLKiLinkElement extends Components.KiLink, HTMLStencilElement {
     }
@@ -6130,6 +6137,9 @@ declare global {
     /**
      * A row inside `ki-list`, composed from leading media, primary text,
      * optional secondary text and trailing content.
+     * For static navigation in a non-selection list, put one native a[href] in
+     * the default slot. It works before registration and owns its link attributes
+     * and name. The host href only applies to the generated link.
      * @whenToUse as a direct child of `ki-list`, for a static entry, link,
      * selection option, or a settings row with one control.
      * @whenNotToUse as a menu item, tabular row, or row with several actions.
@@ -6239,6 +6249,9 @@ declare global {
     };
     /**
      * An icon and visible label for one mobile navigation destination.
+     * For static pages, put one native a[href] in the default slot. It works
+     * before registration and owns its link attributes, current state and name.
+     * The host href and current only apply to the generated link.
      * @whenToUse Place directly in ki-mobile-nav. Register a decorative icon and supply a short visible text label. Leave the catalog click action unset for native navigation.
      * @whenNotToUse For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.
      */
@@ -6657,6 +6670,9 @@ declare global {
     };
     /**
      * One destination in a sidebar.
+     * For static pages, put one native a[href] in the default slot. It works
+     * before registration and owns its link attributes, current state and name.
+     * The host href and current only apply to the generated link.
      * @whenToUse link to a named destination in ki-sidebar or ki-sidebar-group.
      * Register ki-tooltip once when using direct component imports for a rail.
      * @whenNotToUse for commands, nested controls, or standalone links outside the sidebar.
@@ -7209,6 +7225,9 @@ declare global {
     }
     /**
      * An item or expandable branch inside a ki-tree.
+     * For static pages, use a direct native a[href] as the default-slot row
+     * label. It works before registration, owns its link attributes and receives
+     * the tree's keyboard focus. The host href only applies to the generated link.
      * @whenToUse label a file, category or destination in a hierarchy. Nest more
      * ki-tree-item children for a branch.
      * @whenNotToUse standalone controls, form checkboxes, or a row with other
@@ -7575,12 +7594,12 @@ declare namespace LocalJSX {
          */
         "timeLabel"?: string;
         /**
-          * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL. An authored anchor in the transcript slot takes precedence.
+          * URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL.
           * @format url
          */
         "transcriptHref"?: string;
         /**
-          * Text of the link created from transcript-href.
+          * Text of the transcript link.
           * @default 'Read the transcript'
          */
         "transcriptLabel"?: string;
@@ -7694,7 +7713,10 @@ declare namespace LocalJSX {
     }
     /**
      * One declarative level in a breadcrumb path.
-     * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page.
+     * Place one native a[href] in the default slot to link before registration.
+     * That anchor owns its destination, link attributes and aria-current. The host
+     * href and current apply to the text-label mode after registration.
+     * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation.
      * @whenNotToUse render a standalone link or display an interactive control inside the label.
      */
     interface KiBreadcrumbItem {
@@ -7704,7 +7726,7 @@ declare namespace LocalJSX {
          */
         "current"?: boolean;
         /**
-          * Native destination for an ancestor level. Leaves the label as text when omitted. The final level never links away from the current page.
+          * Native destination for an ancestor level. Leaves the label as text when omitted. The final text-label level is presented as the current page.
           * @format url
          */
         "href"?: string;
@@ -7719,8 +7741,6 @@ declare namespace LocalJSX {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
-     * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
-     * The `href` prop creates a link after registration.
      */
     interface KiButton {
         /**
@@ -9717,11 +9737,8 @@ declare namespace LocalJSX {
     }
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
-     * For script-free HTML, author a direct `<a href>` in the default slot.
-     * It supplies all navigation attributes and content, including any trailing
-     * icon or new-tab announcement. `variant` and `underline` still apply.
      * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
-     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
+     * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
      */
     interface KiLink {
         /**
@@ -9739,11 +9756,10 @@ declare namespace LocalJSX {
          */
         "externalLabel"?: string;
         /**
-          * Destination URL in attribute mode. Required in guarded surfaces.
+          * Destination URL. Relative URLs and fragments use native anchor resolution.
           * @format url
-          * @catalogRequired
          */
-        "href"?: string;
+        "href": string;
         /**
           * Space-separated native link relationships. External links always include noopener.
          */
@@ -9810,6 +9826,9 @@ declare namespace LocalJSX {
     /**
      * A row inside `ki-list`, composed from leading media, primary text,
      * optional secondary text and trailing content.
+     * For static navigation in a non-selection list, put one native a[href] in
+     * the default slot. It works before registration and owns its link attributes
+     * and name. The host href only applies to the generated link.
      * @whenToUse as a direct child of `ki-list`, for a static entry, link,
      * selection option, or a settings row with one control.
      * @whenNotToUse as a menu item, tabular row, or row with several actions.
@@ -10055,6 +10074,9 @@ declare namespace LocalJSX {
     }
     /**
      * An icon and visible label for one mobile navigation destination.
+     * For static pages, put one native a[href] in the default slot. It works
+     * before registration and owns its link attributes, current state and name.
+     * The host href and current only apply to the generated link.
      * @whenToUse Place directly in ki-mobile-nav. Register a decorative icon and supply a short visible text label. Leave the catalog click action unset for native navigation.
      * @whenNotToUse For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.
      */
@@ -10078,7 +10100,7 @@ declare namespace LocalJSX {
           * Destination URL. Relative paths and fragments use native anchor resolution.
           * @format url
          */
-        "href": string;
+        "href"?: string;
         /**
           * Registered icon name. The visible destination text supplies the link name.
          */
@@ -11156,6 +11178,9 @@ declare namespace LocalJSX {
     }
     /**
      * One destination in a sidebar.
+     * For static pages, put one native a[href] in the default slot. It works
+     * before registration and owns its link attributes, current state and name.
+     * The host href and current only apply to the generated link.
      * @whenToUse link to a named destination in ki-sidebar or ki-sidebar-group.
      * Register ki-tooltip once when using direct component imports for a rail.
      * @whenNotToUse for commands, nested controls, or standalone links outside the sidebar.
@@ -12432,6 +12457,9 @@ declare namespace LocalJSX {
     }
     /**
      * An item or expandable branch inside a ki-tree.
+     * For static pages, use a direct native a[href] as the default-slot row
+     * label. It works before registration, owns its link attributes and receives
+     * the tree's keyboard focus. The host href only applies to the generated link.
      * @whenToUse label a file, category or destination in a hierarchy. Nest more
      * ki-tree-item children for a branch.
      * @whenNotToUse standalone controls, form checkboxes, or a row with other
@@ -13523,7 +13551,7 @@ declare namespace LocalJSX {
         "ki-image": Omit<KiImage, keyof KiImageAttributes> & { [K in keyof KiImage & keyof KiImageAttributes]?: KiImage[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `attr:${K}`]?: KiImageAttributes[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `prop:${K}`]?: KiImage[K] } & OneOf<"src", KiImage["src"], KiImageAttributes["src"]>;
         "ki-indicator": Omit<KiIndicator, keyof KiIndicatorAttributes> & { [K in keyof KiIndicator & keyof KiIndicatorAttributes]?: KiIndicator[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `attr:${K}`]?: KiIndicatorAttributes[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `prop:${K}`]?: KiIndicator[K] } & OneOf<"label", KiIndicator["label"], KiIndicatorAttributes["label"]>;
         "ki-input": Omit<KiInput, keyof KiInputAttributes> & { [K in keyof KiInput & keyof KiInputAttributes]?: KiInput[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `attr:${K}`]?: KiInputAttributes[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `prop:${K}`]?: KiInput[K] } & OneOf<"label", KiInput["label"], KiInputAttributes["label"]>;
-        "ki-link": Omit<KiLink, keyof KiLinkAttributes> & { [K in keyof KiLink & keyof KiLinkAttributes]?: KiLink[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `attr:${K}`]?: KiLinkAttributes[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `prop:${K}`]?: KiLink[K] };
+        "ki-link": Omit<KiLink, keyof KiLinkAttributes> & { [K in keyof KiLink & keyof KiLinkAttributes]?: KiLink[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `attr:${K}`]?: KiLinkAttributes[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `prop:${K}`]?: KiLink[K] } & OneOf<"href", KiLink["href"], KiLinkAttributes["href"]>;
         "ki-list": Omit<KiList, keyof KiListAttributes> & { [K in keyof KiList & keyof KiListAttributes]?: KiList[K] } & { [K in keyof KiList & keyof KiListAttributes as `attr:${K}`]?: KiListAttributes[K] } & { [K in keyof KiList & keyof KiListAttributes as `prop:${K}`]?: KiList[K] };
         "ki-list-item": Omit<KiListItem, keyof KiListItemAttributes> & { [K in keyof KiListItem & keyof KiListItemAttributes]?: KiListItem[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `attr:${K}`]?: KiListItemAttributes[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `prop:${K}`]?: KiListItem[K] };
         "ki-markdown": Omit<KiMarkdown, keyof KiMarkdownAttributes> & { [K in keyof KiMarkdown & keyof KiMarkdownAttributes]?: KiMarkdown[K] } & { [K in keyof KiMarkdown & keyof KiMarkdownAttributes as `attr:${K}`]?: KiMarkdownAttributes[K] } & { [K in keyof KiMarkdown & keyof KiMarkdownAttributes as `prop:${K}`]?: KiMarkdown[K] };
@@ -13532,7 +13560,7 @@ declare namespace LocalJSX {
         "ki-menu-item": Omit<KiMenuItem, keyof KiMenuItemAttributes> & { [K in keyof KiMenuItem & keyof KiMenuItemAttributes]?: KiMenuItem[K] } & { [K in keyof KiMenuItem & keyof KiMenuItemAttributes as `attr:${K}`]?: KiMenuItemAttributes[K] } & { [K in keyof KiMenuItem & keyof KiMenuItemAttributes as `prop:${K}`]?: KiMenuItem[K] };
         "ki-message": Omit<KiMessage, keyof KiMessageAttributes> & { [K in keyof KiMessage & keyof KiMessageAttributes]?: KiMessage[K] } & { [K in keyof KiMessage & keyof KiMessageAttributes as `attr:${K}`]?: KiMessageAttributes[K] } & { [K in keyof KiMessage & keyof KiMessageAttributes as `prop:${K}`]?: KiMessage[K] };
         "ki-mobile-nav": Omit<KiMobileNav, keyof KiMobileNavAttributes> & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes]?: KiMobileNav[K] } & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes as `attr:${K}`]?: KiMobileNavAttributes[K] } & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes as `prop:${K}`]?: KiMobileNav[K] };
-        "ki-mobile-nav-item": Omit<KiMobileNavItem, keyof KiMobileNavItemAttributes> & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes]?: KiMobileNavItem[K] } & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes as `attr:${K}`]?: KiMobileNavItemAttributes[K] } & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes as `prop:${K}`]?: KiMobileNavItem[K] } & OneOf<"href", KiMobileNavItem["href"], KiMobileNavItemAttributes["href"]> & OneOf<"iconName", KiMobileNavItem["iconName"], KiMobileNavItemAttributes["iconName"]>;
+        "ki-mobile-nav-item": Omit<KiMobileNavItem, keyof KiMobileNavItemAttributes> & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes]?: KiMobileNavItem[K] } & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes as `attr:${K}`]?: KiMobileNavItemAttributes[K] } & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes as `prop:${K}`]?: KiMobileNavItem[K] } & OneOf<"iconName", KiMobileNavItem["iconName"], KiMobileNavItemAttributes["iconName"]>;
         "ki-note": Omit<KiNote, keyof KiNoteAttributes> & { [K in keyof KiNote & keyof KiNoteAttributes]?: KiNote[K] } & { [K in keyof KiNote & keyof KiNoteAttributes as `attr:${K}`]?: KiNoteAttributes[K] } & { [K in keyof KiNote & keyof KiNoteAttributes as `prop:${K}`]?: KiNote[K] };
         "ki-number-input": Omit<KiNumberInput, keyof KiNumberInputAttributes> & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes]?: KiNumberInput[K] } & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes as `attr:${K}`]?: KiNumberInputAttributes[K] } & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes as `prop:${K}`]?: KiNumberInput[K] } & OneOf<"label", KiNumberInput["label"], KiNumberInputAttributes["label"]>;
         "ki-option": Omit<KiOption, keyof KiOptionAttributes> & { [K in keyof KiOption & keyof KiOptionAttributes]?: KiOption[K] } & { [K in keyof KiOption & keyof KiOptionAttributes as `attr:${K}`]?: KiOptionAttributes[K] } & { [K in keyof KiOption & keyof KiOptionAttributes as `prop:${K}`]?: KiOption[K] };
@@ -13678,7 +13706,10 @@ declare module "@stencil/core" {
             "ki-breadcrumb": LocalJSX.IntrinsicElements["ki-breadcrumb"] & JSXBase.HTMLAttributes<HTMLKiBreadcrumbElement>;
             /**
              * One declarative level in a breadcrumb path.
-             * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Give ancestors an href and use short text labels. The last level is the current page.
+             * Place one native a[href] in the default slot to link before registration.
+             * That anchor owns its destination, link attributes and aria-current. The host
+             * href and current apply to the text-label mode after registration.
+             * @whenToUse declare a direct child of ki-breadcrumb in hierarchy order. Use short labels and a native anchor in each ancestor for static navigation.
              * @whenNotToUse render a standalone link or display an interactive control inside the label.
              */
             "ki-breadcrumb-item": LocalJSX.IntrinsicElements["ki-breadcrumb-item"] & JSXBase.HTMLAttributes<HTMLKiBreadcrumbItemElement>;
@@ -13692,8 +13723,6 @@ declare module "@stencil/core" {
              * button instead of disabling it.
              * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
              * the progress of a page or region (use ki-progress).
-             * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
-             * The `href` prop creates a link after registration.
              */
             "ki-button": LocalJSX.IntrinsicElements["ki-button"] & JSXBase.HTMLAttributes<HTMLKiButtonElement>;
             /**
@@ -14038,11 +14067,8 @@ declare module "@stencil/core" {
             "ki-input": LocalJSX.IntrinsicElements["ki-input"] & JSXBase.HTMLAttributes<HTMLKiInputElement>;
             /**
              * A native navigation link with Kimen ink, underline, and focus styles.
-             * For script-free HTML, author a direct `<a href>` in the default slot.
-             * It supplies all navigation attributes and content, including any trailing
-             * icon or new-tab announcement. `variant` and `underline` still apply.
              * @whenToUse navigate to a page, section, or resource. Use a descriptive label and keep the default underline in running text. Leave the action binding unset for native navigation.
-             * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that. For script-free navigation, use a native anchor directly or in the default slot.
+             * @whenNotToUse perform an action on the current page. Use ki-button variant="ghost" for that.
              */
             "ki-link": LocalJSX.IntrinsicElements["ki-link"] & JSXBase.HTMLAttributes<HTMLKiLinkElement>;
             /**
@@ -14056,6 +14082,9 @@ declare module "@stencil/core" {
             /**
              * A row inside `ki-list`, composed from leading media, primary text,
              * optional secondary text and trailing content.
+             * For static navigation in a non-selection list, put one native a[href] in
+             * the default slot. It works before registration and owns its link attributes
+             * and name. The host href only applies to the generated link.
              * @whenToUse as a direct child of `ki-list`, for a static entry, link,
              * selection option, or a settings row with one control.
              * @whenNotToUse as a menu item, tabular row, or row with several actions.
@@ -14106,6 +14135,9 @@ declare module "@stencil/core" {
             "ki-mobile-nav": LocalJSX.IntrinsicElements["ki-mobile-nav"] & JSXBase.HTMLAttributes<HTMLKiMobileNavElement>;
             /**
              * An icon and visible label for one mobile navigation destination.
+             * For static pages, put one native a[href] in the default slot. It works
+             * before registration and owns its link attributes, current state and name.
+             * The host href and current only apply to the generated link.
              * @whenToUse Place directly in ki-mobile-nav. Register a decorative icon and supply a short visible text label. Leave the catalog click action unset for native navigation.
              * @whenNotToUse For a command on the current page, use a button. For inline navigation outside a bottom bar, use ki-link.
              */
@@ -14318,6 +14350,9 @@ declare module "@stencil/core" {
             "ki-sidebar-group": LocalJSX.IntrinsicElements["ki-sidebar-group"] & JSXBase.HTMLAttributes<HTMLKiSidebarGroupElement>;
             /**
              * One destination in a sidebar.
+             * For static pages, put one native a[href] in the default slot. It works
+             * before registration and owns its link attributes, current state and name.
+             * The host href and current only apply to the generated link.
              * @whenToUse link to a named destination in ki-sidebar or ki-sidebar-group.
              * Register ki-tooltip once when using direct component imports for a rail.
              * @whenNotToUse for commands, nested controls, or standalone links outside the sidebar.
@@ -14641,6 +14676,9 @@ declare module "@stencil/core" {
             "ki-tree": LocalJSX.IntrinsicElements["ki-tree"] & JSXBase.HTMLAttributes<HTMLKiTreeElement>;
             /**
              * An item or expandable branch inside a ki-tree.
+             * For static pages, use a direct native a[href] as the default-slot row
+             * label. It works before registration, owns its link attributes and receives
+             * the tree's keyboard focus. The host href only applies to the generated link.
              * @whenToUse label a file, category or destination in a hierarchy. Nest more
              * ki-tree-item children for a branch.
              * @whenNotToUse standalone controls, form checkboxes, or a row with other

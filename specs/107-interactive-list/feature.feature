@@ -121,3 +121,30 @@ Feature: Interactive list rows
     When the first option is selected
     Then its background is inset from the list edges
     And a gap separates its background from the next row
+
+  # S19
+  Scenario: Use a native destination before and after registration
+    Given a non-selection list row with a native destination in its default content
+    When the page becomes interactive
+    Then the same link remains available with its authored destination
+    And the row creates no second navigation control
+
+  # S20
+  Scenario: Reach the native destination by keyboard
+    Given a non-selection list row with a native destination
+    When the user tabs through the navigation
+    Then the native link is the row's only tab stop
+    And focus moves to the next control on the following Tab
+
+  # S21
+  Scenario: Expose the native destination to assistive technology
+    Given a non-selection list row with a named native destination
+    When the user explores the row with assistive technology
+    Then the destination is announced as a link with its authored name
+    And the link exposes its own current-page marker
+
+  # S22
+  Scenario: Style the native and attribute destinations consistently
+    Given a non-selection list with native and attribute destinations
+    When the theme styles the rows
+    Then both modes use the same token-backed resting and interaction styles

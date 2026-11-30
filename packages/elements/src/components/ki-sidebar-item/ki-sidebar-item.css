@@ -36,12 +36,14 @@ ki-tooltip {
   text-decoration: none;
 }
 
-[part="item"][aria-current="page"] {
+[part="item"][aria-current="page"],
+:host(:where(:has(> a[aria-current]:not([aria-current="false"])))) .native-link {
   background-color: var(--ki-sidebar-item-current-bg);
   color: var(--ki-sidebar-item-current-fg);
 }
 
-[part="item"]:focus-visible {
+[part="item"]:focus-visible,
+:host(:where(:has(> a:focus-visible))) .native-link {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -119,15 +121,47 @@ ki-tooltip {
 }
 
 @media (hover: hover) {
-  a[part="item"]:not([aria-current]):hover {
+  a[part="item"]:not([aria-current]):hover,
+  :host(:where(:has(> a:hover):not(:has(> a[aria-current]:not([aria-current="false"])))))
+    .native-link {
     background-color: var(--ki-sidebar-item-hover-bg);
     color: var(--ki-sidebar-item-hover-fg);
   }
 }
 
 @media (forced-colors: active) {
-  [part="item"][aria-current="page"] {
+  a[part="item"],
+  .native-link {
+    color: LinkText;
+  }
+
+  [part="item"][aria-current="page"],
+  :host(:where(:has(> a[aria-current]:not([aria-current="false"])))) .native-link {
     text-decoration: underline;
     border: var(--ki-sidebar-border-width) solid Highlight;
   }
+}
+
+.native-link slot:not([name])::slotted(a[href]) {
+  color: inherit;
+  outline: none;
+  text-decoration: inherit;
+}
+
+/* stylelint-disable-next-line selector-no-invalid -- CSS Scoping allows tree-abiding pseudo-elements after ::slotted(). */
+.native-link slot:not([name])::slotted(a[href])::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+:host([data-rail]) .native-link {
+  gap: 0;
+}
+
+:host([data-rail]) .native-link [part="label"] {
+  position: static;
+  flex: none;
+  clip-path: none;
 }

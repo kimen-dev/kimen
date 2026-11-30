@@ -1,6 +1,7 @@
 import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
 import { Component, Element, Host, Prop, State, Watch, h } from '@stencil/core';
+import { defaultSlotAnchor } from '../../utils/default-slot-anchor';
 import type { KiListSelection } from '../ki-list/ki-list';
 import { type ListRow, listContexts, listRows } from '../ki-list/list-context';
 import { hasControlName, rowControls, slotText } from './list-item-content';
@@ -25,12 +26,16 @@ function hasContent(nodes: readonly Node[], textSlot = false): boolean {
  * A row inside `ki-list`, composed from leading media, primary text,
  * optional secondary text and trailing content.
  *
+ * For static navigation in a non-selection list, put one native a[href] in
+ * the default slot. It works before registration and owns its link attributes
+ * and name. The host href only applies to the generated link.
+ *
  * @whenToUse as a direct child of `ki-list`, for a static entry, link,
  * selection option, or a settings row with one control.
  * @whenNotToUse as a menu item, tabular row, or row with several actions.
  *
  * @slot start - Leading media such as an icon, avatar or image.
- * @slot - Primary text line.
+ * @slot - Primary text line or native destination.
  * @slot secondary - Supporting text below the primary line. Its presence
  * selects the multi-line min-height token.
  * @slot end - Trailing media, meta text or the only control of a settings row.
@@ -92,6 +97,7 @@ export class KiListItem implements ListRow {
 
   @State() private mode: KiListSelection = 'none';
   @State() private hasControls = false;
+  @State() private nativeLink = false;
   @State() private blocked = new Set<Region>();
 
   private observer?: MutationObserver;
@@ -132,7 +138,7 @@ export class KiListItem implements ListRow {
   }
 
   get interactive(): boolean {
-    return Boolean(this.href?.trim()) || this.hasControls;
+    return this.nativeLink || Boolean(this.href?.trim()) || this.hasControls;
   }
 
   private register(): void {
@@ -270,12 +276,16 @@ export class KiListItem implements ListRow {
     this.primaryText = slotText(nodes.primary);
     this.secondaryText = slotText(nodes.secondary);
 
+    const anchor = defaultSlotAnchor(this.host.children);
+    this.nativeLink = Boolean(anchor);
     const blocked = new Set<Region>();
     const endControls: Element[] = [];
     let count = 0;
     for (const name of slotNames) {
       const elements = nodes[name].filter((node) => node instanceof globalThis.Element);
-      const controls = elements.flatMap(rowControls);
+      const controls = elements.flatMap(rowControls).filter((control) => {
+        return this.mode !== 'none' || control !== anchor;
+      });
       if (controls.length === 0) continue;
       count += controls.length;
       blocked.add(name);
@@ -293,7 +303,10 @@ export class KiListItem implements ListRow {
       const conflict =
         count > 1 ||
         (count === 1 &&
-          (Boolean(this.href?.trim()) || this.mode !== 'none' || !blocked.has('end'))) ||
+          (this.nativeLink ||
+            Boolean(this.href?.trim()) ||
+            this.mode !== 'none' ||
+            !blocked.has('end'))) ||
         (this.mode !== 'none' && Boolean(this.href?.trim()));
       if (conflict && !this.warnedConflict) {
         console.warn(
@@ -335,7 +348,8 @@ export class KiListItem implements ListRow {
   render() {
     const mode = this.mode;
     const option = mode !== 'none';
-    const href = !option && !this.hasControls ? this.href?.trim() : undefined;
+    const nativeLink = !option && this.nativeLink;
+    const href = !option && !nativeLink && !this.hasControls ? this.href?.trim() : undefined;
     const inert = (region: Region): boolean => option && this.blocked.has(region);
     const regions = [
       <div key="start" part="start" hidden={!this.hasStart} inert={inert('start')}>
@@ -353,29 +367,36 @@ export class KiListItem implements ListRow {
         <slot name="end" onSlotchange={this.syncSlotState} />
       </div>,
     ];
+    const hasLink = nativeLink || Boolean(href);
+    const Tag = href ? 'a' : 'div';
     return (
       <Host class={{ 'has-secondary': this.hasSecondary }}>
-        {href ? (
-          <a part="item" class="interactive link" href={href} tabIndex={0}>
-            {regions}
+        <Tag
+          part="item"
+          class={{
+            interactive: option || hasLink,
+            'row-link': hasLink,
+            option,
+            'native-link': nativeLink,
+          }}
+          {...(href ? { href, tabIndex: 0 } : {})}
+        >
+          {regions}
+          {hasLink && (
             <span part="indicator" class="chevron" aria-hidden="true">
               <ki-icon name="chevron-right" />
             </span>
-          </a>
-        ) : (
-          <div part="item" class={{ interactive: option, option }}>
-            {regions}
-            {option && (
-              <span
-                part="indicator"
-                class={mode === 'single' ? 'radio' : 'checkbox'}
-                aria-hidden="true"
-              >
-                {mode === 'multiple' && this.selected && <ki-icon name="check" />}
-              </span>
-            )}
-          </div>
-        )}
+          )}
+          {option && (
+            <span
+              part="indicator"
+              class={mode === 'single' ? 'radio' : 'checkbox'}
+              aria-hidden="true"
+            >
+              {mode === 'multiple' && this.selected && <ki-icon name="check" />}
+            </span>
+          )}
+        </Tag>
       </Host>
     );
   }

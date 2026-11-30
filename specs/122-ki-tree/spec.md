@@ -15,11 +15,11 @@ a nested navigation view. Use `ki-list` for a flat list.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S20, S21 | |
-| Keyboard path | S8, S9, S10, S11, S12 | |
-| Assistive-tech outcome | S13, S14, S15 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S20, S21, S24 | |
+| Keyboard path | S8, S9, S10, S11, S12, S25 | |
+| Assistive-tech outcome | S13, S14, S15, S26 | |
 | Form participation | N/A | Tree reports selection and navigation for a hierarchy. It has no submitted value. |
-| Theming | S16, S17, S18, S19, S22, S23 | |
+| Theming | S16, S17, S18, S19, S22, S23, S27 | |
 
 ## Interpretations
 
@@ -55,6 +55,8 @@ a nested navigation view. Use `ki-list` for a flat list.
   Kimen's touch density minimum on coarse pointers.
 
 ## Gherkin
+
+**2026-11-30** — A direct `a[href]` in the default slot supplies the native destination. Anchor-child navigation has no form participation.
 
 ```gherkin
 Feature: Tree exposes an expandable hierarchy
@@ -257,4 +259,31 @@ Feature: Tree exposes an expandable hierarchy
     Given a tree in multiple selection mode and a standalone checkbox
     When both labels are displayed
     Then the box-to-label gap is the same
+
+  # S24
+  Scenario: Use a native destination before and after registration
+    Given a tree row with a native destination in its default content
+    When the page becomes interactive
+    Then the same link remains available with its authored destination
+    And the row creates no second navigation control
+
+  # S25
+  Scenario: Reach the native destination by keyboard
+    Given a tree row with a native destination
+    When the user tabs through the navigation
+    Then the native link is the row's only tab stop
+    And the arrow keys still move focus and expand and collapse branches
+
+  # S26
+  Scenario: Expose the native destination to assistive technology
+    Given a tree row with a named native destination
+    When the user explores the row with assistive technology
+    Then the destination is announced as a link with its authored name
+    And the containing tree item exposes its expansion and selection state
+
+  # S27
+  Scenario: Style the native and attribute destinations consistently
+    Given a tree with native and attribute destinations
+    When the theme styles the rows
+    Then both modes use the same token-backed resting and interaction styles
 ```

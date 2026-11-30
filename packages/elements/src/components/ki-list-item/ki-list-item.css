@@ -231,14 +231,16 @@ slot[name="end"]::slotted(ki-switch) {
   transform: none;
 }
 
-.link:focus-visible,
+.row-link:focus-visible,
+:host(:where(:has(> a:focus-visible))) .native-link,
 :host(:focus-visible) .option {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
 }
 
 @media (hover: hover) {
-  .link:hover,
+  .row-link:hover,
+  :host(:where(:has(> a:hover))) .native-link,
   :host(:not([aria-disabled="true"], [aria-selected="true"])) .option:hover {
     --_ki-list-item-primary-fg: var(--ki-list-item-hover-fg);
     --_ki-list-item-secondary-fg: var(--ki-list-item-hover-fg);
@@ -308,7 +310,12 @@ slot[name="end"]::slotted(ki-switch) {
 }
 
 @media (forced-colors: active) {
-  .link:focus-visible,
+  [part="item"].row-link {
+    color: LinkText;
+  }
+
+  .row-link:focus-visible,
+  :host(:where(:has(> a:focus-visible))) .native-link,
   :host(:focus-visible) .option {
     outline-color: Highlight;
   }
@@ -338,4 +345,18 @@ slot[name="end"]::slotted(ki-switch) {
     animation: none;
     transition: none;
   }
+}
+
+.native-link .primary ::slotted(a[href]) {
+  color: inherit;
+  outline: none;
+  text-decoration: inherit;
+}
+
+/* stylelint-disable-next-line selector-no-invalid -- CSS Scoping allows tree-abiding pseudo-elements after ::slotted(). */
+.native-link .primary ::slotted(a[href])::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
 }

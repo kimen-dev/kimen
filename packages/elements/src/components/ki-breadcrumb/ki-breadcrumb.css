@@ -190,3 +190,14 @@
     outline-color: Highlight;
   }
 }
+
+[part="menu"] slot {
+  --_ki-breadcrumb-link-display: flex;
+  --_ki-breadcrumb-link-bg: transparent;
+  --_ki-breadcrumb-link-fg: inherit;
+  --_ki-breadcrumb-link-decoration: none;
+  --_ki-breadcrumb-link-outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  --_ki-breadcrumb-link-hover-bg: var(--ki-breadcrumb-hover-bg);
+  --_ki-breadcrumb-link-focus-bg: var(--ki-breadcrumb-hover-bg);
+  --_ki-breadcrumb-link-focus-fg: var(--ki-breadcrumb-hover-fg);
+}
