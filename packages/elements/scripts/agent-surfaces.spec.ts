@@ -367,6 +367,7 @@ describe('agent surfaces', () => {
     expect(declaration.members.map((member: ManifestMember) => member.name)).toEqual([
       'command',
       'commandfor',
+      'current',
       'disabled',
       'download',
       'href',

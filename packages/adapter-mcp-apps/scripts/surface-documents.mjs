@@ -219,8 +219,20 @@ function subsetCatalogPlugin(effective, loaded) {
     name: 'subset-catalog',
     setup(pluginBuild) {
       pluginBuild.onLoad({ filter: /\.js$/ }, async (args) => {
-        if (!hasBlocks && args.path === resolve(catalogDist, 'blocks/registered.js')) {
-          return { contents: 'export const blocks = new Map();', loader: 'js' };
+        if (!hasBlocks) {
+          if (args.path === resolve(catalogDist, 'blocks/registered.js')) {
+            return { contents: 'export const blocks = new Map();', loader: 'js' };
+          }
+          if (args.path === resolve(catalogDist, 'blocks/styles.js')) {
+            return { contents: 'export function installBlockStyles() {}', loader: 'js' };
+          }
+          if (args.path === resolve(catalogDist, 'blocks/interactions.js')) {
+            return {
+              contents:
+                'export function wireBlockInteractions() {} export function settingsFocusAfterPaint() {}',
+              loader: 'js',
+            };
+          }
         }
         if (dirname(args.path) !== generatedCatalogDir) {
           return undefined;

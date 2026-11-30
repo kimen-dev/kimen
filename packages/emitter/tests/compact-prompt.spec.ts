@@ -68,7 +68,7 @@ describe('compact catalog guidance', () => {
     // catalog guidance changes, such as the button and card navigation patterns.
     const normalized = standard.replace(/; elements [^\n]+\.\n/u, '; elements 0.4.0.\n');
     expect(createHash('sha256').update(normalized).digest('hex')).toBe(
-      '9cde3b510b5965026067be9fae5b370eeec78c0e3c18d403dce824825a949f66',
+      'feaf301d9cbf38d1d11299a00c5168416285c941aa2ad356b67de9615512cda9',
     );
   });
 });
