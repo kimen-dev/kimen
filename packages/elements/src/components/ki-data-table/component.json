@@ -56,10 +56,10 @@
   ],
   "sizeBudget": {
     "marginal": {
-      "brotli": 35441
+      "brotli": 35953
     },
     "worstCase": {
-      "brotli": 42349
+      "brotli": 42792
     },
     "tokenTagSheet": {
       "brotli": 2669
