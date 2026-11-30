@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 571 semantic and 2682
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1596,6 +1596,13 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-checkbox-group-gap` | `0.5rem` | Space between checkbox options and the group label and messages. |
 
+### `ki-checkpoint`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-checkpoint-fg` | `#5e5953` | Checkpoint label ink. |
+| `--ki-checkpoint-line-color` | `rgba(24, 22, 19, 0.16)` | Checkpoint rule color. |
+
 ### `ki-chip`
 
 | Token | Value (onmars light) | Description |
@@ -1744,6 +1751,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-confirmation-radius` | `16px` | Corner radius of the confirmation surface. |
 | `--ki-confirmation-supporting-fg` | `#5e5953` | Ink of the tool identifier and detail labels. |
 
+### `ki-context-meter`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-context-meter-mark-color` | `#1d1a16` | Used capacity ring. |
+| `--ki-context-meter-series-1` | `#1d1a16` | First breakdown color. |
+| `--ki-context-meter-series-2` | `#1d1a16` | Second breakdown color. |
+| `--ki-context-meter-series-3` | `#1d1a16` | Third breakdown color. |
+| `--ki-context-meter-track-color` | `#ebe7e1` | Empty capacity track. |
+| `--ki-context-meter-trigger-fg` | `#5e5953` | Context trigger ink. |
+| `--ki-context-meter-warning-fg` | `#945b05` | Threshold warning ink. |
+| `--ki-context-meter-warning-mark` | `#f29408` | Threshold ring color. |
+
 ### `ki-conversation`
 
 | Token | Value (onmars light) | Description |
@@ -1764,6 +1784,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-message-user-bg` | `#f3f0eb` | Solid background of a user bubble. |
 | `--ki-message-user-bg-image` | `none` | Optional image over the user bubble background. |
 | `--ki-message-user-fg` | `#181613` | Text ink in a user bubble. |
+
+### `ki-conversation-list`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-conversation-list-bg` | `#ffffff` | History surface. |
+| `--ki-conversation-list-border` | `rgba(24, 22, 19, 0.1)` | History outline. |
+| `--ki-conversation-list-fg` | `#181613` | History ink. |
+| `--ki-conversation-list-radius` | `14px` | History corner. |
+| `--ki-conversation-list-row-current-bg` | `#ffebe5` | Current row fill. |
+| `--ki-conversation-list-row-current-fg` | `#9a3715` | Current row ink. |
+| `--ki-conversation-list-row-hover-bg` | `rgba(255, 255, 255, 0.05)` | Hovered row fill. |
 
 ### `ki-copy-button`
 
@@ -2112,6 +2144,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-feature-icon-xl-size` | `4rem` | Edge length of an extra-large feature icon tile. |
 | `--ki-feature-icon-xs-radius` | `6px` | Corner radius of an extra-small square feature icon tile. |
 | `--ki-feature-icon-xs-size` | `1.5rem` | Edge length of an extra-small feature icon tile. |
+
+### `ki-file-card`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-file-card-bg` | `#ffffff` | Attachment surface. |
+| `--ki-file-card-border` | `rgba(24, 22, 19, 0.1)` | Attachment outline. |
+| `--ki-file-card-error-border` | `#f1989f` | Failed upload outline. |
+| `--ki-file-card-error-fg` | `#c21a45` | Failed upload ink. |
+| `--ki-file-card-fg` | `#181613` | Attachment ink. |
+| `--ki-file-card-radius` | `12px` | Attachment corner. |
+| `--ki-file-card-tile-bg` | `#f3f0eb` | File tile surface. |
+| `--ki-file-card-tile-fg` | `#181613` | File type glyph. |
 
 ### `ki-file-upload`
 
@@ -2691,6 +2736,24 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-pagination-link-arrow-icon-size` | `1.25rem` | Size of the chevron in a page direction link. |
 | `--ki-pagination-more-gap` | `0.5rem` | Gap between the load-more button and the count. |
 
+### `ki-plan`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-plan-bg` | `#ffffff` | Plan surface. |
+| `--ki-plan-border` | `rgba(24, 22, 19, 0.1)` | Plan outline. |
+| `--ki-plan-fg` | `#181613` | Plan ink. |
+| `--ki-plan-radius` | `14px` | Plan corner. |
+
+### `ki-plan-step`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-plan-step-detail-fg` | `#5e5953` | Step detail ink. |
+| `--ki-plan-step-done-fg` | `#2c6a2b` | Completed mark ink. |
+| `--ki-plan-step-failed-fg` | `#c21a45` | Failed mark ink. |
+| `--ki-plan-step-pending-border` | `#86827b` | Pending mark outline. |
+
 ### `ki-popover`
 
 | Token | Value (onmars light) | Description |
@@ -2744,6 +2807,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-prompt-input-padding` | `0.5rem` | Inset and spacing between rows in the composer. |
 | `--ki-prompt-input-placeholder-fg` | `#5e5953` | Placeholder and writing status on the composer surface. |
 | `--ki-prompt-input-radius` | `12px` | Corner radius of the composer surface. |
+| `--ki-prompt-input-token-bg` | `#f3f0eb` | Fill behind an inserted mention. |
+| `--ki-prompt-input-token-outline` | `#86827b` | Outline of an inserted command. |
 
 ### `ki-qr`
 

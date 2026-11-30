@@ -22,6 +22,7 @@ import { defineCustomElement as defineKiCarousel } from '@kimen/elements/compone
 import { defineCustomElement as defineKiCarouselItem } from '@kimen/elements/components/ki-carousel-item.js';
 import { defineCustomElement as defineKiCheckbox } from '@kimen/elements/components/ki-checkbox.js';
 import { defineCustomElement as defineKiCheckboxGroup } from '@kimen/elements/components/ki-checkbox-group.js';
+import { defineCustomElement as defineKiCheckpoint } from '@kimen/elements/components/ki-checkpoint.js';
 import { defineCustomElement as defineKiChip } from '@kimen/elements/components/ki-chip.js';
 import { defineCustomElement as defineKiChipGroup } from '@kimen/elements/components/ki-chip-group.js';
 import { defineCustomElement as defineKiCitation } from '@kimen/elements/components/ki-citation.js';
@@ -29,7 +30,9 @@ import { defineCustomElement as defineKiCodeBlock } from '@kimen/elements/compon
 import { defineCustomElement as defineKiCodeInput } from '@kimen/elements/components/ki-code-input.js';
 import { defineCustomElement as defineKiCombobox } from '@kimen/elements/components/ki-combobox.js';
 import { defineCustomElement as defineKiConfirmation } from '@kimen/elements/components/ki-confirmation.js';
+import { defineCustomElement as defineKiContextMeter } from '@kimen/elements/components/ki-context-meter.js';
 import { defineCustomElement as defineKiConversation } from '@kimen/elements/components/ki-conversation.js';
+import { defineCustomElement as defineKiConversationList } from '@kimen/elements/components/ki-conversation-list.js';
 import { defineCustomElement as defineKiCopyButton } from '@kimen/elements/components/ki-copy-button.js';
 import { defineCustomElement as defineKiCounter } from '@kimen/elements/components/ki-counter.js';
 import { defineCustomElement as defineKiDatePicker } from '@kimen/elements/components/ki-date-picker.js';
@@ -42,6 +45,7 @@ import { defineCustomElement as defineKiFab } from '@kimen/elements/components/k
 import { defineCustomElement as defineKiFabMenu } from '@kimen/elements/components/ki-fab-menu.js';
 import { defineCustomElement as defineKiFabMenuItem } from '@kimen/elements/components/ki-fab-menu-item.js';
 import { defineCustomElement as defineKiFeatureIcon } from '@kimen/elements/components/ki-feature-icon.js';
+import { defineCustomElement as defineKiFileCard } from '@kimen/elements/components/ki-file-card.js';
 import { defineCustomElement as defineKiFileUpload } from '@kimen/elements/components/ki-file-upload.js';
 import { defineCustomElement as defineKiFormatDate } from '@kimen/elements/components/ki-format-date.js';
 import { defineCustomElement as defineKiFormatNumber } from '@kimen/elements/components/ki-format-number.js';
@@ -65,6 +69,8 @@ import { defineCustomElement as defineKiNote } from '@kimen/elements/components/
 import { defineCustomElement as defineKiNumberInput } from '@kimen/elements/components/ki-number-input.js';
 import { defineCustomElement as defineKiOption } from '@kimen/elements/components/ki-option.js';
 import { defineCustomElement as defineKiPagination } from '@kimen/elements/components/ki-pagination.js';
+import { defineCustomElement as defineKiPlan } from '@kimen/elements/components/ki-plan.js';
+import { defineCustomElement as defineKiPlanStep } from '@kimen/elements/components/ki-plan-step.js';
 import { defineCustomElement as defineKiPopover } from '@kimen/elements/components/ki-popover.js';
 import { defineCustomElement as defineKiProgress } from '@kimen/elements/components/ki-progress.js';
 import { defineCustomElement as defineKiPromptInput } from '@kimen/elements/components/ki-prompt-input.js';
@@ -496,6 +502,31 @@ export declare interface KiCheckboxGroup extends Components.KiCheckboxGroup {
 
 
 @ProxyCmp({
+  defineCustomElementFn: defineKiCheckpoint,
+  inputs: ['cancelLabel', 'checkpointId', 'confirmationLabel', 'consequence', 'label', 'restorable', 'restoreLabel', 'resultLabel', 'time']
+})
+@Component({
+  selector: 'ki-checkpoint',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['cancelLabel', 'checkpointId', 'confirmationLabel', 'consequence', { name: 'label', required: true }, 'restorable', 'restoreLabel', 'resultLabel', 'time'],
+})
+export class KiCheckpoint {
+  protected el: HTMLKiCheckpointElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiCheckpoint extends Components.KiCheckpoint {
+}
+
+
+@ProxyCmp({
   defineCustomElementFn: defineKiChip,
   inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value']
 })
@@ -670,6 +701,31 @@ export declare interface KiConfirmation extends Components.KiConfirmation {
 
 
 @ProxyCmp({
+  defineCustomElementFn: defineKiContextMeter,
+  inputs: ['breakdownLabel', 'compactLabel', 'compactable', 'freeLabel', 'label', 'max', 'otherLabel', 'segments', 'segmentsJson', 'usageLabel', 'used', 'warnAt', 'warningLabel']
+})
+@Component({
+  selector: 'ki-context-meter',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['breakdownLabel', 'compactLabel', 'compactable', 'freeLabel', 'label', 'max', 'otherLabel', 'segments', 'segmentsJson', 'usageLabel', 'used', 'warnAt', 'warningLabel'],
+})
+export class KiContextMeter {
+  protected el: HTMLKiContextMeterElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiContextMeter extends Components.KiContextMeter {
+}
+
+
+@ProxyCmp({
   defineCustomElementFn: defineKiConversation,
   inputs: ['jumpLabel', 'label', 'stickToBottom']
 })
@@ -690,6 +746,31 @@ export class KiConversation {
 
 
 export declare interface KiConversation extends Components.KiConversation {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiConversationList,
+  inputs: ['cancelLabel', 'confirmDeleteLabel', 'current', 'deleteLabel', 'emptyLabel', 'items', 'itemsJson', 'label', 'locale', 'nameLabel', 'newLabel', 'optionsLabel', 'pinLabel', 'pinnedLabel', 'recentLabel', 'renameLabel', 'runningLabel', 'searchLabel', 'searchable', 'todayLabel', 'unpinLabel', 'yesterdayLabel']
+})
+@Component({
+  selector: 'ki-conversation-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['cancelLabel', 'confirmDeleteLabel', 'current', 'deleteLabel', 'emptyLabel', 'items', 'itemsJson', 'label', 'locale', 'nameLabel', 'newLabel', 'optionsLabel', 'pinLabel', 'pinnedLabel', 'recentLabel', 'renameLabel', 'runningLabel', 'searchLabel', 'searchable', 'todayLabel', 'unpinLabel', 'yesterdayLabel'],
+})
+export class KiConversationList {
+  protected el: HTMLKiConversationListElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiConversationList extends Components.KiConversationList {
+}
 
 
 @ProxyCmp({
@@ -982,6 +1063,31 @@ export class KiFeatureIcon {
 
 
 export declare interface KiFeatureIcon extends Components.KiFeatureIcon {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiFileCard,
+  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'type', 'uploadingLabel']
+})
+@Component({
+  selector: 'ki-file-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'type', 'uploadingLabel'],
+})
+export class KiFileCard {
+  protected el: HTMLKiFileCardElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiFileCard extends Components.KiFileCard {
+}
 
 
 @ProxyCmp({
@@ -1528,6 +1634,54 @@ export declare interface KiPagination extends Components.KiPagination {
 
 
 @ProxyCmp({
+  defineCustomElementFn: defineKiPlan,
+  inputs: ['approvalLabel', 'approveLabel', 'countLabel', 'editLabel', 'heading', 'progressLabel', 'rejectLabel', 'runningLabel', 'state', 'steps', 'stepsJson', 'updatesLabel']
+})
+@Component({
+  selector: 'ki-plan',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['approvalLabel', 'approveLabel', 'countLabel', 'editLabel', 'heading', 'progressLabel', 'rejectLabel', 'runningLabel', 'state', 'steps', 'stepsJson', 'updatesLabel'],
+})
+export class KiPlan {
+  protected el: HTMLKiPlanElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiPlan extends Components.KiPlan {
+}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiPlanStep,
+  inputs: ['detail', 'doneLabel', 'failedLabel', 'pendingLabel', 'runningLabel', 'skippedLabel', 'state', 'text']
+})
+@Component({
+  selector: 'ki-plan-step',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['detail', 'doneLabel', 'failedLabel', 'pendingLabel', 'runningLabel', 'skippedLabel', 'state', 'text'],
+})
+export class KiPlanStep {
+  protected el: HTMLKiPlanStepElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiPlanStep extends Components.KiPlanStep {}
+
+
+@ProxyCmp({
   defineCustomElementFn: defineKiPopover,
   inputs: ['appearance', 'arrow', 'for', 'kind', 'label', 'open', 'placement']
 })
@@ -1577,14 +1731,14 @@ export declare interface KiProgress extends Components.KiProgress {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiPromptInput,
-  inputs: ['accept', 'attachLabel', 'attachmentsLabel', 'disabled', 'fileCountMessage', 'fileSizeMessage', 'fileTypeMessage', 'label', 'maxFiles', 'maxSize', 'name', 'placeholder', 'removeLabel', 'sendLabel', 'status', 'stopLabel', 'submitOn', 'value', 'writingMessage']
+  inputs: ['accept', 'attachLabel', 'attachmentsLabel', 'commandLabel', 'disabled', 'fileCountMessage', 'fileSizeMessage', 'fileTypeMessage', 'label', 'maxFiles', 'maxSize', 'mentionAddedLabel', 'mentionKeysLabel', 'mentionLabel', 'mentionRemovedLabel', 'name', 'placeholder', 'removeLabel', 'sendLabel', 'status', 'stopLabel', 'submitOn', 'triggers', 'triggersJson', 'value', 'writingMessage']
 })
 @Component({
   selector: 'ki-prompt-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['accept', 'attachLabel', 'attachmentsLabel', 'disabled', 'fileCountMessage', 'fileSizeMessage', 'fileTypeMessage', { name: 'label', required: true }, 'maxFiles', 'maxSize', 'name', 'placeholder', 'removeLabel', 'sendLabel', 'status', 'stopLabel', 'submitOn', 'value', 'writingMessage'],
+  inputs: ['accept', 'attachLabel', 'attachmentsLabel', 'commandLabel', 'disabled', 'fileCountMessage', 'fileSizeMessage', 'fileTypeMessage', { name: 'label', required: true }, 'maxFiles', 'maxSize', 'mentionAddedLabel', 'mentionKeysLabel', 'mentionLabel', 'mentionRemovedLabel', 'name', 'placeholder', 'removeLabel', 'sendLabel', 'status', 'stopLabel', 'submitOn', 'triggers', 'triggersJson', 'value', 'writingMessage'],
 })
 export class KiPromptInput {
   protected el: HTMLKiPromptInputElement;

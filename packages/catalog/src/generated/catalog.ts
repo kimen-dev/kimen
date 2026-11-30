@@ -883,6 +883,62 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "mutually exclusive choices (use `ki-radio-group`) or an\nimmediate on/off setting (use `ki-switch`). Provide a group label.";
       readonly whenToUse: "people may select several visible options that share a question,\nform field, and optional selection limits.";
     };
+    readonly "ki-checkpoint": {
+      readonly description: "A named conversation checkpoint with optional confirmed restoration.";
+      readonly activationEvent: "ki-restore";
+      readonly events: {
+        readonly "ki-restore": "Requests restoration after explicit approval. The application performs the restore.";
+      };
+      readonly props: {
+        readonly "cancel-label": {
+          readonly type: "string";
+          readonly description: "Visible Cancel action label.";
+          readonly default: "Cancel";
+        };
+        readonly "checkpoint-id": {
+          readonly type: "string";
+          readonly description: "Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID.";
+        };
+        readonly "confirmation-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the modal decision.";
+          readonly default: "Restore this checkpoint?";
+        };
+        readonly consequence: {
+          readonly type: "string";
+          readonly description: "Description of what restoration changes.";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Name of the point in conversation history.";
+          readonly required: true;
+        };
+        readonly restorable: {
+          readonly type: "boolean";
+          readonly description: "Show the Restore action.";
+          readonly default: false;
+        };
+        readonly "restore-label": {
+          readonly type: "string";
+          readonly description: "Visible Restore action label.";
+          readonly default: "Restore";
+        };
+        readonly "result-label": {
+          readonly type: "string";
+          readonly description: "Application-provided restoration result, announced politely when it changes.";
+        };
+        readonly time: {
+          readonly type: "string";
+          readonly description: "Human-readable checkpoint time.";
+        };
+      };
+      readonly slots: {
+        readonly details: "Application-supplied descriptions of the changes restoration will undo.";
+      };
+      readonly tag: "ki-checkpoint";
+      readonly whenNotToUse: "Represent a branch of a message or the undo stack of an editor.";
+      readonly whenToUse: "Offer a restore point between turns when an assistant changes files or application state.";
+    };
     readonly "ki-chip": {
       readonly description: "A compact filter toggle, removable picked value, or contextual action.";
       readonly events: {
@@ -1338,6 +1394,80 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.";
       readonly whenToUse: "Show the exact action and the details a person needs before\ngranting permission. A trusted host maps the two decision events to its\ndeclared actions and records the outcome in state.";
     };
+    readonly "ki-context-meter": {
+      readonly description: "Context window usage with a warning and an inspectable token breakdown.";
+      readonly activationEvent: "ki-compact";
+      readonly events: {
+        readonly "ki-compact": "Requests compaction of the conversation.";
+      };
+      readonly props: {
+        readonly "breakdown-label": {
+          readonly type: "string";
+          readonly description: "Accessible name and title of the breakdown.";
+          readonly default: "Context window";
+        };
+        readonly "compact-label": {
+          readonly type: "string";
+          readonly description: "Visible label of the compaction action.";
+          readonly default: "Compact conversation";
+        };
+        readonly compactable: {
+          readonly type: "boolean";
+          readonly description: "Set to offer the application a compaction request.";
+          readonly default: false;
+        };
+        readonly "free-label": {
+          readonly type: "string";
+          readonly description: "Label of the unused capacity.";
+          readonly default: "Free";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Accessible name of the meter; also prefixes the trigger description.";
+          readonly default: "Context used";
+        };
+        readonly max: {
+          readonly type: "number";
+          readonly description: "Total token capacity of the context window.";
+          readonly default: 0;
+          readonly required: true;
+        };
+        readonly "other-label": {
+          readonly type: "string";
+          readonly description: "Label of used tokens not assigned to a segment.";
+          readonly default: "Other";
+        };
+        readonly segments: {
+          readonly type: "string";
+          readonly description: "JSON array of labelled token counts for HTML and declarative surfaces.";
+        };
+        readonly "usage-label": {
+          readonly type: "string";
+          readonly description: "Trigger summary. {percent} and {max} are replaced with formatted counts.";
+          readonly default: "{percent} of {max} tokens";
+        };
+        readonly used: {
+          readonly type: "number";
+          readonly description: "Number of context tokens used.";
+          readonly default: 0;
+          readonly required: true;
+        };
+        readonly "warn-at": {
+          readonly type: "number";
+          readonly description: "Fraction from 0 to 1 at or above which the warning appears.";
+          readonly default: 0.85;
+        };
+        readonly "warning-label": {
+          readonly type: "string";
+          readonly description: "Warning shown at the threshold.";
+          readonly default: "Almost full";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-context-meter";
+      readonly whenNotToUse: "Report billing, upload progress or unrelated quotas.";
+      readonly whenToUse: "Show the remaining capacity of a conversation and where its tokens are spent.";
+    };
     readonly "ki-conversation": {
       readonly description: "An accessible chat transcript with optional following as messages arrive.";
       readonly events: {};
@@ -1364,6 +1494,121 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-conversation";
       readonly whenNotToUse: "Collect input, send messages or present a static sequence of\ncards. Place the composer outside the transcript.";
       readonly whenToUse: "Display chronological user, assistant and event messages. Give\nthe host a block-size constraint to keep scrolling within the transcript.";
+    };
+    readonly "ki-conversation-list": {
+      readonly description: "Searchable, date-grouped conversation history with item management.";
+      readonly activationEvent: "ki-open-conversation";
+      readonly events: {
+        readonly "ki-open-conversation": "Requests to open a conversation.";
+      };
+      readonly props: {
+        readonly "cancel-label": {
+          readonly type: "string";
+          readonly description: "Visible cancel action label.";
+          readonly default: "Cancel";
+        };
+        readonly "confirm-delete-label": {
+          readonly type: "string";
+          readonly description: "Accessible delete confirmation title.";
+          readonly default: "Delete this conversation?";
+        };
+        readonly current: {
+          readonly type: "string";
+          readonly description: "ID of the open conversation.";
+        };
+        readonly "delete-label": {
+          readonly type: "string";
+          readonly description: "Visible delete action label.";
+          readonly default: "Delete";
+        };
+        readonly "empty-label": {
+          readonly type: "string";
+          readonly description: "Text when no conversations match the current search.";
+          readonly default: "No conversations";
+        };
+        readonly items: {
+          readonly type: "string";
+          readonly description: "JSON array of conversations for HTML and declarative surfaces.";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Landmark name and visible heading.";
+          readonly default: "Chats";
+        };
+        readonly locale: {
+          readonly type: "string";
+          readonly description: "Date label locale.";
+        };
+        readonly "name-label": {
+          readonly type: "string";
+          readonly description: "Name and placeholder for the inline title editor.";
+          readonly default: "Chat name";
+        };
+        readonly "new-label": {
+          readonly type: "string";
+          readonly description: "Name of the new conversation control.";
+          readonly default: "New chat";
+        };
+        readonly "options-label": {
+          readonly type: "string";
+          readonly description: "Prefix of the options control name, followed by the conversation title.";
+          readonly default: "Options for";
+        };
+        readonly "pin-label": {
+          readonly type: "string";
+          readonly description: "Visible pin action label.";
+          readonly default: "Pin";
+        };
+        readonly "pinned-label": {
+          readonly type: "string";
+          readonly description: "Caption for pinned conversations.";
+          readonly default: "Pinned";
+        };
+        readonly "recent-label": {
+          readonly type: "string";
+          readonly description: "Caption for the other conversations from the last seven days.";
+          readonly default: "Previous 7 days";
+        };
+        readonly "rename-label": {
+          readonly type: "string";
+          readonly description: "Visible rename action label.";
+          readonly default: "Rename";
+        };
+        readonly "running-label": {
+          readonly type: "string";
+          readonly description: "Accessible label of an in-progress conversation.";
+          readonly default: "Agent working";
+        };
+        readonly "search-label": {
+          readonly type: "string";
+          readonly description: "Search field name and placeholder.";
+          readonly default: "Search chats";
+        };
+        readonly searchable: {
+          readonly type: "boolean";
+          readonly description: "Include a search field that filters conversation titles.";
+          readonly default: false;
+        };
+        readonly "today-label": {
+          readonly type: "string";
+          readonly description: "Caption for conversations updated today.";
+          readonly default: "Today";
+        };
+        readonly "unpin-label": {
+          readonly type: "string";
+          readonly description: "Visible unpin action label.";
+          readonly default: "Unpin";
+        };
+        readonly "yesterday-label": {
+          readonly type: "string";
+          readonly description: "Caption for conversations updated yesterday.";
+          readonly default: "Yesterday";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-conversation-list";
+      readonly whenNotToUse: "Display messages in a conversation or app-wide destinations.";
+      readonly whenToUse: "Let people find and reopen previous assistant conversations.";
     };
     readonly "ki-copy-button": {
       readonly description: "Copies text to the clipboard and confirms the result in the same button.";
@@ -1937,6 +2182,79 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-feature-icon";
       readonly whenNotToUse: "For an action (use ki-icon-button), a status (use ki-badge),\nor the sole label of a section.";
       readonly whenToUse: "Place a decorative icon beside the visible heading of a feature,\nempty state or settings section. The heading carries the meaning.";
+    };
+    readonly "ki-file-card": {
+      readonly description: "A compact attachment with file identity, upload state and an optional action.";
+      readonly activationEvent: "ki-file-action";
+      readonly events: {
+        readonly "ki-file-action": "Reports a remove or download request. The application performs it.";
+      };
+      readonly props: {
+        readonly action: {
+          readonly type: "enum";
+          readonly values: readonly ["download", "none", "remove"];
+          readonly description: "Which action the card offers.";
+          readonly default: "none";
+        };
+        readonly "download-label": {
+          readonly type: "string";
+          readonly description: "Accessible download action, followed by the name.";
+          readonly default: "Download";
+        };
+        readonly "error-label": {
+          readonly type: "string";
+          readonly description: "Visible and announced upload failure.";
+          readonly default: "Upload failed";
+        };
+        readonly locale: {
+          readonly type: "string";
+          readonly description: "Locale for formatting byte counts and percentages.";
+        };
+        readonly name: {
+          readonly type: "string";
+          readonly description: "The original file name.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly progress: {
+          readonly type: "number";
+          readonly description: "Upload percentage from 0 to 100. Omit for indeterminate progress.";
+        };
+        readonly "remove-label": {
+          readonly type: "string";
+          readonly description: "Accessible remove action, followed by the name.";
+          readonly default: "Remove";
+        };
+        readonly size: {
+          readonly type: "number";
+          readonly description: "Size in bytes.";
+        };
+        readonly state: {
+          readonly type: "enum";
+          readonly values: readonly ["error", "ready", "uploading"];
+          readonly description: "Upload state, controlled by the application.";
+          readonly default: "ready";
+        };
+        readonly thumbnail: {
+          readonly type: "string";
+          readonly description: "Optional HTTP(S) or relative thumbnail URL.";
+          readonly format: "url";
+        };
+        readonly type: {
+          readonly type: "string";
+          readonly description: "File type or MIME type, displayed alongside size.";
+          readonly default: "";
+        };
+        readonly "uploading-label": {
+          readonly type: "string";
+          readonly description: "Visible upload status and prefix of the named progress indicator.";
+          readonly default: "Uploading";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-file-card";
+      readonly whenNotToUse: "Pick or validate uploads with ki-file-upload or preview document content.";
+      readonly whenToUse: "Show an attached file in a composer or a generated file in a message.";
     };
     readonly "ki-file-upload": {
       readonly description: "A form-associated picker and drop zone with local selection validation and a\nlist of file upload outcomes.";
@@ -3127,6 +3445,128 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "short lists that fit in one view or the steps of a task.\nFor static pages, search engines and agents, supply direct anchors, for\nexample `<a href=\"?page=2\" aria-current=\"page\">2</a>`. Set href, labels\nand any current-page state on the links themselves. The authored links\nwrap in place and navigate without a page-change event.";
       readonly whenToUse: "paged tables, search results or long lists. Use compact for\na previous/next stepper and load-more to append results in place.";
     };
+    readonly "ki-plan": {
+      readonly description: "An ordered plan with step progress, polite updates and proposal actions.";
+      readonly activationEvent: "ki-plan-action";
+      readonly events: {
+        readonly "ki-plan-action": "Requests an approval, edit or rejection of the proposed plan.";
+      };
+      readonly props: {
+        readonly "approval-label": {
+          readonly type: "string";
+          readonly description: "Text shown when the plan needs approval.";
+          readonly default: "Needs approval";
+        };
+        readonly "approve-label": {
+          readonly type: "string";
+          readonly description: "Approve control. {plan} is replaced with the plan name when present.";
+          readonly default: "Approve {plan}";
+        };
+        readonly "count-label": {
+          readonly type: "string";
+          readonly description: "Visible progress summary. {done} and {total} represent step counts.";
+          readonly default: "{done} of {total} done";
+        };
+        readonly "edit-label": {
+          readonly type: "string";
+          readonly description: "Edit control. {plan} is replaced with the plan name when present.";
+          readonly default: "Edit {plan}";
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Visible and accessible plan name.";
+          readonly default: "Plan";
+        };
+        readonly "progress-label": {
+          readonly type: "string";
+          readonly description: "Name of the progress indicator.";
+          readonly default: "Plan progress";
+        };
+        readonly "reject-label": {
+          readonly type: "string";
+          readonly description: "Reject control. {plan} is replaced with the plan name when present.";
+          readonly default: "Reject {plan}";
+        };
+        readonly "running-label": {
+          readonly type: "string";
+          readonly description: "Live update pattern. {step} is replaced with the active step text.";
+          readonly default: "Running: {step}";
+        };
+        readonly state: {
+          readonly type: "enum";
+          readonly values: readonly ["done", "proposed", "running"];
+          readonly description: "Proposed plans show the decision controls.";
+          readonly default: "running";
+        };
+        readonly steps: {
+          readonly type: "string";
+          readonly description: "JSON array of ordered steps for HTML and declarative surfaces.";
+        };
+        readonly "updates-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the live status.";
+          readonly default: "Plan updates";
+        };
+      };
+      readonly slots: {
+        readonly "": "Ordered ki-plan-step children. The steps property takes precedence.";
+      };
+      readonly tag: "ki-plan";
+      readonly whenNotToUse: "Expose private reasoning, a single tool call, or navigation through a wizard.";
+      readonly whenToUse: "Show planned and active assistant work and optionally ask for approval.";
+    };
+    readonly "ki-plan-step": {
+      readonly description: "One named step in a plan, with an explicit execution status and optional detail.";
+      readonly events: {};
+      readonly props: {
+        readonly detail: {
+          readonly type: "string";
+          readonly description: "Secondary step information.";
+        };
+        readonly "done-label": {
+          readonly type: "string";
+          readonly description: "Localized completed status.";
+          readonly default: "Done";
+        };
+        readonly "failed-label": {
+          readonly type: "string";
+          readonly description: "Localized failed status.";
+          readonly default: "Failed";
+        };
+        readonly "pending-label": {
+          readonly type: "string";
+          readonly description: "Localized pending status.";
+          readonly default: "To do";
+        };
+        readonly "running-label": {
+          readonly type: "string";
+          readonly description: "Localized active status.";
+          readonly default: "Running";
+        };
+        readonly "skipped-label": {
+          readonly type: "string";
+          readonly description: "Localized skipped status.";
+          readonly default: "Skipped";
+        };
+        readonly state: {
+          readonly type: "enum";
+          readonly values: readonly ["done", "failed", "pending", "running", "skipped", "todo"];
+          readonly description: "Step execution state. Todo is an alias of pending.";
+          readonly default: "pending";
+        };
+        readonly text: {
+          readonly type: "string";
+          readonly description: "Step text. Authored HTML may also provide it in the default slot.";
+          readonly required: true;
+        };
+      };
+      readonly slots: {
+        readonly "": "Step text, used when the text property is empty.";
+      };
+      readonly tag: "ki-plan-step";
+      readonly whenNotToUse: "Show a workflow navigation destination or the step of a form wizard.";
+      readonly whenToUse: "Compose the children of ki-plan as authored HTML.";
+    };
     readonly "ki-popover": {
       readonly description: "A non-modal popover anchored to a button.";
       readonly events: {
@@ -3220,7 +3660,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly description: "A multiline assistant composer with local file attachments and send and stop requests.";
       readonly events: {
         readonly "ki-stop": "Requests that the application stop its streaming response.";
-        readonly "ki-submit": "Requests a send with original text and a snapshot of accepted local files.";
+        readonly "ki-submit": "Requests a send with text, accepted files and any inserted tokens.";
+        readonly "ki-suggest": "Requests host suggestions at the current caret. Call detail.respond with the matches.";
       };
       readonly props: {
         readonly accept: {
@@ -3237,6 +3678,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Accessible name of the attachment list.";
           readonly default: "Attachments";
+        };
+        readonly "command-label": {
+          readonly type: "string";
+          readonly description: "Name of the default / suggestion list.";
+          readonly default: "Command";
         };
         readonly disabled: {
           readonly type: "boolean";
@@ -3270,6 +3716,26 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "max-size": {
           readonly type: "number";
           readonly description: "Maximum attachment size in bytes per file. Omit for no size limit.";
+        };
+        readonly "mention-added-label": {
+          readonly type: "string";
+          readonly description: "Polite insertion announcement. {label} is replaced with the inserted mention.";
+          readonly default: "Inserted {label}";
+        };
+        readonly "mention-keys-label": {
+          readonly type: "string";
+          readonly description: "Instruction below the suggestion list.";
+          readonly default: "↑ ↓ to navigate · Enter to insert · Esc to close";
+        };
+        readonly "mention-label": {
+          readonly type: "string";
+          readonly description: "Name of the default @ suggestion list.";
+          readonly default: "Mention";
+        };
+        readonly "mention-removed-label": {
+          readonly type: "string";
+          readonly description: "Polite removal announcement. {label} is replaced with the removed mention.";
+          readonly default: "Removed {label}";
         };
         readonly name: {
           readonly type: "string";
@@ -3305,6 +3771,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly values: readonly ["enter", "mod-enter"];
           readonly description: "Send with Enter or with Control/Command+Enter. Shift+Enter always adds a line.";
           readonly default: "enter";
+        };
+        readonly triggers: {
+          readonly type: "string";
+          readonly description: "JSON array of trigger definitions for HTML and declarative surfaces.";
         };
         readonly value: {
           readonly type: "string";

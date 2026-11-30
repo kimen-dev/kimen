@@ -1,0 +1,505 @@
+{
+  "component": {
+    "attributes": {
+      "breakdown-label": {
+        "default": "'Context window'",
+        "deprecatedSince": null,
+        "description": "Accessible name and title of the breakdown.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "compact-label": {
+        "default": "'Compact conversation'",
+        "deprecatedSince": null,
+        "description": "Visible label of the compaction action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "compactable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Set to offer the application a compaction request.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "free-label": {
+        "default": "'Free'",
+        "deprecatedSince": null,
+        "description": "Label of the unused capacity.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Context used'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the meter; also prefixes the trigger description.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "max": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Total token capacity of the context window.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "other-label": {
+        "default": "'Other'",
+        "deprecatedSince": null,
+        "description": "Label of used tokens not assigned to a segment.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "segments": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of labelled token counts for HTML and declarative surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "usage-label": {
+        "default": "'{percent} of {max} tokens'",
+        "deprecatedSince": null,
+        "description": "Trigger summary. {percent} and {max} are replaced with formatted counts.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "used": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Number of context tokens used.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "warn-at": {
+        "default": "0.85",
+        "deprecatedSince": null,
+        "description": "Fraction from 0 to 1 at or above which the warning appears.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "warning-label": {
+        "default": "'Almost full'",
+        "deprecatedSince": null,
+        "description": "Warning shown at the threshold.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-md-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for md icon size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-context-meter-mark-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Used capacity ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-context-meter-track-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Empty capacity track.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-context-meter-trigger-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Context trigger ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-context-meter-warning-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Threshold warning ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-context-meter-warning-mark": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Threshold ring color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-progress-linear-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the progress component for linear radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-compact-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact gap between adjacent toolbar actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between distinct actions in a horizontal group.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Interior space at the edge of an action surface or divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-standard-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard content inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Context window usage with a warning and an inspectable token breakdown.",
+    "events": {
+      "ki-compact": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests compaction of the conversation.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<void>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "bar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Decorative segmented usage track.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "breakdown": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Content of the anchored popover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "trigger": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Button with the current share.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "warning": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text shown above the configured threshold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "breakdownLabel": {
+        "default": "'Context window'",
+        "deprecatedSince": null,
+        "description": "Accessible name and title of the breakdown.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "compactLabel": {
+        "default": "'Compact conversation'",
+        "deprecatedSince": null,
+        "description": "Visible label of the compaction action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "compactable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Set to offer the application a compaction request.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "freeLabel": {
+        "default": "'Free'",
+        "deprecatedSince": null,
+        "description": "Label of the unused capacity.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Context used'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the meter; also prefixes the trigger description.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "max": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Total token capacity of the context window.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "otherLabel": {
+        "default": "'Other'",
+        "deprecatedSince": null,
+        "description": "Label of used tokens not assigned to a segment.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "segments": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Token counts by source.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiContextSegment[] | undefined"
+      },
+      "segmentsJson": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of labelled token counts for HTML and declarative surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "usageLabel": {
+        "default": "'{percent} of {max} tokens'",
+        "deprecatedSince": null,
+        "description": "Trigger summary. {percent} and {max} are replaced with formatted counts.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "used": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Number of context tokens used.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "warnAt": {
+        "default": "0.85",
+        "deprecatedSince": null,
+        "description": "Fraction from 0 to 1 at or above which the warning appears.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "warningLabel": {
+        "default": "'Almost full'",
+        "deprecatedSince": null,
+        "description": "Warning shown at the threshold.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-context-meter.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-context-meter.d.ts",
+    "symbols": {
+      "KiContextMeter": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiContextMeter extends Components.KiContextMeter, HTMLElement {\n}\nexport const KiContextMeter: {\n    prototype: KiContextMeter;\n    new (): KiContextMeter;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-context-meter.js"
+  }
+}

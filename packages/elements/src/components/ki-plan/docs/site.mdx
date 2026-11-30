@@ -1,0 +1,21 @@
+---
+title: ki-plan
+description: Show ordered assistant work and optionally request approval before it runs.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Show ordered assistant work and optionally request approval before it runs.
+
+Pass a new `steps` array when progress changes, or update individual `ki-plan-step` children. Running steps are announced politely. A proposed plan emits `ki-plan-action` for Approve, Edit and Reject. The application owns the plan state.
+
+<Demo code={`<ki-plan heading="Report" state="running"><ki-plan-step state="done">Read the runs</ki-plan-step><ki-plan-step state="running" detail="Grouping by service">Chart failures</ki-plan-step><ki-plan-step>Write the summary</ki-plan-step></ki-plan>`} />
+
+## API reference
+
+<CemApi tag="ki-plan" />
+
+## Workshop
+
+[Open ki-plan in Storybook](/storybook/?path=/docs/docs-components-ki-plan--docs)

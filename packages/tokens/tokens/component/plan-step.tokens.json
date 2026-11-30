@@ -1,0 +1,26 @@
+{
+  "ki": {
+    "plan-step": {
+      "detail-fg": {
+        "$type": "color",
+        "$value": "{ki.text.med-em}",
+        "$description": "Step detail ink."
+      },
+      "pending-border": {
+        "$type": "color",
+        "$value": "{ki.outline.control}",
+        "$description": "Pending mark outline."
+      },
+      "done-fg": {
+        "$type": "color",
+        "$value": "{ki.text.success-high-em}",
+        "$description": "Completed mark ink."
+      },
+      "failed-fg": {
+        "$type": "color",
+        "$value": "{ki.text.danger-high-em}",
+        "$description": "Failed mark ink."
+      }
+    }
+  }
+}

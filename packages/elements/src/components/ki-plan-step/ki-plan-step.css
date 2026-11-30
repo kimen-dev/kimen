@@ -1,0 +1,63 @@
+:host([hidden]) {
+  display: none;
+}
+
+:host {
+  display: block;
+  font-family: var(--ki-typography-family-body);
+}
+
+[part="step"] {
+  display: flex;
+  gap: var(--ki-spacing-action-gap);
+  padding-block: var(--ki-spacing-action-inset);
+  font-size: var(--ki-typography-size-body-1);
+  line-height: var(--ki-typography-line-height-body-1);
+}
+
+.marker {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--ki-button-md-icon-size);
+  block-size: var(--ki-button-md-icon-size);
+  color: var(--ki-plan-step-detail-fg);
+}
+
+.pending {
+  inline-size: var(--ki-button-xs-icon-size);
+  block-size: var(--ki-button-xs-icon-size);
+  border: var(--ki-outline-hairline-width) solid var(--ki-plan-step-pending-border);
+  border-radius: var(--ki-progress-linear-radius);
+}
+
+:host([state="done"]) .marker {
+  color: var(--ki-plan-step-done-fg);
+}
+
+:host([state="failed"]) .marker {
+  color: var(--ki-plan-step-failed-fg);
+}
+
+:host([state="running"]) .text {
+  font-weight: var(--ki-typography-weight-body-semibold);
+}
+
+.content {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+[part="detail"] {
+  color: var(--ki-plan-step-detail-fg);
+  font-size: var(--ki-typography-size-caption-1);
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -8764,6 +8764,302 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-checkpoint.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiCheckpoint",
+          "customElement": true,
+          "tagName": "ki-checkpoint",
+          "description": "A named conversation checkpoint with optional confirmed restoration.",
+          "whenToUse": "Offer a restore point between turns when an assistant changes files or application state.",
+          "whenNotToUse": "Represent a branch of a message or the undo stack of an editor.",
+          "catalogAction": "ki-restore",
+          "attributes": [
+            {
+              "name": "cancel-label",
+              "fieldName": "cancelLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Cancel'",
+              "description": "Visible Cancel action label."
+            },
+            {
+              "name": "checkpoint-id",
+              "fieldName": "checkpointId",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID."
+            },
+            {
+              "name": "confirmation-label",
+              "fieldName": "confirmationLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Restore this checkpoint?'",
+              "description": "Accessible name of the modal decision."
+            },
+            {
+              "name": "consequence",
+              "fieldName": "consequence",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Description of what restoration changes."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Name of the point in conversation history.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "restorable",
+              "fieldName": "restorable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the Restore action."
+            },
+            {
+              "name": "restore-label",
+              "fieldName": "restoreLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Restore'",
+              "description": "Visible Restore action label."
+            },
+            {
+              "name": "result-label",
+              "fieldName": "resultLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Application-provided restoration result, announced politely when it changes."
+            },
+            {
+              "name": "time",
+              "fieldName": "time",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Human-readable checkpoint time."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "cancelLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Cancel'",
+              "description": "Visible Cancel action label.",
+              "attribute": "cancel-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "checkpointId",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID.",
+              "attribute": "checkpoint-id",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "confirmationLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Restore this checkpoint?'",
+              "description": "Accessible name of the modal decision.",
+              "attribute": "confirmation-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "consequence",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Description of what restoration changes.",
+              "attribute": "consequence",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Name of the point in conversation history.",
+              "attribute": "label",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "restorable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the Restore action.",
+              "attribute": "restorable",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "restoreLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Restore'",
+              "description": "Visible Restore action label.",
+              "attribute": "restore-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "resultLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Application-provided restoration result, announced politely when it changes.",
+              "attribute": "result-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "time",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Human-readable checkpoint time.",
+              "attribute": "time",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-restore",
+              "type": {
+                "text": "CustomEvent<{ id: string }>"
+              },
+              "description": "Requests restoration after explicit approval. The application performs the restore."
+            }
+          ],
+          "slots": [
+            {
+              "name": "details",
+              "description": "Application-supplied descriptions of the changes restoration will undo."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "label",
+              "description": "Checkpoint text and time."
+            },
+            {
+              "name": "line",
+              "description": "Decorative rules beside the checkpoint."
+            },
+            {
+              "name": "row",
+              "description": "Checkpoint row."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-checkpoint-fg",
+              "description": "Checkpoint label ink.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-checkpoint-line-color",
+              "description": "Checkpoint rule color.",
+              "default": "var(--ki-outline-med-em)"
+            },
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-spacing-action-gap",
+              "description": "Gap between distinct actions in a horizontal group.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-spacing-action-inset",
+              "description": "Interior space at the edge of an action surface or divider.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiCheckpoint",
+          "declaration": {
+            "name": "KiCheckpoint",
+            "module": "dist/components/ki-checkpoint.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-checkpoint",
+          "declaration": {
+            "name": "KiCheckpoint",
+            "module": "dist/components/ki-checkpoint.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-chip.js",
       "declarations": [
         {
@@ -12140,6 +12436,486 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-context-meter.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiContextMeter",
+          "customElement": true,
+          "tagName": "ki-context-meter",
+          "description": "Context window usage with a warning and an inspectable token breakdown.",
+          "whenToUse": "Show the remaining capacity of a conversation and where its tokens are spent.",
+          "whenNotToUse": "Report billing, upload progress or unrelated quotas.",
+          "catalogAction": "ki-compact",
+          "attributes": [
+            {
+              "name": "breakdown-label",
+              "fieldName": "breakdownLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Context window'",
+              "description": "Accessible name and title of the breakdown."
+            },
+            {
+              "name": "compact-label",
+              "fieldName": "compactLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Compact conversation'",
+              "description": "Visible label of the compaction action."
+            },
+            {
+              "name": "compactable",
+              "fieldName": "compactable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Set to offer the application a compaction request."
+            },
+            {
+              "name": "free-label",
+              "fieldName": "freeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Free'",
+              "description": "Label of the unused capacity."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Context used'",
+              "description": "Accessible name of the meter; also prefixes the trigger description."
+            },
+            {
+              "name": "max",
+              "fieldName": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Total token capacity of the context window.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "other-label",
+              "fieldName": "otherLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Other'",
+              "description": "Label of used tokens not assigned to a segment."
+            },
+            {
+              "name": "segments",
+              "fieldName": "segmentsJson",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "JSON array of labelled token counts for HTML and declarative surfaces."
+            },
+            {
+              "name": "usage-label",
+              "fieldName": "usageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{percent} of {max} tokens'",
+              "description": "Trigger summary. {percent} and {max} are replaced with formatted counts."
+            },
+            {
+              "name": "used",
+              "fieldName": "used",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Number of context tokens used.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "warn-at",
+              "fieldName": "warnAt",
+              "type": {
+                "text": "number"
+              },
+              "default": "0.85",
+              "description": "Fraction from 0 to 1 at or above which the warning appears."
+            },
+            {
+              "name": "warning-label",
+              "fieldName": "warningLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Almost full'",
+              "description": "Warning shown at the threshold."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "breakdownLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Context window'",
+              "description": "Accessible name and title of the breakdown.",
+              "attribute": "breakdown-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "compactLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Compact conversation'",
+              "description": "Visible label of the compaction action.",
+              "attribute": "compact-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "compactable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Set to offer the application a compaction request.",
+              "attribute": "compactable",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "freeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Free'",
+              "description": "Label of the unused capacity.",
+              "attribute": "free-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Context used'",
+              "description": "Accessible name of the meter; also prefixes the trigger description.",
+              "attribute": "label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Total token capacity of the context window.",
+              "attribute": "max",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "otherLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Other'",
+              "description": "Label of used tokens not assigned to a segment.",
+              "attribute": "other-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "segments",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiContextSegment[] | undefined"
+              },
+              "description": "Token counts by source.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "segmentsJson",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "JSON array of labelled token counts for HTML and declarative surfaces.",
+              "attribute": "segments",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "usageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{percent} of {max} tokens'",
+              "description": "Trigger summary. {percent} and {max} are replaced with formatted counts.",
+              "attribute": "usage-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "used",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Number of context tokens used.",
+              "attribute": "used",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "warnAt",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0.85",
+              "description": "Fraction from 0 to 1 at or above which the warning appears.",
+              "attribute": "warn-at",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "warningLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Almost full'",
+              "description": "Warning shown at the threshold.",
+              "attribute": "warning-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-compact",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Requests compaction of the conversation."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "bar",
+              "description": "Decorative segmented usage track."
+            },
+            {
+              "name": "breakdown",
+              "description": "Content of the anchored popover."
+            },
+            {
+              "name": "trigger",
+              "description": "Button with the current share."
+            },
+            {
+              "name": "warning",
+              "description": "Text shown above the configured threshold."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-md-icon-size",
+              "description": "dimension used by the button component for md icon size.",
+              "default": "var(--ki-space-4xl)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-active-bg",
+              "description": "Fill of a pressed quaternary neutral button.",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-hover-bg",
+              "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-button-sm-font-size",
+              "description": "dimension used by the button component for sm font size.",
+              "default": "var(--ki-typography-size-body-1)"
+            },
+            {
+              "name": "--ki-button-sm-height",
+              "description": "dimension used by the button component for sm height.",
+              "default": "var(--ki-space-10xl)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-context-meter-mark-color",
+              "description": "Used capacity ring.",
+              "default": "var(--ki-surface-primary-med-em)"
+            },
+            {
+              "name": "--ki-context-meter-track-color",
+              "description": "Empty capacity track.",
+              "default": "var(--ki-progress-track-color)"
+            },
+            {
+              "name": "--ki-context-meter-trigger-fg",
+              "description": "Context trigger ink.",
+              "default": "var(--ki-button-quaternary-neutral-rest-fg)"
+            },
+            {
+              "name": "--ki-context-meter-warning-fg",
+              "description": "Threshold warning ink.",
+              "default": "var(--ki-text-warning-high-em)"
+            },
+            {
+              "name": "--ki-context-meter-warning-mark",
+              "description": "Threshold ring color.",
+              "default": "var(--ki-surface-warning-high-em)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-progress-linear-radius",
+              "description": "dimension used by the progress component for linear radius.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-spacing-action-compact-gap",
+              "description": "Compact gap between adjacent toolbar actions.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-spacing-action-gap",
+              "description": "Gap between distinct actions in a horizontal group.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-spacing-action-inset",
+              "description": "Interior space at the edge of an action surface or divider.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-spacing-standard-inset",
+              "description": "Standard content inset.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiContextMeter",
+          "declaration": {
+            "name": "KiContextMeter",
+            "module": "dist/components/ki-context-meter.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-context-meter",
+          "declaration": {
+            "name": "KiContextMeter",
+            "module": "dist/components/ki-context-meter.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-conversation.js",
       "declarations": [
         {
@@ -12303,6 +13079,692 @@
           "declaration": {
             "name": "KiConversation",
             "module": "dist/components/ki-conversation.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-conversation-list.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiConversationList",
+          "customElement": true,
+          "tagName": "ki-conversation-list",
+          "description": "Searchable, date-grouped conversation history with item management.",
+          "whenToUse": "Let people find and reopen previous assistant conversations.",
+          "whenNotToUse": "Display messages in a conversation or app-wide destinations.",
+          "catalogAction": "ki-open-conversation",
+          "attributes": [
+            {
+              "name": "cancel-label",
+              "fieldName": "cancelLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Cancel'",
+              "description": "Visible cancel action label."
+            },
+            {
+              "name": "confirm-delete-label",
+              "fieldName": "confirmDeleteLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete this conversation?'",
+              "description": "Accessible delete confirmation title."
+            },
+            {
+              "name": "current",
+              "fieldName": "current",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of the open conversation."
+            },
+            {
+              "name": "delete-label",
+              "fieldName": "deleteLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete'",
+              "description": "Visible delete action label."
+            },
+            {
+              "name": "empty-label",
+              "fieldName": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No conversations'",
+              "description": "Text when no conversations match the current search."
+            },
+            {
+              "name": "items",
+              "fieldName": "itemsJson",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "JSON array of conversations for HTML and declarative surfaces."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Chats'",
+              "description": "Landmark name and visible heading."
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Date label locale."
+            },
+            {
+              "name": "name-label",
+              "fieldName": "nameLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Chat name'",
+              "description": "Name and placeholder for the inline title editor."
+            },
+            {
+              "name": "new-label",
+              "fieldName": "newLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'New chat'",
+              "description": "Name of the new conversation control."
+            },
+            {
+              "name": "options-label",
+              "fieldName": "optionsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Options for'",
+              "description": "Prefix of the options control name, followed by the conversation title."
+            },
+            {
+              "name": "pin-label",
+              "fieldName": "pinLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pin'",
+              "description": "Visible pin action label."
+            },
+            {
+              "name": "pinned-label",
+              "fieldName": "pinnedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pinned'",
+              "description": "Caption for pinned conversations."
+            },
+            {
+              "name": "recent-label",
+              "fieldName": "recentLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous 7 days'",
+              "description": "Caption for the other conversations from the last seven days."
+            },
+            {
+              "name": "rename-label",
+              "fieldName": "renameLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Rename'",
+              "description": "Visible rename action label."
+            },
+            {
+              "name": "running-label",
+              "fieldName": "runningLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Agent working'",
+              "description": "Accessible label of an in-progress conversation."
+            },
+            {
+              "name": "search-label",
+              "fieldName": "searchLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search chats'",
+              "description": "Search field name and placeholder."
+            },
+            {
+              "name": "searchable",
+              "fieldName": "searchable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Include a search field that filters conversation titles."
+            },
+            {
+              "name": "today-label",
+              "fieldName": "todayLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Today'",
+              "description": "Caption for conversations updated today."
+            },
+            {
+              "name": "unpin-label",
+              "fieldName": "unpinLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unpin'",
+              "description": "Visible unpin action label."
+            },
+            {
+              "name": "yesterday-label",
+              "fieldName": "yesterdayLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Yesterday'",
+              "description": "Caption for conversations updated yesterday."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "cancelLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Cancel'",
+              "description": "Visible cancel action label.",
+              "attribute": "cancel-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "confirmDeleteLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete this conversation?'",
+              "description": "Accessible delete confirmation title.",
+              "attribute": "confirm-delete-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of the open conversation.",
+              "attribute": "current",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "deleteLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Delete'",
+              "description": "Visible delete action label.",
+              "attribute": "delete-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No conversations'",
+              "description": "Text when no conversations match the current search.",
+              "attribute": "empty-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiConversationHistoryItem[] | undefined"
+              },
+              "description": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "itemsJson",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "JSON array of conversations for HTML and declarative surfaces.",
+              "attribute": "items",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Chats'",
+              "description": "Landmark name and visible heading.",
+              "attribute": "label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Date label locale.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nameLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Chat name'",
+              "description": "Name and placeholder for the inline title editor.",
+              "attribute": "name-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "newLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'New chat'",
+              "description": "Name of the new conversation control.",
+              "attribute": "new-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "optionsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Options for'",
+              "description": "Prefix of the options control name, followed by the conversation title.",
+              "attribute": "options-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pinLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pin'",
+              "description": "Visible pin action label.",
+              "attribute": "pin-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pinnedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pinned'",
+              "description": "Caption for pinned conversations.",
+              "attribute": "pinned-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "recentLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous 7 days'",
+              "description": "Caption for the other conversations from the last seven days.",
+              "attribute": "recent-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "renameLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Rename'",
+              "description": "Visible rename action label.",
+              "attribute": "rename-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "runningLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Agent working'",
+              "description": "Accessible label of an in-progress conversation.",
+              "attribute": "running-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "searchLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search chats'",
+              "description": "Search field name and placeholder.",
+              "attribute": "search-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "searchable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Include a search field that filters conversation titles.",
+              "attribute": "searchable",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "todayLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Today'",
+              "description": "Caption for conversations updated today.",
+              "attribute": "today-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "unpinLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unpin'",
+              "description": "Visible unpin action label.",
+              "attribute": "unpin-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "yesterdayLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Yesterday'",
+              "description": "Caption for conversations updated yesterday.",
+              "attribute": "yesterday-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-delete",
+              "type": {
+                "text": "CustomEvent<{ id: string }>"
+              },
+              "description": "Requests deletion after approval."
+            },
+            {
+              "name": "ki-new-conversation",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Requests a new conversation."
+            },
+            {
+              "name": "ki-open-conversation",
+              "type": {
+                "text": "CustomEvent<{ id: string }>"
+              },
+              "description": "Requests to open a conversation."
+            },
+            {
+              "name": "ki-pin",
+              "type": {
+                "text": "CustomEvent<{ id: string; pinned: boolean }>"
+              },
+              "description": "Requests a change to the conversation's pinned state."
+            },
+            {
+              "name": "ki-rename",
+              "type": {
+                "text": "CustomEvent<{ id: string; title: string }>"
+              },
+              "description": "Requests a new title for an existing conversation."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "actions",
+              "description": "The head of the history."
+            },
+            {
+              "name": "group-label",
+              "description": "A calendar group caption."
+            },
+            {
+              "name": "history",
+              "description": "The navigation enclosure."
+            },
+            {
+              "name": "row",
+              "description": "A history row."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-sm-height",
+              "description": "dimension used by the button component for sm height.",
+              "default": "var(--ki-space-10xl)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-conversation-list-bg",
+              "description": "History surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-conversation-list-border",
+              "description": "History outline.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-conversation-list-fg",
+              "description": "History ink.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-conversation-list-radius",
+              "description": "History corner.",
+              "default": "var(--ki-card-radius)"
+            },
+            {
+              "name": "--ki-conversation-list-row-current-bg",
+              "description": "Current row fill.",
+              "default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-conversation-list-row-current-fg",
+              "description": "Current row ink.",
+              "default": "var(--ki-text-primary-on-primary-light)"
+            },
+            {
+              "name": "--ki-conversation-list-row-hover-bg",
+              "description": "Hovered row fill.",
+              "default": "var(--ki-surface-hover-overlay)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-spacing-action-compact-gap",
+              "description": "Compact gap between adjacent toolbar actions.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-spacing-action-gap",
+              "description": "Gap between distinct actions in a horizontal group.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-spacing-action-inset",
+              "description": "Interior space at the edge of an action surface or divider.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-spacing-standard-inset",
+              "description": "Standard content inset.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-letter-spacing-spaced-out",
+              "description": "Expanded letter spacing for overlines (0.02em).",
+              "default": "var(--ki-font-letter-spacing-spaced-out)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiConversationList",
+          "declaration": {
+            "name": "KiConversationList",
+            "module": "dist/components/ki-conversation-list.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-conversation-list",
+          "declaration": {
+            "name": "KiConversationList",
+            "module": "dist/components/ki-conversation-list.js"
           }
         }
       ]
@@ -18718,6 +20180,425 @@
           "declaration": {
             "name": "KiFeatureIcon",
             "module": "dist/components/ki-feature-icon.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-file-card.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiFileCard",
+          "customElement": true,
+          "tagName": "ki-file-card",
+          "description": "A compact attachment with file identity, upload state and an optional action.",
+          "whenToUse": "Show an attached file in a composer or a generated file in a message.",
+          "whenNotToUse": "Pick or validate uploads with ki-file-upload or preview document content.",
+          "catalogAction": "ki-file-action",
+          "attributes": [
+            {
+              "name": "action",
+              "fieldName": "action",
+              "type": {
+                "text": "\"download\" | \"none\" | \"remove\""
+              },
+              "default": "'none'",
+              "description": "Which action the card offers."
+            },
+            {
+              "name": "download-label",
+              "fieldName": "downloadLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Download'",
+              "description": "Accessible download action, followed by the name."
+            },
+            {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Upload failed'",
+              "description": "Visible and announced upload failure."
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting byte counts and percentages."
+            },
+            {
+              "name": "name",
+              "fieldName": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The original file name.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "progress",
+              "fieldName": "progress",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Upload percentage from 0 to 100. Omit for indeterminate progress."
+            },
+            {
+              "name": "remove-label",
+              "fieldName": "removeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Remove'",
+              "description": "Accessible remove action, followed by the name."
+            },
+            {
+              "name": "size",
+              "fieldName": "size",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Size in bytes."
+            },
+            {
+              "name": "state",
+              "fieldName": "state",
+              "type": {
+                "text": "\"error\" | \"ready\" | \"uploading\""
+              },
+              "default": "'ready'",
+              "description": "Upload state, controlled by the application."
+            },
+            {
+              "name": "thumbnail",
+              "fieldName": "thumbnail",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional HTTP(S) or relative thumbnail URL.",
+              "format": "url"
+            },
+            {
+              "name": "type",
+              "fieldName": "type",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "File type or MIME type, displayed alongside size."
+            },
+            {
+              "name": "uploading-label",
+              "fieldName": "uploadingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Uploading'",
+              "description": "Visible upload status and prefix of the named progress indicator."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "action",
+              "privacy": "public",
+              "type": {
+                "text": "\"download\" | \"none\" | \"remove\""
+              },
+              "default": "'none'",
+              "description": "Which action the card offers.",
+              "attribute": "action",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "downloadLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Download'",
+              "description": "Accessible download action, followed by the name.",
+              "attribute": "download-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Upload failed'",
+              "description": "Visible and announced upload failure.",
+              "attribute": "error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting byte counts and percentages.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The original file name.",
+              "attribute": "name",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "progress",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Upload percentage from 0 to 100. Omit for indeterminate progress.",
+              "attribute": "progress",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "removeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Remove'",
+              "description": "Accessible remove action, followed by the name.",
+              "attribute": "remove-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Size in bytes.",
+              "attribute": "size",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "state",
+              "privacy": "public",
+              "type": {
+                "text": "\"error\" | \"ready\" | \"uploading\""
+              },
+              "default": "'ready'",
+              "description": "Upload state, controlled by the application.",
+              "attribute": "state",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "thumbnail",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional HTTP(S) or relative thumbnail URL.",
+              "attribute": "thumbnail",
+              "reflects": false,
+              "format": "url"
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "File type or MIME type, displayed alongside size.",
+              "attribute": "type",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "uploadingLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Uploading'",
+              "description": "Visible upload status and prefix of the named progress indicator.",
+              "attribute": "uploading-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-file-action",
+              "type": {
+                "text": "CustomEvent<KiFileCardActionDetail>"
+              },
+              "description": "Reports a remove or download request. The application performs it."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "card",
+              "description": "Attachment enclosure."
+            },
+            {
+              "name": "icon",
+              "description": "File-type tile or thumbnail."
+            },
+            {
+              "name": "name",
+              "description": "File name."
+            },
+            {
+              "name": "status",
+              "description": "Upload and error announcement."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-sm-height",
+              "description": "dimension used by the button component for sm height.",
+              "default": "var(--ki-space-10xl)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-file-card-bg",
+              "description": "Attachment surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-file-card-border",
+              "description": "Attachment outline.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-file-card-error-border",
+              "description": "Failed upload outline.",
+              "default": "var(--ki-outline-danger-med-em)"
+            },
+            {
+              "name": "--ki-file-card-error-fg",
+              "description": "Failed upload ink.",
+              "default": "var(--ki-text-danger-high-em)"
+            },
+            {
+              "name": "--ki-file-card-fg",
+              "description": "Attachment ink.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-file-card-radius",
+              "description": "Attachment corner.",
+              "default": "var(--ki-radius-component-lg)"
+            },
+            {
+              "name": "--ki-file-card-tile-bg",
+              "description": "File tile surface.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-file-card-tile-fg",
+              "description": "File type glyph.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-spacing-action-compact-gap",
+              "description": "Compact gap between adjacent toolbar actions.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-spacing-action-gap",
+              "description": "Gap between distinct actions in a horizontal group.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-spacing-action-inset",
+              "description": "Interior space at the edge of an action surface or divider.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-spacing-standard-inset",
+              "description": "Standard content inset.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiFileCard",
+          "declaration": {
+            "name": "KiFileCard",
+            "module": "dist/components/ki-file-card.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-file-card",
+          "declaration": {
+            "name": "KiFileCard",
+            "module": "dist/components/ki-file-card.js"
           }
         }
       ]
@@ -29687,6 +31568,686 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-plan.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiPlan",
+          "customElement": true,
+          "tagName": "ki-plan",
+          "description": "An ordered plan with step progress, polite updates and proposal actions.",
+          "whenToUse": "Show planned and active assistant work and optionally ask for approval.",
+          "whenNotToUse": "Expose private reasoning, a single tool call, or navigation through a wizard.",
+          "catalogAction": "ki-plan-action",
+          "attributes": [
+            {
+              "name": "approval-label",
+              "fieldName": "approvalLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Needs approval'",
+              "description": "Text shown when the plan needs approval."
+            },
+            {
+              "name": "approve-label",
+              "fieldName": "approveLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Approve {plan}'",
+              "description": "Approve control. {plan} is replaced with the plan name when present."
+            },
+            {
+              "name": "count-label",
+              "fieldName": "countLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{done} of {total} done'",
+              "description": "Visible progress summary. {done} and {total} represent step counts."
+            },
+            {
+              "name": "edit-label",
+              "fieldName": "editLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Edit {plan}'",
+              "description": "Edit control. {plan} is replaced with the plan name when present."
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Plan'",
+              "description": "Visible and accessible plan name."
+            },
+            {
+              "name": "progress-label",
+              "fieldName": "progressLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Plan progress'",
+              "description": "Name of the progress indicator."
+            },
+            {
+              "name": "reject-label",
+              "fieldName": "rejectLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reject {plan}'",
+              "description": "Reject control. {plan} is replaced with the plan name when present."
+            },
+            {
+              "name": "running-label",
+              "fieldName": "runningLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Running: {step}'",
+              "description": "Live update pattern. {step} is replaced with the active step text."
+            },
+            {
+              "name": "state",
+              "fieldName": "state",
+              "type": {
+                "text": "\"done\" | \"proposed\" | \"running\""
+              },
+              "default": "'running'",
+              "description": "Proposed plans show the decision controls."
+            },
+            {
+              "name": "steps",
+              "fieldName": "stepsJson",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "JSON array of ordered steps for HTML and declarative surfaces."
+            },
+            {
+              "name": "updates-label",
+              "fieldName": "updatesLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Plan updates'",
+              "description": "Accessible name of the live status."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "approvalLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Needs approval'",
+              "description": "Text shown when the plan needs approval.",
+              "attribute": "approval-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "approveLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Approve {plan}'",
+              "description": "Approve control. {plan} is replaced with the plan name when present.",
+              "attribute": "approve-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "countLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{done} of {total} done'",
+              "description": "Visible progress summary. {done} and {total} represent step counts.",
+              "attribute": "count-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "editLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Edit {plan}'",
+              "description": "Edit control. {plan} is replaced with the plan name when present.",
+              "attribute": "edit-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Plan'",
+              "description": "Visible and accessible plan name.",
+              "attribute": "heading",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "progressLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Plan progress'",
+              "description": "Name of the progress indicator.",
+              "attribute": "progress-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "rejectLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reject {plan}'",
+              "description": "Reject control. {plan} is replaced with the plan name when present.",
+              "attribute": "reject-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "runningLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Running: {step}'",
+              "description": "Live update pattern. {step} is replaced with the active step text.",
+              "attribute": "running-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "state",
+              "privacy": "public",
+              "type": {
+                "text": "\"done\" | \"proposed\" | \"running\""
+              },
+              "default": "'running'",
+              "description": "Proposed plans show the decision controls.",
+              "attribute": "state",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "steps",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiPlanStepData[] | undefined"
+              },
+              "description": "Steps to render in order. When omitted, supply ki-plan-step children.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepsJson",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "JSON array of ordered steps for HTML and declarative surfaces.",
+              "attribute": "steps",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "updatesLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Plan updates'",
+              "description": "Accessible name of the live status.",
+              "attribute": "updates-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-plan-action",
+              "type": {
+                "text": "CustomEvent<{ action: KiPlanAction; heading: string }>"
+              },
+              "description": "Requests an approval, edit or rejection of the proposed plan."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Ordered ki-plan-step children. The steps property takes precedence."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "actions",
+              "description": "Proposal controls."
+            },
+            {
+              "name": "card",
+              "description": "The plan enclosure."
+            },
+            {
+              "name": "status",
+              "description": "Polite announcement of running steps."
+            },
+            {
+              "name": "steps",
+              "description": "Ordered list of planned work."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-plan-bg",
+              "description": "Plan surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-plan-border",
+              "description": "Plan outline.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-plan-fg",
+              "description": "Plan ink.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-plan-radius",
+              "description": "Plan corner.",
+              "default": "var(--ki-card-radius)"
+            },
+            {
+              "name": "--ki-spacing-action-gap",
+              "description": "Gap between distinct actions in a horizontal group.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-spacing-action-inset",
+              "description": "Interior space at the edge of an action surface or divider.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-spacing-standard-inset",
+              "description": "Standard content inset.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiPlan",
+          "declaration": {
+            "name": "KiPlan",
+            "module": "dist/components/ki-plan.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-plan",
+          "declaration": {
+            "name": "KiPlan",
+            "module": "dist/components/ki-plan.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-plan-step.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiPlanStep",
+          "customElement": true,
+          "tagName": "ki-plan-step",
+          "description": "One named step in a plan, with an explicit execution status and optional detail.",
+          "whenToUse": "Compose the children of ki-plan as authored HTML.",
+          "whenNotToUse": "Show a workflow navigation destination or the step of a form wizard.",
+          "attributes": [
+            {
+              "name": "detail",
+              "fieldName": "detail",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Secondary step information."
+            },
+            {
+              "name": "done-label",
+              "fieldName": "doneLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Done'",
+              "description": "Localized completed status."
+            },
+            {
+              "name": "failed-label",
+              "fieldName": "failedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Failed'",
+              "description": "Localized failed status."
+            },
+            {
+              "name": "pending-label",
+              "fieldName": "pendingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'To do'",
+              "description": "Localized pending status."
+            },
+            {
+              "name": "running-label",
+              "fieldName": "runningLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Running'",
+              "description": "Localized active status."
+            },
+            {
+              "name": "skipped-label",
+              "fieldName": "skippedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Skipped'",
+              "description": "Localized skipped status."
+            },
+            {
+              "name": "state",
+              "fieldName": "state",
+              "type": {
+                "text": "\"done\" | \"failed\" | \"pending\" | \"running\" | \"skipped\" | \"todo\""
+              },
+              "default": "'pending'",
+              "description": "Step execution state. Todo is an alias of pending."
+            },
+            {
+              "name": "text",
+              "fieldName": "text",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Step text. Authored HTML may also provide it in the default slot.",
+              "required": true,
+              "catalogRequired": true
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "detail",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Secondary step information.",
+              "attribute": "detail",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "doneLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Done'",
+              "description": "Localized completed status.",
+              "attribute": "done-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "failedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Failed'",
+              "description": "Localized failed status.",
+              "attribute": "failed-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pendingLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'To do'",
+              "description": "Localized pending status.",
+              "attribute": "pending-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "runningLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Running'",
+              "description": "Localized active status.",
+              "attribute": "running-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "skippedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Skipped'",
+              "description": "Localized skipped status.",
+              "attribute": "skipped-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "state",
+              "privacy": "public",
+              "type": {
+                "text": "\"done\" | \"failed\" | \"pending\" | \"running\" | \"skipped\" | \"todo\""
+              },
+              "default": "'pending'",
+              "description": "Step execution state. Todo is an alias of pending.",
+              "attribute": "state",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Step text. Authored HTML may also provide it in the default slot.",
+              "attribute": "text",
+              "reflects": true,
+              "required": true
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Step text, used when the text property is empty."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "detail",
+              "description": "The optional secondary text."
+            },
+            {
+              "name": "status",
+              "description": "Assistive text naming the step state."
+            },
+            {
+              "name": "step",
+              "description": "The step row."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-md-icon-size",
+              "description": "dimension used by the button component for md icon size.",
+              "default": "var(--ki-space-4xl)"
+            },
+            {
+              "name": "--ki-button-xs-icon-size",
+              "description": "Icon size at size xs (14px).",
+              "default": "var(--ki-space-2xl)"
+            },
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-plan-step-detail-fg",
+              "description": "Step detail ink.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-plan-step-done-fg",
+              "description": "Completed mark ink.",
+              "default": "var(--ki-text-success-high-em)"
+            },
+            {
+              "name": "--ki-plan-step-failed-fg",
+              "description": "Failed mark ink.",
+              "default": "var(--ki-text-danger-high-em)"
+            },
+            {
+              "name": "--ki-plan-step-pending-border",
+              "description": "Pending mark outline.",
+              "default": "var(--ki-outline-control)"
+            },
+            {
+              "name": "--ki-progress-linear-radius",
+              "description": "dimension used by the progress component for linear radius.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-spacing-action-gap",
+              "description": "Gap between distinct actions in a horizontal group.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-spacing-action-inset",
+              "description": "Interior space at the edge of an action surface or divider.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiPlanStep",
+          "declaration": {
+            "name": "KiPlanStep",
+            "module": "dist/components/ki-plan-step.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-plan-step",
+          "declaration": {
+            "name": "KiPlanStep",
+            "module": "dist/components/ki-plan-step.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-popover.js",
       "declarations": [
         {
@@ -30340,6 +32901,15 @@
               "description": "Accessible name of the attachment list."
             },
             {
+              "name": "command-label",
+              "fieldName": "commandLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Command'",
+              "description": "Name of the default / suggestion list."
+            },
+            {
               "name": "disabled",
               "fieldName": "disabled",
               "type": {
@@ -30399,6 +32969,42 @@
                 "text": "number | undefined"
               },
               "description": "Maximum attachment size in bytes per file. Omit for no size limit."
+            },
+            {
+              "name": "mention-added-label",
+              "fieldName": "mentionAddedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Inserted {label}'",
+              "description": "Polite insertion announcement. {label} is replaced with the inserted mention."
+            },
+            {
+              "name": "mention-keys-label",
+              "fieldName": "mentionKeysLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'↑ ↓ to navigate · Enter to insert · Esc to close'",
+              "description": "Instruction below the suggestion list."
+            },
+            {
+              "name": "mention-label",
+              "fieldName": "mentionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Mention'",
+              "description": "Name of the default @ suggestion list."
+            },
+            {
+              "name": "mention-removed-label",
+              "fieldName": "mentionRemovedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Removed {label}'",
+              "description": "Polite removal announcement. {label} is replaced with the removed mention."
             },
             {
               "name": "name",
@@ -30462,6 +33068,14 @@
               "description": "Send with Enter or with Control/Command+Enter. Shift+Enter always adds a line."
             },
             {
+              "name": "triggers",
+              "fieldName": "triggersJson",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "JSON array of trigger definitions for HTML and declarative surfaces."
+            },
+            {
               "name": "value",
               "fieldName": "value",
               "type": {
@@ -30515,6 +33129,18 @@
               "default": "'Attachments'",
               "description": "Accessible name of the attachment list.",
               "attribute": "attachments-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "commandLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Command'",
+              "description": "Name of the default / suggestion list.",
+              "attribute": "command-label",
               "reflects": false
             },
             {
@@ -30601,6 +33227,54 @@
             },
             {
               "kind": "field",
+              "name": "mentionAddedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Inserted {label}'",
+              "description": "Polite insertion announcement. {label} is replaced with the inserted mention.",
+              "attribute": "mention-added-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "mentionKeysLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'↑ ↓ to navigate · Enter to insert · Esc to close'",
+              "description": "Instruction below the suggestion list.",
+              "attribute": "mention-keys-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "mentionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Mention'",
+              "description": "Name of the default @ suggestion list.",
+              "attribute": "mention-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "mentionRemovedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Removed {label}'",
+              "description": "Polite removal announcement. {label} is replaced with the removed mention.",
+              "attribute": "mention-removed-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "name",
               "privacy": "public",
               "type": {
@@ -30683,6 +33357,27 @@
             },
             {
               "kind": "field",
+              "name": "triggers",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiPromptMentionTrigger[] | undefined"
+              },
+              "description": "Mention triggers. Omit for @ and /, or set an empty array to disable suggestions.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "triggersJson",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "JSON array of trigger definitions for HTML and declarative surfaces.",
+              "attribute": "triggers",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "value",
               "privacy": "public",
               "type": {
@@ -30719,7 +33414,14 @@
               "type": {
                 "text": "CustomEvent<KiPromptInputSubmitDetail>"
               },
-              "description": "Requests a send with original text and a snapshot of accepted local files."
+              "description": "Requests a send with text, accepted files and any inserted tokens."
+            },
+            {
+              "name": "ki-suggest",
+              "type": {
+                "text": "CustomEvent<KiPromptSuggestDetail>"
+              },
+              "description": "Requests host suggestions at the current caret. Call detail.respond with the matches."
             }
           ],
           "slots": [
@@ -30766,8 +33468,20 @@
               "description": "The native Stop button, visible while streaming."
             },
             {
+              "name": "suggestion",
+              "description": "One mention choice."
+            },
+            {
+              "name": "suggestions",
+              "description": "Anchored listbox of matching mentions and commands."
+            },
+            {
               "name": "textarea",
               "description": "The native growing text control."
+            },
+            {
+              "name": "token",
+              "description": "The highlighted span marking a mention in the draft."
             },
             {
               "name": "tools",
@@ -30849,6 +33563,22 @@
               "material3Default": "var(--ki-radius-round)"
             },
             {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-combobox-option-active-bg",
+              "description": "Fill for the active option.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-combobox-option-active-fg",
+              "description": "Text on the active option.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
               "name": "--ki-control-size-sm",
               "description": "Small control track height, 32 CSS px at the default root size.",
               "default": "var(--ki-space-10xl)"
@@ -30888,6 +33618,61 @@
               "name": "--ki-icon-button-sm-icon-size",
               "description": "Icon size at size sm (18px).",
               "default": "var(--ki-space-4xl)"
+            },
+            {
+              "name": "--ki-menu-bg",
+              "description": "Base fill of the popup surface.",
+              "default": "var(--ki-surface-raised)"
+            },
+            {
+              "name": "--ki-menu-border",
+              "description": "Popup edge and the filter divider.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-menu-border-width",
+              "description": "Thickness of menu border and dividers.",
+              "default": "var(--ki-menu-layout-edge-width)"
+            },
+            {
+              "name": "--ki-menu-fg",
+              "description": "Text over the popup surface.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-menu-item-height",
+              "description": "Default action row minimum height.",
+              "default": "var(--ki-menu-layout-row-min)"
+            },
+            {
+              "name": "--ki-menu-item-radius",
+              "description": "Action row corner radius.",
+              "default": "var(--ki-menu-layout-row-radius)"
+            },
+            {
+              "name": "--ki-menu-padding",
+              "description": "Space inside the popup.",
+              "default": "var(--ki-menu-layout-surface-padding)"
+            },
+            {
+              "name": "--ki-menu-radius",
+              "description": "Popup corner radius.",
+              "default": "var(--ki-menu-layout-surface-radius)"
+            },
+            {
+              "name": "--ki-menu-shadow",
+              "description": "Popup elevation shadow.",
+              "default": "var(--ki-elevation-e3)"
+            },
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-popover-max-width",
+              "description": "Maximum inline size of a small anchored surface.",
+              "default": "var(--ki-anchored-surface-max-width)"
             },
             {
               "name": "--ki-prompt-input-action-gap",
@@ -30991,6 +33776,37 @@
               "material3Default": "var(--ki-radius-big-component-xs)"
             },
             {
+              "name": "--ki-prompt-input-token-bg",
+              "description": "Fill behind an inserted mention.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-prompt-input-token-outline",
+              "description": "Outline of an inserted command.",
+              "default": "var(--ki-outline-control)"
+            },
+            {
+              "name": "--ki-spacing-action-gap",
+              "description": "Gap between distinct actions in a horizontal group.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-spacing-action-inset",
+              "description": "Interior space at the edge of an action surface or divider.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-spacing-floating-surface-max-block",
+              "description": "Maximum block size of a compact floating surface before it scrolls.",
+              "default": "var(--ki-size-surface-xs)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
@@ -31006,14 +33822,29 @@
               "default": "var(--ki-font-line-height-caption-2)"
             },
             {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
               "name": "--ki-typography-size-body-2",
               "description": "semantic dimension for typography size body 2.",
               "default": "var(--ki-font-size-body-2)"
             },
             {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
               "name": "--ki-typography-size-caption-2",
               "description": "semantic dimension for typography size caption 2.",
               "default": "var(--ki-font-size-caption-2)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
             }
           ]
         }

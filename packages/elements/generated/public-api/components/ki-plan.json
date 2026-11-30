@@ -1,0 +1,388 @@
+{
+  "component": {
+    "attributes": {
+      "approval-label": {
+        "default": "'Needs approval'",
+        "deprecatedSince": null,
+        "description": "Text shown when the plan needs approval.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "approve-label": {
+        "default": "'Approve {plan}'",
+        "deprecatedSince": null,
+        "description": "Approve control. {plan} is replaced with the plan name when present.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "count-label": {
+        "default": "'{done} of {total} done'",
+        "deprecatedSince": null,
+        "description": "Visible progress summary. {done} and {total} represent step counts.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "edit-label": {
+        "default": "'Edit {plan}'",
+        "deprecatedSince": null,
+        "description": "Edit control. {plan} is replaced with the plan name when present.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "'Plan'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible plan name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "progress-label": {
+        "default": "'Plan progress'",
+        "deprecatedSince": null,
+        "description": "Name of the progress indicator.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "reject-label": {
+        "default": "'Reject {plan}'",
+        "deprecatedSince": null,
+        "description": "Reject control. {plan} is replaced with the plan name when present.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "running-label": {
+        "default": "'Running: {step}'",
+        "deprecatedSince": null,
+        "description": "Live update pattern. {step} is replaced with the active step text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "state": {
+        "default": "'running'",
+        "deprecatedSince": null,
+        "description": "Proposed plans show the decision controls.",
+        "replacement": null,
+        "required": false,
+        "type": "\"done\" | \"proposed\" | \"running\""
+      },
+      "steps": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of ordered steps for HTML and declarative surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "updates-label": {
+        "default": "'Plan updates'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the live status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plan surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plan outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plan ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plan corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between distinct actions in a horizontal group.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Interior space at the edge of an action surface or divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-standard-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard content inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An ordered plan with step progress, polite updates and proposal actions.",
+    "events": {
+      "ki-plan-action": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests an approval, edit or rejection of the proposed plan.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ action: KiPlanAction; heading: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Proposal controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "card": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The plan enclosure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Polite announcement of running steps.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "steps": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ordered list of planned work.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "approvalLabel": {
+        "default": "'Needs approval'",
+        "deprecatedSince": null,
+        "description": "Text shown when the plan needs approval.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "approveLabel": {
+        "default": "'Approve {plan}'",
+        "deprecatedSince": null,
+        "description": "Approve control. {plan} is replaced with the plan name when present.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "countLabel": {
+        "default": "'{done} of {total} done'",
+        "deprecatedSince": null,
+        "description": "Visible progress summary. {done} and {total} represent step counts.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "editLabel": {
+        "default": "'Edit {plan}'",
+        "deprecatedSince": null,
+        "description": "Edit control. {plan} is replaced with the plan name when present.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "'Plan'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible plan name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "progressLabel": {
+        "default": "'Plan progress'",
+        "deprecatedSince": null,
+        "description": "Name of the progress indicator.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rejectLabel": {
+        "default": "'Reject {plan}'",
+        "deprecatedSince": null,
+        "description": "Reject control. {plan} is replaced with the plan name when present.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "runningLabel": {
+        "default": "'Running: {step}'",
+        "deprecatedSince": null,
+        "description": "Live update pattern. {step} is replaced with the active step text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "state": {
+        "default": "'running'",
+        "deprecatedSince": null,
+        "description": "Proposed plans show the decision controls.",
+        "replacement": null,
+        "required": false,
+        "type": "\"done\" | \"proposed\" | \"running\""
+      },
+      "steps": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Steps to render in order. When omitted, supply ki-plan-step children.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiPlanStepData[] | undefined"
+      },
+      "stepsJson": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of ordered steps for HTML and declarative surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "updatesLabel": {
+        "default": "'Plan updates'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the live status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ordered ki-plan-step children. The steps property takes precedence.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-plan.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-plan.d.ts",
+    "symbols": {
+      "KiPlan": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiPlan extends Components.KiPlan, HTMLElement {\n}\nexport const KiPlan: {\n    prototype: KiPlan;\n    new (): KiPlan;\n};"
+      },
+      "KiPlanAction": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiPlanAction = 'approve' | 'edit' | 'reject';"
+      },
+      "KiPlanState": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiPlanState = 'proposed' | 'running' | 'done';"
+      },
+      "KiPlanStepData": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiPlanStepData {\n    text: string;\n    state: KiPlanStepState;\n    detail?: string;\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-plan.js"
+  }
+}

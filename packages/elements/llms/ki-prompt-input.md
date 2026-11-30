@@ -45,6 +45,14 @@ In modifier mode, Control+Enter and Command+Enter send. Shift+Enter always inser
 
 The application sets `status` to `submitted` while awaiting a response and to `streaming` when output begins. It handles `ki-stop` and sets `status` to `idle` when the response ends or stops.
 
+## Mentions and commands
+
+Typing `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.
+
+Use the arrow keys to move through suggestions, Enter to insert, and Escape to close the list. An inserted mention is one editing unit. The string `value` and native form data contain the plain draft. When the draft contains mentions, `ki-submit` includes them in its `tokens` array in draft order.
+
+Set the `triggers` property to replace the defaults, or pass a JSON array in the `triggers` attribute. Provide an empty array to turn off suggestions.
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-prompt-input`: the default, only the tokens ki-prompt-input needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -57,6 +65,7 @@ The application sets `status` to `submitted` while awaiting a response and to `s
 - `accept` (string | undefined, default ''): Comma-separated extensions or MIME types. Empty hides the attachment surface.
 - `attach-label` (string, default 'Attach files'): Accessible name of the file picker button.
 - `attachments-label` (string, default 'Attachments'): Accessible name of the attachment list.
+- `command-label` (string, default 'Command'): Name of the default / suggestion list.
 - `disabled` (boolean, default false): Excludes the composer from interaction and native form data.
 - `file-count-message` (string, default '{name} exceeds the maximum number of attachments.'): Localized count rejection. The {name} marker is replaced with the file name.
 - `file-size-message` (string, default '{name} exceeds the file size limit.'): Localized size rejection. The {name} marker is replaced with the file name.
@@ -64,6 +73,10 @@ The application sets `status` to `submitted` while awaiting a response and to `s
 - `label` (string, required): Required accessible name of the text field. Supply it even with a placeholder.
 - `max-files` (number | undefined): Maximum count of attached files. Omit for no count limit.
 - `max-size` (number | undefined): Maximum attachment size in bytes per file. Omit for no size limit.
+- `mention-added-label` (string, default 'Inserted {label}'): Polite insertion announcement. {label} is replaced with the inserted mention.
+- `mention-keys-label` (string, default '↑ ↓ to navigate · Enter to insert · Esc to close'): Instruction below the suggestion list.
+- `mention-label` (string, default 'Mention'): Name of the default @ suggestion list.
+- `mention-removed-label` (string, default 'Removed {label}'): Polite removal announcement. {label} is replaced with the removed mention.
 - `name` (string | undefined): Optional key for the text in native form data. Files are carried by ki-submit.
 - `placeholder` (string | undefined): Hint displayed while the text field is empty.
 - `remove-label` (string, default 'Remove'): Prefix of an attachment's remove button name, followed by the file name.
@@ -71,6 +84,7 @@ The application sets `status` to `submitted` while awaiting a response and to `s
 - `status` ("idle" | "streaming" | "submitted" | undefined, default 'idle'): Application-owned request state. Only idle can send; streaming exposes Stop.
 - `stop-label` (string, default 'Stop generating'): Accessible name of the Stop button.
 - `submit-on` ("enter" | "mod-enter", default 'enter'): Send with Enter or with Control/Command+Enter. Shift+Enter always adds a line.
+- `triggers` (string | undefined): JSON array of trigger definitions for HTML and declarative surfaces.
 - `value` (string | undefined, default ''): Current draft text; the value attribute provides the form reset default.
 - `writing-message` (string, default 'Writing…'): Visible polite status while the assistant streams.
 
@@ -89,13 +103,17 @@ The application sets `status` to `submitted` while awaiting a response and to `s
 - `send`: The native Send button.
 - `status`: The polite announcement for the streaming state.
 - `stop`: The native Stop button, visible while streaming.
+- `suggestion`: One mention choice.
+- `suggestions`: Anchored listbox of matching mentions and commands.
 - `textarea`: The native growing text control.
+- `token`: The highlighted span marking a mention in the draft.
 - `tools`: The container for the tools slot.
 
 ## Events
 
 - `ki-stop` (CustomEvent<void>): Requests that the application stop its streaming response.
-- `ki-submit` (CustomEvent<KiPromptInputSubmitDetail>): Requests a send with original text and a snapshot of accepted local files.
+- `ki-submit` (CustomEvent<KiPromptInputSubmitDetail>): Requests a send with text, accepted files and any inserted tokens.
+- `ki-suggest` (CustomEvent<KiPromptSuggestDetail>): Requests host suggestions at the current caret. Call detail.respond with the matches.
 
 ## Methods
 
@@ -117,6 +135,9 @@ None.
 - `--ki-button-secondary-neutral-rest-border`: Top and inline border color of the neutral secondary button at rest. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-button-secondary-neutral-rest-fg`: Neutral secondary button text color at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-combobox-option-active-bg`: Fill for the active option. Default: `var(--ki-surface-s2)`.
+- `--ki-combobox-option-active-fg`: Text on the active option. Default: `var(--ki-text-high-em)`.
 - `--ki-control-size-sm`: Small control track height, 32 CSS px at the default root size. Default: `var(--ki-space-10xl)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
@@ -125,6 +146,17 @@ None.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-icon-button-sm-icon-size`: Icon size at size sm (18px). Default: `var(--ki-space-4xl)`.
+- `--ki-menu-bg`: Base fill of the popup surface. Default: `var(--ki-surface-raised)`.
+- `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
+- `--ki-menu-fg`: Text over the popup surface. Default: `var(--ki-text-high-em)`.
+- `--ki-menu-item-height`: Default action row minimum height. Default: `var(--ki-menu-layout-row-min)`.
+- `--ki-menu-item-radius`: Action row corner radius. Default: `var(--ki-menu-layout-row-radius)`.
+- `--ki-menu-padding`: Space inside the popup. Default: `var(--ki-menu-layout-surface-padding)`.
+- `--ki-menu-radius`: Popup corner radius. Default: `var(--ki-menu-layout-surface-radius)`.
+- `--ki-menu-shadow`: Popup elevation shadow. Default: `var(--ki-elevation-e3)`.
+- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-popover-max-width`: Maximum inline size of a small anchored surface. Default: `var(--ki-anchored-surface-max-width)`.
 - `--ki-prompt-input-action-gap`: Default spacing between attachments and toolbar controls. Default: `var(--ki-space-sm)`.
 - `--ki-prompt-input-backdrop-filter`: Optional whole backdrop filter behind the composer. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-prompt-input-bg`: Raised surface behind the prompt composer. Default: `var(--ki-surface-s1)`.
@@ -145,8 +177,17 @@ None.
 - `--ki-prompt-input-padding`: Inset and spacing between rows in the composer. Default: `var(--ki-space-md)`.
 - `--ki-prompt-input-placeholder-fg`: Placeholder and writing status on the composer surface. Default: `var(--ki-text-supporting)`.
 - `--ki-prompt-input-radius`: Corner radius of the composer surface. Default: onmars `var(--ki-corner-panel)`, material3 `var(--ki-radius-big-component-xs)`.
+- `--ki-prompt-input-token-bg`: Fill behind an inserted mention. Default: `var(--ki-surface-s2)`.
+- `--ki-prompt-input-token-outline`: Outline of an inserted command. Default: `var(--ki-outline-control)`.
+- `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
+- `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
+- `--ki-spacing-floating-surface-max-block`: Maximum block size of a compact floating surface before it scrolls. Default: `var(--ki-size-surface-xs)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-2`: semantic dimension for typography line height body 2. Default: `var(--ki-font-line-height-body-2)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
+- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.

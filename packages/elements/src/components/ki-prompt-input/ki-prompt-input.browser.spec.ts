@@ -588,3 +588,99 @@ it('S25 paints the enclosure ring with the large button corner', async () => {
   expect(getComputedStyle(field).outlineStyle).toBe('solid');
   expect(getComputedStyle(draft).outlineStyle).toBe('none');
 });
+
+describe('prompt mentions', () => {
+  const csv = { id: 'release-csv', kind: 'file', label: 'q3-runs.csv' };
+  const editor = () => page.getByRole('textbox', { name: 'Message Kimen Assistant' });
+  const listbox = () => page.getByRole('listbox');
+  interface Suggest {
+    trigger: string;
+    query: string;
+    respond: (matches: { id: string; kind: string; label: string }[]) => void;
+  }
+  function offer(host: Composer) {
+    const listener = vi.fn((event: Event) => {
+      const { trigger, respond } = (event as CustomEvent<Suggest>).detail;
+      respond(
+        trigger === '@'
+          ? [csv]
+          : [
+              { id: 'chart', kind: 'command', label: 'Chart' },
+              { id: 'compare', kind: 'command', label: 'Compare' },
+            ],
+      );
+    });
+    host.addEventListener('ki-suggest', listener);
+    return listener;
+  }
+
+  async function insertMention(host: Composer) {
+    offer(host);
+    await editor().click();
+    await userEvent.keyboard('@q');
+    await expect.element(listbox()).toBeVisible();
+    await userEvent.keyboard('{Enter}');
+  }
+
+  it('S26 reports the mention query and offers named results', async () => {
+    const host = await mount();
+    const listener = offer(host);
+    await editor().click();
+    await userEvent.keyboard('@an');
+    expect((listener.mock.lastCall?.[0] as CustomEvent<Suggest>).detail).toMatchObject({
+      trigger: '@',
+      query: 'an',
+    });
+    await expect.element(page.getByRole('listbox', { name: 'Mention' })).toBeVisible();
+    await expectAccessible(requiredElement('main'));
+  });
+
+  it('S27 inserts the highlighted command with Enter instead of sending', async () => {
+    const host = await mount();
+    offer(host);
+    const submit = requests(host);
+    await editor().click();
+    await userEvent.keyboard('/c');
+    await expect.element(listbox()).toBeVisible();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect.element(editor()).toHaveValue('/Compare');
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('S28 deletes the entire inserted mention with Backspace', async () => {
+    const host = await mount();
+    await insertMention(host);
+    await userEvent.keyboard('{Backspace}');
+    await expect.element(editor()).toHaveValue('');
+  });
+
+  it('S29 sends structured tokens with the original plain draft', async () => {
+    const host = await mount();
+    const submit = requests(host);
+    await insertMention(host);
+    await sendButton().click();
+    expect((submit.mock.lastCall?.[0] as CustomEvent<unknown>).detail).toEqual({
+      text: '@q3-runs.csv',
+      files: [],
+      tokens: [csv],
+    });
+  });
+
+  it('S30 Escape closes the list and keeps draft focus', async () => {
+    const host = await mount();
+    offer(host);
+    await editor().click();
+    await userEvent.keyboard('@an');
+    await expect.element(listbox()).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(listbox()).not.toBeInTheDocument();
+    await expect.element(editor()).toHaveValue('@an');
+    await expect.element(editor()).toHaveFocus();
+  });
+
+  it('S31 keeps native form data text-only', async () => {
+    const host = await mount('name="message"', '<main><form>CONTENT</form></main>');
+    await insertMention(host);
+    expect(new FormData(requiredElement('form')).get('message')).toBe('@q3-runs.csv');
+  });
+});

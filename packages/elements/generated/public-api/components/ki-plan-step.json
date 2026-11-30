@@ -1,0 +1,335 @@
+{
+  "component": {
+    "attributes": {
+      "detail": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Secondary step information.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "done-label": {
+        "default": "'Done'",
+        "deprecatedSince": null,
+        "description": "Localized completed status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failed-label": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Localized failed status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pending-label": {
+        "default": "'To do'",
+        "deprecatedSince": null,
+        "description": "Localized pending status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "running-label": {
+        "default": "'Running'",
+        "deprecatedSince": null,
+        "description": "Localized active status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "skipped-label": {
+        "default": "'Skipped'",
+        "deprecatedSince": null,
+        "description": "Localized skipped status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "state": {
+        "default": "'pending'",
+        "deprecatedSince": null,
+        "description": "Step execution state. Todo is an alias of pending.",
+        "replacement": null,
+        "required": false,
+        "type": "\"done\" | \"failed\" | \"pending\" | \"running\" | \"skipped\" | \"todo\""
+      },
+      "text": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step text. Authored HTML may also provide it in the default slot.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-md-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for md icon size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Icon size at size xs (14px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-step-detail-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step detail ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-step-done-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Completed mark ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-step-failed-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Failed mark ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-plan-step-pending-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pending mark outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-progress-linear-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the progress component for linear radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between distinct actions in a horizontal group.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Interior space at the edge of an action surface or divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "One named step in a plan, with an explicit execution status and optional detail.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "detail": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The optional secondary text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Assistive text naming the step state.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "step": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The step row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "detail": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Secondary step information.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "doneLabel": {
+        "default": "'Done'",
+        "deprecatedSince": null,
+        "description": "Localized completed status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failedLabel": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Localized failed status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pendingLabel": {
+        "default": "'To do'",
+        "deprecatedSince": null,
+        "description": "Localized pending status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "runningLabel": {
+        "default": "'Running'",
+        "deprecatedSince": null,
+        "description": "Localized active status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "skippedLabel": {
+        "default": "'Skipped'",
+        "deprecatedSince": null,
+        "description": "Localized skipped status.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "state": {
+        "default": "'pending'",
+        "deprecatedSince": null,
+        "description": "Step execution state. Todo is an alias of pending.",
+        "replacement": null,
+        "required": false,
+        "type": "\"done\" | \"failed\" | \"pending\" | \"running\" | \"skipped\" | \"todo\""
+      },
+      "text": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step text. Authored HTML may also provide it in the default slot.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step text, used when the text property is empty.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-plan-step.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-plan-step.d.ts",
+    "symbols": {
+      "KiPlanStep": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiPlanStep extends Components.KiPlanStep, HTMLElement {\n}\nexport const KiPlanStep: {\n    prototype: KiPlanStep;\n    new (): KiPlanStep;\n};"
+      },
+      "KiPlanStepState": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiPlanStepState = 'pending' | 'todo' | 'running' | 'done' | 'failed' | 'skipped';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-plan-step.js"
+  }
+}

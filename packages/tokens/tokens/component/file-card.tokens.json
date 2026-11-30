@@ -1,0 +1,46 @@
+{
+  "ki": {
+    "file-card": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.card.bg}",
+        "$description": "Attachment surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Attachment ink."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{ki.outline.low-em}",
+        "$description": "Attachment outline."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ki.radius.component.lg}",
+        "$description": "Attachment corner."
+      },
+      "tile-bg": {
+        "$type": "color",
+        "$value": "{ki.surface.s2}",
+        "$description": "File tile surface."
+      },
+      "tile-fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "File type glyph."
+      },
+      "error-border": {
+        "$type": "color",
+        "$value": "{ki.outline.danger-med-em}",
+        "$description": "Failed upload outline."
+      },
+      "error-fg": {
+        "$type": "color",
+        "$value": "{ki.text.danger-high-em}",
+        "$description": "Failed upload ink."
+      }
+    }
+  }
+}

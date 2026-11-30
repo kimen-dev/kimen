@@ -417,6 +417,30 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-checkpoint": {
+      "description": "",
+      "activationEvent": "ki-restore",
+      "events": {
+        "ki-restore": ""
+      },
+      "props": {
+        "cancel-label": {"type":"string","description":"","default":"Cancel"},
+        "checkpoint-id": {"type":"string","description":""},
+        "confirmation-label": {"type":"string","description":"","default":"Restore this checkpoint?"},
+        "consequence": {"type":"string","description":""},
+        "label": {"type":"string","description":"","required":true},
+        "restorable": {"type":"boolean","description":"","default":false},
+        "restore-label": {"type":"string","description":"","default":"Restore"},
+        "result-label": {"type":"string","description":""},
+        "time": {"type":"string","description":""}
+      },
+      "slots": {
+        "details": ""
+      },
+      "tag": "ki-checkpoint",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-chip": {
       "description": "",
       "events": {
@@ -588,6 +612,31 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-context-meter": {
+      "description": "",
+      "activationEvent": "ki-compact",
+      "events": {
+        "ki-compact": ""
+      },
+      "props": {
+        "breakdown-label": {"type":"string","description":"","default":"Context window"},
+        "compact-label": {"type":"string","description":"","default":"Compact conversation"},
+        "compactable": {"type":"boolean","description":"","default":false},
+        "free-label": {"type":"string","description":"","default":"Free"},
+        "label": {"type":"string","description":"","default":"Context used"},
+        "max": {"type":"number","description":"","default":0,"required":true},
+        "other-label": {"type":"string","description":"","default":"Other"},
+        "segments": {"type":"string","description":""},
+        "usage-label": {"type":"string","description":"","default":"{percent} of {max} tokens"},
+        "used": {"type":"number","description":"","default":0,"required":true},
+        "warn-at": {"type":"number","description":"","default":0.85},
+        "warning-label": {"type":"string","description":"","default":"Almost full"}
+      },
+      "slots": {},
+      "tag": "ki-context-meter",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-conversation": {
       "description": "",
       "events": {},
@@ -600,6 +649,40 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-conversation",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-conversation-list": {
+      "description": "",
+      "activationEvent": "ki-open-conversation",
+      "events": {
+        "ki-open-conversation": ""
+      },
+      "props": {
+        "cancel-label": {"type":"string","description":"","default":"Cancel"},
+        "confirm-delete-label": {"type":"string","description":"","default":"Delete this conversation?"},
+        "current": {"type":"string","description":""},
+        "delete-label": {"type":"string","description":"","default":"Delete"},
+        "empty-label": {"type":"string","description":"","default":"No conversations"},
+        "items": {"type":"string","description":""},
+        "label": {"type":"string","description":"","default":"Chats"},
+        "locale": {"type":"string","description":""},
+        "name-label": {"type":"string","description":"","default":"Chat name"},
+        "new-label": {"type":"string","description":"","default":"New chat"},
+        "options-label": {"type":"string","description":"","default":"Options for"},
+        "pin-label": {"type":"string","description":"","default":"Pin"},
+        "pinned-label": {"type":"string","description":"","default":"Pinned"},
+        "recent-label": {"type":"string","description":"","default":"Previous 7 days"},
+        "rename-label": {"type":"string","description":"","default":"Rename"},
+        "running-label": {"type":"string","description":"","default":"Agent working"},
+        "search-label": {"type":"string","description":"","default":"Search chats"},
+        "searchable": {"type":"boolean","description":"","default":false},
+        "today-label": {"type":"string","description":"","default":"Today"},
+        "unpin-label": {"type":"string","description":"","default":"Unpin"},
+        "yesterday-label": {"type":"string","description":"","default":"Yesterday"}
+      },
+      "slots": {},
+      "tag": "ki-conversation-list",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -843,6 +926,31 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-feature-icon",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-file-card": {
+      "description": "",
+      "activationEvent": "ki-file-action",
+      "events": {
+        "ki-file-action": ""
+      },
+      "props": {
+        "action": {"type":"enum","values":["download","none","remove"],"description":"","default":"none"},
+        "download-label": {"type":"string","description":"","default":"Download"},
+        "error-label": {"type":"string","description":"","default":"Upload failed"},
+        "locale": {"type":"string","description":""},
+        "name": {"type":"string","description":"","default":"","required":true},
+        "progress": {"type":"number","description":""},
+        "remove-label": {"type":"string","description":"","default":"Remove"},
+        "size": {"type":"number","description":""},
+        "state": {"type":"enum","values":["error","ready","uploading"],"description":"","default":"ready"},
+        "thumbnail": {"type":"string","description":"","format":"url"},
+        "type": {"type":"string","description":"","default":""},
+        "uploading-label": {"type":"string","description":"","default":"Uploading"}
+      },
+      "slots": {},
+      "tag": "ki-file-card",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1330,6 +1438,52 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-plan": {
+      "description": "",
+      "activationEvent": "ki-plan-action",
+      "events": {
+        "ki-plan-action": ""
+      },
+      "props": {
+        "approval-label": {"type":"string","description":"","default":"Needs approval"},
+        "approve-label": {"type":"string","description":"","default":"Approve {plan}"},
+        "count-label": {"type":"string","description":"","default":"{done} of {total} done"},
+        "edit-label": {"type":"string","description":"","default":"Edit {plan}"},
+        "heading": {"type":"string","description":"","default":"Plan"},
+        "progress-label": {"type":"string","description":"","default":"Plan progress"},
+        "reject-label": {"type":"string","description":"","default":"Reject {plan}"},
+        "running-label": {"type":"string","description":"","default":"Running: {step}"},
+        "state": {"type":"enum","values":["done","proposed","running"],"description":"","default":"running"},
+        "steps": {"type":"string","description":""},
+        "updates-label": {"type":"string","description":"","default":"Plan updates"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-plan",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-plan-step": {
+      "description": "",
+      "events": {},
+      "props": {
+        "detail": {"type":"string","description":""},
+        "done-label": {"type":"string","description":"","default":"Done"},
+        "failed-label": {"type":"string","description":"","default":"Failed"},
+        "pending-label": {"type":"string","description":"","default":"To do"},
+        "running-label": {"type":"string","description":"","default":"Running"},
+        "skipped-label": {"type":"string","description":"","default":"Skipped"},
+        "state": {"type":"enum","values":["done","failed","pending","running","skipped","todo"],"description":"","default":"pending"},
+        "text": {"type":"string","description":"","required":true}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-plan-step",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-popover": {
       "description": "",
       "events": {
@@ -1371,12 +1525,14 @@ export const catalogStructure: Catalog = {
       "description": "",
       "events": {
         "ki-stop": "",
-        "ki-submit": ""
+        "ki-submit": "",
+        "ki-suggest": ""
       },
       "props": {
         "accept": {"type":"string","description":"","default":""},
         "attach-label": {"type":"string","description":"","default":"Attach files"},
         "attachments-label": {"type":"string","description":"","default":"Attachments"},
+        "command-label": {"type":"string","description":"","default":"Command"},
         "disabled": {"type":"boolean","description":"","default":false},
         "file-count-message": {"type":"string","description":"","default":"{name} exceeds the maximum number of attachments."},
         "file-size-message": {"type":"string","description":"","default":"{name} exceeds the file size limit."},
@@ -1384,6 +1540,10 @@ export const catalogStructure: Catalog = {
         "label": {"type":"string","description":"","required":true},
         "max-files": {"type":"number","description":""},
         "max-size": {"type":"number","description":""},
+        "mention-added-label": {"type":"string","description":"","default":"Inserted {label}"},
+        "mention-keys-label": {"type":"string","description":"","default":"↑ ↓ to navigate · Enter to insert · Esc to close"},
+        "mention-label": {"type":"string","description":"","default":"Mention"},
+        "mention-removed-label": {"type":"string","description":"","default":"Removed {label}"},
         "name": {"type":"string","description":""},
         "placeholder": {"type":"string","description":""},
         "remove-label": {"type":"string","description":"","default":"Remove"},
@@ -1391,6 +1551,7 @@ export const catalogStructure: Catalog = {
         "status": {"type":"enum","values":["idle","streaming","submitted"],"description":"","default":"idle"},
         "stop-label": {"type":"string","description":"","default":"Stop generating"},
         "submit-on": {"type":"enum","values":["enter","mod-enter"],"description":"","default":"enter"},
+        "triggers": {"type":"string","description":""},
         "value": {"type":"string","description":"","default":""},
         "writing-message": {"type":"string","description":"","default":"Writing…"}
       },

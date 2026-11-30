@@ -29,9 +29,18 @@ export const KiPromptInput: StencilVueComponent<JSX.KiPromptInput, JSX.KiPromptI
   'fileTypeMessage',
   'fileSizeMessage',
   'fileCountMessage',
+  'triggers',
+  'triggersJson',
+  'mentionLabel',
+  'commandLabel',
+  'mentionKeysLabel',
+  'mentionAddedLabel',
+  'mentionRemovedLabel',
+  'ki-suggest',
   'ki-submit',
   'ki-stop'
 ], [
+  'ki-suggest',
   'ki-submit',
   'ki-stop'
 ],

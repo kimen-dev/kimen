@@ -25,6 +25,14 @@
         "required": false,
         "type": "string"
       },
+      "command-label": {
+        "default": "'Command'",
+        "deprecatedSince": null,
+        "description": "Name of the default / suggestion list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "disabled": {
         "default": "false",
         "deprecatedSince": null,
@@ -81,6 +89,38 @@
         "required": false,
         "type": "number | undefined"
       },
+      "mention-added-label": {
+        "default": "'Inserted {label}'",
+        "deprecatedSince": null,
+        "description": "Polite insertion announcement. {label} is replaced with the inserted mention.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mention-keys-label": {
+        "default": "'↑ ↓ to navigate · Enter to insert · Esc to close'",
+        "deprecatedSince": null,
+        "description": "Instruction below the suggestion list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mention-label": {
+        "default": "'Mention'",
+        "deprecatedSince": null,
+        "description": "Name of the default @ suggestion list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mention-removed-label": {
+        "default": "'Removed {label}'",
+        "deprecatedSince": null,
+        "description": "Polite removal announcement. {label} is replaced with the removed mention.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "name": {
         "default": null,
         "deprecatedSince": null,
@@ -136,6 +176,14 @@
         "replacement": null,
         "required": false,
         "type": "\"enter\" | \"mod-enter\""
+      },
+      "triggers": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of trigger definitions for HTML and declarative surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "value": {
         "default": "''",
@@ -267,6 +315,30 @@
         "required": false,
         "type": null
       },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-combobox-option-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill for the active option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-combobox-option-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text on the active option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-control-size-sm": {
         "default": null,
         "deprecatedSince": null,
@@ -327,6 +399,94 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Icon size at size sm (18px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Base fill of the popup surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup edge and the filter divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of menu border and dividers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text over the popup surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default action row minimum height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Action row corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space inside the popup.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup elevation shadow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-max-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maximum inline size of a small anchored surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -491,6 +651,54 @@
         "required": false,
         "type": null
       },
+      "--ki-prompt-input-token-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill behind an inserted mention.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-token-outline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline of an inserted command.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between distinct actions in a horizontal group.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Interior space at the edge of an action surface or divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-floating-surface-max-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maximum block size of a compact floating surface before it scrolls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,
@@ -515,6 +723,14 @@
         "required": false,
         "type": null
       },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-size-body-2": {
         "default": null,
         "deprecatedSince": null,
@@ -523,10 +739,26 @@
         "required": false,
         "type": null
       },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-size-caption-2": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
         "replacement": null,
         "required": false,
         "type": null
@@ -545,10 +777,18 @@
       "ki-submit": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Requests a send with original text and a snapshot of accepted local files.",
+        "description": "Requests a send with text, accepted files and any inserted tokens.",
         "replacement": null,
         "required": false,
         "type": "CustomEvent<KiPromptInputSubmitDetail>"
+      },
+      "ki-suggest": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests host suggestions at the current caret. Call detail.respond with the matches.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiPromptSuggestDetail>"
       }
     },
     "methods": {},
@@ -617,10 +857,34 @@
         "required": false,
         "type": null
       },
+      "suggestion": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "One mention choice.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "suggestions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Anchored listbox of matching mentions and commands.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "textarea": {
         "default": null,
         "deprecatedSince": null,
         "description": "The native growing text control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "token": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The highlighted span marking a mention in the draft.",
         "replacement": null,
         "required": false,
         "type": null
@@ -655,6 +919,14 @@
         "default": "'Attachments'",
         "deprecatedSince": null,
         "description": "Accessible name of the attachment list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "commandLabel": {
+        "default": "'Command'",
+        "deprecatedSince": null,
+        "description": "Name of the default / suggestion list.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -715,6 +987,38 @@
         "required": false,
         "type": "number | undefined"
       },
+      "mentionAddedLabel": {
+        "default": "'Inserted {label}'",
+        "deprecatedSince": null,
+        "description": "Polite insertion announcement. {label} is replaced with the inserted mention.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mentionKeysLabel": {
+        "default": "'↑ ↓ to navigate · Enter to insert · Esc to close'",
+        "deprecatedSince": null,
+        "description": "Instruction below the suggestion list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mentionLabel": {
+        "default": "'Mention'",
+        "deprecatedSince": null,
+        "description": "Name of the default @ suggestion list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mentionRemovedLabel": {
+        "default": "'Removed {label}'",
+        "deprecatedSince": null,
+        "description": "Polite removal announcement. {label} is replaced with the removed mention.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "name": {
         "default": null,
         "deprecatedSince": null,
@@ -770,6 +1074,22 @@
         "replacement": null,
         "required": false,
         "type": "\"enter\" | \"mod-enter\""
+      },
+      "triggers": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Mention triggers. Omit for @ and /, or set an empty array to disable suggestions.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiPromptMentionTrigger[] | undefined"
+      },
+      "triggersJson": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of trigger definitions for HTML and declarative surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "value": {
         "default": "''",
@@ -832,7 +1152,7 @@
         "kinds": [
           "type"
         ],
-        "signature": "interface KiPromptInputSubmitDetail {\n    text: string;\n    files: File[];\n}"
+        "signature": "interface KiPromptInputSubmitDetail {\n    text: string;\n    files: File[];\n    tokens?: KiPromptMentionToken[];\n}"
       },
       "KiPromptInputSubmitOn": {
         "kinds": [

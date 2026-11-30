@@ -1,0 +1,26 @@
+{
+  "ki": {
+    "plan": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.card.bg}",
+        "$description": "Plan surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Plan ink."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{ki.outline.low-em}",
+        "$description": "Plan outline."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ki.card.radius}",
+        "$description": "Plan corner."
+      }
+    }
+  }
+}

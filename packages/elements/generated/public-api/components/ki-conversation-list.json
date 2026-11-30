@@ -1,0 +1,681 @@
+{
+  "component": {
+    "attributes": {
+      "cancel-label": {
+        "default": "'Cancel'",
+        "deprecatedSince": null,
+        "description": "Visible cancel action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "confirm-delete-label": {
+        "default": "'Delete this conversation?'",
+        "deprecatedSince": null,
+        "description": "Accessible delete confirmation title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "current": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of the open conversation.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "delete-label": {
+        "default": "'Delete'",
+        "deprecatedSince": null,
+        "description": "Visible delete action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No conversations'",
+        "deprecatedSince": null,
+        "description": "Text when no conversations match the current search.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "items": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of conversations for HTML and declarative surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "label": {
+        "default": "'Chats'",
+        "deprecatedSince": null,
+        "description": "Landmark name and visible heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "locale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Date label locale.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "name-label": {
+        "default": "'Chat name'",
+        "deprecatedSince": null,
+        "description": "Name and placeholder for the inline title editor.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "new-label": {
+        "default": "'New chat'",
+        "deprecatedSince": null,
+        "description": "Name of the new conversation control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "options-label": {
+        "default": "'Options for'",
+        "deprecatedSince": null,
+        "description": "Prefix of the options control name, followed by the conversation title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pin-label": {
+        "default": "'Pin'",
+        "deprecatedSince": null,
+        "description": "Visible pin action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pinned-label": {
+        "default": "'Pinned'",
+        "deprecatedSince": null,
+        "description": "Caption for pinned conversations.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "recent-label": {
+        "default": "'Previous 7 days'",
+        "deprecatedSince": null,
+        "description": "Caption for the other conversations from the last seven days.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rename-label": {
+        "default": "'Rename'",
+        "deprecatedSince": null,
+        "description": "Visible rename action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "running-label": {
+        "default": "'Agent working'",
+        "deprecatedSince": null,
+        "description": "Accessible label of an in-progress conversation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "search-label": {
+        "default": "'Search chats'",
+        "deprecatedSince": null,
+        "description": "Search field name and placeholder.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Include a search field that filters conversation titles.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "today-label": {
+        "default": "'Today'",
+        "deprecatedSince": null,
+        "description": "Caption for conversations updated today.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unpin-label": {
+        "default": "'Unpin'",
+        "deprecatedSince": null,
+        "description": "Visible unpin action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "yesterday-label": {
+        "default": "'Yesterday'",
+        "deprecatedSince": null,
+        "description": "Caption for conversations updated yesterday.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-conversation-list-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "History surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-conversation-list-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "History outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-conversation-list-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "History ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-conversation-list-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "History corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-conversation-list-row-current-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current row fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-conversation-list-row-current-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current row ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-conversation-list-row-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered row fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-compact-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact gap between adjacent toolbar actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between distinct actions in a horizontal group.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Interior space at the edge of an action surface or divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-standard-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard content inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-letter-spacing-spaced-out": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Expanded letter spacing for overlines (0.02em).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Searchable, date-grouped conversation history with item management.",
+    "events": {
+      "ki-delete": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests deletion after approval.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ id: string }>"
+      },
+      "ki-new-conversation": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests a new conversation.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<void>"
+      },
+      "ki-open-conversation": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests to open a conversation.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ id: string }>"
+      },
+      "ki-pin": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests a change to the conversation's pinned state.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ id: string; pinned: boolean }>"
+      },
+      "ki-rename": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests a new title for an existing conversation.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ id: string; title: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The head of the history.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "group-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A calendar group caption.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "history": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The navigation enclosure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "row": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A history row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "cancelLabel": {
+        "default": "'Cancel'",
+        "deprecatedSince": null,
+        "description": "Visible cancel action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "confirmDeleteLabel": {
+        "default": "'Delete this conversation?'",
+        "deprecatedSince": null,
+        "description": "Accessible delete confirmation title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "current": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of the open conversation.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "deleteLabel": {
+        "default": "'Delete'",
+        "deprecatedSince": null,
+        "description": "Visible delete action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No conversations'",
+        "deprecatedSince": null,
+        "description": "Text when no conversations match the current search.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "items": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiConversationHistoryItem[] | undefined"
+      },
+      "itemsJson": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of conversations for HTML and declarative surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "label": {
+        "default": "'Chats'",
+        "deprecatedSince": null,
+        "description": "Landmark name and visible heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "locale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Date label locale.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "nameLabel": {
+        "default": "'Chat name'",
+        "deprecatedSince": null,
+        "description": "Name and placeholder for the inline title editor.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "newLabel": {
+        "default": "'New chat'",
+        "deprecatedSince": null,
+        "description": "Name of the new conversation control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "optionsLabel": {
+        "default": "'Options for'",
+        "deprecatedSince": null,
+        "description": "Prefix of the options control name, followed by the conversation title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pinLabel": {
+        "default": "'Pin'",
+        "deprecatedSince": null,
+        "description": "Visible pin action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pinnedLabel": {
+        "default": "'Pinned'",
+        "deprecatedSince": null,
+        "description": "Caption for pinned conversations.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "recentLabel": {
+        "default": "'Previous 7 days'",
+        "deprecatedSince": null,
+        "description": "Caption for the other conversations from the last seven days.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "renameLabel": {
+        "default": "'Rename'",
+        "deprecatedSince": null,
+        "description": "Visible rename action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "runningLabel": {
+        "default": "'Agent working'",
+        "deprecatedSince": null,
+        "description": "Accessible label of an in-progress conversation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchLabel": {
+        "default": "'Search chats'",
+        "deprecatedSince": null,
+        "description": "Search field name and placeholder.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Include a search field that filters conversation titles.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "todayLabel": {
+        "default": "'Today'",
+        "deprecatedSince": null,
+        "description": "Caption for conversations updated today.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unpinLabel": {
+        "default": "'Unpin'",
+        "deprecatedSince": null,
+        "description": "Visible unpin action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "yesterdayLabel": {
+        "default": "'Yesterday'",
+        "deprecatedSince": null,
+        "description": "Caption for conversations updated yesterday.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-conversation-list.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-conversation-list.d.ts",
+    "symbols": {
+      "KiConversationList": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiConversationList extends Components.KiConversationList, HTMLElement {\n}\nexport const KiConversationList: {\n    prototype: KiConversationList;\n    new (): KiConversationList;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-conversation-list.js"
+  }
+}
