@@ -84,9 +84,9 @@ it('S2 opens a branch with Space', async () => {
 it('S3 names a folded disclosure inside a list and passes axe', async () => {
   mount({ value: { input: { priority: 2 } }, label: 'Tool result' });
   await expect.element(page.getByRole('region', { name: 'Tool result' })).toBeVisible();
-  await expect.element(page.getByRole('list').first()).toBeVisible();
+  const nested = page.getByRole('list').first().getByRole('listitem').first().getByRole('list');
   await expect
-    .element(page.getByRole('button', { name: 'input', exact: true }))
+    .element(nested.getByRole('button', { name: 'input', exact: true }))
     .toHaveAttribute('aria-expanded', 'false');
   await expectAccessible(fixture);
 });
@@ -122,4 +122,15 @@ it('S7 reads a child JSON script and retains literal markup', async () => {
   fixture.append(viewer);
   await expect.element(page.getByText('"<img>"', { exact: true })).toBeVisible();
   expect(viewer.shadowRoot?.querySelector('img')).toBeNull();
+});
+
+it('names folded disclosures for empty and whitespace-only keys', async () => {
+  mount({ value: { '': { count: 1 }, '  ': { count: 2 } } });
+  const nested = page.getByRole('list').first().getByRole('listitem').first().getByRole('list');
+  for (const name of ['""', '" "']) {
+    await expect
+      .element(nested.getByRole('button', { name, exact: true }))
+      .toHaveAttribute('aria-expanded', 'false');
+  }
+  await expectAccessible(fixture);
 });

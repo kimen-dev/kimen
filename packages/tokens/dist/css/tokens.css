@@ -946,6 +946,7 @@
   --ki-contrast-more-details-border:var(--ki-outline-strong);
   --ki-contrast-more-dialog-border:var(--ki-size-border-hairline) var(--ki-border-style-solid) var(--ki-outline-strong);
   --ki-contrast-more-dialog-divider-color:var(--ki-outline-strong);
+  --ki-contrast-more-diff-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-image-fallback-fg:var(--ki-text-supporting);
   --ki-contrast-more-indicator-dot-color:var(--ki-outline-strong);
@@ -1855,6 +1856,7 @@
   --ki-diff-added-success-fg:var(--ki-text-high-em);
   --ki-diff-removed-danger-bg:var(--ki-surface-danger-tint);
   --ki-diff-removed-danger-fg:var(--ki-text-high-em);
+  --ki-diff-divider-color:var(--ki-code-border);
   --ki-divider-thickness:var(--ki-size-border-hairline);
   --ki-divider-color:var(--ki-outline-base-em);
   --ki-divider-radius:var(--ki-radius-round);
@@ -3689,6 +3691,7 @@
     --ki-details-border:var(--ki-contrast-more-details-border) !important;
     --ki-dialog-border:var(--ki-contrast-more-dialog-border) !important;
     --ki-dialog-divider-color:var(--ki-contrast-more-dialog-divider-color) !important;
+    --ki-diff-divider-color:var(--ki-contrast-more-diff-divider-color) !important;
     --ki-divider-color:var(--ki-contrast-more-divider-color) !important;
     --ki-image-fallback-fg:var(--ki-contrast-more-image-fallback-fg) !important;
     --ki-indicator-dot-color:var(--ki-contrast-more-indicator-dot-color) !important;
@@ -3720,6 +3723,7 @@
   --ki-details-border:var(--ki-contrast-more-details-border) !important;
   --ki-dialog-border:var(--ki-contrast-more-dialog-border) !important;
   --ki-dialog-divider-color:var(--ki-contrast-more-dialog-divider-color) !important;
+  --ki-diff-divider-color:var(--ki-contrast-more-diff-divider-color) !important;
   --ki-divider-color:var(--ki-contrast-more-divider-color) !important;
   --ki-image-fallback-fg:var(--ki-contrast-more-image-fallback-fg) !important;
   --ki-indicator-dot-color:var(--ki-contrast-more-indicator-dot-color) !important;

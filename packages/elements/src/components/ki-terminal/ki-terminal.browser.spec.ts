@@ -68,7 +68,7 @@ it('S1 updates a running transcript as lines arrive', async () => {
   const output = page.getByRole('region', { name: 'Output' });
   await expect.element(output).toHaveTextContent('starting');
   terminal.lines = ['starting', 'compiled'];
-  await expect.element(output).toHaveTextContent('compiled');
+  await expect.poll(() => output.element().textContent).toBe('starting\ncompiled');
 });
 
 it('S2 reaches the named scroll region from the copy control', async () => {
@@ -83,11 +83,11 @@ it('S2 reaches the named scroll region from the copy control', async () => {
 it('S3 reports the exit in a polite status and passes axe', async () => {
   const terminal = mount({ command: 'npm run build' });
   await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+  const status = page.getByRole('status').filter({ hasText: 'Running' }).element();
+  expect(status.getAttribute('aria-atomic')).toBe('true');
   terminal.status = 'error';
   terminal.exitCode = 1;
-  await expect
-    .element(page.getByRole('status').filter({ hasText: 'Failed' }))
-    .toHaveTextContent('Exit 1');
+  await expect.poll(() => status.textContent).toBe('Failed · Exit 1');
   expect(
     page.getByRole('region', { name: 'Output' }).element().getAttribute('aria-live'),
   ).toBeNull();

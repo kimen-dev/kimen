@@ -848,14 +848,14 @@ export declare interface KiDialog extends Components.KiDialog {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiDiff,
-  inputs: ['acceptLabel', 'actions', 'addedLabel', 'changeLabel', 'emptyLabel', 'filename', 'hideContextLabel', 'invalidPatchLabel', 'label', 'layout', 'layoutLabel', 'new', 'newLineLabel', 'old', 'oldLineLabel', 'patch', 'rejectLabel', 'removedLabel', 'showContextLabel', 'sourceLabel', 'splitLabel', 'unifiedLabel']
+  inputs: ['acceptLabel', 'actions', 'addedLabel', 'changeLabel', 'emptyLabel', 'filename', 'hideContextLabel', 'invalidPatchLabel', 'label', 'layout', 'layoutLabel', 'moreLabel', 'new', 'newLineLabel', 'old', 'oldLineLabel', 'patch', 'previousLabel', 'rejectLabel', 'removedLabel', 'showContextLabel', 'sourceLabel', 'splitLabel', 'unifiedLabel', 'unresolvedLabel']
 })
 @Component({
   selector: 'ki-diff',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['acceptLabel', 'actions', 'addedLabel', 'changeLabel', 'emptyLabel', 'filename', 'hideContextLabel', 'invalidPatchLabel', 'label', 'layout', 'layoutLabel', 'new', 'newLineLabel', 'old', 'oldLineLabel', 'patch', 'rejectLabel', 'removedLabel', 'showContextLabel', 'sourceLabel', 'splitLabel', 'unifiedLabel'],
+  inputs: ['acceptLabel', 'actions', 'addedLabel', 'changeLabel', 'emptyLabel', 'filename', 'hideContextLabel', 'invalidPatchLabel', 'label', 'layout', 'layoutLabel', 'moreLabel', 'new', 'newLineLabel', 'old', 'oldLineLabel', 'patch', 'previousLabel', 'rejectLabel', 'removedLabel', 'showContextLabel', 'sourceLabel', 'splitLabel', 'unifiedLabel', 'unresolvedLabel'],
 })
 export class KiDiff {
   protected el: HTMLKiDiffElement;

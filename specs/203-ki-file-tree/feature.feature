@@ -35,3 +35,9 @@ Feature: ki-file-tree browse project files
     Given a path containing markup characters
     When the reader views the files
     Then the file name appears as text
+
+  # S7
+  Scenario: Invalid file records are rejected at the guard
+    Given a catalog spec containing a file with an unknown status
+    When the host validates the spec
+    Then the file list is rejected

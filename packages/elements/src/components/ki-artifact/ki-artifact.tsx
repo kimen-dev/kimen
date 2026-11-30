@@ -3,7 +3,18 @@ import '../../../icons/chevron-right.js';
 import '../../../icons/code.js';
 import '../../../icons/download.js';
 import '../../../icons/maximize-2.js';
-import { Component, type EventEmitter, Event, Prop, h } from '@stencil/core';
+import {
+  Component,
+  Element,
+  type EventEmitter,
+  Event,
+  Listen,
+  Prop,
+  State,
+  h,
+} from '@stencil/core';
+import { artifactPreviewUrl } from '../../utils/url-scheme';
+import { inlinePreview } from './inline-preview';
 
 export type KiArtifactView = 'preview' | 'code';
 
@@ -13,15 +24,9 @@ export interface KiArtifactAction {
   version: number;
 }
 
-function previewUrl(source: string | undefined): string | undefined {
-  if (!source) return undefined;
-  try {
-    const url = new URL(source);
-    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
-  } catch {
-    return undefined;
-  }
-  return undefined;
+interface DisplayedRevision extends KiArtifactAction {
+  src: string | undefined;
+  srcdoc: string | undefined;
 }
 
 /**
@@ -29,7 +34,7 @@ function previewUrl(source: string | undefined): string | undefined {
  *
  * @whenToUse present a generated page, document, chart or component that has revisions.
  * @whenNotToUse present a short source snippet or a file without preview controls.
- * @slot preview - Application-authored preview content used in place of URL or text.
+ * @slot preview - Application-authored preview content used in place of the iframe.
  * @part frame - The outer artifact surface.
  * @part header - Type, title, version and controls.
  * @part body - The preview or code pane.
@@ -45,8 +50,8 @@ export class KiArtifact {
   /** Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar. */
   @Prop() kind = '';
 
-  /** Selected revision, starting at one. Changing revision asks the host to replace the content. */
-  @Prop({ mutable: true }) version = 1;
+  /** Displayed revision, starting at one. Set it with or after the requested revision's content. */
+  @Prop() version = 1;
 
   /** Number of available revisions. */
   @Prop() versions = 1;
@@ -55,13 +60,13 @@ export class KiArtifact {
   @Prop({ mutable: true }) view: KiArtifactView = 'preview';
 
   /**
-   * Optional HTTPS URL for a sandboxed preview.
+   * Optional absolute HTTPS URL without credentials for a sandboxed preview.
    * @format url
    */
   @Prop() src?: string;
 
   /**
-   * Original source text, displayed literally in code and fallback preview.
+   * Original source displayed literally in Code and as sandboxed, offline HTML in Preview.
    * @format text
    */
   @Prop() srcdoc?: string;
@@ -105,7 +110,7 @@ export class KiArtifact {
   /** Message when the selected pane has no supplied content. */
   @Prop() emptyLabel = 'No content available';
 
-  /** Emitted when a reader chooses another revision. Supply updated content for that revision. */
+  /** Requests a revision. Supply its updated content and set version to commit it. */
   @Event({ eventName: 'ki-version-change', bubbles: true, composed: true, cancelable: false })
   kiVersionChange!: EventEmitter<KiArtifactAction>;
 
@@ -121,28 +126,112 @@ export class KiArtifact {
   @Event({ eventName: 'ki-open', bubbles: true, composed: true, cancelable: false })
   kiOpen!: EventEmitter<KiArtifactAction>;
 
-  private revision(version: number): KiArtifactAction {
-    return { heading: this.heading, kind: this.kind, version };
+  @Element() private readonly host!: HTMLElement;
+  @State() private hasPreviewSlot = false;
+  @State() private copyAttempt: KiArtifactAction | undefined;
+  private copyButton: HTMLKiCopyButtonElement | undefined;
+  private previous: HTMLKiIconButtonElement | undefined;
+  private next: HTMLKiIconButtonElement | undefined;
+  private focusRevision: HTMLKiIconButtonElement | undefined;
+  private displayed?: DisplayedRevision;
+  private requested: number | undefined;
+  private inlineSource?: string;
+  private inlineDocument: string | undefined;
+
+  private get versionCount(): number {
+    return Number.isFinite(this.versions) ? Math.max(1, Math.floor(this.versions)) : 1;
   }
 
-  private chooseVersion(version: number): void {
-    this.version = version;
-    this.kiVersionChange.emit(this.revision(version));
+  componentWillLoad(): void {
+    this.hasPreviewSlot = [...this.host.children].some((child) => child.slot === 'preview');
   }
 
-  render() {
-    const name = this.heading || this.label;
-    const count = Number.isFinite(this.versions) ? Math.max(1, Math.floor(this.versions)) : 1;
+  disconnectedCallback(): void {
+    this.copyAttempt = undefined;
+  }
+
+  componentWillRender(): void {
+    const count = this.versionCount;
     const version = Number.isFinite(this.version)
       ? Math.min(count, Math.max(1, Math.floor(this.version)))
       : 1;
-    const code = this.view === 'code';
-    const source = previewUrl(this.src);
+    // The host commits staged content by setting the displayed version.
+    if (!this.displayed || this.requested === undefined || this.displayed.version !== version) {
+      this.displayed = {
+        heading: this.heading,
+        kind: this.kind,
+        version,
+        src: this.src,
+        srcdoc: this.srcdoc,
+      };
+      this.requested = undefined;
+    }
+    const focused = this.host.shadowRoot?.activeElement;
+    if (count > 1 && focused) {
+      if (version === 1 && focused === this.previous) this.focusRevision = this.next;
+      if (version === count && focused === this.next) this.focusRevision = this.previous;
+    }
+  }
+
+  componentDidRender(): void {
+    const target = this.focusRevision;
+    this.focusRevision = undefined;
+    if (!target) return;
+    const button = target.shadowRoot?.querySelector('button');
+    if (button && !button.disabled) {
+      button.focus();
+    } else {
+      // With two revisions the opposite control also updates its disabled
+      // state. Wait for the child render before moving focus to it.
+      requestAnimationFrame(() => {
+        if (
+          target.isConnected &&
+          !target.disabled &&
+          (this.host.matches(':focus-within') ||
+            this.host.ownerDocument.activeElement === this.host.ownerDocument.body)
+        ) {
+          target.focus();
+        }
+      });
+    }
+  }
+
+  @Listen('click', { capture: true })
+  protected captureCopy(event: MouseEvent): void {
+    if (this.copyButton && event.composedPath().includes(this.copyButton) && this.displayed) {
+      const { heading, kind, version } = this.displayed;
+      this.copyAttempt ??= { heading, kind, version };
+    }
+  }
+
+  private chooseVersion(revision: KiArtifactAction, version: number): void {
+    if (version < 1 || version > this.versionCount) return;
+    this.requested = version;
+    this.kiVersionChange.emit({ ...revision, version });
+  }
+
+  private previewDocument(source: string): string {
+    if (source !== this.inlineSource) {
+      this.inlineDocument = inlinePreview(this.host.ownerDocument, source);
+      this.inlineSource = source;
+    }
+    return this.inlineDocument ?? '';
+  }
+
+  render() {
+    if (!this.displayed) return;
+    const { heading, kind, version, src, srcdoc } = this.displayed;
+    const revision = { heading, kind, version };
+    const name = heading || this.label;
+    const count = this.versionCount;
+    const source = src ? artifactPreviewUrl(src) : undefined;
+    const hasInline = Boolean(srcdoc?.trim());
+    const hasPreview = this.hasPreviewSlot || source !== undefined || hasInline;
+    const code = this.view === 'code' || !hasPreview;
     const versionText = this.versionLabel
       .replaceAll('{version}', String(version))
       .replaceAll('{versions}', String(count));
-    // The native scrollable region must be reachable by keyboard.
-    const focusability = { tabindex: '0' };
+    const preview = !code && !this.hasPreviewSlot && (source !== undefined || hasInline);
     return (
       <section part="frame" aria-label={name}>
         <header part="header">
@@ -152,24 +241,26 @@ export class KiArtifact {
           <div class="identity">
             <bdi>{name}</bdi>
             <span class="meta">
-              {this.kind && <bdi>{this.kind}</bdi>}
+              {kind && <bdi>{kind}</bdi>}
               <span role="status" aria-atomic="true">
                 {versionText}
               </span>
             </span>
           </div>
-          <ki-segmented-control
-            size="xs"
-            label={this.viewLabel}
-            value={code ? 'code' : 'preview'}
-            onKi-change={(event) => {
-              event.stopPropagation();
-              this.view = event.detail.value === 'code' ? 'code' : 'preview';
-            }}
-          >
-            <ki-segment value="preview">{this.previewLabel}</ki-segment>
-            <ki-segment value="code">{this.codeLabel}</ki-segment>
-          </ki-segmented-control>
+          {hasPreview && (
+            <ki-segmented-control
+              size="xs"
+              label={this.viewLabel}
+              value={code ? 'code' : 'preview'}
+              onKi-change={(event) => {
+                event.stopPropagation();
+                this.view = event.detail.value === 'code' ? 'code' : 'preview';
+              }}
+            >
+              <ki-segment value="preview">{this.previewLabel}</ki-segment>
+              <ki-segment value="code">{this.codeLabel}</ki-segment>
+            </ki-segmented-control>
+          )}
           {count > 1 && (
             <span class="controls">
               <ki-icon-button
@@ -177,8 +268,11 @@ export class KiArtifact {
                 variant="quaternary"
                 label={this.previousLabel}
                 disabled={version <= 1}
+                ref={(button) => {
+                  this.previous = button;
+                }}
                 onClick={() => {
-                  this.chooseVersion(version - 1);
+                  this.chooseVersion(revision, version - 1);
                 }}
               >
                 <ki-icon name="chevron-left" />
@@ -188,8 +282,11 @@ export class KiArtifact {
                 variant="quaternary"
                 label={this.nextLabel}
                 disabled={version >= count}
+                ref={(button) => {
+                  this.next = button;
+                }}
                 onClick={() => {
-                  this.chooseVersion(version + 1);
+                  this.chooseVersion(revision, version + 1);
                 }}
               >
                 <ki-icon name="chevron-right" />
@@ -197,24 +294,34 @@ export class KiArtifact {
             </span>
           )}
           <span class="controls">
-            {this.srcdoc !== undefined && (
-              <ki-copy-button
-                size="sm"
-                label={this.copyLabel}
-                value={this.srcdoc}
-                copiedLabel={this.copiedLabel}
-                copyErrorLabel={this.copyErrorLabel}
-                onKi-copy={(event) => {
-                  event.stopPropagation();
-                  this.kiCopy.emit({ ...this.revision(version), value: event.detail.value });
-                }}
-              />
+            {(srcdoc !== undefined || this.copyAttempt) && (
+              <span hidden={srcdoc === undefined}>
+                <ki-copy-button
+                  size="sm"
+                  label={this.copyLabel}
+                  value={srcdoc ?? ''}
+                  copiedLabel={this.copiedLabel}
+                  copyErrorLabel={this.copyErrorLabel}
+                  ref={(button) => {
+                    this.copyButton = button;
+                  }}
+                  onKi-copy={(event) => {
+                    event.stopPropagation();
+                    const attempt = this.copyAttempt;
+                    this.copyAttempt = undefined;
+                    if (attempt) this.kiCopy.emit({ ...attempt, value: event.detail.value });
+                  }}
+                  onKi-copy-error={() => {
+                    this.copyAttempt = undefined;
+                  }}
+                />
+              </span>
             )}
             <ki-icon-button
               size="sm"
               variant="quaternary"
               label={this.downloadLabel}
-              onClick={() => this.kiDownload.emit(this.revision(version))}
+              onClick={() => this.kiDownload.emit(revision)}
             >
               <ki-icon name="download" />
             </ki-icon-button>
@@ -222,46 +329,50 @@ export class KiArtifact {
               size="sm"
               variant="quaternary"
               label={this.openLabel}
-              onClick={() => this.kiOpen.emit(this.revision(version))}
+              onClick={() => this.kiOpen.emit(revision)}
             >
               <ki-icon name="maximize-2" />
             </ki-icon-button>
           </span>
         </header>
         <div part="body">
-          {code ? (
-            this.srcdoc === undefined ? (
+          <div hidden={code}>
+            <slot
+              name="preview"
+              onSlotchange={(event) => {
+                if (event.target instanceof HTMLSlotElement) {
+                  this.hasPreviewSlot = event.target.assignedElements().length > 0;
+                }
+              }}
+            >
+              {preview && (
+                <iframe
+                  key={source === undefined ? 'inline' : 'external'}
+                  title={`${this.previewLabel} · ${name}`}
+                  sandbox=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  {...(source === undefined
+                    ? { srcdoc: this.previewDocument(srcdoc ?? '') }
+                    : { src: source })}
+                />
+              )}
+            </slot>
+          </div>
+          {code &&
+            (srcdoc === undefined ? (
               <p>{this.emptyLabel}</p>
             ) : (
               <ki-code-block
                 label={this.codeLabel}
-                language={this.kind}
+                language={kind}
                 headerHidden
                 copyable={false}
                 lineNumbers
               >
-                {this.srcdoc}
+                {srcdoc}
               </ki-code-block>
-            )
-          ) : (
-            <slot name="preview">
-              {source ? (
-                <iframe
-                  title={`${this.previewLabel} · ${name}`}
-                  src={source}
-                  sandbox=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
-              ) : this.srcdoc === undefined ? (
-                <p>{this.emptyLabel}</p>
-              ) : (
-                <pre role="region" aria-label={this.previewLabel} {...focusability} dir="ltr">
-                  {this.srcdoc}
-                </pre>
-              )}
-            </slot>
-          )}
+            ))}
         </div>
       </section>
     );

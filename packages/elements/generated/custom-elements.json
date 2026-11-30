@@ -1365,7 +1365,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Optional HTTPS URL for a sandboxed preview.",
+              "description": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
               "format": "url"
             },
             {
@@ -1374,7 +1374,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Original source text, displayed literally in code and fallback preview.",
+              "description": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
               "format": "text"
             },
             {
@@ -1384,7 +1384,7 @@
                 "text": "number"
               },
               "default": "1",
-              "description": "Selected revision, starting at one. Changing revision asks the host to replace the content."
+              "description": "Displayed revision, starting at one. Set it with or after the requested revision's content."
             },
             {
               "name": "version-label",
@@ -1588,7 +1588,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Optional HTTPS URL for a sandboxed preview.",
+              "description": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
               "attribute": "src",
               "reflects": false,
               "format": "url"
@@ -1600,7 +1600,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Original source text, displayed literally in code and fallback preview.",
+              "description": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
               "attribute": "srcdoc",
               "reflects": false,
               "format": "text"
@@ -1613,7 +1613,7 @@
                 "text": "number"
               },
               "default": "1",
-              "description": "Selected revision, starting at one. Changing revision asks the host to replace the content.",
+              "description": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
               "attribute": "version",
               "reflects": false
             },
@@ -1693,13 +1693,13 @@
               "type": {
                 "text": "CustomEvent<KiArtifactAction>"
               },
-              "description": "Emitted when a reader chooses another revision. Supply updated content for that revision."
+              "description": "Requests a revision. Supply its updated content and set version to commit it."
             }
           ],
           "slots": [
             {
               "name": "preview",
-              "description": "Application-authored preview content used in place of URL or text."
+              "description": "Application-authored preview content used in place of the iframe."
             }
           ],
           "cssParts": [
@@ -1785,40 +1785,14 @@
               "default": "var(--ki-text-high-em)"
             },
             {
-              "name": "--ki-code-font-family",
-              "description": "Typeface for source and line numbers.",
-              "default": "var(--ki-typography-family-mono)"
-            },
-            {
               "name": "--ki-code-font-size",
               "description": "Compact text size for caption and source.",
               "default": "var(--ki-typography-size-caption-2)"
             },
             {
-              "name": "--ki-code-line-height",
-              "description": "Line box height for caption and source.",
-              "default": "var(--ki-typography-line-height-caption-2)"
-            },
-            {
               "name": "--ki-code-radius",
               "description": "Corner radius of the figure.",
               "default": "var(--ki-radius-component-lg)"
-            },
-            {
-              "name": "--ki-focus-ring-color",
-              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-              "default": "light-dark(#bb4e2a,#c5735a)",
-              "material3Default": "var(--ki-outline-primary-high-em)"
-            },
-            {
-              "name": "--ki-focus-ring-offset",
-              "description": "Gap between a focusable component and its keyboard focus ring.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-focus-ring-width",
-              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-              "default": "var(--ki-space-xxs)"
             },
             {
               "name": "--ki-layout-spacing-md",
@@ -16639,6 +16613,15 @@
               "description": "Accessible name of the layout chooser."
             },
             {
+              "name": "more-label",
+              "fieldName": "moreLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show more'",
+              "description": "Label for the next page of rows."
+            },
+            {
               "name": "new",
               "fieldName": "new",
               "type": {
@@ -16681,6 +16664,15 @@
                 "text": "string | undefined"
               },
               "description": "An optional unified patch for a single file, including its hunk headers."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous rows'",
+              "description": "Label for the previous page of rows."
             },
             {
               "name": "reject-label",
@@ -16735,6 +16727,15 @@
               },
               "default": "'Unified'",
               "description": "Label of the unified option."
+            },
+            {
+              "name": "unresolved-label",
+              "fieldName": "unresolvedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unresolved lines'",
+              "description": "Message before the old and new ranges of a comparison that exceeded the work budget."
             }
           ],
           "members": [
@@ -16871,6 +16872,18 @@
             },
             {
               "kind": "field",
+              "name": "moreLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show more'",
+              "description": "Label for the next page of rows.",
+              "attribute": "more-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "new",
               "privacy": "public",
               "type": {
@@ -16926,6 +16939,18 @@
               },
               "description": "An optional unified patch for a single file, including its hunk headers.",
               "attribute": "patch",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous rows'",
+              "description": "Label for the previous page of rows.",
+              "attribute": "previous-label",
               "reflects": false
             },
             {
@@ -16998,6 +17023,18 @@
               "default": "'Unified'",
               "description": "Label of the unified option.",
               "attribute": "unified-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "unresolvedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unresolved lines'",
+              "description": "Message before the old and new ranges of a comparison that exceeded the work budget.",
+              "attribute": "unresolved-label",
               "reflects": false
             }
           ],
@@ -17086,6 +17123,11 @@
               "name": "--ki-diff-bg",
               "description": "Diff surface.",
               "default": "var(--ki-code-bg)"
+            },
+            {
+              "name": "--ki-diff-divider-color",
+              "description": "Split column separator.",
+              "default": "var(--ki-code-border)"
             },
             {
               "name": "--ki-diff-fg",

@@ -1,6 +1,6 @@
 # ki-artifact examples
 
-Give the frame a heading and kind. Provide `srcdoc` for literal source, an HTTPS `src` for a sandboxed external preview, or use the preview slot for application-authored content. Respond to `ki-version-change` with the selected revision content. Handle `ki-copy`, `ki-download` and `ki-open` to integrate the controls with your application. The preview frame is titled and revision changes are announced.
+Give the frame a heading and kind. Provide `srcdoc` for literal source and an offline HTML preview, or an HTTPS `src` for a sandboxed external preview. An application-authored preview slot takes precedence. After `ki-version-change`, supply the requested content and set `version` in the same update or after the content. Handle `ki-copy`, `ki-download` and `ki-open` to integrate the controls with your application. The preview frame is titled and revision changes are announced.
 
 ## Preview
 

@@ -14,7 +14,7 @@ present a short source snippet or a file without preview controls.
 
 # ki-artifact examples
 
-Give the frame a heading and kind. Provide `srcdoc` for literal source, an HTTPS `src` for a sandboxed external preview, or use the preview slot for application-authored content. Respond to `ki-version-change` with the selected revision content. Handle `ki-copy`, `ki-download` and `ki-open` to integrate the controls with your application. The preview frame is titled and revision changes are announced.
+Give the frame a heading and kind. Provide `srcdoc` for literal source and an offline HTML preview, or an HTTPS `src` for a sandboxed external preview. An application-authored preview slot takes precedence. After `ki-version-change`, supply the requested content and set `version` in the same update or after the content. Handle `ki-copy`, `ki-download` and `ki-open` to integrate the controls with your application. The preview frame is titled and revision changes are announced.
 
 ## Preview
 
@@ -56,9 +56,9 @@ Give the frame a heading and kind. Provide `srcdoc` for literal source, an HTTPS
 - `open-label` (string, default 'Open in a panel'): Name of the open control.
 - `preview-label` (string, default 'Preview'): Label of the preview option and prefix of the iframe title.
 - `previous-label` (string, default 'Previous version'): Name of the previous revision control.
-- `src` (string | undefined, URL): Optional HTTPS URL for a sandboxed preview.
-- `srcdoc` (string | undefined): Original source text, displayed literally in code and fallback preview.
-- `version` (number, default 1): Selected revision, starting at one. Changing revision asks the host to replace the content.
+- `src` (string | undefined, URL): Optional absolute HTTPS URL without credentials for a sandboxed preview.
+- `srcdoc` (string | undefined): Original source displayed literally in Code and as sandboxed, offline HTML in Preview.
+- `version` (number, default 1): Displayed revision, starting at one. Set it with or after the requested revision's content.
 - `version-label` (string, default 'Version {version} of {versions}'): Revision announcement template. Use {version} and {versions} for the numbers.
 - `versions` (number, default 1): Number of available revisions.
 - `view` ("code" | "preview", default 'preview'): Pane currently visible.
@@ -66,7 +66,7 @@ Give the frame a heading and kind. Provide `srcdoc` for literal source, an HTTPS
 
 ## Slots
 
-- `preview`: Application-authored preview content used in place of URL or text.
+- `preview`: Application-authored preview content used in place of the iframe.
 
 ## Parts
 
@@ -79,7 +79,7 @@ Give the frame a heading and kind. Provide `srcdoc` for literal source, an HTTPS
 - `ki-copy` (CustomEvent<KiArtifactAction & { value: string }>): Emitted after source is copied successfully.
 - `ki-download` (CustomEvent<KiArtifactAction>): Emitted when the reader requests a download of the selected revision.
 - `ki-open` (CustomEvent<KiArtifactAction>): Emitted when the reader requests opening the selected revision elsewhere.
-- `ki-version-change` (CustomEvent<KiArtifactAction>): Emitted when a reader chooses another revision. Supply updated content for that revision.
+- `ki-version-change` (CustomEvent<KiArtifactAction>): Requests a revision. Supply its updated content and set version to commit it.
 
 ## Methods
 
@@ -100,13 +100,8 @@ None.
 - `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-code-comment`: Supporting syntax ink for comments. Default: `var(--ki-text-supporting)`.
 - `--ki-code-fg`: Default source ink. Default: `var(--ki-text-high-em)`.
-- `--ki-code-font-family`: Typeface for source and line numbers. Default: `var(--ki-typography-family-mono)`.
 - `--ki-code-font-size`: Compact text size for caption and source. Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-code-line-height`: Line box height for caption and source. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
-- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
-- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
-- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-menu-max-block-size`: Maximum popup height, bounded by the viewport. Default: `var(--ki-menu-layout-block-max)`.
 - `--ki-surface-base`: Deprecated alias kept for pre-Fase-1 consumers; use ki.surface.s0. Default: onmars `light-dark(var(--ki-surface-s1),var(--ki-surface-s0))`, material3 `var(--ki-surface-s0)`.

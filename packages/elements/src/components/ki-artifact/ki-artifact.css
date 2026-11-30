@@ -66,15 +66,3 @@ iframe {
   border: var(--ki-code-border-width) solid var(--ki-code-border);
   border-radius: var(--ki-code-radius);
 }
-
-pre {
-  margin: 0;
-  max-block-size: var(--ki-menu-max-block-size);
-  overflow: auto;
-  font: var(--ki-code-font-size) / var(--ki-code-line-height) var(--ki-code-font-family);
-}
-
-pre:focus-visible {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
-}

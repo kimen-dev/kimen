@@ -4,22 +4,44 @@ import { type DiffLine, diffLines, parsePatch, splitRows } from './line-diff';
 
 export type KiDiffLayout = 'unified' | 'split';
 const CONTEXT = 3;
+const PAGE_SIZE = 200;
 
-type Section =
-  | { kind: 'lines'; lines: DiffLine[] }
-  | { kind: 'context'; lines: DiffLine[]; id: number };
+type Range = NonNullable<DiffLine['unresolved']>;
+type SplitRow = ReturnType<typeof splitRows>[number];
+interface Fold {
+  kind: 'context';
+  lines: DiffLine[];
+  id: number;
+}
+interface Unresolved {
+  kind: 'unresolved';
+  range: Range;
+}
+type Section = { kind: 'lines'; lines: DiffLine[]; split: SplitRow[] } | Fold | Unresolved;
+type Row = DiffLine | SplitRow | Fold | Unresolved;
 
 function sections(lines: DiffLine[]): Section[] {
   const result: Section[] = [];
   let visible: DiffLine[] = [];
   let index = 0;
+  const flush = (): void => {
+    if (visible.length) result.push({ kind: 'lines', lines: visible, split: splitRows(visible) });
+    visible = [];
+  };
   while (index < lines.length) {
+    const range = lines[index]?.unresolved;
+    if (range) {
+      flush();
+      result.push({ kind: 'unresolved', range });
+      index += 1;
+      continue;
+    }
     const start = index;
     while (lines[index]?.before !== undefined && lines[index]?.after !== undefined) index += 1;
     const run = index - start;
     if (run > CONTEXT * 2 + 1) {
       visible = visible.concat(lines.slice(start, start + CONTEXT));
-      result.push({ kind: 'lines', lines: visible });
+      flush();
       result.push({
         kind: 'context',
         lines: lines.slice(start + CONTEXT, index - CONTEXT),
@@ -32,17 +54,17 @@ function sections(lines: DiffLine[]): Section[] {
     const changeStart = index;
     while (
       index < lines.length &&
+      !lines[index]?.unresolved &&
       (lines[index]?.before === undefined || lines[index]?.after === undefined)
     ) {
       index += 1;
     }
     if (index > changeStart) {
-      // Keep consecutive changes together for side-by-side pairing.
-      result.push({ kind: 'lines', lines: visible.concat(lines.slice(changeStart, index)) });
-      visible = [];
+      visible = visible.concat(lines.slice(changeStart, index));
+      flush();
     }
   }
-  if (visible.length) result.push({ kind: 'lines', lines: visible });
+  flush();
   return result;
 }
 
@@ -112,6 +134,15 @@ export class KiDiff {
   /** Label for folding an unchanged block again. */
   @Prop() hideContextLabel = 'Hide unchanged lines';
 
+  /** Label for the next page of rows. */
+  @Prop() moreLabel = 'Show more';
+
+  /** Label for the previous page of rows. */
+  @Prop() previousLabel = 'Previous rows';
+
+  /** Message before the old and new ranges of a comparison that exceeded the work budget. */
+  @Prop() unresolvedLabel = 'Unresolved lines';
+
   /** Message when the patch cannot be read. */
   @Prop() invalidPatchLabel = 'Invalid unified patch';
 
@@ -134,6 +165,9 @@ export class KiDiff {
 
   @State() private content: Section[] | undefined;
   @State() private opened = new Set<number>();
+  @State() private page = 0;
+  private reviewable = false;
+  private scroll: HTMLDivElement | undefined;
   private added = 0;
   private removed = 0;
 
@@ -149,11 +183,21 @@ export class KiDiff {
     this.added = 0;
     this.removed = 0;
     for (const line of lines ?? []) {
+      if (line.unresolved) continue;
       if (line.before === undefined) this.added += 1;
       else if (line.after === undefined) this.removed += 1;
     }
+    this.reviewable = Boolean(
+      lines && (this.added || this.removed) && !lines.some((line) => line.unresolved),
+    );
     this.content = lines && sections(lines);
+    this.page = 0;
     this.opened = new Set();
+  }
+
+  @Watch('layout')
+  protected resetPage(): void {
+    this.page = 0;
   }
 
   private renderMark(line?: DiffLine) {
@@ -222,17 +266,38 @@ export class KiDiff {
     );
   }
 
-  private renderSection(section: Section, split: boolean) {
-    if (section.kind === 'lines') {
-      return split
-        ? splitRows(section.lines).map((row) => this.renderSplit(row))
-        : section.lines.map((line) => this.renderUnified(line));
+  private *rows(split: boolean): Generator<Row> {
+    for (const section of this.content ?? []) {
+      if (section.kind === 'lines') {
+        yield* split ? section.split : section.lines;
+      } else {
+        yield section;
+        if (section.kind === 'context' && this.opened.has(section.id)) {
+          for (const line of section.lines) yield split ? [line, line] : line;
+        }
+      }
     }
-    const { id, lines } = section;
+  }
+
+  private renderRow(row: Row, split: boolean) {
+    if (Array.isArray(row)) return this.renderSplit(row);
+    if (!('kind' in row)) return this.renderUnified(row);
+    const columns = split ? 6 : 4;
+    if (row.kind === 'unresolved') {
+      return (
+        <tr>
+          <td class="context" colSpan={columns}>
+            {this.unresolvedLabel}: {this.oldLineLabel} {row.range.before.join('–')} ·{' '}
+            {this.newLineLabel} {row.range.after.join('–')}
+          </td>
+        </tr>
+      );
+    }
+    const { id, lines } = row;
     const open = this.opened.has(id);
-    return [
+    return (
       <tr key={`context-${String(id)}`}>
-        <td class="context" colSpan={split ? 6 : 4}>
+        <td class="context" colSpan={columns}>
           <ki-button
             size="xs"
             variant="quaternary"
@@ -247,17 +312,28 @@ export class KiDiff {
             {open ? this.hideContextLabel : this.showContextLabel} ({lines.length})
           </ki-button>
         </td>
-      </tr>,
-      ...(open
-        ? split
-          ? splitRows(lines).map((row) => this.renderSplit(row))
-          : lines.map((line) => this.renderUnified(line))
-        : []),
-    ];
+      </tr>
+    );
+  }
+
+  private goToPage(page: number): void {
+    this.page = page;
+    if (this.scroll) {
+      this.scroll.scrollTop = 0;
+      this.scroll.focus();
+    }
   }
 
   render() {
     const split = this.layout === 'split';
+    const rows: Row[] = [];
+    let index = 0;
+    for (const row of this.rows(split)) {
+      if (index++ < this.page * PAGE_SIZE) continue;
+      rows.push(row);
+      if (rows.length > PAGE_SIZE) break;
+    }
+    const more = rows.length > PAGE_SIZE;
     const name = [this.label, this.filename].filter(Boolean).join(' · ');
     const headings = split
       ? [
@@ -299,7 +375,15 @@ export class KiDiff {
           </ki-segmented-control>
         </header>
         {this.content?.length ? (
-          <div part="scroll" role="region" aria-label={name} {...focusability}>
+          <div
+            part="scroll"
+            role="region"
+            aria-label={name}
+            {...focusability}
+            ref={(scroll) => {
+              this.scroll = scroll;
+            }}
+          >
             <table>
               <caption class="sr">{name}</caption>
               <thead>
@@ -311,36 +395,67 @@ export class KiDiff {
                   ))}
                 </tr>
               </thead>
-              <tbody>{this.content.flatMap((section) => this.renderSection(section, split))}</tbody>
+              <tbody>{rows.slice(0, PAGE_SIZE).map((row) => this.renderRow(row, split))}</tbody>
             </table>
           </div>
         ) : (
           <p>{this.content ? this.emptyLabel : this.invalidPatchLabel}</p>
         )}
-        {this.actions && (
+        {(this.actions || this.page > 0 || more) && (
           <footer part="footer">
-            <ki-button
-              size="sm"
-              variant="quaternary"
-              type="button"
-              onClick={() =>
-                this.kiReject.emit(this.filename === undefined ? {} : { filename: this.filename })
-              }
-            >
-              {this.rejectLabel}
-              {this.filename && <span class="sr"> {this.filename}</span>}
-            </ki-button>
-            <ki-button
-              size="sm"
-              variant="primary"
-              type="button"
-              onClick={() =>
-                this.kiAccept.emit(this.filename === undefined ? {} : { filename: this.filename })
-              }
-            >
-              {this.acceptLabel}
-              {this.filename && <span class="sr"> {this.filename}</span>}
-            </ki-button>
+            {this.page > 0 && (
+              <ki-button
+                size="sm"
+                variant="quaternary"
+                type="button"
+                onClick={() => {
+                  this.goToPage(this.page - 1);
+                }}
+              >
+                {this.previousLabel}
+              </ki-button>
+            )}
+            {more && (
+              <ki-button
+                size="sm"
+                variant="quaternary"
+                type="button"
+                onClick={() => {
+                  this.goToPage(this.page + 1);
+                }}
+              >
+                {this.moreLabel}
+              </ki-button>
+            )}
+            {this.actions && [
+              <ki-button
+                size="sm"
+                variant="quaternary"
+                type="button"
+                onClick={() =>
+                  this.kiReject.emit(this.filename === undefined ? {} : { filename: this.filename })
+                }
+              >
+                {this.rejectLabel}
+                {this.filename && <span class="sr"> {this.filename}</span>}
+              </ki-button>,
+              <ki-button
+                size="sm"
+                variant="primary"
+                type="button"
+                disabled={!this.reviewable}
+                onClick={() => {
+                  if (this.reviewable) {
+                    this.kiAccept.emit(
+                      this.filename === undefined ? {} : { filename: this.filename },
+                    );
+                  }
+                }}
+              >
+                {this.acceptLabel}
+                {this.filename && <span class="sr"> {this.filename}</span>}
+              </ki-button>,
+            ]}
           </footer>
         )}
       </section>

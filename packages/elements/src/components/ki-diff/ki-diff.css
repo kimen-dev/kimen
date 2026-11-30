@@ -88,7 +88,7 @@ td {
 }
 
 .split-edge {
-  border-inline-start: var(--ki-code-border-width) solid var(--ki-code-border);
+  border-inline-start: var(--ki-code-border-width) solid var(--ki-diff-divider-color);
 }
 
 .sr {

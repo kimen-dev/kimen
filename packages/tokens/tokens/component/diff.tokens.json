@@ -30,6 +30,20 @@
         "$type": "color",
         "$value": "{ki.text.high-em}",
         "$description": "Removed line text."
+      },
+      "divider-color": {
+        "$type": "color",
+        "$value": "{ki.code.border}",
+        "$description": "Split column separator."
+      }
+    },
+    "contrast-more": {
+      "diff": {
+        "divider-color": {
+          "$type": "color",
+          "$value": "{ki.outline.strong}",
+          "$description": "Split separator under more contrast."
+        }
       }
     }
   }

@@ -89,6 +89,14 @@
         "required": false,
         "type": "string"
       },
+      "more-label": {
+        "default": "'Show more'",
+        "deprecatedSince": null,
+        "description": "Label for the next page of rows.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "new": {
         "default": "''",
         "deprecatedSince": null,
@@ -128,6 +136,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "previous-label": {
+        "default": "'Previous rows'",
+        "deprecatedSince": null,
+        "description": "Label for the previous page of rows.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "reject-label": {
         "default": "'Reject'",
@@ -173,6 +189,14 @@
         "default": "'Unified'",
         "deprecatedSince": null,
         "description": "Label of the unified option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unresolved-label": {
+        "default": "'Unresolved lines'",
+        "deprecatedSince": null,
+        "description": "Message before the old and new ranges of a comparison that exceeded the work budget.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -255,6 +279,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Diff surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diff-divider-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Split column separator.",
         "replacement": null,
         "required": false,
         "type": null
@@ -507,6 +539,14 @@
         "required": false,
         "type": "string"
       },
+      "moreLabel": {
+        "default": "'Show more'",
+        "deprecatedSince": null,
+        "description": "Label for the next page of rows.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "new": {
         "default": "''",
         "deprecatedSince": null,
@@ -546,6 +586,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "previousLabel": {
+        "default": "'Previous rows'",
+        "deprecatedSince": null,
+        "description": "Label for the previous page of rows.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "rejectLabel": {
         "default": "'Reject'",
@@ -591,6 +639,14 @@
         "default": "'Unified'",
         "deprecatedSince": null,
         "description": "Label of the unified option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unresolvedLabel": {
+        "default": "'Unresolved lines'",
+        "deprecatedSince": null,
+        "description": "Message before the old and new ranges of a comparison that exceeded the work budget.",
         "replacement": null,
         "required": false,
         "type": "string"

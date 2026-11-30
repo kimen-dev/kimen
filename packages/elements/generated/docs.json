@@ -1504,7 +1504,7 @@
         },
         {
           "name": "slot",
-          "text": "preview - Application-authored preview content used in place of URL or text."
+          "text": "preview - Application-authored preview content used in place of the iframe."
         },
         {
           "name": "part",
@@ -1520,7 +1520,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-artifact examples\n\nGive the frame a heading and kind. Provide `srcdoc` for literal source, an HTTPS `src` for a sandboxed external preview, or use the preview slot for application-authored content. Respond to `ki-version-change` with the selected revision content. Handle `ki-copy`, `ki-download` and `ki-open` to integrate the controls with your application. The preview frame is titled and revision changes are announced.\n\n## Preview\n\n```html\n<ki-artifact heading=\"Launch week\" kind=\"html\" version=\"3\" versions=\"3\" srcdoc=\"&lt;h1&gt;Launch week&lt;/h1&gt;\"><p slot=\"preview\">Five new components, one a day.</p></ki-artifact>\n```\n\n## Code\n\n```html\n<ki-artifact heading=\"Launch week\" kind=\"html\" view=\"code\" srcdoc=\"&lt;h1&gt;Launch week&lt;/h1&gt;\"></ki-artifact>\n```\n\n## Empty\n\n```html\n<ki-artifact heading=\"Report\"></ki-artifact>\n```\n"
+        "examples": "# ki-artifact examples\n\nGive the frame a heading and kind. Provide `srcdoc` for literal source and an offline HTML preview, or an HTTPS `src` for a sandboxed external preview. An application-authored preview slot takes precedence. After `ki-version-change`, supply the requested content and set `version` in the same update or after the content. Handle `ki-copy`, `ki-download` and `ki-open` to integrate the controls with your application. The preview frame is titled and revision changes are announced.\n\n## Preview\n\n```html\n<ki-artifact heading=\"Launch week\" kind=\"html\" version=\"3\" versions=\"3\" srcdoc=\"&lt;h1&gt;Launch week&lt;/h1&gt;\"><p slot=\"preview\">Five new components, one a day.</p></ki-artifact>\n```\n\n## Code\n\n```html\n<ki-artifact heading=\"Launch week\" kind=\"html\" view=\"code\" srcdoc=\"&lt;h1&gt;Launch week&lt;/h1&gt;\"></ki-artifact>\n```\n\n## Empty\n\n```html\n<ki-artifact heading=\"Report\"></ki-artifact>\n```\n"
       },
       "props": [
         {
@@ -1914,7 +1914,7 @@
           "mutable": false,
           "attr": "src",
           "reflectToAttr": false,
-          "docs": "Optional HTTPS URL for a sandboxed preview.",
+          "docs": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
           "docsTags": [
             {
               "name": "format",
@@ -1945,7 +1945,7 @@
           "mutable": false,
           "attr": "srcdoc",
           "reflectToAttr": false,
-          "docs": "Original source text, displayed literally in code and fallback preview.",
+          "docs": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
           "docsTags": [
             {
               "name": "format",
@@ -1973,10 +1973,10 @@
             "resolved": "number",
             "references": {}
           },
-          "mutable": true,
+          "mutable": false,
           "attr": "version",
           "reflectToAttr": false,
-          "docs": "Selected revision, starting at one. Changing revision asks the host to replace the content.",
+          "docs": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
           "docsTags": [
             {
               "name": "default",
@@ -2201,16 +2201,22 @@
           },
           "cancelable": false,
           "composed": true,
-          "docs": "Emitted when a reader chooses another revision. Supply updated content for that revision.",
+          "docs": "Requests a revision. Supply its updated content and set version to commit it.",
           "docsTags": []
         }
       ],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "click",
+          "capture": true,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
           "name": "preview",
-          "docs": "Application-authored preview content used in place of URL or text."
+          "docs": "Application-authored preview content used in place of the iframe."
         }
       ],
       "parts": [
@@ -2322,40 +2328,14 @@
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-code-font-family",
-          "description": "Typeface for source and line numbers.",
-          "default": "var(--ki-typography-family-mono)"
-        },
-        {
           "name": "--ki-code-font-size",
           "description": "Compact text size for caption and source.",
           "default": "var(--ki-typography-size-caption-2)"
         },
         {
-          "name": "--ki-code-line-height",
-          "description": "Line box height for caption and source.",
-          "default": "var(--ki-typography-line-height-caption-2)"
-        },
-        {
           "name": "--ki-code-radius",
           "description": "Corner radius of the figure.",
           "default": "var(--ki-radius-component-lg)"
-        },
-        {
-          "name": "--ki-focus-ring-color",
-          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-          "default": "light-dark(#bb4e2a,#c5735a)",
-          "material3Default": "var(--ki-outline-primary-high-em)"
-        },
-        {
-          "name": "--ki-focus-ring-offset",
-          "description": "Gap between a focusable component and its keyboard focus ring.",
-          "default": "var(--ki-space-xxs)"
-        },
-        {
-          "name": "--ki-focus-ring-width",
-          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-          "default": "var(--ki-space-xxs)"
         },
         {
           "name": "--ki-layout-spacing-md",
@@ -20070,7 +20050,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-diff examples\n\nProvide `old` and `new` source or a single-file unified `patch` with hunk headers. Both layouts show the original and revised line numbers and label each addition or removal. Use the layout chooser to compare the revisions side by side or reveal folded context for more detail. Set `actions` to offer Accept and Reject and handle `ki-accept` and `ki-reject` in your application. For very large edits the comparison preserves common leading and trailing lines and shows the unmatched middle as a replacement.\n\n## Unified\n\n```html\n<ki-diff filename=\"palette.ts\" old=\"const limit = 10;\" new=\"const limit = 8;\" actions></ki-diff>\n```\n\n## Split\n\n```html\n<ki-diff layout=\"split\" filename=\"palette.ts\" old=\"const limit = 10;\" new=\"const limit = 8;\"></ki-diff>\n```\n\n## Context\n\n```html\n<ki-diff old=\"old&#10;0&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;end\" new=\"new&#10;0&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;end\"></ki-diff>\n```\n\n## Empty\n\n```html\n<ki-diff></ki-diff>\n```\n\n## Invalid patch\n\n```html\n<ki-diff patch=\"invalid\"></ki-diff>\n```\n"
+        "examples": "# ki-diff examples\n\nProvide `old` and `new` source or a single-file unified `patch` with hunk headers. Both layouts show the original and revised line numbers and label each addition or removal. Use the layout chooser to compare the revisions side by side or reveal folded context for more detail. Set `actions` to offer Accept and Reject and handle `ki-accept` and `ki-reject` in your application. Show more opens the next page of rows in a large comparison. If the work budget runs out, the viewer marks the unresolved range and disables Accept. Accept is also disabled for invalid patches.\n\n## Unified\n\n```html\n<ki-diff filename=\"palette.ts\" old=\"const limit = 10;\" new=\"const limit = 8;\" actions></ki-diff>\n```\n\n## Split\n\n```html\n<ki-diff layout=\"split\" filename=\"palette.ts\" old=\"const limit = 10;\" new=\"const limit = 8;\"></ki-diff>\n```\n\n## Context\n\n```html\n<ki-diff old=\"old&#10;0&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;end\" new=\"new&#10;0&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;end\"></ki-diff>\n```\n\n## Empty\n\n```html\n<ki-diff></ki-diff>\n```\n\n## Invalid patch\n\n```html\n<ki-diff patch=\"invalid\"></ki-diff>\n```\n"
       },
       "props": [
         {
@@ -20401,6 +20381,35 @@
           "setter": false
         },
         {
+          "name": "moreLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "more-label",
+          "reflectToAttr": false,
+          "docs": "Label for the next page of rows.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Show more'"
+            }
+          ],
+          "default": "'Show more'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "new",
           "type": "string",
           "complexType": {
@@ -20538,6 +20547,35 @@
             }
           ],
           "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Label for the previous page of rows.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous rows'"
+            }
+          ],
+          "default": "'Previous rows'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
           "required": false,
           "getter": false,
           "setter": false
@@ -20715,6 +20753,35 @@
           "required": false,
           "getter": false,
           "setter": false
+        },
+        {
+          "name": "unresolvedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "unresolved-label",
+          "reflectToAttr": false,
+          "docs": "Message before the old and new ranges of a comparison that exceeded the work budget.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unresolved lines'"
+            }
+          ],
+          "default": "'Unresolved lines'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
         }
       ],
       "methods": [],
@@ -20835,6 +20902,11 @@
           "name": "--ki-diff-bg",
           "description": "Diff surface.",
           "default": "var(--ki-code-bg)"
+        },
+        {
+          "name": "--ki-diff-divider-color",
+          "description": "Split column separator.",
+          "default": "var(--ki-code-border)"
         },
         {
           "name": "--ki-diff-fg",

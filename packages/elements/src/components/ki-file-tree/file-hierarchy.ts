@@ -1,38 +1,12 @@
-export interface KiFileTreeFile {
-  path: string;
-  status?: 'added' | 'modified' | 'deleted';
-  size?: number;
-  content?: string;
-  language?: string;
-  highlight?: string;
-}
+import { type KiFileTreeFile, isFile } from '../../utils/file-tree-input';
+
+export type { KiFileTreeFile } from '../../utils/file-tree-input';
 
 export interface FileNode {
   path: string;
   name: string;
   children?: FileNode[];
   file?: KiFileTreeFile;
-}
-
-function segments(path: string): string[] | undefined {
-  const parts = path.split('/');
-  return parts.length <= 64 && parts.every((name) => name && name !== '.' && name !== '..')
-    ? parts
-    : undefined;
-}
-
-function isFile(value: unknown): value is KiFileTreeFile {
-  if (!value || typeof value !== 'object') return false;
-  const file = value as Partial<KiFileTreeFile>;
-  return (
-    typeof file.path === 'string' &&
-    segments(file.path) !== undefined &&
-    (file.status === undefined || ['added', 'modified', 'deleted'].includes(file.status)) &&
-    (file.size === undefined || (Number.isFinite(file.size) && file.size >= 0)) &&
-    [file.content, file.language, file.highlight].every(
-      (part) => part === undefined || typeof part === 'string',
-    )
-  );
 }
 
 export function readFiles(source: string): KiFileTreeFile[] {

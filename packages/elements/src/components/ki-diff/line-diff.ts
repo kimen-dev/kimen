@@ -2,15 +2,89 @@ export interface DiffLine {
   text: string;
   before?: number;
   after?: number;
+  unresolved?: { before: [number, number]; after: [number, number] };
 }
 
-const CELL_LIMIT = 1_000_000;
+const WORK_LIMIT = 1_000_000;
+type Step = -1 | 0 | 1; // Remove, match, add.
 
 function sourceLines(source: string): string[] {
   return source.replaceAll('\r\n', '\n').match(/[^\n]*\n|[^\n]+$/gu) ?? [];
 }
 
-/** A bounded longest common subsequence diff. Preserve common edges for large edits. */
+// Myers' edit frontier stores the furthest old-line offset reached on each
+// diagonal at a given edit distance. Store only that depth's viable diagonals.
+function offset(frontier: Int32Array, diagonal: number): number {
+  return frontier[(diagonal + frontier.length - 1) / 2] ?? -1;
+}
+
+function previousDiagonal(frontier: Int32Array, diagonal: number): number {
+  return offset(frontier, diagonal - 1) < offset(frontier, diagonal + 1)
+    ? diagonal + 1
+    : diagonal - 1;
+}
+
+function backtrack(trace: Int32Array[], before: number, after: number): Step[] {
+  const steps: Step[] = [];
+  for (let depth = trace.length - 1; depth >= 0; depth -= 1) {
+    const diagonal = before - after;
+    const frontier = trace[depth];
+    if (!frontier) break;
+    const previous = previousDiagonal(frontier, diagonal);
+    const old = offset(frontier, previous);
+    const revised = old - previous;
+    while (before > old && after > revised) {
+      steps.push(0);
+      before -= 1;
+      after -= 1;
+    }
+    steps.push(previous > diagonal ? 1 : -1);
+    before = old;
+    after = revised;
+  }
+  while (before-- > 0) steps.push(0);
+  return steps.reverse();
+}
+
+function middleSteps(
+  oldLines: string[],
+  newLines: string[],
+  start: number,
+  oldEnd: number,
+  newEnd: number,
+): Step[] | undefined {
+  const oldLength = oldEnd - start;
+  const newLength = newEnd - start;
+  const trace: Int32Array[] = [];
+  let work = WORK_LIMIT;
+  for (let depth = 0; ; depth += 1) {
+    const frontier = new Int32Array(depth + 1);
+    const last = trace.at(-1);
+    for (let diagonal = -depth; diagonal <= depth; diagonal += 2) {
+      if (--work < 0) return undefined;
+      let old = 0;
+      if (last) {
+        const previous = previousDiagonal(last, diagonal);
+        old = offset(last, previous) + Number(previous < diagonal);
+      }
+      let revised = old - diagonal;
+      while (
+        old < oldLength &&
+        revised < newLength &&
+        oldLines[start + old] === newLines[start + revised]
+      ) {
+        if (--work < 0) return undefined;
+        old += 1;
+        revised += 1;
+      }
+      if (old >= oldLength && revised >= newLength) return backtrack(trace, old, revised);
+      frontier[(diagonal + depth) / 2] = old;
+    }
+    trace.push(frontier);
+  }
+}
+
+/** Compare lines within a work budget, preserving common edges even when the middle is unresolved. */
 export function diffLines(oldSource: string, newSource: string): DiffLine[] {
   const oldLines = sourceLines(oldSource);
   const newLines = sourceLines(newSource);
@@ -37,27 +111,17 @@ export function diffLines(oldSource: string, newSource: string): DiffLine[] {
     newEnd -= 1;
   }
 
-  const oldMiddle = oldEnd - before;
-  const newMiddle = newEnd - after;
-  const stride = newMiddle + 1;
-  if (oldMiddle && newMiddle && (oldMiddle + 1) * stride <= CELL_LIMIT) {
-    const table = new Uint32Array((oldMiddle + 1) * stride);
-    for (let row = oldMiddle - 1; row >= 0; row -= 1) {
-      for (let column = newMiddle - 1; column >= 0; column -= 1) {
-        const index = row * stride + column;
-        table[index] =
-          oldLines[before + row] === newLines[after + column]
-            ? 1 + (table[index + stride + 1] ?? 0)
-            : Math.max(table[index + stride] ?? 0, table[index + 1] ?? 0);
-      }
-    }
-    const startOld = before;
-    const startNew = after;
-    while (before < oldEnd && after < newEnd) {
-      const index = (before - startOld) * stride + after - startNew;
-      if (oldLines[before] === newLines[after]) emit(true, true);
-      else if ((table[index + stride] ?? 0) >= (table[index + 1] ?? 0)) emit(true, false);
-      else emit(false, true);
+  if (before < oldEnd && after < newEnd) {
+    const steps = middleSteps(oldLines, newLines, before, oldEnd, newEnd);
+    if (steps) {
+      for (const step of steps) emit(step !== 1, step !== -1);
+    } else {
+      result.push({
+        text: '',
+        unresolved: { before: [before + 1, oldEnd], after: [after + 1, newEnd] },
+      });
+      before = oldEnd;
+      after = newEnd;
     }
   }
 
@@ -79,21 +143,28 @@ export function parsePatch(patch: string): DiffLine[] | undefined {
     const header = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?: .*)?$/u.exec(line);
     if (header) {
       if (remainingOld || remainingNew) return undefined;
-      const oldStart = Number(header[1]);
-      const newStart = Number(header[3]);
-      if (inHunk && (oldStart < before - 1 || newStart < after - 1)) return undefined;
-      before = oldStart;
-      after = newStart;
-      remainingOld = Number(header[2] ?? 1);
-      remainingNew = Number(header[4] ?? 1);
+      const oldCount = Number(header[2] ?? 1);
+      const newCount = Number(header[4] ?? 1);
+      // A zero-count range is anchored after its numbered line. A
+      // nonempty range starts at that numbered line.
+      const oldStart = Number(header[1]) - Number(oldCount > 0);
+      const newStart = Number(header[3]) - Number(newCount > 0);
       if (
-        ![before, after, before + remainingOld, after + remainingNew].every(Number.isSafeInteger)
+        oldStart < before ||
+        newStart < after ||
+        (!oldCount && !newCount) ||
+        ![oldStart, newStart, oldStart + oldCount, newStart + newCount].every(Number.isSafeInteger)
       ) {
         return undefined;
       }
+      before = oldStart;
+      after = newStart;
+      remainingOld = oldCount;
+      remainingNew = newCount;
       inHunk = true;
       continue;
     }
+    if (line.startsWith('@@')) return undefined;
     if (!inHunk) continue;
     if (line === '\\ No newline at end of file') continue;
     const sign = line[0];
@@ -104,8 +175,8 @@ export function parsePatch(patch: string): DiffLine[] | undefined {
     }
     result.push({
       text: line.slice(1),
-      ...(takeOld ? { before: before++ } : {}),
-      ...(takeNew ? { after: after++ } : {}),
+      ...(takeOld ? { before: ++before } : {}),
+      ...(takeNew ? { after: ++after } : {}),
     });
     if (takeOld) remainingOld -= 1;
     if (takeNew) remainingNew -= 1;

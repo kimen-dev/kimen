@@ -25,7 +25,7 @@ it('renders markup as literal content through each registered viewer', async () 
     { component: 'ki-file-tree', props: { 'files-json': JSON.stringify([{ path: marker }]) } },
     { component: 'ki-diff', props: { new: marker } },
     { component: 'ki-terminal', props: { command: 'build', output: marker } },
-    { component: 'ki-artifact', props: { heading: 'Artifact', srcdoc: marker } },
+    { component: 'ki-artifact', props: { heading: 'Artifact', srcdoc: marker, view: 'code' } },
   ];
   const result = renderUiSpec(
     { version: 1, root: { component: 'ki-stack', slots: { '': entries } } },

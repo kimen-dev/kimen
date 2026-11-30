@@ -6,14 +6,18 @@ The outer frame derives from `ki-card` and the type tile from `ki-icon-button`. 
 
 ## API decisions
 
-`srcdoc` is source text and is displayed literally. Use the preview slot for trusted application content or an HTTPS `src` for a sandboxed external preview. The host supplies version content after `ki-version-change`. Copy, download and open are reported as `ki-` events.
+### Amendment (2026-11-30)
+
+`srcdoc` supplies literal Code content and an inline HTML Preview. Inline HTML renders in an iframe with an empty sandbox and a leading Content Security Policy of `default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:`. Preview is available for inline HTML, an absolute credential-free HTTPS `src`, or application-authored content in the preview slot. The guarded catalog also enforces allowed URL origins for `src`.
+
+`ki-version-change` requests a revision. The host supplies its content and commits it by setting `version` in the same update or after the content. The displayed revision remains stable while the request is pending. Copy snapshots the displayed heading, kind, version and source at activation. Download and open report the displayed revision.
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6 | Inspection and component actions. |
-| Keyboard path | S2 | Native or inherited keyboard interaction. |
+| Core behavior | S1, S5, S6, S7, S8, S9, S10 | Inspection and component actions. |
+| Keyboard path | S2, S11 | Native or inherited keyboard interaction. |
 | Assistive-tech outcome | S3 | Named structure and axe. |
 | Form participation | N/A | A viewer has no form value to submit, validate or reset. |
 | Theming | S4 | The frame responds to a token override. |
@@ -31,7 +35,7 @@ Feature: ki-artifact inspect an artifact and its versions
   Scenario: Keyboard changes the artifact version
     Given a three-version artifact with Previous version focused
     When the reader presses Enter
-    Then version two is selected and reported
+    Then version two is requested and announced when the host commits its content
 
   # S3
   Scenario: The frame names its preview
@@ -56,4 +60,34 @@ Feature: ki-artifact inspect an artifact and its versions
     Given source text containing markup
     When the reader displays the source
     Then the markup remains text
+
+  # S7
+  Scenario: Inline HTML previews in isolation
+    Given an artifact with inline HTML
+    When the reader opens Preview
+    Then the named sandboxed frame applies the inline resource policy before the supplied HTML
+
+  # S8
+  Scenario: Preview requires preview content
+    Given an artifact with no usable preview content
+    When the reader views the artifact
+    Then the Preview option is unavailable
+
+  # S9
+  Scenario: Copy remains attached to its displayed revision
+    Given a revision request while the previous revision is still displayed
+    When the reader copies its source
+    Then the copy and its report identify the displayed revision at activation
+
+  # S10
+  Scenario: The guard limits external previews to HTTPS
+    Given a catalog spec with an HTTP preview URL
+    When the host validates the spec
+    Then the preview URL is rejected
+
+  # S11
+  Scenario: Revision endpoints preserve keyboard focus
+    Given a focused revision button that reaches an endpoint
+    When the host commits that revision
+    Then focus is on the other revision control
 ```

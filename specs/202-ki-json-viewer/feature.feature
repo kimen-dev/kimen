@@ -41,3 +41,9 @@ Feature: ki-json-viewer inspect JSON values
     Given a JSON string containing markup
     When the reader inspects the value
     Then the markup appears as text
+
+  # S8
+  Scenario: Invalid serialized input is rejected at the guard
+    Given a catalog spec with malformed JSON for the viewer
+    When the host validates the spec
+    Then the JSON prop is rejected

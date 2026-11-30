@@ -159,7 +159,7 @@ export class KiJsonViewer {
               type="button"
               class="disclosure"
               aria-expanded={String(open)}
-              aria-label={name ?? this.rootLabel}
+              aria-label={name === undefined ? this.rootLabel : name.trim() || JSON.stringify(name)}
               onClick={() => {
                 this.disclosures = new Map(this.disclosures).set(path, !open);
               }}

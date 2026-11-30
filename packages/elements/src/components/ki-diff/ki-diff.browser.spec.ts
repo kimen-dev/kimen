@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { contrast, over, parseColor, surfaceOf } from '../../../browser-tests/modes';
 import { defineCustomElement } from '../../../dist/components/ki-diff.js';
 
 const styles = document.createElement('style');
@@ -53,10 +54,19 @@ const change = { old: 'start\nold\nend', new: 'start\nnew\nend', filename: 'pale
 
 it('S1 gives both replacement rows signs and old or new line numbers', async () => {
   mount(change);
-  const old = page.getByRole('row', { name: /2.*Removed.*old/u });
-  const revised = page.getByRole('row', { name: /2.*Added.*new/u });
-  await expect.element(old).toHaveTextContent('−');
-  await expect.element(revised).toHaveTextContent('+');
+  const body = page.getByRole('table').getByRole('rowgroup').last();
+  const rows = body.getByRole('row');
+  await expect.element(rows.nth(1).getByRole('cell').nth(3)).toHaveTextContent('old');
+  const removed = rows.nth(1).getByRole('cell');
+  await expect.element(removed.nth(0)).toHaveTextContent('2');
+  await expect.element(removed.nth(1)).toBeEmptyDOMElement();
+  expect(removed.nth(2).element().querySelector('[aria-hidden]')?.textContent).toBe('−');
+
+  const added = rows.nth(2).getByRole('cell');
+  await expect.element(added.nth(0)).toBeEmptyDOMElement();
+  await expect.element(added.nth(1)).toHaveTextContent('2');
+  expect(added.nth(2).element().querySelector('[aria-hidden]')?.textContent).toBe('+');
+  await expect.element(added.nth(3)).toHaveTextContent('new');
 });
 
 it('S2 switches to aligned split rows with the keyboard', async () => {
@@ -105,3 +115,88 @@ it('S7 treats changed markup as literal text', async () => {
   await expect.element(page.getByRole('cell', { name: '<img>' })).toBeVisible();
   expect(diff.shadowRoot?.querySelector('img')).toBeNull();
 });
+
+it('S8 caps mounted rows, pages forward and retains unchanged interior lines', async () => {
+  const interior = Array.from({ length: 1000 }, (_, index) => `same ${String(index)}`).join('\n');
+  const diff = mount({ old: `before\n${interior}\nold`, new: `after\n${interior}\nnew` });
+  const count = () => diff.shadowRoot?.querySelectorAll('tbody tr').length ?? 0;
+  await expect.element(page.getByRole('cell', { name: 'same 0' })).toBeVisible();
+  await page.getByRole('button', { name: /Show unchanged lines/u }).click();
+  const more = page.getByRole('button', { name: 'Show more' });
+  await expect.element(more).toBeVisible();
+  expect(count()).toBeLessThan(250);
+  const oldRows = [...(diff.shadowRoot?.querySelectorAll('tbody .source') ?? [])].map(
+    (cell) => cell.textContent,
+  );
+  await more.click();
+  await expect
+    .poll(() => diff.shadowRoot?.querySelector('tbody .source')?.textContent)
+    .not.toBe(oldRows[0]);
+  expect(count()).toBeLessThan(250);
+  let pages = 1;
+  while (more.query() && pages < 12) {
+    await more.click();
+    pages += 1;
+  }
+  await expect.element(page.getByRole('cell', { name: 'same 999' })).toBeVisible();
+  await expect.element(page.getByRole('cell', { name: 'new' })).toBeVisible();
+});
+
+it('S9 shows unresolved ranges without accepting them', async () => {
+  const diff = mount({
+    old: ['same', ...Array<string>(1100).fill('old'), 'end'].join('\n'),
+    new: ['same', ...Array<string>(1100).fill('new'), 'end'].join('\n'),
+    actions: true,
+  });
+  const accepted = vi.fn();
+  diff.addEventListener('ki-accept', accepted);
+  await expect.element(page.getByText(/Unresolved lines.*2–1101/u)).toBeVisible();
+  const accept = page.getByRole('button', { name: 'Accept' });
+  await expect.element(accept).toBeDisabled();
+  (accept.element() as HTMLElement).click();
+  expect(accepted).not.toHaveBeenCalled();
+});
+
+it.each(['@@ -1,2 +1,2 @@\n a\n b\n@@ -2 +3 @@\n-c\n+d', '@@ -1,2 +1,2 @@\n a'])(
+  'S10 rejects invalid patches even with actions enabled (%s)',
+  async (patch) => {
+    const diff = mount({ patch, actions: true });
+    const accepted = vi.fn();
+    diff.addEventListener('ki-accept', accepted);
+    await expect.element(page.getByText('Invalid unified patch')).toBeVisible();
+    const accept = page.getByRole('button', { name: 'Accept' });
+    await expect.element(accept).toBeDisabled();
+    (accept.element() as HTMLElement).click();
+    expect(accepted).not.toHaveBeenCalled();
+    await expect.element(page.getByRole('button', { name: 'Reject' })).toBeEnabled();
+  },
+);
+
+it.each(['light', 'dark'])(
+  'paints the split separator at 3:1 in more-contrast %s',
+  async (scheme) => {
+    const diff = mount({ ...change, layout: 'split' });
+    const root = document.documentElement;
+    const settings = { 'data-ki-contrast': 'more', 'data-ki-color-scheme': scheme };
+    const saved = Object.keys(settings).map((name) => [name, root.getAttribute(name)] as const);
+    const browser = commands as unknown as {
+      emulateReducedMotion(value: 'reduce' | null): Promise<void>;
+    };
+    await browser.emulateReducedMotion('reduce');
+    try {
+      for (const [name, value] of Object.entries(settings)) root.setAttribute(name, value);
+      await expect.element(page.getByRole('cell', { name: 'start' }).first()).toBeVisible();
+      const edge = diff.shadowRoot?.querySelector('tbody tr:first-child .split-edge');
+      if (!edge) throw new Error('Missing split separator');
+      const fill = surfaceOf(edge);
+      const color = parseColor(getComputedStyle(edge).borderInlineStartColor);
+      expect(contrast(over(color, fill), fill)).toBeGreaterThanOrEqual(3);
+    } finally {
+      for (const [name, value] of saved) {
+        if (value === null) root.removeAttribute(name);
+        else root.setAttribute(name, value);
+      }
+      await browser.emulateReducedMotion(null);
+    }
+  },
+);

@@ -6,13 +6,13 @@ The frame, gutter and type derive from `ki-code-block`. Changed lines use status
 
 ## API decisions
 
-The input props are `old`, `new` and `patch`. A patch represents one file. Layout switches use the existing segmented control. `ki-accept` and `ki-reject` report the file to the host.
+The input props are `old`, `new` and `patch`. A patch represents one file and its hunks must have ordered, nonoverlapping ranges on both sides. Large comparisons preserve interior matches within a work budget. The viewer pages rows and labels any unresolved range. Acceptance is available for resolved changes. Layout switches use the existing segmented control. `ki-accept` and `ki-reject` report the file to the host.
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6, S7 | Inspection and component actions. |
+| Core behavior | S1, S5, S6, S7, S8, S9, S10 | Inspection and component actions. |
 | Keyboard path | S2 | Native or inherited keyboard interaction. |
 | Assistive-tech outcome | S3 | Named structure and axe. |
 | Form participation | N/A | A viewer has no form value to submit, validate or reset. |
@@ -62,4 +62,22 @@ Feature: ki-diff review file changes
     Given a patch containing markup characters
     When the reader views the changes
     Then the changed source appears as text
+
+  # S8
+  Scenario: A large comparison preserves matches and pages its rows
+    Given a large comparison with changes at both ends of a long unchanged block
+    When the reader reveals the unchanged block
+    Then the viewer shows a limited page of unchanged lines and offers the next page
+
+  # S9
+  Scenario: Unresolved comparisons cannot be accepted
+    Given an actionable comparison that exceeds the work budget
+    When the reader views the changes
+    Then the unresolved range is shown and acceptance is disabled
+
+  # S10
+  Scenario: Invalid patches cannot be accepted
+    Given an actionable patch with overlapping hunks
+    When the reader views the changes
+    Then the patch is reported as invalid and acceptance is disabled
 ```

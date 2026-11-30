@@ -41,3 +41,21 @@ Feature: ki-diff review file changes
     Given a patch containing markup characters
     When the reader views the changes
     Then the changed source appears as text
+
+  # S8
+  Scenario: A large comparison preserves matches and pages its rows
+    Given a large comparison with changes at both ends of a long unchanged block
+    When the reader reveals the unchanged block
+    Then the viewer shows a limited page of unchanged lines and offers the next page
+
+  # S9
+  Scenario: Unresolved comparisons cannot be accepted
+    Given an actionable comparison that exceeds the work budget
+    When the reader views the changes
+    Then the unresolved range is shown and acceptance is disabled
+
+  # S10
+  Scenario: Invalid patches cannot be accepted
+    Given an actionable patch with overlapping hunks
+    When the reader views the changes
+    Then the patch is reported as invalid and acceptance is disabled

@@ -14,7 +14,7 @@ display an entire source file or edit it inline.
 
 # ki-diff examples
 
-Provide `old` and `new` source or a single-file unified `patch` with hunk headers. Both layouts show the original and revised line numbers and label each addition or removal. Use the layout chooser to compare the revisions side by side or reveal folded context for more detail. Set `actions` to offer Accept and Reject and handle `ki-accept` and `ki-reject` in your application. For very large edits the comparison preserves common leading and trailing lines and shows the unmatched middle as a replacement.
+Provide `old` and `new` source or a single-file unified `patch` with hunk headers. Both layouts show the original and revised line numbers and label each addition or removal. Use the layout chooser to compare the revisions side by side or reveal folded context for more detail. Set `actions` to offer Accept and Reject and handle `ki-accept` and `ki-reject` in your application. Show more opens the next page of rows in a large comparison. If the work budget runs out, the viewer marks the unresolved range and disables Accept. Accept is also disabled for invalid patches.
 
 ## Unified
 
@@ -66,17 +66,20 @@ Provide `old` and `new` source or a single-file unified `patch` with hunk header
 - `label` (string, default 'Changes'): Accessible name of the change table and scroll region.
 - `layout` ("split" | "unified", default 'unified'): Current table layout. Can be changed through the built-in layout chooser.
 - `layout-label` (string, default 'Layout'): Accessible name of the layout chooser.
+- `more-label` (string, default 'Show more'): Label for the next page of rows.
 - `new` (string, default ''): Revised source text. Ignored when a patch is provided.
 - `new-line-label` (string, default 'New line'): Label for the revised line-number column.
 - `old` (string, default ''): Original source text. Ignored when a patch is provided.
 - `old-line-label` (string, default 'Old line'): Label for the original line-number column.
 - `patch` (string | undefined): An optional unified patch for a single file, including its hunk headers.
+- `previous-label` (string, default 'Previous rows'): Label for the previous page of rows.
 - `reject-label` (string, default 'Reject'): Label of the rejection action.
 - `removed-label` (string, default 'Removed'): Accessible label of a removal marker.
 - `show-context-label` (string, default 'Show unchanged lines'): Label for revealing an unchanged block.
 - `source-label` (string, default 'Source'): Label for a column containing source.
 - `split-label` (string, default 'Split'): Label of the split option.
 - `unified-label` (string, default 'Unified'): Label of the unified option.
+- `unresolved-label` (string, default 'Unresolved lines'): Message before the old and new ranges of a comparison that exceeded the work budget.
 
 ## Slots
 
@@ -110,6 +113,7 @@ None.
 - `--ki-diff-added-success-bg`: Added line surface. Default: `var(--ki-surface-success-tint)`.
 - `--ki-diff-added-success-fg`: Added line text. Default: `var(--ki-text-high-em)`.
 - `--ki-diff-bg`: Diff surface. Default: `var(--ki-code-bg)`.
+- `--ki-diff-divider-color`: Split column separator. Default: `var(--ki-code-border)`.
 - `--ki-diff-fg`: Diff text. Default: `var(--ki-code-fg)`.
 - `--ki-diff-removed-danger-bg`: Removed line surface. Default: `var(--ki-surface-danger-tint)`.
 - `--ki-diff-removed-danger-fg`: Removed line text. Default: `var(--ki-text-high-em)`.

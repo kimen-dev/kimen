@@ -49,27 +49,48 @@ it('S4 restyles the frame through an authored token', async () => {
   }
 });
 
-it('S1 switches from preview to numbered source', async () => {
-  const artifact = mount({ heading: 'Landing page', kind: 'html', srcdoc: '<h1>Launch</h1>' });
-  await page.getByRole('radio', { name: 'Code' }).click();
+const versionStatus = (artifact: HTMLKiArtifactElement) =>
+  artifact.shadowRoot?.querySelector('.meta > [role="status"]');
+
+it('S1 switches from preview to literal source with two visible line numbers', async () => {
+  const lines = ['<h1>Launch</h1>', '<p>Draft</p>'];
+  const artifact = mount({ heading: 'Landing page', kind: 'html', srcdoc: lines.join('\n') });
   await expect
-    .element(page.getByRole('region', { name: 'html' }))
-    .toHaveTextContent('<h1>Launch</h1>');
-  expect(artifact.shadowRoot?.querySelector('ki-code-block')?.lineNumbers).toBe(true);
+    .poll(() => artifact.shadowRoot?.querySelector('iframe'))
+    .toBeInstanceOf(HTMLIFrameElement);
+  await page.getByRole('radio', { name: 'Code' }).click();
+  const code = () => artifact.shadowRoot?.querySelector('ki-code-block')?.shadowRoot;
+  await expect
+    .poll(() =>
+      Array.from(code()?.querySelectorAll('.line-text') ?? [], (line) => line.textContent),
+    )
+    .toEqual(lines);
+  expect(
+    Array.from(code()?.querySelectorAll('.line-number') ?? [], (line) => line.textContent),
+  ).toEqual(['1', '2']);
+  expect(artifact.shadowRoot?.querySelector('iframe')).toBeNull();
 });
 
-it('S2 switches revisions by keyboard and announces the new version', async () => {
-  const artifact = mount({ heading: 'Landing page', version: 3, versions: 3 });
-  const change = vi.fn<(event: Event) => void>();
-  artifact.addEventListener('ki-version-change', change);
+it('S2 requests another revision with Enter and announces it when the host commits it', async () => {
+  const artifact = mount({ heading: 'Landing page', kind: 'html', version: 3, versions: 3 });
+  const changes = vi.fn<(event: Event) => void>();
+  artifact.addEventListener('ki-version-change', changes);
   const previous = page.getByRole('button', { name: 'Previous version' });
   await expect.element(previous).toBeVisible();
   (previous.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
-  await expect.element(page.getByRole('status')).toHaveTextContent('Version 2 of 3');
-  expect((change.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail).toMatchObject({
+  expect(changes).toHaveBeenCalledTimes(1);
+  expect((changes.mock.calls[0]?.[0] as CustomEvent<unknown>).detail).toEqual({
+    heading: 'Landing page',
+    kind: 'html',
     version: 2,
   });
+  const status = versionStatus(artifact);
+  expect(status?.textContent.trim()).toBe('Version 3 of 3');
+  artifact.srcdoc = '<p>Second revision</p>';
+  artifact.version = 2;
+  await expect.poll(() => status?.textContent.trim()).toBe('Version 2 of 3');
+  await expect.element(previous).toHaveFocus();
 });
 
 it('S3 labels the region and sandboxed preview and passes axe', async () => {
@@ -96,10 +117,111 @@ it('S5 reports download and open actions for the current version', async () => {
   ]);
 });
 
-it('S6 displays source as literal text and rejects script URLs', async () => {
-  const artifact = mount({ srcdoc: '<img src=x>', src: 'javascript:void(0)' });
-  await expect
-    .element(page.getByRole('region', { name: 'Preview' }))
-    .toHaveTextContent('<img src=x>');
-  expect(artifact.shadowRoot?.querySelector('iframe, img')).toBeNull();
+it('S6 displays untrusted source literally in Code', async () => {
+  const artifact = mount({ srcdoc: '<img src=x>', view: 'code' });
+  const code = () => artifact.shadowRoot?.querySelector('ki-code-block')?.shadowRoot;
+  await expect.poll(() => code()?.querySelector('.line-text')?.textContent).toBe('<img src=x>');
+  expect(code()?.querySelector('img')).toBeNull();
+});
+
+it('S7 isolates inline preview in a sandbox with the resource policy before the supplied HTML', async () => {
+  const html =
+    '<h1>Preview</h1><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">';
+  const artifact = mount({
+    heading: 'Inline',
+    srcdoc: `<link rel="dns-prefetch" href="//example.invalid">${html}<a href="/elsewhere">Link</a>`,
+  });
+  const frame = () => artifact.shadowRoot?.querySelector('iframe');
+  await expect.poll(() => frame()?.getAttribute('sandbox')).toBe('');
+  expect(frame()?.title).toBe('Preview · Inline');
+  expect(frame()?.getAttribute('src')).toBeNull();
+  expect(frame()?.srcdoc).toMatch(
+    /^<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:">/u,
+  );
+  expect(frame()?.srcdoc).toContain(html);
+  expect(frame()?.srcdoc).toContain('<a>Link</a>');
+  expect(frame()?.srcdoc).not.toContain('dns-prefetch');
+  await expect.poll(() => frame()?.contentDocument).toBeNull();
+  expect(artifact.shadowRoot?.querySelector('h1, img')).toBeNull();
+});
+
+it('S8 offers Preview only once usable preview input is supplied', async () => {
+  const artifact = mount({ heading: 'No preview', src: 'javascript:void(0)' });
+  await expect.element(page.getByRole('region', { name: 'No preview' })).toBeVisible();
+  await expect.element(page.getByRole('radio', { name: 'Preview' })).not.toBeInTheDocument();
+  expect(artifact.shadowRoot?.querySelector('iframe')).toBeNull();
+  artifact.srcdoc = '<h1>Ready</h1>';
+  await expect.element(page.getByRole('radio', { name: 'Preview' })).toBeVisible();
+});
+
+it.each([
+  ['Previous version', 'Next version', 2, 1, 3],
+  ['Next version', 'Previous version', 2, 3, 3],
+  ['Previous version', 'Next version', 2, 1, 2],
+] as const)(
+  'S11 retains keyboard focus at the %s endpoint',
+  async (name, other, start, endpoint, count) => {
+    const artifact = mount({ version: start, versions: count });
+    const onChange = vi.fn(() => {
+      artifact.version = endpoint;
+    });
+    artifact.addEventListener('ki-version-change', onChange);
+    const button = page.getByRole('button', { name });
+    await expect.element(button).toBeEnabled();
+    (button.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .poll(() => versionStatus(artifact)?.textContent.trim())
+      .toBe(`Version ${String(endpoint)} of ${String(count)}`);
+    await expect.element(button).toBeDisabled();
+    await expect.element(page.getByRole('button', { name: other })).toHaveFocus();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  },
+);
+
+it('S9 copies the displayed revision while a request and a clipboard write are pending', async () => {
+  const artifact = mount({
+    heading: 'Third',
+    kind: 'html',
+    version: 3,
+    versions: 3,
+    srcdoc: 'third',
+  });
+  const copy = vi.fn<(event: Event) => void>();
+  artifact.addEventListener('ki-copy', copy);
+  const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  let finishWrite: (() => void) | undefined;
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockImplementation(
+    () =>
+      new Promise<void>((resolve) => {
+        finishWrite = resolve;
+      }),
+  );
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  try {
+    await page.getByRole('button', { name: 'Previous version' }).click();
+    // The host can prepare new content before it commits the requested version.
+    artifact.srcdoc = 'second';
+    artifact.heading = 'Second';
+    await page.getByRole('button', { name: 'Copy code' }).click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('third');
+
+    artifact.version = 2;
+    await expect.poll(() => versionStatus(artifact)?.textContent.trim()).toBe('Version 2 of 3');
+    finishWrite?.();
+    await expect
+      .poll(() => (copy.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail)
+      .toEqual({ heading: 'Third', kind: 'html', version: 3, value: 'third' });
+
+    await page.getByRole('button', { name: 'Copy code' }).click();
+    expect(writeText.mock.calls[1]).toEqual(['second']);
+    finishWrite?.();
+    await expect
+      .poll(() => (copy.mock.calls[1]?.[0] as CustomEvent<unknown> | undefined)?.detail)
+      .toEqual({ heading: 'Second', kind: 'html', version: 2, value: 'second' });
+  } finally {
+    finishWrite?.();
+    if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
 });

@@ -8,11 +8,13 @@ Rows, focus, disclosure and selection derive from `ki-tree` and `ki-tree-item`. 
 
 The required catalog prop `files-json` accepts serialized file records. File records may include preview content and highlighting. Preview is a responsive two-pane layout with an optional authored preview slot. `ki-select` reports a file path.
 
+The guard validates every record in `files-json` against the viewer's file contract before mounting.
+
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6 | Inspection and component actions. |
+| Core behavior | S1, S5, S6, S7 | Inspection and component actions. |
 | Keyboard path | S2 | Native or inherited keyboard interaction. |
 | Assistive-tech outcome | S3 | Named structure and axe. |
 | Form participation | N/A | A viewer has no form value to submit, validate or reset. |
@@ -56,4 +58,10 @@ Feature: ki-file-tree browse project files
     Given a path containing markup characters
     When the reader views the files
     Then the file name appears as text
+
+  # S7
+  Scenario: Invalid file records are rejected at the guard
+    Given a catalog spec containing a file with an unknown status
+    When the host validates the spec
+    Then the file list is rejected
 ```

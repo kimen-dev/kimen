@@ -108,7 +108,7 @@
       "src": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional HTTPS URL for a sandboxed preview.",
+        "description": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -116,7 +116,7 @@
       "srcdoc": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Original source text, displayed literally in code and fallback preview.",
+        "description": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -124,7 +124,7 @@
       "version": {
         "default": "1",
         "deprecatedSince": null,
-        "description": "Selected revision, starting at one. Changing revision asks the host to replace the content.",
+        "description": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
         "replacement": null,
         "required": false,
         "type": "number"
@@ -267,14 +267,6 @@
         "required": false,
         "type": null
       },
-      "--ki-code-font-family": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Typeface for source and line numbers.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-code-font-size": {
         "default": null,
         "deprecatedSince": null,
@@ -283,42 +275,10 @@
         "required": false,
         "type": null
       },
-      "--ki-code-line-height": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Line box height for caption and source.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-code-radius": {
         "default": null,
         "deprecatedSince": null,
         "description": "Corner radius of the figure.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-focus-ring-color": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-focus-ring-offset": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Gap between a focusable component and its keyboard focus ring.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-focus-ring-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
         "replacement": null,
         "required": false,
         "type": null
@@ -393,7 +353,7 @@
       "ki-version-change": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Emitted when a reader chooses another revision. Supply updated content for that revision.",
+        "description": "Requests a revision. Supply its updated content and set version to commit it.",
         "replacement": null,
         "required": false,
         "type": "CustomEvent<KiArtifactAction>"
@@ -534,7 +494,7 @@
       "src": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional HTTPS URL for a sandboxed preview.",
+        "description": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -542,7 +502,7 @@
       "srcdoc": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Original source text, displayed literally in code and fallback preview.",
+        "description": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -550,7 +510,7 @@
       "version": {
         "default": "1",
         "deprecatedSince": null,
-        "description": "Selected revision, starting at one. Changing revision asks the host to replace the content.",
+        "description": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
         "replacement": null,
         "required": false,
         "type": "number"
@@ -592,7 +552,7 @@
       "preview": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Application-authored preview content used in place of URL or text.",
+        "description": "Application-authored preview content used in place of the iframe.",
         "replacement": null,
         "required": false,
         "type": null

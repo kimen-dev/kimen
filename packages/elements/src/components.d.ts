@@ -365,17 +365,17 @@ export namespace Components {
          */
         "previousLabel": string;
         /**
-          * Optional HTTPS URL for a sandboxed preview.
+          * Optional absolute HTTPS URL without credentials for a sandboxed preview.
           * @format url
          */
         "src"?: string;
         /**
-          * Original source text, displayed literally in code and fallback preview.
+          * Original source displayed literally in Code and as sandboxed, offline HTML in Preview.
           * @format text
          */
         "srcdoc"?: string;
         /**
-          * Selected revision, starting at one. Changing revision asks the host to replace the content.
+          * Displayed revision, starting at one. Set it with or after the requested revision's content.
           * @default 1
          */
         "version": number;
@@ -1754,6 +1754,11 @@ export namespace Components {
          */
         "layoutLabel": string;
         /**
+          * Label for the next page of rows.
+          * @default 'Show more'
+         */
+        "moreLabel": string;
+        /**
           * Revised source text. Ignored when a patch is provided.
           * @default ''
          */
@@ -1777,6 +1782,11 @@ export namespace Components {
           * An optional unified patch for a single file, including its hunk headers.
          */
         "patch"?: string;
+        /**
+          * Label for the previous page of rows.
+          * @default 'Previous rows'
+         */
+        "previousLabel": string;
         /**
           * Label of the rejection action.
           * @default 'Reject'
@@ -1807,6 +1817,11 @@ export namespace Components {
           * @default 'Unified'
          */
         "unifiedLabel": string;
+        /**
+          * Message before the old and new ranges of a comparison that exceeded the work budget.
+          * @default 'Unresolved lines'
+         */
+        "unresolvedLabel": string;
     }
     /**
      * A static, decorative rule that visually separates adjacent content.
@@ -8206,7 +8221,7 @@ declare namespace LocalJSX {
          */
         "onKi-open"?: (event: KiArtifactCustomEvent<KiArtifactAction>) => void;
         /**
-          * Emitted when a reader chooses another revision. Supply updated content for that revision.
+          * Requests a revision. Supply its updated content and set version to commit it.
          */
         "onKi-version-change"?: (event: KiArtifactCustomEvent<KiArtifactAction>) => void;
         /**
@@ -8225,17 +8240,17 @@ declare namespace LocalJSX {
          */
         "previousLabel"?: string;
         /**
-          * Optional HTTPS URL for a sandboxed preview.
+          * Optional absolute HTTPS URL without credentials for a sandboxed preview.
           * @format url
          */
         "src"?: string;
         /**
-          * Original source text, displayed literally in code and fallback preview.
+          * Original source displayed literally in Code and as sandboxed, offline HTML in Preview.
           * @format text
          */
         "srcdoc"?: string;
         /**
-          * Selected revision, starting at one. Changing revision asks the host to replace the content.
+          * Displayed revision, starting at one. Set it with or after the requested revision's content.
           * @default 1
          */
         "version"?: number;
@@ -9718,6 +9733,11 @@ declare namespace LocalJSX {
          */
         "layoutLabel"?: string;
         /**
+          * Label for the next page of rows.
+          * @default 'Show more'
+         */
+        "moreLabel"?: string;
+        /**
           * Revised source text. Ignored when a patch is provided.
           * @default ''
          */
@@ -9750,6 +9770,11 @@ declare namespace LocalJSX {
          */
         "patch"?: string;
         /**
+          * Label for the previous page of rows.
+          * @default 'Previous rows'
+         */
+        "previousLabel"?: string;
+        /**
           * Label of the rejection action.
           * @default 'Reject'
          */
@@ -9779,6 +9804,11 @@ declare namespace LocalJSX {
           * @default 'Unified'
          */
         "unifiedLabel"?: string;
+        /**
+          * Message before the old and new ranges of a comparison that exceeded the work budget.
+          * @default 'Unresolved lines'
+         */
+        "unresolvedLabel"?: string;
     }
     /**
      * A static, decorative rule that visually separates adjacent content.
@@ -13988,6 +14018,9 @@ declare namespace LocalJSX {
         "removedLabel": string;
         "showContextLabel": string;
         "hideContextLabel": string;
+        "moreLabel": string;
+        "previousLabel": string;
+        "unresolvedLabel": string;
         "invalidPatchLabel": string;
         "emptyLabel": string;
         "acceptLabel": string;

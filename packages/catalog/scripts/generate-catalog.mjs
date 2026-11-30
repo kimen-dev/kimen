@@ -545,21 +545,17 @@ if (
   const repoRoot = process.argv[2] ?? join(packageRoot, '..', '..');
   const { manifest, options } = await readCatalogInputs(repoRoot);
   const modules = catalogModules(deriveCatalog(manifest, options));
-  const schemePolicy = readFileSync(
-    join(repoRoot, 'packages/elements/src/utils/url-scheme.ts'),
-    'utf8',
-  );
   const outputDir = join(repoRoot, 'packages/catalog/src/generated');
   mkdirSync(outputDir, { recursive: true });
   for (const [file, source] of Object.entries(modules)) {
     writeFileSync(join(outputDir, file), source, 'utf8');
   }
-  // Share the scheme and origin checks without a runtime dependency on elements.
-  writeFileSync(
-    join(outputDir, 'url-scheme.ts'),
-    `// GENERATED from packages/elements/src/utils/url-scheme.ts.\n${schemePolicy}`,
-    'utf8',
-  );
+  // Share input constraints without a runtime dependency on elements.
+  for (const file of ['url-scheme.ts', 'file-tree-input.ts']) {
+    const sourcePath = `packages/elements/src/utils/${file}`;
+    const source = readFileSync(join(repoRoot, sourcePath), 'utf8');
+    writeFileSync(join(outputDir, file), `// GENERATED from ${sourcePath}.\n${source}`, 'utf8');
+  }
   process.stdout.write(
     `catalog: generated src/generated/{catalog,catalog-structure,catalog-guidance}.ts (schema ${CATALOG_SCHEMA_VERSION})\n`,
   );

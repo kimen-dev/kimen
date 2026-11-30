@@ -67,7 +67,7 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-copy": "Emitted after source is copied successfully.",
       "ki-download": "Emitted when the reader requests a download of the selected revision.",
       "ki-open": "Emitted when the reader requests opening the selected revision elsewhere.",
-      "ki-version-change": "Emitted when a reader chooses another revision. Supply updated content for that revision."
+      "ki-version-change": "Requests a revision. Supply its updated content and set version to commit it."
     },
     "props": {
       "code-label": "Label of the source option.",
@@ -83,16 +83,16 @@ export const catalogGuidance: CatalogGuidance = {
       "open-label": "Name of the open control.",
       "preview-label": "Label of the preview option and prefix of the iframe title.",
       "previous-label": "Name of the previous revision control.",
-      "src": "Optional HTTPS URL for a sandboxed preview.",
-      "srcdoc": "Original source text, displayed literally in code and fallback preview.",
-      "version": "Selected revision, starting at one. Changing revision asks the host to replace the content.",
+      "src": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
+      "srcdoc": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
+      "version": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
       "version-label": "Revision announcement template. Use {version} and {versions} for the numbers.",
       "versions": "Number of available revisions.",
       "view": "Pane currently visible.",
       "view-label": "Accessible name of the view selector."
     },
     "slots": {
-      "preview": "Application-authored preview content used in place of URL or text."
+      "preview": "Application-authored preview content used in place of the iframe."
     },
     "whenNotToUse": "present a short source snippet or a file without preview controls.",
     "whenToUse": "present a generated page, document, chart or component that has revisions."
@@ -647,17 +647,20 @@ export const catalogGuidance: CatalogGuidance = {
       "label": "Accessible name of the change table and scroll region.",
       "layout": "Current table layout. Can be changed through the built-in layout chooser.",
       "layout-label": "Accessible name of the layout chooser.",
+      "more-label": "Label for the next page of rows.",
       "new": "Revised source text. Ignored when a patch is provided.",
       "new-line-label": "Label for the revised line-number column.",
       "old": "Original source text. Ignored when a patch is provided.",
       "old-line-label": "Label for the original line-number column.",
       "patch": "An optional unified patch for a single file, including its hunk headers.",
+      "previous-label": "Label for the previous page of rows.",
       "reject-label": "Label of the rejection action.",
       "removed-label": "Accessible label of a removal marker.",
       "show-context-label": "Label for revealing an unchanged block.",
       "source-label": "Label for a column containing source.",
       "split-label": "Label of the split option.",
-      "unified-label": "Label of the unified option."
+      "unified-label": "Label of the unified option.",
+      "unresolved-label": "Message before the old and new ranges of a comparison that exceeded the work budget."
     },
     "slots": {},
     "whenNotToUse": "display an entire source file or edit it inline.",

@@ -51,7 +51,7 @@ it('S4 restyles the frame through an authored token', async () => {
 
 const files = [
   { path: 'src/seed.ts', content: 'const seed = 1;' },
-  { path: 'src/main.ts', status: 'modified', content: 'const main = 2;' },
+  { path: 'src/main.ts', status: 'modified', content: 'const main = 2;\nexport { main };' },
 ] as const;
 
 it('S1 reports the chosen file path once', async () => {
@@ -86,13 +86,18 @@ it('S3 exposes the changed file name and status and passes axe', async () => {
 });
 
 it('S5 updates the numbered preview after a selection', async () => {
-  mount({ files, selected: 'src/seed.ts', preview: true });
+  const tree = mount({ files, selected: 'src/seed.ts', preview: true });
+  const preview = () => tree.shadowRoot?.querySelector('ki-code-block')?.shadowRoot;
+  const source = () =>
+    Array.from(preview()?.querySelectorAll('.line-text') ?? [], (line) => line.textContent);
+  await expect.poll(source).toEqual(['const seed = 1;']);
+
   await page.getByRole('treeitem', { name: 'main.ts, Modified' }).click();
-  const code = page.getByRole('region', { name: /src\/main.ts/ });
-  await expect.element(code).toHaveTextContent('const main = 2;');
+  await expect.element(page.getByRole('region', { name: /src\/main.ts/u })).toBeVisible();
+  await expect.poll(source).toEqual(['const main = 2;', 'export { main };']);
   expect(
-    fixture.querySelector('ki-file-tree')?.shadowRoot?.querySelector('ki-code-block')?.lineNumbers,
-  ).toBe(true);
+    Array.from(preview()?.querySelectorAll('.line-number') ?? [], (line) => line.textContent),
+  ).toEqual(['1', '2']);
 });
 
 it('S6 treats file names and source markup as text', async () => {
@@ -101,7 +106,12 @@ it('S6 treats file names and source markup as text', async () => {
     selected: '<img>.html',
     preview: true,
   });
-  await expect.element(page.getByRole('treeitem', { name: '<img>.html' })).toBeVisible();
-  await expect.element(page.getByRole('region', { name: /<img>/u })).toHaveTextContent('<svg>');
-  expect(tree.shadowRoot?.querySelector('img, svg')).toBeNull();
+  const item = page.getByRole('treeitem', { name: '<img>.html' });
+  await expect.element(item).toBeVisible();
+  const row = tree.shadowRoot?.querySelector('ki-tree-item[data-file]');
+  expect(row?.querySelector('bdi')?.textContent).toBe('<img>.html');
+  expect(row?.querySelector('img')).toBeNull();
+  const preview = () => tree.shadowRoot?.querySelector('ki-code-block')?.shadowRoot;
+  await expect.poll(() => preview()?.querySelector('.line-text')?.textContent).toBe('<svg>');
+  expect(preview()?.querySelector('svg')).toBeNull();
 });

@@ -6,13 +6,13 @@ The frame and syntax inks derive from `ki-code-block`. Branch guides derive from
 
 ## API decisions
 
-The property accepts JSON values. The guarded catalog accepts the required `json` string. Authored HTML may use a child JSON script. Branches use nested lists with disclosure buttons. Copy paths use JSON Pointer, and large branches and strings reveal more on demand.
+The property accepts JSON values. The guarded catalog requires `json` to contain a valid serialized JSON value. Authored HTML may use a child JSON script. Branches use nested lists with disclosure buttons. Copy paths use JSON Pointer, and large branches and strings reveal more on demand.
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6, S7 | Inspection and component actions. |
+| Core behavior | S1, S5, S6, S7, S8 | Inspection and component actions. |
 | Keyboard path | S2 | Native or inherited keyboard interaction. |
 | Assistive-tech outcome | S3 | Named structure and axe. |
 | Form participation | N/A | A viewer has no form value to submit, validate or reset. |
@@ -62,4 +62,10 @@ Feature: ki-json-viewer inspect JSON values
     Given a JSON string containing markup
     When the reader inspects the value
     Then the markup appears as text
+
+  # S8
+  Scenario: Invalid serialized input is rejected at the guard
+    Given a catalog spec with malformed JSON for the viewer
+    When the host validates the spec
+    Then the JSON prop is rejected
 ```

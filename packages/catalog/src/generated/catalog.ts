@@ -279,7 +279,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "ki-copy": "Emitted after source is copied successfully.";
         readonly "ki-download": "Emitted when the reader requests a download of the selected revision.";
         readonly "ki-open": "Emitted when the reader requests opening the selected revision elsewhere.";
-        readonly "ki-version-change": "Emitted when a reader chooses another revision. Supply updated content for that revision.";
+        readonly "ki-version-change": "Requests a revision. Supply its updated content and set version to commit it.";
       };
       readonly props: {
         readonly "code-label": {
@@ -350,17 +350,17 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly src: {
           readonly type: "string";
-          readonly description: "Optional HTTPS URL for a sandboxed preview.";
+          readonly description: "Optional absolute HTTPS URL without credentials for a sandboxed preview.";
           readonly format: "url";
         };
         readonly srcdoc: {
           readonly type: "string";
-          readonly description: "Original source text, displayed literally in code and fallback preview.";
+          readonly description: "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.";
           readonly format: "text";
         };
         readonly version: {
           readonly type: "number";
-          readonly description: "Selected revision, starting at one. Changing revision asks the host to replace the content.";
+          readonly description: "Displayed revision, starting at one. Set it with or after the requested revision's content.";
           readonly default: 1;
         };
         readonly "version-label": {
@@ -386,7 +386,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly preview: "Application-authored preview content used in place of URL or text.";
+        readonly preview: "Application-authored preview content used in place of the iframe.";
       };
       readonly tag: "ki-artifact";
       readonly whenNotToUse: "present a short source snippet or a file without preview controls.";
@@ -1828,6 +1828,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Accessible name of the layout chooser.";
           readonly default: "Layout";
         };
+        readonly "more-label": {
+          readonly type: "string";
+          readonly description: "Label for the next page of rows.";
+          readonly default: "Show more";
+        };
         readonly new: {
           readonly type: "string";
           readonly description: "Revised source text. Ignored when a patch is provided.";
@@ -1851,6 +1856,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly patch: {
           readonly type: "string";
           readonly description: "An optional unified patch for a single file, including its hunk headers.";
+        };
+        readonly "previous-label": {
+          readonly type: "string";
+          readonly description: "Label for the previous page of rows.";
+          readonly default: "Previous rows";
         };
         readonly "reject-label": {
           readonly type: "string";
@@ -1881,6 +1891,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Label of the unified option.";
           readonly default: "Unified";
+        };
+        readonly "unresolved-label": {
+          readonly type: "string";
+          readonly description: "Message before the old and new ranges of a comparison that exceeded the work budget.";
+          readonly default: "Unresolved lines";
         };
       };
       readonly slots: {};
