@@ -229,8 +229,8 @@ it('S19 preserves the native list destination and its navigation chevron', async
 });
 it('S24 preserves the native tree destination', () => nativeDestination(rows.tree));
 
-function makeTabbableInMacWebKit(anchor: HTMLElement): void {
-  if (server.browser === 'webkit' && server.platform === 'darwin') anchor.tabIndex = 0;
+function makeTabbableInMacWebKit(control: HTMLElement): void {
+  if (server.browser === 'webkit' && server.platform === 'darwin') control.tabIndex = 0;
 }
 
 async function tabThrough(row: Row): Promise<void> {
@@ -238,11 +238,13 @@ async function tabThrough(row: Row): Promise<void> {
   await expect.element(destination()).toBeVisible();
   if (row !== rows.tree) expect(anchor.hasAttribute('tabindex')).toBe(false);
   makeTabbableInMacWebKit(anchor);
+  const after = page.getByRole('button', { name: 'After' });
+  makeTabbableInMacWebKit(after.element() as HTMLElement);
   fixture.querySelector('button')?.focus();
   await userEvent.tab();
   expect(document.activeElement).toBe(anchor);
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expect.element(after).toHaveFocus();
 }
 
 it('S12 tabs once and opens native breadcrumb destinations in overflow', async () => {
@@ -323,6 +325,8 @@ it('S25 roves between the native anchor and a generated row with tree keys', asy
   const branch = page.getByRole('treeitem', { name: 'Guides' });
   const setup = page.getByRole('treeitem', { name: 'Setup' });
   const file = page.getByRole('link', { name: 'File' });
+  const after = page.getByRole('button', { name: 'After' });
+  makeTabbableInMacWebKit(after.element() as HTMLElement);
   await expect.element(guides).toHaveAttribute('tabindex', '0');
   fixture.querySelector('button')?.focus();
   await userEvent.tab();
@@ -346,7 +350,7 @@ it('S25 roves between the native anchor and a generated row with tree keys', asy
   await userEvent.keyboard('{Enter}');
   expect(clicks[0]?.target).toBe(file.element());
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expect.element(after).toHaveFocus();
 
   const anchor = file.element();
   anchor.remove();
@@ -571,8 +575,16 @@ function parity(title: string, row: Row): void {
       if (row.current) {
         expect(await appearance(row, true, true)).toEqual(await appearance(row, false, true));
       }
+      const witness = document.createElement('span');
+      witness.style.backgroundColor = 'rgb(1, 2, 3)';
+      fixture.append(witness);
       await preferences.emulateForcedColors('active');
-      if (matchMedia('(forced-colors: active)').matches) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const applied =
+        matchMedia('(forced-colors: active)').matches &&
+        getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
+      if (server.browser === 'chromium') expect(applied).toBe(true);
+      if (applied) {
         expect(await appearance(row, true, false)).toEqual(await appearance(row, false, false));
         if (row.current) {
           expect(await appearance(row, true, true)).toEqual(await appearance(row, false, true));
