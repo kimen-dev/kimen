@@ -95,7 +95,7 @@ it('S2 requests another revision with Enter and announces it when the host commi
 });
 
 it('S3 labels the region and sandboxed preview and passes axe', async () => {
-  const artifact = mount({ heading: 'Landing page', srcdoc: '<h1>Landing page</h1>' });
+  const artifact = mount({ heading: 'Landing page', src: 'https://example.invalid/preview' });
   await expect.element(page.getByRole('region', { name: 'Landing page' })).toBeVisible();
   const frame = artifact.shadowRoot?.querySelector('iframe');
   expect(frame?.title).toBe('Preview · Landing page');
