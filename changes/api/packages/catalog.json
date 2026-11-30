@@ -199,7 +199,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface LiveSurfaceOptions {\n    readonly surface: Element;\n    readonly catalog?: Catalog;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly actions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly batchBudgets?: Partial<LiveBatchBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly onAction?: (event: LiveActionEvent) => void;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly allowUserStateOverride?: boolean;\n}"
+          "signature": "interface LiveSurfaceOptions {\n    readonly surface: Element;\n    readonly catalog?: Catalog;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly inlineTranscriptsOnly?: boolean;\n    readonly actions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly batchBudgets?: Partial<LiveBatchBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly onAction?: (event: LiveActionEvent) => void;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly allowUserStateOverride?: boolean;\n}"
         },
         "LiveTextOp": {
           "kinds": [
@@ -253,7 +253,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface RenderOptions {\n    readonly surface: Element;\n    readonly onAction?: (event: ActionEvent) => void;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly isLocalAction?: (event: ActionEvent) => boolean;\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly catalog?: Catalog;\n    readonly allowedUrlOrigins?: readonly string[];\n}"
+          "signature": "interface RenderOptions {\n    readonly surface: Element;\n    readonly onAction?: (event: ActionEvent) => void;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly isLocalAction?: (event: ActionEvent) => boolean;\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly catalog?: Catalog;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly inlineTranscriptsOnly?: boolean;\n}"
         },
         "RenderResult": {
           "kinds": [
@@ -295,7 +295,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface ValidationContext {\n    readonly catalog?: Catalog | undefined;\n    readonly allowedUrlOrigins?: readonly string[] | undefined;\n}"
+          "signature": "interface ValidationContext {\n    readonly catalog?: Catalog | undefined;\n    readonly allowedUrlOrigins?: readonly string[] | undefined;\n    readonly inlineTranscriptsOnly?: boolean | undefined;\n}"
         },
         "ValidationIssue": {
           "kinds": [

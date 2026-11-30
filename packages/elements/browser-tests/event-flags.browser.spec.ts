@@ -12,7 +12,7 @@
 // other test triggers one event through its public interaction and reads the
 // event a listener actually receives.
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import docs from '../generated/docs.json';
@@ -102,6 +102,13 @@ const wizardStep = (label: string) => `<ki-wizard-step label="${label}"></ki-wiz
 const appointmentPicker =
   '<ki-time-slot-picker label="Book a demo" locale="en-GB" time-zone="UTC" ' +
   'slots-json=\'[{"start":"2026-12-01T09:00:00Z","available":true}]\'></ki-time-slot-picker>';
+
+async function mountWritingAssistant(attributes = ''): Promise<void> {
+  await mount(
+    '<ki-textarea id="draft" label="Draft" value="Original text"></ki-textarea>' +
+      `<ki-writing-assistant for="draft" ${attributes}></ki-writing-assistant>`,
+  );
+}
 
 /** Clipboard writes resolve or reject on demand; the real clipboard needs a permission CI lacks. */
 function stubClipboard(writeText: (text: string) => Promise<void>): void {
@@ -1333,6 +1340,119 @@ const emitters: readonly EventCase[] = [
       await mount('<ki-user-menu name="Mars"></ki-user-menu>');
       await button('Account: Mars').click();
       await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    },
+  },
+  {
+    tag: 'ki-test-results',
+    type: 'ki-rerun-failed',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        `<ki-test-results suites='[{"name":"Build","tests":[{"name":"Compiles","status":"failed"}]}]'></ki-test-results>`,
+      );
+      await button('Re-run failed').click();
+    },
+  },
+  {
+    tag: 'ki-transcript',
+    type: 'ki-seek',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-video id="recording" label="Play recording" hidden><video></video></ki-video>' +
+          `<ki-transcript for="recording" segments='[{"start":0,"end":4,"text":"Hello"}]'></ki-transcript>`,
+      );
+      await button('Play from 0:00').click();
+    },
+  },
+  {
+    tag: 'ki-voice-input',
+    type: 'ki-record-request',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-voice-input capture="host"></ki-voice-input>');
+      await button('Start dictation').click();
+    },
+  },
+  {
+    tag: 'ki-voice-input',
+    type: 'ki-recording',
+    flags: notice,
+    trigger: async () => {
+      const microphone = vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockResolvedValue({
+        getTracks: () => [],
+      } as unknown as MediaStream);
+      vi.stubGlobal(
+        'MediaRecorder',
+        class extends EventTarget {
+          state = 'inactive';
+          mimeType = 'audio/webm';
+
+          start() {
+            this.state = 'recording';
+          }
+
+          stop() {
+            this.state = 'inactive';
+            this.dispatchEvent(new BlobEvent('dataavailable', { data: new Blob(['voice']) }));
+            this.dispatchEvent(new Event('stop'));
+          }
+        },
+      );
+      try {
+        await mount('<ki-voice-input></ki-voice-input>');
+        await button('Start dictation').click();
+        await button('Stop dictation').click();
+      } finally {
+        vi.unstubAllGlobals();
+        microphone.mockRestore();
+      }
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-action',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant();
+      await button('Writing assistant').click();
+      await page.getByRole('menuitem', { name: 'Improve writing' }).click();
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-stop',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant('loading');
+      await button('Stop').click();
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-accept',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant('suggestion="Revised text"');
+      await button('Accept suggestion').click();
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-reject',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant('suggestion="Revised text"');
+      await button('Reject suggestion').click();
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-version',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant('versions="2"');
+      await button('Previous version').click();
     },
   },
 ];

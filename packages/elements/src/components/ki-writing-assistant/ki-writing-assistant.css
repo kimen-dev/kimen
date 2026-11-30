@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font:
+    var(--ki-typography-weight-body-normal) var(--ki-typography-size-body-1) /
+    var(--ki-typography-line-height-body-1) var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+[part="toolbar"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ki-layout-spacing-xs);
+  padding: var(--ki-layout-spacing-xs) var(--ki-button-sm-padding-inline);
+  border-block-start: var(--ki-layout-rule-width) solid var(--ki-writing-assistant-hairline-color);
+  background: var(--ki-writing-assistant-toolbar-bg);
+  color: var(--ki-writing-assistant-toolbar-fg);
+}
+
+.action {
+  flex: 1;
+  color: var(--ki-text-med-em);
+  font-weight: var(--ki-typography-weight-body-medium);
+  overflow-wrap: anywhere;
+}
+
+.versions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ki-layout-spacing-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+[part="comparison"] {
+  display: grid;
+  gap: var(--ki-layout-spacing-xs);
+  padding: var(--ki-card-body-padding);
+  border: var(--ki-layout-rule-width) solid var(--ki-outline-low-em);
+  border-radius: var(--ki-card-radius);
+  background: var(--ki-card-bg);
+  color: var(--ki-card-fg);
+}
+
+.original,
+.rewrite {
+  display: grid;
+  gap: var(--ki-layout-spacing-xs);
+  padding: var(--ki-layout-spacing-md);
+  border-radius: var(--ki-button-sm-radius);
+}
+
+.original {
+  background: var(--ki-writing-assistant-original-bg);
+  color: var(--ki-writing-assistant-original-fg);
+}
+
+.rewrite {
+  background: var(--ki-writing-assistant-rewrite-bg);
+  color: var(--ki-writing-assistant-rewrite-fg);
+}
+
+.diff {
+  font-family: var(--ki-typography-family-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--ki-layout-spacing-md);
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

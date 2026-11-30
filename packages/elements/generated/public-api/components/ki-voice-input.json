@@ -1,0 +1,554 @@
+{
+  "component": {
+    "attributes": {
+      "added-label": {
+        "default": "'Added to prompt'",
+        "deprecatedSince": null,
+        "description": "Status after the returned words are added to the prompt.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "capture": {
+        "default": "'local'",
+        "deprecatedSince": null,
+        "description": "Local microphone capture, or explicit delegation to the application.",
+        "replacement": null,
+        "required": false,
+        "type": "\"host\" | \"local\""
+      },
+      "denied-label": {
+        "default": "'Microphone access was denied'",
+        "deprecatedSince": null,
+        "description": "Status if microphone permission is denied.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "elapsed": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Elapsed seconds for a host-managed recording.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "for": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of the same-root ki-prompt-input receiving returned words.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "level": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Current host-supplied signal level between zero and one.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "level-label": {
+        "default": "'Microphone level'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the recording level measurement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "listening-label": {
+        "default": "'Listening'",
+        "deprecatedSince": null,
+        "description": "Status during dictation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "max-duration": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Maximum recording length in seconds. Zero leaves the duration unlimited.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "permission-label": {
+        "default": "'Requesting microphone access'",
+        "deprecatedSince": null,
+        "description": "Status while requesting microphone permission.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "start-label": {
+        "default": "'Start dictation'",
+        "deprecatedSince": null,
+        "description": "Name of the action that starts dictation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "state": {
+        "default": "'idle'",
+        "deprecatedSince": null,
+        "description": "Capture lifecycle. A delegated host sets this as its capture progresses.",
+        "replacement": null,
+        "required": false,
+        "type": "\"denied\" | \"idle\" | \"listening\" | \"permission\" | \"transcribing\""
+      },
+      "stop-label": {
+        "default": "'Stop dictation'",
+        "deprecatedSince": null,
+        "description": "Name of the action that ends dictation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "transcribing-label": {
+        "default": "'Transcribing'",
+        "deprecatedSince": null,
+        "description": "Status while the host produces a transcript.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "transcript": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "unavailable-label": {
+        "default": "'Microphone capture is unavailable'",
+        "deprecatedSince": null,
+        "description": "Status if the microphone cannot be used.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-md-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-activity-mark": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Round corners for rings and typing dots.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-rule-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The width of a hairline rule separating adjacent content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xxs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-progress-linear-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the progress component for linear radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-mono": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-voice-input-meter-fill-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Meter fill color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-voice-input-meter-track-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Meter track color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-voice-input-recording-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Recording bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-voice-input-recording-danger-dot-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Recording danger dot color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-voice-input-recording-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Recording fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-voice-input-recording-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Recording radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-voice-input-status-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Status fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Dictate into a prompt, preview the returned words and edit before sending.",
+    "events": {
+      "ki-record-request": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A user asks the host to start or stop delegated capture.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ action: 'start' | 'stop'; maxDuration: number }>"
+      },
+      "ki-recording": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Local capture completed. The event delivers the audio Blob to the application.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ blob: Blob; duration: number }>"
+      }
+    },
+    "methods": {
+      "deliverTranscript": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Append one capture result and return to idle, even when consecutive results match.",
+        "parameters": [
+          {
+            "default": null,
+            "name": "text",
+            "optional": false,
+            "rest": false,
+            "type": "string"
+          }
+        ],
+        "replacement": null,
+        "required": false,
+        "signature": "deliverTranscript(text: string) => Promise<void>",
+        "type": "Promise<void>"
+      }
+    },
+    "parts": {
+      "meter": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The level display driven by the host.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "recording": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The recording capsule in the listening state.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The live state message.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "addedLabel": {
+        "default": "'Added to prompt'",
+        "deprecatedSince": null,
+        "description": "Status after the returned words are added to the prompt.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "capture": {
+        "default": "'local'",
+        "deprecatedSince": null,
+        "description": "Local microphone capture, or explicit delegation to the application.",
+        "replacement": null,
+        "required": false,
+        "type": "\"host\" | \"local\""
+      },
+      "deniedLabel": {
+        "default": "'Microphone access was denied'",
+        "deprecatedSince": null,
+        "description": "Status if microphone permission is denied.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "elapsed": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Elapsed seconds for a host-managed recording.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "level": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Current host-supplied signal level between zero and one.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "levelLabel": {
+        "default": "'Microphone level'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the recording level measurement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "listeningLabel": {
+        "default": "'Listening'",
+        "deprecatedSince": null,
+        "description": "Status during dictation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "maxDuration": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Maximum recording length in seconds. Zero leaves the duration unlimited.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "permissionLabel": {
+        "default": "'Requesting microphone access'",
+        "deprecatedSince": null,
+        "description": "Status while requesting microphone permission.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "startLabel": {
+        "default": "'Start dictation'",
+        "deprecatedSince": null,
+        "description": "Name of the action that starts dictation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "state": {
+        "default": "'idle'",
+        "deprecatedSince": null,
+        "description": "Capture lifecycle. A delegated host sets this as its capture progresses.",
+        "replacement": null,
+        "required": false,
+        "type": "\"denied\" | \"idle\" | \"listening\" | \"permission\" | \"transcribing\""
+      },
+      "stopLabel": {
+        "default": "'Stop dictation'",
+        "deprecatedSince": null,
+        "description": "Name of the action that ends dictation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of the same-root ki-prompt-input receiving returned words.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "transcribingLabel": {
+        "default": "'Transcribing'",
+        "deprecatedSince": null,
+        "description": "Status while the host produces a transcript.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "transcript": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "unavailableLabel": {
+        "default": "'Microphone capture is unavailable'",
+        "deprecatedSince": null,
+        "description": "Status if the microphone cannot be used.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-voice-input.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-voice-input.d.ts",
+    "symbols": {
+      "KiVoiceInput": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiVoiceInput extends Components.KiVoiceInput, HTMLElement {\n}\nexport const KiVoiceInput: {\n    prototype: KiVoiceInput;\n    new (): KiVoiceInput;\n};"
+      },
+      "KiVoiceInputState": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiVoiceInputState = 'idle' | 'permission' | 'listening' | 'transcribing' | 'denied';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-voice-input.js"
+  }
+}

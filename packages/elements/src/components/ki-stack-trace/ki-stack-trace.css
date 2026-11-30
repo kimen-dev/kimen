@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+[part="trace"] {
+  display: grid;
+  justify-items: start;
+  gap: var(--ki-layout-spacing-xs);
+}
+
+ol {
+  display: grid;
+  gap: var(--ki-layout-spacing-xs);
+  margin: 0;
+  padding: 0;
+  color: var(--ki-stack-trace-frame-fg);
+  font:
+    var(--ki-typography-weight-body-medium) var(--ki-typography-size-caption-2) /
+    var(--ki-typography-line-height-body-1) var(--ki-stack-trace-mono);
+  list-style: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.internal {
+  color: var(--ki-stack-trace-internal-fg);
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ki-layout-spacing-xs);
+  min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
+  padding-inline: var(--ki-button-sm-padding-inline);
+  border: var(--ki-layout-rule-width) solid var(--ki-button-secondary-neutral-rest-border);
+  border-radius: var(--ki-button-sm-radius);
+  background: var(--ki-button-secondary-neutral-rest-bg);
+  color: var(--ki-button-secondary-neutral-rest-fg);
+  font:
+    var(--ki-typography-weight-body-medium) var(--ki-button-sm-font-size) /
+    var(--ki-button-sm-line-height) var(--ki-typography-family-body);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button:hover {
+    background: var(--ki-button-secondary-neutral-hover-bg);
+  }
+}
+
+button:is(:active, [data-ki-pressed]) {
+  background: var(--ki-button-secondary-neutral-hover-bg);
+}
+
+button:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+button[aria-expanded="true"] ki-icon {
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  button:is(:active, [data-ki-pressed]) {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
+}

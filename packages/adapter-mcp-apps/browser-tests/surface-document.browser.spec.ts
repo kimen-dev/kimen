@@ -481,3 +481,27 @@ describe('the delivered document is a complete Kimen surface', () => {
     expect(view.getComputedStyle(styled).display).toBe('inline');
   });
 });
+
+it('requires inline transcript segments in the packaged offline view', async () => {
+  const host = await embed({ hostContext: { theme: 'light' } });
+  const url = 'https://example.test/recording.vtt';
+  const transcript = (props: Record<string, string>) => ({
+    root: { component: 'ki-transcript', props },
+    version: 1,
+  });
+  const rendered = surfaceFrame().getByRole('list', { name: 'Transcript' });
+  host.send(
+    toolResult(
+      transcript({
+        segments: JSON.stringify([{ start: 0, end: 2, text: 'Inline caption' }]),
+      }),
+    ),
+  );
+  await expect.element(rendered.getByText('Inline caption')).toBeVisible();
+
+  host.send(toolResult(transcript({ src: url })));
+  host.send(hostContextChanged({ theme: 'dark' }));
+  await expect.poll(() => rendering(host).scheme).toBe('dark');
+  await expect.element(rendered.getByText('Inline caption')).toBeVisible();
+  expect(host.violations).toEqual([]);
+});

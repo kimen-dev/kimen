@@ -187,6 +187,8 @@ export interface RenderOptions {
    * references are rejected, and an entry in any other form matches nothing.
    */
   readonly allowedUrlOrigins?: readonly string[];
+  /** Require inline cues when transcripts cannot fetch their source. */
+  readonly inlineTranscriptsOnly?: boolean;
 }
 
 // The fixed reason of each renderer prop-name rejection: never derived from
@@ -1344,7 +1346,11 @@ export function preflightUiSpec(input: unknown, options: PreflightOptions = {}):
     input,
     { ...DEFAULT_RENDER_BUDGETS, ...options.budgets },
     options.catalogSchemaVersion,
-    { allowedUrlOrigins: options.allowedUrlOrigins, catalog: options.catalog ?? builtInCatalog },
+    {
+      allowedUrlOrigins: options.allowedUrlOrigins,
+      catalog: options.catalog ?? builtInCatalog,
+      inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+    },
   );
   return prepared.diagnostics.length > 0
     ? { diagnostics: prepared.diagnostics, ok: false }
@@ -1366,6 +1372,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
   const prepared = prepare(input, budgets, options.catalogSchemaVersion, {
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
+    inlineTranscriptsOnly: options.inlineTranscriptsOnly,
   });
   if (prepared.diagnostics.length > 0) {
     return { diagnostics: prepared.diagnostics, ok: false };
@@ -1419,7 +1426,11 @@ export function createStreamingRenderer(
   // The catalog in use is fixed at creation (032 S16): every pushed chunk
   // validates and renders against the same catalog for the stream's life.
   const catalog = options.catalog ?? builtInCatalog;
-  const context: ValidationContext = { allowedUrlOrigins: options.allowedUrlOrigins, catalog };
+  const context: ValidationContext = {
+    allowedUrlOrigins: options.allowedUrlOrigins,
+    catalog,
+    inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+  };
   const doc = ownerDocument(options.surface);
   const declaredActions = options.actions ?? [];
   const sourceScope = Symbol();

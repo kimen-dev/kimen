@@ -160,6 +160,8 @@ export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurf
     resource: surfaceResource(name, profile === undefined ? SURFACE_DOCUMENT : profile.document),
     toolMeta: declareToolSurface(name),
     validate: (spec: unknown): RenderResult =>
-      withDocumentIcons(icons, () => preflightUiSpec(spec, { catalog })),
+      withDocumentIcons(icons, () =>
+        preflightUiSpec(spec, { catalog, inlineTranscriptsOnly: true }),
+      ),
   });
 }

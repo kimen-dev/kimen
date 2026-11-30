@@ -194,6 +194,8 @@ export interface LiveSurfaceOptions {
    * (see `RenderOptions.allowedUrlOrigins`).
    */
   readonly allowedUrlOrigins?: readonly string[];
+  /** Require inline cues when transcripts cannot fetch their source. */
+  readonly inlineTranscriptsOnly?: boolean;
   /** The declared actions, fixed for the surface's life. */
   readonly actions?: readonly string[];
   /** Budgets of the RESULTING state (depth, node count, payload bytes). */
@@ -1149,7 +1151,11 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
   const skew = versionDiagnostic(options.catalogSchemaVersion, catalog.catalogSchemaVersion);
   // What every validation of this surface is checked against (FR-004): the
   // catalog and the URL origins are fixed at creation, never per batch.
-  const context: ValidationContext = { allowedUrlOrigins: options.allowedUrlOrigins, catalog };
+  const context: ValidationContext = {
+    allowedUrlOrigins: options.allowedUrlOrigins,
+    catalog,
+    inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+  };
   const live: MState = { ids: new Map(), roots: [] };
   let dialogIds = new Map<string, string>();
   let revision = 0;

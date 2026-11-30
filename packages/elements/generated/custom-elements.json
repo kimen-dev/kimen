@@ -1229,438 +1229,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "dist/components/ki-app-shell.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "name": "KiAppShell",
-          "customElement": true,
-          "tagName": "ki-app-shell",
-          "description": "Responsive application frame with navigation, header, main and an optional aside.",
-          "whenToUse": "Frame a multi-screen application with a persistent set of destinations.",
-          "whenNotToUse": "Lay out a single document or an isolated section. Use a stack or grid.",
-          "attributes": [
-            {
-              "name": "aside",
-              "fieldName": "aside",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows the complementary region."
-            },
-            {
-              "name": "aside-label",
-              "fieldName": "asideLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Related content'",
-              "description": "Label for the complementary region."
-            },
-            {
-              "name": "close-navigation-label",
-              "fieldName": "closeNavigationLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Close navigation'",
-              "description": "Accessible name of the drawer's dismissal button."
-            },
-            {
-              "name": "collapse-at",
-              "fieldName": "collapseAt",
-              "type": {
-                "text": "string"
-              },
-              "default": "'760px'",
-              "description": "CSS inline size below which the full navigation moves to the drawer."
-            },
-            {
-              "name": "collapsed",
-              "fieldName": "collapsed",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent."
-            },
-            {
-              "name": "label",
-              "fieldName": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Optional accessible name of the application group."
-            },
-            {
-              "name": "navigation-label",
-              "fieldName": "navigationLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Navigation'",
-              "description": "Name of the navigation drawer and its trigger."
-            },
-            {
-              "name": "skip-label",
-              "fieldName": "skipLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Skip to main content'",
-              "description": "Label for the built-in skip link."
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "aside",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Shows the complementary region.",
-              "attribute": "aside",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "asideLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Related content'",
-              "description": "Label for the complementary region.",
-              "attribute": "aside-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "closeNavigationLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Close navigation'",
-              "description": "Accessible name of the drawer's dismissal button.",
-              "attribute": "close-navigation-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "collapseAt",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'760px'",
-              "description": "CSS inline size below which the full navigation moves to the drawer.",
-              "attribute": "collapse-at",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "collapsed",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
-              "attribute": "collapsed",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "label",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Optional accessible name of the application group.",
-              "attribute": "label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "navigationLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Navigation'",
-              "description": "Name of the navigation drawer and its trigger.",
-              "attribute": "navigation-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "skipLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Skip to main content'",
-              "description": "Label for the built-in skip link.",
-              "attribute": "skip-label",
-              "reflects": false
-            }
-          ],
-          "events": [
-            {
-              "name": "ki-app-shell-change",
-              "type": {
-                "text": "CustomEvent<{ collapsed: boolean }>"
-              },
-              "description": "Reports the reflected collapsed state after the sidebar is toggled by the user."
-            }
-          ],
-          "slots": [
-            {
-              "name": "",
-              "description": "A main element or the contents of the main landmark."
-            },
-            {
-              "name": "aside",
-              "description": "Supporting content in the complementary region."
-            },
-            {
-              "name": "header",
-              "description": "Header content, a native header or a ki-top-nav."
-            },
-            {
-              "name": "mobile-nav",
-              "description": "Optional ki-mobile-nav with primary destinations."
-            },
-            {
-              "name": "nav",
-              "description": "A ki-sidebar with the application's full navigation."
-            },
-            {
-              "name": "skip",
-              "description": "Optional native skip link for an authored main landmark."
-            }
-          ],
-          "cssParts": [
-            {
-              "name": "aside",
-              "description": "Complementary region."
-            },
-            {
-              "name": "frame",
-              "description": "The application layout."
-            },
-            {
-              "name": "header",
-              "description": "The header row."
-            },
-            {
-              "name": "main",
-              "description": "Main content container and fallback focus target."
-            },
-            {
-              "name": "mobile-trigger",
-              "description": "Button that opens the compact drawer."
-            },
-            {
-              "name": "navigation",
-              "description": "Desktop navigation container."
-            },
-            {
-              "name": "skip",
-              "description": "Built-in skip link."
-            }
-          ],
-          "cssProperties": [
-            {
-              "name": "--ki-app-shell-bg",
-              "description": "Application surface.",
-              "default": "var(--ki-surface-base)"
-            },
-            {
-              "name": "--ki-app-shell-content-padding",
-              "description": "Content inset.",
-              "default": "var(--ki-space-7xl)"
-            },
-            {
-              "name": "--ki-app-shell-divider-color",
-              "description": "Region divider.",
-              "default": "var(--ki-card-border-color)"
-            },
-            {
-              "name": "--ki-app-shell-fallback-header-height",
-              "description": "Built-in top bar height.",
-              "default": "var(--ki-app-shell-header-height)",
-              "material3Default": "var(--ki-app-bar-height)"
-            },
-            {
-              "name": "--ki-app-shell-fg",
-              "description": "Application text.",
-              "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-app-shell-header-height",
-              "description": "Header minimum height.",
-              "default": "var(--ki-button-xl-height)"
-            },
-            {
-              "name": "--ki-app-shell-header-padding",
-              "description": "Header inset.",
-              "default": "var(--ki-space-3xl)"
-            },
-            {
-              "name": "--ki-density-target-min",
-              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-              "default": "var(--ki-size-target-min)"
-            },
-            {
-              "name": "--ki-focus-primary",
-              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
-              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
-            },
-            {
-              "name": "--ki-focus-ring-color",
-              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-              "default": "light-dark(#bb4e2a,#c5735a)",
-              "material3Default": "var(--ki-outline-primary-high-em)"
-            },
-            {
-              "name": "--ki-focus-ring-offset",
-              "description": "Gap between a focusable component and its keyboard focus ring.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-focus-ring-width",
-              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-layout-spacing-md",
-              "description": "The md spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-md)"
-            },
-            {
-              "name": "--ki-link-fg",
-              "description": "Accent ink for primary links.",
-              "default": "var(--ki-text-primary-high-em)"
-            },
-            {
-              "name": "--ki-link-font-family",
-              "description": "Body typeface used by link text.",
-              "default": "var(--ki-typography-family-body)"
-            },
-            {
-              "name": "--ki-link-font-weight",
-              "description": "Link weight. Defaults to the surrounding text weight.",
-              "default": "inherit"
-            },
-            {
-              "name": "--ki-link-hover-fg",
-              "description": "Primary hover ink. Defaults to the resting ink.",
-              "default": "inherit"
-            },
-            {
-              "name": "--ki-link-radius",
-              "description": "Corner radius used by the link focus outline.",
-              "default": "var(--ki-corner-inline)"
-            },
-            {
-              "name": "--ki-link-underline-offset",
-              "description": "Space between link text and its underline.",
-              "default": "var(--ki-typography-underline-offset)"
-            },
-            {
-              "name": "--ki-link-underline-thickness",
-              "description": "Resting underline thickness.",
-              "default": "var(--ki-typography-underline-thickness)"
-            },
-            {
-              "name": "--ki-link-underline-thickness-hover",
-              "description": "Underline thickness under a hover-capable pointer.",
-              "default": "var(--ki-typography-underline-thickness-hover)"
-            },
-            {
-              "name": "--ki-motion-duration-fast",
-              "description": "Fast interaction transition duration.",
-              "default": "var(--ki-duration-fast)",
-              "material3Default": "100ms"
-            },
-            {
-              "name": "--ki-motion-easing-standard",
-              "description": "Standard interaction transition easing curve.",
-              "default": "var(--ki-easing-standard)",
-              "material3Default": "cubic-bezier(0.2,0,0,1)"
-            },
-            {
-              "name": "--ki-outline-hairline-width",
-              "description": "Width of a hairline component surface edge.",
-              "default": "var(--ki-size-border-hairline)"
-            },
-            {
-              "name": "--ki-surface-hover-overlay",
-              "description": "semantic color for surface hover overlay.",
-              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
-              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
-            },
-            {
-              "name": "--ki-typography-family-body",
-              "description": "semantic font family for typography family body.",
-              "default": "var(--ki-font-family-body)"
-            },
-            {
-              "name": "--ki-typography-family-display",
-              "description": "semantic font family for typography family display.",
-              "default": "var(--ki-font-family-display)"
-            },
-            {
-              "name": "--ki-typography-line-height-heading-3",
-              "description": "semantic dimension for typography line height heading 3.",
-              "default": "var(--ki-font-line-height-heading-3)"
-            },
-            {
-              "name": "--ki-typography-size-body-1",
-              "description": "semantic dimension for typography size body 1.",
-              "default": "var(--ki-font-size-body-1)"
-            },
-            {
-              "name": "--ki-typography-size-heading-3",
-              "description": "semantic dimension for typography size heading 3.",
-              "default": "var(--ki-font-size-heading-3)"
-            },
-            {
-              "name": "--ki-typography-weight-display-medium",
-              "description": "semantic font weight for typography weight display medium.",
-              "default": "var(--ki-font-weight-display-medium)"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "KiAppShell",
-          "declaration": {
-            "name": "KiAppShell",
-            "module": "dist/components/ki-app-shell.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ki-app-shell",
-          "declaration": {
-            "name": "KiAppShell",
-            "module": "dist/components/ki-app-shell.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "dist/components/ki-audio.js",
       "declarations": [
         {
@@ -1948,6 +1516,42 @@
               "description": "Accessible name of the unmute button.",
               "attribute": "unmute-label",
               "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "getCurrentTime",
+              "privacy": "public",
+              "description": "Read the current playback position in seconds for synchronized controls.",
+              "return": {
+                "type": {
+                  "text": "Promise<number>"
+                }
+              },
+              "parameters": [],
+              "signature": "getCurrentTime() => Promise<number>"
+            },
+            {
+              "kind": "method",
+              "name": "seek",
+              "privacy": "public",
+              "description": "Seek to seconds without changing playback state. Waits for the current\nsource's metadata; settles without seeking if the source changes, fails,\nor the player disconnects.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seconds",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "seek(seconds: number) => Promise<void>"
             }
           ],
           "events": [
@@ -9226,14 +8830,6 @@
               "description": "Gives an input chip a trailing remove button and keyboard deletion."
             },
             {
-              "name": "remove-aria-label",
-              "fieldName": "removeAriaLabel",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label."
-            },
-            {
               "name": "remove-label",
               "fieldName": "removeLabel",
               "type": {
@@ -9320,17 +8916,6 @@
               "description": "Gives an input chip a trailing remove button and keyboard deletion.",
               "attribute": "removable",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "removeAriaLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.",
-              "attribute": "remove-aria-label",
-              "reflects": false
             },
             {
               "kind": "field",
@@ -20014,384 +19599,6 @@
           "declaration": {
             "name": "KiFileUpload",
             "module": "dist/components/ki-file-upload.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "dist/components/ki-filter-bar.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "name": "KiFilterBar",
-          "customElement": true,
-          "tagName": "ki-filter-bar",
-          "description": "Search and filter toolbar with removable applied choices and a result count.",
-          "whenToUse": "Narrow a list, table or board by several fields and show the applied choices.",
-          "whenNotToUse": "Use a chip group for one quick filter, or a full query builder for expressions.",
-          "attributes": [
-            {
-              "name": "applied-label",
-              "fieldName": "appliedLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Applied filters'",
-              "description": "Accessible name of the applied filter collection."
-            },
-            {
-              "name": "clear-label",
-              "fieldName": "clearLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Clear all'",
-              "description": "Label of the clear action."
-            },
-            {
-              "name": "filters",
-              "fieldName": "filtersJson",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "JSON array of menu definitions: key, label, options (value and label), and optional multiple."
-            },
-            {
-              "name": "label",
-              "fieldName": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Filters'",
-              "description": "Accessible name of the search landmark."
-            },
-            {
-              "name": "remove-label",
-              "fieldName": "removeLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Remove {label}'",
-              "description": "Remove action name. Use {label} for the choice's label."
-            },
-            {
-              "name": "results",
-              "fieldName": "results",
-              "type": {
-                "text": "number | undefined"
-              },
-              "description": "Current result count from the data view. Omit to keep the count empty.",
-              "minimum": 0
-            },
-            {
-              "name": "results-label",
-              "fieldName": "resultsLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'{count} results'",
-              "description": "Status template. Use {count} for the current number of results."
-            },
-            {
-              "name": "search-label",
-              "fieldName": "searchLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Search'",
-              "description": "Label and placeholder for the search field."
-            },
-            {
-              "name": "time-range-label",
-              "fieldName": "timeRangeLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Time range'",
-              "description": "Accessible name of the time-range control."
-            },
-            {
-              "name": "time-ranges",
-              "fieldName": "timeRangesJson",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "JSON array of time-range choices with value and label."
-            },
-            {
-              "name": "value",
-              "fieldName": "valueJson",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Initial or programmatic filter state as a JSON object."
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "appliedLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Applied filters'",
-              "description": "Accessible name of the applied filter collection.",
-              "attribute": "applied-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "clearLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Clear all'",
-              "description": "Label of the clear action.",
-              "attribute": "clear-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "filters",
-              "privacy": "public",
-              "type": {
-                "text": "readonly KiFilterDefinition[] | undefined"
-              },
-              "description": "Menu definitions supplied as a JavaScript property.",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "filtersJson",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
-              "attribute": "filters",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "label",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Filters'",
-              "description": "Accessible name of the search landmark.",
-              "attribute": "label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "removeLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Remove {label}'",
-              "description": "Remove action name. Use {label} for the choice's label.",
-              "attribute": "remove-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "results",
-              "privacy": "public",
-              "type": {
-                "text": "number | undefined"
-              },
-              "description": "Current result count from the data view. Omit to keep the count empty.",
-              "attribute": "results",
-              "reflects": false,
-              "minimum": 0
-            },
-            {
-              "kind": "field",
-              "name": "resultsLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'{count} results'",
-              "description": "Status template. Use {count} for the current number of results.",
-              "attribute": "results-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "searchLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Search'",
-              "description": "Label and placeholder for the search field.",
-              "attribute": "search-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "timeRangeLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Time range'",
-              "description": "Accessible name of the time-range control.",
-              "attribute": "time-range-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "timeRanges",
-              "privacy": "public",
-              "type": {
-                "text": "readonly KiFilterOption[] | undefined"
-              },
-              "description": "Time choices. Up to five use a segmented track. The first is the unfiltered range.",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "timeRangesJson",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "JSON array of time-range choices with value and label.",
-              "attribute": "time-ranges",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "privacy": "public",
-              "type": {
-                "text": "readonly string[] | string | undefined"
-              },
-              "description": "Applied search, timeRange and menu values. Reads resolve against the latest choices.",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "valueJson",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Initial or programmatic filter state as a JSON object.",
-              "attribute": "value",
-              "reflects": false
-            }
-          ],
-          "events": [
-            {
-              "name": "ki-filter-change",
-              "type": {
-                "text": "CustomEvent<{ value: KiFilterState }>"
-              },
-              "description": "Reports the full applied filter state after a user edit."
-            }
-          ],
-          "slots": [],
-          "cssParts": [
-            {
-              "name": "applied",
-              "description": "The applied choices, clear action and result count."
-            },
-            {
-              "name": "bar",
-              "description": "The search landmark and card surface."
-            },
-            {
-              "name": "controls",
-              "description": "The row of search, menu buttons and time ranges."
-            },
-            {
-              "name": "results",
-              "description": "Polite result status."
-            }
-          ],
-          "cssProperties": [
-            {
-              "name": "--ki-button-md-height",
-              "description": "dimension used by the button component for md height.",
-              "default": "var(--ki-space-12xl)"
-            },
-            {
-              "name": "--ki-filter-bar-bg",
-              "description": "Filter surface.",
-              "default": "var(--ki-card-bg)"
-            },
-            {
-              "name": "--ki-filter-bar-divider-color",
-              "description": "Row divider.",
-              "default": "var(--ki-card-border-color)"
-            },
-            {
-              "name": "--ki-filter-bar-fg",
-              "description": "Supporting text.",
-              "default": "var(--ki-text-med-em)"
-            },
-            {
-              "name": "--ki-filter-bar-gap",
-              "description": "Control spacing.",
-              "default": "var(--ki-space-xl)"
-            },
-            {
-              "name": "--ki-filter-bar-padding-block",
-              "description": "Block inset.",
-              "default": "var(--ki-space-3xl)",
-              "material3Default": "var(--ki-space-xl)"
-            },
-            {
-              "name": "--ki-filter-bar-padding-inline",
-              "description": "Inline inset.",
-              "default": "var(--ki-space-3xl)"
-            },
-            {
-              "name": "--ki-filter-bar-radius",
-              "description": "Surface corner.",
-              "default": "var(--ki-card-radius)"
-            },
-            {
-              "name": "--ki-outline-hairline-width",
-              "description": "Width of a hairline component surface edge.",
-              "default": "var(--ki-size-border-hairline)"
-            },
-            {
-              "name": "--ki-typography-family-body",
-              "description": "semantic font family for typography family body.",
-              "default": "var(--ki-font-family-body)"
-            },
-            {
-              "name": "--ki-typography-size-body-1",
-              "description": "semantic dimension for typography size body 1.",
-              "default": "var(--ki-font-size-body-1)"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "KiFilterBar",
-          "declaration": {
-            "name": "KiFilterBar",
-            "module": "dist/components/ki-filter-bar.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ki-filter-bar",
-          "declaration": {
-            "name": "KiFilterBar",
-            "module": "dist/components/ki-filter-bar.js"
           }
         }
       ]
@@ -39194,6 +38401,357 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-stack-trace.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiStackTrace",
+          "customElement": true,
+          "tagName": "ki-stack-trace",
+          "description": "Reads and copies Node stack traces with project frames visible first.",
+          "whenToUse": "display error context with optional file and line links owned by the application.",
+          "whenNotToUse": "render general terminal output or parse source code.",
+          "attributes": [
+            {
+              "name": "copied-label",
+              "fieldName": "copiedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copied'",
+              "description": "Feedback after copying."
+            },
+            {
+              "name": "copy-error-label",
+              "fieldName": "copyErrorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Could not copy the stack trace'",
+              "description": "Feedback when copying fails."
+            },
+            {
+              "name": "copy-label",
+              "fieldName": "copyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copy stack trace'",
+              "description": "Accessible copy action name."
+            },
+            {
+              "name": "hide-internal-label",
+              "fieldName": "hideInternalLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Hide internal frames'",
+              "description": "Collapse action."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Stack trace'",
+              "description": "Accessible label of the stack and frame list."
+            },
+            {
+              "name": "show-internal-label",
+              "fieldName": "showInternalLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show {count} internal frames'",
+              "description": "Expand action. The frame count replaces {count}."
+            },
+            {
+              "name": "trace",
+              "fieldName": "trace",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The original Node stack trace as plain text.",
+              "required": true,
+              "catalogRequired": true
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "copiedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copied'",
+              "description": "Feedback after copying.",
+              "attribute": "copied-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "copyErrorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Could not copy the stack trace'",
+              "description": "Feedback when copying fails.",
+              "attribute": "copy-error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "copyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copy stack trace'",
+              "description": "Accessible copy action name.",
+              "attribute": "copy-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "hideInternalLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Hide internal frames'",
+              "description": "Collapse action.",
+              "attribute": "hide-internal-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Stack trace'",
+              "description": "Accessible label of the stack and frame list.",
+              "attribute": "label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "resolveFrameHref",
+              "privacy": "public",
+              "type": {
+                "text": "((frame: KiStackFrameLocation) => string | undefined) | undefined"
+              },
+              "description": "Host-only callback creating a source viewer URL for a parsed file and line.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "showInternalLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show {count} internal frames'",
+              "description": "Expand action. The frame count replaces {count}.",
+              "attribute": "show-internal-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "trace",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The original Node stack trace as plain text.",
+              "attribute": "trace",
+              "reflects": false,
+              "required": true
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "disclosure",
+              "description": "Control revealing internal frames."
+            },
+            {
+              "name": "frames",
+              "description": "Ordered trace lines."
+            },
+            {
+              "name": "trace",
+              "description": "Stack trace container."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-secondary-neutral-hover-bg",
+              "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
+              "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-bg",
+              "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+              "default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-border",
+              "description": "Top and inline border color of the neutral secondary button at rest.",
+              "default": "var(--ki-outline-secondary-button-top)",
+              "material3Default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-fg",
+              "description": "Neutral secondary button text color at rest.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-button-sm-font-size",
+              "description": "dimension used by the button component for sm font size.",
+              "default": "var(--ki-typography-size-body-1)"
+            },
+            {
+              "name": "--ki-button-sm-height",
+              "description": "dimension used by the button component for sm height.",
+              "default": "var(--ki-space-10xl)"
+            },
+            {
+              "name": "--ki-button-sm-line-height",
+              "description": "dimension used by the button component for sm line height.",
+              "default": "var(--ki-typography-line-height-body-1)"
+            },
+            {
+              "name": "--ki-button-sm-padding-inline",
+              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-rule-width",
+              "description": "The width of a hairline rule separating adjacent content.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-stack-trace-frame-fg",
+              "description": "Frame fg.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-stack-trace-internal-fg",
+              "description": "Internal fg.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-stack-trace-mono",
+              "description": "Mono.",
+              "default": "var(--ki-typography-family-mono)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
+            },
+            {
+              "name": "--ki-typography-weight-body-medium",
+              "description": "semantic font weight for typography weight body medium.",
+              "default": "var(--ki-font-weight-body-medium)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiStackTrace",
+          "declaration": {
+            "name": "KiStackTrace",
+            "module": "dist/components/ki-stack-trace.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-stack-trace",
+          "declaration": {
+            "name": "KiStackTrace",
+            "module": "dist/components/ki-stack-trace.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-stat.js",
       "declarations": [
         {
@@ -43016,6 +42574,626 @@
           "declaration": {
             "name": "KiTabs",
             "module": "dist/components/ki-tabs.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-test-results.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiTestResults",
+          "customElement": true,
+          "tagName": "ki-test-results",
+          "description": "Summarizes a test run with filterable suites and readable assertion details.",
+          "whenToUse": "explain which automated tests ran, what failed and where to investigate.",
+          "whenNotToUse": "stream raw terminal output or show a single summary statistic.",
+          "catalogAction": "ki-rerun-failed",
+          "attributes": [
+            {
+              "name": "all-label",
+              "fieldName": "allLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'All'",
+              "description": "Shows every test."
+            },
+            {
+              "name": "duration-label",
+              "fieldName": "durationLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{ms} ms'",
+              "description": "Duration label. The value in milliseconds replaces {ms}."
+            },
+            {
+              "name": "empty-label",
+              "fieldName": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No matching tests'",
+              "description": "Empty suite filter result."
+            },
+            {
+              "name": "expected-label",
+              "fieldName": "expectedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Expected'",
+              "description": "Label for the expected value of a failed assertion."
+            },
+            {
+              "name": "failed-filter-label",
+              "fieldName": "failedFilterLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Failed'",
+              "description": "Failed filter label."
+            },
+            {
+              "name": "failed-label",
+              "fieldName": "failedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'failed'",
+              "description": "Failed status text."
+            },
+            {
+              "name": "filters-label",
+              "fieldName": "filtersLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Filter test results'",
+              "description": "Accessible filter group name."
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Test run'",
+              "description": "Visible report title."
+            },
+            {
+              "name": "passed-filter-label",
+              "fieldName": "passedFilterLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Passed'",
+              "description": "Passed filter label."
+            },
+            {
+              "name": "passed-label",
+              "fieldName": "passedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'passed'",
+              "description": "Passed status text."
+            },
+            {
+              "name": "received-label",
+              "fieldName": "receivedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Received'",
+              "description": "Label for the received value of a failed assertion."
+            },
+            {
+              "name": "rerun-label",
+              "fieldName": "rerunLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Re-run failed'",
+              "description": "Request to rerun failed tests."
+            },
+            {
+              "name": "runner",
+              "fieldName": "runner",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Runner name displayed after the report heading."
+            },
+            {
+              "name": "skipped-filter-label",
+              "fieldName": "skippedFilterLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Skipped'",
+              "description": "Skipped filter label."
+            },
+            {
+              "name": "skipped-label",
+              "fieldName": "skippedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'skipped'",
+              "description": "Skipped status text."
+            },
+            {
+              "name": "suites",
+              "fieldName": "suites",
+              "type": {
+                "text": "string"
+              },
+              "default": "'[]'",
+              "description": "Suites and tests. HTML accepts a JSON array.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "summary",
+              "fieldName": "summary",
+              "type": {
+                "text": "string"
+              },
+              "description": "Optional explicit totals. HTML accepts a JSON object."
+            },
+            {
+              "name": "summary-label",
+              "fieldName": "summaryLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Summary'",
+              "description": "Accessible name of the totals."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "allLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'All'",
+              "description": "Shows every test.",
+              "attribute": "all-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "durationLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{ms} ms'",
+              "description": "Duration label. The value in milliseconds replaces {ms}.",
+              "attribute": "duration-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No matching tests'",
+              "description": "Empty suite filter result.",
+              "attribute": "empty-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "expectedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Expected'",
+              "description": "Label for the expected value of a failed assertion.",
+              "attribute": "expected-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "failedFilterLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Failed'",
+              "description": "Failed filter label.",
+              "attribute": "failed-filter-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "failedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'failed'",
+              "description": "Failed status text.",
+              "attribute": "failed-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "filtersLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Filter test results'",
+              "description": "Accessible filter group name.",
+              "attribute": "filters-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Test run'",
+              "description": "Visible report title.",
+              "attribute": "heading",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "passedFilterLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Passed'",
+              "description": "Passed filter label.",
+              "attribute": "passed-filter-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "passedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'passed'",
+              "description": "Passed status text.",
+              "attribute": "passed-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "receivedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Received'",
+              "description": "Label for the received value of a failed assertion.",
+              "attribute": "received-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "rerunLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Re-run failed'",
+              "description": "Request to rerun failed tests.",
+              "attribute": "rerun-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "resolveFrameHref",
+              "privacy": "public",
+              "type": {
+                "text": "((frame: KiStackFrameLocation) => string | undefined) | undefined"
+              },
+              "description": "Host-only callback creates source viewer links for nested traces.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "runner",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Runner name displayed after the report heading.",
+              "attribute": "runner",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "skippedFilterLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Skipped'",
+              "description": "Skipped filter label.",
+              "attribute": "skipped-filter-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "skippedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'skipped'",
+              "description": "Skipped status text.",
+              "attribute": "skipped-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "suites",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiTestSuite[] | string"
+              },
+              "default": "'[]'",
+              "description": "Suites and tests. HTML accepts a JSON array.",
+              "attribute": "suites",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "summary",
+              "privacy": "public",
+              "type": {
+                "text": "KiTestSummary | string | undefined"
+              },
+              "description": "Optional explicit totals. HTML accepts a JSON object.",
+              "attribute": "summary",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "summaryLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Summary'",
+              "description": "Accessible name of the totals.",
+              "attribute": "summary-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-rerun-failed",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "The reader requests that the application rerun the failed tests."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "bar",
+              "description": "Visual distribution of the counts."
+            },
+            {
+              "name": "failure",
+              "description": "A failed row and its details."
+            },
+            {
+              "name": "panel",
+              "description": "Outer test report."
+            },
+            {
+              "name": "test",
+              "description": "A test row."
+            },
+            {
+              "name": "totals",
+              "description": "Status counts."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-alert-radius",
+              "description": "16px corner radius of the card inside the separately styled shell.",
+              "default": "var(--ki-radius-component-lg)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-card-body-padding",
+              "description": "dimension used by the card component for body padding.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-card-gap",
+              "description": "12px gap between card regions. Material 3 uses zero.",
+              "default": "var(--ki-space-xl)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-rule-width",
+              "description": "The width of a hairline rule separating adjacent content.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-layout-spacing-xxs",
+              "description": "The xxs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-outline-low-em",
+              "description": "semantic color for outline low em.",
+              "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+              "material3Default": "light-dark(#e7e0ec,#36343b)"
+            },
+            {
+              "name": "--ki-progress-linear-radius",
+              "description": "dimension used by the progress component for linear radius.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-progress-track-color",
+              "description": "color used by the progress component for track color.",
+              "default": "var(--ki-surface-s3)"
+            },
+            {
+              "name": "--ki-surface-s2",
+              "description": "semantic color for surface s2.",
+              "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
+              "material3Default": "light-dark(#f3edf7,#211f26)"
+            },
+            {
+              "name": "--ki-test-results-danger-mark-color",
+              "description": "Danger mark color.",
+              "default": "var(--ki-surface-danger-high-em)"
+            },
+            {
+              "name": "--ki-test-results-failure-danger-bg",
+              "description": "Failure danger bg.",
+              "default": "var(--ki-surface-danger-tint)"
+            },
+            {
+              "name": "--ki-test-results-failure-danger-fg",
+              "description": "Failure danger fg.",
+              "default": "var(--ki-text-danger-high-em)"
+            },
+            {
+              "name": "--ki-test-results-panel-bg",
+              "description": "Panel bg.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-test-results-panel-fg",
+              "description": "Panel fg.",
+              "default": "var(--ki-card-fg)"
+            },
+            {
+              "name": "--ki-test-results-panel-radius",
+              "description": "Panel radius.",
+              "default": "var(--ki-card-radius)"
+            },
+            {
+              "name": "--ki-test-results-skipped-color",
+              "description": "Skipped color.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-test-results-success-mark-color",
+              "description": "Success mark color.",
+              "default": "var(--ki-surface-success-high-em)"
+            },
+            {
+              "name": "--ki-text-danger-high-em",
+              "description": "semantic color for text danger high em.",
+              "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
+              "material3Default": "light-dark(#8c1d18,#f2b8b5)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-text-success-high-em",
+              "description": "semantic color for text success high em.",
+              "default": "light-dark(var(--ki-color-success-700),var(--ki-color-success-300))"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-family-mono",
+              "description": "semantic font family for typography family mono.",
+              "default": "var(--ki-font-family-mono)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
+            },
+            {
+              "name": "--ki-typography-weight-body-medium",
+              "description": "semantic font weight for typography weight body medium.",
+              "default": "var(--ki-font-weight-body-medium)"
+            },
+            {
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiTestResults",
+          "declaration": {
+            "name": "KiTestResults",
+            "module": "dist/components/ki-test-results.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-test-results",
+          "declaration": {
+            "name": "KiTestResults",
+            "module": "dist/components/ki-test-results.js"
           }
         }
       ]
@@ -48023,6 +48201,594 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-transcript.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiTranscript",
+          "customElement": true,
+          "tagName": "ki-transcript",
+          "description": "An ordered, searchable transcript synchronized to a recording.",
+          "whenToUse": "pair an audio or video recording with text readers can explore and copy.",
+          "whenNotToUse": "closed captions over a video or a conversation thread.",
+          "catalogAction": "ki-seek",
+          "attributes": [
+            {
+              "name": "copied-label",
+              "fieldName": "copiedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copied'",
+              "description": "Feedback after copying."
+            },
+            {
+              "name": "copy-error-label",
+              "fieldName": "copyErrorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Could not copy the transcript'",
+              "description": "Feedback when copying fails."
+            },
+            {
+              "name": "copy-label",
+              "fieldName": "copyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copy transcript'",
+              "description": "Accessible copy action name."
+            },
+            {
+              "name": "empty-label",
+              "fieldName": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No transcript available'",
+              "description": "Status when the transcript has no cues."
+            },
+            {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Could not load the transcript'",
+              "description": "Status when a WebVTT resource cannot be read."
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Transcript'",
+              "description": "Visible heading and cue list name."
+            },
+            {
+              "name": "loading-label",
+              "fieldName": "loadingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Loading transcript'",
+              "description": "Status while loading WebVTT."
+            },
+            {
+              "name": "no-results-label",
+              "fieldName": "noResultsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No matching transcript segments'",
+              "description": "Status when nothing matches the current search."
+            },
+            {
+              "name": "search-label",
+              "fieldName": "searchLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search the transcript'",
+              "description": "Accessible search field name."
+            },
+            {
+              "name": "search-placeholder-label",
+              "fieldName": "searchPlaceholderLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search'",
+              "description": "Search placeholder."
+            },
+            {
+              "name": "searchable",
+              "fieldName": "searchable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Offer a search field for speaker names and words."
+            },
+            {
+              "name": "seek-label",
+              "fieldName": "seekLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play from {time}'",
+              "description": "Accessible cue action name. The timestamp replaces {time}."
+            },
+            {
+              "name": "segments",
+              "fieldName": "segments",
+              "type": {
+                "text": "string"
+              },
+              "description": "Ordered cue data with times in seconds. HTML accepts a JSON array."
+            },
+            {
+              "name": "src",
+              "fieldName": "src",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "WebVTT source. Offline surfaces require inline segments.",
+              "format": "url"
+            },
+            {
+              "name": "for",
+              "fieldName": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of a same-root ki-audio or ki-video. Video uses its authored native video.",
+              "format": "idref"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "copiedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copied'",
+              "description": "Feedback after copying.",
+              "attribute": "copied-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "copyErrorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Could not copy the transcript'",
+              "description": "Feedback when copying fails.",
+              "attribute": "copy-error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "copyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copy transcript'",
+              "description": "Accessible copy action name.",
+              "attribute": "copy-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No transcript available'",
+              "description": "Status when the transcript has no cues.",
+              "attribute": "empty-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Could not load the transcript'",
+              "description": "Status when a WebVTT resource cannot be read.",
+              "attribute": "error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Transcript'",
+              "description": "Visible heading and cue list name.",
+              "attribute": "heading",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loadingLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Loading transcript'",
+              "description": "Status while loading WebVTT.",
+              "attribute": "loading-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "noResultsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No matching transcript segments'",
+              "description": "Status when nothing matches the current search.",
+              "attribute": "no-results-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "searchLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search the transcript'",
+              "description": "Accessible search field name.",
+              "attribute": "search-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "searchPlaceholderLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search'",
+              "description": "Search placeholder.",
+              "attribute": "search-placeholder-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "searchable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Offer a search field for speaker names and words.",
+              "attribute": "searchable",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "seekLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play from {time}'",
+              "description": "Accessible cue action name. The timestamp replaces {time}.",
+              "attribute": "seek-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "segments",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiTranscriptSegment[] | string | undefined"
+              },
+              "description": "Ordered cue data with times in seconds. HTML accepts a JSON array.",
+              "attribute": "segments",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "src",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "WebVTT source. Offline surfaces require inline segments.",
+              "attribute": "src",
+              "reflects": false,
+              "format": "url"
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of a same-root ki-audio or ki-video. Video uses its authored native video.",
+              "attribute": "for",
+              "reflects": false,
+              "format": "idref"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-seek",
+              "type": {
+                "text": "CustomEvent<{ time: number }>"
+              },
+              "description": "Reports a cue the reader chose and the requested time in seconds."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "cue",
+              "description": "One cue, including a timestamp and optional speaker."
+            },
+            {
+              "name": "list",
+              "description": "Ordered list of cues."
+            },
+            {
+              "name": "panel",
+              "description": "Outer transcript surface."
+            },
+            {
+              "name": "time",
+              "description": "Timestamp or keyboard-operable seek control."
+            },
+            {
+              "name": "toolbar",
+              "description": "Heading, search and copy tools."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-button-xs-font-size",
+              "description": "12px text for the extra-small size.",
+              "default": "var(--ki-typography-size-caption-2)"
+            },
+            {
+              "name": "--ki-button-xs-height",
+              "description": "dimension used by the button component for xs height.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-button-xs-line-height",
+              "description": "dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1).",
+              "default": "var(--ki-typography-line-height-caption-2)"
+            },
+            {
+              "name": "--ki-button-xs-padding-inline",
+              "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-card-body-padding",
+              "description": "dimension used by the card component for body padding.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-card-gap",
+              "description": "12px gap between card regions. Material 3 uses zero.",
+              "default": "var(--ki-space-xl)",
+              "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-rule-width",
+              "description": "The width of a hairline rule separating adjacent content.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-outline-low-em",
+              "description": "semantic color for outline low em.",
+              "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+              "material3Default": "light-dark(#e7e0ec,#36343b)"
+            },
+            {
+              "name": "--ki-surface-hover-overlay",
+              "description": "semantic color for surface hover overlay.",
+              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+            },
+            {
+              "name": "--ki-transcript-cue-hover-color",
+              "description": "Cue hover color.",
+              "default": "var(--ki-list-item-hover-bg)"
+            },
+            {
+              "name": "--ki-transcript-current-bg",
+              "description": "Current bg.",
+              "default": "var(--ki-list-item-selected-bg)"
+            },
+            {
+              "name": "--ki-transcript-current-fg",
+              "description": "Current fg.",
+              "default": "var(--ki-list-item-selected-fg)"
+            },
+            {
+              "name": "--ki-transcript-current-marker-color",
+              "description": "Current marker color.",
+              "default": "var(--ki-list-item-selected-fg)"
+            },
+            {
+              "name": "--ki-transcript-panel-bg",
+              "description": "Panel bg.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-transcript-panel-fg",
+              "description": "Panel fg.",
+              "default": "var(--ki-card-fg)"
+            },
+            {
+              "name": "--ki-transcript-panel-radius",
+              "description": "Panel radius.",
+              "default": "var(--ki-card-radius)"
+            },
+            {
+              "name": "--ki-transcript-time-link-color",
+              "description": "Time link color.",
+              "default": "var(--ki-link-fg)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-family-mono",
+              "description": "semantic font family for typography family mono.",
+              "default": "var(--ki-font-family-mono)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-line-height-para",
+              "description": "semantic dimension for typography line height para.",
+              "default": "var(--ki-font-line-height-para)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-2",
+              "description": "semantic dimension for typography size body 2.",
+              "default": "var(--ki-font-size-body-2)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
+            },
+            {
+              "name": "--ki-typography-weight-body-medium",
+              "description": "semantic font weight for typography weight body medium.",
+              "default": "var(--ki-font-weight-body-medium)"
+            },
+            {
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiTranscript",
+          "declaration": {
+            "name": "KiTranscript",
+            "module": "dist/components/ki-transcript.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-transcript",
+          "declaration": {
+            "name": "KiTranscript",
+            "module": "dist/components/ki-transcript.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-tree.js",
       "declarations": [
         {
@@ -48762,6 +49528,1379 @@
           "declaration": {
             "name": "KiVideo",
             "module": "dist/components/ki-video.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-voice-input.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiVoiceInput",
+          "customElement": true,
+          "tagName": "ki-voice-input",
+          "description": "Dictate into a prompt, preview the returned words and edit before sending.",
+          "whenToUse": "offer microphone capture or host-driven dictation for a prompt or note.",
+          "whenNotToUse": "playing an audio file or holding a live voice conversation.",
+          "catalogAction": "ki-record-request",
+          "attributes": [
+            {
+              "name": "added-label",
+              "fieldName": "addedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Added to prompt'",
+              "description": "Status after the returned words are added to the prompt."
+            },
+            {
+              "name": "capture",
+              "fieldName": "capture",
+              "type": {
+                "text": "\"host\" | \"local\""
+              },
+              "default": "'local'",
+              "description": "Local microphone capture, or explicit delegation to the application."
+            },
+            {
+              "name": "denied-label",
+              "fieldName": "deniedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Microphone access was denied'",
+              "description": "Status if microphone permission is denied."
+            },
+            {
+              "name": "elapsed",
+              "fieldName": "elapsed",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Elapsed seconds for a host-managed recording.",
+              "minimum": 0
+            },
+            {
+              "name": "level",
+              "fieldName": "level",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Current host-supplied signal level between zero and one.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "name": "level-label",
+              "fieldName": "levelLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Microphone level'",
+              "description": "Accessible name of the recording level measurement."
+            },
+            {
+              "name": "listening-label",
+              "fieldName": "listeningLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Listening'",
+              "description": "Status during dictation."
+            },
+            {
+              "name": "max-duration",
+              "fieldName": "maxDuration",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Maximum recording length in seconds. Zero leaves the duration unlimited.",
+              "minimum": 0
+            },
+            {
+              "name": "permission-label",
+              "fieldName": "permissionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Requesting microphone access'",
+              "description": "Status while requesting microphone permission."
+            },
+            {
+              "name": "start-label",
+              "fieldName": "startLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Start dictation'",
+              "description": "Name of the action that starts dictation."
+            },
+            {
+              "name": "state",
+              "fieldName": "state",
+              "type": {
+                "text": "\"denied\" | \"idle\" | \"listening\" | \"permission\" | \"transcribing\""
+              },
+              "default": "'idle'",
+              "description": "Capture lifecycle. A delegated host sets this as its capture progresses."
+            },
+            {
+              "name": "stop-label",
+              "fieldName": "stopLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Stop dictation'",
+              "description": "Name of the action that ends dictation."
+            },
+            {
+              "name": "for",
+              "fieldName": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of the same-root ki-prompt-input receiving returned words.",
+              "format": "idref"
+            },
+            {
+              "name": "transcribing-label",
+              "fieldName": "transcribingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Transcribing'",
+              "description": "Status while the host produces a transcript."
+            },
+            {
+              "name": "transcript",
+              "fieldName": "transcript",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result."
+            },
+            {
+              "name": "unavailable-label",
+              "fieldName": "unavailableLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Microphone capture is unavailable'",
+              "description": "Status if the microphone cannot be used."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "addedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Added to prompt'",
+              "description": "Status after the returned words are added to the prompt.",
+              "attribute": "added-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "capture",
+              "privacy": "public",
+              "type": {
+                "text": "\"host\" | \"local\""
+              },
+              "default": "'local'",
+              "description": "Local microphone capture, or explicit delegation to the application.",
+              "attribute": "capture",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "deniedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Microphone access was denied'",
+              "description": "Status if microphone permission is denied.",
+              "attribute": "denied-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "elapsed",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Elapsed seconds for a host-managed recording.",
+              "attribute": "elapsed",
+              "reflects": false,
+              "minimum": 0
+            },
+            {
+              "kind": "field",
+              "name": "level",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Current host-supplied signal level between zero and one.",
+              "attribute": "level",
+              "reflects": false,
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "field",
+              "name": "levelLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Microphone level'",
+              "description": "Accessible name of the recording level measurement.",
+              "attribute": "level-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "listeningLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Listening'",
+              "description": "Status during dictation.",
+              "attribute": "listening-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "maxDuration",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Maximum recording length in seconds. Zero leaves the duration unlimited.",
+              "attribute": "max-duration",
+              "reflects": false,
+              "minimum": 0
+            },
+            {
+              "kind": "field",
+              "name": "permissionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Requesting microphone access'",
+              "description": "Status while requesting microphone permission.",
+              "attribute": "permission-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "startLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Start dictation'",
+              "description": "Name of the action that starts dictation.",
+              "attribute": "start-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "state",
+              "privacy": "public",
+              "type": {
+                "text": "\"denied\" | \"idle\" | \"listening\" | \"permission\" | \"transcribing\""
+              },
+              "default": "'idle'",
+              "description": "Capture lifecycle. A delegated host sets this as its capture progresses.",
+              "attribute": "state",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "stopLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Stop dictation'",
+              "description": "Name of the action that ends dictation.",
+              "attribute": "stop-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of the same-root ki-prompt-input receiving returned words.",
+              "attribute": "for",
+              "reflects": false,
+              "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "transcribingLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Transcribing'",
+              "description": "Status while the host produces a transcript.",
+              "attribute": "transcribing-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "transcript",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result.",
+              "attribute": "transcript",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "unavailableLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Microphone capture is unavailable'",
+              "description": "Status if the microphone cannot be used.",
+              "attribute": "unavailable-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "deliverTranscript",
+              "privacy": "public",
+              "description": "Append one capture result and return to idle, even when consecutive results match.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "text",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "deliverTranscript(text: string) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-record-request",
+              "type": {
+                "text": "CustomEvent<{ action: 'start' | 'stop'; maxDuration: number }>"
+              },
+              "description": "A user asks the host to start or stop delegated capture."
+            },
+            {
+              "name": "ki-recording",
+              "type": {
+                "text": "CustomEvent<{ blob: Blob; duration: number }>"
+              },
+              "description": "Local capture completed. The event delivers the audio Blob to the application."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "meter",
+              "description": "The level display driven by the host."
+            },
+            {
+              "name": "recording",
+              "description": "The recording capsule in the listening state."
+            },
+            {
+              "name": "status",
+              "description": "The live state message."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-md-padding-inline",
+              "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-lg)"
+            },
+            {
+              "name": "--ki-button-xs-height",
+              "description": "dimension used by the button component for xs height.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-corner-activity-mark",
+              "description": "Round corners for rings and typing dots.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-rule-width",
+              "description": "The width of a hairline rule separating adjacent content.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-layout-spacing-xxs",
+              "description": "The xxs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-outline-low-em",
+              "description": "semantic color for outline low em.",
+              "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+              "material3Default": "light-dark(#e7e0ec,#36343b)"
+            },
+            {
+              "name": "--ki-progress-linear-radius",
+              "description": "dimension used by the progress component for linear radius.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-family-mono",
+              "description": "semantic font family for typography family mono.",
+              "default": "var(--ki-font-family-mono)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
+            },
+            {
+              "name": "--ki-voice-input-meter-fill-color",
+              "description": "Meter fill color.",
+              "default": "var(--ki-progress-indicator-color)"
+            },
+            {
+              "name": "--ki-voice-input-meter-track-color",
+              "description": "Meter track color.",
+              "default": "var(--ki-progress-track-color)"
+            },
+            {
+              "name": "--ki-voice-input-recording-bg",
+              "description": "Recording bg.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-voice-input-recording-danger-dot-color",
+              "description": "Recording danger dot color.",
+              "default": "var(--ki-surface-danger-high-em)"
+            },
+            {
+              "name": "--ki-voice-input-recording-fg",
+              "description": "Recording fg.",
+              "default": "var(--ki-card-fg)"
+            },
+            {
+              "name": "--ki-voice-input-recording-radius",
+              "description": "Recording radius.",
+              "default": "var(--ki-card-radius)"
+            },
+            {
+              "name": "--ki-voice-input-status-fg",
+              "description": "Status fg.",
+              "default": "var(--ki-text-med-em)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiVoiceInput",
+          "declaration": {
+            "name": "KiVoiceInput",
+            "module": "dist/components/ki-voice-input.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-voice-input",
+          "declaration": {
+            "name": "KiVoiceInput",
+            "module": "dist/components/ki-voice-input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-writing-assistant.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiWritingAssistant",
+          "customElement": true,
+          "tagName": "ki-writing-assistant",
+          "description": "An editor-side toolbar for requesting, reviewing and revisiting rewrites.",
+          "whenToUse": "offer writing help within a text field while keeping acceptance and history in the writer’s hands.",
+          "whenNotToUse": "chat with an assistant or submit a prompt.",
+          "catalogAction": "ki-writing-action",
+          "attributes": [
+            {
+              "name": "accept-label",
+              "fieldName": "acceptLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Accept suggestion'",
+              "description": "Apply the proposed rewrite."
+            },
+            {
+              "name": "actions",
+              "fieldName": "actions",
+              "type": {
+                "text": "string"
+              },
+              "description": "Available writing actions and optional tone or translation choices. HTML accepts a JSON array."
+            },
+            {
+              "name": "ai-label",
+              "fieldName": "aiLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'AI'",
+              "description": "Visible provenance label on an accepted rewrite."
+            },
+            {
+              "name": "ai-popover-label",
+              "fieldName": "aiPopoverLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'About this content'",
+              "description": "Name of the provenance popover."
+            },
+            {
+              "name": "ai-trigger-label",
+              "fieldName": "aiTriggerLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'AI-generated: about this content'",
+              "description": "Accessible provenance description."
+            },
+            {
+              "name": "back-label",
+              "fieldName": "backLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Back to writing actions'",
+              "description": "Return to the available actions from the choice menu."
+            },
+            {
+              "name": "fix-label",
+              "fieldName": "fixLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Fix spelling and grammar'",
+              "description": "Default action to correct writing."
+            },
+            {
+              "name": "friendly-label",
+              "fieldName": "friendlyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Friendly'",
+              "description": "A tone choice."
+            },
+            {
+              "name": "improve-label",
+              "fieldName": "improveLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Improve writing'",
+              "description": "Default action to improve a draft."
+            },
+            {
+              "name": "loading",
+              "fieldName": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lock the attached editor while the application prepares a suggestion."
+            },
+            {
+              "name": "menu-label",
+              "fieldName": "menuLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Writing assistant'",
+              "description": "Name of the writing actions menu."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next version'",
+              "description": "Name of the forwards history request."
+            },
+            {
+              "name": "original-label",
+              "fieldName": "originalLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Original'",
+              "description": "Name of the original side of the comparison."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous version'",
+              "description": "Name of the backwards history request."
+            },
+            {
+              "name": "professional-label",
+              "fieldName": "professionalLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Professional'",
+              "description": "A tone choice."
+            },
+            {
+              "name": "reject-label",
+              "fieldName": "rejectLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reject suggestion'",
+              "description": "Dismiss the proposed rewrite."
+            },
+            {
+              "name": "rewrite-label",
+              "fieldName": "rewriteLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Suggested rewrite'",
+              "description": "Name of the proposed side of the comparison."
+            },
+            {
+              "name": "shorter-label",
+              "fieldName": "shorterLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Make it shorter'",
+              "description": "Default action to reduce length."
+            },
+            {
+              "name": "stop-label",
+              "fieldName": "stopLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Stop'",
+              "description": "Name of the stop request."
+            },
+            {
+              "name": "suggestion",
+              "fieldName": "suggestion",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID."
+            },
+            {
+              "name": "for",
+              "fieldName": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of a same-root field with a string value and a read-only property.",
+              "required": true,
+              "catalogRequired": true,
+              "format": "idref"
+            },
+            {
+              "name": "tone-label",
+              "fieldName": "toneLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Change tone'",
+              "description": "Default action to change tone."
+            },
+            {
+              "name": "translate-label",
+              "fieldName": "translateLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Translate'",
+              "description": "Default action to translate a draft."
+            },
+            {
+              "name": "version",
+              "fieldName": "version",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "One-based active version for application-managed history. Omit to use the newest.",
+              "minimum": 1
+            },
+            {
+              "name": "version-label",
+              "fieldName": "versionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Version {version} of {total}'",
+              "description": "History announcement. The positions replace {version} and {total}."
+            },
+            {
+              "name": "versions",
+              "fieldName": "versions",
+              "type": {
+                "text": "string"
+              },
+              "description": "Prior versions in order, or a count for application-managed history. HTML accepts JSON."
+            },
+            {
+              "name": "writing-label",
+              "fieldName": "writingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Writing…'",
+              "description": "Live status while the application writes."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "acceptLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Accept suggestion'",
+              "description": "Apply the proposed rewrite.",
+              "attribute": "accept-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "actions",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiWritingAction[] | string | undefined"
+              },
+              "description": "Available writing actions and optional tone or translation choices. HTML accepts a JSON array.",
+              "attribute": "actions",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "aiLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'AI'",
+              "description": "Visible provenance label on an accepted rewrite.",
+              "attribute": "ai-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "aiPopoverLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'About this content'",
+              "description": "Name of the provenance popover.",
+              "attribute": "ai-popover-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "aiTriggerLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'AI-generated: about this content'",
+              "description": "Accessible provenance description.",
+              "attribute": "ai-trigger-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "backLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Back to writing actions'",
+              "description": "Return to the available actions from the choice menu.",
+              "attribute": "back-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "fixLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Fix spelling and grammar'",
+              "description": "Default action to correct writing.",
+              "attribute": "fix-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "friendlyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Friendly'",
+              "description": "A tone choice.",
+              "attribute": "friendly-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "improveLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Improve writing'",
+              "description": "Default action to improve a draft.",
+              "attribute": "improve-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lock the attached editor while the application prepares a suggestion.",
+              "attribute": "loading",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "menuLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Writing assistant'",
+              "description": "Name of the writing actions menu.",
+              "attribute": "menu-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next version'",
+              "description": "Name of the forwards history request.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "originalLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Original'",
+              "description": "Name of the original side of the comparison.",
+              "attribute": "original-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous version'",
+              "description": "Name of the backwards history request.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "professionalLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Professional'",
+              "description": "A tone choice.",
+              "attribute": "professional-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "rejectLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reject suggestion'",
+              "description": "Dismiss the proposed rewrite.",
+              "attribute": "reject-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "rewriteLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Suggested rewrite'",
+              "description": "Name of the proposed side of the comparison.",
+              "attribute": "rewrite-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "shorterLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Make it shorter'",
+              "description": "Default action to reduce length.",
+              "attribute": "shorter-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stopLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Stop'",
+              "description": "Name of the stop request.",
+              "attribute": "stop-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "suggestion",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID.",
+              "attribute": "suggestion",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of a same-root field with a string value and a read-only property.",
+              "attribute": "for",
+              "reflects": false,
+              "required": true,
+              "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "toneLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Change tone'",
+              "description": "Default action to change tone.",
+              "attribute": "tone-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "translateLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Translate'",
+              "description": "Default action to translate a draft.",
+              "attribute": "translate-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "version",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "One-based active version for application-managed history. Omit to use the newest.",
+              "attribute": "version",
+              "reflects": false,
+              "minimum": 1
+            },
+            {
+              "kind": "field",
+              "name": "versionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Version {version} of {total}'",
+              "description": "History announcement. The positions replace {version} and {total}.",
+              "attribute": "version-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "versions",
+              "privacy": "public",
+              "type": {
+                "text": "number | readonly string[] | string | undefined"
+              },
+              "description": "Prior versions in order, or a count for application-managed history. HTML accepts JSON.",
+              "attribute": "versions",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "writingLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Writing…'",
+              "description": "Live status while the application writes.",
+              "attribute": "writing-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "completeSuggestion",
+              "privacy": "public",
+              "description": "Deliver an action result. Returns false if the request no longer belongs\nto the attached editor and its current draft.",
+              "return": {
+                "type": {
+                  "text": "Promise<boolean>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "requestId",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "completeSuggestion(requestId: number, value: string) => Promise<boolean>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-writing-accept",
+              "type": {
+                "text": "CustomEvent<{ value: string }>"
+              },
+              "description": "The writer accepted a suggestion, which was applied to the editor."
+            },
+            {
+              "name": "ki-writing-action",
+              "type": {
+                "text": "CustomEvent<{ id: string; option?: string; value: string; requestId: number }>"
+              },
+              "description": "The writer requests an action with the current draft, correlation ID and optional choice."
+            },
+            {
+              "name": "ki-writing-reject",
+              "type": {
+                "text": "CustomEvent<{ value: string }>"
+              },
+              "description": "The writer dismissed a suggestion."
+            },
+            {
+              "name": "ki-writing-stop",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "The writer requests cancellation of the current operation."
+            },
+            {
+              "name": "ki-writing-version",
+              "type": {
+                "text": "CustomEvent<{ version: number; value?: string }>"
+              },
+              "description": "Reports the one-based version chosen or requested from the application."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "comparison",
+              "description": "Text of the original and suggested rewrite."
+            },
+            {
+              "name": "toolbar",
+              "description": "Writing actions, work status and version controls."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-sm-padding-inline",
+              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-card-bg",
+              "description": "Card background. Keep it distinct from the inset media surface.",
+              "default": "var(--ki-surface-special-light-s0-dark-s1)",
+              "material3Default": "var(--ki-surface-s1)"
+            },
+            {
+              "name": "--ki-card-body-padding",
+              "description": "dimension used by the card component for body padding.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-card-fg",
+              "description": "color used by the card component for foreground.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-card-radius",
+              "description": "16px card corner radius. Increase it for larger cards.",
+              "default": "var(--ki-radius-component-xl)",
+              "material3Default": "var(--ki-radius-component-lg)"
+            },
+            {
+              "name": "--ki-layout-rule-width",
+              "description": "The width of a hairline rule separating adjacent content.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-outline-low-em",
+              "description": "semantic color for outline low em.",
+              "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+              "material3Default": "light-dark(#e7e0ec,#36343b)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-family-mono",
+              "description": "semantic font family for typography family mono.",
+              "default": "var(--ki-font-family-mono)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-medium",
+              "description": "semantic font weight for typography weight body medium.",
+              "default": "var(--ki-font-weight-body-medium)"
+            },
+            {
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
+            },
+            {
+              "name": "--ki-writing-assistant-hairline-color",
+              "description": "Hairline color.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-writing-assistant-original-bg",
+              "description": "Original bg.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-writing-assistant-original-fg",
+              "description": "Original fg.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-writing-assistant-rewrite-bg",
+              "description": "Rewrite bg.",
+              "default": "var(--ki-list-item-selected-bg)"
+            },
+            {
+              "name": "--ki-writing-assistant-rewrite-fg",
+              "description": "Rewrite fg.",
+              "default": "var(--ki-list-item-selected-fg)"
+            },
+            {
+              "name": "--ki-writing-assistant-toolbar-bg",
+              "description": "Toolbar bg.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-writing-assistant-toolbar-fg",
+              "description": "Toolbar fg.",
+              "default": "var(--ki-card-fg)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiWritingAssistant",
+          "declaration": {
+            "name": "KiWritingAssistant",
+            "module": "dist/components/ki-writing-assistant.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-writing-assistant",
+          "declaration": {
+            "name": "KiWritingAssistant",
+            "module": "dist/components/ki-writing-assistant.js"
           }
         }
       ]

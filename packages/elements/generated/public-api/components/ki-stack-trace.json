@@ -1,0 +1,392 @@
+{
+  "component": {
+    "attributes": {
+      "copied-label": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Feedback after copying.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-error-label": {
+        "default": "'Could not copy the stack trace'",
+        "deprecatedSince": null,
+        "description": "Feedback when copying fails.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-label": {
+        "default": "'Copy stack trace'",
+        "deprecatedSince": null,
+        "description": "Accessible copy action name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "hide-internal-label": {
+        "default": "'Hide internal frames'",
+        "deprecatedSince": null,
+        "description": "Collapse action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Stack trace'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the stack and frame list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "show-internal-label": {
+        "default": "'Show {count} internal frames'",
+        "deprecatedSince": null,
+        "description": "Expand action. The frame count replaces {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "trace": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "The original Node stack trace as plain text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-secondary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Top and inline border color of the neutral secondary button at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral secondary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm line height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-rule-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The width of a hairline rule separating adjacent content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-stack-trace-frame-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-stack-trace-internal-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Internal fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-stack-trace-mono": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Reads and copies Node stack traces with project frames visible first.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "disclosure": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Control revealing internal frames.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "frames": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ordered trace lines.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "trace": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stack trace container.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "copiedLabel": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Feedback after copying.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyErrorLabel": {
+        "default": "'Could not copy the stack trace'",
+        "deprecatedSince": null,
+        "description": "Feedback when copying fails.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyLabel": {
+        "default": "'Copy stack trace'",
+        "deprecatedSince": null,
+        "description": "Accessible copy action name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "hideInternalLabel": {
+        "default": "'Hide internal frames'",
+        "deprecatedSince": null,
+        "description": "Collapse action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Stack trace'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the stack and frame list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "resolveFrameHref": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Host-only callback creating a source viewer URL for a parsed file and line.",
+        "replacement": null,
+        "required": false,
+        "type": "((frame: KiStackFrameLocation) => string | undefined) | undefined"
+      },
+      "showInternalLabel": {
+        "default": "'Show {count} internal frames'",
+        "deprecatedSince": null,
+        "description": "Expand action. The frame count replaces {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "trace": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "The original Node stack trace as plain text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-stack-trace.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-stack-trace.d.ts",
+    "symbols": {
+      "KiStackTrace": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiStackTrace extends Components.KiStackTrace, HTMLElement {\n}\nexport const KiStackTrace: {\n    prototype: KiStackTrace;\n    new (): KiStackTrace;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-stack-trace.js"
+  }
+}

@@ -36,7 +36,6 @@ import { KiFabMenuSelectDetail } from "./components/ki-fab-menu/ki-fab-menu";
 import { KiFabMenuSelectDetail as KiFabMenuSelectDetail1 } from "./components/ki-fab-menu/ki-fab-menu";
 import { KiFeatureIconShape, KiFeatureIconSize, KiFeatureIconTone } from "./components/ki-feature-icon/ki-feature-icon";
 import { KiFile, KiFileActionDetail, KiFilesAddDetail } from "./components/ki-file-upload/ki-file-upload";
-import { KiFilterDefinition, KiFilterOption, KiFilterState, KiFilterValue } from "./components/ki-filter-bar/ki-filter-bar.state";
 import { KiLayoutGap } from "./utils/layout-gap";
 import { KiIconSize } from "./components/ki-icon/ki-icon";
 import { KiIconButtonSize, KiIconButtonTone, KiIconButtonVariant } from "./components/ki-icon-button/ki-icon-button";
@@ -63,6 +62,7 @@ import { KiSegmentedControlSize } from "./components/ki-segmented-control/ki-seg
 import { KiSelectSize } from "./components/ki-select/ki-select";
 import { KiSliderFormat, KiSliderOrientation } from "./components/ki-slider/ki-slider";
 import { KiStackAlign, KiStackDirection, KiStackJustify } from "./components/ki-stack/ki-stack";
+import { KiStackFrameLocation } from "./components/ki-stack-trace/ki-stack-trace.model";
 import { KiStatusTone } from "./components/ki-status/ki-status";
 import { KiStepState } from "./components/ki-step/ki-step";
 import { KiStepperOrientation } from "./components/ki-stepper/ki-stepper";
@@ -71,6 +71,7 @@ import { KiSwitchSize } from "./components/ki-switch/ki-switch";
 import { KiTableDensity, KiTableSelectionDetail, KiTableSortDetail } from "./components/ki-table/ki-table";
 import { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 import { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
+import { KiTestSuite, KiTestSummary } from "./components/ki-test-results/ki-test-results.model";
 import { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
 import { KiTimeInputChangeDetail } from "./components/ki-time-input/ki-time-input";
 import { TimelineOrder } from "./components/ki-timeline/ki-timeline.time";
@@ -82,7 +83,10 @@ import { KiToolbarOrientation, KiToolbarTone, KiToolbarVariant } from "./compone
 import { KiTooltipPlacement } from "./components/ki-tooltip/ki-tooltip.position.js";
 import { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./components/ki-top-nav/ki-top-nav";
 import { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
+import { KiTranscriptSegment } from "./components/ki-transcript/ki-transcript.model";
 import { KiTreeSelection } from "./components/ki-tree/ki-tree";
+import { KiVoiceInputState } from "./components/ki-voice-input/ki-voice-input";
+import { KiWritingAction } from "./components/ki-writing-assistant/ki-writing-assistant.model";
 export { KiAiLabelSize } from "./components/ki-ai-label/ki-ai-label";
 export { KiAlertTone } from "./components/ki-alert/ki-alert.tone.js";
 export { KiAvatarSize } from "./components/ki-avatar/ki-avatar";
@@ -114,7 +118,6 @@ export { KiFabMenuSelectDetail } from "./components/ki-fab-menu/ki-fab-menu";
 export { KiFabMenuSelectDetail as KiFabMenuSelectDetail1 } from "./components/ki-fab-menu/ki-fab-menu";
 export { KiFeatureIconShape, KiFeatureIconSize, KiFeatureIconTone } from "./components/ki-feature-icon/ki-feature-icon";
 export { KiFile, KiFileActionDetail, KiFilesAddDetail } from "./components/ki-file-upload/ki-file-upload";
-export { KiFilterDefinition, KiFilterOption, KiFilterState, KiFilterValue } from "./components/ki-filter-bar/ki-filter-bar.state";
 export { KiLayoutGap } from "./utils/layout-gap";
 export { KiIconSize } from "./components/ki-icon/ki-icon";
 export { KiIconButtonSize, KiIconButtonTone, KiIconButtonVariant } from "./components/ki-icon-button/ki-icon-button";
@@ -141,6 +144,7 @@ export { KiSegmentedControlSize } from "./components/ki-segmented-control/ki-seg
 export { KiSelectSize } from "./components/ki-select/ki-select";
 export { KiSliderFormat, KiSliderOrientation } from "./components/ki-slider/ki-slider";
 export { KiStackAlign, KiStackDirection, KiStackJustify } from "./components/ki-stack/ki-stack";
+export { KiStackFrameLocation } from "./components/ki-stack-trace/ki-stack-trace.model";
 export { KiStatusTone } from "./components/ki-status/ki-status";
 export { KiStepState } from "./components/ki-step/ki-step";
 export { KiStepperOrientation } from "./components/ki-stepper/ki-stepper";
@@ -149,6 +153,7 @@ export { KiSwitchSize } from "./components/ki-switch/ki-switch";
 export { KiTableDensity, KiTableSelectionDetail, KiTableSortDetail } from "./components/ki-table/ki-table";
 export { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 export { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
+export { KiTestSuite, KiTestSummary } from "./components/ki-test-results/ki-test-results.model";
 export { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
 export { KiTimeInputChangeDetail } from "./components/ki-time-input/ki-time-input";
 export { TimelineOrder } from "./components/ki-timeline/ki-timeline.time";
@@ -160,7 +165,10 @@ export { KiToolbarOrientation, KiToolbarTone, KiToolbarVariant } from "./compone
 export { KiTooltipPlacement } from "./components/ki-tooltip/ki-tooltip.position.js";
 export { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./components/ki-top-nav/ki-top-nav";
 export { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
+export { KiTranscriptSegment } from "./components/ki-transcript/ki-transcript.model";
 export { KiTreeSelection } from "./components/ki-tree/ki-tree";
+export { KiVoiceInputState } from "./components/ki-voice-input/ki-voice-input";
+export { KiWritingAction } from "./components/ki-writing-assistant/ki-writing-assistant.model";
 export namespace Components {
     /**
      * A set of native disclosure panels with a shared frame.
@@ -287,53 +295,6 @@ export namespace Components {
         "tone": KiAlertTone | (string & {});
     }
     /**
-     * Responsive application frame with navigation, header, main and an optional aside.
-     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
-     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
-     */
-    interface KiAppShell {
-        /**
-          * Shows the complementary region.
-          * @default false
-         */
-        "aside": boolean;
-        /**
-          * Label for the complementary region.
-          * @default 'Related content'
-         */
-        "asideLabel": string;
-        /**
-          * Accessible name of the drawer's dismissal button.
-          * @default 'Close navigation'
-         */
-        "closeNavigationLabel": string;
-        /**
-          * CSS inline size below which the full navigation moves to the drawer.
-          * @default '760px'
-         */
-        "collapseAt": string;
-        /**
-          * Collapsed state of the supplied sidebar. Programmatic updates are silent.
-          * @default false
-         */
-        "collapsed": boolean;
-        /**
-          * Optional accessible name of the application group.
-          * @default ''
-         */
-        "label": string;
-        /**
-          * Name of the navigation drawer and its trigger.
-          * @default 'Navigation'
-         */
-        "navigationLabel": string;
-        /**
-          * Label for the built-in skip link.
-          * @default 'Skip to main content'
-         */
-        "skipLabel": string;
-    }
-    /**
      * A recording player with play, pause, a seek timeline, elapsed and total time,
      * playback speed, mute, and an optional transcript link.
      * @whenToUse play a voice note, interview, or other prerecorded audio that a person deliberately starts. Provide a title and the equivalent text transcript URL when available.
@@ -350,6 +311,10 @@ export namespace Components {
           * @default 'Audio could not be played'
          */
         "errorLabel": string;
+        /**
+          * Read the current playback position in seconds for synchronized controls.
+         */
+        "getCurrentTime": () => Promise<number>;
         /**
           * Accessible name of the mute button.
           * @default 'Mute'
@@ -370,6 +335,10 @@ export namespace Components {
           * @default '0.75,1,1.25,1.5,2'
          */
         "rates": string;
+        /**
+          * Seek to seconds without changing playback state. Waits for the current source's metadata; settles without seeking if the source changes, fails, or the player disconnects.
+         */
+        "seek": (seconds: number) => Promise<void>;
         /**
           * Accessible name of the timeline slider.
           * @default 'Seek'
@@ -939,10 +908,6 @@ export namespace Components {
           * @default false
          */
         "removable": boolean;
-        /**
-          * Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.
-         */
-        "removeAriaLabel"?: string;
         /**
           * Localized action prefix in the remove button's accessible name, followed by the chip label.
           * @default 'Remove'
@@ -2029,77 +1994,6 @@ export namespace Components {
           * @default 'Uploading {file}'
          */
         "uploadingLabel": string;
-    }
-    /**
-     * Search and filter toolbar with removable applied choices and a result count.
-     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
-     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
-     */
-    interface KiFilterBar {
-        /**
-          * Accessible name of the applied filter collection.
-          * @default 'Applied filters'
-         */
-        "appliedLabel": string;
-        /**
-          * Label of the clear action.
-          * @default 'Clear all'
-         */
-        "clearLabel": string;
-        /**
-          * Menu definitions supplied as a JavaScript property.
-         */
-        "filters"?: readonly KiFilterDefinition[];
-        /**
-          * JSON array of menu definitions: key, label, options (value and label), and optional multiple.
-         */
-        "filtersJson"?: string;
-        /**
-          * Accessible name of the search landmark.
-          * @default 'Filters'
-         */
-        "label": string;
-        /**
-          * Remove action name. Use {label} for the choice's label.
-          * @default 'Remove {label}'
-         */
-        "removeLabel": string;
-        /**
-          * Current result count from the data view. Omit to keep the count empty.
-          * @minimum 0
-         */
-        "results"?: number;
-        /**
-          * Status template. Use {count} for the current number of results.
-          * @default '{count} results'
-         */
-        "resultsLabel": string;
-        /**
-          * Label and placeholder for the search field.
-          * @default 'Search'
-         */
-        "searchLabel": string;
-        /**
-          * Accessible name of the time-range control.
-          * @default 'Time range'
-         */
-        "timeRangeLabel": string;
-        /**
-          * Time choices. Up to five use a segmented track. The first is the unfiltered range.
-         */
-        "timeRanges"?: readonly KiFilterOption[];
-        /**
-          * JSON array of time-range choices with value and label.
-         */
-        "timeRangesJson"?: string;
-        /**
-          * Applied search, timeRange and menu values. Reads resolve against the latest choices.
-         */
-        "value": KiFilterValue | undefined;
-        /**
-          * Initial or programmatic filter state as a JSON object.
-         */
-        "valueJson"?: string;
     }
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -4113,6 +4007,53 @@ export namespace Components {
         "wrap": boolean;
     }
     /**
+     * Reads and copies Node stack traces with project frames visible first.
+     * @whenToUse display error context with optional file and line links owned by the application.
+     * @whenNotToUse render general terminal output or parse source code.
+     */
+    interface KiStackTrace {
+        /**
+          * Feedback after copying.
+          * @default 'Copied'
+         */
+        "copiedLabel": string;
+        /**
+          * Feedback when copying fails.
+          * @default 'Could not copy the stack trace'
+         */
+        "copyErrorLabel": string;
+        /**
+          * Accessible copy action name.
+          * @default 'Copy stack trace'
+         */
+        "copyLabel": string;
+        /**
+          * Collapse action.
+          * @default 'Hide internal frames'
+         */
+        "hideInternalLabel": string;
+        /**
+          * Accessible label of the stack and frame list.
+          * @default 'Stack trace'
+         */
+        "label": string;
+        /**
+          * Host-only callback creating a source viewer URL for a parsed file and line.
+         */
+        "resolveFrameHref"?: (frame: KiStackFrameLocation) => string | undefined;
+        /**
+          * Expand action. The frame count replaces {count}.
+          * @default 'Show {count} internal frames'
+         */
+        "showInternalLabel": string;
+        /**
+          * The original Node stack trace as plain text.
+          * @catalogRequired 
+          * @default ''
+         */
+        "trace": string;
+    }
+    /**
      * A key metric with an optional comparison against a reference period.
      * @whenToUse Summarize one numeric metric in a dashboard or report. Set
      * direction to lower-is-better for metrics such as latency and neutral for
@@ -4492,6 +4433,109 @@ export namespace Components {
           * @default 'primary'
          */
         "variant"?: KiTabsVariant;
+    }
+    /**
+     * Summarizes a test run with filterable suites and readable assertion details.
+     * @whenToUse explain which automated tests ran, what failed and where to investigate.
+     * @whenNotToUse stream raw terminal output or show a single summary statistic.
+     * @catalogAction ki-rerun-failed
+     */
+    interface KiTestResults {
+        /**
+          * Shows every test.
+          * @default 'All'
+         */
+        "allLabel": string;
+        /**
+          * Duration label. The value in milliseconds replaces {ms}.
+          * @default '{ms} ms'
+         */
+        "durationLabel": string;
+        /**
+          * Empty suite filter result.
+          * @default 'No matching tests'
+         */
+        "emptyLabel": string;
+        /**
+          * Label for the expected value of a failed assertion.
+          * @default 'Expected'
+         */
+        "expectedLabel": string;
+        /**
+          * Failed filter label.
+          * @default 'Failed'
+         */
+        "failedFilterLabel": string;
+        /**
+          * Failed status text.
+          * @default 'failed'
+         */
+        "failedLabel": string;
+        /**
+          * Accessible filter group name.
+          * @default 'Filter test results'
+         */
+        "filtersLabel": string;
+        /**
+          * Visible report title.
+          * @default 'Test run'
+         */
+        "heading": string;
+        /**
+          * Passed filter label.
+          * @default 'Passed'
+         */
+        "passedFilterLabel": string;
+        /**
+          * Passed status text.
+          * @default 'passed'
+         */
+        "passedLabel": string;
+        /**
+          * Label for the received value of a failed assertion.
+          * @default 'Received'
+         */
+        "receivedLabel": string;
+        /**
+          * Request to rerun failed tests.
+          * @default 'Re-run failed'
+         */
+        "rerunLabel": string;
+        /**
+          * Host-only callback creates source viewer links for nested traces.
+         */
+        "resolveFrameHref"?: (frame: KiStackFrameLocation) => string | undefined;
+        /**
+          * Runner name displayed after the report heading.
+         */
+        "runner"?: string;
+        /**
+          * Skipped filter label.
+          * @default 'Skipped'
+         */
+        "skippedFilterLabel": string;
+        /**
+          * Skipped status text.
+          * @default 'skipped'
+         */
+        "skippedLabel": string;
+        /**
+          * Suites and tests. HTML accepts a JSON array.
+          * @attributeType string
+          * @catalogRequired 
+          * @default '[]'
+         */
+        "suites": readonly KiTestSuite[] | string;
+        /**
+          * Optional explicit totals. HTML accepts a JSON object.
+          * @attributeType string
+         */
+        "summary"?: KiTestSummary | string;
+        /**
+          * Accessible name of the totals.
+          * @default 'Summary'
+         */
+        "summaryLabel": string;
     }
     /**
      * A token-styled multiline text field with native form semantics.
@@ -5049,6 +5093,89 @@ export namespace Components {
         "variant": TopNavVariant;
     }
     /**
+     * An ordered, searchable transcript synchronized to a recording.
+     * @whenToUse pair an audio or video recording with text readers can explore and copy.
+     * @whenNotToUse closed captions over a video or a conversation thread.
+     * @catalogAction ki-seek
+     */
+    interface KiTranscript {
+        /**
+          * Feedback after copying.
+          * @default 'Copied'
+         */
+        "copiedLabel": string;
+        /**
+          * Feedback when copying fails.
+          * @default 'Could not copy the transcript'
+         */
+        "copyErrorLabel": string;
+        /**
+          * Accessible copy action name.
+          * @default 'Copy transcript'
+         */
+        "copyLabel": string;
+        /**
+          * Status when the transcript has no cues.
+          * @default 'No transcript available'
+         */
+        "emptyLabel": string;
+        /**
+          * Status when a WebVTT resource cannot be read.
+          * @default 'Could not load the transcript'
+         */
+        "errorLabel": string;
+        /**
+          * Visible heading and cue list name.
+          * @default 'Transcript'
+         */
+        "heading": string;
+        /**
+          * Status while loading WebVTT.
+          * @default 'Loading transcript'
+         */
+        "loadingLabel": string;
+        /**
+          * Status when nothing matches the current search.
+          * @default 'No matching transcript segments'
+         */
+        "noResultsLabel": string;
+        /**
+          * Accessible search field name.
+          * @default 'Search the transcript'
+         */
+        "searchLabel": string;
+        /**
+          * Search placeholder.
+          * @default 'Search'
+         */
+        "searchPlaceholderLabel": string;
+        /**
+          * Offer a search field for speaker names and words.
+          * @default false
+         */
+        "searchable": boolean;
+        /**
+          * Accessible cue action name. The timestamp replaces {time}.
+          * @default 'Play from {time}'
+         */
+        "seekLabel": string;
+        /**
+          * Ordered cue data with times in seconds. HTML accepts a JSON array.
+          * @attributeType string
+         */
+        "segments"?: readonly KiTranscriptSegment[] | string;
+        /**
+          * WebVTT source. Offline surfaces require inline segments.
+          * @format url
+         */
+        "src"?: string;
+        /**
+          * ID of a same-root ki-audio or ki-video. Video uses its authored native video.
+          * @format idref
+         */
+        "target"?: string;
+    }
+    /**
      * A named hierarchy with collapsible branches and independent keyboard focus.
      * @whenToUse browse nested files, categories or an outline, select items in
      * a hierarchy, or navigate through linked destinations.
@@ -5140,6 +5267,248 @@ export namespace Components {
          */
         "label": string;
     }
+    /**
+     * Dictate into a prompt, preview the returned words and edit before sending.
+     * @whenToUse offer microphone capture or host-driven dictation for a prompt or note.
+     * @whenNotToUse playing an audio file or holding a live voice conversation.
+     * @catalogAction ki-record-request
+     */
+    interface KiVoiceInput {
+        /**
+          * Status after the returned words are added to the prompt.
+          * @default 'Added to prompt'
+         */
+        "addedLabel": string;
+        /**
+          * Local microphone capture, or explicit delegation to the application.
+          * @default 'local'
+         */
+        "capture": 'local' | 'host';
+        /**
+          * Append one capture result and return to idle, even when consecutive results match.
+         */
+        "deliverTranscript": (text: string) => Promise<void>;
+        /**
+          * Status if microphone permission is denied.
+          * @default 'Microphone access was denied'
+         */
+        "deniedLabel": string;
+        /**
+          * Elapsed seconds for a host-managed recording.
+          * @minimum 0
+          * @default 0
+         */
+        "elapsed": number;
+        /**
+          * Current host-supplied signal level between zero and one.
+          * @minimum 0
+          * @maximum 1
+          * @default 0
+         */
+        "level": number;
+        /**
+          * Accessible name of the recording level measurement.
+          * @default 'Microphone level'
+         */
+        "levelLabel": string;
+        /**
+          * Status during dictation.
+          * @default 'Listening'
+         */
+        "listeningLabel": string;
+        /**
+          * Maximum recording length in seconds. Zero leaves the duration unlimited.
+          * @minimum 0
+          * @default 0
+         */
+        "maxDuration": number;
+        /**
+          * Status while requesting microphone permission.
+          * @default 'Requesting microphone access'
+         */
+        "permissionLabel": string;
+        /**
+          * Name of the action that starts dictation.
+          * @default 'Start dictation'
+         */
+        "startLabel": string;
+        /**
+          * Capture lifecycle. A delegated host sets this as its capture progresses.
+          * @default 'idle'
+         */
+        "state": KiVoiceInputState;
+        /**
+          * Name of the action that ends dictation.
+          * @default 'Stop dictation'
+         */
+        "stopLabel": string;
+        /**
+          * ID of the same-root ki-prompt-input receiving returned words.
+          * @format idref
+         */
+        "target"?: string;
+        /**
+          * Status while the host produces a transcript.
+          * @default 'Transcribing'
+         */
+        "transcribingLabel": string;
+        /**
+          * Returned text to append to the linked prompt. Use deliverTranscript for each capture result.
+         */
+        "transcript"?: string;
+        /**
+          * Status if the microphone cannot be used.
+          * @default 'Microphone capture is unavailable'
+         */
+        "unavailableLabel": string;
+    }
+    /**
+     * An editor-side toolbar for requesting, reviewing and revisiting rewrites.
+     * @whenToUse offer writing help within a text field while keeping acceptance and history in the writer’s hands.
+     * @whenNotToUse chat with an assistant or submit a prompt.
+     * @catalogAction ki-writing-action
+     */
+    interface KiWritingAssistant {
+        /**
+          * Apply the proposed rewrite.
+          * @default 'Accept suggestion'
+         */
+        "acceptLabel": string;
+        /**
+          * Available writing actions and optional tone or translation choices. HTML accepts a JSON array.
+          * @attributeType string
+         */
+        "actions"?: readonly KiWritingAction[] | string;
+        /**
+          * Visible provenance label on an accepted rewrite.
+          * @default 'AI'
+         */
+        "aiLabel": string;
+        /**
+          * Name of the provenance popover.
+          * @default 'About this content'
+         */
+        "aiPopoverLabel": string;
+        /**
+          * Accessible provenance description.
+          * @default 'AI-generated: about this content'
+         */
+        "aiTriggerLabel": string;
+        /**
+          * Return to the available actions from the choice menu.
+          * @default 'Back to writing actions'
+         */
+        "backLabel": string;
+        /**
+          * Deliver an action result. Returns false if the request no longer belongs to the attached editor and its current draft.
+         */
+        "completeSuggestion": (requestId: number, value: string) => Promise<boolean>;
+        /**
+          * Default action to correct writing.
+          * @default 'Fix spelling and grammar'
+         */
+        "fixLabel": string;
+        /**
+          * A tone choice.
+          * @default 'Friendly'
+         */
+        "friendlyLabel": string;
+        /**
+          * Default action to improve a draft.
+          * @default 'Improve writing'
+         */
+        "improveLabel": string;
+        /**
+          * Lock the attached editor while the application prepares a suggestion.
+          * @default false
+         */
+        "loading": boolean;
+        /**
+          * Name of the writing actions menu.
+          * @default 'Writing assistant'
+         */
+        "menuLabel": string;
+        /**
+          * Name of the forwards history request.
+          * @default 'Next version'
+         */
+        "nextLabel": string;
+        /**
+          * Name of the original side of the comparison.
+          * @default 'Original'
+         */
+        "originalLabel": string;
+        /**
+          * Name of the backwards history request.
+          * @default 'Previous version'
+         */
+        "previousLabel": string;
+        /**
+          * A tone choice.
+          * @default 'Professional'
+         */
+        "professionalLabel": string;
+        /**
+          * Dismiss the proposed rewrite.
+          * @default 'Reject suggestion'
+         */
+        "rejectLabel": string;
+        /**
+          * Name of the proposed side of the comparison.
+          * @default 'Suggested rewrite'
+         */
+        "rewriteLabel": string;
+        /**
+          * Default action to reduce length.
+          * @default 'Make it shorter'
+         */
+        "shorterLabel": string;
+        /**
+          * Name of the stop request.
+          * @default 'Stop'
+         */
+        "stopLabel": string;
+        /**
+          * Direct plain-text rewrite. An empty string proposes clearing the field. For async actions, deliver the result with completeSuggestion and its request ID.
+         */
+        "suggestion": string | undefined;
+        /**
+          * ID of a same-root field with a string value and a read-only property.
+          * @format idref
+          * @catalogRequired
+         */
+        "target"?: string;
+        /**
+          * Default action to change tone.
+          * @default 'Change tone'
+         */
+        "toneLabel": string;
+        /**
+          * Default action to translate a draft.
+          * @default 'Translate'
+         */
+        "translateLabel": string;
+        /**
+          * One-based active version for application-managed history. Omit to use the newest.
+          * @minimum 1
+         */
+        "version"?: number;
+        /**
+          * History announcement. The positions replace {version} and {total}.
+          * @default 'Version {version} of {total}'
+         */
+        "versionLabel": string;
+        /**
+          * Prior versions in order, or a count for application-managed history. HTML accepts JSON.
+          * @attributeType string
+         */
+        "versions"?: readonly string[] | number | string;
+        /**
+          * Live status while the application writes.
+          * @default 'Writing…'
+         */
+        "writingLabel": string;
+    }
 }
 export interface KiAiLabelCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5148,10 +5517,6 @@ export interface KiAiLabelCustomEvent<T> extends CustomEvent<T> {
 export interface KiAlertCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiAlertElement;
-}
-export interface KiAppShellCustomEvent<T> extends CustomEvent<T> {
-    detail: T;
-    target: HTMLKiAppShellElement;
 }
 export interface KiAudioCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5229,10 +5594,6 @@ export interface KiFileUploadCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiFileUploadElement;
 }
-export interface KiFilterBarCustomEvent<T> extends CustomEvent<T> {
-    detail: T;
-    target: HTMLKiFilterBarElement;
-}
 export interface KiIconButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiIconButtonElement;
@@ -5297,6 +5658,10 @@ export interface KiTabsCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTabsElement;
 }
+export interface KiTestResultsCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiTestResultsElement;
+}
 export interface KiTimeInputCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTimeInputElement;
@@ -5309,6 +5674,10 @@ export interface KiToolCallCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiToolCallElement;
 }
+export interface KiTranscriptCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiTranscriptElement;
+}
 export interface KiTreeCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTreeElement;
@@ -5316,6 +5685,14 @@ export interface KiTreeCustomEvent<T> extends CustomEvent<T> {
 export interface KiTreeItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTreeItemElement;
+}
+export interface KiVoiceInputCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiVoiceInputElement;
+}
+export interface KiWritingAssistantCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiWritingAssistantElement;
 }
 declare global {
     /**
@@ -5389,28 +5766,6 @@ declare global {
     var HTMLKiAlertElement: {
         prototype: HTMLKiAlertElement;
         new (): HTMLKiAlertElement;
-    };
-    interface HTMLKiAppShellElementEventMap {
-        "ki-app-shell-change": { collapsed: boolean };
-    }
-    /**
-     * Responsive application frame with navigation, header, main and an optional aside.
-     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
-     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
-     */
-    interface HTMLKiAppShellElement extends Components.KiAppShell, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLKiAppShellElementEventMap>(type: K, listener: (this: HTMLKiAppShellElement, ev: KiAppShellCustomEvent<HTMLKiAppShellElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLKiAppShellElementEventMap>(type: K, listener: (this: HTMLKiAppShellElement, ev: KiAppShellCustomEvent<HTMLKiAppShellElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    }
-    var HTMLKiAppShellElement: {
-        prototype: HTMLKiAppShellElement;
-        new (): HTMLKiAppShellElement;
     };
     interface HTMLKiAudioElementEventMap {
         "play": void;
@@ -6136,28 +6491,6 @@ declare global {
     var HTMLKiFileUploadElement: {
         prototype: HTMLKiFileUploadElement;
         new (): HTMLKiFileUploadElement;
-    };
-    interface HTMLKiFilterBarElementEventMap {
-        "ki-filter-change": { value: KiFilterState };
-    }
-    /**
-     * Search and filter toolbar with removable applied choices and a result count.
-     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
-     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
-     */
-    interface HTMLKiFilterBarElement extends Components.KiFilterBar, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLKiFilterBarElementEventMap>(type: K, listener: (this: HTMLKiFilterBarElement, ev: KiFilterBarCustomEvent<HTMLKiFilterBarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLKiFilterBarElementEventMap>(type: K, listener: (this: HTMLKiFilterBarElement, ev: KiFilterBarCustomEvent<HTMLKiFilterBarElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    }
-    var HTMLKiFilterBarElement: {
-        prototype: HTMLKiFilterBarElement;
-        new (): HTMLKiFilterBarElement;
     };
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -6989,6 +7322,17 @@ declare global {
         new (): HTMLKiStackElement;
     };
     /**
+     * Reads and copies Node stack traces with project frames visible first.
+     * @whenToUse display error context with optional file and line links owned by the application.
+     * @whenNotToUse render general terminal output or parse source code.
+     */
+    interface HTMLKiStackTraceElement extends Components.KiStackTrace, HTMLStencilElement {
+    }
+    var HTMLKiStackTraceElement: {
+        prototype: HTMLKiStackTraceElement;
+        new (): HTMLKiStackTraceElement;
+    };
+    /**
      * A key metric with an optional comparison against a reference period.
      * @whenToUse Summarize one numeric metric in a dashboard or report. Set
      * direction to lower-is-better for metrics such as latency and neutral for
@@ -7207,6 +7551,29 @@ declare global {
         prototype: HTMLKiTabsElement;
         new (): HTMLKiTabsElement;
     };
+    interface HTMLKiTestResultsElementEventMap {
+        "ki-rerun-failed": void;
+    }
+    /**
+     * Summarizes a test run with filterable suites and readable assertion details.
+     * @whenToUse explain which automated tests ran, what failed and where to investigate.
+     * @whenNotToUse stream raw terminal output or show a single summary statistic.
+     * @catalogAction ki-rerun-failed
+     */
+    interface HTMLKiTestResultsElement extends Components.KiTestResults, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiTestResultsElementEventMap>(type: K, listener: (this: HTMLKiTestResultsElement, ev: KiTestResultsCustomEvent<HTMLKiTestResultsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiTestResultsElementEventMap>(type: K, listener: (this: HTMLKiTestResultsElement, ev: KiTestResultsCustomEvent<HTMLKiTestResultsElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiTestResultsElement: {
+        prototype: HTMLKiTestResultsElement;
+        new (): HTMLKiTestResultsElement;
+    };
     /**
      * A token-styled multiline text field with native form semantics.
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
@@ -7419,6 +7786,29 @@ declare global {
         prototype: HTMLKiTopNavElement;
         new (): HTMLKiTopNavElement;
     };
+    interface HTMLKiTranscriptElementEventMap {
+        "ki-seek": { time: number };
+    }
+    /**
+     * An ordered, searchable transcript synchronized to a recording.
+     * @whenToUse pair an audio or video recording with text readers can explore and copy.
+     * @whenNotToUse closed captions over a video or a conversation thread.
+     * @catalogAction ki-seek
+     */
+    interface HTMLKiTranscriptElement extends Components.KiTranscript, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiTranscriptElementEventMap>(type: K, listener: (this: HTMLKiTranscriptElement, ev: KiTranscriptCustomEvent<HTMLKiTranscriptElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiTranscriptElementEventMap>(type: K, listener: (this: HTMLKiTranscriptElement, ev: KiTranscriptCustomEvent<HTMLKiTranscriptElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiTranscriptElement: {
+        prototype: HTMLKiTranscriptElement;
+        new (): HTMLKiTranscriptElement;
+    };
     interface HTMLKiTreeElementEventMap {
         "ki-selection-change": { selectedItems: HTMLKiTreeItemElement[] };
     }
@@ -7499,11 +7889,61 @@ declare global {
         prototype: HTMLKiVideoElement;
         new (): HTMLKiVideoElement;
     };
+    interface HTMLKiVoiceInputElementEventMap {
+        "ki-record-request": { action: 'start' | 'stop'; maxDuration: number };
+        "ki-recording": { blob: Blob; duration: number };
+    }
+    /**
+     * Dictate into a prompt, preview the returned words and edit before sending.
+     * @whenToUse offer microphone capture or host-driven dictation for a prompt or note.
+     * @whenNotToUse playing an audio file or holding a live voice conversation.
+     * @catalogAction ki-record-request
+     */
+    interface HTMLKiVoiceInputElement extends Components.KiVoiceInput, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiVoiceInputElementEventMap>(type: K, listener: (this: HTMLKiVoiceInputElement, ev: KiVoiceInputCustomEvent<HTMLKiVoiceInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiVoiceInputElementEventMap>(type: K, listener: (this: HTMLKiVoiceInputElement, ev: KiVoiceInputCustomEvent<HTMLKiVoiceInputElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiVoiceInputElement: {
+        prototype: HTMLKiVoiceInputElement;
+        new (): HTMLKiVoiceInputElement;
+    };
+    interface HTMLKiWritingAssistantElementEventMap {
+        "ki-writing-action": { id: string; option?: string; value: string; requestId: number };
+        "ki-writing-stop": void;
+        "ki-writing-accept": { value: string };
+        "ki-writing-reject": { value: string };
+        "ki-writing-version": { version: number; value?: string };
+    }
+    /**
+     * An editor-side toolbar for requesting, reviewing and revisiting rewrites.
+     * @whenToUse offer writing help within a text field while keeping acceptance and history in the writer’s hands.
+     * @whenNotToUse chat with an assistant or submit a prompt.
+     * @catalogAction ki-writing-action
+     */
+    interface HTMLKiWritingAssistantElement extends Components.KiWritingAssistant, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiWritingAssistantElementEventMap>(type: K, listener: (this: HTMLKiWritingAssistantElement, ev: KiWritingAssistantCustomEvent<HTMLKiWritingAssistantElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiWritingAssistantElementEventMap>(type: K, listener: (this: HTMLKiWritingAssistantElement, ev: KiWritingAssistantCustomEvent<HTMLKiWritingAssistantElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiWritingAssistantElement: {
+        prototype: HTMLKiWritingAssistantElement;
+        new (): HTMLKiWritingAssistantElement;
+    };
     interface HTMLElementTagNameMap {
         "ki-accordion": HTMLKiAccordionElement;
         "ki-ai-label": HTMLKiAiLabelElement;
         "ki-alert": HTMLKiAlertElement;
-        "ki-app-shell": HTMLKiAppShellElement;
         "ki-audio": HTMLKiAudioElement;
         "ki-avatar": HTMLKiAvatarElement;
         "ki-avatar-group": HTMLKiAvatarGroupElement;
@@ -7538,7 +7978,6 @@ declare global {
         "ki-fab-menu-item": HTMLKiFabMenuItemElement;
         "ki-feature-icon": HTMLKiFeatureIconElement;
         "ki-file-upload": HTMLKiFileUploadElement;
-        "ki-filter-bar": HTMLKiFilterBarElement;
         "ki-format-date": HTMLKiFormatDateElement;
         "ki-format-number": HTMLKiFormatNumberElement;
         "ki-grid": HTMLKiGridElement;
@@ -7585,6 +8024,7 @@ declare global {
         "ki-sources": HTMLKiSourcesElement;
         "ki-spinner": HTMLKiSpinnerElement;
         "ki-stack": HTMLKiStackElement;
+        "ki-stack-trace": HTMLKiStackTraceElement;
         "ki-stat": HTMLKiStatElement;
         "ki-status": HTMLKiStatusElement;
         "ki-step": HTMLKiStepElement;
@@ -7596,6 +8036,7 @@ declare global {
         "ki-tab-panel": HTMLKiTabPanelElement;
         "ki-table": HTMLKiTableElement;
         "ki-tabs": HTMLKiTabsElement;
+        "ki-test-results": HTMLKiTestResultsElement;
         "ki-textarea": HTMLKiTextareaElement;
         "ki-time-input": HTMLKiTimeInputElement;
         "ki-timeline": HTMLKiTimelineElement;
@@ -7606,9 +8047,12 @@ declare global {
         "ki-toolbar": HTMLKiToolbarElement;
         "ki-tooltip": HTMLKiTooltipElement;
         "ki-top-nav": HTMLKiTopNavElement;
+        "ki-transcript": HTMLKiTranscriptElement;
         "ki-tree": HTMLKiTreeElement;
         "ki-tree-item": HTMLKiTreeItemElement;
         "ki-video": HTMLKiVideoElement;
+        "ki-voice-input": HTMLKiVoiceInputElement;
+        "ki-writing-assistant": HTMLKiWritingAssistantElement;
     }
 }
 declare namespace LocalJSX {
@@ -7745,57 +8189,6 @@ declare namespace LocalJSX {
           * @default 'neutral'
          */
         "tone"?: KiAlertTone | (string & {});
-    }
-    /**
-     * Responsive application frame with navigation, header, main and an optional aside.
-     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
-     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
-     */
-    interface KiAppShell {
-        /**
-          * Shows the complementary region.
-          * @default false
-         */
-        "aside"?: boolean;
-        /**
-          * Label for the complementary region.
-          * @default 'Related content'
-         */
-        "asideLabel"?: string;
-        /**
-          * Accessible name of the drawer's dismissal button.
-          * @default 'Close navigation'
-         */
-        "closeNavigationLabel"?: string;
-        /**
-          * CSS inline size below which the full navigation moves to the drawer.
-          * @default '760px'
-         */
-        "collapseAt"?: string;
-        /**
-          * Collapsed state of the supplied sidebar. Programmatic updates are silent.
-          * @default false
-         */
-        "collapsed"?: boolean;
-        /**
-          * Optional accessible name of the application group.
-          * @default ''
-         */
-        "label"?: string;
-        /**
-          * Name of the navigation drawer and its trigger.
-          * @default 'Navigation'
-         */
-        "navigationLabel"?: string;
-        /**
-          * Reports the reflected collapsed state after the sidebar is toggled by the user.
-         */
-        "onKi-app-shell-change"?: (event: KiAppShellCustomEvent<{ collapsed: boolean }>) => void;
-        /**
-          * Label for the built-in skip link.
-          * @default 'Skip to main content'
-         */
-        "skipLabel"?: string;
     }
     /**
      * A recording player with play, pause, a seek timeline, elapsed and total time,
@@ -8451,10 +8844,6 @@ declare namespace LocalJSX {
           * @default false
          */
         "removable"?: boolean;
-        /**
-          * Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.
-         */
-        "removeAriaLabel"?: string;
         /**
           * Localized action prefix in the remove button's accessible name, followed by the chip label.
           * @default 'Remove'
@@ -9625,81 +10014,6 @@ declare namespace LocalJSX {
           * @default 'Uploading {file}'
          */
         "uploadingLabel"?: string;
-    }
-    /**
-     * Search and filter toolbar with removable applied choices and a result count.
-     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
-     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
-     */
-    interface KiFilterBar {
-        /**
-          * Accessible name of the applied filter collection.
-          * @default 'Applied filters'
-         */
-        "appliedLabel"?: string;
-        /**
-          * Label of the clear action.
-          * @default 'Clear all'
-         */
-        "clearLabel"?: string;
-        /**
-          * Menu definitions supplied as a JavaScript property.
-         */
-        "filters"?: readonly KiFilterDefinition[];
-        /**
-          * JSON array of menu definitions: key, label, options (value and label), and optional multiple.
-         */
-        "filtersJson"?: string;
-        /**
-          * Accessible name of the search landmark.
-          * @default 'Filters'
-         */
-        "label"?: string;
-        /**
-          * Reports the full applied filter state after a user edit.
-         */
-        "onKi-filter-change"?: (event: KiFilterBarCustomEvent<{ value: KiFilterState }>) => void;
-        /**
-          * Remove action name. Use {label} for the choice's label.
-          * @default 'Remove {label}'
-         */
-        "removeLabel"?: string;
-        /**
-          * Current result count from the data view. Omit to keep the count empty.
-          * @minimum 0
-         */
-        "results"?: number;
-        /**
-          * Status template. Use {count} for the current number of results.
-          * @default '{count} results'
-         */
-        "resultsLabel"?: string;
-        /**
-          * Label and placeholder for the search field.
-          * @default 'Search'
-         */
-        "searchLabel"?: string;
-        /**
-          * Accessible name of the time-range control.
-          * @default 'Time range'
-         */
-        "timeRangeLabel"?: string;
-        /**
-          * Time choices. Up to five use a segmented track. The first is the unfiltered range.
-         */
-        "timeRanges"?: readonly KiFilterOption[];
-        /**
-          * JSON array of time-range choices with value and label.
-         */
-        "timeRangesJson"?: string;
-        /**
-          * Applied search, timeRange and menu values. Reads resolve against the latest choices.
-         */
-        "value"?: KiFilterValue | undefined;
-        /**
-          * Initial or programmatic filter state as a JSON object.
-         */
-        "valueJson"?: string;
     }
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -11843,6 +12157,53 @@ declare namespace LocalJSX {
         "wrap"?: boolean;
     }
     /**
+     * Reads and copies Node stack traces with project frames visible first.
+     * @whenToUse display error context with optional file and line links owned by the application.
+     * @whenNotToUse render general terminal output or parse source code.
+     */
+    interface KiStackTrace {
+        /**
+          * Feedback after copying.
+          * @default 'Copied'
+         */
+        "copiedLabel"?: string;
+        /**
+          * Feedback when copying fails.
+          * @default 'Could not copy the stack trace'
+         */
+        "copyErrorLabel"?: string;
+        /**
+          * Accessible copy action name.
+          * @default 'Copy stack trace'
+         */
+        "copyLabel"?: string;
+        /**
+          * Collapse action.
+          * @default 'Hide internal frames'
+         */
+        "hideInternalLabel"?: string;
+        /**
+          * Accessible label of the stack and frame list.
+          * @default 'Stack trace'
+         */
+        "label"?: string;
+        /**
+          * Host-only callback creating a source viewer URL for a parsed file and line.
+         */
+        "resolveFrameHref"?: (frame: KiStackFrameLocation) => string | undefined;
+        /**
+          * Expand action. The frame count replaces {count}.
+          * @default 'Show {count} internal frames'
+         */
+        "showInternalLabel"?: string;
+        /**
+          * The original Node stack trace as plain text.
+          * @catalogRequired 
+          * @default ''
+         */
+        "trace"?: string;
+    }
+    /**
      * A key metric with an optional comparison against a reference period.
      * @whenToUse Summarize one numeric metric in a dashboard or report. Set
      * direction to lower-is-better for metrics such as latency and neutral for
@@ -12242,6 +12603,113 @@ declare namespace LocalJSX {
           * @default 'primary'
          */
         "variant"?: KiTabsVariant;
+    }
+    /**
+     * Summarizes a test run with filterable suites and readable assertion details.
+     * @whenToUse explain which automated tests ran, what failed and where to investigate.
+     * @whenNotToUse stream raw terminal output or show a single summary statistic.
+     * @catalogAction ki-rerun-failed
+     */
+    interface KiTestResults {
+        /**
+          * Shows every test.
+          * @default 'All'
+         */
+        "allLabel"?: string;
+        /**
+          * Duration label. The value in milliseconds replaces {ms}.
+          * @default '{ms} ms'
+         */
+        "durationLabel"?: string;
+        /**
+          * Empty suite filter result.
+          * @default 'No matching tests'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Label for the expected value of a failed assertion.
+          * @default 'Expected'
+         */
+        "expectedLabel"?: string;
+        /**
+          * Failed filter label.
+          * @default 'Failed'
+         */
+        "failedFilterLabel"?: string;
+        /**
+          * Failed status text.
+          * @default 'failed'
+         */
+        "failedLabel"?: string;
+        /**
+          * Accessible filter group name.
+          * @default 'Filter test results'
+         */
+        "filtersLabel"?: string;
+        /**
+          * Visible report title.
+          * @default 'Test run'
+         */
+        "heading"?: string;
+        /**
+          * The reader requests that the application rerun the failed tests.
+         */
+        "onKi-rerun-failed"?: (event: KiTestResultsCustomEvent<void>) => void;
+        /**
+          * Passed filter label.
+          * @default 'Passed'
+         */
+        "passedFilterLabel"?: string;
+        /**
+          * Passed status text.
+          * @default 'passed'
+         */
+        "passedLabel"?: string;
+        /**
+          * Label for the received value of a failed assertion.
+          * @default 'Received'
+         */
+        "receivedLabel"?: string;
+        /**
+          * Request to rerun failed tests.
+          * @default 'Re-run failed'
+         */
+        "rerunLabel"?: string;
+        /**
+          * Host-only callback creates source viewer links for nested traces.
+         */
+        "resolveFrameHref"?: (frame: KiStackFrameLocation) => string | undefined;
+        /**
+          * Runner name displayed after the report heading.
+         */
+        "runner"?: string;
+        /**
+          * Skipped filter label.
+          * @default 'Skipped'
+         */
+        "skippedFilterLabel"?: string;
+        /**
+          * Skipped status text.
+          * @default 'skipped'
+         */
+        "skippedLabel"?: string;
+        /**
+          * Suites and tests. HTML accepts a JSON array.
+          * @attributeType string
+          * @catalogRequired 
+          * @default '[]'
+         */
+        "suites"?: readonly KiTestSuite[] | string;
+        /**
+          * Optional explicit totals. HTML accepts a JSON object.
+          * @attributeType string
+         */
+        "summary"?: KiTestSummary | string;
+        /**
+          * Accessible name of the totals.
+          * @default 'Summary'
+         */
+        "summaryLabel"?: string;
     }
     /**
      * A token-styled multiline text field with native form semantics.
@@ -12819,6 +13287,93 @@ declare namespace LocalJSX {
         "variant"?: TopNavVariant;
     }
     /**
+     * An ordered, searchable transcript synchronized to a recording.
+     * @whenToUse pair an audio or video recording with text readers can explore and copy.
+     * @whenNotToUse closed captions over a video or a conversation thread.
+     * @catalogAction ki-seek
+     */
+    interface KiTranscript {
+        /**
+          * Feedback after copying.
+          * @default 'Copied'
+         */
+        "copiedLabel"?: string;
+        /**
+          * Feedback when copying fails.
+          * @default 'Could not copy the transcript'
+         */
+        "copyErrorLabel"?: string;
+        /**
+          * Accessible copy action name.
+          * @default 'Copy transcript'
+         */
+        "copyLabel"?: string;
+        /**
+          * Status when the transcript has no cues.
+          * @default 'No transcript available'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Status when a WebVTT resource cannot be read.
+          * @default 'Could not load the transcript'
+         */
+        "errorLabel"?: string;
+        /**
+          * Visible heading and cue list name.
+          * @default 'Transcript'
+         */
+        "heading"?: string;
+        /**
+          * Status while loading WebVTT.
+          * @default 'Loading transcript'
+         */
+        "loadingLabel"?: string;
+        /**
+          * Status when nothing matches the current search.
+          * @default 'No matching transcript segments'
+         */
+        "noResultsLabel"?: string;
+        /**
+          * Reports a cue the reader chose and the requested time in seconds.
+         */
+        "onKi-seek"?: (event: KiTranscriptCustomEvent<{ time: number }>) => void;
+        /**
+          * Accessible search field name.
+          * @default 'Search the transcript'
+         */
+        "searchLabel"?: string;
+        /**
+          * Search placeholder.
+          * @default 'Search'
+         */
+        "searchPlaceholderLabel"?: string;
+        /**
+          * Offer a search field for speaker names and words.
+          * @default false
+         */
+        "searchable"?: boolean;
+        /**
+          * Accessible cue action name. The timestamp replaces {time}.
+          * @default 'Play from {time}'
+         */
+        "seekLabel"?: string;
+        /**
+          * Ordered cue data with times in seconds. HTML accepts a JSON array.
+          * @attributeType string
+         */
+        "segments"?: readonly KiTranscriptSegment[] | string;
+        /**
+          * WebVTT source. Offline surfaces require inline segments.
+          * @format url
+         */
+        "src"?: string;
+        /**
+          * ID of a same-root ki-audio or ki-video. Video uses its authored native video.
+          * @format idref
+         */
+        "target"?: string;
+    }
+    /**
      * A named hierarchy with collapsible branches and independent keyboard focus.
      * @whenToUse browse nested files, categories or an outline, select items in
      * a hierarchy, or navigate through linked destinations.
@@ -12926,6 +13481,268 @@ declare namespace LocalJSX {
          */
         "label": string;
     }
+    /**
+     * Dictate into a prompt, preview the returned words and edit before sending.
+     * @whenToUse offer microphone capture or host-driven dictation for a prompt or note.
+     * @whenNotToUse playing an audio file or holding a live voice conversation.
+     * @catalogAction ki-record-request
+     */
+    interface KiVoiceInput {
+        /**
+          * Status after the returned words are added to the prompt.
+          * @default 'Added to prompt'
+         */
+        "addedLabel"?: string;
+        /**
+          * Local microphone capture, or explicit delegation to the application.
+          * @default 'local'
+         */
+        "capture"?: 'local' | 'host';
+        /**
+          * Status if microphone permission is denied.
+          * @default 'Microphone access was denied'
+         */
+        "deniedLabel"?: string;
+        /**
+          * Elapsed seconds for a host-managed recording.
+          * @minimum 0
+          * @default 0
+         */
+        "elapsed"?: number;
+        /**
+          * Current host-supplied signal level between zero and one.
+          * @minimum 0
+          * @maximum 1
+          * @default 0
+         */
+        "level"?: number;
+        /**
+          * Accessible name of the recording level measurement.
+          * @default 'Microphone level'
+         */
+        "levelLabel"?: string;
+        /**
+          * Status during dictation.
+          * @default 'Listening'
+         */
+        "listeningLabel"?: string;
+        /**
+          * Maximum recording length in seconds. Zero leaves the duration unlimited.
+          * @minimum 0
+          * @default 0
+         */
+        "maxDuration"?: number;
+        /**
+          * A user asks the host to start or stop delegated capture.
+         */
+        "onKi-record-request"?: (event: KiVoiceInputCustomEvent<{ action: 'start' | 'stop'; maxDuration: number }>) => void;
+        /**
+          * Local capture completed. The event delivers the audio Blob to the application.
+         */
+        "onKi-recording"?: (event: KiVoiceInputCustomEvent<{ blob: Blob; duration: number }>) => void;
+        /**
+          * Status while requesting microphone permission.
+          * @default 'Requesting microphone access'
+         */
+        "permissionLabel"?: string;
+        /**
+          * Name of the action that starts dictation.
+          * @default 'Start dictation'
+         */
+        "startLabel"?: string;
+        /**
+          * Capture lifecycle. A delegated host sets this as its capture progresses.
+          * @default 'idle'
+         */
+        "state"?: KiVoiceInputState;
+        /**
+          * Name of the action that ends dictation.
+          * @default 'Stop dictation'
+         */
+        "stopLabel"?: string;
+        /**
+          * ID of the same-root ki-prompt-input receiving returned words.
+          * @format idref
+         */
+        "target"?: string;
+        /**
+          * Status while the host produces a transcript.
+          * @default 'Transcribing'
+         */
+        "transcribingLabel"?: string;
+        /**
+          * Returned text to append to the linked prompt. Use deliverTranscript for each capture result.
+         */
+        "transcript"?: string;
+        /**
+          * Status if the microphone cannot be used.
+          * @default 'Microphone capture is unavailable'
+         */
+        "unavailableLabel"?: string;
+    }
+    /**
+     * An editor-side toolbar for requesting, reviewing and revisiting rewrites.
+     * @whenToUse offer writing help within a text field while keeping acceptance and history in the writer’s hands.
+     * @whenNotToUse chat with an assistant or submit a prompt.
+     * @catalogAction ki-writing-action
+     */
+    interface KiWritingAssistant {
+        /**
+          * Apply the proposed rewrite.
+          * @default 'Accept suggestion'
+         */
+        "acceptLabel"?: string;
+        /**
+          * Available writing actions and optional tone or translation choices. HTML accepts a JSON array.
+          * @attributeType string
+         */
+        "actions"?: readonly KiWritingAction[] | string;
+        /**
+          * Visible provenance label on an accepted rewrite.
+          * @default 'AI'
+         */
+        "aiLabel"?: string;
+        /**
+          * Name of the provenance popover.
+          * @default 'About this content'
+         */
+        "aiPopoverLabel"?: string;
+        /**
+          * Accessible provenance description.
+          * @default 'AI-generated: about this content'
+         */
+        "aiTriggerLabel"?: string;
+        /**
+          * Return to the available actions from the choice menu.
+          * @default 'Back to writing actions'
+         */
+        "backLabel"?: string;
+        /**
+          * Default action to correct writing.
+          * @default 'Fix spelling and grammar'
+         */
+        "fixLabel"?: string;
+        /**
+          * A tone choice.
+          * @default 'Friendly'
+         */
+        "friendlyLabel"?: string;
+        /**
+          * Default action to improve a draft.
+          * @default 'Improve writing'
+         */
+        "improveLabel"?: string;
+        /**
+          * Lock the attached editor while the application prepares a suggestion.
+          * @default false
+         */
+        "loading"?: boolean;
+        /**
+          * Name of the writing actions menu.
+          * @default 'Writing assistant'
+         */
+        "menuLabel"?: string;
+        /**
+          * Name of the forwards history request.
+          * @default 'Next version'
+         */
+        "nextLabel"?: string;
+        /**
+          * The writer accepted a suggestion, which was applied to the editor.
+         */
+        "onKi-writing-accept"?: (event: KiWritingAssistantCustomEvent<{ value: string }>) => void;
+        /**
+          * The writer requests an action with the current draft, correlation ID and optional choice.
+         */
+        "onKi-writing-action"?: (event: KiWritingAssistantCustomEvent<{ id: string; option?: string; value: string; requestId: number }>) => void;
+        /**
+          * The writer dismissed a suggestion.
+         */
+        "onKi-writing-reject"?: (event: KiWritingAssistantCustomEvent<{ value: string }>) => void;
+        /**
+          * The writer requests cancellation of the current operation.
+         */
+        "onKi-writing-stop"?: (event: KiWritingAssistantCustomEvent<void>) => void;
+        /**
+          * Reports the one-based version chosen or requested from the application.
+         */
+        "onKi-writing-version"?: (event: KiWritingAssistantCustomEvent<{ version: number; value?: string }>) => void;
+        /**
+          * Name of the original side of the comparison.
+          * @default 'Original'
+         */
+        "originalLabel"?: string;
+        /**
+          * Name of the backwards history request.
+          * @default 'Previous version'
+         */
+        "previousLabel"?: string;
+        /**
+          * A tone choice.
+          * @default 'Professional'
+         */
+        "professionalLabel"?: string;
+        /**
+          * Dismiss the proposed rewrite.
+          * @default 'Reject suggestion'
+         */
+        "rejectLabel"?: string;
+        /**
+          * Name of the proposed side of the comparison.
+          * @default 'Suggested rewrite'
+         */
+        "rewriteLabel"?: string;
+        /**
+          * Default action to reduce length.
+          * @default 'Make it shorter'
+         */
+        "shorterLabel"?: string;
+        /**
+          * Name of the stop request.
+          * @default 'Stop'
+         */
+        "stopLabel"?: string;
+        /**
+          * Direct plain-text rewrite. An empty string proposes clearing the field. For async actions, deliver the result with completeSuggestion and its request ID.
+         */
+        "suggestion"?: string | undefined;
+        /**
+          * ID of a same-root field with a string value and a read-only property.
+          * @format idref
+          * @catalogRequired
+         */
+        "target"?: string;
+        /**
+          * Default action to change tone.
+          * @default 'Change tone'
+         */
+        "toneLabel"?: string;
+        /**
+          * Default action to translate a draft.
+          * @default 'Translate'
+         */
+        "translateLabel"?: string;
+        /**
+          * One-based active version for application-managed history. Omit to use the newest.
+          * @minimum 1
+         */
+        "version"?: number;
+        /**
+          * History announcement. The positions replace {version} and {total}.
+          * @default 'Version {version} of {total}'
+         */
+        "versionLabel"?: string;
+        /**
+          * Prior versions in order, or a count for application-managed history. HTML accepts JSON.
+          * @attributeType string
+         */
+        "versions"?: readonly string[] | number | string;
+        /**
+          * Live status while the application writes.
+          * @default 'Writing…'
+         */
+        "writingLabel"?: string;
+    }
 
     interface KiAccordionAttributes {
         "exclusive": boolean;
@@ -12950,16 +13767,6 @@ declare namespace LocalJSX {
         "dismissible": boolean;
         "dismissLabel": string;
         "dismissed": boolean;
-    }
-    interface KiAppShellAttributes {
-        "collapseAt": string;
-        "aside": boolean;
-        "label": string;
-        "collapsed": boolean;
-        "asideLabel": string;
-        "skipLabel": string;
-        "navigationLabel": string;
-        "closeNavigationLabel": string;
     }
     interface KiAudioAttributes {
         "src": string;
@@ -13081,7 +13888,6 @@ declare namespace LocalJSX {
         "size": KiChipSize;
         "disabled": boolean;
         "removeLabel": string;
-        "removeAriaLabel": string;
         "reorderLabel": string;
         "reorderHelp": string;
     }
@@ -13301,19 +14107,6 @@ declare namespace LocalJSX {
         "countError": string;
         "requiredLabel": string;
         "requiredMessage": string;
-    }
-    interface KiFilterBarAttributes {
-        "filtersJson": string;
-        "timeRangesJson": string;
-        "valueJson": string;
-        "results": number;
-        "label": string;
-        "searchLabel": string;
-        "timeRangeLabel": string;
-        "appliedLabel": string;
-        "clearLabel": string;
-        "removeLabel": string;
-        "resultsLabel": string;
     }
     interface KiFormatDateAttributes {
         "date": string;
@@ -13721,6 +14514,15 @@ declare namespace LocalJSX {
         "justify": KiStackJustify;
         "wrap": boolean;
     }
+    interface KiStackTraceAttributes {
+        "trace": string;
+        "label": string;
+        "copyLabel": string;
+        "copiedLabel": string;
+        "copyErrorLabel": string;
+        "showInternalLabel": string;
+        "hideInternalLabel": string;
+    }
     interface KiStatAttributes {
         "label": string;
         "value": number;
@@ -13790,6 +14592,26 @@ declare namespace LocalJSX {
         "size": KiTabsSize;
         "variant": KiTabsVariant;
         "iconLayout": KiTabsIconLayout;
+    }
+    interface KiTestResultsAttributes {
+        "suites": readonly KiTestSuite[] | string;
+        "summary": KiTestSummary | string;
+        "runner": string;
+        "heading": string;
+        "summaryLabel": string;
+        "filtersLabel": string;
+        "allLabel": string;
+        "passedFilterLabel": string;
+        "failedFilterLabel": string;
+        "skippedFilterLabel": string;
+        "passedLabel": string;
+        "failedLabel": string;
+        "skippedLabel": string;
+        "rerunLabel": string;
+        "expectedLabel": string;
+        "receivedLabel": string;
+        "durationLabel": string;
+        "emptyLabel": string;
     }
     interface KiTextareaAttributes {
         "appearance": 'default' | 'outlined' | 'filled';
@@ -13898,6 +14720,23 @@ declare namespace LocalJSX {
         "titleAlign": TopNavTitleAlign;
         "scrollBehavior": TopNavScrollBehavior;
     }
+    interface KiTranscriptAttributes {
+        "target": string;
+        "segments": readonly KiTranscriptSegment[] | string;
+        "src": string;
+        "searchable": boolean;
+        "heading": string;
+        "searchLabel": string;
+        "searchPlaceholderLabel": string;
+        "seekLabel": string;
+        "copyLabel": string;
+        "copiedLabel": string;
+        "copyErrorLabel": string;
+        "emptyLabel": string;
+        "noResultsLabel": string;
+        "loadingLabel": string;
+        "errorLabel": string;
+    }
     interface KiTreeAttributes {
         "label": string;
         "selection": KiTreeSelection;
@@ -13914,12 +14753,58 @@ declare namespace LocalJSX {
     interface KiVideoAttributes {
         "label": string;
     }
+    interface KiVoiceInputAttributes {
+        "state": KiVoiceInputState;
+        "target": string;
+        "capture": 'local' | 'host';
+        "maxDuration": number;
+        "level": number;
+        "elapsed": number;
+        "transcript": string;
+        "startLabel": string;
+        "stopLabel": string;
+        "permissionLabel": string;
+        "listeningLabel": string;
+        "transcribingLabel": string;
+        "deniedLabel": string;
+        "unavailableLabel": string;
+        "addedLabel": string;
+        "levelLabel": string;
+    }
+    interface KiWritingAssistantAttributes {
+        "target": string;
+        "actions": readonly KiWritingAction[] | string;
+        "versions": string;
+        "version": number;
+        "loading": boolean;
+        "suggestion": string | undefined;
+        "menuLabel": string;
+        "improveLabel": string;
+        "shorterLabel": string;
+        "toneLabel": string;
+        "friendlyLabel": string;
+        "professionalLabel": string;
+        "translateLabel": string;
+        "fixLabel": string;
+        "backLabel": string;
+        "stopLabel": string;
+        "writingLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "versionLabel": string;
+        "originalLabel": string;
+        "rewriteLabel": string;
+        "acceptLabel": string;
+        "rejectLabel": string;
+        "aiLabel": string;
+        "aiTriggerLabel": string;
+        "aiPopoverLabel": string;
+    }
 
     interface IntrinsicElements {
         "ki-accordion": Omit<KiAccordion, keyof KiAccordionAttributes> & { [K in keyof KiAccordion & keyof KiAccordionAttributes]?: KiAccordion[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `attr:${K}`]?: KiAccordionAttributes[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `prop:${K}`]?: KiAccordion[K] };
         "ki-ai-label": Omit<KiAiLabel, keyof KiAiLabelAttributes> & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes]?: KiAiLabel[K] } & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes as `attr:${K}`]?: KiAiLabelAttributes[K] } & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes as `prop:${K}`]?: KiAiLabel[K] };
         "ki-alert": Omit<KiAlert, keyof KiAlertAttributes> & { [K in keyof KiAlert & keyof KiAlertAttributes]?: KiAlert[K] } & { [K in keyof KiAlert & keyof KiAlertAttributes as `attr:${K}`]?: KiAlertAttributes[K] } & { [K in keyof KiAlert & keyof KiAlertAttributes as `prop:${K}`]?: KiAlert[K] };
-        "ki-app-shell": Omit<KiAppShell, keyof KiAppShellAttributes> & { [K in keyof KiAppShell & keyof KiAppShellAttributes]?: KiAppShell[K] } & { [K in keyof KiAppShell & keyof KiAppShellAttributes as `attr:${K}`]?: KiAppShellAttributes[K] } & { [K in keyof KiAppShell & keyof KiAppShellAttributes as `prop:${K}`]?: KiAppShell[K] };
         "ki-audio": Omit<KiAudio, keyof KiAudioAttributes> & { [K in keyof KiAudio & keyof KiAudioAttributes]?: KiAudio[K] } & { [K in keyof KiAudio & keyof KiAudioAttributes as `attr:${K}`]?: KiAudioAttributes[K] } & { [K in keyof KiAudio & keyof KiAudioAttributes as `prop:${K}`]?: KiAudio[K] } & OneOf<"src", KiAudio["src"], KiAudioAttributes["src"]>;
         "ki-avatar": Omit<KiAvatar, keyof KiAvatarAttributes> & { [K in keyof KiAvatar & keyof KiAvatarAttributes]?: KiAvatar[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `attr:${K}`]?: KiAvatarAttributes[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `prop:${K}`]?: KiAvatar[K] };
         "ki-avatar-group": Omit<KiAvatarGroup, keyof KiAvatarGroupAttributes> & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes]?: KiAvatarGroup[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `attr:${K}`]?: KiAvatarGroupAttributes[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `prop:${K}`]?: KiAvatarGroup[K] };
@@ -13954,7 +14839,6 @@ declare namespace LocalJSX {
         "ki-fab-menu-item": Omit<KiFabMenuItem, keyof KiFabMenuItemAttributes> & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes]?: KiFabMenuItem[K] } & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes as `attr:${K}`]?: KiFabMenuItemAttributes[K] } & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes as `prop:${K}`]?: KiFabMenuItem[K] };
         "ki-feature-icon": Omit<KiFeatureIcon, keyof KiFeatureIconAttributes> & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes]?: KiFeatureIcon[K] } & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes as `attr:${K}`]?: KiFeatureIconAttributes[K] } & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes as `prop:${K}`]?: KiFeatureIcon[K] };
         "ki-file-upload": Omit<KiFileUpload, keyof KiFileUploadAttributes> & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes]?: KiFileUpload[K] } & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes as `attr:${K}`]?: KiFileUploadAttributes[K] } & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes as `prop:${K}`]?: KiFileUpload[K] };
-        "ki-filter-bar": Omit<KiFilterBar, keyof KiFilterBarAttributes> & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes]?: KiFilterBar[K] } & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes as `attr:${K}`]?: KiFilterBarAttributes[K] } & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes as `prop:${K}`]?: KiFilterBar[K] };
         "ki-format-date": Omit<KiFormatDate, keyof KiFormatDateAttributes> & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes]?: KiFormatDate[K] } & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes as `attr:${K}`]?: KiFormatDateAttributes[K] } & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes as `prop:${K}`]?: KiFormatDate[K] };
         "ki-format-number": Omit<KiFormatNumber, keyof KiFormatNumberAttributes> & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes]?: KiFormatNumber[K] } & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes as `attr:${K}`]?: KiFormatNumberAttributes[K] } & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes as `prop:${K}`]?: KiFormatNumber[K] };
         "ki-grid": Omit<KiGrid, keyof KiGridAttributes> & { [K in keyof KiGrid & keyof KiGridAttributes]?: KiGrid[K] } & { [K in keyof KiGrid & keyof KiGridAttributes as `attr:${K}`]?: KiGridAttributes[K] } & { [K in keyof KiGrid & keyof KiGridAttributes as `prop:${K}`]?: KiGrid[K] };
@@ -14001,6 +14885,7 @@ declare namespace LocalJSX {
         "ki-sources": Omit<KiSources, keyof KiSourcesAttributes> & { [K in keyof KiSources & keyof KiSourcesAttributes]?: KiSources[K] } & { [K in keyof KiSources & keyof KiSourcesAttributes as `attr:${K}`]?: KiSourcesAttributes[K] } & { [K in keyof KiSources & keyof KiSourcesAttributes as `prop:${K}`]?: KiSources[K] };
         "ki-spinner": Omit<KiSpinner, keyof KiSpinnerAttributes> & { [K in keyof KiSpinner & keyof KiSpinnerAttributes]?: KiSpinner[K] } & { [K in keyof KiSpinner & keyof KiSpinnerAttributes as `attr:${K}`]?: KiSpinnerAttributes[K] } & { [K in keyof KiSpinner & keyof KiSpinnerAttributes as `prop:${K}`]?: KiSpinner[K] } & OneOf<"label", KiSpinner["label"], KiSpinnerAttributes["label"]>;
         "ki-stack": Omit<KiStack, keyof KiStackAttributes> & { [K in keyof KiStack & keyof KiStackAttributes]?: KiStack[K] } & { [K in keyof KiStack & keyof KiStackAttributes as `attr:${K}`]?: KiStackAttributes[K] } & { [K in keyof KiStack & keyof KiStackAttributes as `prop:${K}`]?: KiStack[K] };
+        "ki-stack-trace": Omit<KiStackTrace, keyof KiStackTraceAttributes> & { [K in keyof KiStackTrace & keyof KiStackTraceAttributes]?: KiStackTrace[K] } & { [K in keyof KiStackTrace & keyof KiStackTraceAttributes as `attr:${K}`]?: KiStackTraceAttributes[K] } & { [K in keyof KiStackTrace & keyof KiStackTraceAttributes as `prop:${K}`]?: KiStackTrace[K] };
         "ki-stat": Omit<KiStat, keyof KiStatAttributes> & { [K in keyof KiStat & keyof KiStatAttributes]?: KiStat[K] } & { [K in keyof KiStat & keyof KiStatAttributes as `attr:${K}`]?: KiStatAttributes[K] } & { [K in keyof KiStat & keyof KiStatAttributes as `prop:${K}`]?: KiStat[K] } & OneOf<"label", KiStat["label"], KiStatAttributes["label"]> & OneOf<"value", KiStat["value"], KiStatAttributes["value"]>;
         "ki-status": Omit<KiStatus, keyof KiStatusAttributes> & { [K in keyof KiStatus & keyof KiStatusAttributes]?: KiStatus[K] } & { [K in keyof KiStatus & keyof KiStatusAttributes as `attr:${K}`]?: KiStatusAttributes[K] } & { [K in keyof KiStatus & keyof KiStatusAttributes as `prop:${K}`]?: KiStatus[K] };
         "ki-step": Omit<KiStep, keyof KiStepAttributes> & { [K in keyof KiStep & keyof KiStepAttributes]?: KiStep[K] } & { [K in keyof KiStep & keyof KiStepAttributes as `attr:${K}`]?: KiStepAttributes[K] } & { [K in keyof KiStep & keyof KiStepAttributes as `prop:${K}`]?: KiStep[K] };
@@ -14012,6 +14897,7 @@ declare namespace LocalJSX {
         "ki-tab-panel": Omit<KiTabPanel, keyof KiTabPanelAttributes> & { [K in keyof KiTabPanel & keyof KiTabPanelAttributes]?: KiTabPanel[K] } & { [K in keyof KiTabPanel & keyof KiTabPanelAttributes as `attr:${K}`]?: KiTabPanelAttributes[K] } & { [K in keyof KiTabPanel & keyof KiTabPanelAttributes as `prop:${K}`]?: KiTabPanel[K] };
         "ki-table": Omit<KiTable, keyof KiTableAttributes> & { [K in keyof KiTable & keyof KiTableAttributes]?: KiTable[K] } & { [K in keyof KiTable & keyof KiTableAttributes as `attr:${K}`]?: KiTableAttributes[K] } & { [K in keyof KiTable & keyof KiTableAttributes as `prop:${K}`]?: KiTable[K] };
         "ki-tabs": Omit<KiTabs, keyof KiTabsAttributes> & { [K in keyof KiTabs & keyof KiTabsAttributes]?: KiTabs[K] } & { [K in keyof KiTabs & keyof KiTabsAttributes as `attr:${K}`]?: KiTabsAttributes[K] } & { [K in keyof KiTabs & keyof KiTabsAttributes as `prop:${K}`]?: KiTabs[K] };
+        "ki-test-results": Omit<KiTestResults, keyof KiTestResultsAttributes> & { [K in keyof KiTestResults & keyof KiTestResultsAttributes]?: KiTestResults[K] } & { [K in keyof KiTestResults & keyof KiTestResultsAttributes as `attr:${K}`]?: KiTestResultsAttributes[K] } & { [K in keyof KiTestResults & keyof KiTestResultsAttributes as `prop:${K}`]?: KiTestResults[K] };
         "ki-textarea": Omit<KiTextarea, keyof KiTextareaAttributes> & { [K in keyof KiTextarea & keyof KiTextareaAttributes]?: KiTextarea[K] } & { [K in keyof KiTextarea & keyof KiTextareaAttributes as `attr:${K}`]?: KiTextareaAttributes[K] } & { [K in keyof KiTextarea & keyof KiTextareaAttributes as `prop:${K}`]?: KiTextarea[K] } & OneOf<"label", KiTextarea["label"], KiTextareaAttributes["label"]>;
         "ki-time-input": Omit<KiTimeInput, keyof KiTimeInputAttributes> & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes]?: KiTimeInput[K] } & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes as `attr:${K}`]?: KiTimeInputAttributes[K] } & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes as `prop:${K}`]?: KiTimeInput[K] } & OneOf<"label", KiTimeInput["label"], KiTimeInputAttributes["label"]>;
         "ki-timeline": Omit<KiTimeline, keyof KiTimelineAttributes> & { [K in keyof KiTimeline & keyof KiTimelineAttributes]?: KiTimeline[K] } & { [K in keyof KiTimeline & keyof KiTimelineAttributes as `attr:${K}`]?: KiTimelineAttributes[K] } & { [K in keyof KiTimeline & keyof KiTimelineAttributes as `prop:${K}`]?: KiTimeline[K] };
@@ -14022,9 +14908,12 @@ declare namespace LocalJSX {
         "ki-toolbar": Omit<KiToolbar, keyof KiToolbarAttributes> & { [K in keyof KiToolbar & keyof KiToolbarAttributes]?: KiToolbar[K] } & { [K in keyof KiToolbar & keyof KiToolbarAttributes as `attr:${K}`]?: KiToolbarAttributes[K] } & { [K in keyof KiToolbar & keyof KiToolbarAttributes as `prop:${K}`]?: KiToolbar[K] } & OneOf<"label", KiToolbar["label"], KiToolbarAttributes["label"]>;
         "ki-tooltip": Omit<KiTooltip, keyof KiTooltipAttributes> & { [K in keyof KiTooltip & keyof KiTooltipAttributes]?: KiTooltip[K] } & { [K in keyof KiTooltip & keyof KiTooltipAttributes as `attr:${K}`]?: KiTooltipAttributes[K] } & { [K in keyof KiTooltip & keyof KiTooltipAttributes as `prop:${K}`]?: KiTooltip[K] };
         "ki-top-nav": Omit<KiTopNav, keyof KiTopNavAttributes> & { [K in keyof KiTopNav & keyof KiTopNavAttributes]?: KiTopNav[K] } & { [K in keyof KiTopNav & keyof KiTopNavAttributes as `attr:${K}`]?: KiTopNavAttributes[K] } & { [K in keyof KiTopNav & keyof KiTopNavAttributes as `prop:${K}`]?: KiTopNav[K] };
+        "ki-transcript": Omit<KiTranscript, keyof KiTranscriptAttributes> & { [K in keyof KiTranscript & keyof KiTranscriptAttributes]?: KiTranscript[K] } & { [K in keyof KiTranscript & keyof KiTranscriptAttributes as `attr:${K}`]?: KiTranscriptAttributes[K] } & { [K in keyof KiTranscript & keyof KiTranscriptAttributes as `prop:${K}`]?: KiTranscript[K] };
         "ki-tree": Omit<KiTree, keyof KiTreeAttributes> & { [K in keyof KiTree & keyof KiTreeAttributes]?: KiTree[K] } & { [K in keyof KiTree & keyof KiTreeAttributes as `attr:${K}`]?: KiTreeAttributes[K] } & { [K in keyof KiTree & keyof KiTreeAttributes as `prop:${K}`]?: KiTree[K] };
         "ki-tree-item": Omit<KiTreeItem, keyof KiTreeItemAttributes> & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes]?: KiTreeItem[K] } & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes as `attr:${K}`]?: KiTreeItemAttributes[K] } & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes as `prop:${K}`]?: KiTreeItem[K] };
         "ki-video": Omit<KiVideo, keyof KiVideoAttributes> & { [K in keyof KiVideo & keyof KiVideoAttributes]?: KiVideo[K] } & { [K in keyof KiVideo & keyof KiVideoAttributes as `attr:${K}`]?: KiVideoAttributes[K] } & { [K in keyof KiVideo & keyof KiVideoAttributes as `prop:${K}`]?: KiVideo[K] } & OneOf<"label", KiVideo["label"], KiVideoAttributes["label"]>;
+        "ki-voice-input": Omit<KiVoiceInput, keyof KiVoiceInputAttributes> & { [K in keyof KiVoiceInput & keyof KiVoiceInputAttributes]?: KiVoiceInput[K] } & { [K in keyof KiVoiceInput & keyof KiVoiceInputAttributes as `attr:${K}`]?: KiVoiceInputAttributes[K] } & { [K in keyof KiVoiceInput & keyof KiVoiceInputAttributes as `prop:${K}`]?: KiVoiceInput[K] };
+        "ki-writing-assistant": Omit<KiWritingAssistant, keyof KiWritingAssistantAttributes> & { [K in keyof KiWritingAssistant & keyof KiWritingAssistantAttributes]?: KiWritingAssistant[K] } & { [K in keyof KiWritingAssistant & keyof KiWritingAssistantAttributes as `attr:${K}`]?: KiWritingAssistantAttributes[K] } & { [K in keyof KiWritingAssistant & keyof KiWritingAssistantAttributes as `prop:${K}`]?: KiWritingAssistant[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -14066,12 +14955,6 @@ declare module "@stencil/core" {
              * `circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.
              */
             "ki-alert": LocalJSX.IntrinsicElements["ki-alert"] & JSXBase.HTMLAttributes<HTMLKiAlertElement>;
-            /**
-             * Responsive application frame with navigation, header, main and an optional aside.
-             * @whenToUse Frame a multi-screen application with a persistent set of destinations.
-             * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
-             */
-            "ki-app-shell": LocalJSX.IntrinsicElements["ki-app-shell"] & JSXBase.HTMLAttributes<HTMLKiAppShellElement>;
             /**
              * A recording player with play, pause, a seek timeline, elapsed and total time,
              * playback speed, mute, and an optional transcript link.
@@ -14400,12 +15283,6 @@ declare module "@stencil/core" {
              * or use client-side type and size checks as upload authorization.
              */
             "ki-file-upload": LocalJSX.IntrinsicElements["ki-file-upload"] & JSXBase.HTMLAttributes<HTMLKiFileUploadElement>;
-            /**
-             * Search and filter toolbar with removable applied choices and a result count.
-             * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
-             * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
-             */
-            "ki-filter-bar": LocalJSX.IntrinsicElements["ki-filter-bar"] & JSXBase.HTMLAttributes<HTMLKiFilterBarElement>;
             /**
              * Displays an ISO date or timestamp in the reader's language.
              * @whenToUse For raw date and timestamp values in tables, records and prose.
@@ -14853,6 +15730,12 @@ declare module "@stencil/core" {
              */
             "ki-stack": LocalJSX.IntrinsicElements["ki-stack"] & JSXBase.HTMLAttributes<HTMLKiStackElement>;
             /**
+             * Reads and copies Node stack traces with project frames visible first.
+             * @whenToUse display error context with optional file and line links owned by the application.
+             * @whenNotToUse render general terminal output or parse source code.
+             */
+            "ki-stack-trace": LocalJSX.IntrinsicElements["ki-stack-trace"] & JSXBase.HTMLAttributes<HTMLKiStackTraceElement>;
+            /**
              * A key metric with an optional comparison against a reference period.
              * @whenToUse Summarize one numeric metric in a dashboard or report. Set
              * direction to lower-is-better for metrics such as latency and neutral for
@@ -14983,6 +15866,13 @@ declare module "@stencil/core" {
              */
             "ki-tabs": LocalJSX.IntrinsicElements["ki-tabs"] & JSXBase.HTMLAttributes<HTMLKiTabsElement>;
             /**
+             * Summarizes a test run with filterable suites and readable assertion details.
+             * @whenToUse explain which automated tests ran, what failed and where to investigate.
+             * @whenNotToUse stream raw terminal output or show a single summary statistic.
+             * @catalogAction ki-rerun-failed
+             */
+            "ki-test-results": LocalJSX.IntrinsicElements["ki-test-results"] & JSXBase.HTMLAttributes<HTMLKiTestResultsElement>;
+            /**
              * A token-styled multiline text field with native form semantics.
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
@@ -15111,6 +16001,13 @@ declare module "@stencil/core" {
              */
             "ki-top-nav": LocalJSX.IntrinsicElements["ki-top-nav"] & JSXBase.HTMLAttributes<HTMLKiTopNavElement>;
             /**
+             * An ordered, searchable transcript synchronized to a recording.
+             * @whenToUse pair an audio or video recording with text readers can explore and copy.
+             * @whenNotToUse closed captions over a video or a conversation thread.
+             * @catalogAction ki-seek
+             */
+            "ki-transcript": LocalJSX.IntrinsicElements["ki-transcript"] & JSXBase.HTMLAttributes<HTMLKiTranscriptElement>;
+            /**
              * A named hierarchy with collapsible branches and independent keyboard focus.
              * @whenToUse browse nested files, categories or an outline, select items in
              * a hierarchy, or navigate through linked destinations.
@@ -15151,6 +16048,20 @@ declare module "@stencil/core" {
              * running is paused (FR-003; the native chrome returns at activation).
              */
             "ki-video": LocalJSX.IntrinsicElements["ki-video"] & JSXBase.HTMLAttributes<HTMLKiVideoElement>;
+            /**
+             * Dictate into a prompt, preview the returned words and edit before sending.
+             * @whenToUse offer microphone capture or host-driven dictation for a prompt or note.
+             * @whenNotToUse playing an audio file or holding a live voice conversation.
+             * @catalogAction ki-record-request
+             */
+            "ki-voice-input": LocalJSX.IntrinsicElements["ki-voice-input"] & JSXBase.HTMLAttributes<HTMLKiVoiceInputElement>;
+            /**
+             * An editor-side toolbar for requesting, reviewing and revisiting rewrites.
+             * @whenToUse offer writing help within a text field while keeping acceptance and history in the writer’s hands.
+             * @whenNotToUse chat with an assistant or submit a prompt.
+             * @catalogAction ki-writing-action
+             */
+            "ki-writing-assistant": LocalJSX.IntrinsicElements["ki-writing-assistant"] & JSXBase.HTMLAttributes<HTMLKiWritingAssistantElement>;
         }
     }
 }
