@@ -4,7 +4,7 @@ import coreCss from '@kimen/tokens/css/core?raw';
 import buttonTokensCss from '@kimen/tokens/css/ki-button?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { commands, userEvent } from 'vitest/browser';
+import { commands, server, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineKiIcon } from '../dist/components/ki-icon.js';
 import '../icons/arrow-right.js';
@@ -68,6 +68,12 @@ function anchor(): HTMLAnchorElement {
   link.dataset.kiButton = 'primary';
   link.textContent = label;
   return link;
+}
+
+function makeTabbableInMacWebKit(...controls: HTMLElement[]): void {
+  if (server.browser === 'webkit' && server.platform === 'darwin') {
+    for (const control of controls) control.tabIndex = 0;
+  }
 }
 
 async function mount(
@@ -218,6 +224,7 @@ it('S2 has one tab stop and follows the destination on Enter', async () => {
   destination.textContent = 'Get started';
   container.append(before, native, after, destination);
 
+  makeTabbableInMacWebKit(before, native, after);
   before.focus();
   await userEvent.tab();
   expect(document.activeElement).toBe(native);
@@ -293,6 +300,7 @@ it.each(contexts)(
         const before = document.createElement('button');
         before.textContent = 'Before';
         native.before(before);
+        makeTabbableInMacWebKit(native, control);
         before.focus();
         await userEvent.tab();
         expect(native.matches(':focus-visible')).toBe(true);
