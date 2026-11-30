@@ -62728,23 +62728,28 @@
       "docstring": "",
       "path": "src/components/ki-ai-label/ki-ai-label.tsx"
     },
+    "src/components/ki-alert/ki-alert.tone.ts::KiAlertTone": {
+      "declaration": "export type KiAlertTone = 'neutral' | 'success' | 'danger' | 'info' | 'warning';",
+      "docstring": "",
+      "path": "src/components/ki-alert/ki-alert.tone.ts"
+    },
     "src/components/ki-avatar/ki-avatar.tsx::KiAvatarSize": {
       "declaration": "export type KiAvatarSize = 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
       "docstring": "",
       "path": "src/components/ki-avatar/ki-avatar.tsx"
-    },
-    "src/components/ki-badge/ki-badge.tsx::KiBadgeTone": {
-      "declaration": "export type KiBadgeTone = 'neutral' | 'success' | 'danger' | 'info' | 'warning';",
-      "docstring": "",
-      "path": "src/components/ki-badge/ki-badge.tsx"
     },
     "src/components/ki-badge/ki-badge.tsx::KiBadgeSize": {
       "declaration": "export type KiBadgeSize = 'xs' | 'sm' | 'md';",
       "docstring": "",
       "path": "src/components/ki-badge/ki-badge.tsx"
     },
-    "src/components/ki-button/ki-button.tsx::KiButtonVariant": {
-      "declaration": "export type KiButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
+    "src/components/ki-badge/ki-badge.tsx::KiBadgeTone": {
+      "declaration": "export type KiBadgeTone = 'neutral' | 'success' | 'danger' | 'info' | 'warning';",
+      "docstring": "",
+      "path": "src/components/ki-badge/ki-badge.tsx"
+    },
+    "src/components/ki-button/ki-button.tsx::KiButtonSize": {
+      "declaration": "export type KiButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
       "docstring": "",
       "path": "src/components/ki-button/ki-button.tsx"
     },
@@ -62753,20 +62758,15 @@
       "docstring": "",
       "path": "src/components/ki-button/ki-button.tsx"
     },
-    "src/components/ki-button/ki-button.tsx::KiButtonSize": {
-      "declaration": "export type KiButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
-      "docstring": "",
-      "path": "src/components/ki-button/ki-button.tsx"
-    },
     "src/components/ki-button/ki-button.tsx::KiButtonType": {
       "declaration": "export type KiButtonType = 'submit' | 'reset' | 'button';",
       "docstring": "",
       "path": "src/components/ki-button/ki-button.tsx"
     },
-    "src/utils/dialog-invoker.ts::KiDialogCommand": {
-      "declaration": "export type KiDialogCommand = 'show-modal' | 'close' | 'request-close';",
+    "src/components/ki-button/ki-button.tsx::KiButtonVariant": {
+      "declaration": "export type KiButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
       "docstring": "",
-      "path": "src/utils/dialog-invoker.ts"
+      "path": "src/components/ki-button/ki-button.tsx"
     },
     "src/components/ki-carousel/ki-carousel.tsx::CarouselLayout": {
       "declaration": "export type CarouselLayout = 'single' | 'multi-browse' | 'uncontained' | 'hero' | 'full-screen';",
@@ -62778,20 +62778,25 @@
       "docstring": "",
       "path": "src/components/ki-carousel/ki-carousel.tsx"
     },
-    "src/components/ki-checkbox/ki-checkbox.tsx::KiCheckboxSize": {
-      "declaration": "export type KiCheckboxSize = 'sm' | 'md' | 'lg';",
+    "src/components/ki-checkbox-group/ki-checkbox-group.tsx::KiCheckboxGroupChangeDetail": {
+      "declaration": "export interface KiCheckboxGroupChangeDetail {\n  value: string[];\n}",
       "docstring": "",
-      "path": "src/components/ki-checkbox/ki-checkbox.tsx"
+      "path": "src/components/ki-checkbox-group/ki-checkbox-group.tsx"
     },
     "src/components/ki-checkbox-group/ki-checkbox-group.tsx::KiCheckboxGroupOrientation": {
       "declaration": "export type KiCheckboxGroupOrientation = 'vertical' | 'horizontal';",
       "docstring": "",
       "path": "src/components/ki-checkbox-group/ki-checkbox-group.tsx"
     },
-    "src/components/ki-checkbox-group/ki-checkbox-group.tsx::KiCheckboxGroupChangeDetail": {
-      "declaration": "export interface KiCheckboxGroupChangeDetail {\n  value: string[];\n}",
+    "src/components/ki-checkbox/ki-checkbox.tsx::KiCheckboxSize": {
+      "declaration": "export type KiCheckboxSize = 'sm' | 'md' | 'lg';",
       "docstring": "",
-      "path": "src/components/ki-checkbox-group/ki-checkbox-group.tsx"
+      "path": "src/components/ki-checkbox/ki-checkbox.tsx"
+    },
+    "src/components/ki-chip-group/ki-chip-group.tsx::KiChipReorderDetail": {
+      "declaration": "export interface KiChipReorderDetail {\n  value: string;\n  fromIndex: number;\n  toIndex: number;\n}",
+      "docstring": "",
+      "path": "src/components/ki-chip-group/ki-chip-group.tsx"
     },
     "src/components/ki-chip/ki-chip.dom.ts::KiChipType": {
       "declaration": "export type KiChipType = 'filter' | 'input' | 'assist';",
@@ -62803,20 +62808,20 @@
       "docstring": "",
       "path": "src/components/ki-chip/ki-chip.tsx"
     },
-    "src/components/ki-chip-group/ki-chip-group.tsx::KiChipReorderDetail": {
-      "declaration": "export interface KiChipReorderDetail {\n  value: string;\n  fromIndex: number;\n  toIndex: number;\n}",
+    "src/components/ki-code-input/ki-code-input.tsx::KiCodeInputDetail": {
+      "declaration": "export interface KiCodeInputDetail {\n  value: string;\n}",
       "docstring": "",
-      "path": "src/components/ki-chip-group/ki-chip-group.tsx"
+      "path": "src/components/ki-code-input/ki-code-input.tsx"
     },
     "src/components/ki-code-input/ki-code-input.tsx::KiCodeInputType": {
       "declaration": "export type KiCodeInputType = 'numeric' | 'alphanumeric';",
       "docstring": "",
       "path": "src/components/ki-code-input/ki-code-input.tsx"
     },
-    "src/components/ki-code-input/ki-code-input.tsx::KiCodeInputDetail": {
-      "declaration": "export interface KiCodeInputDetail {\n  value: string;\n}",
+    "src/components/ki-combobox/ki-combobox.options.ts::ComboboxFilter": {
+      "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
-      "path": "src/components/ki-code-input/ki-code-input.tsx"
+      "path": "src/components/ki-combobox/ki-combobox.options.ts"
     },
     "src/components/ki-command-palette/ki-command-palette.search.ts::KiCommandEntry": {
       "declaration": "export interface KiCommandEntry {\n  /** Stable identifier reported when the command runs. */\n  id: string;\n  /** Visible and accessible command name. */\n  label: string;\n  /** Optional heading for this set of commands. */\n  group?: string;\n  /** Name of a registered decorative icon. */\n  icon?: string;\n  /** Display-only keyboard shortcut. */\n  shortcut?: string;\n}",
@@ -62828,13 +62833,13 @@
       "docstring": "",
       "path": "src/components/ki-command-palette/ki-command-palette.tsx"
     },
-    "src/components/ki-confirmation/ki-confirmation.tsx::KiConfirmationTone": {
-      "declaration": "export type KiConfirmationTone = 'neutral' | 'danger';",
+    "src/components/ki-confirmation/ki-confirmation.tsx::KiConfirmationState": {
+      "declaration": "export type KiConfirmationState = 'pending' | 'approved' | 'denied' | 'expired';",
       "docstring": "",
       "path": "src/components/ki-confirmation/ki-confirmation.tsx"
     },
-    "src/components/ki-confirmation/ki-confirmation.tsx::KiConfirmationState": {
-      "declaration": "export type KiConfirmationState = 'pending' | 'approved' | 'denied' | 'expired';",
+    "src/components/ki-confirmation/ki-confirmation.tsx::KiConfirmationTone": {
+      "declaration": "export type KiConfirmationTone = 'neutral' | 'danger';",
       "docstring": "",
       "path": "src/components/ki-confirmation/ki-confirmation.tsx"
     },
@@ -62873,15 +62878,25 @@
       "docstring": "",
       "path": "src/components/ki-divider/ki-divider.tsx"
     },
+    "src/components/ki-drawer/ki-drawer.tsx::KiDrawerCloseDetail": {
+      "declaration": "export interface KiDrawerCloseDetail {\n  /** The source of the dismissal request. Open-state changes report `method`. */\n  reason: KiDrawerCloseReason;\n}",
+      "docstring": "",
+      "path": "src/components/ki-drawer/ki-drawer.tsx"
+    },
     "src/components/ki-drawer/ki-drawer.tsx::KiDrawerPlacement": {
       "declaration": "export type KiDrawerPlacement = 'start' | 'end' | 'bottom';",
       "docstring": "",
       "path": "src/components/ki-drawer/ki-drawer.tsx"
     },
-    "src/components/ki-drawer/ki-drawer.tsx::KiDrawerCloseDetail": {
-      "declaration": "export interface KiDrawerCloseDetail {\n  /** The source of the dismissal request. Open-state changes report `method`. */\n  reason: KiDrawerCloseReason;\n}",
+    "src/components/ki-fab-menu/ki-fab-menu.tsx::KiFabMenuSelectDetail": {
+      "declaration": "export interface KiFabMenuSelectDetail {\n  value: string;\n}",
       "docstring": "",
-      "path": "src/components/ki-drawer/ki-drawer.tsx"
+      "path": "src/components/ki-fab-menu/ki-fab-menu.tsx"
+    },
+    "src/components/ki-fab/ki-fab.tsx::KiFabPosition": {
+      "declaration": "export type KiFabPosition = 'static' | 'fixed';",
+      "docstring": "",
+      "path": "src/components/ki-fab/ki-fab.tsx"
     },
     "src/components/ki-fab/ki-fab.tsx::KiFabSize": {
       "declaration": "export type KiFabSize = 'md' | 'lg' | 'xl';",
@@ -62893,28 +62908,8 @@
       "docstring": "",
       "path": "src/components/ki-fab/ki-fab.tsx"
     },
-    "src/components/ki-fab/ki-fab.tsx::KiFabPosition": {
-      "declaration": "export type KiFabPosition = 'static' | 'fixed';",
-      "docstring": "",
-      "path": "src/components/ki-fab/ki-fab.tsx"
-    },
-    "src/components/ki-menu-item/ki-menu-item.tsx::KiMenuItemType": {
-      "declaration": "export type KiMenuItemType = 'item' | 'checkbox' | 'radio';",
-      "docstring": "",
-      "path": "src/components/ki-menu-item/ki-menu-item.tsx"
-    },
-    "src/components/ki-menu-item/ki-menu-item.tsx::KiMenuItemTone": {
-      "declaration": "export type KiMenuItemTone = 'neutral' | 'danger';",
-      "docstring": "",
-      "path": "src/components/ki-menu-item/ki-menu-item.tsx"
-    },
-    "src/components/ki-fab-menu/ki-fab-menu.tsx::KiFabMenuSelectDetail": {
-      "declaration": "export interface KiFabMenuSelectDetail {\n  value: string;\n}",
-      "docstring": "",
-      "path": "src/components/ki-fab-menu/ki-fab-menu.tsx"
-    },
-    "src/components/ki-feature-icon/ki-feature-icon.tsx::KiFeatureIconTone": {
-      "declaration": "export type KiFeatureIconTone =\n  | 'neutral'\n  | 'primary'\n  | 'primary-light'\n  | 'info'\n  | 'success'\n  | 'warning'\n  | 'danger';",
+    "src/components/ki-feature-icon/ki-feature-icon.tsx::KiFeatureIconShape": {
+      "declaration": "export type KiFeatureIconShape = 'square' | 'circle';",
       "docstring": "",
       "path": "src/components/ki-feature-icon/ki-feature-icon.tsx"
     },
@@ -62923,8 +62918,8 @@
       "docstring": "",
       "path": "src/components/ki-feature-icon/ki-feature-icon.tsx"
     },
-    "src/components/ki-feature-icon/ki-feature-icon.tsx::KiFeatureIconShape": {
-      "declaration": "export type KiFeatureIconShape = 'square' | 'circle';",
+    "src/components/ki-feature-icon/ki-feature-icon.tsx::KiFeatureIconTone": {
+      "declaration": "export type KiFeatureIconTone =\n  | 'neutral'\n  | 'primary'\n  | 'primary-light'\n  | 'info'\n  | 'success'\n  | 'warning'\n  | 'danger';",
       "docstring": "",
       "path": "src/components/ki-feature-icon/ki-feature-icon.tsx"
     },
@@ -62933,23 +62928,18 @@
       "docstring": "",
       "path": "src/components/ki-file-upload/ki-file-upload.tsx"
     },
-    "src/components/ki-file-upload/ki-file-upload.tsx::KiFilesAddDetail": {
-      "declaration": "export interface KiFilesAddDetail {\n  files: KiFile[];\n}",
-      "docstring": "",
-      "path": "src/components/ki-file-upload/ki-file-upload.tsx"
-    },
     "src/components/ki-file-upload/ki-file-upload.tsx::KiFileActionDetail": {
       "declaration": "export interface KiFileActionDetail {\n  file: KiFile;\n}",
       "docstring": "",
       "path": "src/components/ki-file-upload/ki-file-upload.tsx"
     },
-    "src/components/ki-icon/ki-icon.tsx::KiIconSize": {
-      "declaration": "export type KiIconSize = 'sm' | 'md' | 'lg' | 'inherit';",
+    "src/components/ki-file-upload/ki-file-upload.tsx::KiFilesAddDetail": {
+      "declaration": "export interface KiFilesAddDetail {\n  files: KiFile[];\n}",
       "docstring": "",
-      "path": "src/components/ki-icon/ki-icon.tsx"
+      "path": "src/components/ki-file-upload/ki-file-upload.tsx"
     },
-    "src/components/ki-icon-button/ki-icon-button.tsx::KiIconButtonVariant": {
-      "declaration": "export type KiIconButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
+    "src/components/ki-icon-button/ki-icon-button.tsx::KiIconButtonSize": {
+      "declaration": "export type KiIconButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
       "docstring": "",
       "path": "src/components/ki-icon-button/ki-icon-button.tsx"
     },
@@ -62958,23 +62948,18 @@
       "docstring": "",
       "path": "src/components/ki-icon-button/ki-icon-button.tsx"
     },
-    "src/components/ki-icon-button/ki-icon-button.tsx::KiIconButtonSize": {
-      "declaration": "export type KiIconButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
+    "src/components/ki-icon-button/ki-icon-button.tsx::KiIconButtonVariant": {
+      "declaration": "export type KiIconButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
       "docstring": "",
       "path": "src/components/ki-icon-button/ki-icon-button.tsx"
     },
-    "src/components/ki-image/ki-image.tsx::KiImageRatio": {
-      "declaration": "export type KiImageRatio = 'auto' | '1:1' | '4:3' | '3:2' | '16:9';",
+    "src/components/ki-icon/ki-icon.tsx::KiIconSize": {
+      "declaration": "export type KiIconSize = 'sm' | 'md' | 'lg' | 'inherit';",
       "docstring": "",
-      "path": "src/components/ki-image/ki-image.tsx"
+      "path": "src/components/ki-icon/ki-icon.tsx"
     },
     "src/components/ki-image/ki-image.tsx::KiImageFit": {
       "declaration": "export type KiImageFit = 'cover' | 'contain';",
-      "docstring": "",
-      "path": "src/components/ki-image/ki-image.tsx"
-    },
-    "src/components/ki-image/ki-image.tsx::KiImageRadius": {
-      "declaration": "export type KiImageRadius = 'none' | 'md' | 'lg';",
       "docstring": "",
       "path": "src/components/ki-image/ki-image.tsx"
     },
@@ -62983,25 +62968,45 @@
       "docstring": "",
       "path": "src/components/ki-image/ki-image.tsx"
     },
-    "src/components/ki-input/ki-input.tsx::KiInputType": {
-      "declaration": "export type KiInputType = 'text' | 'email' | 'password' | 'url' | 'tel' | 'search';",
+    "src/components/ki-image/ki-image.tsx::KiImageRadius": {
+      "declaration": "export type KiImageRadius = 'none' | 'md' | 'lg';",
       "docstring": "",
-      "path": "src/components/ki-input/ki-input.tsx"
+      "path": "src/components/ki-image/ki-image.tsx"
+    },
+    "src/components/ki-image/ki-image.tsx::KiImageRatio": {
+      "declaration": "export type KiImageRatio = 'auto' | '1:1' | '4:3' | '3:2' | '16:9';",
+      "docstring": "",
+      "path": "src/components/ki-image/ki-image.tsx"
     },
     "src/components/ki-input/ki-input.tsx::KiInputSize": {
       "declaration": "export type KiInputSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
       "docstring": "",
       "path": "src/components/ki-input/ki-input.tsx"
     },
-    "src/components/ki-link/ki-link.tsx::KiLinkVariant": {
-      "declaration": "export type KiLinkVariant = 'primary' | 'neutral';",
+    "src/components/ki-input/ki-input.tsx::KiInputType": {
+      "declaration": "export type KiInputType = 'text' | 'email' | 'password' | 'url' | 'tel' | 'search';",
       "docstring": "",
-      "path": "src/components/ki-link/ki-link.tsx"
+      "path": "src/components/ki-input/ki-input.tsx"
     },
     "src/components/ki-link/ki-link.tsx::KiLinkUnderline": {
       "declaration": "export type KiLinkUnderline = 'always' | 'hover';",
       "docstring": "",
       "path": "src/components/ki-link/ki-link.tsx"
+    },
+    "src/components/ki-link/ki-link.tsx::KiLinkVariant": {
+      "declaration": "export type KiLinkVariant = 'primary' | 'neutral';",
+      "docstring": "",
+      "path": "src/components/ki-link/ki-link.tsx"
+    },
+    "src/components/ki-list-item/ki-list-item.tsx::KiListItemSize": {
+      "declaration": "export type KiListItemSize = 'sm' | 'md' | 'lg' | 'xl';",
+      "docstring": "",
+      "path": "src/components/ki-list-item/ki-list-item.tsx"
+    },
+    "src/components/ki-list/ki-list.tsx::KiListChangeDetail": {
+      "declaration": "export interface KiListChangeDetail {\n  value: KiListValue;\n}",
+      "docstring": "",
+      "path": "src/components/ki-list/ki-list.tsx"
     },
     "src/components/ki-list/ki-list.tsx::KiListSelection": {
       "declaration": "export type KiListSelection = 'none' | 'single' | 'multiple';",
@@ -63013,15 +63018,15 @@
       "docstring": "",
       "path": "src/components/ki-list/ki-list.tsx"
     },
-    "src/components/ki-list/ki-list.tsx::KiListChangeDetail": {
-      "declaration": "export interface KiListChangeDetail {\n  value: KiListValue;\n}",
+    "src/components/ki-menu-item/ki-menu-item.tsx::KiMenuItemTone": {
+      "declaration": "export type KiMenuItemTone = 'neutral' | 'danger';",
       "docstring": "",
-      "path": "src/components/ki-list/ki-list.tsx"
+      "path": "src/components/ki-menu-item/ki-menu-item.tsx"
     },
-    "src/components/ki-list-item/ki-list-item.tsx::KiListItemSize": {
-      "declaration": "export type KiListItemSize = 'sm' | 'md' | 'lg' | 'xl';",
+    "src/components/ki-menu-item/ki-menu-item.tsx::KiMenuItemType": {
+      "declaration": "export type KiMenuItemType = 'item' | 'checkbox' | 'radio';",
       "docstring": "",
-      "path": "src/components/ki-list-item/ki-list-item.tsx"
+      "path": "src/components/ki-menu-item/ki-menu-item.tsx"
     },
     "src/components/ki-menu/ki-menu.tsx::KiMenuPlacement": {
       "declaration": "export type KiMenuPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';",
@@ -63033,13 +63038,13 @@
       "docstring": "",
       "path": "src/components/ki-menu/ki-menu.tsx"
     },
-    "src/components/ki-message/ki-message.tsx::KiMessageRole": {
-      "declaration": "export type KiMessageRole = 'user' | 'assistant' | 'event';",
+    "src/components/ki-message/ki-message.tsx::KiMessageFeedback": {
+      "declaration": "export type KiMessageFeedback = 'good' | 'bad';",
       "docstring": "",
       "path": "src/components/ki-message/ki-message.tsx"
     },
-    "src/components/ki-message/ki-message.tsx::KiMessageFeedback": {
-      "declaration": "export type KiMessageFeedback = 'good' | 'bad';",
+    "src/components/ki-message/ki-message.tsx::KiMessageRole": {
+      "declaration": "export type KiMessageRole = 'user' | 'assistant' | 'event';",
       "docstring": "",
       "path": "src/components/ki-message/ki-message.tsx"
     },
@@ -63058,13 +63063,13 @@
       "docstring": "",
       "path": "src/components/ki-note/ki-note.tsx"
     },
-    "src/components/ki-notification-center/ki-notification-center.tsx::KiNotificationItem": {
-      "declaration": "export interface KiNotificationItem {\n  /** Stable notification identifier. */\n  id: string;\n  /** Visible notification title. */\n  title: string;\n  /** Localized timestamp or relative time. */\n  time?: string;\n  /** Whether this item was already read. */\n  read: boolean;\n  /** Optional actor initials. */\n  actor?: string;\n  /** Registered decorative icon name for a system notification. */\n  icon?: string;\n  /** Supporting text. */\n  body?: string;\n  /** Optional group name. */\n  group?: string;\n  /** Whether this event belongs in Mentions. */\n  mention?: boolean;\n  /** Inline actions handled by the application. */\n  actions?: readonly KiNotificationAction[];\n}",
+    "src/components/ki-notification-center/ki-notification-center.tsx::KiNotificationFilter": {
+      "declaration": "export type KiNotificationFilter = 'all' | 'mentions' | 'unread';",
       "docstring": "",
       "path": "src/components/ki-notification-center/ki-notification-center.tsx"
     },
-    "src/components/ki-notification-center/ki-notification-center.tsx::KiNotificationFilter": {
-      "declaration": "export type KiNotificationFilter = 'all' | 'mentions' | 'unread';",
+    "src/components/ki-notification-center/ki-notification-center.tsx::KiNotificationItem": {
+      "declaration": "export interface KiNotificationItem {\n  /** Stable notification identifier. */\n  id: string;\n  /** Visible notification title. */\n  title: string;\n  /** Localized timestamp or relative time. */\n  time?: string;\n  /** Whether this item was already read. */\n  read: boolean;\n  /** Optional actor initials. */\n  actor?: string;\n  /** Registered decorative icon name for a system notification. */\n  icon?: string;\n  /** Supporting text. */\n  body?: string;\n  /** Optional group name. */\n  group?: string;\n  /** Whether this event belongs in Mentions. */\n  mention?: boolean;\n  /** Inline actions handled by the application. */\n  actions?: readonly KiNotificationAction[];\n}",
       "docstring": "",
       "path": "src/components/ki-notification-center/ki-notification-center.tsx"
     },
@@ -63073,8 +63078,8 @@
       "docstring": "",
       "path": "src/components/ki-notification-center/ki-notification-center.tsx"
     },
-    "src/components/ki-popover/ki-popover.tsx::KiPopoverPlacement": {
-      "declaration": "export type OverlayPlacement = Side | `${Side}-${Alignment}`;",
+    "src/components/ki-popover/ki-popover.tsx::KiPopoverAppearance": {
+      "declaration": "export type KiPopoverAppearance = 'default' | 'rich';",
       "docstring": "",
       "path": "src/components/ki-popover/ki-popover.tsx"
     },
@@ -63083,8 +63088,8 @@
       "docstring": "",
       "path": "src/components/ki-popover/ki-popover.tsx"
     },
-    "src/components/ki-popover/ki-popover.tsx::KiPopoverAppearance": {
-      "declaration": "export type KiPopoverAppearance = 'default' | 'rich';",
+    "src/components/ki-popover/ki-popover.tsx::KiPopoverPlacement": {
+      "declaration": "export type OverlayPlacement = Side | `${Side}-${Alignment}`;",
       "docstring": "",
       "path": "src/components/ki-popover/ki-popover.tsx"
     },
@@ -63098,13 +63103,13 @@
       "docstring": "",
       "path": "src/components/ki-prompt-input/ki-prompt-input.tsx"
     },
-    "src/components/ki-prompt-input/ki-prompt-input.tsx::KiPromptInputSubmitOn": {
-      "declaration": "export type KiPromptInputSubmitOn = 'enter' | 'mod-enter';",
+    "src/components/ki-prompt-input/ki-prompt-input.tsx::KiPromptInputSubmitDetail": {
+      "declaration": "export interface KiPromptInputSubmitDetail {\n  text: string;\n  files: File[];\n}",
       "docstring": "",
       "path": "src/components/ki-prompt-input/ki-prompt-input.tsx"
     },
-    "src/components/ki-prompt-input/ki-prompt-input.tsx::KiPromptInputSubmitDetail": {
-      "declaration": "export interface KiPromptInputSubmitDetail {\n  text: string;\n  files: File[];\n}",
+    "src/components/ki-prompt-input/ki-prompt-input.tsx::KiPromptInputSubmitOn": {
+      "declaration": "export type KiPromptInputSubmitOn = 'enter' | 'mod-enter';",
       "docstring": "",
       "path": "src/components/ki-prompt-input/ki-prompt-input.tsx"
     },
@@ -63163,18 +63168,13 @@
       "docstring": "",
       "path": "src/components/ki-slider/ki-slider.tsx"
     },
-    "src/components/ki-stack/ki-stack.tsx::KiStackDirection": {
-      "declaration": "export type KiStackDirection = 'column' | 'row';",
+    "src/components/ki-stack/ki-stack.tsx::KiStackAlign": {
+      "declaration": "export type KiStackAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';",
       "docstring": "",
       "path": "src/components/ki-stack/ki-stack.tsx"
     },
-    "src/utils/layout-gap.ts::KiLayoutGap": {
-      "declaration": "\"sm\" | \"md\" | \"xxs\" | \"xs\" | \"lg\" | \"xl\" | \"zero\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"6xl\" | \"7xl\" | \"8xl\" | \"9xl\" | \"10xl\" | \"11xl\" | \"12xl\" | \"13xl\" | \"14xl\" | \"15xl\" | \"16xl\" | \"17xl\" | \"18xl\" | \"19xl\" | \"20xl\" | \"21xl\" | \"22xl\" | \"23xl\" | \"24xl\" | \"25xl\" | \"26xl\"",
-      "docstring": "",
-      "path": "src/utils/layout-gap.ts"
-    },
-    "src/components/ki-stack/ki-stack.tsx::KiStackAlign": {
-      "declaration": "export type KiStackAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';",
+    "src/components/ki-stack/ki-stack.tsx::KiStackDirection": {
+      "declaration": "export type KiStackDirection = 'column' | 'row';",
       "docstring": "",
       "path": "src/components/ki-stack/ki-stack.tsx"
     },
@@ -63198,9 +63198,9 @@
       "docstring": "",
       "path": "src/components/ki-stepper/ki-stepper.tsx"
     },
-    "src/components/ki-suggestions/ki-suggestions.tsx::KiSuggestionsVariant": {
-      "declaration": "export type KiSuggestionsVariant = 'chips' | 'cards';",
-      "docstring": "",
+    "src/components/ki-suggestions/ki-suggestions.tsx::KiSuggestionsComposer": {
+      "declaration": "export interface KiSuggestionsComposer {\n  value: string;\n  focus(): void;\n}",
+      "docstring": "Application-owned editor used by a suggestions group.",
       "path": "src/components/ki-suggestions/ki-suggestions.tsx"
     },
     "src/components/ki-suggestions/ki-suggestions.tsx::KiSuggestionsMode": {
@@ -63208,9 +63208,9 @@
       "docstring": "",
       "path": "src/components/ki-suggestions/ki-suggestions.tsx"
     },
-    "src/components/ki-suggestions/ki-suggestions.tsx::KiSuggestionsComposer": {
-      "declaration": "export interface KiSuggestionsComposer {\n  value: string;\n  focus(): void;\n}",
-      "docstring": "Application-owned editor used by a suggestions group.",
+    "src/components/ki-suggestions/ki-suggestions.tsx::KiSuggestionsVariant": {
+      "declaration": "export type KiSuggestionsVariant = 'chips' | 'cards';",
+      "docstring": "",
       "path": "src/components/ki-suggestions/ki-suggestions.tsx"
     },
     "src/components/ki-switch/ki-switch.tsx::KiSwitchSize": {
@@ -63223,30 +63223,30 @@
       "docstring": "",
       "path": "src/components/ki-table/ki-table.tsx"
     },
-    "src/components/ki-table/ki-table.tsx::KiTableSortDetail": {
-      "declaration": "export interface KiTableSortDetail {\n  key: string;\n  direction: KiTableSortDirection;\n}",
-      "docstring": "",
-      "path": "src/components/ki-table/ki-table.tsx"
-    },
     "src/components/ki-table/ki-table.tsx::KiTableSelectionDetail": {
       "declaration": "export interface KiTableSelectionDetail {\n  keys: string[];\n}",
       "docstring": "",
       "path": "src/components/ki-table/ki-table.tsx"
     },
-    "src/components/ki-tabs/ki-tabs.tsx::KiTabsSize": {
-      "declaration": "export type KiTabsSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
+    "src/components/ki-table/ki-table.tsx::KiTableSortDetail": {
+      "declaration": "export interface KiTableSortDetail {\n  key: string;\n  direction: KiTableSortDirection;\n}",
       "docstring": "",
-      "path": "src/components/ki-tabs/ki-tabs.tsx"
+      "path": "src/components/ki-table/ki-table.tsx"
+    },
+    "src/components/ki-tabs/ki-tabs.presentation.ts::KiTabsIconLayout": {
+      "declaration": "export type KiTabsIconLayout = 'stacked' | 'inline';",
+      "docstring": "",
+      "path": "src/components/ki-tabs/ki-tabs.presentation.ts"
     },
     "src/components/ki-tabs/ki-tabs.presentation.ts::KiTabsVariant": {
       "declaration": "export type KiTabsVariant = 'primary' | 'secondary';",
       "docstring": "",
       "path": "src/components/ki-tabs/ki-tabs.presentation.ts"
     },
-    "src/components/ki-tabs/ki-tabs.presentation.ts::KiTabsIconLayout": {
-      "declaration": "export type KiTabsIconLayout = 'stacked' | 'inline';",
+    "src/components/ki-tabs/ki-tabs.tsx::KiTabsSize": {
+      "declaration": "export type KiTabsSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
       "docstring": "",
-      "path": "src/components/ki-tabs/ki-tabs.presentation.ts"
+      "path": "src/components/ki-tabs/ki-tabs.tsx"
     },
     "src/components/ki-textarea/ki-textarea.tsx::KiTextareaSize": {
       "declaration": "export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
@@ -63263,84 +63263,19 @@
       "docstring": "",
       "path": "src/components/ki-timeline-item/ki-timeline-item.tsx"
     },
-    "src/components/ki-toolbar/ki-toolbar.tsx::KiToolbarVariant": {
-      "declaration": "export type KiToolbarVariant = 'floating' | 'docked' | 'inline';",
-      "docstring": "",
-      "path": "src/components/ki-toolbar/ki-toolbar.tsx"
-    },
-    "src/components/ki-toolbar/ki-toolbar.tsx::KiToolbarOrientation": {
-      "declaration": "export type KiToolbarOrientation = 'horizontal' | 'vertical';",
-      "docstring": "",
-      "path": "src/components/ki-toolbar/ki-toolbar.tsx"
-    },
-    "src/components/ki-toolbar/ki-toolbar.tsx::KiToolbarTone": {
-      "declaration": "export type KiToolbarTone = 'standard' | 'vibrant';",
-      "docstring": "",
-      "path": "src/components/ki-toolbar/ki-toolbar.tsx"
-    },
-    "src/components/ki-top-nav/ki-top-nav.tsx::TopNavVariant": {
-      "declaration": "export type TopNavVariant = 'header' | 'app-bar';",
-      "docstring": "",
-      "path": "src/components/ki-top-nav/ki-top-nav.tsx"
-    },
-    "src/components/ki-top-nav/ki-top-nav.layout.ts::TopNavSize": {
-      "declaration": "export type TopNavSize = 'sm' | 'md' | 'lg' | 'xl';",
-      "docstring": "",
-      "path": "src/components/ki-top-nav/ki-top-nav.layout.ts"
-    },
-    "src/components/ki-top-nav/ki-top-nav.tsx::TopNavTitleAlign": {
-      "declaration": "export type TopNavTitleAlign = 'start' | 'center';",
-      "docstring": "",
-      "path": "src/components/ki-top-nav/ki-top-nav.tsx"
-    },
-    "src/components/ki-top-nav/ki-top-nav.tsx::TopNavScrollBehavior": {
-      "declaration": "export type TopNavScrollBehavior = 'none' | 'elevate' | 'collapse';",
-      "docstring": "",
-      "path": "src/components/ki-top-nav/ki-top-nav.tsx"
-    },
-    "src/components/ki-tree/ki-tree.tsx::KiTreeSelection": {
-      "declaration": "export type KiTreeSelection = 'none' | 'single' | 'multiple';",
-      "docstring": "",
-      "path": "src/components/ki-tree/ki-tree.tsx"
-    },
-    "src/components/ki-user-menu/ki-user-menu.tsx::KiUserMenuTheme": {
-      "declaration": "export type KiUserMenuTheme = 'light' | 'dark' | 'system';",
-      "docstring": "",
-      "path": "src/components/ki-user-menu/ki-user-menu.tsx"
-    },
-    "src/components/ki-user-menu/ki-user-menu.tsx::KiUserMenuSelectDetail": {
-      "declaration": "export interface KiUserMenuSelectDetail {\n  /** Menu item value, workspace, a scheme choice, or sign-out. */\n  value: string;\n}",
-      "docstring": "",
-      "path": "src/components/ki-user-menu/ki-user-menu.tsx"
-    },
-    "src/components/ki-alert/ki-alert.tone.ts::KiAlertTone": {
-      "declaration": "export type KiAlertTone = 'neutral' | 'success' | 'danger' | 'info' | 'warning';",
-      "docstring": "",
-      "path": "src/components/ki-alert/ki-alert.tone.ts"
-    },
-    "src/components/ki-tooltip/ki-tooltip.position.ts::KiTooltipPlacement": {
-      "declaration": "export type KiTooltipPlacement = 'top' | 'bottom' | 'start' | 'end';",
-      "docstring": "",
-      "path": "src/components/ki-tooltip/ki-tooltip.position.ts"
-    },
-    "src/components/ki-combobox/ki-combobox.options.ts::ComboboxFilter": {
-      "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
-      "docstring": "",
-      "path": "src/components/ki-combobox/ki-combobox.options.ts"
-    },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",
       "docstring": "",
       "path": "src/components/ki-timeline/ki-timeline.time.ts"
     },
-    "src/components/ki-toast/ki-toast.timing.ts::KiToastTone": {
-      "declaration": "export type KiToastTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';",
-      "docstring": "",
-      "path": "src/components/ki-toast/ki-toast.timing.ts"
-    },
     "src/components/ki-toast/ki-toast.timing.ts::KiToastDismissDetail": {
       "declaration": "export interface KiToastDismissDetail {\n  reason: 'timeout' | 'button' | 'escape' | 'action';\n}",
       "docstring": "Why a toast left, carried by `ki-dismiss` (issue #353).",
+      "path": "src/components/ki-toast/ki-toast.timing.ts"
+    },
+    "src/components/ki-toast/ki-toast.timing.ts::KiToastTone": {
+      "declaration": "export type KiToastTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';",
+      "docstring": "",
       "path": "src/components/ki-toast/ki-toast.timing.ts"
     },
     "src/components/ki-toaster/ki-toaster.queue.ts::KiToasterPlacement": {
@@ -63353,6 +63288,51 @@
       "docstring": "What `show()` turns into a toast (spec 049 FR-018).",
       "path": "src/components/ki-toaster/ki-toaster.show.ts"
     },
+    "src/components/ki-toolbar/ki-toolbar.tsx::KiToolbarOrientation": {
+      "declaration": "export type KiToolbarOrientation = 'horizontal' | 'vertical';",
+      "docstring": "",
+      "path": "src/components/ki-toolbar/ki-toolbar.tsx"
+    },
+    "src/components/ki-toolbar/ki-toolbar.tsx::KiToolbarTone": {
+      "declaration": "export type KiToolbarTone = 'standard' | 'vibrant';",
+      "docstring": "",
+      "path": "src/components/ki-toolbar/ki-toolbar.tsx"
+    },
+    "src/components/ki-toolbar/ki-toolbar.tsx::KiToolbarVariant": {
+      "declaration": "export type KiToolbarVariant = 'floating' | 'docked' | 'inline';",
+      "docstring": "",
+      "path": "src/components/ki-toolbar/ki-toolbar.tsx"
+    },
+    "src/components/ki-tooltip/ki-tooltip.position.ts::KiTooltipPlacement": {
+      "declaration": "export type KiTooltipPlacement = 'top' | 'bottom' | 'start' | 'end';",
+      "docstring": "",
+      "path": "src/components/ki-tooltip/ki-tooltip.position.ts"
+    },
+    "src/components/ki-top-nav/ki-top-nav.layout.ts::TopNavSize": {
+      "declaration": "export type TopNavSize = 'sm' | 'md' | 'lg' | 'xl';",
+      "docstring": "",
+      "path": "src/components/ki-top-nav/ki-top-nav.layout.ts"
+    },
+    "src/components/ki-top-nav/ki-top-nav.tsx::TopNavScrollBehavior": {
+      "declaration": "export type TopNavScrollBehavior = 'none' | 'elevate' | 'collapse';",
+      "docstring": "",
+      "path": "src/components/ki-top-nav/ki-top-nav.tsx"
+    },
+    "src/components/ki-top-nav/ki-top-nav.tsx::TopNavTitleAlign": {
+      "declaration": "export type TopNavTitleAlign = 'start' | 'center';",
+      "docstring": "",
+      "path": "src/components/ki-top-nav/ki-top-nav.tsx"
+    },
+    "src/components/ki-top-nav/ki-top-nav.tsx::TopNavVariant": {
+      "declaration": "export type TopNavVariant = 'header' | 'app-bar';",
+      "docstring": "",
+      "path": "src/components/ki-top-nav/ki-top-nav.tsx"
+    },
+    "src/components/ki-tour/ki-tour.tsx::KiTourEndDetail": {
+      "declaration": "export interface KiTourEndDetail {\n  /** User action or loss of the last available target. */\n  reason: 'finish' | 'skip' | 'escape' | 'unavailable';\n  /** Last zero-based index in the authored sequence. */\n  current: number;\n}",
+      "docstring": "",
+      "path": "src/components/ki-tour/ki-tour.tsx"
+    },
     "src/components/ki-tour/ki-tour.tsx::KiTourEntry": {
       "declaration": "export interface KiTourEntry {\n  /** Literal ID of the element this step explains. */\n  target: string;\n  /** Visible heading and accessible name of the step. */\n  heading: string;\n  /** Plain text instructions. */\n  body: string;\n}",
       "docstring": "",
@@ -63363,10 +63343,30 @@
       "docstring": "",
       "path": "src/components/ki-tour/ki-tour.tsx"
     },
-    "src/components/ki-tour/ki-tour.tsx::KiTourEndDetail": {
-      "declaration": "export interface KiTourEndDetail {\n  /** User action or loss of the last available target. */\n  reason: 'finish' | 'skip' | 'escape' | 'unavailable';\n  /** Last zero-based index in the authored sequence. */\n  current: number;\n}",
+    "src/components/ki-tree/ki-tree.tsx::KiTreeSelection": {
+      "declaration": "export type KiTreeSelection = 'none' | 'single' | 'multiple';",
       "docstring": "",
-      "path": "src/components/ki-tour/ki-tour.tsx"
+      "path": "src/components/ki-tree/ki-tree.tsx"
+    },
+    "src/components/ki-user-menu/ki-user-menu.tsx::KiUserMenuSelectDetail": {
+      "declaration": "export interface KiUserMenuSelectDetail {\n  /** Menu item value, workspace, a scheme choice, or sign-out. */\n  value: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-user-menu/ki-user-menu.tsx"
+    },
+    "src/components/ki-user-menu/ki-user-menu.tsx::KiUserMenuTheme": {
+      "declaration": "export type KiUserMenuTheme = 'light' | 'dark' | 'system';",
+      "docstring": "",
+      "path": "src/components/ki-user-menu/ki-user-menu.tsx"
+    },
+    "src/utils/dialog-invoker.ts::KiDialogCommand": {
+      "declaration": "export type KiDialogCommand = 'show-modal' | 'close' | 'request-close';",
+      "docstring": "",
+      "path": "src/utils/dialog-invoker.ts"
+    },
+    "src/utils/layout-gap.ts::KiLayoutGap": {
+      "declaration": "\"sm\" | \"md\" | \"xxs\" | \"xs\" | \"lg\" | \"xl\" | \"zero\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"6xl\" | \"7xl\" | \"8xl\" | \"9xl\" | \"10xl\" | \"11xl\" | \"12xl\" | \"13xl\" | \"14xl\" | \"15xl\" | \"16xl\" | \"17xl\" | \"18xl\" | \"19xl\" | \"20xl\" | \"21xl\" | \"22xl\" | \"23xl\" | \"24xl\" | \"25xl\" | \"26xl\"",
+      "docstring": "",
+      "path": "src/utils/layout-gap.ts"
     }
   }
 }
