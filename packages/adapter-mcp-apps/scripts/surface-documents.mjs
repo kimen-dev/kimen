@@ -3,7 +3,7 @@
 // server can hand a host nothing but this resource, so everything a Kimen
 // surface needs is inline in it —
 //
-//   one <style>   the default token stylesheet and the page contract
+//   one <style>   the default tokens (split for subsets) and the page contract
 //                 (@kimen/tokens), minified
 //   one <script>  the component definitions and the selected glyphs
 //                 (@kimen/elements), the guarded renderer and its validator
@@ -40,9 +40,7 @@ const runtimeModule = resolve(packageRoot, 'surface/surface-runtime.ts');
 // built first).
 const elementsComponents = resolve(packageRoot, '../elements/dist/components');
 const elementsSources = resolve(packageRoot, '../elements/src/components');
-const tokenStylesheets = ['tokens.css', 'base.css'].map((file) =>
-  resolve(packageRoot, '../tokens/dist/css', file),
-);
+const tokenStylesheetDir = resolve(packageRoot, '../tokens/dist/css');
 // The catalog build esbuild resolves `@kimen/catalog` to (the workspace link,
 // real path), found the same way as the others so a test runner can import
 // this module too.
@@ -334,10 +332,18 @@ async function bundleScript(tags, effective) {
   return { script, packages: await bundledNpmPackages(result.metafile, packageRoot) };
 }
 
-async function bundleStyle() {
-  const sheets = await Promise.all(tokenStylesheets.map((file) => readFile(file, 'utf8')));
-  // The token stylesheet, then the page contract that consumes it (its
-  // declared order), then the document's own two layout resets.
+async function bundleStyle(subsetTags) {
+  // Tag sheets already carry token aliases and internal children (spec 166).
+  // Use the registered subset so the waiting placeholder also gets its sheet.
+  const files =
+    subsetTags === undefined
+      ? ['tokens.css']
+      : ['core.css', ...subsetTags.map((tag) => `${tag}.css`)];
+  files.push('base.css');
+  const sheets = await Promise.all(
+    files.map((file) => readFile(resolve(tokenStylesheetDir, file), 'utf8')),
+  );
+  // The page contract follows the tokens, then the document's own layout resets.
   const source = [...sheets, 'body{margin:0}#kimen-surface{display:block}'].join('\n');
   // Minify only — no `target`, so nothing is lowered or rewritten for an older
   // engine. Most of the token stylesheet's bytes are its per-token comments.
@@ -390,7 +396,7 @@ export async function generateSurfaceDocument({ subset } = {}) {
   }
   const [{ script, packages }, style] = await Promise.all([
     bundleScript(tags, effective),
-    bundleStyle(),
+    bundleStyle(effective === undefined ? undefined : tags),
   ]);
 
   // A content policy that references no external origin and admits exactly

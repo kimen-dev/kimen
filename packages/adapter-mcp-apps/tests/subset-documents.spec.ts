@@ -13,6 +13,8 @@ import { join } from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
 import { catalogData, NATIVE_PRIMITIVE_TAGS } from '@kimen/catalog';
+import { transformSync } from 'esbuild';
+import { CSSMediaRule, type CSSRule, CSSStyleRule, Window } from 'happy-dom';
 import { describe, expect, it } from 'vitest';
 
 import { generateSurfaceDocument, resolveSubset } from '../scripts/surface-documents.mjs';
@@ -55,6 +57,66 @@ const contentPolicy = (document: string): ReadonlyMap<string, readonly string[]>
 
 const digest = (text: string): string =>
   `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
+
+const declaredTokens = (style: string): string[] =>
+  Array.from(
+    style.replaceAll(/\/\*[\s\S]*?\*\//gu, '').matchAll(/[{;]\s*(--_?ki-[a-z0-9-]+):/gu),
+    ([, name = '']) => name,
+  );
+
+const fullStyle = inlineElement(SURFACE_DOCUMENT, 'style');
+const fullTokens = new Set(declaredTokens(fullStyle));
+const { CSSStyleSheet } = new Window();
+
+function* tokenDeclarations(rules: readonly CSSRule[], media = ''): Generator<string> {
+  for (const rule of rules) {
+    if (rule instanceof CSSMediaRule) {
+      yield* tokenDeclarations(rule.cssRules, `${media}@media ${rule.conditionText} `);
+    } else if (rule instanceof CSSStyleRule) {
+      const { selectorText, style } = rule;
+      for (let index = 0; index < style.length; index += 1) {
+        const name = style.item(index);
+        if (/^--_?ki-/u.test(name)) {
+          const priority = style.getPropertyPriority(name) === 'important' ? ' !important' : '';
+          yield `${media}${selectorText} { ${name}: ${style.getPropertyValue(name)}${priority} }`;
+        }
+      }
+    }
+  }
+}
+
+function stylesheetRules(css: string): readonly CSSRule[] {
+  const sheet = new CSSStyleSheet();
+  // The CSSOM parser needs whitespace after @media, which minification removes.
+  sheet.replaceSync(transformSync(css, { loader: 'css' }).code);
+  return sheet.cssRules;
+}
+
+function expectTokenCoverage(document: string, components: readonly string[]): void {
+  const inlineStyle = inlineElement(document, 'style');
+  const supplied = new Set(declaredTokens(inlineStyle));
+  // The actual script includes the compiled styles of internal children too.
+  const reads = Array.from(
+    inlineElement(document, 'script').matchAll(/var\(\s*(--_?ki-[a-z0-9-]+)(?=[\s,)])/gu),
+    ([, name = '']) => name,
+  );
+  const knownReads = [...new Set(reads)].filter((name) => fullTokens.has(name));
+  expect(knownReads.length, 'compiled token reads from the full token set').toBeGreaterThan(0);
+  expect(knownReads.filter((name) => !supplied.has(name))).toEqual([]);
+
+  // Spec 166's sheets also cover aliases and names built dynamically at runtime.
+  const tags = [...new Set(['ki-skeleton', ...components.filter((tag) => tag.startsWith('ki-'))])];
+  const sheets = ['core.css', ...tags.sort().map((tag) => `${tag}.css`), 'base.css'];
+  const source = sheets
+    .map((file) => readFileSync(new URL(`../../tokens/dist/css/${file}`, import.meta.url), 'utf8'))
+    .join('\n');
+  // The minifier can combine selectors and rules across the individual sheets.
+  const required = transformSync(source, { loader: 'css', minify: true }).code;
+  expect(
+    new Set(tokenDeclarations(stylesheetRules(inlineStyle))),
+    'required token declarations',
+  ).toEqual(new Set(tokenDeclarations(stylesheetRules(required))));
+}
 
 const spec = (root: unknown): unknown => ({ actions: [], root, version: 1 });
 
@@ -138,6 +200,41 @@ describe('a subset surface is a predeclared document of its own', () => {
     expect(bytes.length).toBeLessThanOrEqual(budget.raw);
     expect(gzipSync(bytes, { level: 9 }).length).toBeLessThanOrEqual(budget.gzip);
     expect(brotliCompressSync(bytes).length).toBeLessThanOrEqual(budget.brotli);
+  });
+
+  it.each(PROFILES)('embeds every token the «$name» document reads', ({ components, document }) => {
+    expectTokenCoverage(document, components);
+  });
+
+  it('rejects a data document with no compiled token reads', () => {
+    const { document, components } = DATA_PROFILE;
+    const withoutScript = document.replace(
+      /<script>[\s\S]*?<\/script>/u,
+      '<script>void 0</script>',
+    );
+
+    expect(() => {
+      expectTokenCoverage(withoutScript, components);
+    }).toThrow('compiled token reads');
+  });
+
+  it('rejects a form document missing the card’s OS contrast declarations', () => {
+    const { document, components } = FORM_PROFILE;
+    const withoutContrast = document.replace(
+      /(@media\(prefers-contrast:more\)\{:root,:where\(\[data-ki-theme\]\)\{)--ki-card-border-color:[^;]+;--ki-card-border-width:[^}]+/u,
+      '$1',
+    );
+
+    expect(withoutContrast).not.toBe(document);
+    expect(() => {
+      expectTokenCoverage(withoutContrast, components);
+    }).toThrow('required token declarations');
+  });
+
+  it.each(PROFILES)('ships less inline CSS in «$name» than the full sheet', ({ document }) => {
+    expect(Buffer.byteLength(inlineElement(document, 'style'))).toBeLessThan(
+      Buffer.byteLength(fullStyle),
+    );
   });
 
   it.each(PROFILES)('S1 publishes the «$name» profile as a value, never as a type', (profile) => {
@@ -234,21 +331,32 @@ describe('a subset document renders only its subset', () => {
     expect(defineKimenSurface({ profile: DATA_PROFILE }).validate(tableSpec).ok).toBe(true);
   });
 
-  it('S7 refuses a component the subset carries only to draw another', () => {
-    // ki-pagination draws ki-icon-button; a subset that names the first
-    // carries the second's definition, never its name.
-    const components = resolveSubset(['ki-pagination']);
-    const pagination = defineKimenSurface({
-      profile: { components, document: '', icons: ['circle-check'], name: 'pagination' },
-    });
-    const iconButton = spec({ component: 'ki-icon-button', props: { label: 'Next page' } });
+  it(
+    'S7 refuses a component the subset carries only to draw another',
+    async () => {
+      // ki-pagination draws ki-icon-button; a subset that names the first
+      // carries the second's definition, never its name.
+      const {
+        components,
+        html: document,
+        icons,
+      } = await generateSurfaceDocument({
+        subset: ['ki-pagination'],
+      });
+      const pagination = defineKimenSurface({
+        profile: { components, document, icons, name: 'pagination' },
+      });
+      const iconButton = spec({ component: 'ki-icon-button', props: { label: 'Next page' } });
 
-    expect(components).not.toContain('ki-icon-button');
-    expect(defineKimenSurface().validate(iconButton).ok).toBe(true);
-    expect(pagination.validate(iconButton).diagnostics).toContainEqual(
-      expect.objectContaining({ rule: 'unknown-component', value: 'ki-icon-button' }),
-    );
-  });
+      expect(components).not.toContain('ki-icon-button');
+      expect(defineKimenSurface().validate(iconButton).ok).toBe(true);
+      expect(pagination.validate(iconButton).diagnostics).toContainEqual(
+        expect.objectContaining({ rule: 'unknown-component', value: 'ki-icon-button' }),
+      );
+      expectTokenCoverage(document, components);
+    },
+    CPU_BOUND_TIMEOUT_MS,
+  );
 
   it.each([
     { subset: ['acme-chart'], named: '"acme-chart" is not in the catalog' },
