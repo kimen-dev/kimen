@@ -486,8 +486,8 @@ export namespace Components {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
-     * For script-free navigation, use a native `<a data-ki-button href="…">`
-     * (see the ki-button docs). The `href` prop creates a link after registration.
+     * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
+     * The `href` prop creates a link after registration.
      */
     interface KiButton {
         /**
@@ -5333,8 +5333,8 @@ declare global {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
-     * For script-free navigation, use a native `<a data-ki-button href="…">`
-     * (see the ki-button docs). The `href` prop creates a link after registration.
+     * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
+     * The `href` prop creates a link after registration.
      */
     interface HTMLKiButtonElement extends Components.KiButton, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiButtonElementEventMap>(type: K, listener: (this: HTMLKiButtonElement, ev: KiButtonCustomEvent<HTMLKiButtonElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -7719,8 +7719,8 @@ declare namespace LocalJSX {
      * button instead of disabling it.
      * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
      * the progress of a page or region (use ki-progress).
-     * For script-free navigation, use a native `<a data-ki-button href="…">`
-     * (see the ki-button docs). The `href` prop creates a link after registration.
+     * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
+     * The `href` prop creates a link after registration.
      */
     interface KiButton {
         /**
@@ -13692,8 +13692,8 @@ declare module "@stencil/core" {
              * button instead of disabling it.
              * @whenNotToUse links in text (ki-link), icon-only actions, form values, or
              * the progress of a page or region (use ki-progress).
-             * For script-free navigation, use a native `<a data-ki-button href="…">`
-             * (see the ki-button docs). The `href` prop creates a link after registration.
+             * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
+             * The `href` prop creates a link after registration.
              */
             "ki-button": LocalJSX.IntrinsicElements["ki-button"] & JSXBase.HTMLAttributes<HTMLKiButtonElement>;
             /**

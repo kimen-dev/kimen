@@ -9,9 +9,14 @@ Use `ki-button variant="ghost"` to perform an action on the current page.
 
 ```html
 <p>Read the <ki-link href="/docs/catalog">catalog contract</ki-link>.</p>
+<p>Read the <ki-link><a href="/docs/catalog">catalog contract</a></ki-link>.</p>
 <ki-link href="https://github.com/kimen-dev/kimen" external>Source on GitHub</ki-link>
 <ki-link href="/changelog" variant="neutral" underline="hover">Changelog</ki-link>
 ```
+
+The authored anchor works without JavaScript. Load `@kimen/tokens/css/base`
+for its styles before registration. The `href` prop on `ki-link` creates a
+link after registration.
 
 ## Native behavior
 
@@ -35,5 +40,9 @@ to localize that announcement.
 | `--ki-link-underline-thickness-hover` | Hover underline width |
 | `--ki-link-underline-offset` | Gap below the text |
 
-The `link` part exposes the native anchor. The shared Kimen focus-ring
-tokens style keyboard focus.
+The `link` part exposes the anchor created by the `href` prop. The shared
+Kimen focus-ring tokens style keyboard focus in both modes.
+
+Page-level anchor resets, such as Tailwind Preflight, can override the color
+and text decoration of a slotted anchor. Scope the reset away from
+`ki-link > a` and use the `--ki-link-*` tokens to theme those links.

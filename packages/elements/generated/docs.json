@@ -4025,7 +4025,7 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation, use a native `<a data-ki-button href=\"…\">`\n(see the ki-button docs). The `href` prop creates a link after registration."
+          "text": "links in text (ki-link), icon-only actions, form values, or\nthe progress of a page or region (use ki-progress).\nFor script-free navigation with Kimen button styles, use `<a data-ki-button href=\"…\">`.\nThe `href` prop creates a link after registration."
         },
         {
           "name": "slot",
