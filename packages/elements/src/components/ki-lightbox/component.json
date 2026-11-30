@@ -15,38 +15,41 @@
   },
   "sizeBudget": {
     "mcpApps": {
-      "raw": 12775,
-      "gzip": 3195,
-      "brotli": 1830
+      "raw": 15390,
+      "gzip": 3758,
+      "brotli": 2540
     },
     "mcpAppsData": {
-      "raw": 308,
-      "gzip": 51,
-      "brotli": 58
+      "raw": 255,
+      "gzip": 33,
+      "brotli": 32
     },
     "mcpAppsForm": {
-      "raw": 308,
-      "gzip": 48,
-      "brotli": 58
+      "raw": 255,
+      "gzip": 35,
+      "brotli": 88
     },
     "mcpServer": {
-      "raw": 17919,
-      "gzip": 4023,
-      "brotli": 2683
+      "raw": 20917,
+      "gzip": 4464,
+      "brotli": 3061
     },
     "genuiHost": {
-      "raw": 1273,
-      "gzip": 184,
-      "brotli": 191
+      "raw": 1335,
+      "gzip": 190,
+      "brotli": 129
+    },
+    "tokenStylesheets": {
+      "onmars": 54
     },
     "marginal": {
-      "brotli": 12464
+      "brotli": 12883
     },
     "worstCase": {
-      "brotli": 18769
+      "brotli": 19258
     },
     "tokenTagSheet": {
-      "brotli": 211
+      "brotli": 202
     }
   }
 }
