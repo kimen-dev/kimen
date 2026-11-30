@@ -84,7 +84,8 @@
 }
 
 [part="badge"] {
-  display: inline-flex;
+  display: flex;
+  inline-size: fit-content;
   align-items: center;
 
   /* Border-box sizing keeps the outer height fixed at 28px for medium and 24px for small,

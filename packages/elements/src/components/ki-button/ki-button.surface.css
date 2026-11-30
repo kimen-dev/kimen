@@ -313,7 +313,7 @@
   box-shadow: var(--_ki-button-shadow);
   color: var(--_ki-button-fg);
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
 
   /* The pointer target below paints behind the content, inside the button's
      own stacking context. */

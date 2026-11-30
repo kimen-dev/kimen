@@ -10381,9 +10381,9 @@ shows nothing.
 
 ## Settings row
 
-Stretch the switch in a grid or set `display: block` on the host. Put the
-current value in `slot="end"`. The default slot supplies the switch name and
-the value sits at the inline end. Update the value when the switch changes.
+Set `display: block` on the host or stretch the switch across its grid cell.
+Put the current value in `slot="end"` to align it at the end of the row. The
+default slot supplies the switch name. Update the value when the switch changes.
 
 ```html
 <ki-switch style="display: block" checked help-text="Get account updates by email.">
@@ -12292,7 +12292,6 @@ CSS custom properties:
 - `--ki-top-nav-padding-inline`: Padding at the inline edges of both bars. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-top-nav-sticky-padding-block-start`: Start inset that balances the sticky bar border. Default: onmars `var(--ki-layout-border-width)`, material3 `var(--ki-layout-spacing-zero)`.
 - `--ki-top-nav-trigger-radius`: Corner radius of the navigation and overflow menu trigger. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-layout-menu-radius-sm)`.
-- `--ki-top-nav-wrap-padding-block-end`: Padding below the wrapped links row. Default: `var(--ki-layout-spacing-md)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-line-height-heading-2`: semantic dimension for typography line height heading 2. Default: `var(--ki-font-line-height-heading-2)`.

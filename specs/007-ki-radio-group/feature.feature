@@ -222,3 +222,10 @@ Feature: Radio group
     Given a radio option with a visible label
     When the reader drags across its label
     Then the dragged text is selected
+
+  # Family: core behavior
+  # S35
+  Scenario: A radio option measures its control height with a larger page font
+    Given a labeled radio option on a page with an 18px font and 1.6 line height
+    When the option is laid out as a block or as a flex item
+    Then the option host measures exactly the height of its labeled control

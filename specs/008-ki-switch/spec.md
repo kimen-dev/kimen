@@ -440,13 +440,20 @@ Feature: Switch
     Given an inline switch with no visible label
     When visible label content is inserted and later removed
     Then the label and its spacing appear with the content and disappear when the slot becomes empty
+
+  # Family: core behavior
+  # S35
+  Scenario: A switch row measures its control height with a larger page font
+    Given a labeled switch on a page with an 18px font and 1.6 line height
+    When the switch is laid out as a block or as a flex item
+    Then the switch host measures exactly the height of its control row
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S17, S25, S27, S28, S31, S32 | |
+| Core behavior | S1, S2, S3, S4, S17, S25, S27, S28, S31, S32, S35 | |
 | Keyboard path | S5, S6, S20 | |
 | Assistive-tech outcome | S7, S8, S9, S29 | |
 | Form participation | S10, S11, S12, S13, S18, S21 | |

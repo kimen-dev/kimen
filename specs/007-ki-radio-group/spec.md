@@ -451,13 +451,20 @@ Feature: Radio group
     Given a radio option with a visible label
     When the reader drags across its label
     Then the dragged text is selected
+
+  # Family: core behavior
+  # S35
+  Scenario: A radio option measures its control height with a larger page font
+    Given a labeled radio option on a page with an 18px font and 1.6 line height
+    When the option is laid out as a block or as a flex item
+    Then the option host measures exactly the height of its labeled control
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S19, S27, S31, S32, S33, S34 | |
+| Core behavior | S1, S2, S3, S4, S19, S27, S31, S32, S33, S34, S35 | |
 | Keyboard path | S5, S6, S7, S8, S9, S20, S21, S25 | |
 | Assistive-tech outcome | S10, S11, S22, S23, S28, S29, S30 | |
 | Form participation | S12, S13, S14, S15, S24 | |

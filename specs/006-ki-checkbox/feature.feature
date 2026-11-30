@@ -174,3 +174,10 @@ Feature: Checkbox
     Given a checkbox with a visible label
     When the reader drags across its label
     Then the dragged text is selected
+
+  # Family: core behavior
+  # S28
+  Scenario: A checkbox row measures its control height with a larger page font
+    Given a labeled checkbox on a page with an 18px font and 1.6 line height
+    When the checkbox is laid out as a block or as a flex item
+    Then the checkbox host measures exactly the height of its labeled control

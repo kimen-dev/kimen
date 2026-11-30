@@ -149,7 +149,8 @@
 /* Align the box with the first line of a multiline label by giving it a block-start margin. */
 label {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  inline-size: fit-content;
   align-items: flex-start;
   gap: var(--_ki-checkbox-gap);
 

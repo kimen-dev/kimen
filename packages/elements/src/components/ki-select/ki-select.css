@@ -107,7 +107,7 @@
   box-shadow: var(--ki-effect-component-secondary-default-shadow);
   color: var(--_ki-select-fg);
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
   gap: var(--ki-select-gap);
   isolation: isolate;
   justify-content: space-between;

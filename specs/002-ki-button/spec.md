@@ -453,13 +453,20 @@ Feature: Button
     Given a disabled button with a custom tone-specific disabled palette
     When the page renders
     Then the button shows the disabled fill, ink and border for its tone
+
+  # Family: core behavior
+  # S38
+  Scenario: A compact button measures its control height with a larger page font
+    Given an extra-small button on a page with an 18px font and 1.6 line height
+    When the button is laid out as a block or as a flex item
+    Then the button host measures exactly the height of its visible control
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S11, S17, S18, S19, S20, S21, S27, S28, S29 | |
+| Core behavior | S1, S2, S11, S17, S18, S19, S20, S21, S27, S28, S29, S38 | |
 | Keyboard path | S3, S4, S22 | |
 | Assistive-tech outcome | S5, S6, S14, S23 | |
 | Form participation | S7, S8, S12, S24 | |

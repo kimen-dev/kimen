@@ -119,7 +119,8 @@ button {
 }
 
 .control {
-  display: inline-flex;
+  display: flex;
+  inline-size: fit-content;
   position: relative;
 }
 

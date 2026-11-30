@@ -14,6 +14,13 @@ default slot.
 **When NOT to use** — a single mutually exclusive choice, an immediate
 on/off effect, triggering an action, or unlabeled/icon-only usage.
 
+## Layout
+
+Like a native checkbox, this control is inline-level by default. In running
+text, it sits on the paragraph's baseline and takes part in its line height.
+For a single-line label, the host measures exactly the control height in a
+flex or grid layout with automatic row sizing, or with `display: block`.
+
 ## Examples
 
 The default slot is the visible label, the accessible name source and a

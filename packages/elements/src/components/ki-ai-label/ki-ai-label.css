@@ -19,7 +19,8 @@
 }
 
 [part="label"] {
-  display: inline-flex;
+  display: flex;
+  inline-size: fit-content;
   box-sizing: border-box;
   align-items: center;
   gap: var(--ki-ai-label-gap);
@@ -57,7 +58,8 @@
 }
 
 [part="trigger"] {
-  display: inline-grid;
+  display: grid;
+  inline-size: fit-content;
   place-items: center;
   padding: 0;
 }
