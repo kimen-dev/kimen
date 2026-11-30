@@ -130,9 +130,17 @@ ki-tooltip {
 
 @media (forced-colors: active) {
   a[part="item"],
+  a[part="item"]:not([aria-current]):is(:hover, :active),
+  a[part="item"][aria-current="page"],
   .native-link,
-  .native-link.native-current {
+  .native-link.native-current,
+  .native-link:not(.native-current):is(:hover, :active) {
     color: LinkText;
+  }
+
+  [part="item"]:focus-visible,
+  .native-link.native-focus-visible {
+    outline-color: Highlight;
   }
 
   [part="item"][aria-current="page"],
