@@ -10,7 +10,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
 import { MODES, modeValueName } from '../../packages/tokens/scripts/theme-stylesheet.mjs';
+import { readBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { buildPublicStylesheetSurface } from '../lib/css-token-surface.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -302,9 +304,10 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   const configPath = fileURLToPath(new URL('packages/tokens/.size-limit.mjs', root));
   const { default: entries } = await import(configPath);
   const limitOf = (name) => entries.find((entry) => entry.name === name)?.limit;
-  assert.equal(limitOf('onmars tokens stylesheet'), '20173 B');
-  assert.equal(limitOf('material3 tokens stylesheet'), '6652 B');
-  assert.equal(limitOf('page contract stylesheet'), '400 B');
+  const { tokenStylesheets } = readBundleSizeBudgets();
+  assert.equal(limitOf('onmars tokens stylesheet'), `${tokenStylesheets.onmars} B`);
+  assert.equal(limitOf('material3 tokens stylesheet'), `${tokenStylesheets.material3} B`);
+  assert.equal(limitOf('page contract stylesheet'), `${tokenStylesheets.base} B`);
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
   assert.equal(limitOf('core tokens stylesheet'), '7000 B');
   assert.equal(limitOf('page with ki-button: core and ki-button sheets'), '8373 B');
@@ -314,12 +317,13 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     tagEntries.map((entry) => entry.name),
     tags.map((tag) => `tag sheet ${tag}`),
   );
-  assert.equal(limitOf('tag sheet ki-markdown'), '2547 B');
-  assert.ok(
-    tagEntries
-      .filter(({ name }) => name !== 'tag sheet ki-markdown')
-      .every(({ limit }) => limit === '2200 B'),
+  const metadata = readComponentMetadataByTag(
+    fileURLToPath(new URL('packages/elements/src/components/', root)),
   );
+  for (const tag of tags) {
+    const allowance = metadata.get(tag)?.sizeBudget?.tokenTagSheet?.brotli ?? 0;
+    assert.equal(limitOf(`tag sheet ${tag}`), `${2200 + allowance} B`);
+  }
   // A page is measured as one bundle of exactly the sheets it loads.
   const imports = (entryName) => {
     const { path } = entries.find((entry) => entry.name === entryName);
