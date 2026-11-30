@@ -26,6 +26,29 @@ export const chartContracts = {
     required: { data: 'chart-data', x: 'chart-category', y: 'chart-measure' },
     optional: { 'center-label': 'string' },
   },
+  heatmap: {
+    required: {
+      data: 'chart-data',
+      x: 'chart-period',
+      y: 'chart-category',
+      color: 'chart-measure',
+    },
+    optional: { 'low-label': 'string', 'high-label': 'string', 'no-data-label': 'string' },
+  },
+  'bar-list': {
+    required: { data: 'chart-data', x: 'chart-category', y: 'chart-measure' },
+    optional: { highlight: 'string', 'href-field': 'chart-field' },
+  },
+  tracker: {
+    required: {
+      data: 'chart-data',
+      x: 'chart-period',
+      y: 'chart-category',
+      color: 'chart-field',
+      statuses: 'chart-statuses',
+    },
+    optional: { summary: 'chart-field', 'no-data-label': 'string' },
+  },
   funnel: {
     required: { data: 'chart-data', x: 'chart-category', y: 'chart-measure' },
     optional: { highlight: 'string' },
@@ -165,6 +188,8 @@ export function sankeyProblem(
   }
   return undefined;
 }
+
+export const measurementTones = ['success', 'warning', 'danger'] as const;
 
 export const chartOrientations = ['vertical', 'horizontal'] as const;
 

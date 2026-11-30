@@ -35,11 +35,11 @@ export function offendingScheme(value: string): string | null {
 }
 
 /**
- * The origin of an unambiguous absolute HTTP(S) URL, or null. An absolute
+ * An unambiguous absolute HTTP(S) URL, or null. An absolute
  * URL must start with http:// or https:// and cannot contain inner whitespace
  * or control characters. The browser's URL parser resolves its origin.
  */
-export function absoluteHttpOrigin(value: string): string | null {
+function absoluteHttpUrl(value: string): URL | null {
   let start = 0;
   let end = value.length;
   while (start < end && value.charCodeAt(start) <= 0x20) {
@@ -58,8 +58,19 @@ export function absoluteHttpOrigin(value: string): string | null {
     return null;
   }
   try {
-    return new URL(trimmed).origin;
+    return new URL(trimmed);
   } catch {
     return null;
   }
+}
+
+/** Origin of an absolute HTTP(S) resource. */
+export function absoluteHttpOrigin(value: string): string | null {
+  return absoluteHttpUrl(value)?.origin ?? null;
+}
+
+/** Absolute, credential-free HTTPS URL for a sandboxed artifact preview. */
+export function artifactPreviewUrl(value: string): string | undefined {
+  const url = absoluteHttpUrl(value);
+  return url?.protocol === 'https:' && !url.username && !url.password ? url.href : undefined;
 }

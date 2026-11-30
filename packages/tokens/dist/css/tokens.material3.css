@@ -352,6 +352,7 @@
   --ki-alert-warning-bg:var(--ki-surface-s4);
   --ki-alert-warning-border:var(--ki-outline-high-em);
   --ki-alert-card-shadow:0 0 0 0 var(--ki-color-transparent-black);
+  --ki-app-shell-fallback-header-height:var(--ki-app-bar-height);
   --ki-audio-bg:var(--ki-surface-raised);
   --ki-audio-border:var(--ki-outline-low-em);
   --ki-audio-radius:var(--ki-corner-media-panel);
@@ -381,6 +382,9 @@
   --ki-badge-info-bg:var(--ki-surface-info-base-em);
   --ki-badge-warning-bg:var(--ki-surface-warning-base-em);
   --ki-badge-xs-radius:var(--ki-radius-round);
+  --ki-board-column-bg:var(--ki-card-filled-bg);
+  --ki-board-column-fg:var(--ki-card-filled-fg);
+  --ki-board-column-padding:var(--ki-space-md);
   --ki-breadcrumb-separator:var(--ki-outline-strong);
   --ki-breadcrumb-hover-bg:var(--ki-surface-s3);
   --ki-breadcrumb-menu-bg:var(--ki-surface-s2);
@@ -461,6 +465,8 @@
   --ki-button-ghost-selected-bg:var(--ki-surface-primary-high-em);
   --ki-button-border-width:0.0625rem;
   --ki-button-outline-hover-bg:var(--ki-surface-s2);
+  --ki-calendar-radius:var(--ki-radius-component-md);
+  --ki-calendar-series-2:var(--ki-text-primary-high-em);
   --ki-card-bg:var(--ki-surface-s1);
   --ki-card-border-color:var(--ki-outline-none);
   --ki-card-border-width:var(--ki-space-zero);
@@ -574,6 +580,7 @@
   --ki-fab-padding-inline-end:var(--ki-layout-spacing-4xl);
   --ki-fab-padding-block:var(--ki-fab-gap);
   --ki-fab-state-easing:var(--ki-motion-easing-out);
+  --ki-filter-bar-padding-block:var(--ki-space-xl);
   --ki-icon-button-outline-hover-bg:var(--ki-surface-s2);
   --ki-icon-button-ghost-selected-bg:var(--ki-surface-primary-high-em);
   --ki-indicator-gap:var(--ki-space-md);
@@ -941,6 +948,9 @@
   --ki-toast-border:var(--ki-outline-none);
   --ki-toast-shadow:var(--ki-elevation-e3);
   --ki-toast-radius:var(--ki-radius-component-xxs);
+  --ki-toc-link-radius:var(--ki-badge-xs-radius);
+  --ki-toc-current-fg:var(--ki-link-fg);
+  --ki-toc-current-bg:var(--ki-surface-transparent);
   --ki-toolbar-bg:var(--ki-surface-s2);
   --ki-toolbar-border:var(--ki-outline-none);
   --ki-toolbar-radius:var(--ki-radius-round);
@@ -983,4 +993,9 @@
   --ki-video-play-fg:var(--ki-text-primary-on-primary);
   --ki-video-play-border-color:var(--ki-outline-none);
   --ki-video-play-shadow:0 0 #0000;
+  --ki-workflow-node-border:var(--ki-outline-med-em);
+  --ki-workflow-node-radius:var(--ki-button-md-radius);
+  --ki-workflow-canvas-bg:var(--ki-surface-base);
+  --ki-workflow-canvas-border:var(--ki-card-border-color);
+  --ki-workflow-canvas-radius:var(--ki-card-radius);
 }

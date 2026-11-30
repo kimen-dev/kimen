@@ -62,6 +62,33 @@ Strict tool schemas use JSON text for inline rows. Named sources and channel
 objects retain their declared fields. Normalize null option placeholders
 before validating a strict emission.
 
+For a heatmap, use a categorical row channel and a quantitative color
+channel. Include zero as a measured value and omit data for empty cells.
+
+```js
+Object.assign(chart, {
+  type: 'heatmap',
+  x: { field: 'day', type: 'ordinal' },
+  y: { field: 'team', type: 'nominal' },
+  color: { field: 'runs', type: 'quantitative' },
+  data: { rows: [
+    { day: 'Wed', team: 'API', runs: 0 },
+    { day: 'Thu', team: 'API', runs: 12 },
+    { day: 'Thu', team: 'Search', runs: 8 },
+  ] },
+});
+```
+
+For a tracker, use the same row and column channels with
+`color: { field: 'state' }`. Declare `statuses`, for example
+`[{ key: 'up', label: 'Operational', tone: 'success' }]`. A row can
+also carry a short summary selected by the `summary` field.
+
+For a bar list, use a category in `x` and a quantity in `y`. Add
+`hrefField: { field: 'url' }` to turn destinations in the dataset into
+links. In catalog specs use `'href-field'`. The host's URL policy
+applies to each destination.
+
 ## Advanced plots
 
 Each plot has its own set of channels and options. Assign structured values
@@ -103,17 +130,21 @@ Object.assign(chart, {
 - `chart-role-label` (string, default 'chart'): Accessible description of the group role. Defaults to chart.
 - `conversion-label` (string, default 'Continue'): Funnel conversion label.
 - `count-label` (string, default 'Count'): Histogram count column label.
+- `dense-label` (string, default 'This chart has too many cells to plot. Open View data to read the values.'): Message for a matrix too large to plot.
 - `description` (string, required): Finding the chart communicates.
 - `drop-off-label` (string, default 'Drop-off'): Funnel drop-off label.
 - `empty-label` (string, default 'No data to display'): Message when no rows can be plotted. Defaults to No data to display.
 - `heading` (string, required): Name of the chart.
 - `heading-level` (number, default 3): Heading level in the surrounding document. Defaults to 3.
 - `hide-data-label` (string, default 'Hide data'): Open data action label. Defaults to Hide data.
-- `highlight` (string | undefined): Bar or funnel category to emphasize, or Sankey node ID or name.
+- `high-label` (string | undefined): Heatmap scale caption at the highest value. Defaults to the formatted maximum.
+- `highlight` (string | undefined): Bar, ranked or funnel category to emphasize, or Sankey node ID or name.
 - `keyboard-label` (string, default 'Use the arrow keys to inspect values. Press Enter to select a value.'): Screen reader instructions for value inspection.
 - `legend-label` (string, default 'Legend'): Accessible name of the legend. Defaults to Legend.
+- `low-label` (string | undefined): Heatmap scale caption at the lowest value. Defaults to the formatted minimum.
 - `max` (number | undefined): Positive upper endpoint of the radar scale. Defaults to 100.
 - `missing-value-label` (string, default '—'): Fallback for missing or unrepresentable values. Defaults to an em dash.
+- `no-data-label` (string, default 'No data'): Words for an unreported matrix coordinate. Defaults to No data.
 - `orientation` ("horizontal" | "vertical", default 'vertical'): Bar direction. Use horizontal for long category labels. Defaults to vertical.
 - `other-label` (string, default 'Other'): Label for combined categories. Defaults to Other.
 - `range-label` (string, default 'Range'): Histogram range column label.
@@ -123,7 +154,7 @@ Object.assign(chart, {
 - `stacked` (boolean, default false): Stack bar segments within a category. Defaults to false.
 - `target-label` (string, default 'Target'): Sankey destination column label.
 - `total-label` (string, default 'Total'): Combined stack value label. Defaults to Total.
-- `type` ("area" | "bar" | "combo" | "donut" | "funnel" | "histogram" | "line" | "radar" | "sankey" | "scatter", required): Plot form.
+- `type` ("area" | "bar" | "bar-list" | "combo" | "donut" | "funnel" | "heatmap" | "histogram" | "line" | "radar" | "sankey" | "scatter" | "tracker", required): Plot form.
 - `value-label` (string, default 'Value'): Sankey flow volume column label.
 - `view-data-label` (string, default 'View data'): Disclosed data action label. Defaults to View data.
 
@@ -172,6 +203,7 @@ None.
 - `--ki-button-xs-min-target`: dimension used by the button component for xs min target. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-chart-1`: Rust series. Default: `var(--ki-color-chart-1)`.
 - `--ki-chart-area-opacity`: Area fill opacity. Default: `var(--ki-data-graphic-area-opacity)`.
 - `--ki-chart-axis`: Baseline ink. Default: `var(--ki-outline-med-em)`.
 - `--ki-chart-bg`: Chart surface. Default: `var(--ki-card-bg)`.
@@ -185,8 +217,11 @@ None.
 - `--ki-chart-label`: Label ink. Default: `var(--ki-text-med-em)`.
 - `--ki-chart-label-gap`: Chart label gap. Default: `var(--ki-space-sm)`.
 - `--ki-chart-line-width`: Line and ring width. Default: `var(--ki-data-graphic-stroke)`.
+- `--ki-chart-neutral`: Neutral series. Default: `var(--ki-color-chart-neutral)`.
 - `--ki-chart-padding`: Card inset. Default: `var(--ki-space-5xl)`.
 - `--ki-chart-radius`: Chart corner. Default: `var(--ki-radius-component-xl)`.
+- `--ki-chart-ranked-radius`: Ranked row corner. Default: `var(--ki-button-sm-radius)`.
+- `--ki-chart-ranked-row-size`: Ranked row height. Default: `var(--ki-button-sm-height)`.
 - `--ki-chart-section-gap`: Chart section gap. Default: `var(--ki-space-xl)`.
 - `--ki-chart-swatch-radius`: Swatch corner. Default: `var(--ki-data-graphic-swatch-radius)`.
 - `--ki-chart-swatch-size`: Legend swatch size. Default: `var(--ki-data-graphic-dot)`.
@@ -197,6 +232,8 @@ None.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-link-fg`: Accent ink for primary links. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-link-underline-thickness-hover`: Underline thickness under a hover-capable pointer. Default: `var(--ki-typography-underline-thickness-hover)`.
 - `--ki-surface-tooltip-inverse`: Opaque background for an inverse tooltip. Pair with ki.text.tooltip-inverse. Default: onmars `light-dark(var(--ki-color-gray-900),var(--ki-color-gray-100))`, material3 `var(--ki-color-gray-900)`.
 - `--ki-table-bg`: Table frame and caption surface. Default: `var(--ki-surface-s0)`.
 - `--ki-table-border`: Frame and row dividers. Default: `var(--ki-outline-low-em)`.
