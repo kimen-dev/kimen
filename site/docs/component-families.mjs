@@ -134,6 +134,7 @@ export const componentFamilies = [
       'list-item',
       'markdown',
       'message',
+      'meter',
       'qr',
       'relative-time',
       'source',
