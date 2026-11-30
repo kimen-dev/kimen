@@ -56,6 +56,43 @@ const contentPolicy = (document: string): ReadonlyMap<string, readonly string[]>
 const digest = (text: string): string =>
   `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 
+const declaredTokens = (style: string): string[] =>
+  Array.from(
+    style.replaceAll(/\/\*[\s\S]*?\*\//gu, '').matchAll(/[{;]\s*(--_?ki-[a-z0-9-]+):/gu),
+    ([, name = '']) => name,
+  );
+
+const fullStyle = inlineElement(SURFACE_DOCUMENT, 'style');
+const fullTokens = new Set(declaredTokens(fullStyle));
+
+function expectTokenCoverage(document: string, components: readonly string[]): void {
+  const supplied = new Set(declaredTokens(inlineElement(document, 'style')));
+  // The actual script includes the compiled styles of internal children too.
+  const reads = Array.from(
+    inlineElement(document, 'script').matchAll(/var\(\s*(--_?ki-[a-z0-9-]+)(?=[\s,)])/gu),
+    ([, name = '']) => name,
+  );
+  expect([...new Set(reads)].filter((name) => fullTokens.has(name) && !supplied.has(name))).toEqual(
+    [],
+  );
+
+  // Spec 166's sheets also cover aliases and names built dynamically at runtime.
+  const sheets = [
+    'core.css',
+    'base.css',
+    'ki-skeleton.css',
+    ...components.filter((tag) => tag.startsWith('ki-')).map((tag) => `${tag}.css`),
+  ];
+  const required = new Set(
+    [...new Set(sheets)].flatMap((file) =>
+      declaredTokens(
+        readFileSync(new URL(`../../tokens/dist/css/${file}`, import.meta.url), 'utf8'),
+      ),
+    ),
+  );
+  expect(supplied).toEqual(required);
+}
+
 const spec = (root: unknown): unknown => ({ actions: [], root, version: 1 });
 
 const tableSpec = spec({
@@ -138,6 +175,16 @@ describe('a subset surface is a predeclared document of its own', () => {
     expect(bytes.length).toBeLessThanOrEqual(budget.raw);
     expect(gzipSync(bytes, { level: 9 }).length).toBeLessThanOrEqual(budget.gzip);
     expect(brotliCompressSync(bytes).length).toBeLessThanOrEqual(budget.brotli);
+  });
+
+  it.each(PROFILES)('embeds every token the «$name» document reads', ({ components, document }) => {
+    expectTokenCoverage(document, components);
+  });
+
+  it.each(PROFILES)('ships less inline CSS in «$name» than the full sheet', ({ document }) => {
+    expect(Buffer.byteLength(inlineElement(document, 'style'))).toBeLessThan(
+      Buffer.byteLength(fullStyle),
+    );
   });
 
   it.each(PROFILES)('S1 publishes the «$name» profile as a value, never as a type', (profile) => {
@@ -234,21 +281,32 @@ describe('a subset document renders only its subset', () => {
     expect(defineKimenSurface({ profile: DATA_PROFILE }).validate(tableSpec).ok).toBe(true);
   });
 
-  it('S7 refuses a component the subset carries only to draw another', () => {
-    // ki-pagination draws ki-icon-button; a subset that names the first
-    // carries the second's definition, never its name.
-    const components = resolveSubset(['ki-pagination']);
-    const pagination = defineKimenSurface({
-      profile: { components, document: '', icons: ['circle-check'], name: 'pagination' },
-    });
-    const iconButton = spec({ component: 'ki-icon-button', props: { label: 'Next page' } });
+  it(
+    'S7 refuses a component the subset carries only to draw another',
+    async () => {
+      // ki-pagination draws ki-icon-button; a subset that names the first
+      // carries the second's definition, never its name.
+      const {
+        components,
+        html: document,
+        icons,
+      } = await generateSurfaceDocument({
+        subset: ['ki-pagination'],
+      });
+      const pagination = defineKimenSurface({
+        profile: { components, document, icons, name: 'pagination' },
+      });
+      const iconButton = spec({ component: 'ki-icon-button', props: { label: 'Next page' } });
 
-    expect(components).not.toContain('ki-icon-button');
-    expect(defineKimenSurface().validate(iconButton).ok).toBe(true);
-    expect(pagination.validate(iconButton).diagnostics).toContainEqual(
-      expect.objectContaining({ rule: 'unknown-component', value: 'ki-icon-button' }),
-    );
-  });
+      expect(components).not.toContain('ki-icon-button');
+      expect(defineKimenSurface().validate(iconButton).ok).toBe(true);
+      expect(pagination.validate(iconButton).diagnostics).toContainEqual(
+        expect.objectContaining({ rule: 'unknown-component', value: 'ki-icon-button' }),
+      );
+      expectTokenCoverage(document, components);
+    },
+    CPU_BOUND_TIMEOUT_MS,
+  );
 
   it.each([
     { subset: ['acme-chart'], named: '"acme-chart" is not in the catalog' },

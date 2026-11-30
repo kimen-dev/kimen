@@ -182,7 +182,11 @@ function computedStyles(view: Window, root: Element): string[] {
   const lines: string[] = [];
   const visit = (element: Element, path: string): void => {
     const style = view.getComputedStyle(element);
-    const properties = Array.from({ length: style.length }, (_, index) => style.item(index));
+    // Compare what the elements paint. Engines can also enumerate inherited
+    // custom properties, which include tokens for unrelated components in full.
+    const properties = Array.from({ length: style.length }, (_, index) => style.item(index)).filter(
+      (property) => !property.startsWith('--'),
+    );
     lines.push(
       `${path} ${properties
         .sort()
@@ -330,9 +334,14 @@ describe('the server’s verdict on glyphs is the document’s', () => {
 });
 
 describe('a subset changes the weight of the document, not how it looks', () => {
-  it.each(['light', 'dark'] as const)(
-    'S12 paints a form card with the same computed styles as the full document (%s)',
-    async (theme) => {
+  it.each([
+    ['light', false],
+    ['dark', false],
+    ['light', true],
+    ['dark', true],
+  ] as const)(
+    'S12 paints a form card like the full document (scheme %s, more contrast %s)',
+    async (theme, moreContrast) => {
       // The card's entrance animation would be read at a different moment in
       // each frame; without motion both settle on their final styles.
       await browserCommands.emulateReducedMotion('reduce');
@@ -340,6 +349,11 @@ describe('a subset changes the weight of the document, not how it looks', () => 
         await parkPointer();
         const form = await embed(FORM_PROFILE.document, theme);
         const full = await embed(SURFACE_DOCUMENT, theme);
+        if (moreContrast) {
+          for (const { view } of [form, full]) {
+            view.document.documentElement.setAttribute('data-ki-contrast', 'more');
+          }
+        }
 
         await deliver(form, formSpec);
         await deliver(full, formSpec);
