@@ -10,7 +10,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
 import { MODES, modeValueName } from '../../packages/tokens/scripts/theme-stylesheet.mjs';
+import { readBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { buildPublicStylesheetSurface } from '../lib/css-token-surface.mjs';
 
 const root = new URL('../../', import.meta.url);

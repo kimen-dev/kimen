@@ -43,6 +43,8 @@ import {
 } from './chart-props.js';
 import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
+import { isFile } from './generated/file-tree-input.js';
+import { artifactPreviewUrl } from './generated/url-scheme.js';
 import {
   belowCellViolation,
   contentModelViolation,
@@ -558,10 +560,15 @@ function checkUrl(
   path: string,
   context: CheckContext,
 ): void {
-  if (typeof value !== 'string' || !isUrlProp(name, constraint)) {
+  const artifactSrc = component === 'ki-artifact' && name === 'src';
+  if (typeof value !== 'string' || (!artifactSrc && !isUrlProp(name, constraint))) {
     return;
   }
-  const violation = urlViolation(value, context.allowedUrlOrigins);
+  const violation =
+    urlViolation(value, context.allowedUrlOrigins) ??
+    (artifactSrc && artifactPreviewUrl(value) === undefined
+      ? { code: 'url-scheme' as const, reason: 'must be an absolute HTTPS URL without credentials' }
+      : null);
   if (violation !== null) {
     context.issues.push({
       code: violation.code,
@@ -570,6 +577,29 @@ function checkUrl(
       value,
     });
   }
+}
+
+function checkSerializedViewerInput(
+  component: string,
+  name: string,
+  value: string,
+  path: string,
+  issues: ValidationIssue[],
+): void {
+  const json = component === 'ki-json-viewer' && name === 'json';
+  const files = component === 'ki-file-tree' && name === 'files-json';
+  if (!json && !files) return;
+  try {
+    const data: unknown = JSON.parse(value);
+    if (json || (Array.isArray(data) && data.every(isFile))) return;
+  } catch {
+    // Invalid JSON and invalid file records both reject the prop.
+  }
+  issues.push({
+    code: 'invalid-prop-type',
+    message: `${component} prop "${name}" expects ${json ? 'serialized JSON' : 'a serialized array of valid file records'}`,
+    path,
+  });
 }
 
 export function acceptsNumberOrString(value: unknown): value is number | string {
@@ -630,6 +660,8 @@ function checkProp(
         });
         return;
       }
+      if (typeof value === 'string')
+        checkSerializedViewerInput(component, name, value, path, issues);
       const range = typeof value === 'number' ? rangeViolation(value, constraint) : null;
       if (range !== null) {
         issues.push({

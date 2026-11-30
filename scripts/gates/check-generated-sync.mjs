@@ -29,6 +29,7 @@ const catalog = Object.freeze([
   'packages/catalog/src/generated/catalog-structure.ts',
   'packages/catalog/src/generated/catalog.ts',
   'packages/catalog/src/generated/chart-contract.ts',
+  'packages/catalog/src/generated/file-tree-input.ts',
   'packages/catalog/src/generated/url-scheme.ts',
 ]);
 

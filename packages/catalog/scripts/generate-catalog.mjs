@@ -611,6 +611,7 @@ if (
   for (const source of [
     'packages/elements/src/utils/url-scheme.ts',
     'packages/elements/src/components/ki-chart/chart-contract.ts',
+    'packages/elements/src/utils/file-tree-input.ts',
   ]) {
     writeFileSync(
       join(outputDir, source.split('/').at(-1)),

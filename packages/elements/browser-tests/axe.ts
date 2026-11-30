@@ -211,6 +211,20 @@ function hasVerifiedKeycapContrast(glyph: HTMLElement | undefined): boolean {
   return ink !== undefined && ink.ratio >= ink.required;
 }
 
+function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
+  if (!(frame instanceof HTMLIFrameElement)) return false;
+  const root = frame.getRootNode();
+  // Axe can audit the frame element, while the empty sandbox makes its
+  // document opaque to the parent. Artifact S3 and S7 pin this boundary.
+  return (
+    root instanceof ShadowRoot &&
+    root.host.localName === 'ki-artifact' &&
+    frame.closest('[part="body"]') !== null &&
+    frame.getAttribute('sandbox') === '' &&
+    frame.title.trim().length > 0
+  );
+}
+
 function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
@@ -228,7 +242,8 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
             hasVerifiedChartTextContrast(node.element)) ||
-          (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element));
+          (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
+          (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
       }),
     ),

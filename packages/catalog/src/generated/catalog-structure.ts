@@ -155,6 +155,43 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-artifact": {
+      "description": "",
+      "events": {
+        "ki-copy": "",
+        "ki-download": "",
+        "ki-open": "",
+        "ki-version-change": ""
+      },
+      "props": {
+        "code-label": {"type":"string","description":"","default":"Code"},
+        "copied-label": {"type":"string","description":"","default":"Copied"},
+        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy"},
+        "copy-label": {"type":"string","description":"","default":"Copy code"},
+        "download-label": {"type":"string","description":"","default":"Download"},
+        "empty-label": {"type":"string","description":"","default":"No content available"},
+        "heading": {"type":"string","description":"","default":"","required":true},
+        "kind": {"type":"string","description":"","default":""},
+        "label": {"type":"string","description":"","default":"Artifact"},
+        "next-label": {"type":"string","description":"","default":"Next version"},
+        "open-label": {"type":"string","description":"","default":"Open in a panel"},
+        "preview-label": {"type":"string","description":"","default":"Preview"},
+        "previous-label": {"type":"string","description":"","default":"Previous version"},
+        "src": {"type":"string","description":"","format":"url"},
+        "srcdoc": {"type":"string","description":"","format":"text"},
+        "version": {"type":"number","description":"","default":1},
+        "version-label": {"type":"string","description":"","default":"Version {version} of {versions}"},
+        "versions": {"type":"number","description":"","default":1},
+        "view": {"type":"enum","values":["code","preview"],"description":"","default":"preview"},
+        "view-label": {"type":"string","description":"","default":"Show"}
+      },
+      "slots": {
+        "preview": ""
+      },
+      "tag": "ki-artifact",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-audio": {
       "description": "",
       "events": {
@@ -559,50 +596,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-command": {
-      "description": "",
-      "events": {},
-      "props": {
-        "group": {"type":"string","description":"","default":""},
-        "icon-name": {"type":"string","description":"","default":""},
-        "shortcut": {"type":"string","description":"","default":""},
-        "value": {"type":"string","description":"","default":"","required":true}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-command",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-command-palette": {
-      "description": "",
-      "activationEvent": "ki-command",
-      "events": {
-        "ki-command": ""
-      },
-      "props": {
-        "close-label": {"type":"string","description":"","default":"Close"},
-        "empty-label": {"type":"string","description":"","default":"No commands match."},
-        "escape-label": {"type":"string","description":"","default":"Esc"},
-        "heading": {"type":"string","description":"","default":"Command palette"},
-        "move-label": {"type":"string","description":"","default":"Move"},
-        "open": {"type":"boolean","description":"","default":false},
-        "placeholder": {"type":"string","description":"","default":"Type a command or search…"},
-        "recent-label": {"type":"string","description":"","default":"Recent"},
-        "results-label": {"type":"string","description":"","default":"Commands"},
-        "run-label": {"type":"string","description":"","default":"Run"},
-        "search-label": {"type":"string","description":"","default":"Command"},
-        "shortcut": {"type":"string","description":"","default":"Mod+K"},
-        "value": {"type":"string","description":"","default":""}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-command-palette",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-confirmation": {
       "description": "",
       "events": {
@@ -758,6 +751,44 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-diff": {
+      "description": "",
+      "events": {
+        "ki-accept": "",
+        "ki-reject": ""
+      },
+      "props": {
+        "accept-label": {"type":"string","description":"","default":"Accept"},
+        "actions": {"type":"boolean","description":"","default":false},
+        "added-label": {"type":"string","description":"","default":"Added"},
+        "change-label": {"type":"string","description":"","default":"Change"},
+        "empty-label": {"type":"string","description":"","default":"No lines"},
+        "filename": {"type":"string","description":""},
+        "hide-context-label": {"type":"string","description":"","default":"Hide unchanged lines"},
+        "invalid-patch-label": {"type":"string","description":"","default":"Invalid unified patch"},
+        "label": {"type":"string","description":"","default":"Changes"},
+        "layout": {"type":"enum","values":["split","unified"],"description":"","default":"unified"},
+        "layout-label": {"type":"string","description":"","default":"Layout"},
+        "more-label": {"type":"string","description":"","default":"Show more"},
+        "new": {"type":"string","description":"","default":""},
+        "new-line-label": {"type":"string","description":"","default":"New line"},
+        "old": {"type":"string","description":"","default":""},
+        "old-line-label": {"type":"string","description":"","default":"Old line"},
+        "patch": {"type":"string","description":""},
+        "previous-label": {"type":"string","description":"","default":"Previous rows"},
+        "reject-label": {"type":"string","description":"","default":"Reject"},
+        "removed-label": {"type":"string","description":"","default":"Removed"},
+        "show-context-label": {"type":"string","description":"","default":"Show unchanged lines"},
+        "source-label": {"type":"string","description":"","default":"Source"},
+        "split-label": {"type":"string","description":"","default":"Split"},
+        "unified-label": {"type":"string","description":"","default":"Unified"},
+        "unresolved-label": {"type":"string","description":"","default":"Unresolved lines"}
+      },
+      "slots": {},
+      "tag": "ki-diff",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-divider": {
       "description": "",
       "events": {},
@@ -887,6 +918,33 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-feature-icon",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-file-tree": {
+      "description": "",
+      "events": {
+        "ki-select": ""
+      },
+      "props": {
+        "added-label": {"type":"string","description":"","default":"Added"},
+        "added-marker-label": {"type":"string","description":"","default":"A"},
+        "deleted-label": {"type":"string","description":"","default":"Deleted"},
+        "deleted-marker-label": {"type":"string","description":"","default":"D"},
+        "empty-label": {"type":"string","description":"","default":"No files"},
+        "empty-preview-label": {"type":"string","description":"","default":"No preview available"},
+        "files-json": {"type":"string","description":"","default":"[]","required":true},
+        "label": {"type":"string","description":"","default":"Project files"},
+        "modified-label": {"type":"string","description":"","default":"Modified"},
+        "modified-marker-label": {"type":"string","description":"","default":"M"},
+        "preview": {"type":"boolean","description":"","default":false},
+        "preview-label": {"type":"string","description":"","default":"Preview"},
+        "selected": {"type":"string","description":"","default":""}
+      },
+      "slots": {
+        "preview": ""
+      },
+      "tag": "ki-file-tree",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1087,6 +1145,27 @@ export const catalogStructure: Catalog = {
         "start": ""
       },
       "tag": "ki-input",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-json-viewer": {
+      "description": "",
+      "events": {},
+      "props": {
+        "copied-label": {"type":"string","description":"","default":"Copied"},
+        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy"},
+        "copy-label": {"type":"string","description":"","default":"Copy value"},
+        "copy-path-label": {"type":"string","description":"","default":"Copy path"},
+        "copyable": {"type":"boolean","description":"","default":true},
+        "expand": {"type":"number","description":"","default":1},
+        "invalid-label": {"type":"string","description":"","default":"No valid JSON"},
+        "json": {"type":"string","description":"","required":true},
+        "label": {"type":"string","description":"","default":"JSON"},
+        "more-label": {"type":"string","description":"","default":"Show more"},
+        "root-label": {"type":"string","description":"","default":"Root"}
+      },
+      "slots": {},
+      "tag": "ki-json-viewer",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1291,58 +1370,6 @@ export const catalogStructure: Catalog = {
         "icon": ""
       },
       "tag": "ki-note",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-notification": {
-      "description": "",
-      "events": {},
-      "props": {
-        "action-label": {"type":"string","description":"","default":""},
-        "actor": {"type":"string","description":"","default":""},
-        "group": {"type":"string","description":"","default":""},
-        "heading": {"type":"string","description":"","default":"","required":true},
-        "icon-name": {"type":"string","description":"","default":""},
-        "mention": {"type":"boolean","description":"","default":false},
-        "read": {"type":"boolean","description":"","default":false},
-        "time": {"type":"string","description":"","default":""},
-        "value": {"type":"string","description":"","default":"","required":true}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-notification",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-notification-center": {
-      "description": "",
-      "activationEvent": "ki-select",
-      "events": {
-        "ki-select": ""
-      },
-      "props": {
-        "all-label": {"type":"string","description":"","default":"All"},
-        "empty-label": {"type":"string","description":"","default":"No notifications."},
-        "filter": {"type":"enum","values":["all","mentions","unread"],"description":"","default":"all"},
-        "filter-label": {"type":"string","description":"","default":"Show notifications"},
-        "for": {"type":"string","description":"","format":"idref"},
-        "heading": {"type":"string","description":"","default":"Notifications"},
-        "mark-all-label": {"type":"string","description":"","default":"Mark all as read"},
-        "marked-label": {"type":"string","description":"","default":"Notifications marked as read: {count}."},
-        "mentions-label": {"type":"string","description":"","default":"Mentions"},
-        "open": {"type":"boolean","description":"","default":false},
-        "settings-label": {"type":"string","description":"","default":""},
-        "trigger-label": {"type":"string","description":"","default":"{heading}, {count} unread"},
-        "unread-filter-label": {"type":"string","description":"","default":"Unread · {count}"},
-        "unread-label": {"type":"string","description":"","default":"{title}, unread"},
-        "value": {"type":"string","description":"","default":""},
-        "view-all-label": {"type":"string","description":"","default":""}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-notification-center",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -2084,6 +2111,31 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-terminal": {
+      "description": "",
+      "events": {},
+      "props": {
+        "command": {"type":"string","description":"","default":"","required":true},
+        "copied-label": {"type":"string","description":"","default":"Copied"},
+        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy"},
+        "copy-label": {"type":"string","description":"","default":"Copy command"},
+        "duration": {"type":"number","description":""},
+        "error-label": {"type":"string","description":"","default":"Failed"},
+        "exit-code": {"type":"number","description":""},
+        "exit-label": {"type":"string","description":"","default":"Exit"},
+        "label": {"type":"string","description":"","default":"Terminal"},
+        "output": {"type":"string","description":"","default":""},
+        "output-label": {"type":"string","description":"","default":"Output"},
+        "running-label": {"type":"string","description":"","default":"Running"},
+        "seconds-label": {"type":"string","description":"","default":"s"},
+        "status": {"type":"enum","values":["error","running","success"],"description":"","default":"running"},
+        "success-label": {"type":"string","description":"","default":"Succeeded"}
+      },
+      "slots": {},
+      "tag": "ki-terminal",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-textarea": {
       "description": "",
       "events": {
@@ -2308,45 +2360,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-tour": {
-      "description": "",
-      "activationEvent": "ki-tour-end",
-      "events": {
-        "ki-step-change": "",
-        "ki-tour-end": ""
-      },
-      "props": {
-        "back-label": {"type":"string","description":"","default":"Back"},
-        "current": {"type":"number","description":"","default":0},
-        "finish-label": {"type":"string","description":"","default":"Finish"},
-        "indicator-label": {"type":"string","description":"","default":"Tour progress"},
-        "next-label": {"type":"string","description":"","default":"Next"},
-        "open": {"type":"boolean","description":"","default":false},
-        "progress-label": {"type":"string","description":"","default":"Step {step} of {total}"},
-        "skip-label": {"type":"string","description":"","default":"Skip tour"},
-        "value": {"type":"string","description":"","default":""}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-tour",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-tour-step": {
-      "description": "",
-      "events": {},
-      "props": {
-        "for": {"type":"string","description":"","default":"","required":true,"format":"idref"},
-        "heading": {"type":"string","description":"","default":"","required":true}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-tour-step",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-tree": {
       "description": "",
       "events": {
@@ -2383,36 +2396,6 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-tree-item",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-user-menu": {
-      "description": "",
-      "activationEvent": "ki-select",
-      "events": {
-        "ki-select": ""
-      },
-      "props": {
-        "avatar-initials": {"type":"string","description":""},
-        "avatar-src": {"type":"string","description":"","format":"url"},
-        "dark-label": {"type":"string","description":"","default":"Dark"},
-        "email": {"type":"string","description":"","default":""},
-        "light-label": {"type":"string","description":"","default":"Light"},
-        "menu-label": {"type":"string","description":"","default":"Account"},
-        "name": {"type":"string","description":"","default":"","required":true},
-        "open": {"type":"boolean","description":"","default":false},
-        "sign-out-label": {"type":"string","description":"","default":"Sign out"},
-        "system-label": {"type":"string","description":"","default":"System"},
-        "theme": {"type":"enum","values":["dark","light","system"],"description":""},
-        "theme-label": {"type":"string","description":"","default":"Theme"},
-        "trigger-label": {"type":"string","description":"","default":"Account: {name}"},
-        "value": {"type":"string","description":"","default":""},
-        "workspace": {"type":"string","description":"","default":""}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-user-menu",
       "whenNotToUse": "",
       "whenToUse": ""
     },

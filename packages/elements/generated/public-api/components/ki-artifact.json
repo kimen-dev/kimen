@@ -1,0 +1,606 @@
+{
+  "component": {
+    "attributes": {
+      "code-label": {
+        "default": "'Code'",
+        "deprecatedSince": null,
+        "description": "Label of the source option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copied-label": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Clipboard success announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-error-label": {
+        "default": "\"Couldn't copy\"",
+        "deprecatedSince": null,
+        "description": "Clipboard failure announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-label": {
+        "default": "'Copy code'",
+        "deprecatedSince": null,
+        "description": "Name of the clipboard control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "download-label": {
+        "default": "'Download'",
+        "deprecatedSince": null,
+        "description": "Name of the download control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No content available'",
+        "deprecatedSince": null,
+        "description": "Message when the selected pane has no supplied content.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Artifact title displayed in the header and used to name the region.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "kind": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Artifact'",
+        "deprecatedSince": null,
+        "description": "Localized name when the artifact has no heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "next-label": {
+        "default": "'Next version'",
+        "deprecatedSince": null,
+        "description": "Name of the next revision control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open-label": {
+        "default": "'Open in a panel'",
+        "deprecatedSince": null,
+        "description": "Name of the open control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "preview-label": {
+        "default": "'Preview'",
+        "deprecatedSince": null,
+        "description": "Label of the preview option and prefix of the iframe title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previous-label": {
+        "default": "'Previous version'",
+        "deprecatedSince": null,
+        "description": "Name of the previous revision control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "src": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "srcdoc": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "version": {
+        "default": "1",
+        "deprecatedSince": null,
+        "description": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "version-label": {
+        "default": "'Version {version} of {versions}'",
+        "deprecatedSince": null,
+        "description": "Revision announcement template. Use {version} and {versions} for the numbers.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "versions": {
+        "default": "1",
+        "deprecatedSince": null,
+        "description": "Number of available revisions.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "view": {
+        "default": "'preview'",
+        "deprecatedSince": null,
+        "description": "Pane currently visible.",
+        "replacement": null,
+        "required": false,
+        "type": "\"code\" | \"preview\""
+      },
+      "view-label": {
+        "default": "'Show'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the view selector.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-artifact-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Artifact surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-artifact-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Artifact text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-header-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for header padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px card corner radius. Increase it for larger cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Solid backing for the header and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-comment": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting syntax ink for comments.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default source ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact text size for caption and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the figure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-max-block-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maximum popup height, bounded by the viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-base": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Deprecated alias kept for pre-Fase-1 consumers; use ki.surface.s0.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Frame a versioned artifact with preview, original source and host actions.",
+    "events": {
+      "ki-copy": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emitted after source is copied successfully.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiArtifactAction & { value: string }>"
+      },
+      "ki-download": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emitted when the reader requests a download of the selected revision.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiArtifactAction>"
+      },
+      "ki-open": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Emitted when the reader requests opening the selected revision elsewhere.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiArtifactAction>"
+      },
+      "ki-version-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests a revision. Supply its updated content and set version to commit it.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiArtifactAction>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The preview or code pane.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The outer artifact surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "header": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Type, title, version and controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "codeLabel": {
+        "default": "'Code'",
+        "deprecatedSince": null,
+        "description": "Label of the source option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copiedLabel": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Clipboard success announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyErrorLabel": {
+        "default": "\"Couldn't copy\"",
+        "deprecatedSince": null,
+        "description": "Clipboard failure announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyLabel": {
+        "default": "'Copy code'",
+        "deprecatedSince": null,
+        "description": "Name of the clipboard control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "downloadLabel": {
+        "default": "'Download'",
+        "deprecatedSince": null,
+        "description": "Name of the download control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No content available'",
+        "deprecatedSince": null,
+        "description": "Message when the selected pane has no supplied content.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Artifact title displayed in the header and used to name the region.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "kind": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Artifact'",
+        "deprecatedSince": null,
+        "description": "Localized name when the artifact has no heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "nextLabel": {
+        "default": "'Next version'",
+        "deprecatedSince": null,
+        "description": "Name of the next revision control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "openLabel": {
+        "default": "'Open in a panel'",
+        "deprecatedSince": null,
+        "description": "Name of the open control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previewLabel": {
+        "default": "'Preview'",
+        "deprecatedSince": null,
+        "description": "Label of the preview option and prefix of the iframe title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previousLabel": {
+        "default": "'Previous version'",
+        "deprecatedSince": null,
+        "description": "Name of the previous revision control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "src": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "srcdoc": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "version": {
+        "default": "1",
+        "deprecatedSince": null,
+        "description": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "versionLabel": {
+        "default": "'Version {version} of {versions}'",
+        "deprecatedSince": null,
+        "description": "Revision announcement template. Use {version} and {versions} for the numbers.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "versions": {
+        "default": "1",
+        "deprecatedSince": null,
+        "description": "Number of available revisions.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "view": {
+        "default": "'preview'",
+        "deprecatedSince": null,
+        "description": "Pane currently visible.",
+        "replacement": null,
+        "required": false,
+        "type": "\"code\" | \"preview\""
+      },
+      "viewLabel": {
+        "default": "'Show'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the view selector.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "preview": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application-authored preview content used in place of the iframe.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-artifact.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-artifact.d.ts",
+    "symbols": {
+      "KiArtifact": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiArtifact extends Components.KiArtifact, HTMLElement {\n}\nexport const KiArtifact: {\n    prototype: KiArtifact;\n    new (): KiArtifact;\n};"
+      },
+      "KiArtifactAction": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiArtifactAction {\n    heading: string;\n    kind: string;\n    version: number;\n}"
+      },
+      "KiArtifactView": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiArtifactView = 'preview' | 'code';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-artifact.js"
+  }
+}

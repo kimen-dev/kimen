@@ -1,0 +1,13 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-terminal" />
+
+# ki-terminal
+
+Set `output` to multiline text in HTML or update the JavaScript `lines` array as output arrives. ANSI foreground colors map to the theme. The output is a named, keyboard-focusable region. Completion announces the exit status while the reader can inspect the transcript at their own pace. The copy button copies the command. Specify duration in milliseconds.
+
+```html
+<ki-terminal command="npm run build" status="success" exit-code="0" duration="8400" output="Compiling&#10;Built the application."></ki-terminal>
+```
+
+Use `--ki-terminal-bg` and `--ki-terminal-fg` to theme the viewer surface and text.

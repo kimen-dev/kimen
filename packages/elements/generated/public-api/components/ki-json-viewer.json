@@ -1,0 +1,448 @@
+{
+  "component": {
+    "attributes": {
+      "copied-label": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Clipboard success announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-error-label": {
+        "default": "\"Couldn't copy\"",
+        "deprecatedSince": null,
+        "description": "Clipboard failure announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-label": {
+        "default": "'Copy value'",
+        "deprecatedSince": null,
+        "description": "Name for the whole-value and per-member copy controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-path-label": {
+        "default": "'Copy path'",
+        "deprecatedSince": null,
+        "description": "Name for the JSON Pointer copy controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyable": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Offer whole-value and per-member clipboard controls.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "expand": {
+        "default": "1",
+        "deprecatedSince": null,
+        "description": "Initially expanded levels, starting at the root.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "invalid-label": {
+        "default": "'No valid JSON'",
+        "deprecatedSince": null,
+        "description": "Message for invalid or missing JSON.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "json": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Serialized JSON input. Authored HTML may alternatively contain script[type=\"application/json\"].",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "label": {
+        "default": "'JSON'",
+        "deprecatedSince": null,
+        "description": "Visible header and accessible viewer name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "more-label": {
+        "default": "'Show more'",
+        "deprecatedSince": null,
+        "description": "Label for progressive disclosure of a large value.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "root-label": {
+        "default": "'Root'",
+        "deprecatedSince": null,
+        "description": "Name for the root disclosure.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Icon size at size xs (14px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-comment": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting syntax ink for comments.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typeface for source and line numbers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact text size for caption and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-keyword": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Syntax ink for keywords.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line box height for caption and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-number": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Syntax ink for numbers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset of the source and leading caption edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the figure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-string": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Syntax ink for strings.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-json-viewer-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Viewer surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-json-viewer-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Viewer text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Inspect a JSON value with foldable branches, syntax colors and clipboard controls.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The viewer surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "header": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Title and whole-value copy control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "row": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A value and its disclosure and clipboard controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "copiedLabel": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Clipboard success announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyErrorLabel": {
+        "default": "\"Couldn't copy\"",
+        "deprecatedSince": null,
+        "description": "Clipboard failure announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyLabel": {
+        "default": "'Copy value'",
+        "deprecatedSince": null,
+        "description": "Name for the whole-value and per-member copy controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyPathLabel": {
+        "default": "'Copy path'",
+        "deprecatedSince": null,
+        "description": "Name for the JSON Pointer copy controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyable": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Offer whole-value and per-member clipboard controls.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "expand": {
+        "default": "1",
+        "deprecatedSince": null,
+        "description": "Initially expanded levels, starting at the root.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "invalidLabel": {
+        "default": "'No valid JSON'",
+        "deprecatedSince": null,
+        "description": "Message for invalid or missing JSON.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "json": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Serialized JSON input. Authored HTML may alternatively contain script[type=\"application/json\"].",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "label": {
+        "default": "'JSON'",
+        "deprecatedSince": null,
+        "description": "Visible header and accessible viewer name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moreLabel": {
+        "default": "'Show more'",
+        "deprecatedSince": null,
+        "description": "Label for progressive disclosure of a large value.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rootLabel": {
+        "default": "'Root'",
+        "deprecatedSince": null,
+        "description": "Name for the root disclosure.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A JSON value provided in JavaScript. Takes precedence over serialized input.",
+        "replacement": null,
+        "required": false,
+        "type": "unknown"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-json-viewer.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-json-viewer.d.ts",
+    "symbols": {
+      "KiJsonViewer": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiJsonViewer extends Components.KiJsonViewer, HTMLElement {\n}\nexport const KiJsonViewer: {\n    prototype: KiJsonViewer;\n    new (): KiJsonViewer;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-json-viewer.js"
+  }
+}

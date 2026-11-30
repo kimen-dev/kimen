@@ -18,6 +18,7 @@ const GENERATED = [
   'catalog-structure.ts',
   'catalog.ts',
   'chart-contract.ts',
+  'file-tree-input.ts',
   'url-scheme.ts',
 ];
 
@@ -38,6 +39,7 @@ test('S9 a hand-edited committed catalog artifact fails the catalog sync gate', 
     'packages/catalog/src/generated/catalog-structure.ts',
     'packages/catalog/src/generated/catalog.ts',
     'packages/catalog/src/generated/chart-contract.ts',
+    'packages/catalog/src/generated/file-tree-input.ts',
     'packages/catalog/src/generated/url-scheme.ts',
   ]);
 
@@ -78,6 +80,7 @@ test('S10 catalog regeneration from checkouts at different paths is byte-identic
       'packages/elements/scripts/component-metadata.mjs',
       'packages/elements/src/utils/url-scheme.ts',
       'packages/elements/src/components/ki-chart/chart-contract.ts',
+      'packages/elements/src/utils/file-tree-input.ts',
       'packages/elements/generated/custom-elements.json',
       'packages/elements/package.json',
       'packages/catalog/scripts/generate-catalog.mjs',

@@ -239,6 +239,43 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-artifact',
+    type: 'ki-copy',
+    flags: notice,
+    trigger: async () => {
+      stubClipboard(() => Promise.resolve());
+      await mount('<ki-artifact view="code" srcdoc="Source"></ki-artifact>');
+      await button('Copy code').click();
+    },
+  },
+  {
+    tag: 'ki-artifact',
+    type: 'ki-download',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-artifact></ki-artifact>');
+      await button('Download').click();
+    },
+  },
+  {
+    tag: 'ki-artifact',
+    type: 'ki-open',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-artifact></ki-artifact>');
+      await button('Open in a panel').click();
+    },
+  },
+  {
+    tag: 'ki-artifact',
+    type: 'ki-version-change',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-artifact versions="2"></ki-artifact>');
+      await button('Next version').click();
+    },
+  },
+  {
     tag: 'ki-audio',
     type: 'play',
     flags: notice,
@@ -552,6 +589,24 @@ const emitters: readonly EventCase[] = [
   },
   {
     // A programmatic dismissal reports after close, even in fullscreen.
+    tag: 'ki-diff',
+    type: 'ki-accept',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-diff old="before" new="after" actions></ki-diff>');
+      await button('Accept').click();
+    },
+  },
+  {
+    tag: 'ki-diff',
+    type: 'ki-reject',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-diff old="before" new="after" actions></ki-diff>');
+      await button('Reject').click();
+    },
+  },
+  {
     tag: 'ki-dialog',
     type: 'ki-close',
     flags: cancelableNotice,
@@ -616,6 +671,15 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       await openFabMenu();
       await page.getByRole('menuitem', { name: 'New message' }).click();
+    },
+  },
+  {
+    tag: 'ki-file-tree',
+    type: 'ki-select',
+    flags: notice,
+    trigger: async () => {
+      await mount(`<ki-file-tree files-json='[{"path":"README.md"}]'></ki-file-tree>`);
+      await page.getByRole('treeitem', { name: 'README.md', exact: true }).click();
     },
   },
   {

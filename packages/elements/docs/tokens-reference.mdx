@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2667
+The value tables list 571 semantic and 2663
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -985,6 +985,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-reduced-transparency-alert-neutral-icon-bg` | `#ffffff` | --ki-alert-neutral-icon-bg under reduced transparency: an opaque frame of the same tone. |
 | `--ki-reduced-transparency-alert-shell-bg` | `#f9f7f4` | --ki-alert-shell-bg under reduced transparency: the opaque surface it reads as over the page. |
 
+### `ki-artifact`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-artifact-bg` | `#ffffff` | Artifact surface. |
+| `--ki-artifact-fg` | `#181613` | Artifact text. |
+
 ### `ki-audio`
 
 | Token | Value (onmars light) | Description |
@@ -1724,20 +1731,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-combobox-tag-bg` | `#f3f0eb` | Fill for the selected tag. |
 | `--ki-combobox-tag-fg` | `#181613` | Text on the selected tag. |
 
-### `ki-command-palette`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-command-palette-key-bg` | `#f3f0eb` | Keycap fill. |
-| `--ki-command-palette-key-fg` | `#5e5953` | Keycap text. |
-| `--ki-command-palette-option-selected-bg` | `#ffebe5` | Active result fill. |
-| `--ki-command-palette-option-selected-fg` | `#9a3715` | Active result text. |
-| `--ki-command-palette-panel-bg` | `#f9f7f4` | Modal surface. |
-| `--ki-command-palette-panel-fg` | `#181613` | Modal text. |
-| `--ki-command-palette-panel-width` | `32rem` | Modal width. |
-| `--ki-command-palette-results-max-size` | `20rem` | Results height limit. |
-| `--ki-command-palette-search-height` | `3.5rem` | Search row height. |
-
 ### `ki-confirmation`
 
 | Token | Value (onmars light) | Description |
@@ -1912,6 +1905,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-dialog-padding` | `1.5rem` | dimension used by the dialog component for the room it keeps from the viewport edges when its width or height is clamped. Each section pads itself (heading, body and footer padding tokens). |
 | `--ki-dialog-radius` | `18px` | Dialog corner radius (20px). Increase it for larger dialogs. |
 | `--ki-dialog-shadow` | `0 4px 12px 0 rgba(24, 22, 19, 0.07), 0 20px 44px 0 rgba(24, 22, 19, 0.12), 0 18px 40px 0 transparent` | Shadow for the raised dialog. Material 3 uses its level 3 elevation. |
+
+### `ki-diff`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-contrast-more-diff-divider-color` | `rgba(0, 0, 0, 0.48)` | Split separator under more contrast. |
+| `--ki-diff-added-success-bg` | `#e4f4ea` | Added line surface. |
+| `--ki-diff-added-success-fg` | `#181613` | Added line text. |
+| `--ki-diff-bg` | `#f9f7f4` | Diff surface. |
+| `--ki-diff-divider-color` | `rgba(24, 22, 19, 0.1)` | Split column separator. |
+| `--ki-diff-fg` | `#181613` | Diff text. |
+| `--ki-diff-removed-danger-bg` | `#ffebeb` | Removed line surface. |
+| `--ki-diff-removed-danger-fg` | `#181613` | Removed line text. |
 
 ### `ki-divider`
 
@@ -2126,6 +2132,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-feature-icon-xl-size` | `4rem` | Edge length of an extra-large feature icon tile. |
 | `--ki-feature-icon-xs-radius` | `6px` | Corner radius of an extra-small square feature icon tile. |
 | `--ki-feature-icon-xs-size` | `1.5rem` | Edge length of an extra-small feature icon tile. |
+
+### `ki-file-tree`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-file-tree-bg` | `#ffffff` | File browser surface. |
+| `--ki-file-tree-fg` | `#181613` | File browser text. |
 
 ### `ki-file-upload`
 
@@ -2375,6 +2388,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-xs-padding-inline` | `0.375rem` | Inline padding at size xs (6px). |
 | `--ki-input-xs-radius` | `6px` | Radius at size xs. |
 | `--ki-input-xs-text-padding-inline` | `0.125rem` | 2px inset between the xs field text and its adornments. The medium size uses the field gap token. |
+
+### `ki-json-viewer`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-json-viewer-bg` | `#f9f7f4` | Viewer surface. |
+| `--ki-json-viewer-fg` | `#181613` | Viewer text. |
 
 ### `ki-layout`
 
@@ -2626,15 +2646,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-note-warning-bg` | `#fcf0dc` | Background of a warning note. |
 | `--ki-note-warning-fg` | `#181613` | Text ink of a warning note. |
 | `--ki-note-warning-icon` | `#945b05` | Decorative icon ink of a warning note. |
-
-### `ki-notification-center`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-notification-center-panel-bg` | `#f9f7f4` | Feed panel fill. |
-| `--ki-notification-center-panel-fg` | `#181613` | Feed panel text. |
-| `--ki-notification-center-panel-width` | `24rem` | Feed panel width. |
-| `--ki-notification-center-unread-mark` | `#ad411c` | Unread mark ink. |
 
 ### `ki-number-input`
 
@@ -3621,6 +3632,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tabs-xl-gap` | `2rem` | dimension used by the tabs component for the xl gap between tabs (Tab-nav 10048:1249 xl binds Space/10xl, 32px). |
 | `--ki-tabs-xs-gap` | `1.25rem` | dimension used by the tabs component for the xs gap between tabs (Tab-nav 10048:1249 xs binds Space/5xl, 20px). |
 
+### `ki-terminal`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-terminal-bg` | `#f9f7f4` | Transcript surface. |
+| `--ki-terminal-fg` | `#181613` | Transcript text. |
+
 ### `ki-textarea`
 
 | Token | Value (onmars light) | Description |
@@ -3936,15 +3954,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-top-nav-trigger-radius` | `10px` | Corner radius of the navigation and overflow menu trigger. |
 | `--ki-top-nav-wrap-padding-block-end` | `0.5rem` | Padding below the wrapped links row. |
 
-### `ki-tour`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-tour-panel-bg` | `#f9f7f4` | Step panel fill. |
-| `--ki-tour-panel-fg` | `#181613` | Step panel text. |
-| `--ki-tour-panel-width` | `20rem` | Step panel width. |
-| `--ki-tour-spotlight-ring` | `#bb4e2a` | Ring around the current target. |
-
 ### `ki-tree`
 
 | Token | Value (onmars light) | Description |
@@ -3977,14 +3986,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tree-selected-bg` | `#ffebe5` | Fill of a selected or checked row. |
 | `--ki-tree-selected-fg` | `#9a3715` | Text and glyph ink on a selected row. |
 | `--ki-tree-touch-row-min` | `44px` | Minimum row block size on a coarse pointer. |
-
-### `ki-user-menu`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-user-menu-panel-bg` | `#f9f7f4` | Account panel fill. |
-| `--ki-user-menu-panel-fg` | `#181613` | Account panel text. |
-| `--ki-user-menu-panel-width` | `20rem` | Account panel width. |
 
 ### `ki-video`
 
@@ -4056,6 +4057,7 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-details-border` | `--ki-contrast-more-details-border` | `var(--ki-outline-strong)` |
 | `--ki-dialog-border` | `--ki-contrast-more-dialog-border` | `var(--ki-size-border-hairline) var(--ki-border-style-solid) var(--ki-outline-strong)` |
 | `--ki-dialog-divider-color` | `--ki-contrast-more-dialog-divider-color` | `var(--ki-outline-strong)` |
+| `--ki-diff-divider-color` | `--ki-contrast-more-diff-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-divider-color` | `--ki-contrast-more-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-focus-ring-width` | `--ki-contrast-more-focus-ring-width` | `var(--ki-shadow-ring)` |
 | `--ki-image-fallback-fg` | `--ki-contrast-more-image-fallback-fg` | `var(--ki-text-supporting)` |

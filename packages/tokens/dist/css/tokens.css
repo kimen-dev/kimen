@@ -946,6 +946,7 @@
   --ki-contrast-more-details-border:var(--ki-outline-strong);
   --ki-contrast-more-dialog-border:var(--ki-size-border-hairline) var(--ki-border-style-solid) var(--ki-outline-strong);
   --ki-contrast-more-dialog-divider-color:var(--ki-outline-strong);
+  --ki-contrast-more-diff-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-image-fallback-fg:var(--ki-text-supporting);
   --ki-contrast-more-indicator-dot-color:var(--ki-outline-strong);
@@ -1059,6 +1060,8 @@
   --ki-alert-inline-icon-size:var(--ki-space-7xl);
   --ki-alert-inline-icon-glyph-size:var(--ki-space-3xl);
   --ki-alert-actions-gap:var(--ki-space-xl);
+  --ki-artifact-bg:var(--ki-card-bg);
+  --ki-artifact-fg:var(--ki-card-fg);
   --ki-audio-bg:var(--ki-card-bg);
   --ki-audio-fg:var(--ki-text-high-em);
   --ki-audio-bg-image:var(--ki-surface-image-none);
@@ -1710,15 +1713,6 @@
   --ki-combobox-match-fg:var(--ki-text-high-em);
   --ki-combobox-tag-bg:var(--ki-surface-s2);
   --ki-combobox-tag-fg:var(--ki-text-high-em);
-  --ki-command-palette-panel-width:var(--ki-size-surface-md);
-  --ki-command-palette-panel-bg:var(--ki-surface-raised);
-  --ki-command-palette-panel-fg:var(--ki-text-high-em);
-  --ki-command-palette-search-height:var(--ki-button-xl-height);
-  --ki-command-palette-results-max-size:var(--ki-size-surface-xs);
-  --ki-command-palette-option-selected-bg:var(--ki-list-item-selected-bg);
-  --ki-command-palette-option-selected-fg:var(--ki-list-item-selected-fg);
-  --ki-command-palette-key-bg:var(--ki-surface-s2);
-  --ki-command-palette-key-fg:var(--ki-text-supporting);
   --ki-confirmation-bg:var(--ki-surface-s1);
   --ki-confirmation-fg:var(--ki-text-high-em);
   --ki-confirmation-bg-image:var(--ki-surface-image-none);
@@ -1856,6 +1850,13 @@
   --ki-dialog-focus-ring-offset:var(--ki-focus-ring-offset);
   --ki-dialog-motion-duration:var(--ki-motion-duration-medium-1);
   --ki-dialog-motion-easing:var(--ki-motion-easing-out);
+  --ki-diff-bg:var(--ki-code-bg);
+  --ki-diff-fg:var(--ki-code-fg);
+  --ki-diff-added-success-bg:var(--ki-surface-success-tint);
+  --ki-diff-added-success-fg:var(--ki-text-high-em);
+  --ki-diff-removed-danger-bg:var(--ki-surface-danger-tint);
+  --ki-diff-removed-danger-fg:var(--ki-text-high-em);
+  --ki-diff-divider-color:var(--ki-code-border);
   --ki-divider-thickness:var(--ki-size-border-hairline);
   --ki-divider-color:var(--ki-outline-base-em);
   --ki-divider-radius:var(--ki-radius-round);
@@ -2034,6 +2035,8 @@
   --ki-feature-icon-warning-fg:var(--ki-text-warning-high-em);
   --ki-feature-icon-danger-bg:var(--ki-surface-danger-tint);
   --ki-feature-icon-danger-fg:var(--ki-text-danger-high-em);
+  --ki-file-tree-bg:var(--ki-card-bg);
+  --ki-file-tree-fg:var(--ki-card-fg);
   --ki-file-upload-bg:var(--ki-surface-s1);
   --ki-file-upload-fg:var(--ki-text-high-em);
   --ki-file-upload-bg-image:var(--ki-surface-image-none);
@@ -2246,6 +2249,8 @@
   --ki-input-xl-icon-size:var(--ki-space-7xl);
   --ki-input-xl-label-font-size:var(--ki-typography-size-body-2);
   --ki-input-xl-label-line-height:var(--ki-typography-line-height-body-2);
+  --ki-json-viewer-bg:var(--ki-code-bg);
+  --ki-json-viewer-fg:var(--ki-code-fg);
   --ki-stack-gap:var(--ki-layout-spacing-md);
   --ki-grid-gap:var(--ki-layout-spacing-xl);
   --ki-grid-min:var(--ki-layout-grid-min);
@@ -2456,10 +2461,6 @@
   --ki-note-danger-bg:var(--ki-surface-danger-tint);
   --ki-note-danger-fg:var(--ki-text-high-em);
   --ki-note-danger-icon:var(--ki-text-danger-high-em);
-  --ki-notification-center-panel-bg:var(--ki-popover-bg);
-  --ki-notification-center-panel-fg:var(--ki-popover-fg);
-  --ki-notification-center-panel-width:var(--ki-size-surface-sm);
-  --ki-notification-center-unread-mark:var(--ki-text-primary-high-em);
   --ki-number-input-field-bg:var(--ki-surface-special-light-s0-dark-s1);
   --ki-number-input-field-bg-image:var(--ki-surface-image-none);
   --ki-number-input-field-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
@@ -3293,6 +3294,8 @@
   --ki-tabs-secondary-unselected-rest-bg:var(--ki-transparent-inverse);
   --ki-tabs-secondary-selected-rest-fg:var(--ki-text-high-em);
   --ki-tabs-secondary-selected-rest-bg:var(--ki-transparent-inverse);
+  --ki-terminal-bg:var(--ki-code-bg);
+  --ki-terminal-fg:var(--ki-code-fg);
   --ki-textarea-padding-inline:var(--ki-space-xl);
   --ki-textarea-padding-block:var(--ki-space-md);
   --ki-textarea-label-gap:var(--ki-space-xs);
@@ -3559,10 +3562,6 @@
   --ki-app-bar-xl-title-font-family:var(--ki-typography-family-display);
   --ki-app-bar-xl-title-size:var(--ki-typography-size-heading-3);
   --ki-app-bar-xl-title-line-height:var(--ki-typography-line-height-heading-3);
-  --ki-tour-panel-bg:var(--ki-popover-bg);
-  --ki-tour-panel-fg:var(--ki-popover-fg);
-  --ki-tour-panel-width:var(--ki-popover-max-width);
-  --ki-tour-spotlight-ring:var(--ki-focus-ring-color);
   --ki-tree-bg:var(--ki-surface-s0);
   --ki-tree-fg:var(--ki-text-high-em);
   --ki-tree-bg-image:var(--ki-surface-image-none);
@@ -3591,9 +3590,6 @@
   --ki-tree-item-target:var(--ki-tree-layout-item-target);
   --ki-tree-item-box-size:var(--ki-glyph-size-sm);
   --ki-tree-item-box-radius:var(--ki-corner-inline);
-  --ki-user-menu-panel-bg:var(--ki-menu-bg);
-  --ki-user-menu-panel-fg:var(--ki-menu-fg);
-  --ki-user-menu-panel-width:var(--ki-menu-max-inline-size);
   --ki-video-frame-radius:var(--ki-radius-big-component-xs);
   --ki-video-scrim-color:var(--ki-inverse-white-alpha-6);
   --ki-video-scrim-radius:var(--ki-radius-component-6xl);
@@ -3695,6 +3691,7 @@
     --ki-details-border:var(--ki-contrast-more-details-border) !important;
     --ki-dialog-border:var(--ki-contrast-more-dialog-border) !important;
     --ki-dialog-divider-color:var(--ki-contrast-more-dialog-divider-color) !important;
+    --ki-diff-divider-color:var(--ki-contrast-more-diff-divider-color) !important;
     --ki-divider-color:var(--ki-contrast-more-divider-color) !important;
     --ki-image-fallback-fg:var(--ki-contrast-more-image-fallback-fg) !important;
     --ki-indicator-dot-color:var(--ki-contrast-more-indicator-dot-color) !important;
@@ -3726,6 +3723,7 @@
   --ki-details-border:var(--ki-contrast-more-details-border) !important;
   --ki-dialog-border:var(--ki-contrast-more-dialog-border) !important;
   --ki-dialog-divider-color:var(--ki-contrast-more-dialog-divider-color) !important;
+  --ki-diff-divider-color:var(--ki-contrast-more-diff-divider-color) !important;
   --ki-divider-color:var(--ki-contrast-more-divider-color) !important;
   --ki-image-fallback-fg:var(--ki-contrast-more-image-fallback-fg) !important;
   --ki-indicator-dot-color:var(--ki-contrast-more-indicator-dot-color) !important;
