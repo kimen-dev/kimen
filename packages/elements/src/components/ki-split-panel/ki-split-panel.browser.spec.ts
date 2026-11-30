@@ -81,6 +81,21 @@ it('S4: paints the reassigned handle grip ink', async () => {
   ).toBe('rgb(33, 54, 80)');
 });
 
+it('keeps the resize icon the same size when the pane text grows', async () => {
+  const host = mount(split);
+  const trigger = page.getByRole('button', { name: 'Resize options' });
+  await expect.element(trigger).toBeVisible();
+  const button = trigger.element();
+  const icon = required(button.querySelector('ki-icon'));
+  const originalWidth = icon.getBoundingClientRect().width;
+  expect(originalWidth).toBeGreaterThan(0);
+
+  host.style.fontSize = '2em';
+
+  expect(getComputedStyle(button).fontFamily).toBe(getComputedStyle(host).fontFamily);
+  expect(icon.getBoundingClientRect().width).toBe(originalWidth);
+});
+
 it('S5: collapses and restores the primary pane without losing its expanded ratio', async () => {
   mount(split);
   await expect.element(handle()).toBeVisible();
