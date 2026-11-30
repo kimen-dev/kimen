@@ -566,7 +566,7 @@ export class KiDataTable {
     column: KiDataTableColumn,
     row: KiDataTableRow,
     tones: Readonly<Record<string, KiDataTableTone>>,
-    buttonLabel?: string,
+    asButton: boolean,
   ) {
     const value = rowValue(row, column.key);
     const text = textValue(value);
@@ -575,7 +575,7 @@ export class KiDataTable {
       column.type === 'date' && typeof value === 'string' ? parseFormatDate(value) : undefined;
     if (parsedDate) {
       const { dateStyle, timeStyle, timeZone } = options ?? {};
-      if (buttonLabel !== undefined) {
+      if (asButton) {
         try {
           return new Intl.DateTimeFormat(formatLocale(this.host), {
             dateStyle: dateStyle ?? (timeStyle ? undefined : 'medium'),
@@ -583,7 +583,7 @@ export class KiDataTable {
             timeZone: parsedDate.calendarDate ? 'UTC' : timeZone,
           }).format(parsedDate.date);
         } catch {
-          return buttonLabel;
+          return null;
         }
       }
       void defineWhenUsed(FormatDate, () => import('kimen-optional:ki-format-date'));
@@ -655,7 +655,7 @@ export class KiDataTable {
       const { style, currency, unit, notation, minimumFractionDigits, maximumFractionDigits } =
         options ?? {};
       const suffix = column.unit ? `\u2009${column.unit}` : '';
-      if (buttonLabel !== undefined) {
+      if (asButton) {
         try {
           return (
             new Intl.NumberFormat(formatLocale(this.host), {
@@ -668,7 +668,7 @@ export class KiDataTable {
             }).format(value) + suffix
           );
         } catch {
-          return buttonLabel;
+          return null;
         }
       }
       void defineWhenUsed(FormatNumber, () => import('kimen-optional:ki-format-number'));
@@ -966,16 +966,13 @@ export class KiDataTable {
                     {columns.map((column, columnIndex) => {
                       const Cell = columnIndex === 0 ? 'th' : 'td';
                       const activate = columnIndex === 0 && this.activatable;
-                      const value = this.renderValue(
-                        column,
-                        row,
-                        tones,
-                        activate ? name : undefined,
-                      );
+                      const value = this.renderValue(column, row, tones, activate);
+                      const label = (typeof value === 'string' && value.trim()) || name;
                       return (
                         <Cell
                           key={column.key}
                           {...(columnIndex === 0 ? { scope: 'row' } : {})}
+                          aria-label={activate ? label : undefined}
                           data-numeric={column.numeric || column.type === 'number' ? '' : undefined}
                           data-meta={column.meta ? '' : undefined}
                           {...this.cellProps(
@@ -985,6 +982,7 @@ export class KiDataTable {
                             current,
                           )}
                         >
+                          {activate && <span class="sr">{label}</span>}
                           {activate ? (
                             <ki-button
                               type="button"
@@ -993,9 +991,7 @@ export class KiDataTable {
                               tabIndex={-1}
                               onClick={() => this.rowActivate.emit({ key: row.id })}
                             >
-                              {value == null || (typeof value === 'string' && !value.trim())
-                                ? name
-                                : value}
+                              {typeof value === 'string' ? label : (value ?? label)}
                             </ki-button>
                           ) : (
                             value

@@ -50,6 +50,11 @@
   flex: 1;
 }
 
+/* Keep clipped labels and control status regions inside the scroll frame. */
+[part="frame"] {
+  position: relative;
+}
+
 [part="frame"][data-sticky-header] {
   max-block-size: var(--ki-data-table-frame-max-block-size);
 }

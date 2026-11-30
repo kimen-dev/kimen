@@ -1,7 +1,7 @@
 // @spec:185-ki-data-table
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { type Locator, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-data-table.js';
 import type { KiDataTableColumn } from './ki-data-table.model';
@@ -50,6 +50,13 @@ const row = (name: string) => grid().getByRole('rowheader', { name });
 const checkbox = (name: string) => grid().getByRole('checkbox', { name, exact: true });
 const selectAll = 'Select all rows on this page';
 const search = () => page.getByRole('searchbox', { name: 'Search records' });
+const rowActions = () => grid().getByRole('button', { name: 'Actions for Billing API' });
+
+async function expectFocus(locator: Locator): Promise<void> {
+  // The document reports ki-data-table as the active element for focus inside it.
+  await expect.poll(() => locator.query()?.matches(':focus')).toBe(true);
+}
+
 const firstHeader = (element: HTMLKiDataTableElement) => {
   const header = element.shadowRoot?.querySelector<HTMLTableCellElement>('th[scope="col"]');
   if (!header) throw new Error('Expected the first column header');
@@ -82,10 +89,11 @@ it('S1: sorts raw numeric values and exposes the active sort only', async () => 
 it('S2: intersects search and filter and updates the result count', async () => {
   mount({ filter: { key: 'status', label: 'Status filter', options: ['Passed', 'Failed'] } });
   await search().fill('api');
+  await expect.element(page.getByText('Showing 1–2 of 2', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Failed', exact: true }).click();
+  await expect.element(page.getByText('Showing 1–1 of 1', { exact: true })).toBeVisible();
   await expect.element(row('Auth API')).toBeVisible();
   expect(grid().getByRole('rowheader').elements()).toHaveLength(1);
-  await expect.element(page.getByText('Showing 1–1 of 1')).toBeVisible();
 });
 
 it('S3: keeps selected keys across pages and exposes the mixed state', async () => {
@@ -99,8 +107,10 @@ it('S3: keeps selected keys across pages and exposes the mixed state', async () 
   const control = checkbox(selectAll).element() as HTMLInputElement;
   expect(control.indeterminate).toBe(true);
   await expect
-    .element(page.getByRole('region', { name: 'Bulk actions' }))
-    .toHaveTextContent('2 selected');
+    .element(
+      page.getByRole('region', { name: 'Bulk actions' }).getByText('2 selected', { exact: true }),
+    )
+    .toBeVisible();
   await expect
     .element(page.getByRole('status').filter({ hasText: '2 selected' }))
     .toHaveTextContent('2 selected');
@@ -139,7 +149,7 @@ it('S6: clears the unsuccessful search and restores focus and records', async ()
   await expect.element(page.getByRole('heading', { name: 'No matching rows' })).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect.element(search()).toHaveValue('');
-  await expect.element(search()).toHaveFocus();
+  await expectFocus(search());
   await expect.element(row('Billing API')).toBeVisible();
 });
 
@@ -170,11 +180,11 @@ it('S9: gives the grid one tab stop and moves by arrows and boundaries', async (
   await expect.element(grid()).toBeVisible();
   await search().click();
   await userEvent.keyboard('{Tab}');
-  await expect.element(column('Service')).toHaveFocus();
+  await expectFocus(column('Service'));
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(column('Duration')).toHaveFocus();
+  await expectFocus(column('Duration'));
   await userEvent.keyboard('{ArrowDown}{Home}');
-  await expect.element(row('Billing API')).toHaveFocus();
+  await expectFocus(row('Billing API'));
   await userEvent.keyboard('{Control>}{End}{/Control}');
   expect(element.shadowRoot?.activeElement?.textContent).toBe('Failed');
   await userEvent.keyboard('{Tab}');
@@ -187,7 +197,7 @@ it('S10: Enter sorts and retains header focus', async () => {
   firstHeader(element).focus();
   await userEvent.keyboard('{ArrowRight}{Enter}');
   await expect.element(column('Duration')).toHaveAttribute('aria-sort', 'ascending');
-  await expect.element(column('Duration')).toHaveFocus();
+  await expectFocus(column('Duration'));
 });
 
 it('S11: Shift+Space selects the focused row and reports its stable key', async () => {
@@ -205,23 +215,23 @@ it('S11: Shift+Space selects the focused row and reports its stable key', async 
 it('S12: opens a row menu with F2, chooses an action and returns focus', async () => {
   const element = mount({ rowActions: ['Inspect'] });
   const action = report(element, 'ki-row-action');
-  await expect.element(grid()).toBeVisible();
+  await expect.element(rowActions()).toHaveAttribute('aria-expanded', 'false');
   firstHeader(element).focus();
   await userEvent.keyboard('{ArrowDown}{End}{F2}');
   const inspect = page.getByRole('menuitem', { name: 'Inspect' });
-  await expect.element(inspect).toHaveFocus();
+  await expectFocus(inspect);
   await userEvent.keyboard('{Enter}');
   expect(action).toHaveBeenCalledExactlyOnceWith({ action: 'Inspect', key: 'api' });
-  await expect
-    .element(grid().getByRole('button', { name: 'Actions for Billing API' }))
-    .toHaveFocus();
+  await expectFocus(rowActions());
 });
 
 it('S13: exposes distinct column and row headers and a named grid', async () => {
-  mount({ selectable: true, rowActions: ['Inspect'] });
+  mount({ selectable: true, activatable: true, rowActions: ['Inspect'] });
   await expect.element(grid()).toBeVisible();
   await expect.element(column('Service')).toBeVisible();
-  await expect.element(row('Billing API')).toBeVisible();
+  await expect
+    .element(grid().getByRole('rowheader', { name: 'Billing API', exact: true }))
+    .toBeVisible();
   await expectAccessible(fixture);
 });
 
@@ -293,7 +303,7 @@ it('S3: keyboard clearing from an empty result moves focus to search and announc
   await search().fill('zzz');
   await expect.element(page.getByRole('heading', { name: 'No matching rows' })).toBeVisible();
   await userEvent.keyboard('{Tab}{Enter}');
-  await expect.element(search()).toHaveFocus();
+  await expectFocus(search());
   await expect
     .element(page.getByRole('status').filter({ hasText: '0 selected' }))
     .toHaveTextContent('0 selected');
@@ -364,7 +374,7 @@ it('S9: viewport keys move across several compact rows after a tall record', asy
   // Navigate into the bounds of the body before exercising Page Down.
   firstHeader(element).focus();
   await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}');
-  await expect.element(row('Record 3')).toHaveFocus();
+  await expectFocus(row('Record 3'));
   await userEvent.keyboard('{PageDown}');
   const down = element.shadowRoot?.activeElement?.closest('tr')?.rowIndex ?? 0;
   expect(down).toBeGreaterThan(5);
@@ -379,7 +389,7 @@ it('S9: arrows navigate from a focused row-header button without adding a tab st
   fixture.appendChild(after);
   await grid().getByRole('button', { name: 'Billing API' }).click();
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(grid().getByRole('gridcell', { name: '418' })).toHaveFocus();
+  await expectFocus(grid().getByRole('gridcell', { name: '418' }));
   await userEvent.keyboard('{Tab}');
   expect(document.activeElement).toBe(after);
 });
@@ -388,19 +398,17 @@ it('S12: Escape returns to the row menu trigger and Tab leaves the grid', async 
   const element = mount({ rowActions: ['Inspect'] });
   const after = document.createElement('input');
   fixture.appendChild(after);
-  await expect.element(grid()).toBeVisible();
+  await expect.element(rowActions()).toHaveAttribute('aria-expanded', 'false');
   firstHeader(element).focus();
   await userEvent.keyboard('{ArrowDown}{End}{F2}');
   const inspect = page.getByRole('menuitem', { name: 'Inspect' });
-  await expect.element(inspect).toHaveFocus();
+  await expectFocus(inspect);
   await userEvent.keyboard('{Escape}');
-  await expect
-    .element(grid().getByRole('button', { name: 'Actions for Billing API' }))
-    .toHaveFocus();
+  await expectFocus(rowActions());
   await userEvent.keyboard('{F2}');
-  await expect.element(inspect).toHaveFocus();
+  await expectFocus(inspect);
   await userEvent.keyboard('{Tab}');
-  await expect.element(inspect).not.toBeVisible();
+  await expect.element(inspect).not.toBeInTheDocument();
   expect(document.activeElement).toBe(after);
 });
 
@@ -411,7 +419,8 @@ it('S13: uses the record key to name an activation button for an empty trend', a
     rows: [{ id: 'api', trend: [] }],
   });
   const activation = report(element, 'ki-row-activate');
-  await grid().getByRole('button', { name: 'api', exact: true }).click();
+  const header = grid().getByRole('rowheader', { name: 'api', exact: true });
+  await header.getByRole('button', { name: 'api', exact: true }).click();
   expect(activation).toHaveBeenCalledExactlyOnceWith({ key: 'api' });
   await expectAccessible(fixture);
 });
