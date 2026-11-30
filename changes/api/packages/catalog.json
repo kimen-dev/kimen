@@ -267,6 +267,12 @@
           ],
           "signature": "generated data: the catalog generated from the elements manifest, sealed by catalog-sync"
         },
+        "contentModelViolation": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function contentModelViolation(parent: string, child: string, previous?: string): string | null;"
+        },
         "createCatalog": {
           "kinds": [
             "value"
@@ -313,7 +319,19 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function snapshotUiData(input: unknown, maxBytes?: number): {\n    data: unknown;\n    issues: readonly ValidationIssue[];\n};"
+          "signature": "export declare function snapshotUiData(input: unknown, maxBytes?: number, inertData?: Readonly<Record<string, string>>): {\n    data: unknown;\n    issues: readonly ValidationIssue[];\n};"
+        },
+        "textViolation": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function textViolation(parent: string): string | null;"
+        },
+        "validateCatalogProp": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function validateCatalogProp(tag: string, name: string, value: string | number | boolean, constraint: CatalogPropConstraint): ValidationIssue | undefined;"
         },
         "validateUiSpec": {
           "kinds": [

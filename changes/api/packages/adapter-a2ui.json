@@ -417,6 +417,12 @@
           ],
           "signature": "export declare const KIMEN_A2UI_CATALOG_ID = \"https://kimen.dev/a2ui/catalogs/kimen/v1.json\";"
         },
+        "KIMEN_A2UI_V091_CATALOG_ID": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KIMEN_A2UI_V091_CATALOG_ID = \"https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json\";"
+        },
         "PREFERRED_A2UI_VERSION": {
           "kinds": [
             "value"
