@@ -1,0 +1,116 @@
+:host {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  color: var(--ki-app-shell-fg);
+  background: var(--ki-app-shell-bg);
+}
+
+.measure {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[part="frame"] {
+  display: grid;
+  grid-template:
+    "navigation header header" auto
+    "navigation main aside" minmax(0, 1fr)
+    / auto minmax(0, 1fr) auto;
+  min-block-size: inherit;
+}
+
+[part="frame"].compact {
+  grid-template:
+    "header" auto
+    "main" minmax(0, 1fr)
+    "aside" auto
+    "mobile" auto
+    / minmax(0, 1fr);
+}
+
+[part="navigation"] {
+  grid-area: navigation;
+}
+
+[part="navigation"] ::slotted(ki-sidebar) {
+  block-size: 100%;
+}
+
+[part="header"] {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  gap: var(--ki-layout-spacing-md);
+  min-inline-size: 0;
+  min-block-size: var(--ki-app-shell-header-height);
+  border-block-end: var(--ki-outline-hairline-width) solid var(--ki-app-shell-divider-color);
+}
+
+.header-content {
+  flex: 1;
+  min-inline-size: 0;
+  padding-inline: var(--ki-app-shell-header-padding);
+}
+
+[part="mobile-trigger"] {
+  margin-inline-start: var(--ki-app-shell-header-padding);
+}
+
+[part="main"] {
+  grid-area: main;
+  min-inline-size: 0;
+  padding: var(--ki-app-shell-content-padding);
+}
+
+[part="main"] ::slotted(h1) {
+  margin-block: 0 var(--ki-app-shell-header-padding);
+  font-family: var(--ki-typography-family-display);
+  font-size: var(--ki-typography-size-heading-3);
+  font-weight: var(--ki-typography-weight-display-medium);
+  line-height: var(--ki-typography-line-height-heading-3);
+}
+
+[part="aside"] {
+  grid-area: aside;
+  border-inline-start: var(--ki-outline-hairline-width) solid var(--ki-app-shell-divider-color);
+  padding: var(--ki-app-shell-content-padding);
+}
+
+.compact [part="aside"] {
+  border-inline-start: 0;
+  border-block-start: var(--ki-outline-hairline-width) solid var(--ki-app-shell-divider-color);
+}
+
+.mobile {
+  grid-area: mobile;
+}
+
+.compact > ki-drawer {
+  position: absolute;
+}
+
+[part="skip"] {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--ki-layout-spacing-md);
+  inset-inline-start: var(--ki-layout-spacing-md);
+  min-block-size: var(--ki-density-target-min);
+  box-sizing: border-box;
+  padding: var(--ki-layout-spacing-md);
+  background: var(--ki-app-shell-bg);
+  color: var(--ki-link-fg);
+}
+
+[part="skip"]:not(:focus) {
+  clip-path: inset(50%);
+}
+
+[part="skip"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}

@@ -7,6 +7,7 @@
 export { KiAccordion } from './ki-accordion.js';
 export { KiAiLabel } from './ki-ai-label.js';
 export { KiAlert } from './ki-alert.js';
+export { KiAppShell } from './ki-app-shell.js';
 export { KiAudio } from './ki-audio.js';
 export { KiAvatar } from './ki-avatar.js';
 export { KiAvatarGroup } from './ki-avatar-group.js';
@@ -41,6 +42,7 @@ export { KiFabMenu } from './ki-fab-menu.js';
 export { KiFabMenuItem } from './ki-fab-menu-item.js';
 export { KiFeatureIcon } from './ki-feature-icon.js';
 export { KiFileUpload } from './ki-file-upload.js';
+export { KiFilterBar } from './ki-filter-bar.js';
 export { KiFormatDate } from './ki-format-date.js';
 export { KiFormatNumber } from './ki-format-number.js';
 export { KiGrid } from './ki-grid.js';

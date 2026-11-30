@@ -1,0 +1,30 @@
+---
+title: ki-filter-bar
+description: Search and filter a data view and show the applied choices as removable chips.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use a filter bar above a table, list or board. Give each menu a stable key and each choice a value and a visible label. Set the first time range to the unfiltered choice.
+
+<Demo code={`<ki-filter-bar
+  label="Filter runs"
+  search-label="Search runs"
+  results="24"
+  filters='[{"key":"status","label":"Status","multiple":true,"options":[{"value":"failed","label":"Failed"},{"value":"passed","label":"Passed"}]}]'
+  time-ranges='[{"value":"all","label":"Any time"},{"value":"week","label":"Last 7 days"}]'
+  value='{"status":["failed"]}'
+></ki-filter-bar>`} />
+
+Handle `ki-filter-change` to filter your data with `event.detail.value`. It includes `search`, `timeRange` and every selected menu. Update `results` with the count from the data view. The count is announced through a polite status.
+
+In JavaScript, assign structured data to `filters`, `timeRanges` and `value`. In HTML or a guarded spec, supply JSON strings in `filters`, `time-ranges` and `value`. A menu key must differ from `search` and `timeRange`.
+
+## API reference
+
+<CemApi tag="ki-filter-bar" />
+
+## Workshop
+
+[Open ki-filter-bar in Storybook](/storybook/?path=/docs/docs-components-ki-filter-bar--docs)

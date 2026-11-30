@@ -1,0 +1,42 @@
+{
+  "ki": {
+    "filter-bar": {
+      "bg": { "$type": "color", "$value": "{ki.card.bg}", "$description": "Filter surface." },
+      "fg": { "$type": "color", "$value": "{ki.text.med-em}", "$description": "Supporting text." },
+      "divider-color": {
+        "$type": "color",
+        "$value": "{ki.card.border-color}",
+        "$description": "Row divider."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ki.card.radius}",
+        "$description": "Surface corner."
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "{ki.space.xl}",
+        "$description": "Control spacing."
+      },
+      "padding-block": {
+        "$type": "dimension",
+        "$value": "{ki.space.xl}",
+        "$description": "Block inset."
+      },
+      "padding-inline": {
+        "$type": "dimension",
+        "$value": "{ki.space.3xl}",
+        "$description": "Inline inset."
+      }
+    },
+    "contrast-more": {
+      "filter-bar": {
+        "fg": {
+          "$type": "color",
+          "$value": "{ki.text.high-em}",
+          "$description": "Stronger supporting text."
+        }
+      }
+    }
+  }
+}

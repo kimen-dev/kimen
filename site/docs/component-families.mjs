@@ -37,6 +37,7 @@ export const componentFamilies = [
       'combobox',
       'date-picker',
       'file-upload',
+      'filter-bar',
       'input',
       'number-input',
       'option',
@@ -100,6 +101,7 @@ export const componentFamilies = [
     label: 'Layout',
     components: [
       'accordion',
+      'app-shell',
       'card',
       'carousel',
       'carousel-item',

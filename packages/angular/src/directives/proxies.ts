@@ -9,6 +9,7 @@ import type { Components } from '@kimen/elements/components';
 import { defineCustomElement as defineKiAccordion } from '@kimen/elements/components/ki-accordion.js';
 import { defineCustomElement as defineKiAiLabel } from '@kimen/elements/components/ki-ai-label.js';
 import { defineCustomElement as defineKiAlert } from '@kimen/elements/components/ki-alert.js';
+import { defineCustomElement as defineKiAppShell } from '@kimen/elements/components/ki-app-shell.js';
 import { defineCustomElement as defineKiAudio } from '@kimen/elements/components/ki-audio.js';
 import { defineCustomElement as defineKiAvatar } from '@kimen/elements/components/ki-avatar.js';
 import { defineCustomElement as defineKiAvatarGroup } from '@kimen/elements/components/ki-avatar-group.js';
@@ -43,6 +44,7 @@ import { defineCustomElement as defineKiFabMenu } from '@kimen/elements/componen
 import { defineCustomElement as defineKiFabMenuItem } from '@kimen/elements/components/ki-fab-menu-item.js';
 import { defineCustomElement as defineKiFeatureIcon } from '@kimen/elements/components/ki-feature-icon.js';
 import { defineCustomElement as defineKiFileUpload } from '@kimen/elements/components/ki-file-upload.js';
+import { defineCustomElement as defineKiFilterBar } from '@kimen/elements/components/ki-filter-bar.js';
 import { defineCustomElement as defineKiFormatDate } from '@kimen/elements/components/ki-format-date.js';
 import { defineCustomElement as defineKiFormatNumber } from '@kimen/elements/components/ki-format-number.js';
 import { defineCustomElement as defineKiGrid } from '@kimen/elements/components/ki-grid.js';
@@ -183,6 +185,31 @@ export class KiAlert {
 
 
 export declare interface KiAlert extends Components.KiAlert {
+}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiAppShell,
+  inputs: ['aside', 'asideLabel', 'closeNavigationLabel', 'collapseAt', 'collapsed', 'label', 'navigationLabel', 'skipLabel']
+})
+@Component({
+  selector: 'ki-app-shell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['aside', 'asideLabel', 'closeNavigationLabel', 'collapseAt', 'collapsed', 'label', 'navigationLabel', 'skipLabel'],
+})
+export class KiAppShell {
+  protected el: HTMLKiAppShellElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiAppShell extends Components.KiAppShell {
 }
 
 
@@ -1006,6 +1033,31 @@ export class KiFileUpload {
 
 
 export declare interface KiFileUpload extends Components.KiFileUpload {
+}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiFilterBar,
+  inputs: ['appliedLabel', 'clearLabel', 'filters', 'filtersJson', 'label', 'removeLabel', 'results', 'resultsLabel', 'searchLabel', 'timeRangeLabel', 'timeRanges', 'timeRangesJson', 'value', 'valueJson']
+})
+@Component({
+  selector: 'ki-filter-bar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['appliedLabel', 'clearLabel', 'filters', 'filtersJson', 'label', 'removeLabel', 'results', 'resultsLabel', 'searchLabel', 'timeRangeLabel', 'timeRanges', 'timeRangesJson', 'value', 'valueJson'],
+})
+export class KiFilterBar {
+  protected el: HTMLKiFilterBarElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiFilterBar extends Components.KiFilterBar {
 }
 
 

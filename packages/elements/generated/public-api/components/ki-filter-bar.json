@@ -1,0 +1,369 @@
+{
+  "component": {
+    "attributes": {
+      "applied-label": {
+        "default": "'Applied filters'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the applied filter collection.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "clear-label": {
+        "default": "'Clear all'",
+        "deprecatedSince": null,
+        "description": "Label of the clear action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filters": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "label": {
+        "default": "'Filters'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the search landmark.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "remove-label": {
+        "default": "'Remove {label}'",
+        "deprecatedSince": null,
+        "description": "Remove action name. Use {label} for the choice's label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "results": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current result count from the data view. Omit to keep the count empty.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "results-label": {
+        "default": "'{count} results'",
+        "deprecatedSince": null,
+        "description": "Status template. Use {count} for the current number of results.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "search-label": {
+        "default": "'Search'",
+        "deprecatedSince": null,
+        "description": "Label and placeholder for the search field.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "time-range-label": {
+        "default": "'Time range'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the time-range control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "time-ranges": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of time-range choices with value and label.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "value": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Initial or programmatic filter state as a JSON object.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-md-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for md height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-filter-bar-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Filter surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-filter-bar-divider-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Row divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-filter-bar-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-filter-bar-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Control spacing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-filter-bar-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-filter-bar-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-filter-bar-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Surface corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Search and filter toolbar with removable applied choices and a result count.",
+    "events": {
+      "ki-filter-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the full applied filter state after a user edit.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ value: KiFilterState }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "applied": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The applied choices, clear action and result count.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "bar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The search landmark and card surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "controls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The row of search, menu buttons and time ranges.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "results": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Polite result status.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "appliedLabel": {
+        "default": "'Applied filters'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the applied filter collection.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "clearLabel": {
+        "default": "'Clear all'",
+        "deprecatedSince": null,
+        "description": "Label of the clear action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filters": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Menu definitions supplied as a JavaScript property.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiFilterDefinition[] | undefined"
+      },
+      "filtersJson": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "label": {
+        "default": "'Filters'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the search landmark.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "removeLabel": {
+        "default": "'Remove {label}'",
+        "deprecatedSince": null,
+        "description": "Remove action name. Use {label} for the choice's label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "results": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current result count from the data view. Omit to keep the count empty.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "resultsLabel": {
+        "default": "'{count} results'",
+        "deprecatedSince": null,
+        "description": "Status template. Use {count} for the current number of results.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchLabel": {
+        "default": "'Search'",
+        "deprecatedSince": null,
+        "description": "Label and placeholder for the search field.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "timeRangeLabel": {
+        "default": "'Time range'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the time-range control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "timeRanges": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Segmented time choices. The first is the unfiltered range.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiFilterOption[] | undefined"
+      },
+      "timeRangesJson": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "JSON array of time-range choices with value and label.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "value": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Applied search, timeRange and menu values. User edits replace this snapshot.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly string[] | string | undefined"
+      },
+      "valueJson": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Initial or programmatic filter state as a JSON object.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-filter-bar.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-filter-bar.d.ts",
+    "symbols": {
+      "KiFilterBar": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiFilterBar extends Components.KiFilterBar, HTMLElement {\n}\nexport const KiFilterBar: {\n    prototype: KiFilterBar;\n    new (): KiFilterBar;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-filter-bar.js"
+  }
+}

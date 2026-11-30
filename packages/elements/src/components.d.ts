@@ -36,6 +36,7 @@ import { KiFabMenuSelectDetail } from "./components/ki-fab-menu/ki-fab-menu";
 import { KiFabMenuSelectDetail as KiFabMenuSelectDetail1 } from "./components/ki-fab-menu/ki-fab-menu";
 import { KiFeatureIconShape, KiFeatureIconSize, KiFeatureIconTone } from "./components/ki-feature-icon/ki-feature-icon";
 import { KiFile, KiFileActionDetail, KiFilesAddDetail } from "./components/ki-file-upload/ki-file-upload";
+import { KiFilterDefinition, KiFilterOption, KiFilterState, KiFilterValue } from "./components/ki-filter-bar/ki-filter-bar.state";
 import { KiLayoutGap } from "./utils/layout-gap";
 import { KiIconSize } from "./components/ki-icon/ki-icon";
 import { KiIconButtonSize, KiIconButtonTone, KiIconButtonVariant } from "./components/ki-icon-button/ki-icon-button";
@@ -113,6 +114,7 @@ export { KiFabMenuSelectDetail } from "./components/ki-fab-menu/ki-fab-menu";
 export { KiFabMenuSelectDetail as KiFabMenuSelectDetail1 } from "./components/ki-fab-menu/ki-fab-menu";
 export { KiFeatureIconShape, KiFeatureIconSize, KiFeatureIconTone } from "./components/ki-feature-icon/ki-feature-icon";
 export { KiFile, KiFileActionDetail, KiFilesAddDetail } from "./components/ki-file-upload/ki-file-upload";
+export { KiFilterDefinition, KiFilterOption, KiFilterState, KiFilterValue } from "./components/ki-filter-bar/ki-filter-bar.state";
 export { KiLayoutGap } from "./utils/layout-gap";
 export { KiIconSize } from "./components/ki-icon/ki-icon";
 export { KiIconButtonSize, KiIconButtonTone, KiIconButtonVariant } from "./components/ki-icon-button/ki-icon-button";
@@ -283,6 +285,53 @@ export namespace Components {
           * @default 'neutral'
          */
         "tone": KiAlertTone | (string & {});
+    }
+    /**
+     * Responsive application frame with navigation, header, main and an optional aside.
+     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+     */
+    interface KiAppShell {
+        /**
+          * Shows the complementary region.
+          * @default false
+         */
+        "aside": boolean;
+        /**
+          * Label for the complementary region.
+          * @default 'Related content'
+         */
+        "asideLabel": string;
+        /**
+          * Accessible name of the drawer's dismissal button.
+          * @default 'Close navigation'
+         */
+        "closeNavigationLabel": string;
+        /**
+          * CSS inline size below which the full navigation moves to the drawer.
+          * @default '760px'
+         */
+        "collapseAt": string;
+        /**
+          * Collapsed state of the supplied sidebar. Programmatic updates are silent.
+          * @default false
+         */
+        "collapsed": boolean;
+        /**
+          * Optional accessible name of the application group.
+          * @default ''
+         */
+        "label": string;
+        /**
+          * Name of the navigation drawer and its trigger.
+          * @default 'Navigation'
+         */
+        "navigationLabel": string;
+        /**
+          * Label for the built-in skip link.
+          * @default 'Skip to main content'
+         */
+        "skipLabel": string;
     }
     /**
      * A recording player with play, pause, a seek timeline, elapsed and total time,
@@ -1976,6 +2025,77 @@ export namespace Components {
           * @default 'Uploading {file}'
          */
         "uploadingLabel": string;
+    }
+    /**
+     * Search and filter toolbar with removable applied choices and a result count.
+     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
+     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
+     */
+    interface KiFilterBar {
+        /**
+          * Accessible name of the applied filter collection.
+          * @default 'Applied filters'
+         */
+        "appliedLabel": string;
+        /**
+          * Label of the clear action.
+          * @default 'Clear all'
+         */
+        "clearLabel": string;
+        /**
+          * Menu definitions supplied as a JavaScript property.
+         */
+        "filters"?: readonly KiFilterDefinition[];
+        /**
+          * JSON array of menu definitions: key, label, options (value and label), and optional multiple.
+         */
+        "filtersJson"?: string;
+        /**
+          * Accessible name of the search landmark.
+          * @default 'Filters'
+         */
+        "label": string;
+        /**
+          * Remove action name. Use {label} for the choice's label.
+          * @default 'Remove {label}'
+         */
+        "removeLabel": string;
+        /**
+          * Current result count from the data view. Omit to keep the count empty.
+          * @minimum 0
+         */
+        "results"?: number;
+        /**
+          * Status template. Use {count} for the current number of results.
+          * @default '{count} results'
+         */
+        "resultsLabel": string;
+        /**
+          * Label and placeholder for the search field.
+          * @default 'Search'
+         */
+        "searchLabel": string;
+        /**
+          * Accessible name of the time-range control.
+          * @default 'Time range'
+         */
+        "timeRangeLabel": string;
+        /**
+          * Segmented time choices. The first is the unfiltered range.
+         */
+        "timeRanges"?: readonly KiFilterOption[];
+        /**
+          * JSON array of time-range choices with value and label.
+         */
+        "timeRangesJson"?: string;
+        /**
+          * Applied search, timeRange and menu values. User edits replace this snapshot.
+         */
+        "value": KiFilterValue | undefined;
+        /**
+          * Initial or programmatic filter state as a JSON object.
+         */
+        "valueJson"?: string;
     }
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -5025,6 +5145,10 @@ export interface KiAlertCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiAlertElement;
 }
+export interface KiAppShellCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiAppShellElement;
+}
 export interface KiAudioCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiAudioElement;
@@ -5100,6 +5224,10 @@ export interface KiFabMenuItemCustomEvent<T> extends CustomEvent<T> {
 export interface KiFileUploadCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiFileUploadElement;
+}
+export interface KiFilterBarCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiFilterBarElement;
 }
 export interface KiIconButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5257,6 +5385,28 @@ declare global {
     var HTMLKiAlertElement: {
         prototype: HTMLKiAlertElement;
         new (): HTMLKiAlertElement;
+    };
+    interface HTMLKiAppShellElementEventMap {
+        "ki-app-shell-change": { collapsed: boolean };
+    }
+    /**
+     * Responsive application frame with navigation, header, main and an optional aside.
+     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+     */
+    interface HTMLKiAppShellElement extends Components.KiAppShell, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiAppShellElementEventMap>(type: K, listener: (this: HTMLKiAppShellElement, ev: KiAppShellCustomEvent<HTMLKiAppShellElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiAppShellElementEventMap>(type: K, listener: (this: HTMLKiAppShellElement, ev: KiAppShellCustomEvent<HTMLKiAppShellElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiAppShellElement: {
+        prototype: HTMLKiAppShellElement;
+        new (): HTMLKiAppShellElement;
     };
     interface HTMLKiAudioElementEventMap {
         "play": void;
@@ -5982,6 +6132,28 @@ declare global {
     var HTMLKiFileUploadElement: {
         prototype: HTMLKiFileUploadElement;
         new (): HTMLKiFileUploadElement;
+    };
+    interface HTMLKiFilterBarElementEventMap {
+        "ki-filter-change": { value: KiFilterState };
+    }
+    /**
+     * Search and filter toolbar with removable applied choices and a result count.
+     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
+     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
+     */
+    interface HTMLKiFilterBarElement extends Components.KiFilterBar, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiFilterBarElementEventMap>(type: K, listener: (this: HTMLKiFilterBarElement, ev: KiFilterBarCustomEvent<HTMLKiFilterBarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiFilterBarElementEventMap>(type: K, listener: (this: HTMLKiFilterBarElement, ev: KiFilterBarCustomEvent<HTMLKiFilterBarElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiFilterBarElement: {
+        prototype: HTMLKiFilterBarElement;
+        new (): HTMLKiFilterBarElement;
     };
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -7327,6 +7499,7 @@ declare global {
         "ki-accordion": HTMLKiAccordionElement;
         "ki-ai-label": HTMLKiAiLabelElement;
         "ki-alert": HTMLKiAlertElement;
+        "ki-app-shell": HTMLKiAppShellElement;
         "ki-audio": HTMLKiAudioElement;
         "ki-avatar": HTMLKiAvatarElement;
         "ki-avatar-group": HTMLKiAvatarGroupElement;
@@ -7361,6 +7534,7 @@ declare global {
         "ki-fab-menu-item": HTMLKiFabMenuItemElement;
         "ki-feature-icon": HTMLKiFeatureIconElement;
         "ki-file-upload": HTMLKiFileUploadElement;
+        "ki-filter-bar": HTMLKiFilterBarElement;
         "ki-format-date": HTMLKiFormatDateElement;
         "ki-format-number": HTMLKiFormatNumberElement;
         "ki-grid": HTMLKiGridElement;
@@ -7567,6 +7741,57 @@ declare namespace LocalJSX {
           * @default 'neutral'
          */
         "tone"?: KiAlertTone | (string & {});
+    }
+    /**
+     * Responsive application frame with navigation, header, main and an optional aside.
+     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+     */
+    interface KiAppShell {
+        /**
+          * Shows the complementary region.
+          * @default false
+         */
+        "aside"?: boolean;
+        /**
+          * Label for the complementary region.
+          * @default 'Related content'
+         */
+        "asideLabel"?: string;
+        /**
+          * Accessible name of the drawer's dismissal button.
+          * @default 'Close navigation'
+         */
+        "closeNavigationLabel"?: string;
+        /**
+          * CSS inline size below which the full navigation moves to the drawer.
+          * @default '760px'
+         */
+        "collapseAt"?: string;
+        /**
+          * Collapsed state of the supplied sidebar. Programmatic updates are silent.
+          * @default false
+         */
+        "collapsed"?: boolean;
+        /**
+          * Optional accessible name of the application group.
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * Name of the navigation drawer and its trigger.
+          * @default 'Navigation'
+         */
+        "navigationLabel"?: string;
+        /**
+          * Reports the reflected collapsed state after the sidebar is toggled by the user.
+         */
+        "onKi-app-shell-change"?: (event: KiAppShellCustomEvent<{ collapsed: boolean }>) => void;
+        /**
+          * Label for the built-in skip link.
+          * @default 'Skip to main content'
+         */
+        "skipLabel"?: string;
     }
     /**
      * A recording player with play, pause, a seek timeline, elapsed and total time,
@@ -9392,6 +9617,81 @@ declare namespace LocalJSX {
           * @default 'Uploading {file}'
          */
         "uploadingLabel"?: string;
+    }
+    /**
+     * Search and filter toolbar with removable applied choices and a result count.
+     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
+     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
+     */
+    interface KiFilterBar {
+        /**
+          * Accessible name of the applied filter collection.
+          * @default 'Applied filters'
+         */
+        "appliedLabel"?: string;
+        /**
+          * Label of the clear action.
+          * @default 'Clear all'
+         */
+        "clearLabel"?: string;
+        /**
+          * Menu definitions supplied as a JavaScript property.
+         */
+        "filters"?: readonly KiFilterDefinition[];
+        /**
+          * JSON array of menu definitions: key, label, options (value and label), and optional multiple.
+         */
+        "filtersJson"?: string;
+        /**
+          * Accessible name of the search landmark.
+          * @default 'Filters'
+         */
+        "label"?: string;
+        /**
+          * Reports the full applied filter state after a user edit.
+         */
+        "onKi-filter-change"?: (event: KiFilterBarCustomEvent<{ value: KiFilterState }>) => void;
+        /**
+          * Remove action name. Use {label} for the choice's label.
+          * @default 'Remove {label}'
+         */
+        "removeLabel"?: string;
+        /**
+          * Current result count from the data view. Omit to keep the count empty.
+          * @minimum 0
+         */
+        "results"?: number;
+        /**
+          * Status template. Use {count} for the current number of results.
+          * @default '{count} results'
+         */
+        "resultsLabel"?: string;
+        /**
+          * Label and placeholder for the search field.
+          * @default 'Search'
+         */
+        "searchLabel"?: string;
+        /**
+          * Accessible name of the time-range control.
+          * @default 'Time range'
+         */
+        "timeRangeLabel"?: string;
+        /**
+          * Segmented time choices. The first is the unfiltered range.
+         */
+        "timeRanges"?: readonly KiFilterOption[];
+        /**
+          * JSON array of time-range choices with value and label.
+         */
+        "timeRangesJson"?: string;
+        /**
+          * Applied search, timeRange and menu values. User edits replace this snapshot.
+         */
+        "value"?: KiFilterValue | undefined;
+        /**
+          * Initial or programmatic filter state as a JSON object.
+         */
+        "valueJson"?: string;
     }
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -12643,6 +12943,16 @@ declare namespace LocalJSX {
         "dismissLabel": string;
         "dismissed": boolean;
     }
+    interface KiAppShellAttributes {
+        "collapseAt": string;
+        "aside": boolean;
+        "label": string;
+        "collapsed": boolean;
+        "asideLabel": string;
+        "skipLabel": string;
+        "navigationLabel": string;
+        "closeNavigationLabel": string;
+    }
     interface KiAudioAttributes {
         "src": string;
         "audioTitle": string;
@@ -12982,6 +13292,19 @@ declare namespace LocalJSX {
         "countError": string;
         "requiredLabel": string;
         "requiredMessage": string;
+    }
+    interface KiFilterBarAttributes {
+        "filtersJson": string;
+        "timeRangesJson": string;
+        "valueJson": string;
+        "results": number;
+        "label": string;
+        "searchLabel": string;
+        "timeRangeLabel": string;
+        "appliedLabel": string;
+        "clearLabel": string;
+        "removeLabel": string;
+        "resultsLabel": string;
     }
     interface KiFormatDateAttributes {
         "date": string;
@@ -13587,6 +13910,7 @@ declare namespace LocalJSX {
         "ki-accordion": Omit<KiAccordion, keyof KiAccordionAttributes> & { [K in keyof KiAccordion & keyof KiAccordionAttributes]?: KiAccordion[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `attr:${K}`]?: KiAccordionAttributes[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `prop:${K}`]?: KiAccordion[K] };
         "ki-ai-label": Omit<KiAiLabel, keyof KiAiLabelAttributes> & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes]?: KiAiLabel[K] } & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes as `attr:${K}`]?: KiAiLabelAttributes[K] } & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes as `prop:${K}`]?: KiAiLabel[K] };
         "ki-alert": Omit<KiAlert, keyof KiAlertAttributes> & { [K in keyof KiAlert & keyof KiAlertAttributes]?: KiAlert[K] } & { [K in keyof KiAlert & keyof KiAlertAttributes as `attr:${K}`]?: KiAlertAttributes[K] } & { [K in keyof KiAlert & keyof KiAlertAttributes as `prop:${K}`]?: KiAlert[K] };
+        "ki-app-shell": Omit<KiAppShell, keyof KiAppShellAttributes> & { [K in keyof KiAppShell & keyof KiAppShellAttributes]?: KiAppShell[K] } & { [K in keyof KiAppShell & keyof KiAppShellAttributes as `attr:${K}`]?: KiAppShellAttributes[K] } & { [K in keyof KiAppShell & keyof KiAppShellAttributes as `prop:${K}`]?: KiAppShell[K] };
         "ki-audio": Omit<KiAudio, keyof KiAudioAttributes> & { [K in keyof KiAudio & keyof KiAudioAttributes]?: KiAudio[K] } & { [K in keyof KiAudio & keyof KiAudioAttributes as `attr:${K}`]?: KiAudioAttributes[K] } & { [K in keyof KiAudio & keyof KiAudioAttributes as `prop:${K}`]?: KiAudio[K] } & OneOf<"src", KiAudio["src"], KiAudioAttributes["src"]>;
         "ki-avatar": Omit<KiAvatar, keyof KiAvatarAttributes> & { [K in keyof KiAvatar & keyof KiAvatarAttributes]?: KiAvatar[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `attr:${K}`]?: KiAvatarAttributes[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `prop:${K}`]?: KiAvatar[K] };
         "ki-avatar-group": Omit<KiAvatarGroup, keyof KiAvatarGroupAttributes> & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes]?: KiAvatarGroup[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `attr:${K}`]?: KiAvatarGroupAttributes[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `prop:${K}`]?: KiAvatarGroup[K] };
@@ -13621,6 +13945,7 @@ declare namespace LocalJSX {
         "ki-fab-menu-item": Omit<KiFabMenuItem, keyof KiFabMenuItemAttributes> & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes]?: KiFabMenuItem[K] } & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes as `attr:${K}`]?: KiFabMenuItemAttributes[K] } & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes as `prop:${K}`]?: KiFabMenuItem[K] };
         "ki-feature-icon": Omit<KiFeatureIcon, keyof KiFeatureIconAttributes> & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes]?: KiFeatureIcon[K] } & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes as `attr:${K}`]?: KiFeatureIconAttributes[K] } & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes as `prop:${K}`]?: KiFeatureIcon[K] };
         "ki-file-upload": Omit<KiFileUpload, keyof KiFileUploadAttributes> & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes]?: KiFileUpload[K] } & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes as `attr:${K}`]?: KiFileUploadAttributes[K] } & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes as `prop:${K}`]?: KiFileUpload[K] };
+        "ki-filter-bar": Omit<KiFilterBar, keyof KiFilterBarAttributes> & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes]?: KiFilterBar[K] } & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes as `attr:${K}`]?: KiFilterBarAttributes[K] } & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes as `prop:${K}`]?: KiFilterBar[K] };
         "ki-format-date": Omit<KiFormatDate, keyof KiFormatDateAttributes> & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes]?: KiFormatDate[K] } & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes as `attr:${K}`]?: KiFormatDateAttributes[K] } & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes as `prop:${K}`]?: KiFormatDate[K] };
         "ki-format-number": Omit<KiFormatNumber, keyof KiFormatNumberAttributes> & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes]?: KiFormatNumber[K] } & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes as `attr:${K}`]?: KiFormatNumberAttributes[K] } & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes as `prop:${K}`]?: KiFormatNumber[K] };
         "ki-grid": Omit<KiGrid, keyof KiGridAttributes> & { [K in keyof KiGrid & keyof KiGridAttributes]?: KiGrid[K] } & { [K in keyof KiGrid & keyof KiGridAttributes as `attr:${K}`]?: KiGridAttributes[K] } & { [K in keyof KiGrid & keyof KiGridAttributes as `prop:${K}`]?: KiGrid[K] };
@@ -13732,6 +14057,12 @@ declare module "@stencil/core" {
              * `circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.
              */
             "ki-alert": LocalJSX.IntrinsicElements["ki-alert"] & JSXBase.HTMLAttributes<HTMLKiAlertElement>;
+            /**
+             * Responsive application frame with navigation, header, main and an optional aside.
+             * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+             * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+             */
+            "ki-app-shell": LocalJSX.IntrinsicElements["ki-app-shell"] & JSXBase.HTMLAttributes<HTMLKiAppShellElement>;
             /**
              * A recording player with play, pause, a seek timeline, elapsed and total time,
              * playback speed, mute, and an optional transcript link.
@@ -14060,6 +14391,12 @@ declare module "@stencil/core" {
              * or use client-side type and size checks as upload authorization.
              */
             "ki-file-upload": LocalJSX.IntrinsicElements["ki-file-upload"] & JSXBase.HTMLAttributes<HTMLKiFileUploadElement>;
+            /**
+             * Search and filter toolbar with removable applied choices and a result count.
+             * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
+             * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
+             */
+            "ki-filter-bar": LocalJSX.IntrinsicElements["ki-filter-bar"] & JSXBase.HTMLAttributes<HTMLKiFilterBarElement>;
             /**
              * Displays an ISO date or timestamp in the reader's language.
              * @whenToUse For raw date and timestamp values in tables, records and prose.

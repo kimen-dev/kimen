@@ -61,6 +61,32 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.",
     "whenToUse": "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling."
   },
+  "ki-app-shell": {
+    "description": "Responsive application frame with navigation, header, main and an optional aside.",
+    "events": {
+      "ki-app-shell-change": "Reports the reflected collapsed state after the sidebar is toggled by the user."
+    },
+    "props": {
+      "aside": "Shows the complementary region.",
+      "aside-label": "Label for the complementary region.",
+      "close-navigation-label": "Accessible name of the drawer's dismissal button.",
+      "collapse-at": "CSS inline size below which the full navigation moves to the drawer.",
+      "collapsed": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
+      "label": "Optional accessible name of the application group.",
+      "navigation-label": "Name of the navigation drawer and its trigger.",
+      "skip-label": "Label for the built-in skip link."
+    },
+    "slots": {
+      "": "A main element or the contents of the main landmark.",
+      "aside": "Supporting content in the complementary region.",
+      "header": "Header content, a native header or a ki-top-nav.",
+      "mobile-nav": "Optional ki-mobile-nav with primary destinations.",
+      "nav": "A ki-sidebar with the application's full navigation.",
+      "skip": "Optional native skip link for an authored main landmark."
+    },
+    "whenNotToUse": "Lay out a single document or an isolated section. Use a stack or grid.",
+    "whenToUse": "Frame a multi-screen application with a persistent set of destinations."
+  },
   "ki-audio": {
     "description": "A recording player with play, pause, a seek timeline, elapsed and total time,\nplayback speed, mute, and an optional transcript link.",
     "events": {
@@ -756,6 +782,28 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "transfer files without an application handler, collect a URL,\nor use client-side type and size checks as upload authorization.",
     "whenToUse": "collect local attachments, media or imports, and optionally show\napplication-managed upload progress and results."
+  },
+  "ki-filter-bar": {
+    "description": "Search and filter toolbar with removable applied choices and a result count.",
+    "events": {
+      "ki-filter-change": "Reports the full applied filter state after a user edit."
+    },
+    "props": {
+      "applied-label": "Accessible name of the applied filter collection.",
+      "clear-label": "Label of the clear action.",
+      "filters": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
+      "label": "Accessible name of the search landmark.",
+      "remove-label": "Remove action name. Use {label} for the choice's label.",
+      "results": "Current result count from the data view. Omit to keep the count empty.",
+      "results-label": "Status template. Use {count} for the current number of results.",
+      "search-label": "Label and placeholder for the search field.",
+      "time-range-label": "Accessible name of the time-range control.",
+      "time-ranges": "JSON array of time-range choices with value and label.",
+      "value": "Initial or programmatic filter state as a JSON object."
+    },
+    "slots": {},
+    "whenNotToUse": "Use a chip group for one quick filter, or a full query builder for expressions.",
+    "whenToUse": "Narrow a list, table or board by several fields and show the applied choices."
   },
   "ki-format-date": {
     "description": "Displays an ISO date or timestamp in the reader's language.",

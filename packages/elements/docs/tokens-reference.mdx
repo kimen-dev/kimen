@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 571 semantic and 2661
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -984,6 +984,17 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-contrast-more-alert-warning-border` | `rgba(0, 0, 0, 0.48)` | --ki-alert-warning-border under more contrast: an edge at 3:1 or more against the page. |
 | `--ki-reduced-transparency-alert-neutral-icon-bg` | `#ffffff` | --ki-alert-neutral-icon-bg under reduced transparency: an opaque frame of the same tone. |
 | `--ki-reduced-transparency-alert-shell-bg` | `#f9f7f4` | --ki-alert-shell-bg under reduced transparency: the opaque surface it reads as over the page. |
+
+### `ki-app-shell`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-app-shell-bg` | `#f9f7f4` | Application surface. |
+| `--ki-app-shell-content-padding` | `1.5rem` | Content inset. |
+| `--ki-app-shell-divider-color` | `rgba(24, 22, 19, 0.1)` | Region divider. |
+| `--ki-app-shell-fg` | `#181613` | Application text. |
+| `--ki-app-shell-header-height` | `3.5rem` | Header minimum height. |
+| `--ki-app-shell-header-padding` | `1rem` | Header inset. |
 
 ### `ki-audio`
 
@@ -2136,6 +2147,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-file-upload-row-border` | `rgba(24, 22, 19, 0.1)` | Boundary of a file row without an error. |
 | `--ki-file-upload-row-fg` | `#181613` | File names, row action icons and the field label. |
 | `--ki-file-upload-row-radius` | `10px` | File row corner radius. |
+
+### `ki-filter-bar`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-contrast-more-filter-bar-fg` | `#181613` | Stronger supporting text. |
+| `--ki-filter-bar-bg` | `#ffffff` | Filter surface. |
+| `--ki-filter-bar-divider-color` | `rgba(24, 22, 19, 0.1)` | Row divider. |
+| `--ki-filter-bar-fg` | `#5e5953` | Supporting text. |
+| `--ki-filter-bar-gap` | `0.75rem` | Control spacing. |
+| `--ki-filter-bar-padding-block` | `0.75rem` | Block inset. |
+| `--ki-filter-bar-padding-inline` | `1rem` | Inline inset. |
+| `--ki-filter-bar-radius` | `14px` | Surface corner. |
 
 ### `ki-format`
 
@@ -4017,6 +4041,7 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-dialog-border` | `--ki-contrast-more-dialog-border` | `var(--ki-size-border-hairline) var(--ki-border-style-solid) var(--ki-outline-strong)` |
 | `--ki-dialog-divider-color` | `--ki-contrast-more-dialog-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-divider-color` | `--ki-contrast-more-divider-color` | `var(--ki-outline-strong)` |
+| `--ki-filter-bar-fg` | `--ki-contrast-more-filter-bar-fg` | `var(--ki-text-high-em)` |
 | `--ki-focus-ring-width` | `--ki-contrast-more-focus-ring-width` | `var(--ki-shadow-ring)` |
 | `--ki-image-fallback-fg` | `--ki-contrast-more-image-fallback-fg` | `var(--ki-text-supporting)` |
 | `--ki-indicator-dot-color` | `--ki-contrast-more-indicator-dot-color` | `var(--ki-outline-strong)` |

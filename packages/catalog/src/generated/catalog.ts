@@ -273,6 +273,65 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.";
       readonly whenToUse: "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling.";
     };
+    readonly "ki-app-shell": {
+      readonly description: "Responsive application frame with navigation, header, main and an optional aside.";
+      readonly events: {
+        readonly "ki-app-shell-change": "Reports the reflected collapsed state after the sidebar is toggled by the user.";
+      };
+      readonly props: {
+        readonly aside: {
+          readonly type: "boolean";
+          readonly description: "Shows the complementary region.";
+          readonly default: false;
+        };
+        readonly "aside-label": {
+          readonly type: "string";
+          readonly description: "Label for the complementary region.";
+          readonly default: "Related content";
+        };
+        readonly "close-navigation-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the drawer's dismissal button.";
+          readonly default: "Close navigation";
+        };
+        readonly "collapse-at": {
+          readonly type: "string";
+          readonly description: "CSS inline size below which the full navigation moves to the drawer.";
+          readonly default: "760px";
+        };
+        readonly collapsed: {
+          readonly type: "boolean";
+          readonly description: "Collapsed state of the supplied sidebar. Programmatic updates are silent.";
+          readonly default: false;
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Optional accessible name of the application group.";
+          readonly default: "";
+        };
+        readonly "navigation-label": {
+          readonly type: "string";
+          readonly description: "Name of the navigation drawer and its trigger.";
+          readonly default: "Navigation";
+        };
+        readonly "skip-label": {
+          readonly type: "string";
+          readonly description: "Label for the built-in skip link.";
+          readonly default: "Skip to main content";
+        };
+      };
+      readonly slots: {
+        readonly "": "A main element or the contents of the main landmark.";
+        readonly aside: "Supporting content in the complementary region.";
+        readonly header: "Header content, a native header or a ki-top-nav.";
+        readonly "mobile-nav": "Optional ki-mobile-nav with primary destinations.";
+        readonly nav: "A ki-sidebar with the application's full navigation.";
+        readonly skip: "Optional native skip link for an authored main landmark.";
+      };
+      readonly tag: "ki-app-shell";
+      readonly whenNotToUse: "Lay out a single document or an isolated section. Use a stack or grid.";
+      readonly whenToUse: "Frame a multi-screen application with a persistent set of destinations.";
+    };
     readonly "ki-audio": {
       readonly description: "A recording player with play, pause, a seek timeline, elapsed and total time,\nplayback speed, mute, and an optional transcript link.";
       readonly events: {
@@ -2067,6 +2126,70 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-file-upload";
       readonly whenNotToUse: "transfer files without an application handler, collect a URL,\nor use client-side type and size checks as upload authorization.";
       readonly whenToUse: "collect local attachments, media or imports, and optionally show\napplication-managed upload progress and results.";
+    };
+    readonly "ki-filter-bar": {
+      readonly description: "Search and filter toolbar with removable applied choices and a result count.";
+      readonly events: {
+        readonly "ki-filter-change": "Reports the full applied filter state after a user edit.";
+      };
+      readonly props: {
+        readonly "applied-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the applied filter collection.";
+          readonly default: "Applied filters";
+        };
+        readonly "clear-label": {
+          readonly type: "string";
+          readonly description: "Label of the clear action.";
+          readonly default: "Clear all";
+        };
+        readonly filters: {
+          readonly type: "string";
+          readonly description: "JSON array of menu definitions: key, label, options (value and label), and optional multiple.";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Accessible name of the search landmark.";
+          readonly default: "Filters";
+        };
+        readonly "remove-label": {
+          readonly type: "string";
+          readonly description: "Remove action name. Use {label} for the choice's label.";
+          readonly default: "Remove {label}";
+        };
+        readonly results: {
+          readonly type: "number";
+          readonly description: "Current result count from the data view. Omit to keep the count empty.";
+          readonly minimum: 0;
+        };
+        readonly "results-label": {
+          readonly type: "string";
+          readonly description: "Status template. Use {count} for the current number of results.";
+          readonly default: "{count} results";
+        };
+        readonly "search-label": {
+          readonly type: "string";
+          readonly description: "Label and placeholder for the search field.";
+          readonly default: "Search";
+        };
+        readonly "time-range-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the time-range control.";
+          readonly default: "Time range";
+        };
+        readonly "time-ranges": {
+          readonly type: "string";
+          readonly description: "JSON array of time-range choices with value and label.";
+        };
+        readonly value: {
+          readonly type: "string";
+          readonly description: "Initial or programmatic filter state as a JSON object.";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-filter-bar";
+      readonly whenNotToUse: "Use a chip group for one quick filter, or a full query builder for expressions.";
+      readonly whenToUse: "Narrow a list, table or board by several fields and show the applied choices.";
     };
     readonly "ki-format-date": {
       readonly description: "Displays an ISO date or timestamp in the reader's language.";

@@ -1,0 +1,6 @@
+{
+  "barePage": { "keyboardPressed": false },
+  "pointer": { "hoverWitness": false },
+  "catalog": true,
+  "catalogAction": "ki-app-shell-change"
+}

@@ -1489,6 +1489,517 @@
       ]
     },
     {
+      "filePath": "src/components/ki-app-shell/ki-app-shell.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-app-shell",
+      "docs": "Responsive application frame with navigation, header, main and an optional aside.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Frame a multi-screen application with a persistent set of destinations."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Lay out a single document or an isolated section. Use a stack or grid."
+        },
+        {
+          "name": "slot",
+          "text": "- A main element or the contents of the main landmark."
+        },
+        {
+          "name": "slot",
+          "text": "nav - A ki-sidebar with the application's full navigation."
+        },
+        {
+          "name": "slot",
+          "text": "header - Header content, a native header or a ki-top-nav."
+        },
+        {
+          "name": "slot",
+          "text": "mobile-nav - Optional ki-mobile-nav with primary destinations."
+        },
+        {
+          "name": "slot",
+          "text": "aside - Supporting content in the complementary region."
+        },
+        {
+          "name": "slot",
+          "text": "skip - Optional native skip link for an authored main landmark."
+        },
+        {
+          "name": "part",
+          "text": "frame - The application layout."
+        },
+        {
+          "name": "part",
+          "text": "header - The header row."
+        },
+        {
+          "name": "part",
+          "text": "navigation - Desktop navigation container."
+        },
+        {
+          "name": "part",
+          "text": "main - Main content container and fallback focus target."
+        },
+        {
+          "name": "part",
+          "text": "aside - Complementary region."
+        },
+        {
+          "name": "part",
+          "text": "skip - Built-in skip link."
+        },
+        {
+          "name": "part",
+          "text": "mobile-trigger - Button that opens the compact drawer."
+        }
+      ],
+      "usage": {
+        "examples": "# Application shell examples\n\nSet `collapsed` on the shell to start in the icon rail. Listen for `ki-app-shell-change` when you need to save the preference.\n\n```html\n<ki-app-shell label=\"Workspace\" collapsed>\n  <ki-top-nav slot=\"header\" variant=\"app-bar\" title=\"Overview\"></ki-top-nav>\n  <ki-sidebar slot=\"nav\" collapsible label=\"Workspace routes\">\n    <ki-sidebar-item icon-name=\"house\"><a href=\"#overview\">Overview</a></ki-sidebar-item>\n  </ki-sidebar>\n  <main id=\"overview\" tabindex=\"-1\"><h1>Overview</h1></main>\n  <ki-mobile-nav slot=\"mobile-nav\" label=\"Primary routes\">\n    <ki-mobile-nav-item icon-name=\"house\"><a href=\"#overview\">Overview</a></ki-mobile-nav-item>\n  </ki-mobile-nav>\n</ki-app-shell>\n```\n\nAuthor the native layout when the page must work before registration. Keep the skip link first and make its fragment target focusable. Any CSS for the unenhanced layout can target `ki-app-shell:not(:defined)`.\n\n```html\n<style>\n  ki-app-shell:not(:defined) {\n    display: block;\n  }\n\n  @media (min-width: 760px) {\n    ki-app-shell:not(:defined) {\n      display: grid;\n      grid-template-columns: auto minmax(0, 1fr);\n      gap: var(--ki-layout-spacing-lg);\n    }\n\n    ki-app-shell:not(:defined) > :is(header, [slot=\"skip\"]) {\n      grid-column: 1 / -1;\n    }\n  }\n</style>\n\n<ki-app-shell>\n  <a slot=\"skip\" href=\"#content\">Skip to main content</a>\n  <header slot=\"header\">Workspace</header>\n  <nav slot=\"nav\" aria-label=\"Workspace routes\"><a href=\"#content\">Overview</a></nav>\n  <main id=\"content\" tabindex=\"-1\"><h1>Overview</h1></main>\n</ki-app-shell>\n```\n"
+      },
+      "props": [
+        {
+          "name": "aside",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "aside",
+          "reflectToAttr": true,
+          "docs": "Shows the complementary region.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "asideLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "aside-label",
+          "reflectToAttr": false,
+          "docs": "Label for the complementary region.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Related content'"
+            }
+          ],
+          "default": "'Related content'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "closeNavigationLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "close-navigation-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the drawer's dismissal button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Close navigation'"
+            }
+          ],
+          "default": "'Close navigation'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "collapseAt",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "collapse-at",
+          "reflectToAttr": false,
+          "docs": "CSS inline size below which the full navigation moves to the drawer.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'760px'"
+            }
+          ],
+          "default": "'760px'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "collapsed",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "collapsed",
+          "reflectToAttr": true,
+          "docs": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Optional accessible name of the application group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "navigationLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "navigation-label",
+          "reflectToAttr": false,
+          "docs": "Name of the navigation drawer and its trigger.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Navigation'"
+            }
+          ],
+          "default": "'Navigation'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "skipLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "skip-label",
+          "reflectToAttr": false,
+          "docs": "Label for the built-in skip link.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Skip to main content'"
+            }
+          ],
+          "default": "'Skip to main content'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-app-shell-change",
+          "detail": "{ collapsed: boolean; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ collapsed: boolean }",
+            "resolved": "{ collapsed: boolean; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the reflected collapsed state after the sidebar is toggled by the user.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [
+        {
+          "event": "ki-sidebar-change",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "ki-close",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "click",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "A main element or the contents of the main landmark."
+        },
+        {
+          "name": "aside",
+          "docs": "Supporting content in the complementary region."
+        },
+        {
+          "name": "header",
+          "docs": "Header content, a native header or a ki-top-nav."
+        },
+        {
+          "name": "mobile-nav",
+          "docs": "Optional ki-mobile-nav with primary destinations."
+        },
+        {
+          "name": "nav",
+          "docs": "A ki-sidebar with the application's full navigation."
+        },
+        {
+          "name": "skip",
+          "docs": "Optional native skip link for an authored main landmark."
+        }
+      ],
+      "parts": [
+        {
+          "name": "aside",
+          "docs": "Complementary region."
+        },
+        {
+          "name": "frame",
+          "docs": "The application layout."
+        },
+        {
+          "name": "header",
+          "docs": "The header row."
+        },
+        {
+          "name": "main",
+          "docs": "Main content container and fallback focus target."
+        },
+        {
+          "name": "mobile-trigger",
+          "docs": "Button that opens the compact drawer."
+        },
+        {
+          "name": "navigation",
+          "docs": "Desktop navigation container."
+        },
+        {
+          "name": "skip",
+          "docs": "Built-in skip link."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-drawer",
+        "ki-icon-button",
+        "ki-icon",
+        "ki-top-nav"
+      ],
+      "dependencyGraph": {
+        "ki-app-shell": [
+          "ki-drawer",
+          "ki-icon-button",
+          "ki-icon",
+          "ki-top-nav"
+        ],
+        "ki-drawer": [
+          "ki-icon"
+        ],
+        "ki-top-nav": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-app-shell-bg",
+          "description": "Application surface.",
+          "default": "var(--ki-surface-base)"
+        },
+        {
+          "name": "--ki-app-shell-content-padding",
+          "description": "Content inset.",
+          "default": "var(--ki-space-7xl)"
+        },
+        {
+          "name": "--ki-app-shell-divider-color",
+          "description": "Region divider.",
+          "default": "var(--ki-card-border-color)"
+        },
+        {
+          "name": "--ki-app-shell-fg",
+          "description": "Application text.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-app-shell-header-height",
+          "description": "Header minimum height.",
+          "default": "var(--ki-button-xl-height)"
+        },
+        {
+          "name": "--ki-app-shell-header-padding",
+          "description": "Header inset.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-link-fg",
+          "description": "Accent ink for primary links.",
+          "default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-outline-hairline-width",
+          "description": "Width of a hairline component surface edge.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-typography-family-display",
+          "description": "semantic font family for typography family display.",
+          "default": "var(--ki-font-family-display)"
+        },
+        {
+          "name": "--ki-typography-line-height-heading-3",
+          "description": "semantic dimension for typography line height heading 3.",
+          "default": "var(--ki-font-line-height-heading-3)"
+        },
+        {
+          "name": "--ki-typography-size-heading-3",
+          "description": "semantic dimension for typography size heading 3.",
+          "default": "var(--ki-font-size-heading-3)"
+        },
+        {
+          "name": "--ki-typography-weight-display-medium",
+          "description": "semantic font weight for typography weight display medium.",
+          "default": "var(--ki-font-weight-display-medium)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-audio/ki-audio.tsx",
       "encapsulation": "shadow",
       "tag": "ki-audio",
@@ -4772,6 +5283,7 @@
       "dependents": [
         "ki-confirmation",
         "ki-conversation",
+        "ki-filter-bar",
         "ki-pagination"
       ],
       "dependencies": [],
@@ -4780,6 +5292,9 @@
           "ki-button"
         ],
         "ki-conversation": [
+          "ki-button"
+        ],
+        "ki-filter-bar": [
           "ki-button"
         ],
         "ki-pagination": [
@@ -10806,10 +11321,14 @@
       ],
       "states": [],
       "dependents": [
+        "ki-filter-bar",
         "ki-prompt-input"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-filter-bar": [
+          "ki-chip"
+        ],
         "ki-prompt-input": [
           "ki-chip"
         ]
@@ -11350,9 +11869,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-filter-bar"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-filter-bar": [
+          "ki-chip-group"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-chip-group-font-family",
@@ -19613,13 +20138,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-app-shell"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-drawer": [
           "ki-icon"
+        ],
+        "ki-app-shell": [
+          "ki-drawer"
         ]
       },
       "cssProperties": [
@@ -23787,6 +24317,585 @@
       ]
     },
     {
+      "filePath": "src/components/ki-filter-bar/ki-filter-bar.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-filter-bar",
+      "docs": "Search and filter toolbar with removable applied choices and a result count.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Narrow a list, table or board by several fields and show the applied choices."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use a chip group for one quick filter, or a full query builder for expressions."
+        },
+        {
+          "name": "part",
+          "text": "bar - The search landmark and card surface."
+        },
+        {
+          "name": "part",
+          "text": "controls - The row of search, menu buttons and time ranges."
+        },
+        {
+          "name": "part",
+          "text": "applied - The applied choices, clear action and result count."
+        },
+        {
+          "name": "part",
+          "text": "results - Polite result status."
+        }
+      ],
+      "usage": {
+        "examples": "# Filter runs by status and time\n\n```html\n<ki-filter-bar id=\"filters\" label=\"Filter runs\" search-label=\"Search runs\"></ki-filter-bar>\n<script type=\"module\">\n  const bar = document.querySelector('#filters');\n  bar.filters = [\n    {\n      key: 'status',\n      label: 'Status',\n      multiple: true,\n      options: [\n        { value: 'passed', label: 'Passed' },\n        { value: 'failed', label: 'Failed' },\n      ],\n    },\n  ];\n  bar.timeRanges = [\n    { value: 'all', label: 'Any time' },\n    { value: 'week', label: 'Last 7 days' },\n  ];\n  bar.value = { status: ['failed'] };\n  bar.addEventListener('ki-filter-change', ({ detail }) => {\n    bar.results = updateRuns(detail.value);\n  });\n</script>\n```\n\n`updateRuns` is the application's data filter and returns the number of matches. Clearing restores an empty search and the first time range.\n\nIn HTML and guarded specs, provide the same data in the `filters`, `time-ranges` and `value` attributes as JSON strings.\n"
+      },
+      "props": [
+        {
+          "name": "appliedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "applied-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the applied filter collection.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Applied filters'"
+            }
+          ],
+          "default": "'Applied filters'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "clear-label",
+          "reflectToAttr": false,
+          "docs": "Label of the clear action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Clear all'"
+            }
+          ],
+          "default": "'Clear all'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "filters",
+          "type": "readonly KiFilterDefinition[] | undefined",
+          "complexType": {
+            "original": "readonly KiFilterDefinition[]",
+            "resolved": "readonly KiFilterDefinition[] | undefined",
+            "references": {
+              "KiFilterDefinition": {
+                "location": "import",
+                "path": "./ki-filter-bar.state",
+                "id": "src/components/ki-filter-bar/ki-filter-bar.state.ts::KiFilterDefinition",
+                "referenceLocation": "KiFilterDefinition"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Menu definitions supplied as a JavaScript property.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "readonly KiFilterDefinition[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "filtersJson",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "filters",
+          "reflectToAttr": false,
+          "docs": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the search landmark.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Filters'"
+            }
+          ],
+          "default": "'Filters'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "remove-label",
+          "reflectToAttr": false,
+          "docs": "Remove action name. Use {label} for the choice's label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Remove {label}'"
+            }
+          ],
+          "default": "'Remove {label}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "results",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "results",
+          "reflectToAttr": false,
+          "docs": "Current result count from the data view. Omit to keep the count empty.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "results-label",
+          "reflectToAttr": false,
+          "docs": "Status template. Use {count} for the current number of results.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{count} results'"
+            }
+          ],
+          "default": "'{count} results'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "search-label",
+          "reflectToAttr": false,
+          "docs": "Label and placeholder for the search field.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Search'"
+            }
+          ],
+          "default": "'Search'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timeRangeLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "time-range-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the time-range control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Time range'"
+            }
+          ],
+          "default": "'Time range'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timeRanges",
+          "type": "readonly KiFilterOption[] | undefined",
+          "complexType": {
+            "original": "readonly KiFilterOption[]",
+            "resolved": "readonly KiFilterOption[] | undefined",
+            "references": {
+              "KiFilterOption": {
+                "location": "import",
+                "path": "./ki-filter-bar.state",
+                "id": "src/components/ki-filter-bar/ki-filter-bar.state.ts::KiFilterOption",
+                "referenceLocation": "KiFilterOption"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Segmented time choices. The first is the unfiltered range.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "readonly KiFilterOption[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timeRangesJson",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "time-ranges",
+          "reflectToAttr": false,
+          "docs": "JSON array of time-range choices with value and label.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "value",
+          "type": "readonly string[] | string | undefined",
+          "complexType": {
+            "original": "KiFilterValue | undefined",
+            "resolved": "readonly string[] | string | undefined",
+            "references": {
+              "KiFilterValue": {
+                "location": "import",
+                "path": "./ki-filter-bar.state",
+                "id": "src/components/ki-filter-bar/ki-filter-bar.state.ts::KiFilterValue",
+                "referenceLocation": "KiFilterValue"
+              }
+            }
+          },
+          "mutable": true,
+          "reflectToAttr": false,
+          "docs": "Applied search, timeRange and menu values. User edits replace this snapshot.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "readonly string[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "valueJson",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "value",
+          "reflectToAttr": false,
+          "docs": "Initial or programmatic filter state as a JSON object.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-filter-change",
+          "detail": "{ value: KiFilterState; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ value: KiFilterState }",
+            "resolved": "{ value: KiFilterState; }",
+            "references": {
+              "KiFilterState": {
+                "location": "import",
+                "path": "./ki-filter-bar.state",
+                "id": "src/components/ki-filter-bar/ki-filter-bar.state.ts::KiFilterState",
+                "referenceLocation": "KiFilterState"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the full applied filter state after a user edit.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "applied",
+          "docs": "The applied choices, clear action and result count."
+        },
+        {
+          "name": "bar",
+          "docs": "The search landmark and card surface."
+        },
+        {
+          "name": "controls",
+          "docs": "The row of search, menu buttons and time ranges."
+        },
+        {
+          "name": "results",
+          "docs": "Polite result status."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-input",
+        "ki-icon",
+        "ki-button",
+        "ki-menu",
+        "ki-menu-item",
+        "ki-segmented-control",
+        "ki-segment",
+        "ki-chip-group",
+        "ki-chip"
+      ],
+      "dependencyGraph": {
+        "ki-filter-bar": [
+          "ki-input",
+          "ki-icon",
+          "ki-button",
+          "ki-menu",
+          "ki-menu-item",
+          "ki-segmented-control",
+          "ki-segment",
+          "ki-chip-group",
+          "ki-chip"
+        ],
+        "ki-menu": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-md-height",
+          "description": "dimension used by the button component for md height.",
+          "default": "var(--ki-space-12xl)"
+        },
+        {
+          "name": "--ki-filter-bar-bg",
+          "description": "Filter surface.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-filter-bar-divider-color",
+          "description": "Row divider.",
+          "default": "var(--ki-card-border-color)"
+        },
+        {
+          "name": "--ki-filter-bar-fg",
+          "description": "Supporting text.",
+          "default": "var(--ki-text-med-em)"
+        },
+        {
+          "name": "--ki-filter-bar-gap",
+          "description": "Control spacing.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-filter-bar-padding-block",
+          "description": "Block inset.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-filter-bar-padding-inline",
+          "description": "Inline inset.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-filter-bar-radius",
+          "description": "Surface corner.",
+          "default": "var(--ki-card-radius)"
+        },
+        {
+          "name": "--ki-outline-hairline-width",
+          "description": "Width of a hairline component surface edge.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-format-date/ki-format-date.tsx",
       "encapsulation": "shadow",
       "tag": "ki-format-date",
@@ -24665,6 +25774,7 @@
       "dependents": [
         "ki-ai-label",
         "ki-alert",
+        "ki-app-shell",
         "ki-audio",
         "ki-breadcrumb",
         "ki-carousel",
@@ -24680,6 +25790,7 @@
         "ki-fab-menu",
         "ki-fab-menu-item",
         "ki-file-upload",
+        "ki-filter-bar",
         "ki-list-item",
         "ki-menu",
         "ki-message",
@@ -24708,6 +25819,9 @@
           "ki-icon"
         ],
         "ki-alert": [
+          "ki-icon"
+        ],
+        "ki-app-shell": [
           "ki-icon"
         ],
         "ki-audio": [
@@ -24753,6 +25867,9 @@
           "ki-icon"
         ],
         "ki-file-upload": [
+          "ki-icon"
+        ],
+        "ki-filter-bar": [
           "ki-icon"
         ],
         "ki-list-item": [
@@ -25394,11 +26511,15 @@
       ],
       "states": [],
       "dependents": [
+        "ki-app-shell",
         "ki-pagination",
         "ki-toast"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-app-shell": [
+          "ki-icon-button"
+        ],
         "ki-pagination": [
           "ki-icon-button"
         ],
@@ -29127,9 +30248,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-filter-bar"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-filter-bar": [
+          "ki-input"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -32110,13 +33237,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-filter-bar"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-menu": [
           "ki-icon"
+        ],
+        "ki-filter-bar": [
+          "ki-menu"
         ]
       },
       "cssProperties": [
@@ -32687,9 +33819,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-filter-bar"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-filter-bar": [
+          "ki-menu-item"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -42165,9 +43303,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-filter-bar"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-filter-bar": [
+          "ki-segment"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -42498,9 +43642,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-filter-bar"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-filter-bar": [
+          "ki-segmented-control"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",
@@ -57799,13 +58949,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-app-shell"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-top-nav": [
           "ki-icon"
+        ],
+        "ki-app-shell": [
+          "ki-top-nav"
         ]
       },
       "cssProperties": [
@@ -59659,6 +60814,26 @@
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
       "path": "src/components/ki-combobox/ki-combobox.options.ts"
+    },
+    "src/components/ki-filter-bar/ki-filter-bar.state.ts::KiFilterDefinition": {
+      "declaration": "export interface KiFilterDefinition {\n  key: string;\n  label: string;\n  options: readonly KiFilterOption[];\n  multiple?: boolean;\n}",
+      "docstring": "",
+      "path": "src/components/ki-filter-bar/ki-filter-bar.state.ts"
+    },
+    "src/components/ki-filter-bar/ki-filter-bar.state.ts::KiFilterOption": {
+      "declaration": "export interface KiFilterOption {\n  value: string;\n  label: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-filter-bar/ki-filter-bar.state.ts"
+    },
+    "src/components/ki-filter-bar/ki-filter-bar.state.ts::KiFilterValue": {
+      "declaration": "export type KiFilterValue = Readonly<Record<string, string | readonly string[]>>;",
+      "docstring": "Built-in fields and selected menu options. Omitted fields use their defaults.",
+      "path": "src/components/ki-filter-bar/ki-filter-bar.state.ts"
+    },
+    "src/components/ki-filter-bar/ki-filter-bar.state.ts::KiFilterState": {
+      "declaration": "export type KiFilterState = KiFilterValue & { search: string; timeRange: string };",
+      "docstring": "",
+      "path": "src/components/ki-filter-bar/ki-filter-bar.state.ts"
     },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",

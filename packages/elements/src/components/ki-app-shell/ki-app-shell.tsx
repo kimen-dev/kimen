@@ -1,0 +1,308 @@
+import '../../../icons/menu.js';
+import { Component, Element, Event, h, Host, Listen, Prop, State, Watch } from '@stencil/core';
+import { focusThroughShadow } from '../../utils/shadow-focus';
+
+const DEFAULT_BREAKPOINT = '760px';
+
+interface EventEmitter<T> {
+  emit(detail: T): CustomEvent<T>;
+}
+
+/**
+ * Responsive application frame with navigation, header, main and an optional aside.
+ *
+ * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+ * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+ * @slot - A main element or the contents of the main landmark.
+ * @slot nav - A ki-sidebar with the application's full navigation.
+ * @slot header - Header content, a native header or a ki-top-nav.
+ * @slot mobile-nav - Optional ki-mobile-nav with primary destinations.
+ * @slot aside - Supporting content in the complementary region.
+ * @slot skip - Optional native skip link for an authored main landmark.
+ * @part frame - The application layout.
+ * @part header - The header row.
+ * @part navigation - Desktop navigation container.
+ * @part main - Main content container and fallback focus target.
+ * @part aside - Complementary region.
+ * @part skip - Built-in skip link.
+ * @part mobile-trigger - Button that opens the compact drawer.
+ */
+@Component({ tag: 'ki-app-shell', styleUrl: 'ki-app-shell.css', shadow: true })
+export class KiAppShell {
+  @Element() private readonly host!: HTMLElement;
+
+  /** CSS inline size below which the full navigation moves to the drawer. */
+  @Prop() collapseAt = DEFAULT_BREAKPOINT;
+
+  /** Shows the complementary region. */
+  @Prop({ reflect: true }) aside = false;
+
+  /** Optional accessible name of the application group. */
+  @Prop() label = '';
+
+  /** Collapsed state of the supplied sidebar. Programmatic updates are silent. */
+  @Prop({ mutable: true, reflect: true }) collapsed = false;
+
+  /** Label for the complementary region. */
+  @Prop() asideLabel = 'Related content';
+
+  /** Label for the built-in skip link. */
+  @Prop() skipLabel = 'Skip to main content';
+
+  /** Name of the navigation drawer and its trigger. */
+  @Prop() navigationLabel = 'Navigation';
+
+  /** Accessible name of the drawer's dismissal button. */
+  @Prop() closeNavigationLabel = 'Close navigation';
+
+  /** Reports the reflected collapsed state after the sidebar is toggled by the user. */
+  @Event({ eventName: 'ki-app-shell-change', cancelable: false })
+  shellChange!: EventEmitter<{ collapsed: boolean }>;
+
+  @State() private compact = false;
+  @State() private drawerOpen = false;
+  @State() private nativeMain = false;
+  @State() private nativeAside = false;
+  @State() private plainHeader = false;
+  @State() private hasNavigation = false;
+
+  private probe: HTMLElement | undefined;
+  private observer: ResizeObserver | undefined;
+  private drawer: HTMLKiDrawerElement | undefined;
+  private main: HTMLElement | undefined;
+  private focusAfterResize: HTMLElement | undefined;
+
+  private get navigation(): HTMLElement | null {
+    return this.host.querySelector(':scope > [slot="nav"]');
+  }
+
+  private get authoredMain(): HTMLElement | null {
+    return this.host.querySelector(':scope > main:not([slot])');
+  }
+
+  connectedCallback(): void {
+    this.syncSlots();
+    this.observeWidth();
+  }
+
+  disconnectedCallback(): void {
+    this.observer?.disconnect();
+    this.observer = undefined;
+    this.drawerOpen = false;
+    this.focusAfterResize = undefined;
+  }
+
+  componentDidLoad(): void {
+    this.observeWidth();
+    this.syncSidebar();
+  }
+
+  componentDidRender(): void {
+    const target = this.focusAfterResize;
+    if (!target) return;
+    this.focusAfterResize = undefined;
+    if (this.compact && this.drawer) {
+      void this.drawer.show().then(() => {
+        if (this.compact && this.drawerOpen) target.focus();
+      });
+    } else {
+      if (target === this.authoredMain && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+      target.focus();
+    }
+  }
+
+  @Watch('collapsed')
+  protected syncSidebar(): void {
+    const sidebar = this.navigation;
+    if (sidebar?.localName === 'ki-sidebar') {
+      (sidebar as HTMLKiSidebarElement).collapsed = this.collapsed;
+    }
+  }
+
+  private observeWidth(): void {
+    if (!this.probe || this.observer) return;
+    this.observer = new ResizeObserver(this.syncWidth);
+    this.observer.observe(this.host);
+    this.observer.observe(this.probe);
+    this.syncWidth();
+  }
+
+  private readonly syncWidth = (): void => {
+    const probe = this.probe;
+    if (!probe) return;
+    const measure = probe.parentElement;
+    if (!measure) return;
+    const compact =
+      Number.parseFloat(getComputedStyle(measure).inlineSize) <
+      Number.parseFloat(getComputedStyle(probe).inlineSize);
+    if (compact === this.compact) return;
+
+    const nav = this.navigation;
+    const root = this.host.getRootNode() as Document | ShadowRoot;
+    let active = root.activeElement;
+    if (nav && active instanceof HTMLElement && nav.contains(active)) {
+      while (active.shadowRoot?.activeElement instanceof HTMLElement) {
+        active = active.shadowRoot.activeElement;
+      }
+      this.focusAfterResize = active as HTMLElement;
+    } else if (!compact && active?.closest('[slot="mobile-nav"]')?.parentElement === this.host) {
+      const href = (active.shadowRoot?.activeElement ?? active).getAttribute('href');
+      const route = Array.from(
+        nav?.querySelectorAll<HTMLElement>('a[href], ki-sidebar-item[href]') ?? [],
+      ).find((item) => item.getAttribute('href') === href);
+      this.focusAfterResize = route
+        ? (route.shadowRoot?.querySelector('a') ?? route)
+        : (this.authoredMain ?? this.main);
+    } else if (
+      !compact &&
+      this.host.shadowRoot?.activeElement?.matches('ki-drawer, [part="mobile-trigger"]')
+    ) {
+      this.focusAfterResize = this.authoredMain ?? this.main;
+    }
+    this.drawerOpen = compact && this.focusAfterResize !== undefined;
+    this.compact = compact;
+  };
+
+  private readonly syncSlots = (): void => {
+    this.nativeMain = this.authoredMain !== null;
+    this.nativeAside = this.host.querySelector(':scope > aside[slot="aside"]') !== null;
+    this.hasNavigation = this.navigation !== null;
+    this.syncSidebar();
+    this.plainHeader = [...this.host.children].some(
+      (child) => child.slot === 'header' && !child.matches('header, ki-top-nav, [role="banner"]'),
+    );
+  };
+
+  private readonly skipToMain = (event: MouseEvent): void => {
+    const main = this.authoredMain ?? this.main;
+    if (!main) return;
+    event.preventDefault();
+    if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+    main.focus();
+  };
+
+  @Listen('ki-sidebar-change')
+  protected onSidebarChange(event: CustomEvent<{ collapsed: boolean }>): void {
+    if (event.target !== this.navigation) return;
+    this.collapsed = event.detail.collapsed;
+    this.shellChange.emit({ collapsed: this.collapsed });
+  }
+
+  @Listen('ki-close')
+  protected onDrawerClose(event: CustomEvent): void {
+    if (event.composedPath()[0] !== this.drawer) return;
+    queueMicrotask(() => {
+      if (!event.defaultPrevented && !this.drawer?.open) this.drawerOpen = false;
+    });
+  }
+
+  @Listen('click')
+  protected onNavigationClick(event: MouseEvent): void {
+    const drawer = this.drawer;
+    if (
+      !drawer?.open ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      !event.composedPath().includes(drawer)
+    )
+      return;
+
+    if (event.composedPath().some((target) => target instanceof HTMLAnchorElement && target.href)) {
+      void drawer.close();
+    }
+  }
+
+  private readonly openNavigation = (event: MouseEvent): void => {
+    if (event.currentTarget instanceof HTMLElement) focusThroughShadow(event.currentTarget);
+    this.drawerOpen = true;
+  };
+
+  render() {
+    const length = (this.collapseAt || DEFAULT_BREAKPOINT).trim();
+    const breakpoint = CSS.supports('inline-size', `max(0px, ${length})`)
+      ? length
+      : DEFAULT_BREAKPOINT;
+    const Header = this.plainHeader ? 'header' : 'div';
+    const Aside = this.nativeAside ? 'div' : 'aside';
+    return (
+      <Host role={this.label ? 'group' : undefined} aria-label={this.label || undefined}>
+        <div class="measure" aria-hidden="true">
+          <div
+            class="breakpoint"
+            style={{ inlineSize: breakpoint }}
+            ref={(probe) => {
+              this.probe = probe;
+            }}
+          />
+        </div>
+        <slot name="skip">
+          <a part="skip" href="#main" onClick={this.skipToMain}>
+            {this.skipLabel}
+          </a>
+        </slot>
+        <div part="frame" class={{ compact: this.compact }}>
+          {this.compact ? (
+            <ki-drawer
+              key="drawer"
+              heading={this.navigationLabel}
+              closeLabel={this.closeNavigationLabel}
+              placement="start"
+              open={this.drawerOpen}
+              ref={(drawer) => {
+                this.drawer = drawer;
+              }}
+            >
+              <slot name="nav" onSlotchange={this.syncSlots} />
+            </ki-drawer>
+          ) : (
+            <div key="sidebar" part="navigation">
+              <slot name="nav" onSlotchange={this.syncSlots} />
+            </div>
+          )}
+          <div part="header">
+            {this.compact && this.hasNavigation && (
+              <ki-icon-button
+                part="mobile-trigger"
+                variant="quaternary"
+                label={this.navigationLabel}
+                expanded={this.drawerOpen}
+                aria-haspopup="dialog"
+                onClick={this.openNavigation}
+              >
+                <ki-icon name="menu" />
+              </ki-icon-button>
+            )}
+            <Header class="header-content">
+              <slot name="header" onSlotchange={this.syncSlots}>
+                <ki-top-nav variant="app-bar" scrollBehavior="none" />
+              </slot>
+            </Header>
+          </div>
+          <div
+            id="main"
+            part="main"
+            {...(this.nativeMain ? {} : { role: 'main', tabIndex: -1 })}
+            ref={(main) => {
+              this.main = main;
+            }}
+          >
+            <slot onSlotchange={this.syncSlots} />
+          </div>
+          {this.aside && (
+            <Aside part="aside" aria-label={this.nativeAside ? undefined : this.asideLabel}>
+              <slot name="aside" onSlotchange={this.syncSlots} />
+            </Aside>
+          )}
+          {this.compact && (
+            <div class="mobile">
+              <slot name="mobile-nav" />
+            </div>
+          )}
+        </div>
+      </Host>
+    );
+  }
+}

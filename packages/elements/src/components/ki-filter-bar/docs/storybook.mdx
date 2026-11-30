@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-filter-bar" />
+
+# ki-filter-bar
+
+Search, menu choices and a segmented time range share a complete filter state. Connect `ki-filter-change` to your data view and assign `results` when the count changes.
+
+```html
+<ki-filter-bar
+  label="Filter runs"
+  filters='[{"key":"owner","label":"Owner","options":[{"value":"ana","label":"Ana"}]}]'
+  time-ranges='[{"value":"all","label":"Any time"},{"value":"week","label":"Last 7 days"}]'
+  value='{"owner":"ana"}'
+  results="24"
+></ki-filter-bar>
+```
+
+Remove a choice with the chip's Remove action. Focus moves to the next removal action or back to search.

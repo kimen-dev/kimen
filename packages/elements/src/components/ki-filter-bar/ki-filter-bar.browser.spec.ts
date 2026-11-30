@@ -1,0 +1,171 @@
+// @spec:224-ki-filter-bar
+import tokensCss from '@kimen/tokens/css?raw';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { defineAllComponents } from '../../../browser-tests/all-components';
+import { expectAccessible } from '../../../browser-tests/axe';
+import type { KiFilterState, KiFilterValue } from './ki-filter-bar.state';
+
+const fixture = document.createElement('main');
+const style = document.createElement('style');
+
+beforeAll(() => {
+  defineAllComponents();
+  style.textContent = tokensCss;
+  document.head.append(style);
+  document.body.append(fixture);
+});
+
+afterEach(() => {
+  fixture.replaceChildren();
+});
+
+afterAll(() => {
+  fixture.remove();
+  style.remove();
+});
+
+const menus = [
+  {
+    key: 'status',
+    label: 'Status',
+    options: [
+      { value: 'failed', label: 'Failed' },
+      { value: 'succeeded', label: 'Succeeded' },
+    ],
+    multiple: true,
+  },
+  { key: 'owner', label: 'Owner', options: [{ value: 'ana', label: 'Ana' }] },
+];
+const ranges = [
+  { value: 'all', label: 'Any time' },
+  { value: 'week', label: 'Last week' },
+];
+
+function mount(value: KiFilterValue = {}) {
+  const bar = document.createElement('ki-filter-bar');
+  bar.label = 'Filter runs';
+  bar.filters = menus;
+  bar.timeRanges = ranges;
+  bar.value = value;
+  const changed = vi.fn();
+  bar.addEventListener('ki-filter-change', changed);
+  fixture.append(bar);
+  return {
+    bar,
+    changed,
+    lastValue: () =>
+      (changed.mock.lastCall?.[0] as CustomEvent<{ value: KiFilterState }> | undefined)?.detail
+        .value,
+  };
+}
+
+const search = () => page.getByRole('searchbox', { name: 'Search', exact: true });
+const statusMenu = () => page.getByRole('button', { name: 'Status', exact: true });
+const remove = (label: string) =>
+  page.getByRole('button', { name: `Remove ${label}`, exact: true });
+
+it('S1 publishes one complete snapshot when a menu choice changes', async () => {
+  const { changed, lastValue } = mount({ owner: 'ana' });
+  await statusMenu().click();
+  await page.getByRole('menuitemcheckbox', { name: 'Failed', exact: true }).click();
+  expect(changed).toHaveBeenCalledTimes(1);
+  expect(lastValue()).toEqual({ owner: 'ana', status: ['failed'], timeRange: 'all', search: '' });
+  await userEvent.keyboard('{Escape}');
+  await expect.element(remove('Status: Failed')).toBeVisible();
+  await expect.element(remove('Owner: Ana')).toBeVisible();
+});
+
+it('S2 changes the time range with the keyboard', async () => {
+  const { bar, lastValue } = mount();
+  const any = page.getByRole('radio', { name: 'Any time', exact: true });
+  await expect.element(any).toBeVisible();
+  bar.shadowRoot?.querySelector('ki-segment')?.shadowRoot?.querySelector('button')?.focus();
+  await expect.element(any).toHaveFocus();
+  await userEvent.keyboard('{ArrowRight}');
+  const week = page.getByRole('radio', { name: 'Last week', exact: true });
+  await expect.element(week).toBeChecked();
+  await expect.element(week).toHaveFocus();
+  expect(lastValue()).toEqual({ timeRange: 'week', search: '' });
+});
+
+it('S3 exposes search and a result status the application can update', async () => {
+  const { bar, changed } = mount();
+  await expect.element(page.getByRole('search', { name: 'Filter runs' })).toBeVisible();
+  bar.results = 24;
+  await expect.element(page.getByRole('status')).toHaveTextContent('24 results');
+  expect(changed).not.toHaveBeenCalled();
+  await expectAccessible(fixture);
+});
+
+it('S4 focuses the next remove action after a keyboard removal', async () => {
+  const { bar, lastValue } = mount({ status: ['failed'], owner: 'ana' });
+  const failed = remove('Status: Failed');
+  await expect.element(failed).toBeVisible();
+  bar.shadowRoot
+    ?.querySelector('ki-chip')
+    ?.shadowRoot?.querySelector<HTMLButtonElement>('[part="remove"]')
+    ?.focus();
+  await expect.element(failed).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(failed).not.toBeInTheDocument();
+  await expect.element(remove('Owner: Ana')).toHaveFocus();
+  expect(lastValue()).toEqual({ owner: 'ana', timeRange: 'all', search: '' });
+});
+
+it('S5 clears all choices with one event and returns focus to search', async () => {
+  const { changed, lastValue } = mount({ owner: 'ana', search: 'logs', timeRange: 'week' });
+  await page.getByRole('button', { name: 'Clear all' }).click();
+  expect(changed).toHaveBeenCalledTimes(1);
+  expect(lastValue()).toEqual({ search: '', timeRange: 'all' });
+  await expect.element(search()).toHaveValue('');
+  await expect.element(search()).toHaveFocus();
+  await expect.element(page.getByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
+});
+
+it('S6 inherits a reassigned card surface token', async () => {
+  const { bar } = mount();
+  const theme = document.documentElement.style;
+  const previous = theme.getPropertyValue('--ki-card-bg');
+  theme.setProperty('--ki-card-bg', 'rgb(25, 45, 70)');
+  try {
+    await expect
+      .poll(() => {
+        const surface = bar.shadowRoot?.querySelector('[part="bar"]');
+        return surface && getComputedStyle(surface).backgroundColor;
+      })
+      .toBe('rgb(25, 45, 70)');
+  } finally {
+    theme.setProperty('--ki-card-bg', previous);
+  }
+});
+
+it('S7 wraps the rows without obscuring an anchored menu', async () => {
+  const { bar } = mount({ owner: 'ana', status: ['failed'] });
+  bar.style.inlineSize = '245px';
+  await expect.element(statusMenu()).toBeVisible();
+  await expect.poll(() => bar.scrollWidth).toBeLessThanOrEqual(245);
+  for (const [name, role, option] of [
+    ['Status', 'menuitemcheckbox', 'Failed'],
+    ['Owner', 'menuitemradio', 'Ana'],
+  ] as const) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect.element(page.getByRole(role, { name: option, exact: true })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+  }
+});
+
+it('S8 retains the selected status while searching', async () => {
+  const { lastValue } = mount({ status: ['failed'] });
+  await search().fill('disk quota');
+  expect(lastValue()).toEqual({ search: 'disk quota', timeRange: 'all', status: ['failed'] });
+});
+
+it('S9 removes one checked choice from a multi-select filter', async () => {
+  const { lastValue } = mount({ status: ['failed', 'succeeded'] });
+  await remove('Status: Failed').click();
+  expect(lastValue()).toEqual({ search: '', timeRange: 'all', status: ['succeeded'] });
+  await statusMenu().click();
+  await expect.element(page.getByRole('menuitemcheckbox', { name: 'Succeeded' })).toBeChecked();
+  await expect.element(page.getByRole('menuitemcheckbox', { name: 'Failed' })).not.toBeChecked();
+});

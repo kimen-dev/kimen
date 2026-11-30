@@ -155,6 +155,33 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-app-shell": {
+      "description": "",
+      "events": {
+        "ki-app-shell-change": ""
+      },
+      "props": {
+        "aside": {"type":"boolean","description":"","default":false},
+        "aside-label": {"type":"string","description":"","default":"Related content"},
+        "close-navigation-label": {"type":"string","description":"","default":"Close navigation"},
+        "collapse-at": {"type":"string","description":"","default":"760px"},
+        "collapsed": {"type":"boolean","description":"","default":false},
+        "label": {"type":"string","description":"","default":""},
+        "navigation-label": {"type":"string","description":"","default":"Navigation"},
+        "skip-label": {"type":"string","description":"","default":"Skip to main content"}
+      },
+      "slots": {
+        "": "",
+        "aside": "",
+        "header": "",
+        "mobile-nav": "",
+        "nav": "",
+        "skip": ""
+      },
+      "tag": "ki-app-shell",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-audio": {
       "description": "",
       "events": {
@@ -883,6 +910,29 @@ export const catalogStructure: Catalog = {
         "help": ""
       },
       "tag": "ki-file-upload",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-filter-bar": {
+      "description": "",
+      "events": {
+        "ki-filter-change": ""
+      },
+      "props": {
+        "applied-label": {"type":"string","description":"","default":"Applied filters"},
+        "clear-label": {"type":"string","description":"","default":"Clear all"},
+        "filters": {"type":"string","description":""},
+        "label": {"type":"string","description":"","default":"Filters"},
+        "remove-label": {"type":"string","description":"","default":"Remove {label}"},
+        "results": {"type":"number","description":"","minimum":0},
+        "results-label": {"type":"string","description":"","default":"{count} results"},
+        "search-label": {"type":"string","description":"","default":"Search"},
+        "time-range-label": {"type":"string","description":"","default":"Time range"},
+        "time-ranges": {"type":"string","description":""},
+        "value": {"type":"string","description":""}
+      },
+      "slots": {},
+      "tag": "ki-filter-bar",
       "whenNotToUse": "",
       "whenToUse": ""
     },
