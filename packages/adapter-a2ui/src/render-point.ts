@@ -21,7 +21,7 @@ import type { TemplateIdentity } from './translate.js';
 /** The guarded-renderer contract the adapter depends on (injection seam, S12). */
 export type GuardedRender = (input: unknown, options: RenderOptions) => RenderResult;
 
-export interface RenderRequest {
+interface RenderRequest {
   readonly element: Element;
   readonly spec: UiSpec;
   readonly incremental: boolean;

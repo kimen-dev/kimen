@@ -14,6 +14,7 @@
   ],
   "ignoreDependencies": ["husky", "nx", "@kimen/nx-plugin", "@stencil/vitest"],
   "ignoreIssues": {
+    "packages/adapter-a2ui/browser-tests/kimen-catalog.browser.spec.ts": ["unlisted"],
     "scripts/mutation-tests/react-runtime.spec.mjs": ["unlisted"],
     "scripts/mutation-tests/react-runtime-ssr.spec.mjs": ["unlisted"]
   },
