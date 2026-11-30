@@ -9,6 +9,51 @@
     "material3Dark": true
   },
   "catalog": true,
+  "catalogActionDetails": {
+    "ki-bulk-action": {
+      "action": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "keys": {
+        "type": "string",
+        "maxLength": 128,
+        "maxItems": 100
+      }
+    },
+    "ki-row-action": {
+      "action": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "key": {
+        "type": "string",
+        "maxLength": 128
+      }
+    },
+    "ki-row-activate": {
+      "key": {
+        "type": "string",
+        "maxLength": 128
+      }
+    },
+    "ki-selection-change": {
+      "keys": {
+        "type": "string",
+        "maxLength": 128,
+        "maxItems": 100
+      }
+    }
+  },
+  "tokenDependencies": [
+    "ki-avatar",
+    "ki-badge",
+    "ki-format-date",
+    "ki-format-number",
+    "ki-menu",
+    "ki-menu-item",
+    "ki-table"
+  ],
   "sizeBudget": {
     "marginal": {
       "brotli": 32228

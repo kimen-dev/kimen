@@ -99,3 +99,10 @@ describe('grid navigation', () => {
     expect(gridDestination('Tab', start, 8, 3, false, false, 3)).toBeUndefined();
   });
 });
+
+it.each([undefined, 230])('clamps a local or server page to 100 records (total=%s)', (total) => {
+  const records = Array.from({ length: 230 }, (_, index) => ({ id: String(index) }));
+  const result = tablePage(records, columns, undefined, query, 1000, total);
+  expect(result).toMatchObject({ page: 1, pages: 3, total: 230, from: 1, to: 100 });
+  expect(result.rows).toHaveLength(100);
+});

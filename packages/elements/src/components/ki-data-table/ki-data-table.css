@@ -50,7 +50,7 @@
   flex: 1;
 }
 
-ki-table[sticky-header] {
+[part="frame"][data-sticky-header] {
   max-block-size: var(--ki-data-table-frame-max-block-size);
 }
 

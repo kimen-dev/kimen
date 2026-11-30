@@ -48,7 +48,7 @@ Feature: Data table
     Given the deployment service supplied Billing API as the first page
     When the person searches for "search"
     Then the service receives the search, filters, sort and page
-    And Billing API remains visible until the service supplies results
+    And Billing API keeps its committed range and sort until the service supplies results
 
   # S8
   Scenario: Loading draws decorative skeleton rows
@@ -111,10 +111,23 @@ Feature: Data table
     Given a spec declares a Deployments grid with valid columns and rows
     When the host renders the spec
     Then the grid receives those columns and rows
-    And only declared actions can be bound to selection and row activation
+    And bound actions identify the affected records
 
   # S17
   Scenario: The guarded specification rejects an unknown column or format
     Given a spec declares a column with an unsupported type or number format
     When the host validates the spec
     Then it rejects the column value
+
+  # S18
+  Scenario: A guarded grid stays within its rendering limits
+    Given a spec exceeds a limit for columns, rows, page size or row actions
+    When the host validates the spec
+    Then it rejects the oversized value
+
+  # S19
+  Scenario: An action carries only the event fields the catalog allows
+    Given a component declares bounded event fields for its guarded action
+    When the person activates the bound action
+    Then the host receives only the declared fields from the event
+    And a report exceeding its bounds is withheld

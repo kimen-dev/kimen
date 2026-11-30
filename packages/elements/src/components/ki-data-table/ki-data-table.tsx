@@ -1,3 +1,6 @@
+import '../../../icons/arrow-down.js';
+import '../../../icons/arrow-up.js';
+import '../../../icons/arrow-up-down.js';
 import '../../../icons/ellipsis.js';
 import '../../../icons/search.js';
 import {
@@ -11,13 +14,11 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { parseFormatDate } from '../../utils/format-date';
 import { formatLocale } from '../../utils/format-locale';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
-import type {
-  KiTableDensity,
-  KiTableSelectionDetail,
-  KiTableSortDetail,
-} from '../ki-table/ki-table';
+import type { KiTableDensity, KiTableSelectionDetail } from '../ki-table/ki-table';
+import { nextSortDirection, sortGlyph } from '../ki-table/ki-table.sort';
 import {
   gridDestination,
   isRecord,
@@ -36,6 +37,35 @@ import {
   trendPoints,
   uniqueBy,
 } from './ki-data-table.model';
+
+const Avatar = 'ki-avatar';
+const Badge = 'ki-badge';
+const FormatDate = 'ki-format-date';
+const FormatNumber = 'ki-format-number';
+const Menu = 'ki-menu';
+const MenuItem = 'ki-menu-item';
+
+const pendingDefinitions = new Map<string, Promise<void>>();
+
+function defineWhenUsed(
+  tag: string,
+  load: () => Promise<{ defineCustomElement: () => void }>,
+): Promise<void> | undefined {
+  if (customElements.get(tag)) return undefined;
+  const pending = pendingDefinitions.get(tag);
+  if (pending) return pending;
+  const loading = load().then(
+    ({ defineCustomElement }) => {
+      defineCustomElement();
+      pendingDefinitions.delete(tag);
+    },
+    () => {
+      pendingDefinitions.delete(tag);
+    },
+  );
+  pendingDefinitions.set(tag, loading);
+  return loading;
+}
 
 const initialQuery: KiDataTableQuery = { q: '', filters: [], sort: null, page: 1 };
 
@@ -88,7 +118,11 @@ interface ActiveCell {
  * @part footer - The range announcement and pagination controls.
  * @catalogAction ki-row-activate
  */
-@Component({ tag: 'ki-data-table', styleUrl: 'ki-data-table.css', shadow: true })
+@Component({
+  tag: 'ki-data-table',
+  styleUrls: ['../ki-table/ki-table.css', 'ki-data-table.css'],
+  shadow: true,
+})
 export class KiDataTable {
   @Element() private host!: HTMLElement;
 
@@ -99,7 +133,7 @@ export class KiDataTable {
   @Prop() caption = '';
 
   /**
-   * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].
+   * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.
    * Type is text, number, date, status, person or trend. Format accepts style
    * (decimal, percent, currency, unit), notation (standard, compact), currency,
    * unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
@@ -109,7 +143,7 @@ export class KiDataTable {
   @Prop() columns: readonly KiDataTableColumn[] | string = [];
 
   /**
-   * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.
+   * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
    * @attributeType string
    * @catalogRequired
    */
@@ -128,7 +162,7 @@ export class KiDataTable {
   @Prop() bulkActions: readonly string[] | string = [];
 
   /**
-   * Action names in the menu on each row. Pass an array of strings or its JSON text.
+   * Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
    * @attributeType string
    */
   @Prop() rowActions: readonly string[] | string = [];
@@ -140,8 +174,9 @@ export class KiDataTable {
   @Prop() tones?: Readonly<Record<string, KiDataTableTone>> | string;
 
   /**
-   * Number of records on each page.
+   * Number of records on each page, clamped to 1–100.
    * @minimum 1
+   * @maximum 100
    */
   @Prop() pageSize = 5;
 
@@ -260,6 +295,24 @@ export class KiDataTable {
   private active?: ActiveCell;
   private restoreCell = false;
   private view = tablePage([], [], undefined, initialQuery, 5);
+  private committedPage:
+    | { query: KiDataTableQuery; view: ReturnType<typeof tablePage> }
+    | undefined;
+  private receivedRows = true;
+  private recoverPage: number | undefined;
+  private selectionReported = false;
+
+  @Watch('rows')
+  protected receiveRows(): void {
+    this.receivedRows = true;
+  }
+
+  @Watch('server')
+  protected resetServerPage(): void {
+    this.committedPage = undefined;
+    this.receivedRows = true;
+    this.query = { ...this.query, page: 1 };
+  }
 
   @Watch('rows')
   @Watch('server')
@@ -275,6 +328,9 @@ export class KiDataTable {
   @Watch('filter')
   @Watch('pageSize')
   protected reconcileQuery(): void {
+    // Server responses may include fresh column or filter objects for the
+    // same query. Only an explicit user interaction starts a new query there.
+    if (this.server) return;
     const { sort, filters } = this.query;
     this.query = {
       ...this.query,
@@ -286,12 +342,26 @@ export class KiDataTable {
     };
   }
 
-  componentWillRender(): void {
+  componentWillRender(): Promise<unknown> | undefined {
     const focus = this.host.shadowRoot?.activeElement;
     this.restoreCell = !!focus && this.table?.contains(focus) === true;
+    if (
+      readJson(this.rowActions, isStringList)?.some((action) => action.trim()) &&
+      readRows(this.rows).length
+    ) {
+      const menu = defineWhenUsed(Menu, () => import('kimen-optional:ki-menu'));
+      const item = defineWhenUsed(MenuItem, () => import('kimen-optional:ki-menu-item'));
+      if (menu || item) return Promise.all([menu, item]);
+    }
+    return undefined;
   }
 
   componentDidRender(): void {
+    if (this.recoverPage !== undefined) {
+      const page = this.recoverPage;
+      this.recoverPage = undefined;
+      this.updateQuery({ page });
+    }
     if (!this.restoreCell) return;
     const focus = this.host.shadowRoot?.activeElement;
     if (focus && this.table?.contains(focus)) return;
@@ -299,7 +369,7 @@ export class KiDataTable {
       'th[tabindex="0"],td[tabindex="0"]',
     );
     if (active) this.focusCell(active);
-    else this.search?.shadowRoot?.querySelector('input')?.focus();
+    else this.focusSearch();
   }
 
   private readFilter(): KiDataTableFilter | undefined {
@@ -322,6 +392,7 @@ export class KiDataTable {
   }
 
   private changeSelection(keys: readonly string[], checked: boolean): void {
+    this.selectionReported = true;
     const next = new Set(this.selected);
     for (const key of keys) {
       if (checked) next.add(key);
@@ -339,21 +410,67 @@ export class KiDataTable {
 
   private clearSelection(): void {
     this.changeSelection([...this.selected], false);
-    this.table?.querySelector<HTMLTableCellElement>('th[tabindex="0"],td[tabindex="0"]')?.focus();
+    const cell = this.table?.querySelector<HTMLTableCellElement>(
+      'th[tabindex="0"],td[tabindex="0"]',
+    );
+    if (cell?.isConnected) this.focusCell(cell);
+    else this.focusSearch();
+  }
+
+  private focusSearch(): void {
+    this.search?.shadowRoot?.querySelector('input')?.focus();
   }
 
   private clearFilters(): void {
     this.updateQuery({ q: '', filters: [] });
-    this.search?.shadowRoot?.querySelector('input')?.focus();
+    this.focusSearch();
   }
 
   private focusCell(cell: HTMLTableCellElement): void {
     cell.focus({ preventScroll: true });
+    if (this.stickyHeader && this.table?.tHead) {
+      this.table.parentElement?.style.setProperty(
+        '--_ki-table-sticky-offset',
+        `${String(this.table.tHead.offsetHeight)}px`,
+      );
+    }
     cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   private eventCell(event: Event): HTMLTableCellElement | undefined {
     return event.composedPath().find((node) => node instanceof HTMLTableCellElement);
+  }
+
+  private viewportStep(row: HTMLTableRowElement, down: boolean): number {
+    const table = this.table;
+    const frame = table?.parentElement;
+    if (!table || !frame) return 1;
+    const top = frame.getBoundingClientRect().top + frame.clientTop;
+    const bottom = top + frame.clientHeight;
+    const visibleBounds = (element: HTMLElement | null): [number, number] => {
+      const rect = element?.getBoundingClientRect();
+      return rect ? [Math.max(top, rect.top), Math.min(bottom, rect.bottom)] : [top, top];
+    };
+    const [headStart, headEnd] = visibleBounds(table.tHead);
+    const [captionStart, captionEnd] = visibleBounds(table.caption);
+    const occupied =
+      Math.max(0, headEnd - headStart) +
+      Math.max(0, captionEnd - captionStart) -
+      Math.max(0, Math.min(headEnd, captionEnd) - Math.max(headStart, captionStart));
+    const available = frame.clientHeight - occupied;
+    const direction = down ? 1 : -1;
+    let distance = 0;
+    let step = 0;
+    for (let index = row.rowIndex; ; index += direction) {
+      const destination = index + direction;
+      if (destination < 0 || destination > this.view.rows.length) break;
+      const measured = table.rows[down ? index : destination];
+      if (!measured) break;
+      distance += measured.getBoundingClientRect().height;
+      if (distance > available) break;
+      step++;
+    }
+    return Math.max(1, step);
   }
 
   private onGridFocus(event: FocusEvent): void {
@@ -416,15 +533,8 @@ export class KiDataTable {
       return;
     }
     if (primary && event.key !== 'Home' && event.key !== 'End') return;
-    const frame = this.table.parentElement;
-    const rowHeight = this.table.tBodies[0]?.rows[0]?.getBoundingClientRect().height ?? 0;
-    const pageStep =
-      rowHeight && frame
-        ? Math.max(
-            1,
-            Math.floor((frame.clientHeight - (this.table.tHead?.offsetHeight ?? 0)) / rowHeight),
-          )
-        : 1;
+    const paging = event.key === 'PageUp' || event.key === 'PageDown';
+    const pageStep = paging ? this.viewportStep(row, event.key === 'PageDown') : 1;
     const point = gridDestination(
       event.key,
       { row: row.rowIndex, column: cell.cellIndex },
@@ -456,15 +566,30 @@ export class KiDataTable {
     column: KiDataTableColumn,
     row: KiDataTableRow,
     tones: Readonly<Record<string, KiDataTableTone>>,
+    buttonLabel?: string,
   ) {
     const value = rowValue(row, column.key);
     const text = textValue(value);
     const options = column.format;
-    if (column.type === 'date' && typeof value === 'string') {
+    const parsedDate =
+      column.type === 'date' && typeof value === 'string' ? parseFormatDate(value) : undefined;
+    if (parsedDate) {
       const { dateStyle, timeStyle, timeZone } = options ?? {};
+      if (buttonLabel !== undefined) {
+        try {
+          return new Intl.DateTimeFormat(formatLocale(this.host), {
+            dateStyle: dateStyle ?? (timeStyle ? undefined : 'medium'),
+            timeStyle,
+            timeZone: parsedDate.calendarDate ? 'UTC' : timeZone,
+          }).format(parsedDate.date);
+        } catch {
+          return buttonLabel;
+        }
+      }
+      void defineWhenUsed(FormatDate, () => import('kimen-optional:ki-format-date'));
       return (
-        <ki-format-date
-          date={value}
+        <FormatDate
+          date={parsedDate.iso}
           {...(dateStyle === undefined ? {} : { dateStyle })}
           {...(timeStyle === undefined ? {} : { timeStyle })}
           {...(timeZone === undefined ? {} : { timeZone })}
@@ -472,14 +597,16 @@ export class KiDataTable {
       );
     }
     if (column.type === 'status' && text) {
+      void defineWhenUsed(Badge, () => import('kimen-optional:ki-badge'));
       const tone = Object.hasOwn(tones, text) ? tones[text] : undefined;
       return (
-        <ki-badge size="sm" tone={tone ?? 'neutral'}>
+        <Badge size="sm" tone={tone ?? 'neutral'}>
           {text}
-        </ki-badge>
+        </Badge>
       );
     }
     if (column.type === 'person' && text) {
+      void defineWhenUsed(Avatar, () => import('kimen-optional:ki-avatar'));
       const initials = text
         .trim()
         .split(/\s+/u)
@@ -488,7 +615,7 @@ export class KiDataTable {
         .join('');
       return (
         <span class="person">
-          <ki-avatar size="xs" initials={initials} aria-hidden="true" />
+          <Avatar size="xs" initials={initials} aria-hidden="true" />
           {text}
         </span>
       );
@@ -520,11 +647,33 @@ export class KiDataTable {
         </svg>
       );
     }
-    if ((column.numeric || column.type === 'number') && typeof value === 'number') {
+    if (
+      (column.numeric || column.type === 'number') &&
+      typeof value === 'number' &&
+      Number.isFinite(value)
+    ) {
       const { style, currency, unit, notation, minimumFractionDigits, maximumFractionDigits } =
         options ?? {};
+      const suffix = column.unit ? `\u2009${column.unit}` : '';
+      if (buttonLabel !== undefined) {
+        try {
+          return (
+            new Intl.NumberFormat(formatLocale(this.host), {
+              style: style ?? (currency === undefined ? 'decimal' : 'currency'),
+              currency,
+              unit,
+              notation,
+              minimumFractionDigits,
+              maximumFractionDigits,
+            }).format(value) + suffix
+          );
+        } catch {
+          return buttonLabel;
+        }
+      }
+      void defineWhenUsed(FormatNumber, () => import('kimen-optional:ki-format-number'));
       return [
-        <ki-format-number
+        <FormatNumber
           value={value}
           {...(style === undefined || style === 'currency' ? {} : { formatStyle: style })}
           {...(currency === undefined ? {} : { currency })}
@@ -533,7 +682,7 @@ export class KiDataTable {
           {...(minimumFractionDigits === undefined ? {} : { minimumFractionDigits })}
           {...(maximumFractionDigits === undefined ? {} : { maximumFractionDigits })}
         />,
-        column.unit ? `\u2009${column.unit}` : null,
+        suffix,
       ];
     }
     return text;
@@ -548,16 +697,32 @@ export class KiDataTable {
     const tones =
       readJson(this.tones, (data): data is Record<string, KiDataTableTone> => isRecord(data)) ?? {};
     const locale = formatLocale(this.host);
-    this.view = tablePage(
-      rows,
-      columns,
-      filter,
-      this.query,
-      this.pageSize,
-      this.server ? (this.total ?? rows.length) : undefined,
-      locale,
-    );
-    const view = this.view;
+    if (!this.server) {
+      this.view = tablePage(rows, columns, filter, this.query, this.pageSize, undefined, locale);
+    } else if (
+      this.receivedRows ||
+      this.committedPage === undefined ||
+      this.query === this.committedPage.query
+    ) {
+      const next = tablePage(
+        rows,
+        columns,
+        filter,
+        this.query,
+        this.pageSize,
+        this.total ?? rows.length,
+      );
+      this.receivedRows = false;
+      if (next.total > 0 && next.page < this.query.page && this.committedPage !== undefined) {
+        this.recoverPage = next.page;
+      } else {
+        this.committedPage = { query: this.query, view: next };
+      }
+    }
+    const committed = this.server ? this.committedPage : undefined;
+    const view = committed?.view ?? this.view;
+    this.view = view;
+    const appliedSort = (committed?.query ?? this.query).sort;
     const number = new Intl.NumberFormat(locale);
     const selected = this.selectable ? this.selected : new Set<string>();
     const selectedOnPage = view.rows.filter((row) => selected.has(row.id)).length;
@@ -635,7 +800,9 @@ export class KiDataTable {
         </span>
       </div>,
       <span class="sr" role="status">
-        {selectionCount}
+        {this.selectable && this.selectionReported && !selected.size
+          ? fill(this.selectionCountLabel, { count: number.format(0) })
+          : selectionCount}
       </span>,
       <div
         role="region"
@@ -672,15 +839,12 @@ export class KiDataTable {
         </ki-button>
       </div>,
       showGrid ? (
-        <ki-table
+        <div
           part="frame"
+          class="ki-table-frame"
           tabIndex={-1}
-          density={this.density}
-          stickyHeader={this.stickyHeader}
-          onKi-sort={(event: CustomEvent<KiTableSortDetail>) => {
-            event.stopPropagation();
-            this.updateQuery({ sort: event.detail });
-          }}
+          data-density={this.density}
+          data-sticky-header={this.stickyHeader ? '' : undefined}
         >
           <table
             ref={(element) => {
@@ -722,8 +886,8 @@ export class KiDataTable {
                 )}
                 {columns.map((column, index) => {
                   const direction =
-                    column.sortable && this.query.sort?.key === column.key
-                      ? this.query.sort.direction
+                    column.sortable && appliedSort?.key === column.key
+                      ? appliedSort.direction
                       : undefined;
                   return (
                     <th
@@ -735,8 +899,24 @@ export class KiDataTable {
                       {...this.cellProps(0, index + offset, `data:${column.key}`, current)}
                     >
                       {column.sortable ? (
-                        <button type="button" tabIndex={-1}>
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          onClick={() => {
+                            this.updateQuery({
+                              sort: {
+                                key: column.key,
+                                direction: nextSortDirection(direction ?? null),
+                              },
+                            });
+                          }}
+                        >
                           {column.label}
+                          <ki-icon
+                            class="ki-table-sort-glyph"
+                            aria-hidden="true"
+                            name={sortGlyph(direction ?? null)}
+                          />
                         </button>
                       ) : (
                         column.label
@@ -785,7 +965,13 @@ export class KiDataTable {
                     )}
                     {columns.map((column, columnIndex) => {
                       const Cell = columnIndex === 0 ? 'th' : 'td';
-                      const value = this.renderValue(column, row, tones);
+                      const activate = columnIndex === 0 && this.activatable;
+                      const value = this.renderValue(
+                        column,
+                        row,
+                        tones,
+                        activate ? name : undefined,
+                      );
                       return (
                         <Cell
                           key={column.key}
@@ -799,7 +985,7 @@ export class KiDataTable {
                             current,
                           )}
                         >
-                          {columnIndex === 0 && this.activatable ? (
+                          {activate ? (
                             <ki-button
                               type="button"
                               size="sm"
@@ -807,7 +993,9 @@ export class KiDataTable {
                               tabIndex={-1}
                               onClick={() => this.rowActivate.emit({ key: row.id })}
                             >
-                              {value === '' ? name : value}
+                              {value == null || (typeof value === 'string' && !value.trim())
+                                ? name
+                                : value}
                             </ki-button>
                           ) : (
                             value
@@ -826,7 +1014,7 @@ export class KiDataTable {
                         >
                           <ki-icon name="ellipsis" aria-hidden="true" />
                         </ki-icon-button>
-                        <ki-menu
+                        <Menu
                           anchor={actionId}
                           placement="bottom-end"
                           onKi-select={(event: CustomEvent<KiMenuSelectDetail>) => {
@@ -835,11 +1023,11 @@ export class KiDataTable {
                           }}
                         >
                           {actions.map((action) => (
-                            <ki-menu-item key={action} value={action}>
+                            <MenuItem key={action} value={action}>
                               {action}
-                            </ki-menu-item>
+                            </MenuItem>
                           ))}
-                        </ki-menu>
+                        </Menu>
                       </td>
                     )}
                   </tr>
@@ -860,7 +1048,7 @@ export class KiDataTable {
               </tbody>
             )}
           </table>
-        </ki-table>
+        </div>
       ) : !this.loading ? (
         <ki-empty-state size="sm" heading={this.emptyLabel} iconName="search">
           {filtered ? this.emptyDescriptionLabel : null}

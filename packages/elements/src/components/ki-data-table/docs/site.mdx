@@ -68,8 +68,11 @@ change event carries every selected key.
 
 Use the `toolbar` slot for application actions such as export. In server
 mode, supply the initial page and the total matching records. On each query
-event, set `loading` while fetching, then replace `rows` and `total` for
-the requested page. Page numbers start at one.
+event, set `loading` while fetching. Apply only the latest response and
+set its `total` and a fresh `rows` array together. The range, row indexes
+and sort stay with the visible records until the next page arrives. Page
+numbers start at one. If the requested page disappears, the grid requests
+the last available page.
 
 ## Keyboard and labels
 

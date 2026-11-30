@@ -1444,7 +1444,7 @@ export namespace Components {
          */
         "clearSelectionLabel": string;
         /**
-          * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
+          * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
           * @attributeType string
           * @catalogRequired 
           * @default []
@@ -1501,8 +1501,9 @@ export namespace Components {
          */
         "pageLabel": string;
         /**
-          * Number of records on each page.
+          * Number of records on each page, clamped to 1–100.
           * @minimum 1
+          * @maximum 100
           * @default 5
          */
         "pageSize": number;
@@ -1522,7 +1523,7 @@ export namespace Components {
          */
         "resultCountLabel": string;
         /**
-          * Action names in the menu on each row. Pass an array of strings or its JSON text.
+          * Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
           * @attributeType string
           * @default []
          */
@@ -1538,7 +1539,7 @@ export namespace Components {
          */
         "rowSelectionLabel": string;
         /**
-          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.
+          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
           * @attributeType string
           * @catalogRequired 
           * @default []
@@ -9050,7 +9051,7 @@ declare namespace LocalJSX {
          */
         "clearSelectionLabel"?: string;
         /**
-          * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
+          * Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns. Type is text, number, date, status, person or trend. Format accepts style (decimal, percent, currency, unit), notation (standard, compact), currency, unit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.
           * @attributeType string
           * @catalogRequired 
           * @default []
@@ -9127,8 +9128,9 @@ declare namespace LocalJSX {
          */
         "pageLabel"?: string;
         /**
-          * Number of records on each page.
+          * Number of records on each page, clamped to 1–100.
           * @minimum 1
+          * @maximum 100
           * @default 5
          */
         "pageSize"?: number;
@@ -9148,7 +9150,7 @@ declare namespace LocalJSX {
          */
         "resultCountLabel"?: string;
         /**
-          * Action names in the menu on each row. Pass an array of strings or its JSON text.
+          * Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
           * @attributeType string
           * @default []
          */
@@ -9164,7 +9166,7 @@ declare namespace LocalJSX {
          */
         "rowSelectionLabel"?: string;
         /**
-          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.
+          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
           * @attributeType string
           * @catalogRequired 
           * @default []

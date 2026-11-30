@@ -17,7 +17,11 @@ it('describes the data grid and validates its closed column types', async () => 
   expect(described.isError).not.toBe(true);
   expect(described.structuredContent).toMatchObject({
     tag: 'ki-data-table',
-    props: { columns: { required: true }, rows: { required: true } },
+    props: { columns: { required: true }, rows: { required: true }, 'page-size': { maximum: 100 } },
+    actionDetails: {
+      'ki-row-activate': { key: { type: 'string', maxLength: 128 } },
+      'ki-selection-change': { keys: { type: 'string', maxLength: 128, maxItems: 100 } },
+    },
   });
   const events = (described.structuredContent as { events: Record<string, string> }).events;
   expect(events['ki-selection-change']).toBeTruthy();

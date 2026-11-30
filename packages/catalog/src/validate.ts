@@ -28,6 +28,7 @@
 // weight gate (scripts/host-weight.mjs) fails if either creeps back.
 import * as z from 'zod/mini';
 
+import type { ActionDetails } from './action-detail.js';
 import { validDataTableProp } from './data-table-props.js';
 import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
@@ -104,6 +105,8 @@ export interface CatalogEntry {
   readonly events: Readonly<Record<string, string>>;
   /** Which declared event dispatches an action when the component has several events. */
   readonly activationEvent?: string;
+  /** Allowlisted event fields, with scalar and array bounds. Opts out of prop-derived action data. */
+  readonly actionDetails?: ActionDetails;
 }
 
 /**

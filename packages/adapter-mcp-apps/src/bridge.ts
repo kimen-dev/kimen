@@ -41,6 +41,7 @@
  *   At most one relay per acknowledgment, never retried, never after teardown.
  */
 import type {
+  ActionData,
   LiveActionEvent,
   LiveSurface,
   PreflightOptions,
@@ -77,8 +78,6 @@ import {
   parseJsonRpcMessage,
 } from './protocol.js';
 import { formatActionRelay, RELAY_MAX_BYTES, relayBytes } from './relay.js';
-
-type ActionData = Readonly<Record<string, boolean | number | string>>;
 
 /**
  * Which page revisions showed each revision of one painted live surface: its
@@ -143,10 +142,7 @@ export interface SurfaceBridge {
    * Attempts to send one action to the host, with the page revision; only
    * declared actions leave, only once ready (S6).
    */
-  dispatch(
-    action: string,
-    data?: Readonly<Record<string, boolean | number | string>>,
-  ): DispatchResult;
+  dispatch(action: string, data?: ActionData): DispatchResult;
   /** Records the rendered size; sent as `ui/notifications/size-changed` once ready, on change. */
   reportSize(width: number, height: number): void;
   /** The current lifecycle state. */
@@ -376,7 +372,13 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
     const id = nextId++;
     // A copy: the relay (spec 040) carries exactly what this request carried,
     // even if the caller changes its object before the server answers.
-    pendingActions.set(id, { action, data: { ...data } });
+    const snapshot = Object.fromEntries(
+      Object.entries(data).map(([name, value]) => [
+        name,
+        typeof value === 'object' ? [...value] : value,
+      ]),
+    );
+    pendingActions.set(id, { action, data: snapshot });
     // `tools/call` (apps.mdx:493-495): the host proxies it to the server and
     // MUST reject it unless the tool's visibility includes "app" (:399-400).
     // The tool name is the adapter's constant, never spec data. `id` comes

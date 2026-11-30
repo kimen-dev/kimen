@@ -33,7 +33,7 @@ function shape(fields: Readonly<Record<string, Rule>>): Rule {
 }
 
 const dateStyle = optional(oneOf('full', 'long', 'medium', 'short'));
-const format = shape({
+const formatShape = shape({
   style: optional(oneOf('decimal', 'percent', 'currency', 'unit')),
   notation: optional(oneOf('standard', 'compact')),
   currency: optional(string),
@@ -44,6 +44,26 @@ const format = shape({
   timeStyle: dateStyle,
   timeZone: optional(string),
 });
+
+function format(value: unknown): boolean {
+  if (!isObject(value) || !formatShape(value)) return false;
+  const { dateStyle, timeStyle, timeZone, ...numberOptions } = value;
+  // Intl checks the effective options together, including sanctioned units,
+  // well-formed currency codes and the combination of fraction-digit bounds.
+  if (Object.keys(numberOptions).length) {
+    new Intl.NumberFormat('en', {
+      ...numberOptions,
+      style: (numberOptions['style'] ??
+        (numberOptions['currency'] === undefined
+          ? 'decimal'
+          : 'currency')) as Intl.NumberFormatOptions['style'],
+    });
+  }
+  if (dateStyle !== undefined || timeStyle !== undefined || timeZone !== undefined) {
+    new Intl.DateTimeFormat('en', { dateStyle, timeStyle, timeZone } as Intl.DateTimeFormatOptions);
+  }
+  return true;
+}
 
 const column = shape({
   key,
@@ -61,9 +81,13 @@ const cell: Rule = (value) =>
   value === null || string(value) || number(value) || boolean(value) || numbers(value);
 const actions: Rule = (value) => Array.isArray(value) && value.every(label) && distinct(value);
 
-function records(id: string, entry: (value: Record<string, unknown>) => boolean): Rule {
+function records(
+  id: string,
+  max: number,
+  entry: (value: Record<string, unknown>) => boolean,
+): Rule {
   return (value) => {
-    if (!Array.isArray(value)) return false;
+    if (!Array.isArray(value) || value.length > max) return false;
     const ids = new Set<unknown>();
     for (const record of value as unknown[]) {
       if (!isObject(record) || !key(record[id]) || ids.has(record[id]) || !entry(record)) {
@@ -75,13 +99,15 @@ function records(id: string, entry: (value: Record<string, unknown>) => boolean)
   };
 }
 
-const columns = records('key', column);
+const columns = records('key', 20, column);
 const tone = oneOf('neutral', 'info', 'success', 'warning', 'danger');
 const rules = new Map<string, Rule>([
   ['columns', (value) => Array.isArray(value) && value.length > 0 && columns(value)],
   [
     'rows',
-    records('id', (row) => Object.entries(row).every(([name, value]) => key(name) && cell(value))),
+    records('id', 500, (row) =>
+      Object.entries(row).every(([name, value]) => key(name) && cell(value)),
+    ),
   ],
   ['filter', shape({ key, label, options: actions })],
   [
@@ -89,7 +115,7 @@ const rules = new Map<string, Rule>([
     (value) =>
       isObject(value) && Object.entries(value).every(([name, item]) => key(name) && tone(item)),
   ],
-  ['row-actions', actions],
+  ['row-actions', (value) => Array.isArray(value) && value.length <= 8 && actions(value)],
   ['bulk-actions', actions],
 ]);
 

@@ -155,6 +155,7 @@ advertises `hostCapabilities.message.text`, the surface sends the host one
 kimen-surface-action {"action":"confirm-order","data":{"sku":"A-12"}}
 ```
 
+The action data can include catalog-declared scalars or short arrays of scalars.
 The surface builds that line from the action and data it dispatched, never
 from your answer: line breaks and direction controls are written as `\u`
 escapes, a relay above 8192 bytes is not sent (never cut), and a relay the

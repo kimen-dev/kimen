@@ -9,7 +9,7 @@ import type { Catalog } from '../validate.js';
  * custom element's guidance prose blank (catalog-guidance.ts holds it).
  */
 export const catalogStructure: Catalog = {
-  "catalogSchemaVersion": "1.9.0",
+  "catalogSchemaVersion": "1.10.0",
   "components": {
     "caption": {
       "description": "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.",
@@ -641,6 +641,12 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-data-table": {
+      "actionDetails": {
+        "ki-bulk-action": {"action":{"type":"string","maxLength":128},"keys":{"type":"string","maxLength":128,"maxItems":100}},
+        "ki-row-action": {"action":{"type":"string","maxLength":128},"key":{"type":"string","maxLength":128}},
+        "ki-row-activate": {"key":{"type":"string","maxLength":128}},
+        "ki-selection-change": {"keys":{"type":"string","maxLength":128,"maxItems":100}}
+      },
       "description": "",
       "activationEvent": "ki-row-activate",
       "events": {
@@ -669,7 +675,7 @@ export const catalogStructure: Catalog = {
         "loading-label": {"type":"string","description":"","default":"Loading records"},
         "next-page-label": {"type":"string","description":"","default":"Next page"},
         "page-label": {"type":"string","description":"","default":"Page {page}"},
-        "page-size": {"type":"number","description":"","default":5,"minimum":1},
+        "page-size": {"type":"number","description":"","default":5,"minimum":1,"maximum":100},
         "pagination-label": {"type":"string","description":"","default":"Table pages"},
         "previous-page-label": {"type":"string","description":"","default":"Previous page"},
         "result-count-label": {"type":"string","description":"","default":"Showing {from}–{to} of {total}"},

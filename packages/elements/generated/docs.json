@@ -2615,15 +2615,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-data-table": [
-          "ki-avatar"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-avatar-bg",
@@ -3334,14 +3328,10 @@
       ],
       "states": [],
       "dependents": [
-        "ki-data-table",
         "ki-tool-call"
       ],
       "dependencies": [],
       "dependencyGraph": {
-        "ki-data-table": [
-          "ki-badge"
-        ],
         "ki-tool-call": [
           "ki-badge"
         ]
@@ -17148,7 +17138,7 @@
         }
       ],
       "usage": {
-        "examples": "## A grid with row actions\n\n```html\n<ki-data-table\n  caption=\"Deployments\"\n  search-label=\"Search deployments\"\n  selectable\n  row-actions='[\"Inspect\",\"Re-run\"]'\n  bulk-actions='[\"Re-run\"]'\n  columns='[{\"key\":\"service\",\"label\":\"Service\",\"sortable\":true},{\"key\":\"status\",\"label\":\"Status\",\"type\":\"status\"}]'\n  rows='[{\"id\":\"billing\",\"service\":\"Billing API\",\"status\":\"Passed\"}]'\n  tones='{\"Passed\":\"success\"}'\n></ki-data-table>\n```\n\nListen for `ki-row-action` to receive the action name and the record key.\nUse `ki-selection-change` to track selected keys across visible pages.\n\n## React to server queries\n\n```js\nconst table = document.querySelector('ki-data-table');\ntable.server = true;\ntable.total = 250;\ntable.addEventListener('ki-query-change', async ({ detail }) => {\n  table.loading = true;\n  try {\n    const page = await loadDeploymentPage(detail);\n    table.rows = page.rows;\n    table.total = page.total;\n  } finally {\n    table.loading = false;\n  }\n});\n```\n\n## Bind guarded actions\n\nUse JSON text for `columns` and `rows`. Column types and formats are closed\nand records contain only scalar values or numeric trend arrays.\n\n```json\n{\n  \"version\": 1,\n  \"actions\": [\"inspect\", \"record-selection\"],\n  \"root\": {\n    \"component\": \"ki-data-table\",\n    \"props\": {\n      \"caption\": \"Deployments\",\n      \"columns\": \"[{\\\"key\\\":\\\"service\\\",\\\"label\\\":\\\"Service\\\"}]\",\n      \"rows\": \"[{\\\"id\\\":\\\"billing\\\",\\\"service\\\":\\\"Billing API\\\"}]\",\n      \"selectable\": true,\n      \"activatable\": true\n    },\n    \"action\": {\n      \"ki-row-activate\": \"inspect\",\n      \"ki-selection-change\": \"record-selection\"\n    }\n  }\n}\n```\n"
+        "examples": "## A grid with row actions\n\n```html\n<ki-data-table\n  caption=\"Deployments\"\n  search-label=\"Search deployments\"\n  selectable\n  row-actions='[\"Inspect\",\"Re-run\"]'\n  bulk-actions='[\"Re-run\"]'\n  columns='[{\"key\":\"service\",\"label\":\"Service\",\"sortable\":true},{\"key\":\"status\",\"label\":\"Status\",\"type\":\"status\"}]'\n  rows='[{\"id\":\"billing\",\"service\":\"Billing API\",\"status\":\"Passed\"}]'\n  tones='{\"Passed\":\"success\"}'\n></ki-data-table>\n```\n\nListen for `ki-row-action` to receive the action name and the record key.\nUse `ki-selection-change` to track selected keys across visible pages.\n\n## React to server queries\n\n```js\nconst table = document.querySelector('ki-data-table');\ntable.server = true;\ntable.total = 250;\nlet latestRequest = 0;\ntable.addEventListener('ki-query-change', async ({ detail }) => {\n  const request = ++latestRequest;\n  table.loading = true;\n  try {\n    const page = await loadDeploymentPage(detail);\n    if (request === latestRequest) {\n      table.total = page.total;\n      table.rows = [...page.rows];\n    }\n  } catch (error) {\n    if (request === latestRequest) showDeploymentError(error);\n  } finally {\n    if (request === latestRequest) table.loading = false;\n  }\n});\n```\n\nAssign the response total and a fresh rows array together, even for an\nempty page. The range, row indexes and sort indicator stay with the\ndisplayed page until its replacement arrives. If a positive total makes\nthe requested page unavailable, the table requests the last available page.\n\n## Bind guarded actions\n\nUse JSON text for `columns` and `rows`. Column types and formats are closed\nand records contain only scalar values or numeric trend arrays. Guarded\nspecs accept up to 20 columns, 500 inline rows, 100 records per page and\n8 actions in each row menu.\n\n```json\n{\n  \"version\": 1,\n  \"actions\": [\"inspect\", \"record-selection\"],\n  \"root\": {\n    \"component\": \"ki-data-table\",\n    \"props\": {\n      \"caption\": \"Deployments\",\n      \"columns\": \"[{\\\"key\\\":\\\"service\\\",\\\"label\\\":\\\"Service\\\"}]\",\n      \"rows\": \"[{\\\"id\\\":\\\"billing\\\",\\\"service\\\":\\\"Billing API\\\"}]\",\n      \"selectable\": true,\n      \"activatable\": true\n    },\n    \"action\": {\n      \"ki-row-activate\": \"inspect\",\n      \"ki-selection-change\": \"record-selection\"\n    }\n  }\n}\n```\n\n\nActions receive `key` for row activation, `keys` for selection changes,\nand the menu or bulk action's `action` label alongside the corresponding\nkey or keys. Each string is limited to 128 UTF-16 code units and the keys\narray to 100 entries. Use short stable IDs and keep selection batches\nwithin those limits when binding guarded actions.\n"
       },
       "props": [
         {
@@ -17382,7 +17372,7 @@
           "mutable": false,
           "attr": "columns",
           "reflectToAttr": false,
-          "docs": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+          "docs": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
           "docsTags": [
             {
               "name": "attributeType",
@@ -17735,11 +17725,15 @@
           "mutable": false,
           "attr": "page-size",
           "reflectToAttr": false,
-          "docs": "Number of records on each page.",
+          "docs": "Number of records on each page, clamped to 1–100.",
           "docsTags": [
             {
               "name": "minimum",
               "text": "1"
+            },
+            {
+              "name": "maximum",
+              "text": "100"
             },
             {
               "name": "default",
@@ -17855,7 +17849,7 @@
           "mutable": false,
           "attr": "row-actions",
           "reflectToAttr": false,
-          "docs": "Action names in the menu on each row. Pass an array of strings or its JSON text.",
+          "docs": "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.",
           "docsTags": [
             {
               "name": "attributeType",
@@ -17956,7 +17950,7 @@
           "mutable": false,
           "attr": "rows",
           "reflectToAttr": false,
-          "docs": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+          "docs": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
           "docsTags": [
             {
               "name": "attributeType",
@@ -18457,47 +18451,27 @@
       "states": [],
       "dependents": [],
       "dependencies": [
-        "ki-format-date",
-        "ki-badge",
-        "ki-avatar",
-        "ki-format-number",
         "ki-input",
         "ki-icon",
         "ki-chip-group",
         "ki-chip",
         "ki-button",
-        "ki-table",
         "ki-checkbox",
         "ki-icon-button",
-        "ki-menu",
-        "ki-menu-item",
         "ki-empty-state",
         "ki-pagination"
       ],
       "dependencyGraph": {
         "ki-data-table": [
-          "ki-format-date",
-          "ki-badge",
-          "ki-avatar",
-          "ki-format-number",
           "ki-input",
           "ki-icon",
           "ki-chip-group",
           "ki-chip",
           "ki-button",
-          "ki-table",
           "ki-checkbox",
           "ki-icon-button",
-          "ki-menu",
-          "ki-menu-item",
           "ki-empty-state",
           "ki-pagination"
-        ],
-        "ki-table": [
-          "ki-icon"
-        ],
-        "ki-menu": [
-          "ki-icon"
         ],
         "ki-empty-state": [
           "ki-feature-icon",
@@ -18556,9 +18530,64 @@
           "default": "var(--ki-layout-spacing-19xl)"
         },
         {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-surface-transparent",
+          "description": "Transparent surface backing for a background image that carries its own opacity.",
+          "default": "var(--ki-color-transparent-black)"
+        },
+        {
+          "name": "--ki-table-backdrop-filter",
+          "description": "Complete filter applied behind the frame.",
+          "default": "var(--ki-effect-component-no-backdrop-filter)"
+        },
+        {
+          "name": "--ki-table-bg",
+          "description": "Table frame and caption surface.",
+          "default": "var(--ki-surface-s0)"
+        },
+        {
+          "name": "--ki-table-bg-image",
+          "description": "Optional image layered over the table frame.",
+          "default": "var(--ki-surface-image-none)"
+        },
+        {
+          "name": "--ki-table-border",
+          "description": "Frame and row dividers.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-table-border-width",
+          "description": "Frame and row divider stroke.",
+          "default": "var(--ki-layout-rule-width)"
+        },
+        {
+          "name": "--ki-table-caption-font-family",
+          "description": "Typeface of the native table caption.",
+          "default": "var(--ki-typography-family-heading)"
+        },
+        {
+          "name": "--ki-table-cell-padding-inline",
+          "description": "Horizontal space inside cells.",
+          "default": "var(--ki-layout-spacing-xl)"
+        },
+        {
           "name": "--ki-table-fg",
           "description": "Primary record and caption ink.",
           "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-table-focus-radius",
+          "description": "Corner radius of the sort button focus ring.",
+          "default": "var(--ki-corner-inline)"
         },
         {
           "name": "--ki-table-focus-ring-color",
@@ -18566,9 +18595,39 @@
           "default": "var(--ki-focus-ring-color)"
         },
         {
+          "name": "--ki-table-focus-ring-offset",
+          "description": "Space between a focus outline and its control.",
+          "default": "var(--ki-focus-ring-offset)"
+        },
+        {
           "name": "--ki-table-focus-ring-width",
           "description": "Keyboard focus outline stroke.",
           "default": "var(--ki-focus-ring-width)"
+        },
+        {
+          "name": "--ki-table-header-bg",
+          "description": "Column header surface, including when sticky.",
+          "default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-table-header-bg-image",
+          "description": "Optional image layered over the column header.",
+          "default": "var(--ki-surface-image-none)"
+        },
+        {
+          "name": "--ki-table-header-fg",
+          "description": "Column header ink.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-table-header-height",
+          "description": "Column header row height.",
+          "default": "var(--ki-layout-spacing-12xl)"
+        },
+        {
+          "name": "--ki-table-meta-bg",
+          "description": "Surface behind secondary and numeric values at rest.",
+          "default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-table-meta-fg",
@@ -18576,9 +18635,69 @@
           "default": "var(--ki-text-supporting)"
         },
         {
+          "name": "--ki-table-radius",
+          "description": "Outer frame corner radius.",
+          "default": "var(--ki-radius-component-lg)"
+        },
+        {
+          "name": "--ki-table-row-height",
+          "description": "Default data row height.",
+          "default": "var(--ki-layout-spacing-14xl)"
+        },
+        {
           "name": "--ki-table-row-height-compact",
           "description": "Compact data row height.",
           "default": "var(--ki-layout-spacing-12xl)"
+        },
+        {
+          "name": "--ki-table-row-hover-bg",
+          "description": "Surface under a record on hover.",
+          "default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-table-row-hover-fg",
+          "description": "Record ink on hover.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-table-row-selected-bg",
+          "description": "Surface under a selected record.",
+          "default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-table-row-selected-fg",
+          "description": "Record ink when selected.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-table-skeleton",
+          "description": "Decorative loading bar fill.",
+          "default": "var(--ki-surface-s3)"
+        },
+        {
+          "name": "--ki-table-skeleton-height",
+          "description": "Loading bar height.",
+          "default": "var(--ki-layout-spacing-lg)"
+        },
+        {
+          "name": "--ki-table-skeleton-radius",
+          "description": "Loading bar corner radius.",
+          "default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-table-sort-gap",
+          "description": "Space between a column label and sort indicator.",
+          "default": "var(--ki-layout-spacing-xs)"
+        },
+        {
+          "name": "--ki-table-sort-glyph-size",
+          "description": "Decorative sort indicator edge.",
+          "default": "var(--ki-layout-spacing-2xl)"
+        },
+        {
+          "name": "--ki-table-touch-target-min",
+          "description": "Minimum width and height of controls with a coarse pointer.",
+          "default": "var(--ki-layout-spacing-13xl)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -18591,14 +18710,29 @@
           "default": "var(--ki-font-line-height-body-1)"
         },
         {
+          "name": "--ki-typography-line-height-caption-2",
+          "description": "semantic dimension for typography line height caption 2.",
+          "default": "var(--ki-font-line-height-caption-2)"
+        },
+        {
           "name": "--ki-typography-size-body-1",
           "description": "semantic dimension for typography size body 1.",
           "default": "var(--ki-font-size-body-1)"
         },
         {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
           "name": "--ki-typography-visually-hidden-size",
           "description": "Nonzero edge for clipped text available to assistive technology.",
           "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
         },
         {
           "name": "--ki-typography-weight-body-semibold",
@@ -25507,15 +25641,9 @@
       "slots": [],
       "parts": [],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-data-table": [
-          "ki-format-date"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-format-date-font-family",
@@ -25757,15 +25885,9 @@
       "slots": [],
       "parts": [],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-data-table": [
-          "ki-format-number"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-format-number-font-family",
@@ -33670,18 +33792,13 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-menu": [
           "ki-icon"
-        ],
-        "ki-data-table": [
-          "ki-menu"
         ]
       },
       "cssProperties": [
@@ -34252,15 +34369,9 @@
         }
       ],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [],
-      "dependencyGraph": {
-        "ki-data-table": [
-          "ki-menu-item"
-        ]
-      },
+      "dependencyGraph": {},
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -52778,18 +52889,13 @@
       ],
       "parts": [],
       "states": [],
-      "dependents": [
-        "ki-data-table"
-      ],
+      "dependents": [],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-table": [
           "ki-icon"
-        ],
-        "ki-data-table": [
-          "ki-table"
         ]
       },
       "cssProperties": [

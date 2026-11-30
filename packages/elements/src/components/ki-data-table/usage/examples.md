@@ -22,22 +22,35 @@ Use `ki-selection-change` to track selected keys across visible pages.
 const table = document.querySelector('ki-data-table');
 table.server = true;
 table.total = 250;
+let latestRequest = 0;
 table.addEventListener('ki-query-change', async ({ detail }) => {
+  const request = ++latestRequest;
   table.loading = true;
   try {
     const page = await loadDeploymentPage(detail);
-    table.rows = page.rows;
-    table.total = page.total;
+    if (request === latestRequest) {
+      table.total = page.total;
+      table.rows = [...page.rows];
+    }
+  } catch (error) {
+    if (request === latestRequest) showDeploymentError(error);
   } finally {
-    table.loading = false;
+    if (request === latestRequest) table.loading = false;
   }
 });
 ```
 
+Assign the response total and a fresh rows array together, even for an
+empty page. The range, row indexes and sort indicator stay with the
+displayed page until its replacement arrives. If a positive total makes
+the requested page unavailable, the table requests the last available page.
+
 ## Bind guarded actions
 
 Use JSON text for `columns` and `rows`. Column types and formats are closed
-and records contain only scalar values or numeric trend arrays.
+and records contain only scalar values or numeric trend arrays. Guarded
+specs accept up to 20 columns, 500 inline rows, 100 records per page and
+8 actions in each row menu.
 
 ```json
 {
@@ -59,3 +72,10 @@ and records contain only scalar values or numeric trend arrays.
   }
 }
 ```
+
+
+Actions receive `key` for row activation, `keys` for selection changes,
+and the menu or bulk action's `action` label alongside the corresponding
+key or keys. Each string is limited to 128 UTF-16 code units and the keys
+array to 100 entries. Use short stable IDs and keep selection batches
+within those limits when binding guarded actions.

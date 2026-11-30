@@ -101,6 +101,15 @@ it('S3: keeps selected keys across pages and exposes the mixed state', async () 
   await expect
     .element(page.getByRole('region', { name: 'Bulk actions' }))
     .toHaveTextContent('2 selected');
+  await expect
+    .element(page.getByRole('status').filter({ hasText: '2 selected' }))
+    .toHaveTextContent('2 selected');
+  await expect
+    .element(grid().getByRole('row', { name: /Billing API/ }))
+    .toHaveAttribute('aria-selected', 'true');
+  await expect
+    .element(grid().getByRole('row', { name: /Search index/ }))
+    .toHaveAttribute('aria-selected', 'false');
   expect(selection).toHaveBeenLastCalledWith({ keys: ['api', 'auth'] });
 });
 
@@ -221,7 +230,7 @@ it('S14: applies the frame surface token and keeps compact headers visible durin
   element.style.setProperty('--ki-table-bg', 'rgb(236, 240, 244)');
   element.style.setProperty('--ki-data-table-frame-max-block-size', '8rem');
   await expect.element(column('Service')).toBeVisible();
-  const frame = element.shadowRoot?.querySelector('ki-table');
+  const frame = element.shadowRoot?.querySelector<HTMLElement>('[part="frame"]');
   if (!frame) throw new Error('Expected the scroll frame');
   expect(getComputedStyle(frame).backgroundColor).toBe('rgb(236, 240, 244)');
   expect(frame.scrollHeight).toBeGreaterThan(frame.clientHeight);
@@ -255,7 +264,17 @@ it('S15: formats percentages, dates, status tones and readable trends', async ()
   await expect.element(grid().getByText('90%')).toBeVisible();
   await expect.element(grid().getByText('Nov 3, 2025')).toBeVisible();
   await expect.element(grid().getByRole('img', { name: 'Trend: 3, 5, 2' })).toBeVisible();
-  expect(element.shadowRoot?.querySelector('ki-badge')?.tone).toBe('success');
+  await expect.element(grid().getByText('Passed', { exact: true })).toBeVisible();
+  const badge = element.shadowRoot?.querySelector('ki-badge');
+  const paint = () => {
+    const control = badge?.shadowRoot?.querySelector('[part="badge"]');
+    return control && getComputedStyle(control).backgroundColor;
+  };
+  await expect.poll(paint).toBeTruthy();
+  const success = paint();
+  element.tones = { Passed: 'warning' };
+  await expect.poll(paint).not.toBe(success);
+  await expect.element(grid().getByText('Passed', { exact: true })).toBeVisible();
 });
 
 it('reports the same record for pointer and keyboard row activation', async () => {
@@ -265,4 +284,134 @@ it('reports the same record for pointer and keyboard row activation', async () =
   firstHeader(element).focus();
   await userEvent.keyboard('{ArrowDown}{Enter}');
   expect(activation.mock.calls).toEqual([[{ key: 'api' }], [{ key: 'api' }]]);
+});
+
+it('S3: keyboard clearing from an empty result moves focus to search and announces zero', async () => {
+  const element = mount({ selectable: true });
+  const selected = report(element, 'ki-selection-change');
+  await checkbox('Select Billing API').click();
+  await search().fill('zzz');
+  await expect.element(page.getByRole('heading', { name: 'No matching rows' })).toBeVisible();
+  await userEvent.keyboard('{Tab}{Enter}');
+  await expect.element(search()).toHaveFocus();
+  await expect
+    .element(page.getByRole('status').filter({ hasText: '0 selected' }))
+    .toHaveTextContent('0 selected');
+  expect(selected).toHaveBeenLastCalledWith({ keys: [] });
+});
+
+it('S7: retains the committed page and sort until replacement rows and total arrive', async () => {
+  const element = mount({ server: true, rows: deployments.slice(0, 1), total: 4, pageSize: 1 });
+  const changed = report(element, 'ki-query-change');
+  await grid().getByRole('button', { name: 'Duration' }).click();
+  expect(changed).toHaveBeenLastCalledWith({
+    q: '',
+    filters: [],
+    sort: { key: 'duration', direction: 'ascending' },
+    page: 1,
+  });
+  expect(column('Duration').element().hasAttribute('aria-sort')).toBe(false);
+  element.rows = deployments.slice(2, 3);
+  await expect.element(row('Auth API')).toBeVisible();
+  await expect.element(column('Duration')).toHaveAttribute('aria-sort', 'ascending');
+
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect.element(page.getByText('Showing 1–1 of 4')).toBeVisible();
+  await expect
+    .element(grid().getByRole('row', { name: /Auth API/ }))
+    .toHaveAttribute('aria-rowindex', '2');
+  element.total = 3;
+  await expect.element(page.getByText('Showing 1–1 of 4')).toBeVisible();
+  element.columns = [...columns];
+  element.rows = deployments.slice(1, 2);
+  await expect.element(page.getByText('Showing 2–2 of 3')).toBeVisible();
+  await expect
+    .element(grid().getByRole('row', { name: /Search index/ }))
+    .toHaveAttribute('aria-rowindex', '3');
+  await expect.element(column('Duration')).toHaveAttribute('aria-sort', 'ascending');
+  expect(changed).toHaveBeenCalledTimes(2);
+});
+
+it('S7: requests the last available page when a server response removes the requested page', async () => {
+  const element = mount({ server: true, rows: deployments.slice(0, 1), total: 2, pageSize: 1 });
+  const changed = report(element, 'ki-query-change');
+  await page.getByRole('button', { name: 'Next page' }).click();
+  element.rows = [];
+  element.total = 1;
+  await expect
+    .poll(() => changed.mock.calls.map(([detail]) => detail))
+    .toEqual([
+      { q: '', filters: [], sort: null, page: 2 },
+      { q: '', filters: [], sort: null, page: 1 },
+    ]);
+  element.rows = deployments.slice(1, 2);
+  await expect.element(page.getByText('Showing 1–1 of 1')).toBeVisible();
+  await expect.element(row('Search index')).toBeVisible();
+  expect(changed).toHaveBeenCalledTimes(2);
+});
+
+it('S9: viewport keys move across several compact rows after a tall record', async () => {
+  const element = mount({
+    stickyHeader: true,
+    density: 'compact',
+    pageSize: 30,
+    rows: Array.from({ length: 20 }, (_, i) => ({ id: String(i), name: `Record ${String(i)}` })),
+  });
+  element.style.setProperty('--ki-data-table-frame-max-block-size', '16rem');
+  await expect.element(row('Record 0')).toBeVisible();
+  const tall = row('Record 0').element() as HTMLElement;
+  tall.style.blockSize = '14rem';
+  // Navigate into the bounds of the body before exercising Page Down.
+  firstHeader(element).focus();
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}');
+  await expect.element(row('Record 3')).toHaveFocus();
+  await userEvent.keyboard('{PageDown}');
+  const down = element.shadowRoot?.activeElement?.closest('tr')?.rowIndex ?? 0;
+  expect(down).toBeGreaterThan(5);
+  await userEvent.keyboard('{PageUp}');
+  const up = element.shadowRoot?.activeElement?.closest('tr')?.rowIndex ?? 0;
+  expect(up).toBeLessThan(down - 1);
+});
+
+it('S9: arrows navigate from a focused row-header button without adding a tab stop', async () => {
+  mount({ activatable: true });
+  const after = document.createElement('input');
+  fixture.appendChild(after);
+  await grid().getByRole('button', { name: 'Billing API' }).click();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(grid().getByRole('gridcell', { name: '418' })).toHaveFocus();
+  await userEvent.keyboard('{Tab}');
+  expect(document.activeElement).toBe(after);
+});
+
+it('S12: Escape returns to the row menu trigger and Tab leaves the grid', async () => {
+  const element = mount({ rowActions: ['Inspect'] });
+  const after = document.createElement('input');
+  fixture.appendChild(after);
+  await expect.element(grid()).toBeVisible();
+  firstHeader(element).focus();
+  await userEvent.keyboard('{ArrowDown}{End}{F2}');
+  const inspect = page.getByRole('menuitem', { name: 'Inspect' });
+  await expect.element(inspect).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+  await expect
+    .element(grid().getByRole('button', { name: 'Actions for Billing API' }))
+    .toHaveFocus();
+  await userEvent.keyboard('{F2}');
+  await expect.element(inspect).toHaveFocus();
+  await userEvent.keyboard('{Tab}');
+  await expect.element(inspect).not.toBeVisible();
+  expect(document.activeElement).toBe(after);
+});
+
+it('S13: uses the record key to name an activation button for an empty trend', async () => {
+  const element = mount({
+    activatable: true,
+    columns: [{ key: 'trend', label: 'Trend', type: 'trend' }],
+    rows: [{ id: 'api', trend: [] }],
+  });
+  const activation = report(element, 'ki-row-activate');
+  await grid().getByRole('button', { name: 'api', exact: true }).click();
+  expect(activation).toHaveBeenCalledExactlyOnceWith({ key: 'api' });
+  await expectAccessible(fixture);
 });

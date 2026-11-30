@@ -60,7 +60,7 @@
       "columns": {
         "default": "[]",
         "deprecatedSince": null,
-        "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+        "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -148,7 +148,7 @@
       "page-size": {
         "default": "5",
         "deprecatedSince": null,
-        "description": "Number of records on each page.",
+        "description": "Number of records on each page, clamped to 1–100.",
         "replacement": null,
         "required": false,
         "type": "number"
@@ -180,7 +180,7 @@
       "row-actions": {
         "default": "[]",
         "deprecatedSince": null,
-        "description": "Action names in the menu on each row. Pass an array of strings or its JSON text.",
+        "description": "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -204,7 +204,7 @@
       "rows": {
         "default": "[]",
         "deprecatedSince": null,
-        "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+        "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -363,10 +363,98 @@
         "required": false,
         "type": null
       },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-transparent": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transparent surface backing for a background image that carries its own opacity.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-backdrop-filter": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Complete filter applied behind the frame.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Table frame and caption surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-bg-image": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional image layered over the table frame.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and row dividers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and row divider stroke.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-caption-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typeface of the native table caption.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-cell-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Horizontal space inside cells.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-table-fg": {
         "default": null,
         "deprecatedSince": null,
         "description": "Primary record and caption ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-focus-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the sort button focus ring.",
         "replacement": null,
         "required": false,
         "type": null
@@ -379,10 +467,58 @@
         "required": false,
         "type": null
       },
+      "--ki-table-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between a focus outline and its control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-table-focus-ring-width": {
         "default": null,
         "deprecatedSince": null,
         "description": "Keyboard focus outline stroke.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-header-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Column header surface, including when sticky.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-header-bg-image": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional image layered over the column header.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-header-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Column header ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-header-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Column header row height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-meta-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Surface behind secondary and numeric values at rest.",
         "replacement": null,
         "required": false,
         "type": null
@@ -395,10 +531,106 @@
         "required": false,
         "type": null
       },
+      "--ki-table-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outer frame corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-row-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default data row height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-table-row-height-compact": {
         "default": null,
         "deprecatedSince": null,
         "description": "Compact data row height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-row-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Surface under a record on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-row-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Record ink on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-row-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Surface under a selected record.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-row-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Record ink when selected.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-skeleton": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Decorative loading bar fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-skeleton-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Loading bar height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-skeleton-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Loading bar corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-sort-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between a column label and sort indicator.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-sort-glyph-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Decorative sort indicator edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-touch-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum width and height of controls with a coarse pointer.",
         "replacement": null,
         "required": false,
         "type": null
@@ -419,6 +651,14 @@
         "required": false,
         "type": null
       },
+      "--ki-typography-line-height-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-size-body-1": {
         "default": null,
         "deprecatedSince": null,
@@ -427,10 +667,26 @@
         "required": false,
         "type": null
       },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-visually-hidden-size": {
         "default": null,
         "deprecatedSince": null,
         "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
         "replacement": null,
         "required": false,
         "type": null
@@ -582,7 +838,7 @@
       "columns": {
         "default": "[]",
         "deprecatedSince": null,
-        "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+        "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
         "replacement": null,
         "required": false,
         "type": "readonly KiDataTableColumn[] | string"
@@ -670,7 +926,7 @@
       "pageSize": {
         "default": "5",
         "deprecatedSince": null,
-        "description": "Number of records on each page.",
+        "description": "Number of records on each page, clamped to 1–100.",
         "replacement": null,
         "required": false,
         "type": "number"
@@ -702,7 +958,7 @@
       "rowActions": {
         "default": "[]",
         "deprecatedSince": null,
-        "description": "Action names in the menu on each row. Pass an array of strings or its JSON text.",
+        "description": "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.",
         "replacement": null,
         "required": false,
         "type": "readonly string[] | string"
@@ -726,7 +982,7 @@
       "rows": {
         "default": "[]",
         "deprecatedSince": null,
-        "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+        "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
         "replacement": null,
         "required": false,
         "type": "readonly KiDataTableRow[] | string"

@@ -14346,7 +14346,7 @@
                 "text": "string"
               },
               "default": "[]",
-              "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+              "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
               "required": true,
               "catalogRequired": true
             },
@@ -14446,8 +14446,9 @@
                 "text": "number"
               },
               "default": "5",
-              "description": "Number of records on each page.",
-              "minimum": 1
+              "description": "Number of records on each page, clamped to 1–100.",
+              "minimum": 1,
+              "maximum": 100
             },
             {
               "name": "pagination-label",
@@ -14483,7 +14484,7 @@
                 "text": "string"
               },
               "default": "[]",
-              "description": "Action names in the menu on each row. Pass an array of strings or its JSON text."
+              "description": "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row."
             },
             {
               "name": "row-actions-label",
@@ -14510,7 +14511,7 @@
                 "text": "string"
               },
               "default": "[]",
-              "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+              "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
               "required": true,
               "catalogRequired": true
             },
@@ -14698,7 +14699,7 @@
                 "text": "readonly KiDataTableColumn[] | string"
               },
               "default": "[]",
-              "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+              "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
               "attribute": "columns",
               "reflects": false,
               "required": true
@@ -14830,10 +14831,11 @@
                 "text": "number"
               },
               "default": "5",
-              "description": "Number of records on each page.",
+              "description": "Number of records on each page, clamped to 1–100.",
               "attribute": "page-size",
               "reflects": false,
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 100
             },
             {
               "kind": "field",
@@ -14879,7 +14881,7 @@
                 "text": "readonly string[] | string"
               },
               "default": "[]",
-              "description": "Action names in the menu on each row. Pass an array of strings or its JSON text.",
+              "description": "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.",
               "attribute": "row-actions",
               "reflects": false
             },
@@ -14915,7 +14917,7 @@
                 "text": "readonly KiDataTableRow[] | string"
               },
               "default": "[]",
-              "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+              "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
               "attribute": "rows",
               "reflects": false,
               "required": true
@@ -15148,9 +15150,64 @@
               "default": "var(--ki-layout-spacing-19xl)"
             },
             {
+              "name": "--ki-density-control-offset",
+              "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+              "default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-surface-transparent",
+              "description": "Transparent surface backing for a background image that carries its own opacity.",
+              "default": "var(--ki-color-transparent-black)"
+            },
+            {
+              "name": "--ki-table-backdrop-filter",
+              "description": "Complete filter applied behind the frame.",
+              "default": "var(--ki-effect-component-no-backdrop-filter)"
+            },
+            {
+              "name": "--ki-table-bg",
+              "description": "Table frame and caption surface.",
+              "default": "var(--ki-surface-s0)"
+            },
+            {
+              "name": "--ki-table-bg-image",
+              "description": "Optional image layered over the table frame.",
+              "default": "var(--ki-surface-image-none)"
+            },
+            {
+              "name": "--ki-table-border",
+              "description": "Frame and row dividers.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-table-border-width",
+              "description": "Frame and row divider stroke.",
+              "default": "var(--ki-layout-rule-width)"
+            },
+            {
+              "name": "--ki-table-caption-font-family",
+              "description": "Typeface of the native table caption.",
+              "default": "var(--ki-typography-family-heading)"
+            },
+            {
+              "name": "--ki-table-cell-padding-inline",
+              "description": "Horizontal space inside cells.",
+              "default": "var(--ki-layout-spacing-xl)"
+            },
+            {
               "name": "--ki-table-fg",
               "description": "Primary record and caption ink.",
               "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-table-focus-radius",
+              "description": "Corner radius of the sort button focus ring.",
+              "default": "var(--ki-corner-inline)"
             },
             {
               "name": "--ki-table-focus-ring-color",
@@ -15158,9 +15215,39 @@
               "default": "var(--ki-focus-ring-color)"
             },
             {
+              "name": "--ki-table-focus-ring-offset",
+              "description": "Space between a focus outline and its control.",
+              "default": "var(--ki-focus-ring-offset)"
+            },
+            {
               "name": "--ki-table-focus-ring-width",
               "description": "Keyboard focus outline stroke.",
               "default": "var(--ki-focus-ring-width)"
+            },
+            {
+              "name": "--ki-table-header-bg",
+              "description": "Column header surface, including when sticky.",
+              "default": "var(--ki-surface-s1)"
+            },
+            {
+              "name": "--ki-table-header-bg-image",
+              "description": "Optional image layered over the column header.",
+              "default": "var(--ki-surface-image-none)"
+            },
+            {
+              "name": "--ki-table-header-fg",
+              "description": "Column header ink.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
+              "name": "--ki-table-header-height",
+              "description": "Column header row height.",
+              "default": "var(--ki-layout-spacing-12xl)"
+            },
+            {
+              "name": "--ki-table-meta-bg",
+              "description": "Surface behind secondary and numeric values at rest.",
+              "default": "var(--ki-surface-s0)"
             },
             {
               "name": "--ki-table-meta-fg",
@@ -15168,9 +15255,69 @@
               "default": "var(--ki-text-supporting)"
             },
             {
+              "name": "--ki-table-radius",
+              "description": "Outer frame corner radius.",
+              "default": "var(--ki-radius-component-lg)"
+            },
+            {
+              "name": "--ki-table-row-height",
+              "description": "Default data row height.",
+              "default": "var(--ki-layout-spacing-14xl)"
+            },
+            {
               "name": "--ki-table-row-height-compact",
               "description": "Compact data row height.",
               "default": "var(--ki-layout-spacing-12xl)"
+            },
+            {
+              "name": "--ki-table-row-hover-bg",
+              "description": "Surface under a record on hover.",
+              "default": "var(--ki-surface-s1)"
+            },
+            {
+              "name": "--ki-table-row-hover-fg",
+              "description": "Record ink on hover.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-table-row-selected-bg",
+              "description": "Surface under a selected record.",
+              "default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-table-row-selected-fg",
+              "description": "Record ink when selected.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-table-skeleton",
+              "description": "Decorative loading bar fill.",
+              "default": "var(--ki-surface-s3)"
+            },
+            {
+              "name": "--ki-table-skeleton-height",
+              "description": "Loading bar height.",
+              "default": "var(--ki-layout-spacing-lg)"
+            },
+            {
+              "name": "--ki-table-skeleton-radius",
+              "description": "Loading bar corner radius.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-table-sort-gap",
+              "description": "Space between a column label and sort indicator.",
+              "default": "var(--ki-layout-spacing-xs)"
+            },
+            {
+              "name": "--ki-table-sort-glyph-size",
+              "description": "Decorative sort indicator edge.",
+              "default": "var(--ki-layout-spacing-2xl)"
+            },
+            {
+              "name": "--ki-table-touch-target-min",
+              "description": "Minimum width and height of controls with a coarse pointer.",
+              "default": "var(--ki-layout-spacing-13xl)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -15183,14 +15330,29 @@
               "default": "var(--ki-font-line-height-body-1)"
             },
             {
+              "name": "--ki-typography-line-height-caption-2",
+              "description": "semantic dimension for typography line height caption 2.",
+              "default": "var(--ki-font-line-height-caption-2)"
+            },
+            {
               "name": "--ki-typography-size-body-1",
               "description": "semantic dimension for typography size body 1.",
               "default": "var(--ki-font-size-body-1)"
             },
             {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
+            },
+            {
               "name": "--ki-typography-visually-hidden-size",
               "description": "Nonzero edge for clipped text available to assistive technology.",
               "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-medium",
+              "description": "semantic font weight for typography weight body medium.",
+              "default": "var(--ki-font-weight-body-medium)"
             },
             {
               "name": "--ki-typography-weight-body-semibold",

@@ -12,6 +12,7 @@
  */
 import { catalogStructure } from './generated/catalog-structure.js';
 
+export type { ActionData } from './action-detail.js';
 export { catalogData } from './generated/catalog.js';
 export {
   createLiveSurface,

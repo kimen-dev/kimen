@@ -12,7 +12,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
   catalogGuidance,
   "0.7.1",
 ) as {
-  readonly catalogSchemaVersion: "1.9.0";
+  readonly catalogSchemaVersion: "1.10.0";
   readonly components: {
     readonly caption: {
       readonly description: "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.";
@@ -1457,6 +1457,42 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.";
     };
     readonly "ki-data-table": {
+      readonly actionDetails: {
+        readonly "ki-bulk-action": {
+          readonly action: {
+            readonly type: "string";
+            readonly maxLength: 128;
+          };
+          readonly keys: {
+            readonly type: "string";
+            readonly maxLength: 128;
+            readonly maxItems: 100;
+          };
+        };
+        readonly "ki-row-action": {
+          readonly action: {
+            readonly type: "string";
+            readonly maxLength: 128;
+          };
+          readonly key: {
+            readonly type: "string";
+            readonly maxLength: 128;
+          };
+        };
+        readonly "ki-row-activate": {
+          readonly key: {
+            readonly type: "string";
+            readonly maxLength: 128;
+          };
+        };
+        readonly "ki-selection-change": {
+          readonly keys: {
+            readonly type: "string";
+            readonly maxLength: 128;
+            readonly maxItems: 100;
+          };
+        };
+      };
       readonly description: "An interactive record grid with search, filtering, sorting, page navigation and selection.";
       readonly activationEvent: "ki-row-activate";
       readonly events: {
@@ -1504,7 +1540,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly columns: {
           readonly type: "string";
-          readonly description: "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.";
+          readonly description: "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}]. Guarded specs allow up to 20 columns.\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.";
           readonly required: true;
         };
         readonly "compact-page-label": {
@@ -1559,9 +1595,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "page-size": {
           readonly type: "number";
-          readonly description: "Number of records on each page.";
+          readonly description: "Number of records on each page, clamped to 1–100.";
           readonly default: 5;
           readonly minimum: 1;
+          readonly maximum: 100;
         };
         readonly "pagination-label": {
           readonly type: "string";
@@ -1580,7 +1617,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "row-actions": {
           readonly type: "string";
-          readonly description: "Action names in the menu on each row. Pass an array of strings or its JSON text.";
+          readonly description: "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.";
         };
         readonly "row-actions-label": {
           readonly type: "string";
@@ -1594,7 +1631,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly rows: {
           readonly type: "string";
-          readonly description: "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.";
+          readonly description: "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.";
           readonly required: true;
         };
         readonly "search-label": {

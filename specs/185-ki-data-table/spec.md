@@ -26,8 +26,9 @@ its own table markup.
   with a unique, stable string `id`. Column types are text, number, date,
   status, person and trend. Trend shows localized numeric values as a
   sparkline with a text equivalent in the grid. A column's closed number
-  formats are decimal, percent, currency and unit, with optional currency
-  or unit name and fraction digits. Date styles use full, long, medium or
+  formats are decimal, percent, currency and unit. Currency and unit formats
+  require the corresponding valid Intl option. Minimum fraction digits
+  cannot exceed the maximum. Date styles use full, long, medium or
   short. Numeric columns align to the inline end. The first data column is
   the row header.
 - `rowActions` lists action names for the row menu. The menu emits
@@ -35,10 +36,12 @@ its own table markup.
   header is a button and Enter on a data cell emits `ki-row-activate` with
   `{ key }`. Bulk actions emit the card's
   `ki-bulk-action` with `{ action, keys }`. Toolbar tools use a named
-  slot so the application owns their behavior.
+  slot so the application owns its behavior.
 - Selection is opt-in. The page checkbox affects the current page and
   reflects unchecked, mixed or checked. Selected keys survive sort, filter
-  and page changes. Local data replacement drops keys no longer present.
+  and page changes. Clearing selection announces zero and moves focus to
+  the grid or, for an empty result, to search. Local data replacement
+  drops keys no longer present.
   In server mode the application supplies one page and `total`, and
   selection survives page replacement until cleared. `ki-selection-change`
   carries the selected keys. No selection control submits a form value.
@@ -46,6 +49,10 @@ its own table markup.
   page from the supplied data. Server mode emits `ki-query-change` with
   `{ q, filters, sort, page }` for user changes. The application supplies
   the initial page and sets `rows`, `total` and `loading` as it fetches.
+  Replace `rows` and assign its matching `total` in the same update.
+  The range, pagination, row indexes and sort reflect the committed rows.
+  A positive total below the requested page causes a request for the last
+  available page. The application ignores superseded responses.
   `sort` is either null or `{ key, direction }`. `filters` lists
   selected options from the single filter declared by the card.
 - The grid has one tab stop. Arrow keys move one cell visually, including in
@@ -61,8 +68,13 @@ its own table markup.
   including the search placeholder and pagination strings, uses label props.
 - The guarded catalog keeps JSON values in the existing scalar prop grammar.
   Its validator checks closed column types and formats, row shapes, and
-  action lists before rendering. Row activation is the default catalog
-  action. Explicit event bindings can listen for selection and row actions.
+  action lists before rendering. Guarded specs allow up to 20 columns,
+  500 inline rows, 100 records per page and 8 row menu actions. The
+  component clamps page size to 1–100 in both modes. Row activation is the
+  default catalog action. Explicit bindings can report selection or named
+  row and bulk actions. The catalog projects only `key`, `keys` and
+  `action` for the relevant events. It withholds reports outside the
+  declared field or payload bounds.
   The A2UI adapter accepts the data table through its guarded extension
   mapping. Native tables from spec 158 retain their read-only contract.
 
@@ -70,13 +82,13 @@ its own table markup.
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S15, S16, S17 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S15, S16, S17, S18, S19 | |
 | Keyboard path | S9, S10, S11, S12 | |
 | Assistive-tech outcome | S1, S3, S8, S13 | |
 | Form participation | | The unnamed search and selection controls contribute no form values. |
 | Theming | S14 | |
 
-S16 and S17 exercise the requested catalog boundary and are flagged for
+S16–S19 exercise the requested catalog boundary and are flagged for
 founder review.
 
 ## Behavior contract
@@ -132,7 +144,7 @@ Feature: Data table
     Given the deployment service supplied Billing API as the first page
     When the person searches for "search"
     Then the service receives the search, filters, sort and page
-    And Billing API remains visible until the service supplies results
+    And Billing API keeps its committed range and sort until the service supplies results
 
   # S8
   Scenario: Loading draws decorative skeleton rows
@@ -195,11 +207,24 @@ Feature: Data table
     Given a spec declares a Deployments grid with valid columns and rows
     When the host renders the spec
     Then the grid receives those columns and rows
-    And only declared actions can be bound to selection and row activation
+    And bound actions identify the affected records
 
   # S17
   Scenario: The guarded specification rejects an unknown column or format
     Given a spec declares a column with an unsupported type or number format
     When the host validates the spec
     Then it rejects the column value
+
+  # S18
+  Scenario: A guarded grid stays within its rendering limits
+    Given a spec exceeds a limit for columns, rows, page size or row actions
+    When the host validates the spec
+    Then it rejects the oversized value
+
+  # S19
+  Scenario: An action carries only the event fields the catalog allows
+    Given a component declares bounded event fields for its guarded action
+    When the person activates the bound action
+    Then the host receives only the declared fields from the event
+    And a report exceeding its bounds is withheld
 ```

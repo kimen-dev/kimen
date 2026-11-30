@@ -57,7 +57,10 @@ it('S16 a guarded spec renders a real grid and reports its declared selection an
     content()?.querySelector('tbody ki-button')?.shadowRoot?.querySelector('button');
   await expect.poll(() => !!activate()).toBe(true);
   activate()?.click();
-  expect(onAction.mock.calls.map(([event]) => event.action)).toEqual(['selected', 'inspect']);
+  expect(onAction.mock.calls.map(([event]) => [event.action, event.data])).toEqual([
+    ['selected', { keys: ['api'] }],
+    ['inspect', { key: 'api' }],
+  ]);
 });
 
 it('S17 an unknown column type is rejected before attaching a grid', async () => {

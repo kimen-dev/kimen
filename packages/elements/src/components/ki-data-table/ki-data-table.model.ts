@@ -166,7 +166,7 @@ export function tablePage(
     }
   }
 
-  const size = Number.isFinite(pageSize) ? Math.max(1, Math.trunc(pageSize)) : 5;
+  const size = Number.isFinite(pageSize) ? Math.min(100, Math.max(1, Math.trunc(pageSize))) : 5;
   const total =
     serverTotal === undefined
       ? records.length
@@ -176,7 +176,8 @@ export function tablePage(
   const pages = Math.max(1, Math.ceil(total / size));
   const page = Math.max(1, Math.min(query.page, pages));
   const offset = (page - 1) * size;
-  const visible = serverTotal === undefined ? records.slice(offset, offset + size) : records;
+  const start = serverTotal === undefined ? offset : 0;
+  const visible = records.slice(start, start + size);
   return {
     rows: visible,
     page,
