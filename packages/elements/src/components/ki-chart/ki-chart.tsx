@@ -554,19 +554,17 @@ export class KiChart {
     const fields = model?.series ?? [];
     const size = type === 'scatter' ? this.size?.field : undefined;
     const hasSeries = this.color !== undefined || type === 'combo';
-    const hasRows = Boolean(grid?.cells.length ?? (model?.sankey || model?.bands.length));
+    const hasRows = Boolean(grid?.cells.length ?? model?.sankey ?? model?.bands.length);
     const hasMarks = grid
       ? hasRows && !grid.tooDense
       : list
         ? hasRows
         : (type !== 'scatter' || x?.type === 'quantitative') &&
-          Boolean(
-            donut
-              ? donut.parts.length
-              : model?.sankey ||
-                  model?.overlay?.size ||
-                  model?.bands.some((band) => band.values.length),
-          );
+          (donut
+            ? donut.parts.length > 0
+            : model?.sankey !== undefined ||
+              (model?.overlay?.size ?? 0) > 0 ||
+              model?.bands.some((band) => band.values.length > 0) === true);
     const advancedTable = this.tableOpen && model ? this.advancedTable(model, locale) : undefined;
     const columns =
       advancedTable?.columns ??

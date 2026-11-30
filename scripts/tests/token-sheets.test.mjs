@@ -304,12 +304,10 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   const configPath = fileURLToPath(new URL('packages/tokens/.size-limit.mjs', root));
   const { default: entries } = await import(configPath);
   const limitOf = (name) => entries.find((entry) => entry.name === name)?.limit;
-  const allowances = new Map(
-    tags.map((tag) => [
-      tag,
-      JSON.parse(read(`packages/elements/src/components/${tag}/component.json`)).sizeBudget,
-    ]),
+  const metadata = readComponentMetadataByTag(
+    fileURLToPath(new URL('packages/elements/src/components/', root)),
   );
+  const allowances = new Map(tags.map((tag) => [tag, metadata.get(tag)?.sizeBudget]));
   for (const [artifact, metric, sharedLimit] of [
     ['onmars tokens stylesheet', 'onmars', 11960],
     ['material3 tokens stylesheet', 'material3', 5243],
