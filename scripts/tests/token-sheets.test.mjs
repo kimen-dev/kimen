@@ -322,6 +322,7 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     assert.equal(limitOf(artifact), `${sharedLimit + componentBytes} B`);
   }
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
+  const { tokenSheets } = readBundleSizeBudgets();
   assert.equal(limitOf('core tokens stylesheet'), `${tokenSheets.core} B`);
   assert.equal(
     limitOf('page with ki-button: core and ki-button sheets'),
