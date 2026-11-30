@@ -3,15 +3,15 @@
   "pointer": { "hoverWitness": false },
   "catalog": true,
   "sizeBudget": {
-    "mcpApps": { "raw": 22334, "gzip": 7339, "brotli": 6120 },
-    "mcpAppsData": { "raw": 2087, "gzip": 384, "brotli": 399 },
-    "mcpAppsForm": { "raw": 2089, "gzip": 406, "brotli": 343 },
-    "mcpServer": { "raw": 32067, "gzip": 9328, "brotli": 7156 },
+    "mcpApps": { "raw": 22369, "gzip": 7357, "brotli": 6178 },
+    "mcpAppsData": { "raw": 382, "gzip": 156, "brotli": 156 },
+    "mcpAppsForm": { "raw": 384, "gzip": 172, "brotli": 192 },
+    "mcpServer": { "raw": 32103, "gzip": 9344, "brotli": 7126 },
     "genuiHost": { "raw": 1270, "gzip": 187, "brotli": 129 },
     "tokenStylesheets": { "onmars": 203, "material3": 32 },
     "tokenTagSheet": { "brotli": 526 },
     "fullSheetPages": { "button": 222, "tenComponents": 222 },
-    "marginal": { "brotli": 15911 },
-    "worstCase": { "brotli": 22263 }
+    "marginal": { "brotli": 15903 },
+    "worstCase": { "brotli": 22305 }
   }
 }
