@@ -7,7 +7,7 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [Unreleased]
+## [0.7.1] - 2026-11-29
 
 0.7.0 was tagged but never reached npm (its release run stopped at the package size gate), so 0.7.1 is the first published release with every change listed under 0.7.0 below.
 
@@ -21,6 +21,8 @@ are generated through [the release pull request](./docs/releasing.md).
 
 - **elements:** The `ki-popover` arrow joins its outline without a seam or a missing stroke side in Firefox and WebKit at fractional and high-density scales.
 - **elements:** In WebKit, a form control written as `disabled="false"` in markup is enabled and submits its value; the engine delivered the upgrade's disabled callback after the attribute was removed, which left `ki-checkbox-group` options and the `ki-select` trigger disabled.
+- Firefox and WebKit failures before 0.7.1 (popover arrow, disabled="false", test timing) ([#687](https://github.com/kimen-dev/kimen/pull/687))
+- **release:** raise the package size budgets the 0.7.0 batches outgrew ([#685](https://github.com/kimen-dev/kimen/pull/685))
 
 ## [0.7.0] - 2026-11-29
 
