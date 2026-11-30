@@ -68,7 +68,12 @@ if [ "$ENGINE" = 'chromium' ] && [ "$SHARD_INDEX" = "$SHARD_COUNT" ]; then
     affected "$project" && AFFECTED_WRAPPERS+=("$project")
   done
   [ "${#AFFECTED_WRAPPERS[@]}" -gt 0 ] && SUITES+=(wrappers)
-  if affected @kimen/catalog || affected @kimen/adapter-a2ui; then SUITES+=(catalog); fi
+  # A2UI integration specs use the catalog's browser harness.
+  if affected @kimen/adapter-a2ui; then
+    SUITES+=(catalog)
+  else
+    affected @kimen/catalog && SUITES+=(catalog)
+  fi
   affected @kimen/adapter-mcp-apps && SUITES+=(adapter-mcp-apps)
 fi
 selected() {
