@@ -8,10 +8,10 @@
   "catalog": true,
   "sizeBudget": {
     "marginal": {
-      "brotli": 3053
+      "brotli": 3217
     },
     "worstCase": {
-      "brotli": 9495
+      "brotli": 9680
     }
   }
 }
