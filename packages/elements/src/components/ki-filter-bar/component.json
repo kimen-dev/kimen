@@ -26,40 +26,41 @@
       "brotli": 39889
     },
     "mcpApps": {
-      "raw": 14085,
-      "gzip": 5229,
-      "brotli": 3624
+      "raw": 12337,
+      "gzip": 3313,
+      "brotli": 2873
     },
     "mcpAppsData": {
       "raw": 815,
-      "gzip": 244,
-      "brotli": 230
+      "gzip": 202,
+      "brotli": 160
     },
     "mcpAppsForm": {
       "raw": 815,
-      "gzip": 248,
-      "brotli": 385
+      "gzip": 197,
+      "brotli": 61
     },
     "mcpServer": {
-      "raw": 18196,
-      "gzip": 6548,
-      "brotli": 4468
+      "raw": 16412,
+      "gzip": 3914,
+      "brotli": 3354
     },
     "genuiHost": {
       "raw": 1637,
-      "gzip": 369,
-      "brotli": 329
+      "gzip": 299,
+      "brotli": 295
     },
     "tokenStylesheets": {
-      "onmars": 50,
+      "onmars": 21,
       "material3": 14
     },
     "pages": {
-      "button": 6
+      "button": 6,
+      "tenComponents": 8
     },
     "fullSheetPages": {
-      "button": 43,
-      "tenComponents": 20
+      "button": 37,
+      "tenComponents": 39
     },
     "tokenTagSheet": {
       "brotli": 1705
