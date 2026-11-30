@@ -8,6 +8,10 @@
   line-height: var(--ki-mobile-nav-item-line-height);
 }
 
+:host([current]) {
+  color: var(--ki-mobile-nav-item-current-fg);
+}
+
 :host([hidden]) {
   display: none;
 }
@@ -31,31 +35,33 @@
   text-decoration: none;
 }
 
+.native-link {
+  color: var(--ki-mobile-nav-item-fg);
+}
+
 [part="link"]:focus-visible,
-:host(:where(:has(> a:focus-visible))) .native-link {
+.native-link.native-focus-visible {
   border-radius: var(--ki-mobile-nav-item-focus-radius);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
 }
 
 [part="link"][aria-current="page"],
-:host(:where(:has(> a[aria-current]:not([aria-current="false"])))) .native-link {
+.native-link.native-current {
   background-color: var(--ki-mobile-nav-item-current-bg);
   color: var(--ki-mobile-nav-item-current-fg);
 }
 
 @media (hover: hover) {
   a:not([aria-current]):hover,
-  :host(:where(:has(> a:hover):not(:has(> a[aria-current]:not([aria-current="false"])))))
-    .native-link {
+  .native-link:not(.native-current):hover {
     background-color: var(--ki-mobile-nav-item-hover-bg);
     color: var(--_mobile-nav-hover-fg, var(--ki-mobile-nav-item-hover-fg));
   }
 }
 
 a:not([aria-current]):active,
-:host(:where(:has(> a:active):not(:has(> a[aria-current]:not([aria-current="false"])))))
-  .native-link {
+.native-link:not(.native-current):active {
   background-color: var(--ki-mobile-nav-item-active-bg);
   color: var(--_mobile-nav-hover-fg, var(--ki-mobile-nav-item-hover-fg));
 }
@@ -94,7 +100,7 @@ a:not([aria-current]):active,
 }
 
 [part="link"][aria-current="page"] [part="indicator"],
-:host(:where(:has(> a[aria-current]:not([aria-current="false"])))) .native-link [part="indicator"] {
+.native-link.native-current [part="indicator"] {
   --_mobile-nav-indicator-outline-width: var(
     --ki-mobile-nav-indicator-outline-width,
     var(--ki-mobile-nav-border-width)
@@ -113,21 +119,21 @@ ki-counter {
 }
 
 @media (forced-colors: active) {
-  [part="link"] {
+  [part="link"],
+  [part="link"][aria-current="page"],
+  .native-link.native-current {
     --_mobile-nav-hover-fg: LinkText;
 
     color: LinkText;
   }
 
   [part="link"]:focus-visible,
-  :host(:where(:has(> a:focus-visible))) .native-link {
+  .native-link.native-focus-visible {
     outline-color: Highlight;
   }
 
   [part="link"][aria-current="page"] [part="indicator"],
-  :host(:where(:has(> a[aria-current]:not([aria-current="false"]))))
-    .native-link
-    [part="indicator"] {
+  .native-link.native-current [part="indicator"] {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;

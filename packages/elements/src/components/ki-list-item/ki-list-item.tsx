@@ -1,7 +1,11 @@
 import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
-import { Component, Element, Host, Prop, State, Watch, h } from '@stencil/core';
-import { defaultSlotAnchor } from '../../utils/default-slot-anchor';
+import { Component, Element, Host, Listen, Prop, State, Watch, h } from '@stencil/core';
+import {
+  defaultSlotAnchor,
+  isNativeAnchorCurrent,
+  isNativeAnchorFocusVisible,
+} from '../../utils/default-slot-anchor';
 import type { KiListSelection } from '../ki-list/ki-list';
 import { type ListRow, listContexts, listRows } from '../ki-list/list-context';
 import { hasControlName, rowControls, slotText } from './list-item-content';
@@ -98,6 +102,8 @@ export class KiListItem implements ListRow {
   @State() private mode: KiListSelection = 'none';
   @State() private hasControls = false;
   @State() private nativeLink = false;
+  @State() private nativeCurrent = false;
+  @State() private nativeFocusVisible = false;
   @State() private blocked = new Set<Region>();
 
   private observer?: MutationObserver;
@@ -221,6 +227,7 @@ export class KiListItem implements ListRow {
         'type',
         'controls',
         'contenteditable',
+        'aria-current',
         'aria-label',
         'aria-labelledby',
         'label',
@@ -278,6 +285,8 @@ export class KiListItem implements ListRow {
 
     const anchor = defaultSlotAnchor(this.host.children);
     this.nativeLink = Boolean(anchor);
+    this.nativeCurrent = isNativeAnchorCurrent(anchor);
+    this.nativeFocusVisible = isNativeAnchorFocusVisible(anchor);
     const blocked = new Set<Region>();
     const endControls: Element[] = [];
     let count = 0;
@@ -345,6 +354,15 @@ export class KiListItem implements ListRow {
     }
   }
 
+  @Listen('focusin')
+  @Listen('focusout')
+  private nativeFocusChanged(event: FocusEvent): void {
+    this.nativeFocusVisible = isNativeAnchorFocusVisible(
+      defaultSlotAnchor(this.host.children),
+      event,
+    );
+  }
+
   render() {
     const mode = this.mode;
     const option = mode !== 'none';
@@ -378,6 +396,8 @@ export class KiListItem implements ListRow {
             'row-link': hasLink,
             option,
             'native-link': nativeLink,
+            'native-current': nativeLink && this.nativeCurrent,
+            'native-focus-visible': nativeLink && this.nativeFocusVisible,
           }}
           {...(href ? { href, tabIndex: 0 } : {})}
         >

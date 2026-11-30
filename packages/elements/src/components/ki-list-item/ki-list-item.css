@@ -232,7 +232,7 @@ slot[name="end"]::slotted(ki-switch) {
 }
 
 .row-link:focus-visible,
-:host(:where(:has(> a:focus-visible))) .native-link,
+.native-link.native-focus-visible,
 :host(:focus-visible) .option {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
@@ -240,7 +240,6 @@ slot[name="end"]::slotted(ki-switch) {
 
 @media (hover: hover) {
   .row-link:hover,
-  :host(:where(:has(> a:hover))) .native-link,
   :host(:not([aria-disabled="true"], [aria-selected="true"])) .option:hover {
     --_ki-list-item-primary-fg: var(--ki-list-item-hover-fg);
     --_ki-list-item-secondary-fg: var(--ki-list-item-hover-fg);
@@ -315,7 +314,7 @@ slot[name="end"]::slotted(ki-switch) {
   }
 
   .row-link:focus-visible,
-  :host(:where(:has(> a:focus-visible))) .native-link,
+  .native-link.native-focus-visible,
   :host(:focus-visible) .option {
     outline-color: Highlight;
   }

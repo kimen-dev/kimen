@@ -1,8 +1,13 @@
 import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
 import '../../../icons/minus.js';
-import { Component, Element, Event, Prop, State, Watch, h } from '@stencil/core';
-import { watchDefaultSlotAnchor } from '../../utils/default-slot-anchor';
+import { Component, Element, Event, Listen, Prop, State, Watch, h } from '@stencil/core';
+import {
+  defaultSlotAnchor,
+  isNativeAnchorCurrent,
+  isNativeAnchorFocusVisible,
+  watchDefaultSlotAnchor,
+} from '../../utils/default-slot-anchor';
 import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { CHILDREN_SLOT, itemChildren, rowReady } from '../ki-tree/ki-tree.dom';
 
@@ -80,16 +85,43 @@ export class KiTreeItem {
   kiLoad!: EventEmitter<{ item: HTMLKiTreeItemElement }>;
 
   @State() private nativeLink = false;
+  @State() private nativeCurrent = false;
+  @State() private nativeFocusVisible = false;
   private observer?: MutationObserver;
+  private disabledAnchor: { element: HTMLAnchorElement; previous: string | null } | undefined;
 
   connectedCallback(): void {
     this.observer = watchDefaultSlotAnchor(this.host, (anchor) => {
       this.nativeLink = Boolean(anchor);
+      this.nativeCurrent = isNativeAnchorCurrent(anchor);
+      this.nativeFocusVisible = isNativeAnchorFocusVisible(anchor);
+      this.syncAnchorDisabled(anchor);
     });
   }
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
+    this.syncAnchorDisabled(undefined);
+  }
+
+  @Watch('disabled')
+  private disabledChanged(): void {
+    this.syncAnchorDisabled(defaultSlotAnchor(this.host.children));
+  }
+
+  private syncAnchorDisabled(anchor: HTMLAnchorElement | undefined): void {
+    const next = this.disabled ? anchor : undefined;
+    const previous = this.disabledAnchor;
+    if (previous?.element === next) return;
+    if (previous) {
+      if (previous.previous === null) previous.element.removeAttribute('aria-disabled');
+      else previous.element.setAttribute('aria-disabled', previous.previous);
+    }
+    this.disabledAnchor = undefined;
+    if (next) {
+      this.disabledAnchor = { element: next, previous: next.getAttribute('aria-disabled') };
+      next.setAttribute('aria-disabled', 'true');
+    }
   }
 
   @State() private loading = false;
@@ -134,10 +166,26 @@ export class KiTreeItem {
     if (this.loading && itemChildren(this.host).length > 0) this.loading = false;
   };
 
+  @Listen('focusin')
+  @Listen('focusout')
+  private nativeFocusChanged(event: FocusEvent): void {
+    this.nativeFocusVisible = isNativeAnchorFocusVisible(
+      defaultSlotAnchor(this.host.children),
+      event,
+    );
+  }
+
   render() {
     const icon = this.iconName && <ki-icon class="item-icon" name={this.iconName} size="sm" />;
     return [
-      <div part="row" key="row">
+      <div
+        part="row"
+        key="row"
+        class={{
+          'native-current': this.nativeCurrent,
+          'native-focus-visible': this.nativeFocusVisible,
+        }}
+      >
         <span part="disclosure" aria-hidden="true">
           <ki-icon name="chevron-right" size="sm" />
         </span>

@@ -6,8 +6,8 @@
 import onmarsCss from '@kimen/tokens/css?raw';
 import baseCss from '@kimen/tokens/css/base?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { commands, page, server, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineBreadcrumb } from '../dist/components/ki-breadcrumb.js';
 import { defineCustomElement as defineBreadcrumbItem } from '../dist/components/ki-breadcrumb-item.js';
 import { defineCustomElement as defineList } from '../dist/components/ki-list.js';
@@ -84,10 +84,11 @@ beforeAll(() => {
   defineSidebarItem();
   defineTree();
   defineTreeItem();
-  style.textContent = onmarsCss + material3Css;
+  style.textContent = onmarsCss + material3Css + baseCss;
   document.head.append(style);
   fixture = document.createElement('main');
   fixture.id = 'nav-fixture';
+  fixture.style.backgroundColor = 'var(--ki-surface-base)';
   document.body.append(fixture);
 });
 
@@ -122,6 +123,14 @@ function mountedAnchor(item: HTMLElement): HTMLAnchorElement {
   const anchor = item.querySelector('a');
   if (!anchor) throw new Error('Missing authored destination');
   return anchor;
+}
+
+async function componentPart(item: HTMLElement, part: string): Promise<HTMLElement> {
+  const find = () => item.shadowRoot?.querySelector<HTMLElement>(`[part="${part}"]`);
+  await expect.poll(find).toBeTruthy();
+  const found = find();
+  if (!found) throw new Error(`Missing ${item.localName} part "${part}"`);
+  return found;
 }
 
 function interceptNavigation(): MouseEvent[] {
@@ -200,12 +209,35 @@ async function nativeDestination(row: Row): Promise<void> {
 it('S11 preserves the native breadcrumb destination', () => nativeDestination(rows.breadcrumb));
 it('S17 preserves the native sidebar destination', () => nativeDestination(rows.sidebar));
 it('S12 preserves the native mobile destination', () => nativeDestination(rows.mobile));
-it('S19 preserves the native list destination', () => nativeDestination(rows.list));
+it('S19 preserves the native list destination and its navigation chevron', async () => {
+  await nativeDestination(rows.list);
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    const item = mount(rows.list, native);
+    await expect.element(destination()).toHaveAttribute('href', '#native');
+    const indicator = await componentPart(item, 'indicator');
+    const chevron = indicator.querySelector<HTMLElement>('ki-icon');
+    if (!chevron) throw new Error('Missing navigation chevron');
+    await expect.element(chevron).toHaveAttribute('name', 'chevron-right');
+    await expect.element(chevron).toBeVisible();
+    expect(warn.mock.calls.flat().join(' ')).not.toContain(
+      'ki-list-item supports one interactive element',
+    );
+  } finally {
+    warn.mockRestore();
+  }
+});
 it('S24 preserves the native tree destination', () => nativeDestination(rows.tree));
+
+function makeTabbableInMacWebKit(anchor: HTMLElement): void {
+  if (server.browser === 'webkit' && server.platform === 'darwin') anchor.tabIndex = 0;
+}
 
 async function tabThrough(row: Row): Promise<void> {
   const anchor = mountedAnchor(mount(row, native));
   await expect.element(destination()).toBeVisible();
+  if (row !== rows.tree) expect(anchor.hasAttribute('tabindex')).toBe(false);
+  makeTabbableInMacWebKit(anchor);
   fixture.querySelector('button')?.focus();
   await userEvent.tab();
   expect(document.activeElement).toBe(anchor);
@@ -225,13 +257,17 @@ it('S12 tabs once and opens native breadcrumb destinations in overflow', async (
     </ki-breadcrumb>`;
   const trigger = page.getByRole('button', { name: 'Show 2 more levels' });
   await expect.element(trigger).toBeVisible();
+  for (const anchor of fixture.querySelectorAll<HTMLAnchorElement>('ki-breadcrumb-item > a')) {
+    makeTabbableInMacWebKit(anchor);
+  }
   (trigger.element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowDown}');
   await expect.element(page.getByRole('link', { name: 'Area' })).toHaveFocus();
   await userEvent.keyboard('{ArrowDown}');
   await expect.element(destination()).toHaveFocus();
   await userEvent.keyboard('{Escape}');
-  await expect.element(trigger).toHaveFocus();
+  const breadcrumb = fixture.querySelector('ki-breadcrumb');
+  await expect.poll(() => breadcrumb?.shadowRoot?.activeElement).toBe(trigger.element());
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -242,6 +278,10 @@ it('S18 follows the authored sidebar destination from the collapsed rail', async
   fixture.querySelector('ki-sidebar')?.setAttribute('collapsed', '');
   await expect.element(item).toHaveAttribute('data-rail');
   await expect.element(destination()).toHaveAttribute('href', '#native');
+  makeTabbableInMacWebKit(anchor);
+  const row = (await componentPart(item, 'item')).getBoundingClientRect();
+  const icon = (await componentPart(item, 'start')).getBoundingClientRect();
+  expect(icon.left + icon.width / 2).toBeCloseTo(row.left + row.width / 2);
 
   fixture.querySelector('button')?.focus();
   await userEvent.tab();
@@ -254,7 +294,19 @@ it('S18 follows the authored sidebar destination from the collapsed rail', async
 });
 
 it('S13 tabs through the mobile anchor once', () => tabThrough(rows.mobile));
-it('S20 tabs through the list anchor once', () => tabThrough(rows.list));
+it('S20 tabs through the list anchor once and shows a row focus ring', async () => {
+  await tabThrough(rows.list);
+  const anchor = destination().element() as HTMLElement;
+  const item = anchor.parentElement;
+  if (!item) throw new Error('Missing list item');
+  const surface = await componentPart(item, 'item');
+  fixture.querySelector('button')?.focus();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(anchor);
+  await expect.poll(() => getComputedStyle(surface).outlineStyle).toBe('solid');
+  await userEvent.tab();
+  await expect.poll(() => getComputedStyle(surface).outlineStyle).toBe('none');
+});
 
 it('S25 roves between the native anchor and a generated row with tree keys', async () => {
   await tabThrough(rows.tree);
@@ -278,7 +330,8 @@ it('S25 roves between the native anchor and a generated row with tree keys', asy
   await userEvent.keyboard('{ArrowRight}');
   await expect.element(branch).toHaveAttribute('aria-expanded', 'true');
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(setup).toHaveFocus();
+  const setupItem = fixture.querySelector('ki-tree-item[href="#setup"]');
+  await expect.poll(() => setupItem?.shadowRoot?.activeElement).toBe(setup.element());
   await userEvent.keyboard('{ArrowLeft}');
   await expect.element(guides).toHaveFocus();
   await userEvent.keyboard('{ArrowLeft}');
@@ -313,7 +366,16 @@ it('S19 exposes the authored sidebar name and current page', () =>
   accessibleDestination(rows.sidebar));
 it('S14 exposes the authored mobile name and current page', () =>
   accessibleDestination(rows.mobile));
-it('S21 exposes the authored list name and current page', () => accessibleDestination(rows.list));
+it('S21 exposes the authored list name and follows it from the supporting text', async () => {
+  const item = mount(rows.list, `${marked}<span slot="secondary">Supporting text</span>`);
+  await componentPart(item, 'item');
+  await expect.element(destination()).toHaveAttribute('aria-current', 'page');
+  expect(await preferences.ariaSnapshot('#nav-fixture')).toContain('link "Destination"');
+  const clicks = interceptNavigation();
+  await preferences.setMousePressed('#nav-fixture [slot="secondary"]');
+  await preferences.setMousePressed(null);
+  expect(clicks[0]?.target).toBe(destination().element());
+});
 it('S26 exposes the native link and the containing tree item state', async () => {
   await accessibleDestination(rows.tree);
   fixture.innerHTML = `
@@ -330,16 +392,95 @@ it('S26 exposes the native link and the containing tree item state', async () =>
   expect(snapshot).toContain('link "Guides"');
 });
 
+it.each(['none', 'single'] as const)(
+  'S24 follows the native tree link from the decorative row icon in %s mode',
+  async (selection) => {
+    const item = mount(rows.tree, marked);
+    fixture.querySelector('ki-tree')?.setAttribute('selection', selection);
+    item.setAttribute('icon-name', 'house');
+    await expect.element(destination()).toBeVisible();
+    const clicks = interceptNavigation();
+    await preferences.setMousePressed('#nav-fixture [part="label"] ki-icon');
+    await preferences.setMousePressed(null);
+    expect(clicks[0]?.target).toBe(mountedAnchor(item));
+  },
+);
+
+it('S28 exposes a disabled native tree link and blocks activation until enabled', async () => {
+  const item = mount(rows.tree, '<a href="#archive">Archive</a>');
+  item.setAttribute('disabled', '');
+  const link = page.getByRole('link', { name: 'Archive' });
+  await expect.element(link).toHaveAttribute('aria-disabled', 'true');
+  await componentPart(item, 'row');
+  const anchor = mountedAnchor(item);
+  expect(
+    anchor.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      }),
+    ),
+  ).toBe(false);
+
+  item.removeAttribute('disabled');
+  await expect.element(link).not.toHaveAttribute('aria-disabled');
+  const clicks = interceptNavigation();
+  await link.click();
+  expect(clicks[0]?.target).toBe(anchor);
+});
+
+it.each([rows.sidebar, rows.mobile])(
+  'includes the authored count in the accessible $tag link name',
+  async (row) => {
+    const item = mount(
+      row,
+      '<a href="#native">Destination<span class="count-label">, 3 new</span></a>',
+    );
+    item.setAttribute('count', '3');
+    const countLabel = item.querySelector<HTMLElement>('.count-label');
+    if (!countLabel) throw new Error('Missing authored count');
+    countLabel.style.position = 'absolute';
+    countLabel.style.clipPath = 'inset(50%)';
+    const link = page.getByRole('link', { name: /^Destination\s*, 3 new$/u });
+    await expect.element(link).toHaveAttribute('href', '#native');
+    expect(link.element()).toBe(mountedAnchor(item));
+  },
+);
+
+it.each([rows.sidebar, rows.mobile])(
+  'updates $tag paint when the native current marker changes',
+  async (row) => {
+    await preferences.emulateReducedMotion('reduce');
+    try {
+      const item = mount(row, marked);
+      await expect.element(destination()).toBeVisible();
+      const surface = await componentPart(item, row.part);
+      const background = () => getComputedStyle(surface).backgroundColor;
+      const current = background();
+      const anchor = mountedAnchor(item);
+      anchor.setAttribute('aria-current', 'false');
+      await expect.poll(background).not.toBe(current);
+      anchor.setAttribute('aria-current', 'page');
+      await expect.poll(background).toBe(current);
+    } finally {
+      await preferences.emulateReducedMotion(null);
+    }
+  },
+);
+
 const styleProperties = [
   'backgroundColor',
   'borderRadius',
   'color',
+  'fontWeight',
   'minBlockSize',
   'minInlineSize',
   'outlineColor',
   'outlineOffset',
   'outlineStyle',
   'outlineWidth',
+  'textDecorationLine',
   'transform',
 ] as const;
 
@@ -351,12 +492,20 @@ async function appearance(row: Row, child: boolean, current: boolean) {
   );
   const link = destination();
   await expect.element(link).toBeVisible();
+  const destinationElement = link.element() as HTMLElement;
+  if (child) makeTabbableInMacWebKit(destinationElement);
   // In tree and the chrome-bearing navigation rows, focus and state paint
   // live on the row surface. The native target remains the actual link.
-  const surface = item.shadowRoot?.querySelector(`[part="${row.part}"]`) ?? link.element();
+  const surface =
+    row === rows.breadcrumb ? destinationElement : await componentPart(item, row.part);
+  const indicator = item.shadowRoot?.querySelector('[part="indicator"]');
   const read = () => {
     const style = getComputedStyle(surface);
-    return styleProperties.map((property) => style[property]);
+    const pill = current && row === rows.mobile && indicator ? getComputedStyle(indicator) : null;
+    return {
+      row: styleProperties.map((property) => style[property]),
+      pill: pill && [pill.backgroundColor, pill.color, pill.outlineColor, pill.outlineWidth],
+    };
   };
   await parkPointer();
   const rest = read();
@@ -373,39 +522,66 @@ async function appearance(row: Row, child: boolean, current: boolean) {
   await parkPointer();
   fixture.querySelector('button')?.focus();
   await userEvent.tab();
-  const focus = read();
-  expect(getComputedStyle(surface).outlineStyle).toBe('solid');
-  return { rest, hover, pressed, focus };
+  await expect.poll(() => getComputedStyle(surface).outlineStyle).toBe('solid');
+  return { rest, hover, pressed, focus: read() };
 }
 
 const themes = ['onmars', 'material3'] as const;
 const schemes = ['light', 'dark', 'more contrast'] as const;
 
+const colorSchemes = ['light', 'dark'] as const;
+const appearances = themes.flatMap((theme) => colorSchemes.map((scheme) => ({ theme, scheme })));
+
+async function compareBreadcrumbCurrent(): Promise<void> {
+  fixture.innerHTML = `
+    <ki-breadcrumb label="Authored">
+      <ki-breadcrumb-item><a href="#native" aria-current="page">Destination</a></ki-breadcrumb-item>
+    </ki-breadcrumb>
+    <ki-breadcrumb label="Generated">
+      <ki-breadcrumb-item href="#attribute">Destination</ki-breadcrumb-item>
+    </ki-breadcrumb>`;
+  await expect.element(destination()).toBeVisible();
+  const crumb = fixture.querySelector<HTMLElement>('ki-breadcrumb[label="Generated"]');
+  if (!crumb) throw new Error('Missing generated breadcrumb');
+  const generated = await componentPart(crumb, 'current');
+  const paint = (element: Element) => {
+    const css = getComputedStyle(element);
+    return [css.backgroundColor, css.color, css.textDecorationLine, css.fontWeight];
+  };
+  expect(paint(destination().element())).toEqual(paint(generated));
+}
+
 function parity(title: string, row: Row): void {
-  it.each(themes)(title, async (theme) => {
+  it.each(appearances)(title, async ({ theme, scheme }) => {
     fixture.setAttribute('data-ki-theme', theme);
-    await preferences.emulateReducedMotion('reduce');
     try {
+      await preferences.emulateColorScheme(scheme);
+      await preferences.emulateReducedMotion('reduce');
       expect(await appearance(row, true, false)).toEqual(await appearance(row, false, false));
+      if (row === rows.breadcrumb) await compareBreadcrumbCurrent();
       if (row.current) {
         expect(await appearance(row, true, true)).toEqual(await appearance(row, false, true));
       }
       await preferences.emulateForcedColors('active');
       if (matchMedia('(forced-colors: active)').matches) {
         expect(await appearance(row, true, false)).toEqual(await appearance(row, false, false));
+        if (row.current) {
+          expect(await appearance(row, true, true)).toEqual(await appearance(row, false, true));
+        }
       }
     } finally {
       await preferences.emulateForcedColors(null);
       await preferences.emulateReducedMotion(null);
+      await preferences.emulateColorScheme(null);
     }
   });
 }
 
-parity('S14 matches the breadcrumb link paint in %s', rows.breadcrumb);
-parity('S20 matches the sidebar link paint in %s', rows.sidebar);
-parity('S15 matches the mobile link paint in %s', rows.mobile);
-parity('S22 matches the list link paint in %s', rows.list);
-parity('S27 matches the tree row paint in %s', rows.tree);
+parity('S14 matches the breadcrumb link paint in $theme / $scheme', rows.breadcrumb);
+parity('S20 matches the sidebar link paint in $theme / $scheme', rows.sidebar);
+parity('S15 matches the mobile link paint in $theme / $scheme', rows.mobile);
+parity('S22 matches the list link paint in $theme / $scheme', rows.list);
+parity('S27 matches the tree row paint in $theme / $scheme', rows.tree);
 
 it.for(themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme }))))(
   'has no axe violations across all native navigation rows in $theme / $scheme',

@@ -17,7 +17,7 @@ a nested navigation view. Use `ki-list` for a flat list.
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S4, S5, S6, S7, S20, S21, S24 | |
 | Keyboard path | S8, S9, S10, S11, S12, S25 | |
-| Assistive-tech outcome | S13, S14, S15, S26 | |
+| Assistive-tech outcome | S13, S14, S15, S26, S28 | |
 | Form participation | N/A | Tree reports selection and navigation for a hierarchy. It has no submitted value. |
 | Theming | S16, S17, S18, S19, S22, S23, S27 | |
 
@@ -286,4 +286,10 @@ Feature: Tree exposes an expandable hierarchy
     Given a tree with native and attribute destinations
     When the theme styles the rows
     Then both modes use the same token-backed resting and interaction styles
+
+  # S28
+  Scenario: A disabled row prevents following its authored link
+    Given a disabled tree row with a link to Archive
+    When the user activates the Archive link
+    Then the link is exposed as disabled and the destination does not open
 ```

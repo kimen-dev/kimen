@@ -1,5 +1,10 @@
-import { Component, Element, Prop, State, h } from '@stencil/core';
-import { watchDefaultSlotAnchor } from '../../utils/default-slot-anchor';
+import { Component, Element, Listen, Prop, State, h } from '@stencil/core';
+import {
+  defaultSlotAnchor,
+  isNativeAnchorCurrent,
+  isNativeAnchorFocusVisible,
+  watchDefaultSlotAnchor,
+} from '../../utils/default-slot-anchor';
 import { formatCount } from '../ki-counter/ki-counter.count';
 
 /**
@@ -24,6 +29,8 @@ import { formatCount } from '../ki-counter/ki-counter.count';
 export class KiMobileNavItem {
   @Element() private readonly host!: HTMLElement;
   @State() private nativeLink = false;
+  @State() private nativeCurrent = false;
+  @State() private nativeFocusVisible = false;
   private observer?: MutationObserver;
 
   /**
@@ -57,11 +64,22 @@ export class KiMobileNavItem {
   connectedCallback(): void {
     this.observer = watchDefaultSlotAnchor(this.host, (anchor) => {
       this.nativeLink = Boolean(anchor);
+      this.nativeCurrent = isNativeAnchorCurrent(anchor);
+      this.nativeFocusVisible = isNativeAnchorFocusVisible(anchor);
     });
   }
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
+  }
+
+  @Listen('focusin')
+  @Listen('focusout')
+  private nativeFocusChanged(event: FocusEvent): void {
+    this.nativeFocusVisible = isNativeAnchorFocusVisible(
+      defaultSlotAnchor(this.host.children),
+      event,
+    );
   }
 
   render() {
@@ -73,7 +91,11 @@ export class KiMobileNavItem {
     return (
       <Tag
         part="link"
-        class={{ 'native-link': this.nativeLink }}
+        class={{
+          'native-link': this.nativeLink,
+          'native-current': this.nativeCurrent,
+          'native-focus-visible': this.nativeFocusVisible,
+        }}
         {...(!this.nativeLink && this.href !== undefined ? { href: this.href, tabIndex: 0 } : {})}
         aria-current={!this.nativeLink && this.current ? 'page' : undefined}
       >

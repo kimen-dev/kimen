@@ -4,7 +4,7 @@
   font-family: var(--ki-typography-family-body);
 }
 
-:host(:has(> a[href]:is(:not([slot]), [slot=""]))) {
+:host([slot^="destination-"]) {
   display: contents;
 }
 
@@ -24,7 +24,7 @@
   text-underline-offset: var(--ki-typography-underline-offset);
 }
 
-:host(:has(> a:focus-visible)) ::slotted(a[href]) {
+::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--_ki-breadcrumb-link-outline-offset, var(--ki-focus-ring-offset));
   background-color: var(--_ki-breadcrumb-link-focus-bg, var(--ki-breadcrumb-bg));
@@ -32,17 +32,17 @@
 }
 
 @media (hover: hover) {
-  :host(:has(> a:hover)) ::slotted(a[href]) {
+  ::slotted(a[href]:hover) {
     background-color: var(--_ki-breadcrumb-link-hover-bg, var(--ki-breadcrumb-bg));
     color: var(--ki-breadcrumb-hover-fg);
   }
 
-  :host(:not(:has(> a:is(:hover, :focus-visible)))) ::slotted(a[href]) {
+  ::slotted(a[href]:not(:hover, :focus-visible)) {
     text-decoration: none;
   }
 }
 
-:host(:has(> a[aria-current]:not([aria-current="false"]))) ::slotted(a[href]) {
+::slotted(a[href][aria-current]:not([aria-current="false"])) {
   background-color: var(--ki-breadcrumb-current-bg);
   color: var(--ki-breadcrumb-current-fg);
   font-weight: var(--ki-typography-weight-body-medium);
@@ -53,7 +53,7 @@
     color: LinkText;
   }
 
-  :host(:has(> a:focus-visible)) ::slotted(a[href]) {
+  ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
   }
 }

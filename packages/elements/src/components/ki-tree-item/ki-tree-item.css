@@ -123,7 +123,7 @@
 }
 
 [part="row"]:focus-visible,
-:host(:where(:has(> a:focus-visible))) [part="row"] {
+[part="row"].native-focus-visible {
   outline: var(--ki-tree-focus-ring-width) solid var(--ki-tree-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-tree-focus-ring-width));
 }
@@ -178,7 +178,7 @@
   }
 
   [part="row"]:focus-visible,
-  :host(:where(:has(> a:focus-visible))) [part="row"] {
+  [part="row"].native-focus-visible {
     outline-color: CanvasText;
   }
 
@@ -187,8 +187,7 @@
   }
 
   [part="row"]:is([aria-selected="true"], [aria-checked="true"]):focus-visible,
-  :host(:where(:has(> a:focus-visible)))
-    [part="row"]:is([aria-selected="true"], [aria-checked="true"]) {
+  [part="row"].native-focus-visible:is([aria-selected="true"], [aria-checked="true"]) {
     outline-color: HighlightText;
   }
 }

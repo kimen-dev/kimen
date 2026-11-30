@@ -37,13 +37,13 @@ ki-tooltip {
 }
 
 [part="item"][aria-current="page"],
-:host(:where(:has(> a[aria-current]:not([aria-current="false"])))) .native-link {
+.native-link.native-current {
   background-color: var(--ki-sidebar-item-current-bg);
   color: var(--ki-sidebar-item-current-fg);
 }
 
 [part="item"]:focus-visible,
-:host(:where(:has(> a:focus-visible))) .native-link {
+.native-link.native-focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -122,8 +122,7 @@ ki-tooltip {
 
 @media (hover: hover) {
   a[part="item"]:not([aria-current]):hover,
-  :host(:where(:has(> a:hover):not(:has(> a[aria-current]:not([aria-current="false"])))))
-    .native-link {
+  .native-link:not(.native-current):hover {
     background-color: var(--ki-sidebar-item-hover-bg);
     color: var(--ki-sidebar-item-hover-fg);
   }
@@ -131,12 +130,13 @@ ki-tooltip {
 
 @media (forced-colors: active) {
   a[part="item"],
-  .native-link {
+  .native-link,
+  .native-link.native-current {
     color: LinkText;
   }
 
   [part="item"][aria-current="page"],
-  :host(:where(:has(> a[aria-current]:not([aria-current="false"])))) .native-link {
+  .native-link.native-current {
     text-decoration: underline;
     border: var(--ki-sidebar-border-width) solid Highlight;
   }
@@ -163,5 +163,6 @@ ki-tooltip {
 :host([data-rail]) .native-link [part="label"] {
   position: static;
   flex: none;
+  inline-size: 0;
   clip-path: none;
 }

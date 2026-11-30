@@ -27,7 +27,23 @@ export function watchDefaultSlotAnchor(
     update(defaultSlotAnchor(host.children));
   };
   const observer = new MutationObserver(read);
-  observer.observe(host, { childList: true, subtree: true, attributeFilter: ['href', 'slot'] });
+  observer.observe(host, {
+    childList: true,
+    subtree: true,
+    attributeFilter: ['href', 'slot', 'aria-current'],
+  });
   read();
   return observer;
+}
+
+export function isNativeAnchorCurrent(anchor: HTMLAnchorElement | undefined): boolean {
+  return anchor?.matches('[aria-current]:not([aria-current="false"])') ?? false;
+}
+
+export function isNativeAnchorFocusVisible(
+  anchor: HTMLAnchorElement | undefined,
+  event?: FocusEvent,
+): boolean {
+  if (!anchor || (event && (event.type !== 'focusin' || event.target !== anchor))) return false;
+  return anchor.matches(':focus-visible');
 }

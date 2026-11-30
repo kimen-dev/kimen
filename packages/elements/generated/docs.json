@@ -3926,7 +3926,7 @@
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item><a href=\"/workspace\">Workspace</a></ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n\nLeave the final level as plain text to present it as the current page. A final level containing an anchor keeps its authored destination. When overflow contains native anchors, the popup retains link semantics and supports arrow keys, Home, End and Escape.\n\nPlace each item directly inside a breadcrumb. Use the item's text for its\nlabel and add `href` to link to an ancestor page. A level without\n`href` provides context as text. Put the current page last.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item href=\"/workspace\">Workspace</ki-breadcrumb-item>\n  <ki-breadcrumb-item>Administration</ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item><a href=\"/workspace\">Workspace</a></ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n\nLeave the final level as plain text to present it as the current page. A final level containing an anchor keeps its authored destination. When overflow contains native anchors, the popup retains link semantics and supports arrow keys, Home, End and Escape.\n\nPlace each item directly inside a breadcrumb. Use the item's text for its\nlabel and add `href` to link to an ancestor page. A level without\n`href` provides context as text. Put the current page last.\n\n```html\n<ki-breadcrumb label=\"Settings path\">\n  <ki-breadcrumb-item href=\"/workspace\">Workspace</ki-breadcrumb-item>\n  <ki-breadcrumb-item>Administration</ki-breadcrumb-item>\n  <ki-breadcrumb-item current>Settings</ki-breadcrumb-item>\n</ki-breadcrumb>\n```\n"
       },
       "props": [
         {
@@ -30721,7 +30721,7 @@
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item>\n    <a href=\"/settings/account\">Account</a>\n    <span slot=\"secondary\">Name, email and password</span>\n  </ki-list-item>\n</ki-list>\n```\n\nUse this markup in a list with selection off. Keep the start, secondary and end slots free of interactive controls. The native anchor supplies the link name.\n\nValid only as a child of `ki-list`; the default slot is the primary text line:\n\n```html\n<ki-list>\n  <ki-list-item>Release 1.4 shipped</ki-list-item>\n</ki-list>\n```\n\n`secondary` adds a supporting line below the primary text; its presence selects the multi-line min-height token:\n\n```html\n<ki-list>\n  <ki-list-item>\n    Backups\n    <span slot=\"secondary\">Last run 2 hours ago</span>\n  </ki-list-item>\n</ki-list>\n```\n\n`start` leads with media and `end` trails with meta or a slotted control; media beside the visible primary text is decorative (unlabeled avatar, empty `alt`), while an unlabeled trailing control receives its name from the row:\n\n```html\n<ki-list label=\"Contacts\">\n  <ki-list-item>\n    <ki-avatar slot=\"start\" initials=\"GH\" size=\"sm\"></ki-avatar>\n    Grace Hopper\n    <span slot=\"secondary\">Compilers and COBOL</span>\n    <ki-icon-button slot=\"end\" size=\"sm\" label=\"Edit Grace Hopper\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1-4L16 5l3 3L8 19l-4 1z\" fill=\"currentColor\" /></svg>\n    </ki-icon-button>\n  </ki-list-item>\n</ki-list>\n```\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item href=\"/settings/account\">\n    Account\n    <span slot=\"secondary\">Name, email, password</span>\n  </ki-list-item>\n</ki-list>\n```\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item>\n    <a href=\"/settings/account\">Account</a>\n    <span slot=\"secondary\">Name, email and password</span>\n  </ki-list-item>\n</ki-list>\n```\n\nUse this markup in a list with selection off. Keep the start, secondary and end slots free of interactive controls. The native anchor supplies the link name.\n\nValid only as a child of `ki-list`; the default slot is the primary text line:\n\n```html\n<ki-list>\n  <ki-list-item>Release 1.4 shipped</ki-list-item>\n</ki-list>\n```\n\n`secondary` adds a supporting line below the primary text; its presence selects the multi-line min-height token:\n\n```html\n<ki-list>\n  <ki-list-item>\n    Backups\n    <span slot=\"secondary\">Last run 2 hours ago</span>\n  </ki-list-item>\n</ki-list>\n```\n\n`start` leads with media and `end` trails with meta or a slotted control; media beside the visible primary text is decorative (unlabeled avatar, empty `alt`), while an unlabeled trailing control receives its name from the row:\n\n```html\n<ki-list label=\"Contacts\">\n  <ki-list-item>\n    <ki-avatar slot=\"start\" initials=\"GH\" size=\"sm\"></ki-avatar>\n    Grace Hopper\n    <span slot=\"secondary\">Compilers and COBOL</span>\n    <ki-icon-button slot=\"end\" size=\"sm\" label=\"Edit Grace Hopper\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1-4L16 5l3 3L8 19l-4 1z\" fill=\"currentColor\" /></svg>\n    </ki-icon-button>\n  </ki-list-item>\n</ki-list>\n```\n\n```html\n<ki-list label=\"Settings\">\n  <ki-list-item href=\"/settings/account\">\n    Account\n    <span slot=\"secondary\">Name, email, password</span>\n  </ki-list-item>\n</ki-list>\n```\n"
       },
       "props": [
         {
@@ -30890,7 +30890,18 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "focusin",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "focusout",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
@@ -33722,7 +33733,7 @@
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\n```html\n<ki-mobile-nav label=\"Main\">\n  <ki-mobile-nav-item icon-name=\"house\">\n    <a href=\"/home\" aria-current=\"page\">Home</a>\n  </ki-mobile-nav-item>\n  <ki-mobile-nav-item icon-name=\"search\"><a href=\"/search\">Search</a></ki-mobile-nav-item>\n  <ki-mobile-nav-item icon-name=\"inbox\"><a href=\"/inbox\">Inbox</a></ki-mobile-nav-item>\n</ki-mobile-nav>\n```\n\nRegister the icons used in the bar. The count badge remains visible, and the anchor supplies its accessible name. Include any count the link should announce in its text or accessible label.\n\n# Using ki-mobile-nav-item\n\nUse a short label, a registered icon and a destination URL for each native\nlink inside `ki-mobile-nav`.\n\n```html\n<ki-mobile-nav-item href=\"/\" icon-name=\"house\" current>Home</ki-mobile-nav-item>\n<ki-mobile-nav-item href=\"/inbox\" icon-name=\"inbox\" count=\"125\" count-label=\"{count} unread\">\n  Inbox\n</ki-mobile-nav-item>\n```\n\nMark the active destination with `current`. The second link shows `99+` in the\nbadge and is announced as “Inbox, 125 unread”. A zero count hides the badge.\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<style>\n  .sr-only {\n    position: absolute;\n    inline-size: var(--ki-typography-visually-hidden-size);\n    block-size: var(--ki-typography-visually-hidden-size);\n    clip-path: inset(50%);\n    overflow: hidden;\n    white-space: nowrap;\n  }\n</style>\n<ki-mobile-nav label=\"Main\">\n  <ki-mobile-nav-item icon-name=\"house\">\n    <a href=\"/home\" aria-current=\"page\">Home</a>\n  </ki-mobile-nav-item>\n  <ki-mobile-nav-item icon-name=\"search\"><a href=\"/search\">Search</a></ki-mobile-nav-item>\n  <ki-mobile-nav-item icon-name=\"inbox\" count=\"3\">\n    <a href=\"/inbox\">Inbox<span class=\"sr-only\">, 3 new</span></a>\n  </ki-mobile-nav-item>\n</ki-mobile-nav>\n```\n\nRegister the icons used in the bar. Write the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count.\n\n# Using ki-mobile-nav-item\n\nUse a short label, a registered icon and a destination URL for each native\nlink inside `ki-mobile-nav`.\n\n```html\n<ki-mobile-nav-item href=\"/\" icon-name=\"house\" current>Home</ki-mobile-nav-item>\n<ki-mobile-nav-item href=\"/inbox\" icon-name=\"inbox\" count=\"125\" count-label=\"{count} unread\">\n  Inbox\n</ki-mobile-nav-item>\n```\n\nMark the active destination with `current`. The second link shows `99+` in the\nbadge and is announced as “Inbox, 125 unread”. A zero count hides the badge.\n"
       },
       "props": [
         {
@@ -33871,7 +33882,18 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "focusin",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "focusout",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
@@ -44244,7 +44266,7 @@
         }
       ],
       "usage": {
-        "examples": "\n## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\n```html\n<ki-sidebar label=\"Workspace\">\n  <ki-sidebar-item icon-name=\"house\">\n    <a href=\"/workspace\" aria-current=\"page\">Workspace</a>\n  </ki-sidebar-item>\n</ki-sidebar>\n```\n\nThe leading icon, count badge and rail tooltip remain available. The anchor supplies its accessible name. To include an unread count in that name, include the count in the anchor text or its accessible label.\n# Sidebar item example\n\nLoad `@kimen/elements/icons/inbox` to use the named icon.\n\n```html\n<ki-sidebar label=\"Main\" collapsed>\n  <ki-sidebar-item href=\"/inbox\" icon-name=\"inbox\" count=\"12\" current>Inbox</ki-sidebar-item>\n</ki-sidebar>\n```\n"
+        "examples": "\n## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.\n\nAuthored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.\n\n```html\n<style>\n  .sr-only {\n    position: absolute;\n    inline-size: var(--ki-typography-visually-hidden-size);\n    block-size: var(--ki-typography-visually-hidden-size);\n    clip-path: inset(50%);\n    overflow: hidden;\n    white-space: nowrap;\n  }\n</style>\n<ki-sidebar label=\"Workspace\">\n  <ki-sidebar-item icon-name=\"inbox\" count=\"3\">\n    <a href=\"/inbox\" aria-current=\"page\">Inbox<span class=\"sr-only\">, 3 new</span></a>\n  </ki-sidebar-item>\n</ki-sidebar>\n```\n\nWrite the count text inside the anchor so it becomes part of the link’s accessible name. The `count` prop paints the badge, and the visually hidden text supplies the full count. The rail tooltip also includes the authored count text.\n# Sidebar item example\n\nLoad `@kimen/elements/icons/inbox` to use the named icon.\n\n```html\n<ki-sidebar label=\"Main\" collapsed>\n  <ki-sidebar-item href=\"/inbox\" icon-name=\"inbox\" count=\"12\" current>Inbox</ki-sidebar-item>\n</ki-sidebar>\n```\n"
       },
       "props": [
         {
@@ -44391,7 +44413,18 @@
       ],
       "methods": [],
       "events": [],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "focusin",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "focusout",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
@@ -58205,7 +58238,7 @@
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\n```html\n<ki-tree label=\"Documentation\" selection=\"none\">\n  <ki-tree-item>\n    <a href=\"/guides\">Guides</a>\n    <ki-tree-item><a href=\"/guides/setup\">Setup</a></ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nThe tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.\n\n# Tree item examples\n\nPlace each item directly in a `ki-tree` or another `ki-tree-item`. Put the\nlabel text before the child items. A disabled item stays in the tree's\narrow-key sequence and cannot be activated.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item disabled>Archived code</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nImport the decorative glyph before the tree mounts if you set `icon-name`.\n\n```js\nimport '@kimen/elements/icons/file-code';\n```\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item icon-name=\"file-code\">ki-dialog.ts</ki-tree-item>\n</ki-tree>\n```\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\n```html\n<ki-tree label=\"Documentation\" selection=\"none\">\n  <ki-tree-item>\n    <a href=\"/guides\">Guides</a>\n    <ki-tree-item><a href=\"/guides/setup\">Setup</a></ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nThe tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.\n\nWhen a row is disabled, the registered tree marks the authored link as disabled and blocks activation. Without JavaScript, the anchor works like any link.\n\n# Tree item examples\n\nPlace each item directly in a `ki-tree` or another `ki-tree-item`. Put the\nlabel text before the child items. A disabled item stays in the tree's\narrow-key sequence and cannot be activated.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item disabled>Archived code</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nImport the decorative glyph before the tree mounts if you set `icon-name`.\n\n```js\nimport '@kimen/elements/icons/file-code';\n```\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item icon-name=\"file-code\">ki-dialog.ts</ki-tree-item>\n</ki-tree>\n```\n"
       },
       "props": [
         {
@@ -58471,7 +58504,18 @@
           "docsTags": []
         }
       ],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "focusin",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "focusout",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {

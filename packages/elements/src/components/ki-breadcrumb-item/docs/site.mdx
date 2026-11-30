@@ -24,6 +24,8 @@ mark it with `current` to make the authored trail easier to read.
 
 Use one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration. The host `current` applies to the generated link.
 
+Authored links follow Safari’s keyboard navigation settings on macOS. The host `href` form sets `tabIndex=0` on the generated links.
+
 ```html
 <ki-breadcrumb label="Settings path">
   <ki-breadcrumb-item><a href="/workspace">Workspace</a></ki-breadcrumb-item>

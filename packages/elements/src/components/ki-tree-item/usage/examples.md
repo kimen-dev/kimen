@@ -13,6 +13,8 @@ Use one direct `a[href]` in the default slot for static pages, search engines an
 
 The tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.
 
+When a row is disabled, the registered tree marks the authored link as disabled and blocks activation. Without JavaScript, the anchor works like any link.
+
 # Tree item examples
 
 Place each item directly in a `ki-tree` or another `ki-tree-item`. Put the

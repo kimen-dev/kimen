@@ -337,7 +337,7 @@ export class KiTree {
       return;
     }
     this.moveFocus(row, true);
-    if (row.disabled) {
+    if (itemFlag(row.item, 'disabled')) {
       event.preventDefault();
       return;
     }
@@ -347,17 +347,25 @@ export class KiTree {
       )
     ) {
       this.setExpanded(row, !row.expanded);
-    } else if (this.mode !== 'none') {
-      this.select(row);
-    } else {
-      const link = itemLink(row.item);
-      if (!link) this.setExpanded(row, !row.expanded);
-      else if (withinRow.length === 0) link.click();
+      return;
     }
+    const link = itemLink(row.item);
+    if (
+      link?.parentElement === row.item &&
+      !withinRow.includes(link) &&
+      withinRow.some((part) => part instanceof HTMLElement && part.getAttribute('part') === 'label')
+    ) {
+      link.click();
+      return;
+    }
+    if (this.mode !== 'none') this.select(row);
+    else if (!link) this.setExpanded(row, !row.expanded);
+    else if (withinRow.length === 0) link.click();
   };
 
   private readonly onAuxClick = (event: MouseEvent): void => {
-    if (this.rowFrom(event.composedPath())?.disabled) event.preventDefault();
+    const row = this.rowFrom(event.composedPath());
+    if (row && itemFlag(row.item, 'disabled')) event.preventDefault();
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -401,9 +409,10 @@ export class KiTree {
       if (to !== null) this.moveFocus(visible[to], true);
     } else if (intent === 'activate') {
       const link = itemLink(row.item);
-      if (!row.disabled && event.key === 'Enter' && link === event.target) return;
+      const disabled = itemFlag(row.item, 'disabled');
+      if (!disabled && event.key === 'Enter' && link === event.target) return;
       event.preventDefault();
-      if (row.disabled) return;
+      if (disabled) return;
       if (event.key === 'Enter' && link) link.click();
       else if (this.mode !== 'none') this.select(row);
       else if (!link) this.setExpanded(row, !row.expanded);

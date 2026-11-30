@@ -225,3 +225,9 @@ Feature: Tree exposes an expandable hierarchy
     Given a tree with native and attribute destinations
     When the theme styles the rows
     Then both modes use the same token-backed resting and interaction styles
+
+  # S28
+  Scenario: A disabled row prevents following its authored link
+    Given a disabled tree row with a link to Archive
+    When the user activates the Archive link
+    Then the link is exposed as disabled and the destination does not open
