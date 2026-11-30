@@ -5,12 +5,17 @@
   font-family: var(--ki-typography-family-body);
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 [part="card"] {
   padding: var(--ki-chart-padding);
   border: var(--ki-chart-border-width) solid var(--ki-chart-border-color);
   border-radius: var(--ki-chart-radius);
   background: var(--ki-chart-bg);
   container-type: inline-size;
+  overflow-wrap: anywhere;
 }
 
 header {
@@ -233,9 +238,11 @@ svg {
   cursor: pointer;
 }
 
-.disclosure button:hover {
-  background: var(--ki-button-quaternary-neutral-hover-bg);
-  color: var(--ki-button-quaternary-neutral-hover-fg);
+@media (hover: hover) {
+  .disclosure button:hover {
+    background: var(--ki-button-quaternary-neutral-hover-bg);
+    color: var(--ki-button-quaternary-neutral-hover-fg);
+  }
 }
 
 .disclosure button:active {

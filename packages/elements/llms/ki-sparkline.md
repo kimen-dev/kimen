@@ -66,3 +66,4 @@ None.
 - `--ki-sparkline-line-width`: Trend stroke width. Default: `var(--ki-data-graphic-sparkline-stroke)`.
 - `--ki-sparkline-neutral-ink`: Neutral trend ink. Default: `var(--ki-chart-neutral)`.
 - `--ki-sparkline-primary-ink`: Primary trend ink. Default: `var(--ki-chart-1)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

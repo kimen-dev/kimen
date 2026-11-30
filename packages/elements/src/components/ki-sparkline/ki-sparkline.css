@@ -1,6 +1,7 @@
 :host {
   display: block;
   max-inline-size: 100%;
+  font-family: var(--ki-typography-family-body);
 
   --_ink: var(--ki-sparkline-primary-ink);
 }
@@ -8,6 +9,10 @@
 :host([width]) {
   display: inline-block;
   vertical-align: middle;
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 :host([tone="neutral"]) {

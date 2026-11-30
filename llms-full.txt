@@ -2063,55 +2063,24 @@ Strict tool schemas use JSON text for inline rows. Named sources and channel
 objects retain their declared fields. Normalize null option placeholders
 before validating a strict emission.
 
-For a heatmap, use a categorical row channel and a quantitative color
-channel. Include zero as a measured value and omit data for empty cells.
-
-```js
-Object.assign(chart, {
-  type: 'heatmap',
-  x: { field: 'day', type: 'ordinal' },
-  y: { field: 'team', type: 'nominal' },
-  color: { field: 'runs', type: 'quantitative' },
-  data: { rows: [
-    { day: 'Wed', team: 'API', runs: 0 },
-    { day: 'Thu', team: 'API', runs: 12 },
-    { day: 'Thu', team: 'Search', runs: 8 },
-  ] },
-});
-```
-
-For a tracker, use the same row and column channels with
-`color: { field: 'state' }`. Declare `statuses`, for example
-`[{ key: 'up', label: 'Operational', tone: 'success' }]`. A row can
-also carry a short summary selected by the `summary` field.
-
-For a bar list, use a category in `x` and a quantity in `y`. Add
-`hrefField: { field: 'url' }` to turn destinations in the dataset into
-links. In catalog specs use `'href-field'`. The host's URL policy
-applies to each destination.
-
 Attributes:
 - `center-label` (string | undefined): Optional caption underneath the donut total.
 - `chart-role-label` (string, default 'chart'): Accessible description of the group role. Defaults to chart.
-- `dense-label` (string, default 'This chart has too many cells to plot. Open View data to read the values.'): Message for a matrix too large to plot.
 - `description` (string, required): Finding the chart communicates.
 - `empty-label` (string, default 'No data to display'): Message when no rows can be plotted. Defaults to No data to display.
 - `heading` (string, required): Name of the chart.
 - `heading-level` (number, default 3): Heading level in the surrounding document. Defaults to 3.
 - `hide-data-label` (string, default 'Hide data'): Open data action label. Defaults to Hide data.
-- `high-label` (string | undefined): Heatmap scale caption at the highest value. Defaults to the formatted maximum.
-- `highlight` (string | undefined): Bar or bar-list category to emphasize in a single series.
+- `highlight` (string | undefined): Bar category to emphasize in a single series.
 - `keyboard-label` (string, default 'Use the arrow keys to inspect values. Press Enter to select a value.'): Screen reader instructions for value inspection.
 - `legend-label` (string, default 'Legend'): Accessible name of the legend. Defaults to Legend.
-- `low-label` (string | undefined): Heatmap scale caption at the lowest value. Defaults to the formatted minimum.
 - `missing-value-label` (string, default '—'): Fallback for missing or unrepresentable values. Defaults to an em dash.
-- `no-data-label` (string, default 'No data'): Words for an unreported matrix coordinate. Defaults to No data.
 - `orientation` ("horizontal" | "vertical", default 'vertical'): Bar direction. Use horizontal for long category labels. Defaults to vertical.
 - `other-label` (string, default 'Other'): Label for combined categories. Defaults to Other.
 - `share-label` (string, default 'Share'): Donut share column label. Defaults to Share.
 - `stacked` (boolean, default false): Stack bar segments within a category. Defaults to false.
 - `total-label` (string, default 'Total'): Combined stack value label. Defaults to Total.
-- `type` ("area" | "bar" | "bar-list" | "donut" | "heatmap" | "line" | "scatter" | "tracker", required): Plot form.
+- `type` ("area" | "bar" | "donut" | "line" | "scatter", required): Plot form.
 - `view-data-label` (string, default 'View data'): Disclosed data action label. Defaults to View data.
 
 Slots: none
@@ -2152,7 +2121,6 @@ CSS custom properties:
 - `--ki-button-xs-min-target`: dimension used by the button component for xs min target. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
-- `--ki-chart-1`: Rust series. Default: `var(--ki-color-chart-1)`.
 - `--ki-chart-area-opacity`: Area fill opacity. Default: `var(--ki-data-graphic-area-opacity)`.
 - `--ki-chart-axis`: Baseline ink. Default: `var(--ki-outline-med-em)`.
 - `--ki-chart-bg`: Chart surface. Default: `var(--ki-card-bg)`.
@@ -2166,11 +2134,8 @@ CSS custom properties:
 - `--ki-chart-label`: Label ink. Default: `var(--ki-text-med-em)`.
 - `--ki-chart-label-gap`: Chart label gap. Default: `var(--ki-space-sm)`.
 - `--ki-chart-line-width`: Line and ring width. Default: `var(--ki-data-graphic-stroke)`.
-- `--ki-chart-neutral`: Neutral series. Default: `var(--ki-color-chart-neutral)`.
 - `--ki-chart-padding`: Card inset. Default: `var(--ki-space-5xl)`.
 - `--ki-chart-radius`: Chart corner. Default: `var(--ki-radius-component-xl)`.
-- `--ki-chart-ranked-radius`: Ranked row corner. Default: `var(--ki-button-sm-radius)`.
-- `--ki-chart-ranked-row-size`: Ranked row height. Default: `var(--ki-button-sm-height)`.
 - `--ki-chart-section-gap`: Chart section gap. Default: `var(--ki-space-xl)`.
 - `--ki-chart-swatch-radius`: Swatch corner. Default: `var(--ki-data-graphic-swatch-radius)`.
 - `--ki-chart-swatch-size`: Legend swatch size. Default: `var(--ki-data-graphic-dot)`.
@@ -2181,8 +2146,6 @@ CSS custom properties:
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
-- `--ki-link-fg`: Accent ink for primary links. Default: `var(--ki-text-primary-high-em)`.
-- `--ki-link-underline-thickness-hover`: Underline thickness under a hover-capable pointer. Default: `var(--ki-typography-underline-thickness-hover)`.
 - `--ki-surface-tooltip-inverse`: Opaque background for an inverse tooltip. Pair with ki.text.tooltip-inverse. Default: onmars `light-dark(var(--ki-color-gray-900),var(--ki-color-gray-100))`, material3 `var(--ki-color-gray-900)`.
 - `--ki-table-bg`: Table frame and caption surface. Default: `var(--ki-surface-s0)`.
 - `--ki-table-border`: Frame and row dividers. Default: `var(--ki-outline-low-em)`.
@@ -7208,98 +7171,6 @@ CSS custom properties:
 - `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 
-### ki-meter
-
-Displays a measured level within known limits.
-
-When to use: Show usage, quota, score or a measured level against a target.
-When NOT to use: For task advancement, use ki-progress. For a value without limits, use ki-stat.
-
-Examples:
-
-# Meter examples
-
-```html
-<ki-meter label="Storage" value="72" max="100" unit="GB"></ki-meter>
-
-<ki-meter label="Response time" variant="bullet" value="380" max="800"
-  target="450" bands="450,600" unit="ms"></ki-meter>
-
-<ki-meter label="Eval score" variant="gauge" value="88" max="100"
-  target="85" tone="success" status="Above target"></ki-meter>
-```
-
-Set thresholds as a property to update the status with the measurement.
-
-```js
-meter.thresholds = [
-  { at: 90, tone: 'warning', status: 'Near the monthly limit' },
-  { at: 100, tone: 'danger', status: 'Limit reached' },
-];
-```
-
-The catalog accepts the same closed threshold records and requires the label
-and value. Use `target-label` to localize the target caption.
-
-Attributes:
-- `bands` (string, default ''): Up to two distinct interior bullet band edges, separated by commas.
-- `label` (string, required): Visible and accessible name of the measurement.
-- `max` (number, default 100): Upper bound. Defaults to 100. An invalid range falls back to 0–100.
-- `min` (number, default 0): Lower bound. Defaults to zero.
-- `status` (string | undefined): Explicit state words. Overrides a computed threshold and displays with an icon.
-- `target` (number | undefined): Reference value for a bullet or gauge, clamped to the range.
-- `target-label` (string, default 'Target'): Caption for a bullet or gauge target. Defaults to Target.
-- `tone` ("danger" | "primary" | "success" | "warning", default 'primary'): State tone for explicit status words. Defaults to primary.
-- `unit` (string, default ''): Unit printed beside the current level and target.
-- `value` (number, required, default 0): Current measurement, clamped to the range.
-- `variant` ("bar" | "bullet" | "gauge", default 'bar'): Presentation of the measurement. Defaults to bar.
-
-Slots: none
-
-Parts:
-- `band`: A neutral reference interval in bullet form.
-- `indicator`: Filled portion showing the current level.
-- `label`: Visible name of the measurement.
-- `status`: State icon and words.
-- `target`: Marker for a reference value.
-- `track`: Full range of the measurement.
-- `value`: Formatted measurement with its unit.
-
-Events: none
-
-Methods: none
-
-CSS custom properties:
-- `--ki-meter-bullet-radius`: Bullet corners. Default: `var(--ki-radius-component-xxs)`.
-- `--ki-meter-bullet-size`: Bullet track thickness. Default: `var(--ki-space-xl)`.
-- `--ki-meter-danger-color`: Danger fill. Default: `var(--ki-text-danger-high-em)`.
-- `--ki-meter-gauge-size`: Gauge width unit. Default: `var(--ki-space-12xl)`.
-- `--ki-meter-indicator-color`: Meter fill. Default: `var(--ki-chart-1)`.
-- `--ki-meter-label-gap`: Meter row gap. Default: `var(--ki-space-sm)`.
-- `--ki-meter-marker-inset`: Bullet marker inset. Default: `var(--ki-space-xxs)`.
-- `--ki-meter-reading-gap`: Gap between label and reading. Default: `var(--ki-space-xl)`.
-- `--ki-meter-status-gap`: Status icon gap. Default: `var(--ki-space-xs)`.
-- `--ki-meter-success-color`: Success fill. Default: `var(--ki-text-success-high-em)`.
-- `--ki-meter-target-color`: Reference marker. Default: `var(--ki-text-high-em)`.
-- `--ki-meter-target-width`: Reference marker width. Default: `var(--ki-data-graphic-stroke)`.
-- `--ki-meter-track-color`: Meter track. Default: `var(--ki-progress-track-color)`.
-- `--ki-meter-track-size`: Bar thickness. Default: `var(--ki-space-md)`.
-- `--ki-meter-warning-color`: Warning fill. Default: `var(--ki-text-warning-high-em)`.
-- `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
-- `--ki-surface-s2`: semantic color for surface s2. Default: onmars `light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))`, material3 `light-dark(#f3edf7,#211f26)`.
-- `--ki-surface-s3`: semantic color for surface s3. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))`, material3 `light-dark(#ece6f0,#2b2930)`.
-- `--ki-surface-s4`: semantic color for surface s4. Default: onmars `light-dark(var(--ki-color-gray-300),var(--ki-color-dark-600))`, material3 `light-dark(#e6e0e9,#36343b)`.
-- `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
-- `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
-- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
-- `--ki-text-success-high-em`: semantic color for text success high em. Default: `light-dark(var(--ki-color-success-700),var(--ki-color-success-300))`.
-- `--ki-text-warning-high-em`: Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file. Default: `light-dark(var(--ki-color-warning-800),var(--ki-color-warning-300))`.
-- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
-- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
-- `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
-- `--ki-typography-size-heading-1`: semantic dimension for typography size heading 1. Default: `var(--ki-font-size-heading-1)`.
-- `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
-
 ### ki-mobile-nav
 
 A fixed or floating navigation bar for the main destinations of a phone layout.
@@ -10245,6 +10116,7 @@ CSS custom properties:
 - `--ki-sparkline-line-width`: Trend stroke width. Default: `var(--ki-data-graphic-sparkline-stroke)`.
 - `--ki-sparkline-neutral-ink`: Neutral trend ink. Default: `var(--ki-chart-neutral)`.
 - `--ki-sparkline-primary-ink`: Primary trend ink. Default: `var(--ki-chart-1)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
 ### ki-spinner
 

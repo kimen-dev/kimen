@@ -1,10 +1,4 @@
-import type {
-  ChartChannel,
-  ChartDatum,
-  ChartStatus,
-  ChartType,
-  MeasureChannel,
-} from './chart-types';
+import type { ChartChannel, ChartDatum, ChartStatus, ChartType } from './chart-types';
 
 const comparisons = [
   { period: 'Mon', team: 'Platform', value: 1250 },
@@ -27,7 +21,23 @@ const scatter = [
 const x: ChartChannel = { field: 'period', type: 'ordinal' };
 const y: ChartChannel = { field: 'value', type: 'quantitative' };
 
-export const chartExamples = {
+type ChartExampleName = ChartType | 'single' | 'stacked' | 'horizontal';
+type ChartExample = Partial<
+  Pick<
+    HTMLKiChartElement,
+    | 'highlight'
+    | 'color'
+    | 'stacked'
+    | 'orientation'
+    | 'label'
+    | 'centerLabel'
+    | 'hrefField'
+    | 'statuses'
+    | 'summary'
+  >
+> & { x: ChartChannel; y: ChartChannel; data: { rows: readonly ChartDatum[] } };
+
+export const chartExamples: Record<ChartExampleName, ChartExample> = {
   single: { x, y, data: { rows: comparisons.slice(0, 4) }, highlight: 'Thu' },
   bar: { x, y, data: { rows: comparisons }, color: { field: 'team' } },
   stacked: { x, y, data: { rows: comparisons }, color: { field: 'team' }, stacked: true },
@@ -41,20 +51,20 @@ export const chartExamples = {
   line: { x, y, data: { rows: comparisons }, color: { field: 'team' } },
   area: { x, y, data: { rows: comparisons.slice(0, 4) } },
   scatter: {
-    x: { field: 'duration', type: 'quantitative', title: 'Latency (ms)' } as ChartChannel,
-    y: { field: 'value', type: 'quantitative', title: 'Score', zero: false } as ChartChannel,
+    x: { field: 'duration', type: 'quantitative', title: 'Latency (ms)' },
+    y: { field: 'value', type: 'quantitative', title: 'Score', zero: false },
     data: { rows: scatter },
     color: { field: 'team' },
     label: { field: 'name' },
   },
   heatmap: {
     x,
-    y: { field: 'team', type: 'nominal' } as ChartChannel,
-    color: { field: 'value', type: 'quantitative' } as MeasureChannel,
+    y: { field: 'team', type: 'nominal' },
+    color: { field: 'value', type: 'quantitative' },
     data: { rows: [...comparisons.slice(0, 7), { period: 'Mon', team: 'Support', value: 0 }] },
   },
   'bar-list': {
-    x: { field: 'name', type: 'nominal' } as ChartChannel,
+    x: { field: 'name', type: 'nominal' },
     y,
     hrefField: { field: 'url' },
     highlight: 'Search across the documentation and examples',
@@ -68,7 +78,7 @@ export const chartExamples = {
   },
   tracker: {
     x,
-    y: { field: 'team', type: 'nominal' } as ChartChannel,
+    y: { field: 'team', type: 'nominal' },
     color: { field: 'state' },
     summary: { field: 'summary' },
     statuses: [
@@ -89,12 +99,12 @@ export const chartExamples = {
     },
   },
   donut: {
-    x: { field: 'team', type: 'nominal' } as ChartChannel,
-    y: { field: 'value', type: 'quantitative' } as ChartChannel,
+    x: { field: 'team', type: 'nominal' },
+    y: { field: 'value', type: 'quantitative' },
     data: { rows: comparisons },
     centerLabel: 'This week',
   },
 };
 
-export const chartExampleType = (example: keyof typeof chartExamples): ChartType =>
+export const chartExampleType = (example: ChartExampleName): ChartType =>
   example === 'single' || example === 'stacked' || example === 'horizontal' ? 'bar' : example;
