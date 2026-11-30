@@ -288,6 +288,29 @@ it('S4 S6 matches a ki-icon and responds to regional button token overrides', as
   }
 });
 
+it.each(['compact', 'touch'])('S7 matches button heights in a %s region', async (density) => {
+  const container = region();
+  container.dataset.kiDensity = density;
+  for (const size of buttonSizes) {
+    const { native, control } = await mount(container, 'primary', size);
+    expect(native.getBoundingClientRect().height, size).toBeCloseTo(
+      control.getBoundingClientRect().height,
+      1,
+    );
+  }
+});
+
+it('S7 extends a small touch link beyond its painted box', async () => {
+  const container = region();
+  container.dataset.kiDensity = 'touch';
+  container.style.paddingBlockStart = '24px';
+  const { native } = await mount(container, 'primary', 'xs');
+  const { left, top, width, height } = native.getBoundingClientRect();
+  const hitY = top + height / 2 - 21;
+  expect(hitY).toBeLessThan(top);
+  expect(document.elementFromPoint(left + width / 2, hitY)).toBe(native);
+});
+
 it.each(contexts)(
   'S5 S6 matches focus, hover and pressed paint in $theme / $scheme / $contrast',
   { timeout: 20_000 },

@@ -314,9 +314,13 @@ a[href][data-ki-button]:where(:not([hidden])) {
   font-weight: var(--ki-button-font-weight);
   gap: var(--_ki-anchor-button-gap);
   inline-size: var(--ki-button-inline-size);
+  isolation: isolate;
   justify-content: var(--ki-button-justify-content);
   line-height: var(--_ki-anchor-button-line-height);
-  min-block-size: var(--_ki-anchor-button-height);
+  min-block-size: max(
+    min(var(--ki-density-target-min), var(--_ki-anchor-button-height)),
+    calc(var(--_ki-anchor-button-height) + var(--ki-density-control-offset))
+  );
   min-inline-size: var(--_ki-anchor-button-min-target);
 
   /* Edge-to-content padding includes the border and, with plain text, the label inset. */
@@ -326,6 +330,7 @@ a[href][data-ki-button]:where(:not([hidden])) {
     var(--ki-button-border-width) +
     var(--ki-button-label-padding-inline)
   );
+  position: relative;
   text-align: var(--ki-button-text-align);
   text-decoration: none;
   touch-action: manipulation;
@@ -333,6 +338,15 @@ a[href][data-ki-button]:where(:not([hidden])) {
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Extend small links to the density target without changing the painted box. */
+a[href][data-ki-button]::before {
+  content: "";
+  inset-block: calc((100% - var(--ki-density-target-min)) / 2);
+  inset-inline: calc((100% - var(--ki-density-target-min)) / 2);
+  position: absolute;
+  z-index: -1;
 }
 
 /* A wrapped label gets the same padding and flex gap as the button's label slot. */

@@ -6,6 +6,9 @@ const ANCHOR_BUTTON_EXPORT = './css/anchor-button';
 const ANCHOR_BUTTON_SHARED_TOKENS = new Set([
   // The outline shadow mirrors ki-button.toggle.css.
   '--ki-elevation-none',
+  // The density sizing and hit area mirror ki-button.css and ki-button.surface.css.
+  '--ki-density-control-offset',
+  '--ki-density-target-min',
 ]);
 const ANCHOR_BUTTON_MEDIA = new Set([
   '@media (hover: hover)',

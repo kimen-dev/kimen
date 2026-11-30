@@ -41,3 +41,10 @@ Feature: Native navigation with the Kimen button appearance
     Given a link and a Kimen button with the same hierarchy, intent and size
     When the page changes theme, appearance preference or button token values
     Then both update their appearance together
+
+  # S7
+  Scenario: The link follows the region's control density
+    Given a link and a Kimen button with the same size in a compact or touch region
+    When the reader uses a control in that region
+    Then the link and button have the same painted height
+    And a small link in a touch region can be reached outside its painted box
