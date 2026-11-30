@@ -126,8 +126,10 @@ h2 {
   overflow-wrap: anywhere;
 }
 
-.action:hover {
-  background: var(--ki-button-quaternary-neutral-hover-bg);
+@media (hover: hover) {
+  .action:hover {
+    background: var(--ki-button-quaternary-neutral-hover-bg);
+  }
 }
 
 .action:is(:active, [data-ki-pressed]) {

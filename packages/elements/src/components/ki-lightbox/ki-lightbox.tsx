@@ -278,14 +278,18 @@ export class KiLightbox {
     if (this.gesture?.id === event.pointerId) this.clearGesture();
   };
 
+  private formatCounter(index: number, count: number): string {
+    return this.counterLabel
+      .replaceAll('{index}', String(index + 1))
+      .replaceAll('{count}', String(count));
+  }
+
   render() {
     const images = this.images;
-    const index = this.normalizedIndex(images.length);
+    const count = images.length;
+    const index = this.normalizedIndex(count);
     const image = images[index];
     const heading = image?.alt.trim() ? image.alt : this.label;
-    const counter = this.counterLabel
-      .replaceAll('{index}', String(index + 1))
-      .replaceAll('{count}', String(images.length));
     const rtl = this.rtl;
     const download = image?.src.trim() && offendingScheme(image.src) === null;
     return (
@@ -302,7 +306,7 @@ export class KiLightbox {
         {image && this.open && (
           <div class="viewer">
             <div part="toolbar">
-              <span role="status">{counter}</span>
+              <span role="status">{this.formatCounter(index, count)}</span>
               <span class="caption">{image.caption}</span>
               <ki-icon-button
                 size="sm"
@@ -372,7 +376,7 @@ export class KiLightbox {
               <ki-icon-button
                 variant="quaternary"
                 label={this.nextLabel}
-                disabled={index + 1 === images.length}
+                disabled={index + 1 === count}
                 onClick={() => {
                   this.select(index + 1);
                 }}
@@ -380,7 +384,7 @@ export class KiLightbox {
                 <ki-icon name={rtl ? 'chevron-left' : 'chevron-right'} />
               </ki-icon-button>
             </div>
-            {images.length > 1 && (
+            {count > 1 && (
               <div part="thumbnails" role="group" aria-label={this.thumbnailsLabel}>
                 {images.map((item, position) => (
                   <button
@@ -388,12 +392,7 @@ export class KiLightbox {
                     type="button"
                     class="thumbnail"
                     tabIndex={0}
-                    aria-label={
-                      item.alt.trim() ||
-                      this.counterLabel
-                        .replaceAll('{index}', String(position + 1))
-                        .replaceAll('{count}', String(images.length))
-                    }
+                    aria-label={item.alt.trim() || this.formatCounter(position, count)}
                     aria-current={position === index ? 'true' : undefined}
                     onKeyDown={startKeyboardPress}
                     onKeyUp={releaseKeyboardPress}

@@ -24,6 +24,7 @@ import {
   fingerprintDifferences,
   textMeasurements,
 } from './contracts';
+import { isShadowRenderPending } from './rendered';
 import type { VisualComponent } from './visual/galleries';
 import { fixtureFor } from './visual/galleries';
 
@@ -74,13 +75,7 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
   await Promise.all(
     [...new Set(hosts.map((host) => host.localName))].map((tag) => customElements.whenDefined(tag)),
   );
-  const pending = (): boolean =>
-    hosts.some(
-      (host) =>
-        host.shadowRoot !== null &&
-        !host.shadowRoot.hasChildNodes() &&
-        getComputedStyle(host).display !== 'none',
-    );
+  const pending = (): boolean => hosts.some(isShadowRenderPending);
   const deadline = Date.now() + SHADOW_RENDER_DEADLINE_MS;
   while (pending() && Date.now() < deadline) {
     await nextFrame();

@@ -24,6 +24,7 @@ import onmarsCss from '@kimen/tokens/css?raw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import { defineAllComponents } from '../all-components';
+import { isShadowRenderPending } from '../rendered';
 import robotoWoff2Url from './fonts/RobotoVariable.woff2?url';
 import type { VisualComponent, VisualGallery } from './galleries';
 import { fixtureFor } from './galleries';
@@ -120,15 +121,7 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
   );
   const tags = [...new Set(kiElements.map((element) => element.tagName.toLowerCase()))];
   await Promise.all(tags.map((tag) => customElements.whenDefined(tag)));
-  // Data-only elements (display:none, e.g. standalone ki-option) never paint
-  // shadow content, so they are excluded from the readiness condition.
-  const pending = (): boolean =>
-    kiElements.some(
-      (element) =>
-        element.shadowRoot !== null &&
-        !element.shadowRoot.hasChildNodes() &&
-        getComputedStyle(element).display !== 'none',
-    );
+  const pending = (): boolean => kiElements.some(isShadowRenderPending);
   const deadline = Date.now() + SHADOW_RENDER_DEADLINE_MS;
   while (pending() && Date.now() < deadline) {
     await nextFrame();
@@ -139,14 +132,7 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
     // pixel diff. Fail loudly with the offending tags instead.
     const stuck = [
       ...new Set(
-        kiElements
-          .filter(
-            (element) =>
-              element.shadowRoot !== null &&
-              !element.shadowRoot.hasChildNodes() &&
-              getComputedStyle(element).display !== 'none',
-          )
-          .map((element) => element.tagName.toLowerCase()),
+        kiElements.filter(isShadowRenderPending).map((element) => element.tagName.toLowerCase()),
       ),
     ];
     throw new Error(

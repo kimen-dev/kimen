@@ -8,7 +8,6 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
-import { rovingTabIndex } from '../../utils/roving-focus';
 import {
   calendarFormats,
   calendarLocale,
@@ -146,7 +145,7 @@ export class KiCalendar {
   }
 
   componentDidRender(): void {
-    const { range } = calendarPeriod(this.anchor, this.mode, this.weekStart);
+    const { range } = calendarPeriod(this.anchor, this.#mode, this.weekStart);
     if (this.lastRange?.start !== range.start || this.lastRange.end !== range.end) {
       this.lastRange = range;
       this.kiRangeChange.emit(range);
@@ -176,7 +175,7 @@ export class KiCalendar {
     return isoDate(this.date) ?? todayDate();
   }
 
-  private get mode(): KiCalendarView {
+  get #mode(): KiCalendarView {
     return viewModes.includes(this.view) ? this.view : 'month';
   }
 
@@ -189,7 +188,7 @@ export class KiCalendar {
   }
 
   private changePeriod = (direction: number): void => {
-    this.date = changeCalendarPeriod(this.anchor, this.mode, direction);
+    this.date = changeCalendarPeriod(this.anchor, this.#mode, direction);
   };
 
   private keyDay = (event: KeyboardEvent): void => {
@@ -210,7 +209,7 @@ export class KiCalendar {
     }
     const pageKey = event.key === 'PageUp' || event.key === 'PageDown';
     const target = pageKey
-      ? changeCalendarPeriod(day, this.mode, event.key === 'PageUp' ? -1 : 1)
+      ? changeCalendarPeriod(day, this.#mode, event.key === 'PageUp' ? -1 : 1)
       : moveDate(
           day,
           event.key,
@@ -309,10 +308,9 @@ export class KiCalendar {
     const current = day === today;
     const active = day === this.anchor;
     const name = formats.full.format(date);
-    const shown = this.mode === 'month' ? events.slice(0, monthEventLimit) : events;
+    const shown = this.#mode === 'month' ? events.slice(0, monthEventLimit) : events;
     const remaining = events.slice(shown.length);
     const id = `more-${day}`;
-    const tabIndex = rovingTabIndex(active ? 0 : -1, 0);
     const more = this.moreLabel.replaceAll('{count}', number.format(remaining.length));
     return (
       <div
@@ -322,7 +320,7 @@ export class KiCalendar {
         data-date={day}
         key={day}
         aria-current={current ? 'date' : undefined}
-        tabIndex={tabIndex}
+        tabIndex={active ? 0 : -1}
         aria-keyshortcuts={shown.length ? 'Enter F2' : undefined}
         onKeyDown={this.keyDay}
       >
@@ -369,7 +367,7 @@ export class KiCalendar {
     const number = new Intl.NumberFormat(locale);
     const anchor = this.anchor;
     const today = todayDate();
-    const mode = this.mode;
+    const mode = this.#mode;
     const first = this.weekStart;
     const { rows } = calendarPeriod(anchor, mode, first);
     const title =

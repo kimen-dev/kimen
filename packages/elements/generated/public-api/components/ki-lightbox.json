@@ -274,6 +274,14 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
     "description": "A modal viewer for a gallery of images.",

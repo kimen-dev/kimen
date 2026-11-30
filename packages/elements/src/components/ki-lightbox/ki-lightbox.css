@@ -1,5 +1,6 @@
 :host {
   display: block;
+  font-family: var(--ki-typography-family-body);
 }
 
 :host([hidden]) {
@@ -102,6 +103,7 @@ ki-dialog {
   border-radius: var(--ki-button-md-radius);
   overflow: hidden;
   background: transparent;
+  font: inherit;
 }
 
 .thumbnail ki-image {
@@ -109,7 +111,6 @@ ki-dialog {
   opacity: 0.5;
 }
 
-.thumbnail:hover ki-image,
 .thumbnail[aria-current] ki-image {
   opacity: 1;
 }
@@ -118,9 +119,15 @@ ki-dialog {
   inline-size: 200%;
 }
 
-.thumbnail:hover,
-.download:hover {
-  background: var(--ki-button-quaternary-neutral-hover-bg);
+@media (hover: hover) {
+  .thumbnail:hover ki-image {
+    opacity: 1;
+  }
+
+  .thumbnail:hover,
+  .download:hover {
+    background: var(--ki-button-quaternary-neutral-hover-bg);
+  }
 }
 
 .thumbnail:is(:active, [data-ki-pressed]),
