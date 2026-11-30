@@ -7597,10 +7597,26 @@
           "customElement": true,
           "tagName": "ki-chart",
           "description": "Displays data in a responsive SVG with keyboard inspection and a data table.",
-          "whenToUse": "Compare categories, show a trend, relate two measures or show parts of a whole.",
+          "whenToUse": "Compare categories, trends, relationships, distributions, scores or flows.",
           "whenNotToUse": "For a single statistic or measures requiring different y scales.",
           "catalogAction": "ki-select",
           "attributes": [
+            {
+              "name": "bin-width",
+              "fieldName": "binWidth",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Positive histogram interval width. Takes precedence over bins."
+            },
+            {
+              "name": "bins",
+              "fieldName": "bins",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Histogram bin count when bin-width is omitted. Defaults to 10."
+            },
             {
               "name": "center-label",
               "fieldName": "centerLabel",
@@ -7619,6 +7635,24 @@
               "description": "Accessible description of the group role. Defaults to chart."
             },
             {
+              "name": "conversion-label",
+              "fieldName": "conversionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Continue'",
+              "description": "Funnel conversion label."
+            },
+            {
+              "name": "count-label",
+              "fieldName": "countLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Count'",
+              "description": "Histogram count column label."
+            },
+            {
               "name": "description",
               "fieldName": "description",
               "type": {
@@ -7627,6 +7661,15 @@
               "description": "Finding the chart communicates.",
               "required": true,
               "catalogRequired": true
+            },
+            {
+              "name": "drop-off-label",
+              "fieldName": "dropOffLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Drop-off'",
+              "description": "Funnel drop-off label."
             },
             {
               "name": "empty-label",
@@ -7671,7 +7714,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Bar category to emphasize in a single series."
+              "description": "Bar or funnel category to emphasize, or Sankey node ID or name."
             },
             {
               "name": "keyboard-label",
@@ -7690,6 +7733,14 @@
               },
               "default": "'Legend'",
               "description": "Accessible name of the legend. Defaults to Legend."
+            },
+            {
+              "name": "max",
+              "fieldName": "max",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Positive upper endpoint of the radar scale. Defaults to 100."
             },
             {
               "name": "missing-value-label",
@@ -7719,13 +7770,40 @@
               "description": "Label for combined categories. Defaults to Other."
             },
             {
+              "name": "range-label",
+              "fieldName": "rangeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Range'",
+              "description": "Histogram range column label."
+            },
+            {
+              "name": "reference-label",
+              "fieldName": "referenceLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reference value'",
+              "description": "Histogram reference measurement column label."
+            },
+            {
               "name": "share-label",
               "fieldName": "shareLabel",
               "type": {
                 "text": "string"
               },
               "default": "'Share'",
-              "description": "Donut share column label. Defaults to Share."
+              "description": "Share label for donut, funnel and Sankey. Defaults to Share."
+            },
+            {
+              "name": "source-label",
+              "fieldName": "sourceLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Source'",
+              "description": "Sankey source column label."
             },
             {
               "name": "stacked",
@@ -7735,6 +7813,15 @@
               },
               "default": "false",
               "description": "Stack bar segments within a category. Defaults to false."
+            },
+            {
+              "name": "target-label",
+              "fieldName": "targetLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Target'",
+              "description": "Sankey destination column label."
             },
             {
               "name": "total-label",
@@ -7749,11 +7836,20 @@
               "name": "type",
               "fieldName": "type",
               "type": {
-                "text": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+                "text": "\"area\" | \"bar\" | \"combo\" | \"donut\" | \"funnel\" | \"histogram\" | \"line\" | \"radar\" | \"sankey\" | \"scatter\""
               },
               "description": "Plot form.",
               "required": true,
               "catalogRequired": true
+            },
+            {
+              "name": "value-label",
+              "fieldName": "valueLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Value'",
+              "description": "Sankey flow volume column label."
             },
             {
               "name": "view-data-label",
@@ -7766,6 +7862,28 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "binWidth",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Positive histogram interval width. Takes precedence over bins.",
+              "attribute": "bin-width",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "bins",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Histogram bin count when bin-width is omitted. Defaults to 10.",
+              "attribute": "bins",
+              "reflects": false
+            },
             {
               "kind": "field",
               "name": "centerLabel",
@@ -7802,6 +7920,30 @@
             },
             {
               "kind": "field",
+              "name": "conversionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Continue'",
+              "description": "Funnel conversion label.",
+              "attribute": "conversion-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "countLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Count'",
+              "description": "Histogram count column label.",
+              "attribute": "count-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "data",
               "privacy": "public",
               "type": {
@@ -7823,6 +7965,29 @@
               "reflects": false,
               "required": true,
               "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "domain",
+              "privacy": "public",
+              "type": {
+                "text": "readonly [number, number] | undefined"
+              },
+              "description": "Fixed, increasing histogram endpoints. Values outside are excluded.",
+              "reflects": false,
+              "catalogStructured": "chart-domain"
+            },
+            {
+              "kind": "field",
+              "name": "dropOffLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Drop-off'",
+              "description": "Funnel drop-off label.",
+              "attribute": "drop-off-label",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -7880,7 +8045,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Bar category to emphasize in a single series.",
+              "description": "Bar or funnel category to emphasize, or Sankey node ID or name.",
               "attribute": "highlight",
               "reflects": false
             },
@@ -7921,6 +8086,50 @@
             },
             {
               "kind": "field",
+              "name": "line",
+              "privacy": "public",
+              "type": {
+                "text": "ChartLine | undefined"
+              },
+              "description": "Combo overlay field and label. It inherits the bar measure’s unit and format.",
+              "reflects": false,
+              "catalogStructured": "chart-line"
+            },
+            {
+              "kind": "field",
+              "name": "links",
+              "privacy": "public",
+              "type": {
+                "text": "readonly ChartSankeyLink[] | undefined"
+              },
+              "description": "Positive Sankey flows between IDs in increasing column order.",
+              "reflects": false,
+              "catalogStructured": "chart-links"
+            },
+            {
+              "kind": "field",
+              "name": "markers",
+              "privacy": "public",
+              "type": {
+                "text": "readonly ChartMarker[] | undefined"
+              },
+              "description": "Histogram reference values with short labels.",
+              "reflects": false,
+              "catalogStructured": "chart-markers"
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Positive upper endpoint of the radar scale. Defaults to 100.",
+              "attribute": "max",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "missingValueLabel",
               "privacy": "public",
               "type": {
@@ -7930,6 +8139,17 @@
               "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
               "attribute": "missing-value-label",
               "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nodes",
+              "privacy": "public",
+              "type": {
+                "text": "readonly ChartSankeyNode[] | undefined"
+              },
+              "description": "Sankey nodes with unique IDs, names and zero-based columns.",
+              "reflects": false,
+              "catalogStructured": "chart-nodes"
             },
             {
               "kind": "field",
@@ -7957,6 +8177,30 @@
             },
             {
               "kind": "field",
+              "name": "rangeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Range'",
+              "description": "Histogram range column label.",
+              "attribute": "range-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "referenceLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reference value'",
+              "description": "Histogram reference measurement column label.",
+              "attribute": "reference-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "resolveSource",
               "privacy": "public",
               "type": {
@@ -7973,7 +8217,7 @@
                 "text": "string"
               },
               "default": "'Share'",
-              "description": "Donut share column label. Defaults to Share.",
+              "description": "Share label for donut, funnel and Sankey. Defaults to Share.",
               "attribute": "share-label",
               "reflects": false
             },
@@ -7990,6 +8234,18 @@
             },
             {
               "kind": "field",
+              "name": "sourceLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Source'",
+              "description": "Sankey source column label.",
+              "attribute": "source-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "stacked",
               "privacy": "public",
               "type": {
@@ -7998,6 +8254,18 @@
               "default": "false",
               "description": "Stack bar segments within a category. Defaults to false.",
               "attribute": "stacked",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "targetLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Target'",
+              "description": "Sankey destination column label.",
+              "attribute": "target-label",
               "reflects": false
             },
             {
@@ -8017,13 +8285,25 @@
               "name": "type",
               "privacy": "public",
               "type": {
-                "text": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+                "text": "\"area\" | \"bar\" | \"combo\" | \"donut\" | \"funnel\" | \"histogram\" | \"line\" | \"radar\" | \"sankey\" | \"scatter\""
               },
               "description": "Plot form.",
               "attribute": "type",
               "reflects": false,
               "required": true,
               "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "valueLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Value'",
+              "description": "Sankey flow volume column label.",
+              "attribute": "value-label",
+              "reflects": false
             },
             {
               "kind": "field",

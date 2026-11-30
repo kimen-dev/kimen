@@ -83,6 +83,11 @@ header {
   background: var(--_series);
 }
 
+.swatch-line {
+  block-size: var(--ki-chart-line-width);
+  align-self: center;
+}
+
 [part="plot"] {
   position: relative;
   min-inline-size: 0;
@@ -150,6 +155,45 @@ svg {
 
 .area {
   opacity: var(--ki-chart-area-opacity);
+}
+
+.radar-ring {
+  fill: none;
+  shape-rendering: auto;
+}
+
+.reference {
+  stroke: var(--ki-chart-fg);
+  stroke-width: var(--ki-chart-border-width);
+  stroke-dasharray: var(--ki-chart-swatch-radius);
+}
+
+.chart-halo {
+  paint-order: stroke;
+  stroke: var(--ki-chart-bg);
+  stroke-width: var(--ki-chart-line-width);
+  stroke-linejoin: round;
+}
+
+.flow {
+  fill-opacity: calc(var(--ki-chart-area-opacity) * 2);
+  stroke-width: var(--ki-chart-border-width);
+}
+
+.flow-highlight {
+  fill-opacity: calc(var(--ki-chart-area-opacity) * 4);
+}
+
+.flow-active {
+  fill-opacity: 1;
+  stroke: var(--ki-focus-ring-color);
+  stroke-width: var(--ki-chart-line-width);
+}
+
+.flow-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: var(--ki-density-target-min);
 }
 
 .marker,
@@ -309,6 +353,8 @@ th {
   .grid,
   .axis,
   .crosshair,
+  .reference,
+  .flow,
   .line {
     stroke: CanvasText;
   }
@@ -320,12 +366,15 @@ th {
     fill: CanvasText;
   }
 
-  .area {
+  .area,
+  .flow,
+  .flow-node {
     fill: CanvasText;
   }
 
   .marker,
   .slice,
+  .chart-halo,
   .hatch-line {
     stroke: Canvas;
   }
@@ -400,7 +449,8 @@ th {
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
 
-  .point-active {
+  .point-active,
+  .flow-active {
     stroke: Highlight;
   }
 }

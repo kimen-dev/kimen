@@ -147,3 +147,63 @@ it('S12 reserves the selected value fields for the chart action', () => {
   });
   expect(result.issues).toContainEqual(expect.objectContaining({ code: 'collect-key-conflict' }));
 });
+
+const advancedProps = { heading: 'Agent activity', description: 'Activity increased.' };
+
+it.each([
+  { ...props, type: 'funnel', highlight: 'Thu' },
+  { ...props, type: 'combo', line: { field: 'average', label: 'Moving average' } },
+  { ...props, type: 'radar', color: { field: 'model' }, max: 100 },
+  {
+    ...advancedProps,
+    type: 'histogram',
+    data: props.data,
+    x: { field: 'runs', type: 'quantitative' },
+    domain: [0, 3000],
+    'bin-width': 1000,
+    markers: [{ label: 'Median', value: 1500 }],
+  },
+  {
+    ...advancedProps,
+    type: 'sankey',
+    nodes: [
+      { id: 'a', label: 'Intake', column: 0 },
+      { id: 'b', label: 'Resolved', column: 1 },
+    ],
+    links: [{ source: 'a', target: 'b', value: 12 }],
+  },
+])('renders a valid %j chart and assigns its structured properties', (options) => {
+  const surface = document.createElement('div');
+  expect(renderUiSpec(spec(options), { surface }).ok).toBe(true);
+  for (const [name, value] of Object.entries(options)) {
+    if (typeof value !== 'object') continue;
+    expect(Reflect.get(surface.firstElementChild ?? {}, name)).toEqual(value);
+  }
+});
+
+it.each([
+  { ...props, type: 'combo' },
+  { ...props, type: 'combo', line: { field: 'time', label: 'Time', unit: 'second' } },
+  { ...props, type: 'combo', line: { field: 'avg', label: 'Average' }, 'second-axis': true },
+  { ...props, type: 'radar', color: { field: 'model' }, max: 0 },
+  { ...props, type: 'funnel', bins: 10 },
+  { ...advancedProps, type: 'histogram', data: props.data, x: props.x },
+  {
+    ...advancedProps,
+    type: 'histogram',
+    data: props.data,
+    x: { field: 'runs', type: 'quantitative' },
+    domain: [3, 0],
+  },
+  {
+    ...advancedProps,
+    type: 'sankey',
+    nodes: [
+      { id: 'a', label: 'Intake', column: 0 },
+      { id: 'b', label: 'Resolved', column: 1 },
+    ],
+    links: [{ source: 'a', target: 'b', value: -1 }],
+  },
+])('S21 rejects an advanced chart outside its plot contract (%j)', (invalid) => {
+  expect(validateUiSpec(spec(invalid)).ok).toBe(false);
+});

@@ -1,12 +1,12 @@
 ---
 title: ki-chart
-description: Compare categories, inspect trends, relate measures or show parts of a whole.
+description: Read comparisons, trends, distributions, scores and flows.
 ---
 
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 
-Use `ki-chart` for bars, lines, areas, scatter points and donuts. Give it a
-heading that names the subject and a description that states the finding.
+Give each `ki-chart` a heading that names the subject and a description
+that states the finding.
 
 ```js
 const chart = document.createElement('ki-chart');
@@ -31,6 +31,20 @@ inspect the values, Home and End jump to the ends, Escape dismisses the popup
 and Enter emits `ki-select` with the selected datum. A multi-series band
 reports its first series on activation. Gold, the fifth categorical color,
 measures 2.8:1 against white and 2.51:1 on the Material 3 light card. The data table carries its exact values.
+
+## Choose a plot
+
+| Plot | Data |
+| --- | --- |
+| Bar | Compare categories, grouped, stacked or horizontal. |
+| Line and area | Show trends over an ordered category, time or numeric position. |
+| Scatter | Relate two quantitative measures. |
+| Donut | Show the parts of a whole. |
+| Funnel | Show amounts and conversion between ordered stages. |
+| Histogram | Count raw observations in intervals. Set `bins` or `bin-width`, and optionally supply `domain` and `markers`. |
+| Combo | Compare bars with a `line` overlay in the same unit on a shared y-axis. |
+| Radar | Compare two or three items across five to eight scores on the same scale. Identify each item with `color.field`. |
+| Sankey | Pass `nodes` and `links` to show flows across ordered columns. Navigate both with the arrow keys. |
 
 ## API reference
 

@@ -14,7 +14,7 @@ import { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
+import { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -92,7 +92,7 @@ export { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
+export { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -750,11 +750,19 @@ export namespace Components {
     }
     /**
      * Displays data in a responsive SVG with keyboard inspection and a data table.
-     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenToUse Compare categories, trends, relationships, distributions, scores or flows.
      * @whenNotToUse For a single statistic or measures requiring different y scales.
      * @catalogAction ki-select
      */
     interface KiChart {
+        /**
+          * Positive histogram interval width. Takes precedence over bins.
+         */
+        "binWidth"?: number;
+        /**
+          * Histogram bin count when bin-width is omitted. Defaults to 10.
+         */
+        "bins"?: number;
         /**
           * Optional caption underneath the donut total.
          */
@@ -770,6 +778,16 @@ export namespace Components {
          */
         "color"?: ChartField;
         /**
+          * Funnel conversion label.
+          * @default 'Continue'
+         */
+        "conversionLabel": string;
+        /**
+          * Histogram count column label.
+          * @default 'Count'
+         */
+        "countLabel": string;
+        /**
           * Inline rows or the name of a dataset supplied by the host.
           * @catalogStructured chart-data
          */
@@ -779,6 +797,16 @@ export namespace Components {
           * @catalogRequired
          */
         "description": string;
+        /**
+          * Fixed, increasing histogram endpoints. Values outside are excluded.
+          * @catalogStructured chart-domain
+         */
+        "domain"?: ChartDomain;
+        /**
+          * Funnel drop-off label.
+          * @default 'Drop-off'
+         */
+        "dropOffLabel": string;
         /**
           * Message when no rows can be plotted. Defaults to No data to display.
           * @default 'No data to display'
@@ -800,7 +828,7 @@ export namespace Components {
          */
         "hideDataLabel": string;
         /**
-          * Bar category to emphasize in a single series.
+          * Bar or funnel category to emphasize, or Sankey node ID or name.
          */
         "highlight"?: string;
         /**
@@ -819,10 +847,34 @@ export namespace Components {
          */
         "legendLabel": string;
         /**
+          * Combo overlay field and label. It inherits the bar measure’s unit and format.
+          * @catalogStructured chart-line
+         */
+        "line"?: ChartLine;
+        /**
+          * Positive Sankey flows between IDs in increasing column order.
+          * @catalogStructured chart-links
+         */
+        "links"?: readonly ChartSankeyLink[];
+        /**
+          * Histogram reference values with short labels.
+          * @catalogStructured chart-markers
+         */
+        "markers"?: readonly ChartMarker[];
+        /**
+          * Positive upper endpoint of the radar scale. Defaults to 100.
+         */
+        "max"?: number;
+        /**
           * Fallback for missing or unrepresentable values. Defaults to an em dash.
           * @default '—'
          */
         "missingValueLabel": string;
+        /**
+          * Sankey nodes with unique IDs, names and zero-based columns.
+          * @catalogStructured chart-nodes
+         */
+        "nodes"?: readonly ChartSankeyNode[];
         /**
           * Bar direction. Use horizontal for long category labels. Defaults to vertical.
           * @default 'vertical'
@@ -834,11 +886,21 @@ export namespace Components {
          */
         "otherLabel": string;
         /**
+          * Histogram range column label.
+          * @default 'Range'
+         */
+        "rangeLabel": string;
+        /**
+          * Histogram reference measurement column label.
+          * @default 'Reference value'
+         */
+        "referenceLabel": string;
+        /**
           * Trusted host callback for named data. Replace the callback or data to refresh the dataset.
          */
         "resolveSource"?: ChartSourceResolver;
         /**
-          * Donut share column label. Defaults to Share.
+          * Share label for donut, funnel and Sankey. Defaults to Share.
           * @default 'Share'
          */
         "shareLabel": string;
@@ -848,10 +910,20 @@ export namespace Components {
          */
         "size"?: ChartField;
         /**
+          * Sankey source column label.
+          * @default 'Source'
+         */
+        "sourceLabel": string;
+        /**
           * Stack bar segments within a category. Defaults to false.
           * @default false
          */
         "stacked": boolean;
+        /**
+          * Sankey destination column label.
+          * @default 'Target'
+         */
+        "targetLabel": string;
         /**
           * Combined stack value label. Defaults to Total.
           * @default 'Total'
@@ -862,6 +934,11 @@ export namespace Components {
           * @catalogRequired
          */
         "type": ChartType;
+        /**
+          * Sankey flow volume column label.
+          * @default 'Value'
+         */
+        "valueLabel": string;
         /**
           * Disclosed data action label. Defaults to View data.
           * @default 'View data'
@@ -5661,7 +5738,7 @@ declare global {
     }
     /**
      * Displays data in a responsive SVG with keyboard inspection and a data table.
-     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenToUse Compare categories, trends, relationships, distributions, scores or flows.
      * @whenNotToUse For a single statistic or measures requiring different y scales.
      * @catalogAction ki-select
      */
@@ -8277,11 +8354,19 @@ declare namespace LocalJSX {
     }
     /**
      * Displays data in a responsive SVG with keyboard inspection and a data table.
-     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenToUse Compare categories, trends, relationships, distributions, scores or flows.
      * @whenNotToUse For a single statistic or measures requiring different y scales.
      * @catalogAction ki-select
      */
     interface KiChart {
+        /**
+          * Positive histogram interval width. Takes precedence over bins.
+         */
+        "binWidth"?: number;
+        /**
+          * Histogram bin count when bin-width is omitted. Defaults to 10.
+         */
+        "bins"?: number;
         /**
           * Optional caption underneath the donut total.
          */
@@ -8297,6 +8382,16 @@ declare namespace LocalJSX {
          */
         "color"?: ChartField;
         /**
+          * Funnel conversion label.
+          * @default 'Continue'
+         */
+        "conversionLabel"?: string;
+        /**
+          * Histogram count column label.
+          * @default 'Count'
+         */
+        "countLabel"?: string;
+        /**
           * Inline rows or the name of a dataset supplied by the host.
           * @catalogStructured chart-data
          */
@@ -8306,6 +8401,16 @@ declare namespace LocalJSX {
           * @catalogRequired
          */
         "description": string;
+        /**
+          * Fixed, increasing histogram endpoints. Values outside are excluded.
+          * @catalogStructured chart-domain
+         */
+        "domain"?: ChartDomain;
+        /**
+          * Funnel drop-off label.
+          * @default 'Drop-off'
+         */
+        "dropOffLabel"?: string;
         /**
           * Message when no rows can be plotted. Defaults to No data to display.
           * @default 'No data to display'
@@ -8327,7 +8432,7 @@ declare namespace LocalJSX {
          */
         "hideDataLabel"?: string;
         /**
-          * Bar category to emphasize in a single series.
+          * Bar or funnel category to emphasize, or Sankey node ID or name.
          */
         "highlight"?: string;
         /**
@@ -8346,10 +8451,34 @@ declare namespace LocalJSX {
          */
         "legendLabel"?: string;
         /**
+          * Combo overlay field and label. It inherits the bar measure’s unit and format.
+          * @catalogStructured chart-line
+         */
+        "line"?: ChartLine;
+        /**
+          * Positive Sankey flows between IDs in increasing column order.
+          * @catalogStructured chart-links
+         */
+        "links"?: readonly ChartSankeyLink[];
+        /**
+          * Histogram reference values with short labels.
+          * @catalogStructured chart-markers
+         */
+        "markers"?: readonly ChartMarker[];
+        /**
+          * Positive upper endpoint of the radar scale. Defaults to 100.
+         */
+        "max"?: number;
+        /**
           * Fallback for missing or unrepresentable values. Defaults to an em dash.
           * @default '—'
          */
         "missingValueLabel"?: string;
+        /**
+          * Sankey nodes with unique IDs, names and zero-based columns.
+          * @catalogStructured chart-nodes
+         */
+        "nodes"?: readonly ChartSankeyNode[];
         /**
           * Picks a datum using the mouse or Enter, with its scalar category, series and value.
          */
@@ -8370,11 +8499,21 @@ declare namespace LocalJSX {
          */
         "otherLabel"?: string;
         /**
+          * Histogram range column label.
+          * @default 'Range'
+         */
+        "rangeLabel"?: string;
+        /**
+          * Histogram reference measurement column label.
+          * @default 'Reference value'
+         */
+        "referenceLabel"?: string;
+        /**
           * Trusted host callback for named data. Replace the callback or data to refresh the dataset.
          */
         "resolveSource"?: ChartSourceResolver;
         /**
-          * Donut share column label. Defaults to Share.
+          * Share label for donut, funnel and Sankey. Defaults to Share.
           * @default 'Share'
          */
         "shareLabel"?: string;
@@ -8384,10 +8523,20 @@ declare namespace LocalJSX {
          */
         "size"?: ChartField;
         /**
+          * Sankey source column label.
+          * @default 'Source'
+         */
+        "sourceLabel"?: string;
+        /**
           * Stack bar segments within a category. Defaults to false.
           * @default false
          */
         "stacked"?: boolean;
+        /**
+          * Sankey destination column label.
+          * @default 'Target'
+         */
+        "targetLabel"?: string;
         /**
           * Combined stack value label. Defaults to Total.
           * @default 'Total'
@@ -8398,6 +8547,11 @@ declare namespace LocalJSX {
           * @catalogRequired
          */
         "type": ChartType;
+        /**
+          * Sankey flow volume column label.
+          * @default 'Value'
+         */
+        "valueLabel"?: string;
         /**
           * Disclosed data action label. Defaults to View data.
           * @default 'View data'
@@ -13147,6 +13301,9 @@ declare namespace LocalJSX {
         "heading": string;
         "description": string;
         "headingLevel": number;
+        "bins": number;
+        "binWidth": number;
+        "max": number;
         "stacked": boolean;
         "highlight": string;
         "orientation": ChartOrientation;
@@ -13159,6 +13316,14 @@ declare namespace LocalJSX {
         "emptyLabel": string;
         "otherLabel": string;
         "shareLabel": string;
+        "conversionLabel": string;
+        "dropOffLabel": string;
+        "rangeLabel": string;
+        "countLabel": string;
+        "referenceLabel": string;
+        "sourceLabel": string;
+        "targetLabel": string;
+        "valueLabel": string;
         "totalLabel": string;
         "missingValueLabel": string;
     }
@@ -14285,7 +14450,7 @@ declare module "@stencil/core" {
             "ki-carousel-item": LocalJSX.IntrinsicElements["ki-carousel-item"] & JSXBase.HTMLAttributes<HTMLKiCarouselItemElement>;
             /**
              * Displays data in a responsive SVG with keyboard inspection and a data table.
-             * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+             * @whenToUse Compare categories, trends, relationships, distributions, scores or flows.
              * @whenNotToUse For a single statistic or measures requiring different y scales.
              * @catalogAction ki-select
              */

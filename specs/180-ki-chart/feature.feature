@@ -83,3 +83,58 @@ Feature: Read and select chart values
     Given a valid inline chart specification
     When a plain MCP host renders the specification
     Then the response contains an SVG of the chart
+
+  # S15
+  Scenario: Read conversion between funnel stages
+    Given ordered stages with 100 visits and 40 activations
+    When the reader opens the funnel
+    Then activations show 40 percent of visits and a 60 percent drop-off
+
+  # S16
+  Scenario: Read a distribution from raw measurements
+    Given measurements of 0, 10, 20 and 30 and bin boundaries from 0 to 30 every 10
+    When the reader opens View data for the histogram
+    Then the three bins have counts of 1, 1 and 2
+    And the table lists the reference measurements
+
+  # S17
+  Scenario: Compare a bar with a line on one scale
+    Given daily totals and their moving average in runs
+    When the reader inspects a day with both measurements
+    Then the chart shows both values against one vertical scale
+
+  # S18
+  Scenario: Compare item scores by dimension
+    Given two models with five scores each on a scale from 0 to 100
+    When the reader moves to a score with the keyboard
+    Then the chart announces both models’ values for that score
+
+  # S19
+  Scenario: Traverse Sankey nodes and flows
+    Given 100 requests flowing from Intake to Resolved
+    When the reader navigates the Sankey with the keyboard
+    Then Intake, its flow to Resolved and Resolved can each be inspected
+
+  # S20
+  Scenario: Disclose every Sankey flow
+    Given requests branching into two outcomes
+    When the reader opens View data
+    Then a named table lists both flows and their values
+
+  # S21
+  Scenario: Refuse incompatible advanced chart options
+    Given a chart specification that sets a separate line scale or options from a different plot
+    When the guarded renderer validates the specification
+    Then it refuses the incompatible settings
+
+  # S22
+  Scenario: Repaint advanced marks through chart tokens
+    Given a histogram with data
+    When the page reassigns the first chart color
+    Then the bin fill follows the new color
+
+  # S23
+  Scenario: Explain an incomplete radar data set
+    Given two items without a complete set of five shared scores
+    When the reader opens the radar chart
+    Then the chart shows its description and an empty state

@@ -17,7 +17,8 @@ export function drawBar(
   horizontal: boolean,
   stacked: boolean,
   highlight?: string,
-): ChartPlot {
+  additionalMeasures: readonly number[] = [],
+): ChartPlot & { measureAt: (value: number) => number } {
   const { bands, series, rtl, height, xText, yText, yTick } = context;
   const measures = bands.flatMap((band) => band.values.map(({ value }) => value));
   const exceedsRange =
@@ -51,7 +52,10 @@ export function drawBar(
     }));
   });
   const domain = extent(
-    placed.flatMap((band) => band.map(({ end }) => end)),
+    [
+      ...placed.flatMap((band) => band.map(({ end }) => end)),
+      ...additionalMeasures.map((value) => value / divisor),
+    ],
     true,
   );
   const initialFrame = plotFrame({ ...context, yTick: tick }, domain);
@@ -206,5 +210,5 @@ export function drawBar(
           y: height - 6,
         }),
       );
-  return { marks, targets, grid, width };
+  return { marks, targets, grid, width, measureAt: (value) => measure(value / divisor) };
 }

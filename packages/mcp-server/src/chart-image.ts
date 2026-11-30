@@ -1,6 +1,10 @@
 import type { UiSpecNode } from '@kimen/catalog';
 
-import { chartColor, prepareData } from '../../elements/src/components/ki-chart/chart-data.js';
+import { chartColor } from '../../elements/src/components/ki-chart/chart-data.js';
+import {
+  prepareChart,
+  type ChartInputs,
+} from '../../elements/src/components/ki-chart/chart-model.js';
 import { donutParts } from '../../elements/src/components/ki-chart/chart-donut.js';
 import {
   drawPlot,
@@ -10,16 +14,14 @@ import {
 } from '../../elements/src/components/ki-chart/chart-plot.js';
 import { isSvgNode, svg, type SvgChild } from '../../elements/src/components/ki-chart/chart-svg.js';
 import type {
-  ChartChannel,
   ChartData,
-  ChartField,
   ChartOrientation,
   ChartType,
 } from '../../elements/src/components/ki-chart/chart-types.js';
 import { chartPalette } from './generated/chart-palette.js';
 
 const STYLE =
-  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch{display:none}';
+  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch,.flow-hit{display:none}.radar-ring{fill:none}.flow{fill-opacity:.28}.flow-highlight{fill-opacity:.56}.chart-halo{paint-order:stroke;stroke:white;stroke-width:2}.reference{stroke:#4d4d4d;stroke-dasharray:4 3}';
 
 function escapeXml(value: string | number): string {
   return (
@@ -58,42 +60,60 @@ function read(value: unknown): unknown {
 }
 
 function chartImage(props: ChartProps): string | undefined {
-  const data = read(props['data']) as ChartData;
-  if (!data.rows?.length) return undefined;
+  const data = read(props['data']) as ChartData | undefined;
   const type = props['type'] as ChartType;
-  const x = read(props['x']) as ChartChannel;
-  const y = read(props['y']) as ChartChannel;
-  const color = read(props['color']) as ChartField | undefined;
   const other = String(props['other-label'] ?? 'Other');
   const missing = String(props['missing-value-label'] ?? '—');
-  const model = prepareData(data.rows, type, x, y, color, new Map(), other);
-  if (!model.bands.some((band) => band.values.length)) return undefined;
+  const input = {
+    type,
+    ...Object.fromEntries(
+      ['x', 'y', 'color', 'line', 'domain', 'markers', 'nodes', 'links'].map((name) => [
+        name,
+        read(props[name]),
+      ]),
+    ),
+    bins: props['bins'],
+    binWidth: props['bin-width'],
+    max: props['max'],
+  } as ChartInputs;
+  const model = prepareChart(data?.rows ?? [], input, new Map(), other);
+  if (
+    !model ||
+    (!model.sankey && !model.overlay?.size && !model.bands.some((band) => band.values.length))
+  )
+    return undefined;
+  const { x, y } = model;
 
   const options: PlotOptions = {
     type,
     orientation: props['orientation'] as ChartOrientation | undefined,
     stacked: props['stacked'] === true,
     highlight: props['highlight'] as string | undefined,
-    size: read(props['size']) as ChartField | undefined,
-    label: read(props['label']) as ChartField | undefined,
+    size: props['size'] === undefined ? undefined : (read(props['size']) as ChartInputs['color']),
+    label:
+      props['label'] === undefined ? undefined : (read(props['label']) as ChartInputs['color']),
     centerLabel: props['center-label'] as string | undefined,
     missingValueLabel: missing,
+    shareLabel: props['share-label'] as string | undefined,
+    conversionLabel: props['conversion-label'] as string | undefined,
+    dropOffLabel: props['drop-off-label'] as string | undefined,
   };
-  const height = plotHeight(type, options.orientation, model.bands.length);
+  const height = plotHeight(type, options.orientation, model.bands.length, model);
   const context = plotContext(model, 640, height, false, x, y, 'en');
   const donut = type === 'donut' ? donutParts(model.bands, other, x, y) : undefined;
-  const plot = drawPlot(context, options, x, y, -1, donut);
+  const plot = drawPlot(context, options, x, y, -1, donut, model);
   if (!plot) return undefined;
 
   const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 0 });
   const legend = donut
     ? donut.parts.map(({ category, value, share, slot, label }) => ({
         slot,
+        line: false,
         text: `${label ?? context.xText(category)} · ${value === undefined ? missing : context.yText(value)} · ${percent.format(share)}`,
       }))
     : model.series
         .filter(({ label }) => label !== '')
-        .map(({ slot, label }) => ({ slot, text: label }));
+        .map(({ slot, label }) => ({ slot, text: label, line: type === 'combo' && slot === 1 }));
   const width = plot.width ?? context.width;
   const image = svg(
     'svg',
@@ -109,12 +129,21 @@ function chartImage(props: ChartProps): string | undefined {
     svg('rect', { width: '100%', height: '100%', fill: 'white' }),
     svg('text', { x: 12, y: 22, 'font-weight': 600 }, String(props['heading'])),
     svg('g', { transform: 'translate(0 32)' }, plot.grid, plot.marks),
-    legend.map(({ slot, text }, index) => {
+    legend.map(({ slot, text, line }, index) => {
       const row = height + 42 + (index + 0.5) * 22;
       return svg(
         'g',
         {},
-        svg('circle', { cx: 16, cy: row - 4, r: 4, fill: chartColor(slot) }),
+        line
+          ? svg('line', {
+              class: 'line',
+              x1: 12,
+              x2: 20,
+              y1: row - 4,
+              y2: row - 4,
+              stroke: chartColor(slot),
+            })
+          : svg('circle', { cx: 16, cy: row - 4, r: 4, fill: chartColor(slot) }),
         svg('text', { x: 28, y: row, class: 'tick' }, text),
       );
     }),

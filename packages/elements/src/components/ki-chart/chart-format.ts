@@ -1,5 +1,5 @@
 import { parseFormatDate } from '../../utils/format-date';
-import type { ChartChannel, ChartValue } from './chart-types';
+import type { ChartChannel, ChartDateFormat, ChartNumberFormat, ChartValue } from './chart-types';
 
 export function chartValue(
   value: ChartValue | undefined,
@@ -26,7 +26,7 @@ export function channelFormatter(
 ): (value: ChartValue, interval?: number) => string {
   try {
     if (channel.type === 'quantitative') {
-      const options = channel.format;
+      const options: ChartNumberFormat | undefined = channel.format;
       const style = options?.style ?? (options?.currency ? 'currency' : 'decimal');
       const create = (interval = 1) => {
         const adjusted = interval * (style === 'percent' ? 100 : 1);
@@ -57,7 +57,7 @@ export function channelFormatter(
       };
     }
     if (channel.type === 'temporal') {
-      const { dateStyle, timeStyle, timeZone } = channel.format ?? {};
+      const { dateStyle, timeStyle, timeZone }: ChartDateFormat = channel.format ?? {};
       const options = { dateStyle: dateStyle ?? (timeStyle ? undefined : 'medium'), timeStyle };
       const date = new Intl.DateTimeFormat(locale, { ...options, timeZone });
       const day = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });

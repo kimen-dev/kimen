@@ -482,3 +482,116 @@ it('distinguishes forced-color series at a crossing and in the legend', async ()
     await media.emulateForcedColors(null);
   }
 });
+
+it('S15 shows stage share and drop-off in the funnel', async () => {
+  const chart = mount('funnel');
+  const host = page.elementLocator(chart);
+  await expect.element(host.getByText('Continue 40% · Drop-off 60%')).toBeVisible();
+  await host.getByRole('button', { name: 'View data' }).click();
+  expect(tableRows(chart)).toContainEqual(['Activated', '40', '40%', '40%', '60%']);
+});
+
+it('S16 bins the raw measurements and discloses the reference value', async () => {
+  const chart = mount('histogram');
+  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  expect(tableRows(chart)).toEqual([
+    ['0–10', '1', '—'],
+    ['10–20', '1', '—'],
+    ['20–30', '2', '—'],
+    ['Median', '—', '15'],
+  ]);
+});
+
+it('S17 gives equal bar and line values the same height on one scale', async () => {
+  const chart = mount('combo');
+  await count(chart, 'path.line').toBe(1);
+  const plot = part(chart, 'plot');
+  expect(plot.querySelectorAll('line.axis')).toHaveLength(1);
+  const path = plot.querySelector<SVGPathElement>('path.line');
+  if (!path) throw new Error('Missing moving average');
+  const end = path.getPointAtLength(path.getTotalLength());
+  const bar = plot.querySelectorAll('path.bar')[2];
+  const svgRect = plot.querySelector('svg')?.getBoundingClientRect();
+  expect(end.y).toBeCloseTo((bar?.getBoundingClientRect().top ?? 0) - (svgRect?.top ?? 0), 1);
+  plot.focus();
+  await userEvent.keyboard('{End}');
+  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
+    'Wed: Daily runs 30, Moving average 30',
+  );
+  await userEvent.keyboard('{Home}');
+  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
+    'Mon: Daily runs 10, Moving average —',
+  );
+});
+
+it('S18 announces both radar scores at each spoke', async () => {
+  const chart = mount('radar');
+  await count(chart, 'polygon.line').toBe(2);
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{Home}{ArrowRight}');
+  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
+    'Coding: Model A 84, Model B 83',
+  );
+  await expectAccessible(fixture);
+});
+
+it('S19 reaches source nodes, flows and destinations with the shared keyboard model', async () => {
+  const chart = mount('sankey', {
+    nodes: chartExamples.sankey.nodes.slice(0, 2),
+    links: [{ source: 'intake', target: 'resolved', value: 100 }],
+  });
+  const selected = vi.fn<(event: Event) => void>();
+  chart.addEventListener('ki-select', selected);
+  await count(chart, '.flow-node').toBe(2);
+  const plot = part(chart, 'plot');
+  expect(plot.tabIndex).toBe(0);
+  plot.focus();
+  await userEvent.keyboard('{Home}');
+  const announcement = () => chart.shadowRoot?.querySelector('[aria-live]')?.textContent;
+  expect(announcement()).toBe('Intake: 100');
+  await userEvent.keyboard('{ArrowRight}');
+  expect(announcement()).toBe('Intake → Resolved: 100 · 100%');
+  await userEvent.keyboard('{Enter}');
+  expect(selected.mock.calls[0]?.[0]).toMatchObject({
+    detail: { datum: { source: 'intake', target: 'resolved', value: 100 } },
+  });
+  await userEvent.keyboard('{ArrowRight}');
+  expect(announcement()).toBe('Resolved: 100');
+  await userEvent.keyboard('{Escape}');
+  await count(chart, '[part="tooltip"]').toBe(0);
+});
+
+it('S20 discloses named Sankey flows and shares', async () => {
+  const chart = mount('sankey');
+  const host = page.elementLocator(chart);
+  await host.getByRole('button', { name: 'View data' }).click();
+  await expect.element(host.getByRole('table', { name: 'Request outcomes' })).toBeVisible();
+  expect(tableRows(chart)).toEqual([
+    ['Intake', 'Resolved', '75', '75%'],
+    ['Intake', 'Escalated', '25', '25%'],
+  ]);
+  await expectAccessible(fixture);
+});
+
+it('S22 repaints histogram marks from the categorical chart token', async () => {
+  const chart = mount('histogram');
+  await count(chart, 'path.bar').toBe(3);
+  const mark = part(chart, 'plot').querySelector('path.bar');
+  if (!mark) throw new Error('Missing histogram bin');
+  await media.emulateReducedMotion('reduce');
+  try {
+    const before = getComputedStyle(mark).fill;
+    chart.style.setProperty('--ki-chart-1', 'rgb(48, 65, 120)');
+    await expect.poll(() => getComputedStyle(mark).fill).not.toBe(before);
+    expect(getComputedStyle(mark).fill).toBe('rgb(48, 65, 120)');
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it('S23 shows the finding and empty state when radar scores are incomplete', async () => {
+  const chart = mount('radar', { data: { rows: chartExamples.radar.data.rows.slice(1) } });
+  await expect.element(page.elementLocator(chart).getByText('No data to display')).toBeVisible();
+  expect(part(chart, 'description').textContent).toBe(chartExamples.radar.description);
+  expect(part(chart, 'plot').tabIndex).toBe(-1);
+});

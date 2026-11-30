@@ -57,5 +57,12 @@ it.each(['draft-2020-12', 'openai-strict'] as const)(
     expect(branch('line')?.properties).not.toHaveProperty('size');
     expect(branch('donut')?.properties).toHaveProperty('center-label');
     expect(branch('donut')?.properties).not.toHaveProperty('color');
+    expect(branch('histogram')?.required).toEqual(expect.arrayContaining(['type', 'data', 'x']));
+    expect(branch('histogram')?.properties).not.toHaveProperty('y');
+    expect(branch('combo')?.required).toContain('line');
+    expect(JSON.stringify(branch('combo')?.properties['line'])).not.toContain('"unit"');
+    expect(branch('radar')?.required).toContain('color');
+    expect(branch('sankey')?.required).toEqual(expect.arrayContaining(['type', 'nodes', 'links']));
+    expect(branch('sankey')?.properties).not.toHaveProperty('data');
   },
 );

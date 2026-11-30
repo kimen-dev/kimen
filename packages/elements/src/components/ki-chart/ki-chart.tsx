@@ -11,9 +11,12 @@ import {
 } from '@stencil/core';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { formatLocale } from '../../utils/format-locale';
-import { aggregate, chartColor, prepareData, type Datum } from './chart-data';
+import { aggregate, chartColor, type Datum } from './chart-data';
 import { donutParts } from './chart-donut';
 import { channelFormatter, scatterSize } from './chart-format';
+import { funnelRatios } from './chart-funnel';
+import { histogramRange } from './chart-histogram';
+import { chartLabels, prepareChart, type ChartModel } from './chart-model';
 import { hitTest, type PlotTarget } from './chart-layout';
 import { nextIndex, type Point } from './chart-math';
 import { drawPlot, plotContext, plotHeight } from './chart-plot';
@@ -23,6 +26,11 @@ import type {
   ChartData,
   ChartDatum,
   ChartField,
+  ChartDomain,
+  ChartLine,
+  ChartMarker,
+  ChartSankeyNode,
+  ChartSankeyLink,
   ChartOrientation,
   ChartSourceResolver,
   ChartSpec,
@@ -32,8 +40,6 @@ import type {
 
 /** Complete input for a chart, discriminated by plot type. */
 export type KiChartSpec = ChartSpec;
-
-type PreparedData = ReturnType<typeof prepareData>;
 
 type PaintedSvg = ReturnType<typeof h> | string | null | PaintedSvg[];
 
@@ -67,7 +73,7 @@ function swatchStyle(slot: number) {
 /**
  * Displays data in a responsive SVG with keyboard inspection and a data table.
  *
- * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+ * @whenToUse Compare categories, trends, relationships, distributions, scores or flows.
  * @whenNotToUse For a single statistic or measures requiring different y scales.
  * @catalogAction ki-select
  * @part card - Chart surface and outline.
@@ -130,13 +136,47 @@ export class KiChart {
    */
   @Prop({ attribute: null }) label?: ChartField;
 
+  /** Combo overlay field and label. It inherits the bar measure’s unit and format.
+   * @catalogStructured chart-line
+   */
+  @Prop({ attribute: null }) line?: ChartLine;
+
+  /** Histogram bin count when bin-width is omitted. Defaults to 10. */
+  @Prop() bins?: number;
+
+  /** Positive histogram interval width. Takes precedence over bins. */
+  @Prop() binWidth?: number;
+
+  /** Fixed, increasing histogram endpoints. Values outside are excluded.
+   * @catalogStructured chart-domain
+   */
+  @Prop({ attribute: null }) domain?: ChartDomain;
+
+  /** Histogram reference values with short labels.
+   * @catalogStructured chart-markers
+   */
+  @Prop({ attribute: null }) markers?: readonly ChartMarker[];
+
+  /** Positive upper endpoint of the radar scale. Defaults to 100. */
+  @Prop() max?: number;
+
+  /** Sankey nodes with unique IDs, names and zero-based columns.
+   * @catalogStructured chart-nodes
+   */
+  @Prop({ attribute: null }) nodes?: readonly ChartSankeyNode[];
+
+  /** Positive Sankey flows between IDs in increasing column order.
+   * @catalogStructured chart-links
+   */
+  @Prop({ attribute: null }) links?: readonly ChartSankeyLink[];
+
   /** Trusted host callback for named data. Replace the callback or data to refresh the dataset. */
   @Prop({ attribute: null }) resolveSource?: ChartSourceResolver;
 
   /** Stack bar segments within a category. Defaults to false. */
   @Prop() stacked = false;
 
-  /** Bar category to emphasize in a single series. */
+  /** Bar or funnel category to emphasize, or Sankey node ID or name. */
   @Prop() highlight?: string;
 
   /** Bar direction. Use horizontal for long category labels. Defaults to vertical. */
@@ -166,8 +206,32 @@ export class KiChart {
   /** Label for combined categories. Defaults to Other. */
   @Prop() otherLabel = 'Other';
 
-  /** Donut share column label. Defaults to Share. */
-  @Prop() shareLabel = 'Share';
+  /** Share label for donut, funnel and Sankey. Defaults to Share. */
+  @Prop() shareLabel: string = chartLabels.shareLabel;
+
+  /** Funnel conversion label. */
+  @Prop() conversionLabel: string = chartLabels.conversionLabel;
+
+  /** Funnel drop-off label. */
+  @Prop() dropOffLabel: string = chartLabels.dropOffLabel;
+
+  /** Histogram range column label. */
+  @Prop() rangeLabel: string = chartLabels.rangeLabel;
+
+  /** Histogram count column label. */
+  @Prop() countLabel: string = chartLabels.countLabel;
+
+  /** Histogram reference measurement column label. */
+  @Prop() referenceLabel: string = chartLabels.referenceLabel;
+
+  /** Sankey source column label. */
+  @Prop() sourceLabel: string = chartLabels.sourceLabel;
+
+  /** Sankey destination column label. */
+  @Prop() targetLabel: string = chartLabels.targetLabel;
+
+  /** Sankey flow volume column label. */
+  @Prop() valueLabel: string = chartLabels.valueLabel;
 
   /** Combined stack value label. Defaults to Total. */
   @Prop() totalLabel = 'Total';
@@ -188,7 +252,7 @@ export class KiChart {
   @State() private pointerIndex = -1;
   @State() private announced = '';
   @State() private tableOpen = false;
-  @State() private model: PreparedData | undefined;
+  @State() private model: ChartModel | undefined;
 
   private palette = new Map<ChartValue, number>();
   private plot: HTMLDivElement | undefined;
@@ -260,19 +324,21 @@ export class KiChart {
   @Watch('data')
   @Watch('x')
   @Watch('y')
+  @Watch('line')
+  @Watch('bins')
+  @Watch('binWidth')
+  @Watch('domain')
+  @Watch('markers')
+  @Watch('max')
+  @Watch('nodes')
+  @Watch('links')
   @Watch('resolveSource')
   @Watch('otherLabel')
   private updateData() {
     this.clear();
-    if (!this.data || !this.x || this.y?.type !== 'quantitative') {
-      this.model = undefined;
-      return;
-    }
-    const rows =
-      this.data.rows ?? (this.data.source ? this.resolveSource?.(this.data.source) : undefined);
-    this.model = Array.isArray(rows)
-      ? prepareData(rows, this.type, this.x, this.y, this.color, this.palette, this.otherLabel)
-      : undefined;
+    const data = this.data;
+    const rows = data?.rows ?? (data?.source ? this.resolveSource?.(data.source) : undefined);
+    this.model = prepareChart(Array.isArray(rows) ? rows : [], this, this.palette, this.otherLabel);
   }
 
   private showTable = () => {
@@ -314,12 +380,80 @@ export class KiChart {
       this.scroller.scrollBy({ left: position - nearest, behavior: 'instant' });
   }
 
+  private advancedTable(model: ChartModel, locale?: string) {
+    const { histogram, sankey, bands, x, y } = model;
+    const value = channelFormatter(y, locale);
+    const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+    const ratio = (value: number | undefined) =>
+      value === undefined ? this.missingValueLabel : percent.format(value);
+    if (histogram) {
+      const tick = channelFormatter(x, locale, true);
+      const format = channelFormatter(x, locale);
+      return {
+        columns: [
+          x.title ?? this.rangeLabel,
+          this.countLabel,
+          ...(histogram.markers.length ? [this.referenceLabel] : []),
+        ],
+        rows: [
+          ...histogram.bins.map((bin) => [
+            histogramRange(bin, tick),
+            value(bin.count),
+            ...(histogram.markers.length ? [this.missingValueLabel] : []),
+          ]),
+          ...histogram.markers.map((marker) => [
+            marker.label,
+            this.missingValueLabel,
+            format(marker.value),
+          ]),
+        ],
+      };
+    }
+    if (sankey) {
+      const names = new Map(sankey.columns.flat().map(({ id, label }) => [id, label]));
+      return {
+        columns: [this.sourceLabel, this.targetLabel, this.valueLabel, this.shareLabel],
+        rows: sankey.links.map((link) => [
+          names.get(link.source),
+          names.get(link.target),
+          value(link.value),
+          ratio(link.value / sankey.divisor / sankey.total),
+        ]),
+      };
+    }
+    if (this.type === 'funnel') {
+      const category = channelFormatter(x, locale);
+      return {
+        columns: [
+          x.title ?? x.field,
+          y.title ?? y.field,
+          this.shareLabel,
+          this.conversionLabel,
+          this.dropOffLabel,
+        ],
+        rows: bands.map((band, index) => {
+          const data = band.values[0];
+          const { share, conversion, drop } = funnelRatios(bands, index);
+          return [
+            category(band.category),
+            data ? value(data.value) : this.missingValueLabel,
+            ratio(share),
+            ratio(conversion),
+            ratio(drop),
+          ];
+        }),
+      };
+    }
+    return undefined;
+  }
+
   render() {
-    const { type, model, x, y } = this;
+    const { type, model } = this;
+    const { x, y } = model ?? {};
     const rtl = this.host.matches(':dir(rtl)');
     const locale = formatLocale(this.host);
-    const xText = this.x ? channelFormatter(this.x, locale) : String;
-    const yText = this.y ? channelFormatter(this.y, locale) : String;
+    const xText = x ? channelFormatter(x, locale) : String;
+    const yText = y ? channelFormatter(y, locale) : String;
     const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
     const donut =
       type === 'donut' && model && x && y
@@ -329,25 +463,32 @@ export class KiChart {
     const valueText = (value: number | undefined) => (value === undefined ? missing : yText(value));
     const activeIndex = this.pointerIndex >= 0 ? this.pointerIndex : this.keyboardIndex;
     const width = Math.max(1, this.width);
-    const height = plotHeight(type, this.orientation, model?.bands.length ?? 0);
+    const height = plotHeight(type, this.orientation, model?.bands.length ?? 0, model);
     const context =
-      model?.bands.length && this.width && x && y
-        ? plotContext(model, width, height, rtl, x, y, locale)
+      model && this.width
+        ? plotContext(model, width, height, rtl, model.x, model.y, locale)
         : undefined;
-    const plot = context && x && y ? drawPlot(context, this, x, y, activeIndex, donut) : undefined;
+    const plot =
+      context && x && y ? drawPlot(context, this, x, y, activeIndex, donut, model) : undefined;
     const plotWidth = plot?.width ?? width;
     const active = plot?.targets[activeIndex];
     this.tooltipPoint = active?.point;
     const fields = model?.series ?? [];
     const size = type === 'scatter' ? this.size?.field : undefined;
-    const hasRows = Boolean(model?.bands.length);
+    const hasSeries = this.color !== undefined || type === 'combo';
+    const hasRows = model?.sankey !== undefined || (model?.bands.length ?? 0) > 0;
     const hasMarks =
       (type !== 'scatter' || x?.type === 'quantitative') &&
-      Boolean(donut ? donut.parts.length : model?.bands.some((band) => band.values.length));
-    const columns = [
+      (donut
+        ? donut.parts.length > 0
+        : model?.sankey !== undefined ||
+          (model?.overlay?.size ?? 0) > 0 ||
+          model?.bands.some((band) => band.values.length > 0) === true);
+    const advancedTable = this.tableOpen && model ? this.advancedTable(model, locale) : undefined;
+    const columns = advancedTable?.columns ?? [
       ...(this.label && type === 'scatter' ? [this.label.field] : []),
       x?.title ?? x?.field,
-      ...(this.color && type !== 'donut' ? [this.color.field] : []),
+      ...(hasSeries && type !== 'donut' ? [this.color?.field ?? this.legendLabel] : []),
       y?.title ?? y?.field,
       ...(size ? [size] : []),
       ...(type === 'donut' ? [this.shareLabel] : []),
@@ -355,44 +496,57 @@ export class KiChart {
     const legend = donut
       ? donut.parts.map((part) => ({
           slot: part.slot,
+          line: false,
           label: part.label ?? xText(part.category),
           value: `${valueText(part.value)} · ${share.format(part.share)}`,
         }))
       : fields.length > 1
-        ? fields.map((item) => ({ ...item, value: undefined }))
+        ? fields.map((item) => ({
+            ...item,
+            value: undefined,
+            line: type === 'combo' && item === fields.at(-1),
+          }))
         : [];
-    const tableRows = this.tableOpen
-      ? donut
-        ? donut.table.map((part) => [
-            xText(part.category),
-            valueText(part.value),
-            part.value === undefined ? missing : share.format(part.share),
-          ])
-        : model?.bands.flatMap(({ category, values, missing: gaps }) => [
-            ...values.map((datum) => [
-              ...(this.label && type === 'scatter'
-                ? [
-                    Object.hasOwn(datum.row, this.label.field)
-                      ? String(datum.row[this.label.field])
-                      : missing,
-                  ]
-                : []),
-              xText(category),
-              ...(this.color ? [datum.series.label] : []),
-              yText(datum.value),
-              ...(size ? [valueText(scatterSize(datum.row, size))] : []),
-            ]),
-            ...(gaps ?? []).map((series) => [
-              ...(this.label && type === 'scatter' ? [missing] : []),
-              xText(category),
-              ...(this.color ? [series.label] : []),
-              missing,
-              ...(size ? [missing] : []),
-            ]),
-          ])
-      : undefined;
+    const tableRows =
+      advancedTable?.rows ??
+      (this.tableOpen
+        ? donut
+          ? donut.table.map((part) => [
+              xText(part.category),
+              valueText(part.value),
+              part.value === undefined ? missing : share.format(part.share),
+            ])
+          : model?.bands.flatMap(({ category, values, missing: gaps }) => {
+              const line = model.overlay?.get(category);
+              const entries = line ? [...values, line] : values;
+              const missingSeries =
+                model.overlay && !line ? [...(gaps ?? []), ...fields.slice(-1)] : gaps;
+              return [
+                ...entries.map((datum) => [
+                  ...(this.label && type === 'scatter'
+                    ? [
+                        Object.hasOwn(datum.row, this.label.field)
+                          ? String(datum.row[this.label.field])
+                          : missing,
+                      ]
+                    : []),
+                  xText(category),
+                  ...(hasSeries ? [datum.series.label] : []),
+                  yText(datum.value),
+                  ...(size ? [valueText(scatterSize(datum.row, size))] : []),
+                ]),
+                ...(missingSeries ?? []).map((series) => [
+                  ...(this.label && type === 'scatter' ? [missing] : []),
+                  xText(category),
+                  ...(hasSeries ? [series.label] : []),
+                  missing,
+                  ...(size ? [missing] : []),
+                ]),
+              ];
+            })
+        : undefined);
     const Heading = `h${String([2, 3, 4, 5, 6].includes(this.headingLevel) ? this.headingLevel : 3)}`;
-    const details = ({ values, summary }: PlotTarget) => {
+    const details = ({ values, summary, extra }: PlotTarget) => {
       if (summary) {
         return [
           {
@@ -402,8 +556,8 @@ export class KiChart {
           },
         ];
       }
-      if (!values.length) return [{ label: undefined, text: missing, slot: undefined }];
       return [
+        ...(!values.length ? [{ label: undefined, text: missing, slot: undefined }] : []),
         ...values.flatMap((datum) => [
           ...(type === 'scatter'
             ? [{ label: x?.title ?? x?.field, text: xText(datum.category), slot: undefined }]
@@ -417,6 +571,7 @@ export class KiChart {
             ? [{ label: size, text: valueText(scatterSize(datum.row, size)), slot: undefined }]
             : []),
         ]),
+        ...(extra ?? []).map((value) => ({ ...value, slot: undefined })),
         ...(type === 'bar' && this.stacked && values.length > 1
           ? [
               {
@@ -435,6 +590,8 @@ export class KiChart {
     };
     const move = (event: MouseEvent) => {
       if (!plot || !this.svg) return -1;
+      const mark = (event.target as Element | null)?.closest('[data-target]');
+      if (mark && this.svg.contains(mark)) return Number(mark.getAttribute('data-target'));
       const rect = this.svg.getBoundingClientRect();
       return hitTest(
         plot.targets,
@@ -481,10 +638,10 @@ export class KiChart {
         <div class={{ body: true, donut: type === 'donut' }}>
           {legend.length > 0 && (
             <ul aria-label={this.legendLabel} part="legend">
-              {legend.map(({ slot, label, value }) => (
+              {legend.map(({ slot, label, value, line }) => (
                 <li key={slot}>
                   <span
-                    class="swatch"
+                    class={{ swatch: true, 'swatch-line': line }}
                     data-series={slot}
                     style={swatchStyle(slot)}
                     aria-hidden="true"
@@ -543,7 +700,9 @@ export class KiChart {
                   aria-hidden="true"
                   direction={rtl ? 'rtl' : 'ltr'}
                 >
-                  {((type === 'bar' && fields.length > 1) || (donut && donut.parts.length > 1)) && (
+                  {(((type === 'bar' || type === 'combo') &&
+                    fields.length > (type === 'combo' ? 2 : 1)) ||
+                    (donut && donut.parts.length > 1)) && (
                     <defs>
                       {(donut ? donut.parts : fields).map(({ slot }) => {
                         const { angle, spacing } = seriesPattern(slot);

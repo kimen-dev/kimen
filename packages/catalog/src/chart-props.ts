@@ -1,15 +1,9 @@
-import { chartContracts, chartOrientations, chartUnits } from './generated/chart-contract.js';
-
-/** The finite set of structured values supported by the built-in chart contracts. */
-export type ChartPropKind =
-  | 'chart-data'
-  | 'chart-channel'
-  | 'chart-measure'
-  | 'chart-category'
-  | 'chart-position'
-  | 'chart-scale-measure'
-  | 'chart-field'
-  | 'sparkline-values';
+import {
+  chartContracts,
+  chartLimits,
+  chartOrientations,
+  chartUnits,
+} from './generated/chart-contract.js';
 
 export const chartPropKinds = [
   'chart-data',
@@ -19,15 +13,37 @@ export const chartPropKinds = [
   'chart-position',
   'chart-scale-measure',
   'chart-field',
+  'chart-quantity',
+  'chart-line',
+  'chart-domain',
+  'chart-markers',
+  'chart-nodes',
+  'chart-links',
   'sparkline-values',
 ] as const;
+
+export type ChartPropKind =
+  | 'chart-data'
+  | 'chart-channel'
+  | 'chart-measure'
+  | 'chart-category'
+  | 'chart-position'
+  | 'chart-scale-measure'
+  | 'chart-field'
+  | 'chart-quantity'
+  | 'chart-line'
+  | 'chart-domain'
+  | 'chart-markers'
+  | 'chart-nodes'
+  | 'chart-links'
+  | 'sparkline-values';
 
 /** JSON Schema vocabulary used by the built-in structured chart profiles. */
 export type ChartPropShape =
   | { type: 'string'; enum?: readonly string[]; pattern?: string }
-  | { type: 'number' | 'integer'; minimum?: number; maximum?: number }
+  | { type: 'number' | 'integer'; minimum?: number; maximum?: number; exclusiveMinimum?: number }
   | { type: 'boolean' | 'null' }
-  | { type: 'array'; items: ChartPropShape; minItems?: number }
+  | { type: 'array'; items: ChartPropShape; minItems?: number; maxItems?: number }
   | {
       type: 'object';
       properties: Record<string, ChartPropShape>;
@@ -100,6 +116,15 @@ const date = channel(
 );
 const position: ChartPropShape = { anyOf: [category, number, date] };
 
+const finite: ChartPropShape = { type: 'number' };
+const positive: ChartPropShape = { type: 'number', exclusiveMinimum: 0 };
+const list = (items: ChartPropShape, minItems: number, maxItems: number): ChartPropShape => ({
+  type: 'array',
+  items,
+  minItems,
+  maxItems,
+});
+
 const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-data': {
     anyOf: [
@@ -121,6 +146,31 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-measure': measure,
   'chart-scale-measure': scaleMeasure,
   'chart-field': object({ field: nonBlank }, ['field']),
+  'chart-quantity': number,
+  'chart-line': object({ field: nonBlank, label: nonBlank }, ['field', 'label']),
+  'chart-domain': list(finite, 2, 2),
+  'chart-markers': list(
+    object({ label: nonBlank, value: finite }, ['label', 'value']),
+    0,
+    chartLimits.markers,
+  ),
+  'chart-nodes': list(
+    object(
+      {
+        id: nonBlank,
+        label: nonBlank,
+        column: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+      },
+      ['id', 'label', 'column'],
+    ),
+    2,
+    chartLimits.nodes,
+  ),
+  'chart-links': list(
+    object({ source: nonBlank, target: nonBlank, value: positive }, ['source', 'target', 'value']),
+    1,
+    chartLimits.links,
+  ),
   'sparkline-values': {
     anyOf: [
       { type: 'array', minItems: 2, items: { type: 'number' } },
@@ -154,6 +204,7 @@ function accepts(data: unknown, shape: ChartPropShape): boolean {
         typeof data === 'number' &&
         Number.isFinite(data) &&
         (shape.type !== 'integer' || Number.isInteger(data)) &&
+        (shape.exclusiveMinimum === undefined || data > shape.exclusiveMinimum) &&
         (shape.minimum === undefined || data >= shape.minimum) &&
         (shape.maximum === undefined || data <= shape.maximum)
       );
@@ -161,6 +212,7 @@ function accepts(data: unknown, shape: ChartPropShape): boolean {
       return (
         Array.isArray(data) &&
         data.length >= (shape.minItems ?? 0) &&
+        data.length <= (shape.maxItems ?? Infinity) &&
         data.every((item) => accepts(item, shape.items))
       );
     case 'object':
@@ -185,6 +237,10 @@ export function acceptsChartProp(data: unknown, kind: ChartPropKind): boolean {
   )
     return false;
   if (!accepts(data, shapes[kind])) return false;
+  if (kind === 'chart-domain') {
+    const [low, high] = data as [number, number];
+    return low < high;
+  }
   if (data === null || typeof data !== 'object' || !Object.hasOwn(data, 'format')) return true;
   const { type, format } = data as { type: string; format: Record<string, unknown> };
   try {
@@ -229,15 +285,25 @@ const chartOptions = {
   string: text(),
   boolean: { type: 'boolean' },
   orientation: enumeration(...chartOrientations),
+  'bin-count': { type: 'integer', minimum: 1, maximum: chartLimits.bins },
+  'positive-number': positive,
 } satisfies Record<string, ChartPropShape>;
 
-export type ChartPlotProfile = ChartPropKind | 'string' | 'boolean' | 'orientation';
+export type ChartPlotProfile =
+  | ChartPropKind
+  | 'string'
+  | 'boolean'
+  | 'orientation'
+  | 'bin-count'
+  | 'positive-number';
 
 export function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape {
   switch (profile) {
     case 'string':
     case 'boolean':
     case 'orientation':
+    case 'bin-count':
+    case 'positive-number':
       return structuredClone(chartOptions[profile]);
     default:
       return chartPropSchema(profile);
@@ -249,6 +315,8 @@ export function acceptsChartPlotProp(value: unknown, profile: ChartPlotProfile):
     case 'string':
     case 'boolean':
     case 'orientation':
+    case 'bin-count':
+    case 'positive-number':
       return accepts(value, chartOptions[profile]);
     default:
       return acceptsChartProp(
@@ -265,6 +333,11 @@ export function chartProperty(tag: unknown, name: string): ChartPropKind | undef
   if (name === 'data') return 'chart-data';
   if (name === 'x') return 'chart-channel';
   if (name === 'y') return 'chart-scale-measure';
+  if (name === 'line') return 'chart-line';
+  if (name === 'domain') return 'chart-domain';
+  if (name === 'markers') return 'chart-markers';
+  if (name === 'nodes') return 'chart-nodes';
+  if (name === 'links') return 'chart-links';
   if (name === 'color' || name === 'size' || name === 'label') return 'chart-field';
   return undefined;
 }

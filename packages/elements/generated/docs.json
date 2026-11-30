@@ -8967,7 +8967,7 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "Compare categories, show a trend, relate two measures or show parts of a whole."
+          "text": "Compare categories, trends, relationships, distributions, scores or flows."
         },
         {
           "name": "whenNotToUse",
@@ -9007,9 +9007,61 @@
         }
       ],
       "usage": {
-        "examples": "# Chart examples\n\nUse a bar to compare categories, a line for change over time, an area for one\nseries whose volume matters, scatter to relate two measures and a donut for\nparts of one total. Give the chart a heading and state the finding in the\ndescription.\n\n```html\n<ki-chart id=\"runs\" type=\"bar\" heading=\"Agent runs per day\"\n  description=\"Thursday had the most runs.\" highlight=\"Thu\"></ki-chart>\n<script type=\"module\">\n  const chart = document.querySelector('#runs');\n  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };\n  chart.x = { field: 'day', type: 'ordinal' };\n  chart.y = { field: 'runs', type: 'quantitative' };\n  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));\n</script>\n```\n\nWith a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and\nassign `chart.resolveSource = (name) => datasets.get(name)`. The callback\nreturns rows synchronously. Replace the callback or the data to refresh.\n\nFor groups, provide `color: { field: 'team' }`. Use `stacked` for totals and\n`orientation=\"horizontal\"` for long category labels. Set `y.aggregate` to\n`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In\nscatter, an aggregate on quantitative x combines x values for the same y\nand series. Supply `y.zero = false` for a tighter line or scatter scale.\n\nScatter expects two quantitative channels. It supports a `size` field for\ndot area and a `label` field for the item name. Use up to three series.\nDonut expects a category and a positive measure. Values beyond five parts\nare combined with the localized Other category. Set `center-label` to\ncaption the computed total. The legend shows each slice's value and share.\n\nUse the document language to localize numbers and dates. Channels accept a\nclosed subset of the options from `ki-format-number` and `ki-format-date`.\nUse `title` in a channel to set its visible label. Read exact values with\nView data. Arrow keys, Home and End inspect the plot, Escape dismisses the\ntooltip, and Enter activates the current datum. When a band spans several\nseries, activation returns its first series and inspection shows every value\nin the band.\n\nGold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value\nis available in the table.\n\nStrict tool schemas use JSON text for inline rows. Named sources and channel\nobjects retain their declared fields. Normalize null option placeholders\nbefore validating a strict emission.\n"
+        "examples": "# Chart examples\n\nUse a bar to compare categories, a line for change over time, an area for one\nseries whose volume matters, scatter to relate two measures and a donut for\nparts of one total. Give the chart a heading and state the finding in the\ndescription.\n\n```html\n<ki-chart id=\"runs\" type=\"bar\" heading=\"Agent runs per day\"\n  description=\"Thursday had the most runs.\" highlight=\"Thu\"></ki-chart>\n<script type=\"module\">\n  const chart = document.querySelector('#runs');\n  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };\n  chart.x = { field: 'day', type: 'ordinal' };\n  chart.y = { field: 'runs', type: 'quantitative' };\n  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));\n</script>\n```\n\nWith a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and\nassign `chart.resolveSource = (name) => datasets.get(name)`. The callback\nreturns rows synchronously. Replace the callback or the data to refresh.\n\nFor groups, provide `color: { field: 'team' }`. Use `stacked` for totals and\n`orientation=\"horizontal\"` for long category labels. Set `y.aggregate` to\n`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In\nscatter, an aggregate on quantitative x combines x values for the same y\nand series. Supply `y.zero = false` for a tighter line or scatter scale.\n\nScatter expects two quantitative channels. It supports a `size` field for\ndot area and a `label` field for the item name. Use up to three series.\nDonut expects a category and a positive measure. Values beyond five parts\nare combined with the localized Other category. Set `center-label` to\ncaption the computed total. The legend shows each slice's value and share.\n\nUse the document language to localize numbers and dates. Channels accept a\nclosed subset of the options from `ki-format-number` and `ki-format-date`.\nUse `title` in a channel to set its visible label. Read exact values with\nView data. Arrow keys, Home and End inspect the plot, Escape dismisses the\ntooltip, and Enter activates the current datum. When a band spans several\nseries, activation returns its first series and inspection shows every value\nin the band.\n\nGold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value\nis available in the table.\n\nStrict tool schemas use JSON text for inline rows. Named sources and channel\nobjects retain their declared fields. Normalize null option placeholders\nbefore validating a strict emission.\n\n## Advanced plots\n\nEach plot has its own set of channels and options. Assign structured values\nas element properties or pass them in the guarded catalog props.\n\n| Type | Input and options |\n| --- | --- |\n| `funnel` | Ordinal or nominal x stages and nonnegative quantitative y amounts. The first occurrence orders the stages. `highlight` emphasizes a stage. View data includes the share of the first stage, conversion from the previous stage and drop-off. |\n| `histogram` | Raw quantitative x measurements. Set `bins` (1–100, default 10) or `bin-width`. A fixed `domain` is an increasing pair of endpoints. Each interval includes its lower bound and the last includes its upper bound. Up to eight `markers` annotate reference values and appear in View data. |\n| `combo` | Category x, quantitative y and `line: { field, label }`. Both marks inherit the y unit and use the same zero-based scale. A missing line value leaves a gap. Repeated observations of the line field in a category are averaged. |\n| `radar` | Category x names scores and `color.field` identifies two or three items. Supply five to eight complete quantitative y scores per item. The range is zero to `max`, which defaults to 100. |\n| `sankey` | Up to 64 `nodes` with `id`, `label` and integer `column`, and up to 200 positive `links` with `source`, `target` and `value`. Links flow to later columns. `highlight` names a node by ID or label. The keyboard reaches both nodes and links. |\n\n```js\nObject.assign(chart, {\n  type: 'histogram',\n  heading: 'Response times',\n  description: 'Half of the responses took between 20 and 30 milliseconds.',\n  data: { rows: [0, 10, 20, 30].map((ms) => ({ ms })) },\n  x: { field: 'ms', type: 'quantitative' },\n  binWidth: 10,\n  domain: [0, 30],\n  markers: [{ label: 'Median', value: 15 }],\n});\n```\n"
       },
       "props": [
+        {
+          "name": "binWidth",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "bin-width",
+          "reflectToAttr": false,
+          "docs": "Positive histogram interval width. Takes precedence over bins.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "bins",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "bins",
+          "reflectToAttr": false,
+          "docs": "Histogram bin count when bin-width is omitted. Defaults to 10.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
         {
           "name": "centerLabel",
           "type": "string | undefined",
@@ -9103,6 +9155,64 @@
           "setter": false
         },
         {
+          "name": "conversionLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "conversion-label",
+          "reflectToAttr": false,
+          "docs": "Funnel conversion label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Continue'"
+            }
+          ],
+          "default": "'Continue'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "count-label",
+          "reflectToAttr": false,
+          "docs": "Histogram count column label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Count'"
+            }
+          ],
+          "default": "'Count'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "data",
           "type": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }",
           "complexType": {
@@ -9166,6 +9276,72 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "domain",
+          "type": "readonly [number, number] | undefined",
+          "complexType": {
+            "original": "ChartDomain",
+            "resolved": "readonly [number, number] | undefined",
+            "references": {
+              "ChartDomain": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartDomain",
+                "referenceLocation": "ChartDomain"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Fixed, increasing histogram endpoints. Values outside are excluded.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-domain"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly [number, number]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "dropOffLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "drop-off-label",
+          "reflectToAttr": false,
+          "docs": "Funnel drop-off label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Drop-off'"
+            }
+          ],
+          "default": "'Drop-off'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -9294,7 +9470,7 @@
           "mutable": false,
           "attr": "highlight",
           "reflectToAttr": false,
-          "docs": "Bar category to emphasize in a single series.",
+          "docs": "Bar or funnel category to emphasize, or Sankey node ID or name.",
           "docsTags": [],
           "values": [
             {
@@ -9405,6 +9581,143 @@
           "setter": false
         },
         {
+          "name": "line",
+          "type": "ChartLine | undefined",
+          "complexType": {
+            "original": "ChartLine",
+            "resolved": "ChartLine | undefined",
+            "references": {
+              "ChartLine": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartLine",
+                "referenceLocation": "ChartLine"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Combo overlay field and label. It inherits the bar measure’s unit and format.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-line"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartLine"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "links",
+          "type": "readonly ChartSankeyLink[] | undefined",
+          "complexType": {
+            "original": "readonly ChartSankeyLink[]",
+            "resolved": "readonly ChartSankeyLink[] | undefined",
+            "references": {
+              "ChartSankeyLink": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartSankeyLink",
+                "referenceLocation": "ChartSankeyLink"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Positive Sankey flows between IDs in increasing column order.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-links"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly ChartSankeyLink[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "markers",
+          "type": "readonly ChartMarker[] | undefined",
+          "complexType": {
+            "original": "readonly ChartMarker[]",
+            "resolved": "readonly ChartMarker[] | undefined",
+            "references": {
+              "ChartMarker": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartMarker",
+                "referenceLocation": "ChartMarker"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Histogram reference values with short labels.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-markers"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly ChartMarker[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "max",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "max",
+          "reflectToAttr": false,
+          "docs": "Positive upper endpoint of the radar scale. Defaults to 100.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "missingValueLabel",
           "type": "string",
           "complexType": {
@@ -9429,6 +9742,43 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nodes",
+          "type": "readonly ChartSankeyNode[] | undefined",
+          "complexType": {
+            "original": "readonly ChartSankeyNode[]",
+            "resolved": "readonly ChartSankeyNode[] | undefined",
+            "references": {
+              "ChartSankeyNode": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartSankeyNode",
+                "referenceLocation": "ChartSankeyNode"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Sankey nodes with unique IDs, names and zero-based columns.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-nodes"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly ChartSankeyNode[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -9504,6 +9854,64 @@
           "setter": false
         },
         {
+          "name": "rangeLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "range-label",
+          "reflectToAttr": false,
+          "docs": "Histogram range column label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Range'"
+            }
+          ],
+          "default": "'Range'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "referenceLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "reference-label",
+          "reflectToAttr": false,
+          "docs": "Histogram reference measurement column label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Reference value'"
+            }
+          ],
+          "default": "'Reference value'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "resolveSource",
           "type": "((source: string) => readonly Readonly<Record<string, ChartValue>>[] | undefined) | undefined",
           "complexType": {
@@ -9549,7 +9957,7 @@
           "mutable": false,
           "attr": "share-label",
           "reflectToAttr": false,
-          "docs": "Donut share column label. Defaults to Share.",
+          "docs": "Share label for donut, funnel and Sankey. Defaults to Share.",
           "docsTags": [
             {
               "name": "default",
@@ -9605,6 +10013,35 @@
           "setter": false
         },
         {
+          "name": "sourceLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "source-label",
+          "reflectToAttr": false,
+          "docs": "Sankey source column label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Source'"
+            }
+          ],
+          "default": "'Source'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "stacked",
           "type": "boolean",
           "complexType": {
@@ -9626,6 +10063,35 @@
           "values": [
             {
               "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "targetLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "target-label",
+          "reflectToAttr": false,
+          "docs": "Sankey destination column label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Target'"
+            }
+          ],
+          "default": "'Target'",
+          "values": [
+            {
+              "type": "string"
             }
           ],
           "optional": false,
@@ -9664,10 +10130,10 @@
         },
         {
           "name": "type",
-          "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\"",
+          "type": "\"area\" | \"bar\" | \"combo\" | \"donut\" | \"funnel\" | \"histogram\" | \"line\" | \"radar\" | \"sankey\" | \"scatter\"",
           "complexType": {
             "original": "ChartType",
-            "resolved": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\"",
+            "resolved": "\"area\" | \"bar\" | \"combo\" | \"donut\" | \"funnel\" | \"histogram\" | \"line\" | \"radar\" | \"sankey\" | \"scatter\"",
             "references": {
               "ChartType": {
                 "location": "import",
@@ -9696,11 +10162,31 @@
               "type": "string"
             },
             {
+              "value": "combo",
+              "type": "string"
+            },
+            {
               "value": "donut",
               "type": "string"
             },
             {
+              "value": "funnel",
+              "type": "string"
+            },
+            {
+              "value": "histogram",
+              "type": "string"
+            },
+            {
               "value": "line",
+              "type": "string"
+            },
+            {
+              "value": "radar",
+              "type": "string"
+            },
+            {
+              "value": "sankey",
               "type": "string"
             },
             {
@@ -9710,6 +10196,35 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "value-label",
+          "reflectToAttr": false,
+          "docs": "Sankey flow volume column label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Value'"
+            }
+          ],
+          "default": "'Value'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -61264,7 +61779,7 @@
       "path": "src/components/ki-tooltip/ki-tooltip.position.ts"
     },
     "src/components/ki-chart/chart-types.ts::ChartType": {
-      "declaration": "\"area\" | \"line\" | \"bar\" | \"scatter\" | \"donut\"",
+      "declaration": "\"area\" | \"line\" | \"bar\" | \"scatter\" | \"donut\" | \"funnel\" | \"histogram\" | \"combo\" | \"radar\" | \"sankey\"",
       "docstring": "",
       "path": "src/components/ki-chart/chart-types.ts"
     },
@@ -61280,6 +61795,31 @@
     },
     "src/components/ki-chart/chart-types.ts::ChartField": {
       "declaration": "export interface ChartField {\n  field: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartLine": {
+      "declaration": "export interface ChartLine extends ChartField {\n  label: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartDomain": {
+      "declaration": "export type ChartDomain = readonly [number, number];",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartMarker": {
+      "declaration": "export interface ChartMarker {\n  label: string;\n  value: number;\n}",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartSankeyNode": {
+      "declaration": "export interface ChartSankeyNode {\n  id: string;\n  label: string;\n  column: number;\n}",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartSankeyLink": {
+      "declaration": "export interface ChartSankeyLink {\n  source: string;\n  target: string;\n  value: number;\n}",
       "docstring": "",
       "path": "src/components/ki-chart/chart-types.ts"
     },

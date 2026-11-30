@@ -1,6 +1,22 @@
 {
   "component": {
     "attributes": {
+      "bin-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive histogram interval width. Takes precedence over bins.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "bins": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Histogram bin count when bin-width is omitted. Defaults to 10.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
       "center-label": {
         "default": null,
         "deprecatedSince": null,
@@ -17,12 +33,36 @@
         "required": false,
         "type": "string"
       },
+      "conversion-label": {
+        "default": "'Continue'",
+        "deprecatedSince": null,
+        "description": "Funnel conversion label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "count-label": {
+        "default": "'Count'",
+        "deprecatedSince": null,
+        "description": "Histogram count column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "description": {
         "default": null,
         "deprecatedSince": null,
         "description": "Finding the chart communicates.",
         "replacement": null,
         "required": true,
+        "type": "string"
+      },
+      "drop-off-label": {
+        "default": "'Drop-off'",
+        "deprecatedSince": null,
+        "description": "Funnel drop-off label.",
+        "replacement": null,
+        "required": false,
         "type": "string"
       },
       "empty-label": {
@@ -60,7 +100,7 @@
       "highlight": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Bar category to emphasize in a single series.",
+        "description": "Bar or funnel category to emphasize, or Sankey node ID or name.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -80,6 +120,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "max": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive upper endpoint of the radar scale. Defaults to 100.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
       },
       "missing-value-label": {
         "default": "'—'",
@@ -105,10 +153,34 @@
         "required": false,
         "type": "string"
       },
+      "range-label": {
+        "default": "'Range'",
+        "deprecatedSince": null,
+        "description": "Histogram range column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "reference-label": {
+        "default": "'Reference value'",
+        "deprecatedSince": null,
+        "description": "Histogram reference measurement column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "share-label": {
         "default": "'Share'",
         "deprecatedSince": null,
-        "description": "Donut share column label. Defaults to Share.",
+        "description": "Share label for donut, funnel and Sankey. Defaults to Share.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "source-label": {
+        "default": "'Source'",
+        "deprecatedSince": null,
+        "description": "Sankey source column label.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -120,6 +192,14 @@
         "replacement": null,
         "required": false,
         "type": "boolean"
+      },
+      "target-label": {
+        "default": "'Target'",
+        "deprecatedSince": null,
+        "description": "Sankey destination column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "total-label": {
         "default": "'Total'",
@@ -135,7 +215,15 @@
         "description": "Plot form.",
         "replacement": null,
         "required": true,
-        "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+        "type": "\"area\" | \"bar\" | \"combo\" | \"donut\" | \"funnel\" | \"histogram\" | \"line\" | \"radar\" | \"sankey\" | \"scatter\""
+      },
+      "value-label": {
+        "default": "'Value'",
+        "deprecatedSince": null,
+        "description": "Sankey flow volume column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "view-data-label": {
         "default": "'View data'",
@@ -739,6 +827,22 @@
       }
     },
     "properties": {
+      "binWidth": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive histogram interval width. Takes precedence over bins.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "bins": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Histogram bin count when bin-width is omitted. Defaults to 10.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
       "centerLabel": {
         "default": null,
         "deprecatedSince": null,
@@ -763,6 +867,22 @@
         "required": false,
         "type": "ChartField | undefined"
       },
+      "conversionLabel": {
+        "default": "'Continue'",
+        "deprecatedSince": null,
+        "description": "Funnel conversion label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "countLabel": {
+        "default": "'Count'",
+        "deprecatedSince": null,
+        "description": "Histogram count column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "data": {
         "default": null,
         "deprecatedSince": null,
@@ -777,6 +897,22 @@
         "description": "Finding the chart communicates.",
         "replacement": null,
         "required": true,
+        "type": "string"
+      },
+      "domain": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fixed, increasing histogram endpoints. Values outside are excluded.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly [number, number] | undefined"
+      },
+      "dropOffLabel": {
+        "default": "'Drop-off'",
+        "deprecatedSince": null,
+        "description": "Funnel drop-off label.",
+        "replacement": null,
+        "required": false,
         "type": "string"
       },
       "emptyLabel": {
@@ -814,7 +950,7 @@
       "highlight": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Bar category to emphasize in a single series.",
+        "description": "Bar or funnel category to emphasize, or Sankey node ID or name.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -843,6 +979,38 @@
         "required": false,
         "type": "string"
       },
+      "line": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Combo overlay field and label. It inherits the bar measure’s unit and format.",
+        "replacement": null,
+        "required": false,
+        "type": "ChartLine | undefined"
+      },
+      "links": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive Sankey flows between IDs in increasing column order.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly ChartSankeyLink[] | undefined"
+      },
+      "markers": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Histogram reference values with short labels.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly ChartMarker[] | undefined"
+      },
+      "max": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Positive upper endpoint of the radar scale. Defaults to 100.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
       "missingValueLabel": {
         "default": "'—'",
         "deprecatedSince": null,
@@ -850,6 +1018,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "nodes": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Sankey nodes with unique IDs, names and zero-based columns.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly ChartSankeyNode[] | undefined"
       },
       "orientation": {
         "default": "'vertical'",
@@ -867,6 +1043,22 @@
         "required": false,
         "type": "string"
       },
+      "rangeLabel": {
+        "default": "'Range'",
+        "deprecatedSince": null,
+        "description": "Histogram range column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "referenceLabel": {
+        "default": "'Reference value'",
+        "deprecatedSince": null,
+        "description": "Histogram reference measurement column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "resolveSource": {
         "default": null,
         "deprecatedSince": null,
@@ -878,7 +1070,7 @@
       "shareLabel": {
         "default": "'Share'",
         "deprecatedSince": null,
-        "description": "Donut share column label. Defaults to Share.",
+        "description": "Share label for donut, funnel and Sankey. Defaults to Share.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -891,6 +1083,14 @@
         "required": false,
         "type": "ChartField | undefined"
       },
+      "sourceLabel": {
+        "default": "'Source'",
+        "deprecatedSince": null,
+        "description": "Sankey source column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "stacked": {
         "default": "false",
         "deprecatedSince": null,
@@ -898,6 +1098,14 @@
         "replacement": null,
         "required": false,
         "type": "boolean"
+      },
+      "targetLabel": {
+        "default": "'Target'",
+        "deprecatedSince": null,
+        "description": "Sankey destination column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "totalLabel": {
         "default": "'Total'",
@@ -913,7 +1121,15 @@
         "description": "Plot form.",
         "replacement": null,
         "required": true,
-        "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+        "type": "\"area\" | \"bar\" | \"combo\" | \"donut\" | \"funnel\" | \"histogram\" | \"line\" | \"radar\" | \"sankey\" | \"scatter\""
+      },
+      "valueLabel": {
+        "default": "'Value'",
+        "deprecatedSince": null,
+        "description": "Sankey flow volume column label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "viewDataLabel": {
         "default": "'View data'",

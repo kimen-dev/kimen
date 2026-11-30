@@ -73,3 +73,42 @@ it('S14 returns a static chart image for a plain MCP client', async () => {
     await server.close();
   }
 });
+
+it('renders inline Sankey nodes and flows as a static chart image', async () => {
+  const server = await connect();
+  try {
+    const result = await server.client.callTool({
+      name: 'kimen_render_spec',
+      arguments: {
+        spec: {
+          version: 1,
+          root: {
+            component: 'ki-chart',
+            props: {
+              type: 'sankey',
+              heading: 'Request outcomes',
+              description: 'Every request was resolved.',
+              nodes: [
+                { id: 'a', label: 'Intake', column: 0 },
+                { id: 'b', label: 'Resolved', column: 1 },
+              ],
+              links: [{ source: 'a', target: 'b', value: 100 }],
+            },
+          },
+        },
+      },
+    });
+    expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+    const blocks = result.content as { type: string; mimeType?: string; data?: string }[];
+    const svg = Buffer.from(
+      blocks.find(({ type }) => type === 'image')?.data ?? '',
+      'base64',
+    ).toString();
+    expect(svg).toContain('class="flow"');
+    expect(svg).toContain('Intake 100');
+    expect(svg).toContain('Resolved 100');
+    expect(svg).not.toMatch(/NaN|Infinity|<script/);
+  } finally {
+    await server.close();
+  }
+});

@@ -73,19 +73,19 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type ChartPlotProfile = ChartPropKind | 'string' | 'boolean' | 'orientation';"
+          "signature": "export type ChartPlotProfile = ChartPropKind | 'string' | 'boolean' | 'orientation' | 'bin-count' | 'positive-number';"
         },
         "ChartPropKind": {
           "kinds": [
             "type"
           ],
-          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'sparkline-values';"
+          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'chart-quantity' | 'chart-line' | 'chart-domain' | 'chart-markers' | 'chart-nodes' | 'chart-links' | 'sparkline-values';"
         },
         "ChartPropShape": {
           "kinds": [
             "type"
           ],
-          "signature": "export type ChartPropShape = {\n    type: 'string';\n    enum?: readonly string[];\n    pattern?: string;\n} | {\n    type: 'number' | 'integer';\n    minimum?: number;\n    maximum?: number;\n} | {\n    type: 'boolean' | 'null';\n} | {\n    type: 'array';\n    items: ChartPropShape;\n    minItems?: number;\n} | {\n    type: 'object';\n    properties: Record<string, ChartPropShape>;\n    required: readonly string[];\n    additionalProperties: false | ChartPropShape;\n} | {\n    anyOf: readonly ChartPropShape[];\n};"
+          "signature": "export type ChartPropShape = {\n    type: 'string';\n    enum?: readonly string[];\n    pattern?: string;\n} | {\n    type: 'number' | 'integer';\n    minimum?: number;\n    maximum?: number;\n    exclusiveMinimum?: number;\n} | {\n    type: 'boolean' | 'null';\n} | {\n    type: 'array';\n    items: ChartPropShape;\n    minItems?: number;\n    maxItems?: number;\n} | {\n    type: 'object';\n    properties: Record<string, ChartPropShape>;\n    required: readonly string[];\n    additionalProperties: false | ChartPropShape;\n} | {\n    anyOf: readonly ChartPropShape[];\n};"
         },
         "DEFAULT_LIVE_BATCH_BUDGETS": {
           "kinds": [

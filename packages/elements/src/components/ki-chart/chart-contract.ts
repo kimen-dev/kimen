@@ -25,7 +25,44 @@ export const chartContracts = {
     required: { data: 'chart-data', x: 'chart-category', y: 'chart-measure' },
     optional: { 'center-label': 'string' },
   },
+  funnel: {
+    required: { data: 'chart-data', x: 'chart-category', y: 'chart-measure' },
+    optional: { highlight: 'string' },
+  },
+  histogram: {
+    required: { data: 'chart-data', x: 'chart-quantity' },
+    optional: {
+      bins: 'bin-count',
+      'bin-width': 'positive-number',
+      domain: 'chart-domain',
+      markers: 'chart-markers',
+    },
+  },
+  combo: {
+    required: {
+      data: 'chart-data',
+      x: 'chart-category',
+      y: 'chart-measure',
+      line: 'chart-line',
+    },
+    optional: { color: 'chart-field', stacked: 'boolean' },
+  },
+  radar: {
+    required: {
+      data: 'chart-data',
+      x: 'chart-category',
+      y: 'chart-quantity',
+      color: 'chart-field',
+    },
+    optional: { max: 'positive-number' },
+  },
+  sankey: {
+    required: { nodes: 'chart-nodes', links: 'chart-links' },
+    optional: { highlight: 'string' },
+  },
 } as const;
+
+export const chartLimits = { bins: 100, markers: 8, nodes: 64, links: 200 } as const;
 
 export const chartOrientations = ['vertical', 'horizontal'] as const;
 

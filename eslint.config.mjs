@@ -87,7 +87,7 @@ export default tseslint.config(
           enforceBuildableLibDependency: true,
           // The standalone server bundles the same DOM-free chart geometry.
           allow: [
-            '^\\.\\./\\.\\./elements/src/components/ki-chart/chart-(data|donut|plot|svg|types)\\.js$',
+            '^\\.\\./\\.\\./elements/src/components/ki-chart/chart-(data|donut|model|plot|svg|types)\\.js$',
           ],
           depConstraints: [
             {

@@ -319,6 +319,11 @@ export function deriveCatalog(
             'chart-measure',
             'chart-scale-measure',
             'chart-field',
+            'chart-domain',
+            'chart-line',
+            'chart-links',
+            'chart-markers',
+            'chart-nodes',
             'sparkline-values',
           ].includes(member.catalogStructured)
         ) {

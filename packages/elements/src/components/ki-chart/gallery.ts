@@ -1,6 +1,6 @@
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import type { VisualGallery } from '../../../browser-tests/visual/galleries';
-import { chartExamples, chartExampleType } from './chart-example';
+import { advancedCharts, chartExamples, chartExampleType } from './chart-example';
 
 const states = [
   ['single', 'Runs per day', 'Thursday saw the most runs.'],
@@ -32,3 +32,23 @@ export default {
     await settleFrames(3);
   },
 } satisfies VisualGallery;
+
+export const advancedGallery: VisualGallery = {
+  html: `<div lang="en-US" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ki-space-md)">
+    ${Object.entries(advancedCharts)
+      .map(
+        ([type, { heading, description }]) =>
+          `<ki-chart type="${type}" heading="${heading}" description="${description}"></ki-chart>`,
+      )
+      .join('')}
+  </div>`,
+  width: 1200,
+  minHeight: 700,
+  async prepare(wrapper) {
+    for (const [type, props] of Object.entries(advancedCharts)) {
+      const chart = wrapper.querySelector(`ki-chart[type="${type}"]`);
+      if (chart) Object.assign(chart, props);
+    }
+    await settleFrames(3);
+  },
+};

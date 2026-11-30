@@ -7,7 +7,6 @@ export type ChartData =
   | { rows: readonly ChartDatum[]; source?: never }
   | { source: string; rows?: never };
 export type ChartAggregate = 'sum' | 'mean' | 'count' | 'min' | 'max';
-export type ChartFieldType = 'nominal' | 'ordinal' | 'quantitative' | 'temporal';
 
 interface ChartNumberFormatOptions {
   notation?: 'standard' | 'compact';
@@ -58,6 +57,29 @@ type ScaleMeasureChannel = MeasureChannel & { zero?: boolean };
 
 export type ChartChannel = CategoryChannel | DateChannel | ScaleMeasureChannel;
 export type ChartOrientation = (typeof chartOrientations)[number];
+export interface ChartLine extends ChartField {
+  label: string;
+}
+
+export type ChartDomain = readonly [number, number];
+
+export interface ChartMarker {
+  label: string;
+  value: number;
+}
+
+export interface ChartSankeyNode {
+  id: string;
+  label: string;
+  column: number;
+}
+
+export interface ChartSankeyLink {
+  source: string;
+  target: string;
+  value: number;
+}
+
 export type ChartSourceResolver = (source: string) => readonly ChartDatum[] | undefined;
 
 interface ChartProfiles {
@@ -67,6 +89,14 @@ interface ChartProfiles {
   'chart-measure': MeasureChannel;
   'chart-scale-measure': ScaleMeasureChannel;
   'chart-field': ChartField;
+  'chart-quantity': NumberChannel;
+  'chart-line': ChartLine;
+  'chart-domain': ChartDomain;
+  'chart-markers': readonly ChartMarker[];
+  'chart-nodes': readonly ChartSankeyNode[];
+  'chart-links': readonly ChartSankeyLink[];
+  'bin-count': number;
+  'positive-number': number;
   orientation: ChartOrientation;
   boolean: boolean;
   string: string;
