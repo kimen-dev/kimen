@@ -15,6 +15,7 @@ const fixture = document.createElement('main');
 const media = commands as unknown as {
   emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
   emulateContrast: (mode: 'more' | null) => Promise<boolean>;
+  emulateForcedColors: (mode: 'active' | null) => Promise<void>;
 };
 const nativeLinkCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -431,7 +432,29 @@ it.for([
     expect(focused.underline).toBe('underline');
     native.focus();
     expect(linkPaint(native)).toEqual(focused);
+
+    await media.emulateForcedColors('active');
+    if (server.browser === 'chromium') {
+      await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
+    }
+    if (matchMedia('(forced-colors: active)').matches) {
+      const themed = fixture.querySelector<HTMLElement>('[data-ki-theme]');
+      // Reveal the stylesheet's color choice rather than the UA's automatic
+      // LinkText substitution, which would mask a specificity regression.
+      themed?.style.setProperty('forced-color-adjust', 'none');
+      const linkText = document.createElement('span');
+      linkText.style.color = 'LinkText';
+      themed?.append(linkText);
+      const systemInk = getComputedStyle(linkText).color;
+      fixture.querySelector('input')?.focus();
+      await page.getByRole('link', { name: 'Attribute link' }).hover();
+      const forcedHover = linkPaint(internal);
+      expect(forcedHover.color).toBe(systemInk);
+      await page.getByRole('link', { name: 'Native link' }).hover();
+      expect(linkPaint(native)).toEqual(forcedHover);
+    }
   } finally {
+    await media.emulateForcedColors(null);
     await media.emulateReducedMotion(null);
   }
 });

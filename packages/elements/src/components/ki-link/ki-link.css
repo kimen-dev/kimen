@@ -26,7 +26,7 @@ a[href],
 }
 
 a:focus-visible,
-:host(:has(> a:focus-visible)) ::slotted(a[href]:focus-visible) {
+::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -43,7 +43,7 @@ a:focus-visible,
 
 @media (hover: hover) {
   a[href]:where(:hover),
-  :host(:has(> a:hover)) ::slotted(a[href]:hover) {
+  ::slotted(a[href]:where(:hover)) {
     color: var(--_ki-link-hover-fg, var(--_ki-link-fg));
     text-decoration-thickness: var(--ki-link-underline-thickness-hover);
   }
@@ -91,7 +91,7 @@ slot[name="end"]::slotted(ki-icon) {
   }
 
   a:focus-visible,
-  :host(:has(> a:focus-visible)) ::slotted(a[href]:focus-visible) {
+  ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
   }
 }
