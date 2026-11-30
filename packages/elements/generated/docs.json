@@ -4770,12 +4770,16 @@
       ],
       "states": [],
       "dependents": [
+        "ki-chart",
         "ki-confirmation",
         "ki-conversation",
         "ki-pagination"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-chart": [
+          "ki-button"
+        ],
         "ki-confirmation": [
           "ki-button"
         ],
@@ -8956,6 +8960,1181 @@
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-chart/ki-chart.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-chart",
+      "docs": "Displays data in a responsive SVG with keyboard inspection and a data table.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Compare categories, show a trend, relate two measures or show parts of a whole."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For a single statistic or measures requiring different y scales."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-select"
+        },
+        {
+          "name": "part",
+          "text": "card - Chart surface and outline."
+        },
+        {
+          "name": "part",
+          "text": "heading - Chart title."
+        },
+        {
+          "name": "part",
+          "text": "description - Finding described by the chart author."
+        },
+        {
+          "name": "part",
+          "text": "legend - Series or donut legend."
+        },
+        {
+          "name": "part",
+          "text": "plot - Focusable plot surface."
+        },
+        {
+          "name": "part",
+          "text": "tooltip - Popup with the active values."
+        },
+        {
+          "name": "part",
+          "text": "table - Accessible table of chart values."
+        }
+      ],
+      "usage": {
+        "examples": "# Chart examples\n\nUse a bar to compare categories, a line for change over time, an area for one\nseries whose volume matters, scatter to relate two measures and a donut for\nparts of one total. Give the chart a heading and state the finding in the\ndescription.\n\n```html\n<ki-chart id=\"runs\" type=\"bar\" heading=\"Agent runs per day\"\n  description=\"Thursday had the most runs.\" highlight=\"Thu\"></ki-chart>\n<script type=\"module\">\n  const chart = document.querySelector('#runs');\n  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };\n  chart.x = { field: 'day', type: 'ordinal' };\n  chart.y = { field: 'runs', type: 'quantitative' };\n  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));\n</script>\n```\n\nWith a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and\nassign `chart.resolveSource = (name) => datasets.get(name)`. The callback\nreturns rows synchronously. Replace the callback or the data to refresh.\n\nFor groups, provide `color: { field: 'team' }`. Use `stacked` for totals and\n`orientation=\"horizontal\"` for long category labels. Set `y.aggregate` to\n`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In\nscatter, an aggregate on quantitative x combines x values for the same y\nand series. Supply `y.zero = false` for a tighter line or scatter scale.\n\nScatter expects two quantitative channels. It supports a `size` field for\ndot area and a `label` field for the item name. Use up to three series.\nDonut expects a category and a positive measure. Values beyond five parts\nare combined with the localized Other category. Set `center-label` to\ncaption the computed total. The legend shows each slice's value and share.\n\nUse the document language to localize numbers and dates. Channels accept a\nclosed subset of the options from `ki-format-number` and `ki-format-date`.\nUse `title` in a channel to set its visible label. Read exact values with\nView data. Arrow keys, Home and End inspect the plot, Escape dismisses the\ntooltip, and Enter activates the current datum. When a band spans several\nseries, activation returns its first series and inspection shows every value\nin the band.\n\nGold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value\nis available in the table.\n\nStrict tool schemas use JSON text for inline rows. Named sources and channel\nobjects retain their declared fields. Normalize null option placeholders\nbefore validating a strict emission.\n"
+      },
+      "props": [
+        {
+          "name": "centerLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "center-label",
+          "reflectToAttr": false,
+          "docs": "Optional caption underneath the donut total.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "chartRoleLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "chart-role-label",
+          "reflectToAttr": false,
+          "docs": "Accessible description of the group role. Defaults to chart.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'chart'"
+            }
+          ],
+          "default": "'chart'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "color",
+          "type": "ChartField | undefined",
+          "complexType": {
+            "original": "ChartField",
+            "resolved": "ChartField | undefined",
+            "references": {
+              "ChartField": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartField",
+                "referenceLocation": "ChartField"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Field that identifies the series. Omit for a single series.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-field"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "data",
+          "type": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }",
+          "complexType": {
+            "original": "ChartData",
+            "resolved": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }",
+            "references": {
+              "ChartData": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartData",
+                "referenceLocation": "ChartData"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Inline rows or the name of a dataset supplied by the host.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "catalogStructured",
+              "text": "chart-data"
+            }
+          ],
+          "values": [
+            {
+              "type": "undefined"
+            },
+            {
+              "type": "{ rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; }"
+            },
+            {
+              "type": "{ source: string; rows?: never; }"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": false,
+          "docs": "Finding the chart communicates.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "empty-label",
+          "reflectToAttr": false,
+          "docs": "Message when no rows can be plotted. Defaults to No data to display.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No data to display'"
+            }
+          ],
+          "default": "'No data to display'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Name of the chart.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Heading level in the surrounding document. Defaults to 3.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "3"
+            }
+          ],
+          "default": "3",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "hideDataLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "hide-data-label",
+          "reflectToAttr": false,
+          "docs": "Open data action label. Defaults to Hide data.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Hide data'"
+            }
+          ],
+          "default": "'Hide data'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "highlight",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "highlight",
+          "reflectToAttr": false,
+          "docs": "Bar category to emphasize in a single series.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "keyboardLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "keyboard-label",
+          "reflectToAttr": false,
+          "docs": "Screen reader instructions for value inspection.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Use the arrow keys to inspect values. Press Enter to select a value.'"
+            }
+          ],
+          "default": "'Use the arrow keys to inspect values. Press Enter to select a value.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "ChartField | undefined",
+          "complexType": {
+            "original": "ChartField",
+            "resolved": "ChartField | undefined",
+            "references": {
+              "ChartField": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartField",
+                "referenceLocation": "ChartField"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Scatter field for the item name in the tooltip and table.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-field"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "legend-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the legend. Defaults to Legend.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Legend'"
+            }
+          ],
+          "default": "'Legend'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "complexType": {
+            "original": "ChartOrientation",
+            "resolved": "\"horizontal\" | \"vertical\"",
+            "references": {
+              "ChartOrientation": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartOrientation",
+                "referenceLocation": "ChartOrientation"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "orientation",
+          "reflectToAttr": false,
+          "docs": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'vertical'"
+            }
+          ],
+          "default": "'vertical'",
+          "values": [
+            {
+              "value": "horizontal",
+              "type": "string"
+            },
+            {
+              "value": "vertical",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "otherLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "other-label",
+          "reflectToAttr": false,
+          "docs": "Label for combined categories. Defaults to Other.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Other'"
+            }
+          ],
+          "default": "'Other'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "resolveSource",
+          "type": "((source: string) => readonly Readonly<Record<string, ChartValue>>[] | undefined) | undefined",
+          "complexType": {
+            "original": "ChartSourceResolver",
+            "resolved": "((source: string) => readonly Readonly<Record<string, ChartValue>>[] | undefined) | undefined",
+            "references": {
+              "ChartSourceResolver": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartSourceResolver",
+                "referenceLocation": "ChartSourceResolver"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Trusted host callback for named data. Replace the callback or data to refresh the dataset.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((source: string) => readonly Readonly<Record<string, ChartValue>>[]"
+            },
+            {
+              "type": "undefined)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "shareLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "share-label",
+          "reflectToAttr": false,
+          "docs": "Donut share column label. Defaults to Share.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Share'"
+            }
+          ],
+          "default": "'Share'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "size",
+          "type": "ChartField | undefined",
+          "complexType": {
+            "original": "ChartField",
+            "resolved": "ChartField | undefined",
+            "references": {
+              "ChartField": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartField",
+                "referenceLocation": "ChartField"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Scatter field for dot area. Omit for fixed-size dots.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-field"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stacked",
+          "reflectToAttr": false,
+          "docs": "Stack bar segments within a category. Defaults to false.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "totalLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "total-label",
+          "reflectToAttr": false,
+          "docs": "Combined stack value label. Defaults to Total.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Total'"
+            }
+          ],
+          "default": "'Total'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "type",
+          "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\"",
+          "complexType": {
+            "original": "ChartType",
+            "resolved": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\"",
+            "references": {
+              "ChartType": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartType",
+                "referenceLocation": "ChartType"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "type",
+          "reflectToAttr": false,
+          "docs": "Plot form.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "value": "area",
+              "type": "string"
+            },
+            {
+              "value": "bar",
+              "type": "string"
+            },
+            {
+              "value": "donut",
+              "type": "string"
+            },
+            {
+              "value": "line",
+              "type": "string"
+            },
+            {
+              "value": "scatter",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "viewDataLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "view-data-label",
+          "reflectToAttr": false,
+          "docs": "Disclosed data action label. Defaults to View data.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'View data'"
+            }
+          ],
+          "default": "'View data'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "x",
+          "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\" | \"ordinal\"; format?: never; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; } | undefined",
+          "complexType": {
+            "original": "ChartChannel",
+            "resolved": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\" | \"ordinal\"; format?: never; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; } | undefined",
+            "references": {
+              "ChartChannel": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartChannel",
+                "referenceLocation": "ChartChannel"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Category, time or numeric position channel.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "catalogStructured",
+              "text": "chart-channel"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\""
+            },
+            {
+              "type": "\"ordinal\"; format?: never; }"
+            },
+            {
+              "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; }"
+            },
+            {
+              "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; }"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "y",
+          "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\" | \"ordinal\"; format?: never; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; } | undefined",
+          "complexType": {
+            "original": "ChartChannel",
+            "resolved": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\" | \"ordinal\"; format?: never; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; } | undefined",
+            "references": {
+              "ChartChannel": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartChannel",
+                "referenceLocation": "ChartChannel"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Measure channel. Use the same unit across every series.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "catalogStructured",
+              "text": "chart-measure"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\""
+            },
+            {
+              "type": "\"ordinal\"; format?: never; }"
+            },
+            {
+              "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; }"
+            },
+            {
+              "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; }"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-select",
+          "detail": "{ datum: Readonly<Record<string, ChartValue>>; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ datum: ChartDatum }",
+            "resolved": "{ datum: Readonly<Record<string, ChartValue>>; }",
+            "references": {
+              "ChartDatum": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartDatum",
+                "referenceLocation": "ChartDatum"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Picks a datum using the mouse or Enter.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "card",
+          "docs": "Chart surface and outline."
+        },
+        {
+          "name": "description",
+          "docs": "Finding described by the chart author."
+        },
+        {
+          "name": "heading",
+          "docs": "Chart title."
+        },
+        {
+          "name": "legend",
+          "docs": "Series or donut legend."
+        },
+        {
+          "name": "plot",
+          "docs": "Focusable plot surface."
+        },
+        {
+          "name": "table",
+          "docs": "Accessible table of chart values."
+        },
+        {
+          "name": "tooltip",
+          "docs": "Popup with the active values."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-button"
+      ],
+      "dependencyGraph": {
+        "ki-chart": [
+          "ki-button"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-chart-area-opacity",
+          "description": "Area fill opacity.",
+          "default": "var(--ki-data-graphic-area-opacity)"
+        },
+        {
+          "name": "--ki-chart-axis",
+          "description": "Baseline ink.",
+          "default": "var(--ki-outline-med-em)"
+        },
+        {
+          "name": "--ki-chart-bg",
+          "description": "Chart surface.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-chart-border-color",
+          "description": "Chart hairline.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-chart-border-width",
+          "description": "Chart edge width.",
+          "default": "var(--ki-data-graphic-hairline)"
+        },
+        {
+          "name": "--ki-chart-description-gap",
+          "description": "Chart description gap.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-chart-dim-opacity",
+          "description": "Inactive mark opacity.",
+          "default": "var(--ki-data-graphic-dim-opacity)"
+        },
+        {
+          "name": "--ki-chart-dot-size",
+          "description": "Scatter mark size.",
+          "default": "var(--ki-data-graphic-dot)"
+        },
+        {
+          "name": "--ki-chart-fg",
+          "description": "Chart heading ink.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-chart-gap",
+          "description": "Chart gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-chart-grid",
+          "description": "Grid ink.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-chart-label",
+          "description": "Label ink.",
+          "default": "var(--ki-text-med-em)"
+        },
+        {
+          "name": "--ki-chart-label-gap",
+          "description": "Chart label gap.",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-chart-line-width",
+          "description": "Line and ring width.",
+          "default": "var(--ki-data-graphic-stroke)"
+        },
+        {
+          "name": "--ki-chart-padding",
+          "description": "Card inset.",
+          "default": "var(--ki-space-5xl)"
+        },
+        {
+          "name": "--ki-chart-radius",
+          "description": "Chart corner.",
+          "default": "var(--ki-radius-component-xl)"
+        },
+        {
+          "name": "--ki-chart-section-gap",
+          "description": "Chart section gap.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-chart-swatch-radius",
+          "description": "Swatch corner.",
+          "default": "var(--ki-data-graphic-swatch-radius)"
+        },
+        {
+          "name": "--ki-chart-tooltip-width",
+          "description": "Tooltip width.",
+          "default": "var(--ki-tooltip-max-inline-size)"
+        },
+        {
+          "name": "--ki-elevation-e3",
+          "description": "Elevation e3 shadow for floating surfaces such as menus.",
+          "default": "0 2px 6px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 12px 28px 0 light-dark(rgba(24,22,19,0.09),transparent),0 10px 24px 0 light-dark(transparent,rgba(0,0,0,0.45))",
+          "material3Default": "0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-surface-tooltip-inverse",
+          "description": "Opaque background for an inverse tooltip. Pair with ki.text.tooltip-inverse.",
+          "default": "light-dark(var(--ki-color-gray-900),var(--ki-color-gray-100))",
+          "material3Default": "var(--ki-color-gray-900)"
+        },
+        {
+          "name": "--ki-table-bg",
+          "description": "Table frame and caption surface.",
+          "default": "var(--ki-surface-s0)"
+        },
+        {
+          "name": "--ki-table-border",
+          "description": "Frame and row dividers.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-table-border-width",
+          "description": "Frame and row divider stroke.",
+          "default": "var(--ki-layout-rule-width)"
+        },
+        {
+          "name": "--ki-table-cell-padding-inline",
+          "description": "Horizontal space inside cells.",
+          "default": "var(--ki-layout-spacing-xl)"
+        },
+        {
+          "name": "--ki-table-fg",
+          "description": "Primary record and caption ink.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-table-header-bg",
+          "description": "Column header surface, including when sticky.",
+          "default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-table-header-fg",
+          "description": "Column header ink.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-table-row-height-compact",
+          "description": "Compact data row height.",
+          "default": "var(--ki-layout-spacing-12xl)"
+        },
+        {
+          "name": "--ki-text-tooltip-inverse",
+          "description": "Content ink on the inverse tooltip surface.",
+          "default": "light-dark(var(--ki-color-gray-50),var(--ki-color-gray-950))",
+          "material3Default": "var(--ki-color-gray-50)"
+        },
+        {
+          "name": "--ki-tooltip-font-size",
+          "description": "Font size (13px).",
+          "default": "var(--ki-typography-size-caption-2)",
+          "material3Default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-tooltip-line-height",
+          "description": "Line height (20px).",
+          "default": "var(--ki-font-line-height-para)",
+          "material3Default": "var(--ki-font-line-height-caption-2)"
+        },
+        {
+          "name": "--ki-tooltip-padding-block",
+          "description": "Block padding (12px).",
+          "default": "var(--ki-space-sm)",
+          "material3Default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-tooltip-padding-inline",
+          "description": "Inline padding (12px).",
+          "default": "var(--ki-space-lg)",
+          "material3Default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-tooltip-radius",
+          "description": "Radius (16px).",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-component-xs)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-para",
+          "description": "semantic dimension for typography line height para.",
+          "default": "var(--ki-font-line-height-para)"
+        },
+        {
+          "name": "--ki-typography-line-height-title-1",
+          "description": "semantic dimension for typography line height title 1.",
+          "default": "var(--ki-font-line-height-title-1)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-1",
+          "description": "semantic dimension for typography size caption 1.",
+          "default": "var(--ki-font-size-caption-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-size-heading-1",
+          "description": "semantic dimension for typography size heading 1.",
+          "default": "var(--ki-font-size-heading-1)"
+        },
+        {
+          "name": "--ki-typography-size-title-1",
+          "description": "semantic dimension for typography size title 1.",
+          "default": "var(--ki-font-size-title-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
         }
       ]
     },
@@ -46482,6 +47661,316 @@
       ]
     },
     {
+      "filePath": "src/components/ki-sparkline/ki-sparkline.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-sparkline",
+      "docs": "Displays a small inline trend with a named endpoint.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Add recent shape to a statistic, table cell or short piece of text."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "When readers need exact values, selection or axes."
+        },
+        {
+          "name": "part",
+          "text": "image - SVG containing the trend."
+        }
+      ],
+      "usage": {
+        "examples": "# Sparkline examples\n\n```html\n<ki-stat label=\"Runs\" value=\"18\" delta=\"3\">\n  <ki-sparkline slot=\"chart\" values=\"5,8,7,9,13,15,18\" height=\"36\"\n    label=\"Runs, last seven days\" area></ki-sparkline>\n</ki-stat>\n```\n\nSet `width` for an inline cell or sentence. Omit it to fill the parent.\nAssign a number array or use a comma-separated attribute. Use a label that\nnames the metric and period. The guarded catalog also requires a heading\nand description so agents provide a subject and finding.\n"
+      },
+      "props": [
+        {
+          "name": "area",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "area",
+          "reflectToAttr": false,
+          "docs": "Fill below the trend line. Defaults to false.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": false,
+          "docs": "Finding to announce with an agent-generated trend.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Subject of an agent-generated trend. Used as the name when label is omitted.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "height",
+          "reflectToAttr": false,
+          "docs": "Height in pixels. Defaults to 28.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "1"
+            },
+            {
+              "name": "default",
+              "text": "28"
+            }
+          ],
+          "default": "28",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Name the trend and its period.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "tone",
+          "type": "\"neutral\" | \"primary\"",
+          "complexType": {
+            "original": "'primary' | 'neutral'",
+            "resolved": "\"neutral\" | \"primary\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "tone",
+          "reflectToAttr": true,
+          "docs": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'primary'"
+            }
+          ],
+          "default": "'primary'",
+          "values": [
+            {
+              "value": "neutral",
+              "type": "string"
+            },
+            {
+              "value": "primary",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "values",
+          "type": "readonly number[] | string",
+          "complexType": {
+            "original": "readonly number[] | string",
+            "resolved": "readonly number[] | string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "values",
+          "reflectToAttr": false,
+          "docs": "Finite observations, oldest first, as a number array or comma-separated attribute.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "sparkline-values"
+            },
+            {
+              "name": "attributeType",
+              "text": "string"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly number[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "width",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "width",
+          "reflectToAttr": true,
+          "docs": "Width in pixels. Omit to fill the available space.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "1"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "image",
+          "docs": "SVG containing the trend."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {},
+      "cssProperties": [
+        {
+          "name": "--ki-sparkline-area-opacity",
+          "description": "Area fill opacity.",
+          "default": "var(--ki-data-graphic-area-opacity)"
+        },
+        {
+          "name": "--ki-sparkline-line-width",
+          "description": "Trend stroke width.",
+          "default": "var(--ki-data-graphic-sparkline-stroke)"
+        },
+        {
+          "name": "--ki-sparkline-neutral-ink",
+          "description": "Neutral trend ink.",
+          "default": "var(--ki-chart-neutral)"
+        },
+        {
+          "name": "--ki-sparkline-primary-ink",
+          "description": "Primary trend ink.",
+          "default": "var(--ki-chart-1)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-spinner/ki-spinner.tsx",
       "encapsulation": "shadow",
       "tag": "ki-spinner",
@@ -59654,6 +61143,41 @@
       "declaration": "export type KiTooltipPlacement = 'top' | 'bottom' | 'start' | 'end';",
       "docstring": "",
       "path": "src/components/ki-tooltip/ki-tooltip.position.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartType": {
+      "declaration": "export type ChartType = 'bar' | 'line' | 'area' | 'scatter' | 'donut';",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartData": {
+      "declaration": "export type ChartData =\n  | { rows: readonly ChartDatum[]; source?: never }\n  | { source: string; rows?: never };",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartChannel": {
+      "declaration": "export type ChartChannel = ChartField & {\n  aggregate?: ChartAggregate;\n  zero?: boolean;\n  title?: string;\n} & (\n    | { type: 'quantitative'; format?: ChartNumberFormat }\n    | { type: 'temporal'; format?: ChartDateFormat }\n    | { type: 'nominal' | 'ordinal'; format?: never }\n  );",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartField": {
+      "declaration": "export interface ChartField {\n  field: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartSourceResolver": {
+      "declaration": "(source: string) => readonly ChartDatum[] | undefined",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartOrientation": {
+      "declaration": "export type ChartOrientation = 'vertical' | 'horizontal';",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartDatum": {
+      "declaration": "export type ChartDatum = Readonly<Record<string, ChartValue>>;",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
     },
     "src/components/ki-combobox/ki-combobox.options.ts::ComboboxFilter": {
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",

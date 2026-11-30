@@ -14,6 +14,7 @@ import { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
+import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -91,6 +92,7 @@ export { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
+export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -745,6 +747,134 @@ export namespace Components {
      * @whenNotToUse present a standalone card or a layout container outside a carousel.
      */
     interface KiCarouselItem {
+    }
+    /**
+     * Displays data in a responsive SVG with keyboard inspection and a data table.
+     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenNotToUse For a single statistic or measures requiring different y scales.
+     * @catalogAction ki-select
+     */
+    interface KiChart {
+        /**
+          * Optional caption underneath the donut total.
+         */
+        "centerLabel"?: string;
+        /**
+          * Accessible description of the group role. Defaults to chart.
+          * @default 'chart'
+         */
+        "chartRoleLabel": string;
+        /**
+          * Field that identifies the series. Omit for a single series.
+          * @catalogStructured chart-field
+         */
+        "color"?: ChartField;
+        /**
+          * Inline rows or the name of a dataset supplied by the host.
+          * @catalogRequired 
+          * @catalogStructured chart-data
+         */
+        "data"?: ChartData;
+        /**
+          * Finding the chart communicates.
+          * @catalogRequired
+         */
+        "description": string;
+        /**
+          * Message when no rows can be plotted. Defaults to No data to display.
+          * @default 'No data to display'
+         */
+        "emptyLabel": string;
+        /**
+          * Name of the chart.
+          * @catalogRequired
+         */
+        "heading": string;
+        /**
+          * Heading level in the surrounding document. Defaults to 3.
+          * @default 3
+         */
+        "headingLevel": number;
+        /**
+          * Open data action label. Defaults to Hide data.
+          * @default 'Hide data'
+         */
+        "hideDataLabel": string;
+        /**
+          * Bar category to emphasize in a single series.
+         */
+        "highlight"?: string;
+        /**
+          * Screen reader instructions for value inspection.
+          * @default 'Use the arrow keys to inspect values. Press Enter to select a value.'
+         */
+        "keyboardLabel": string;
+        /**
+          * Scatter field for the item name in the tooltip and table.
+          * @catalogStructured chart-field
+         */
+        "label"?: ChartField;
+        /**
+          * Accessible name of the legend. Defaults to Legend.
+          * @default 'Legend'
+         */
+        "legendLabel": string;
+        /**
+          * Bar direction. Use horizontal for long category labels. Defaults to vertical.
+          * @default 'vertical'
+         */
+        "orientation": ChartOrientation;
+        /**
+          * Label for combined categories. Defaults to Other.
+          * @default 'Other'
+         */
+        "otherLabel": string;
+        /**
+          * Trusted host callback for named data. Replace the callback or data to refresh the dataset.
+         */
+        "resolveSource"?: ChartSourceResolver;
+        /**
+          * Donut share column label. Defaults to Share.
+          * @default 'Share'
+         */
+        "shareLabel": string;
+        /**
+          * Scatter field for dot area. Omit for fixed-size dots.
+          * @catalogStructured chart-field
+         */
+        "size"?: ChartField;
+        /**
+          * Stack bar segments within a category. Defaults to false.
+          * @default false
+         */
+        "stacked": boolean;
+        /**
+          * Combined stack value label. Defaults to Total.
+          * @default 'Total'
+         */
+        "totalLabel": string;
+        /**
+          * Plot form.
+          * @catalogRequired
+         */
+        "type": ChartType;
+        /**
+          * Disclosed data action label. Defaults to View data.
+          * @default 'View data'
+         */
+        "viewDataLabel": string;
+        /**
+          * Category, time or numeric position channel.
+          * @catalogRequired 
+          * @catalogStructured chart-channel
+         */
+        "x"?: ChartChannel;
+        /**
+          * Measure channel. Use the same unit across every series.
+          * @catalogRequired 
+          * @catalogStructured chart-measure
+         */
+        "y"?: ChartChannel;
     }
     /**
      * A form-associated checkbox for selecting independent options.
@@ -3927,6 +4057,54 @@ export namespace Components {
         "sourcesCountLabel": string;
     }
     /**
+     * Displays a small inline trend with a named endpoint.
+     * @whenToUse Add recent shape to a statistic, table cell or short piece of text.
+     * @whenNotToUse When readers need exact values, selection or axes.
+     */
+    interface KiSparkline {
+        /**
+          * Fill below the trend line. Defaults to false.
+          * @default false
+         */
+        "area": boolean;
+        /**
+          * Finding to announce with an agent-generated trend.
+          * @catalogRequired
+         */
+        "description"?: string;
+        /**
+          * Subject of an agent-generated trend. Used as the name when label is omitted.
+          * @catalogRequired
+         */
+        "heading"?: string;
+        /**
+          * Height in pixels. Defaults to 28.
+          * @minimum 1
+          * @default 28
+         */
+        "height": number;
+        /**
+          * Name the trend and its period.
+         */
+        "label"?: string;
+        /**
+          * Ink for the trend. Defaults to primary, the rust categorical mark.
+          * @default 'primary'
+         */
+        "tone": 'primary' | 'neutral';
+        /**
+          * Finite observations, oldest first, as a number array or comma-separated attribute.
+          * @catalogStructured sparkline-values
+          * @attributeType string
+         */
+        "values": readonly number[] | string;
+        /**
+          * Width in pixels. Omit to fill the available space.
+          * @minimum 1
+         */
+        "width"?: number;
+    }
+    /**
      * A compact status for an indeterminate wait.
      * @whenToUse show brief inline activity such as saving a change or running a
      * tool. Choose typing dots for an assistant that is thinking. Set a localized
@@ -5041,6 +5219,10 @@ export interface KiCarouselCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiCarouselElement;
 }
+export interface KiChartCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiChartElement;
+}
 export interface KiCheckboxGroupCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiCheckboxGroupElement;
@@ -5466,6 +5648,29 @@ declare global {
     var HTMLKiCarouselItemElement: {
         prototype: HTMLKiCarouselItemElement;
         new (): HTMLKiCarouselItemElement;
+    };
+    interface HTMLKiChartElementEventMap {
+        "ki-select": { datum: ChartDatum };
+    }
+    /**
+     * Displays data in a responsive SVG with keyboard inspection and a data table.
+     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenNotToUse For a single statistic or measures requiring different y scales.
+     * @catalogAction ki-select
+     */
+    interface HTMLKiChartElement extends Components.KiChart, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiChartElementEventMap>(type: K, listener: (this: HTMLKiChartElement, ev: KiChartCustomEvent<HTMLKiChartElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiChartElementEventMap>(type: K, listener: (this: HTMLKiChartElement, ev: KiChartCustomEvent<HTMLKiChartElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiChartElement: {
+        prototype: HTMLKiChartElement;
+        new (): HTMLKiChartElement;
     };
     /**
      * A form-associated checkbox for selecting independent options.
@@ -6787,6 +6992,17 @@ declare global {
         new (): HTMLKiSourcesElement;
     };
     /**
+     * Displays a small inline trend with a named endpoint.
+     * @whenToUse Add recent shape to a statistic, table cell or short piece of text.
+     * @whenNotToUse When readers need exact values, selection or axes.
+     */
+    interface HTMLKiSparklineElement extends Components.KiSparkline, HTMLStencilElement {
+    }
+    var HTMLKiSparklineElement: {
+        prototype: HTMLKiSparklineElement;
+        new (): HTMLKiSparklineElement;
+    };
+    /**
      * A compact status for an indeterminate wait.
      * @whenToUse show brief inline activity such as saving a change or running a
      * tool. Choose typing dots for an assistant that is thinking. Set a localized
@@ -7338,6 +7554,7 @@ declare global {
         "ki-card": HTMLKiCardElement;
         "ki-carousel": HTMLKiCarouselElement;
         "ki-carousel-item": HTMLKiCarouselItemElement;
+        "ki-chart": HTMLKiChartElement;
         "ki-checkbox": HTMLKiCheckboxElement;
         "ki-checkbox-group": HTMLKiCheckboxGroupElement;
         "ki-chip": HTMLKiChipElement;
@@ -7405,6 +7622,7 @@ declare global {
         "ki-slider": HTMLKiSliderElement;
         "ki-source": HTMLKiSourceElement;
         "ki-sources": HTMLKiSourcesElement;
+        "ki-sparkline": HTMLKiSparklineElement;
         "ki-spinner": HTMLKiSpinnerElement;
         "ki-stack": HTMLKiStackElement;
         "ki-stat": HTMLKiStatElement;
@@ -8049,6 +8267,138 @@ declare namespace LocalJSX {
      * @whenNotToUse present a standalone card or a layout container outside a carousel.
      */
     interface KiCarouselItem {
+    }
+    /**
+     * Displays data in a responsive SVG with keyboard inspection and a data table.
+     * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+     * @whenNotToUse For a single statistic or measures requiring different y scales.
+     * @catalogAction ki-select
+     */
+    interface KiChart {
+        /**
+          * Optional caption underneath the donut total.
+         */
+        "centerLabel"?: string;
+        /**
+          * Accessible description of the group role. Defaults to chart.
+          * @default 'chart'
+         */
+        "chartRoleLabel"?: string;
+        /**
+          * Field that identifies the series. Omit for a single series.
+          * @catalogStructured chart-field
+         */
+        "color"?: ChartField;
+        /**
+          * Inline rows or the name of a dataset supplied by the host.
+          * @catalogRequired 
+          * @catalogStructured chart-data
+         */
+        "data"?: ChartData;
+        /**
+          * Finding the chart communicates.
+          * @catalogRequired
+         */
+        "description": string;
+        /**
+          * Message when no rows can be plotted. Defaults to No data to display.
+          * @default 'No data to display'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Name of the chart.
+          * @catalogRequired
+         */
+        "heading": string;
+        /**
+          * Heading level in the surrounding document. Defaults to 3.
+          * @default 3
+         */
+        "headingLevel"?: number;
+        /**
+          * Open data action label. Defaults to Hide data.
+          * @default 'Hide data'
+         */
+        "hideDataLabel"?: string;
+        /**
+          * Bar category to emphasize in a single series.
+         */
+        "highlight"?: string;
+        /**
+          * Screen reader instructions for value inspection.
+          * @default 'Use the arrow keys to inspect values. Press Enter to select a value.'
+         */
+        "keyboardLabel"?: string;
+        /**
+          * Scatter field for the item name in the tooltip and table.
+          * @catalogStructured chart-field
+         */
+        "label"?: ChartField;
+        /**
+          * Accessible name of the legend. Defaults to Legend.
+          * @default 'Legend'
+         */
+        "legendLabel"?: string;
+        /**
+          * Picks a datum using the mouse or Enter.
+         */
+        "onKi-select"?: (event: KiChartCustomEvent<{ datum: ChartDatum }>) => void;
+        /**
+          * Bar direction. Use horizontal for long category labels. Defaults to vertical.
+          * @default 'vertical'
+         */
+        "orientation"?: ChartOrientation;
+        /**
+          * Label for combined categories. Defaults to Other.
+          * @default 'Other'
+         */
+        "otherLabel"?: string;
+        /**
+          * Trusted host callback for named data. Replace the callback or data to refresh the dataset.
+         */
+        "resolveSource"?: ChartSourceResolver;
+        /**
+          * Donut share column label. Defaults to Share.
+          * @default 'Share'
+         */
+        "shareLabel"?: string;
+        /**
+          * Scatter field for dot area. Omit for fixed-size dots.
+          * @catalogStructured chart-field
+         */
+        "size"?: ChartField;
+        /**
+          * Stack bar segments within a category. Defaults to false.
+          * @default false
+         */
+        "stacked"?: boolean;
+        /**
+          * Combined stack value label. Defaults to Total.
+          * @default 'Total'
+         */
+        "totalLabel"?: string;
+        /**
+          * Plot form.
+          * @catalogRequired
+         */
+        "type": ChartType;
+        /**
+          * Disclosed data action label. Defaults to View data.
+          * @default 'View data'
+         */
+        "viewDataLabel"?: string;
+        /**
+          * Category, time or numeric position channel.
+          * @catalogRequired 
+          * @catalogStructured chart-channel
+         */
+        "x"?: ChartChannel;
+        /**
+          * Measure channel. Use the same unit across every series.
+          * @catalogRequired 
+          * @catalogStructured chart-measure
+         */
+        "y"?: ChartChannel;
     }
     /**
      * A form-associated checkbox for selecting independent options.
@@ -11473,6 +11823,54 @@ declare namespace LocalJSX {
         "sourcesCountLabel"?: string;
     }
     /**
+     * Displays a small inline trend with a named endpoint.
+     * @whenToUse Add recent shape to a statistic, table cell or short piece of text.
+     * @whenNotToUse When readers need exact values, selection or axes.
+     */
+    interface KiSparkline {
+        /**
+          * Fill below the trend line. Defaults to false.
+          * @default false
+         */
+        "area"?: boolean;
+        /**
+          * Finding to announce with an agent-generated trend.
+          * @catalogRequired
+         */
+        "description"?: string;
+        /**
+          * Subject of an agent-generated trend. Used as the name when label is omitted.
+          * @catalogRequired
+         */
+        "heading"?: string;
+        /**
+          * Height in pixels. Defaults to 28.
+          * @minimum 1
+          * @default 28
+         */
+        "height"?: number;
+        /**
+          * Name the trend and its period.
+         */
+        "label"?: string;
+        /**
+          * Ink for the trend. Defaults to primary, the rust categorical mark.
+          * @default 'primary'
+         */
+        "tone"?: 'primary' | 'neutral';
+        /**
+          * Finite observations, oldest first, as a number array or comma-separated attribute.
+          * @catalogStructured sparkline-values
+          * @attributeType string
+         */
+        "values": readonly number[] | string;
+        /**
+          * Width in pixels. Omit to fill the available space.
+          * @minimum 1
+         */
+        "width"?: number;
+    }
+    /**
      * A compact status for an indeterminate wait.
      * @whenToUse show brief inline activity such as saving a change or running a
      * tool. Choose typing dots for an assistant that is thinking. Set a localized
@@ -12730,6 +13128,25 @@ declare namespace LocalJSX {
         "carouselRoleDescription": string;
         "slideRoleDescription": string;
     }
+    interface KiChartAttributes {
+        "type": ChartType;
+        "heading": string;
+        "description": string;
+        "headingLevel": number;
+        "stacked": boolean;
+        "highlight": string;
+        "orientation": ChartOrientation;
+        "centerLabel": string;
+        "viewDataLabel": string;
+        "hideDataLabel": string;
+        "legendLabel": string;
+        "chartRoleLabel": string;
+        "keyboardLabel": string;
+        "emptyLabel": string;
+        "otherLabel": string;
+        "shareLabel": string;
+        "totalLabel": string;
+    }
     interface KiCheckboxAttributes {
         "checked": boolean;
         "indeterminate": boolean;
@@ -13376,6 +13793,16 @@ declare namespace LocalJSX {
         "sourceCountLabel": string;
         "sourcesCountLabel": string;
     }
+    interface KiSparklineAttributes {
+        "values": readonly number[] | string;
+        "label": string;
+        "heading": string;
+        "description": string;
+        "tone": 'primary' | 'neutral';
+        "area": boolean;
+        "width": number;
+        "height": number;
+    }
     interface KiSpinnerAttributes {
         "label": string;
         "variant": 'ring' | 'dots';
@@ -13598,6 +14025,7 @@ declare namespace LocalJSX {
         "ki-card": Omit<KiCard, keyof KiCardAttributes> & { [K in keyof KiCard & keyof KiCardAttributes]?: KiCard[K] } & { [K in keyof KiCard & keyof KiCardAttributes as `attr:${K}`]?: KiCardAttributes[K] } & { [K in keyof KiCard & keyof KiCardAttributes as `prop:${K}`]?: KiCard[K] };
         "ki-carousel": Omit<KiCarousel, keyof KiCarouselAttributes> & { [K in keyof KiCarousel & keyof KiCarouselAttributes]?: KiCarousel[K] } & { [K in keyof KiCarousel & keyof KiCarouselAttributes as `attr:${K}`]?: KiCarouselAttributes[K] } & { [K in keyof KiCarousel & keyof KiCarouselAttributes as `prop:${K}`]?: KiCarousel[K] } & OneOf<"label", KiCarousel["label"], KiCarouselAttributes["label"]>;
         "ki-carousel-item": KiCarouselItem;
+        "ki-chart": Omit<KiChart, keyof KiChartAttributes> & { [K in keyof KiChart & keyof KiChartAttributes]?: KiChart[K] } & { [K in keyof KiChart & keyof KiChartAttributes as `attr:${K}`]?: KiChartAttributes[K] } & { [K in keyof KiChart & keyof KiChartAttributes as `prop:${K}`]?: KiChart[K] } & OneOf<"type", KiChart["type"], KiChartAttributes["type"]> & OneOf<"heading", KiChart["heading"], KiChartAttributes["heading"]> & OneOf<"description", KiChart["description"], KiChartAttributes["description"]>;
         "ki-checkbox": Omit<KiCheckbox, keyof KiCheckboxAttributes> & { [K in keyof KiCheckbox & keyof KiCheckboxAttributes]?: KiCheckbox[K] } & { [K in keyof KiCheckbox & keyof KiCheckboxAttributes as `attr:${K}`]?: KiCheckboxAttributes[K] } & { [K in keyof KiCheckbox & keyof KiCheckboxAttributes as `prop:${K}`]?: KiCheckbox[K] };
         "ki-checkbox-group": Omit<KiCheckboxGroup, keyof KiCheckboxGroupAttributes> & { [K in keyof KiCheckboxGroup & keyof KiCheckboxGroupAttributes]?: KiCheckboxGroup[K] } & { [K in keyof KiCheckboxGroup & keyof KiCheckboxGroupAttributes as `attr:${K}`]?: KiCheckboxGroupAttributes[K] } & { [K in keyof KiCheckboxGroup & keyof KiCheckboxGroupAttributes as `prop:${K}`]?: KiCheckboxGroup[K] } & OneOf<"label", KiCheckboxGroup["label"], KiCheckboxGroupAttributes["label"]>;
         "ki-chip": Omit<KiChip, keyof KiChipAttributes> & { [K in keyof KiChip & keyof KiChipAttributes]?: KiChip[K] } & { [K in keyof KiChip & keyof KiChipAttributes as `attr:${K}`]?: KiChipAttributes[K] } & { [K in keyof KiChip & keyof KiChipAttributes as `prop:${K}`]?: KiChip[K] };
@@ -13665,6 +14093,7 @@ declare namespace LocalJSX {
         "ki-slider": Omit<KiSlider, keyof KiSliderAttributes> & { [K in keyof KiSlider & keyof KiSliderAttributes]?: KiSlider[K] } & { [K in keyof KiSlider & keyof KiSliderAttributes as `attr:${K}`]?: KiSliderAttributes[K] } & { [K in keyof KiSlider & keyof KiSliderAttributes as `prop:${K}`]?: KiSlider[K] };
         "ki-source": Omit<KiSource, keyof KiSourceAttributes> & { [K in keyof KiSource & keyof KiSourceAttributes]?: KiSource[K] } & { [K in keyof KiSource & keyof KiSourceAttributes as `attr:${K}`]?: KiSourceAttributes[K] } & { [K in keyof KiSource & keyof KiSourceAttributes as `prop:${K}`]?: KiSource[K] };
         "ki-sources": Omit<KiSources, keyof KiSourcesAttributes> & { [K in keyof KiSources & keyof KiSourcesAttributes]?: KiSources[K] } & { [K in keyof KiSources & keyof KiSourcesAttributes as `attr:${K}`]?: KiSourcesAttributes[K] } & { [K in keyof KiSources & keyof KiSourcesAttributes as `prop:${K}`]?: KiSources[K] };
+        "ki-sparkline": Omit<KiSparkline, keyof KiSparklineAttributes> & { [K in keyof KiSparkline & keyof KiSparklineAttributes]?: KiSparkline[K] } & { [K in keyof KiSparkline & keyof KiSparklineAttributes as `attr:${K}`]?: KiSparklineAttributes[K] } & { [K in keyof KiSparkline & keyof KiSparklineAttributes as `prop:${K}`]?: KiSparkline[K] } & OneOf<"values", KiSparkline["values"], KiSparklineAttributes["values"]>;
         "ki-spinner": Omit<KiSpinner, keyof KiSpinnerAttributes> & { [K in keyof KiSpinner & keyof KiSpinnerAttributes]?: KiSpinner[K] } & { [K in keyof KiSpinner & keyof KiSpinnerAttributes as `attr:${K}`]?: KiSpinnerAttributes[K] } & { [K in keyof KiSpinner & keyof KiSpinnerAttributes as `prop:${K}`]?: KiSpinner[K] } & OneOf<"label", KiSpinner["label"], KiSpinnerAttributes["label"]>;
         "ki-stack": Omit<KiStack, keyof KiStackAttributes> & { [K in keyof KiStack & keyof KiStackAttributes]?: KiStack[K] } & { [K in keyof KiStack & keyof KiStackAttributes as `attr:${K}`]?: KiStackAttributes[K] } & { [K in keyof KiStack & keyof KiStackAttributes as `prop:${K}`]?: KiStack[K] };
         "ki-stat": Omit<KiStat, keyof KiStatAttributes> & { [K in keyof KiStat & keyof KiStatAttributes]?: KiStat[K] } & { [K in keyof KiStat & keyof KiStatAttributes as `attr:${K}`]?: KiStatAttributes[K] } & { [K in keyof KiStat & keyof KiStatAttributes as `prop:${K}`]?: KiStat[K] } & OneOf<"label", KiStat["label"], KiStatAttributes["label"]> & OneOf<"value", KiStat["value"], KiStatAttributes["value"]>;
@@ -13839,6 +14268,13 @@ declare module "@stencil/core" {
              * @whenNotToUse present a standalone card or a layout container outside a carousel.
              */
             "ki-carousel-item": LocalJSX.IntrinsicElements["ki-carousel-item"] & JSXBase.HTMLAttributes<HTMLKiCarouselItemElement>;
+            /**
+             * Displays data in a responsive SVG with keyboard inspection and a data table.
+             * @whenToUse Compare categories, show a trend, relate two measures or show parts of a whole.
+             * @whenNotToUse For a single statistic or measures requiring different y scales.
+             * @catalogAction ki-select
+             */
+            "ki-chart": LocalJSX.IntrinsicElements["ki-chart"] & JSXBase.HTMLAttributes<HTMLKiChartElement>;
             /**
              * A form-associated checkbox for selecting independent options.
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
@@ -14490,6 +14926,12 @@ declare module "@stencil/core" {
              * @whenNotToUse For ordinary navigation, unrelated links, or form controls.
              */
             "ki-sources": LocalJSX.IntrinsicElements["ki-sources"] & JSXBase.HTMLAttributes<HTMLKiSourcesElement>;
+            /**
+             * Displays a small inline trend with a named endpoint.
+             * @whenToUse Add recent shape to a statistic, table cell or short piece of text.
+             * @whenNotToUse When readers need exact values, selection or axes.
+             */
+            "ki-sparkline": LocalJSX.IntrinsicElements["ki-sparkline"] & JSXBase.HTMLAttributes<HTMLKiSparklineElement>;
             /**
              * A compact status for an indeterminate wait.
              * @whenToUse show brief inline activity such as saving a change or running a

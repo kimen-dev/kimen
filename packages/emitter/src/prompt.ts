@@ -44,9 +44,10 @@ function propLine(
   quoteValues: boolean,
 ): string {
   const kind =
-    constraint.type === 'enum'
+    constraint.structured ??
+    (constraint.type === 'enum'
       ? `enum: ${(constraint.values ?? []).map((value) => (quoteValues ? JSON.stringify(value) : `"${value}"`)).join(' | ')}`
-      : `${constraint.type}${rangeText(constraint)}`;
+      : `${constraint.type}${rangeText(constraint)}`);
   const url =
     constraint.format === 'url' ? ', URL' : constraint.format === 'idref' ? ', node id' : '';
   const emptiable = constraint.allowEmpty === true ? ', may be empty' : '';
@@ -60,6 +61,17 @@ function propLine(
 
 /** A value that satisfies a prop constraint, for the embedded example. */
 function exampleValue(constraint: CatalogPropConstraint): boolean | number | string {
+  switch (constraint.structured) {
+    case 'chart-data':
+      return '{"rows":[{"category":"A","value":12}]}';
+    case 'chart-channel':
+    case 'chart-measure':
+      return '{"field":"value","type":"quantitative"}';
+    case 'chart-field':
+      return '{"field":"category"}';
+    case 'sparkline-values':
+      return '1,2,3';
+  }
   switch (constraint.type) {
     case 'boolean':
       return true;

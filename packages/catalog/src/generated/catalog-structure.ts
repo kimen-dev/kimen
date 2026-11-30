@@ -9,7 +9,7 @@ import type { Catalog } from '../validate.js';
  * custom element's guidance prose blank (catalog-guidance.ts holds it).
  */
 export const catalogStructure: Catalog = {
-  "catalogSchemaVersion": "1.9.0",
+  "catalogSchemaVersion": "1.10.0",
   "components": {
     "caption": {
       "description": "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.",
@@ -365,6 +365,42 @@ export const catalogStructure: Catalog = {
         "preview": ""
       },
       "tag": "ki-carousel-item",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-chart": {
+      "description": "",
+      "activationEvent": "ki-select",
+      "events": {
+        "ki-select": ""
+      },
+      "props": {
+        "center-label": {"type":"string","description":""},
+        "chart-role-label": {"type":"string","description":"","default":"chart"},
+        "color": {"type":"string","structured":"chart-field","description":""},
+        "data": {"type":"string","structured":"chart-data","description":"","required":true},
+        "description": {"type":"string","description":"","required":true},
+        "empty-label": {"type":"string","description":"","default":"No data to display"},
+        "heading": {"type":"string","description":"","required":true},
+        "heading-level": {"type":"number","description":"","default":3},
+        "hide-data-label": {"type":"string","description":"","default":"Hide data"},
+        "highlight": {"type":"string","description":""},
+        "keyboard-label": {"type":"string","description":"","default":"Use the arrow keys to inspect values. Press Enter to select a value."},
+        "label": {"type":"string","structured":"chart-field","description":""},
+        "legend-label": {"type":"string","description":"","default":"Legend"},
+        "orientation": {"type":"enum","values":["horizontal","vertical"],"description":"","default":"vertical"},
+        "other-label": {"type":"string","description":"","default":"Other"},
+        "share-label": {"type":"string","description":"","default":"Share"},
+        "size": {"type":"string","structured":"chart-field","description":""},
+        "stacked": {"type":"boolean","description":"","default":false},
+        "total-label": {"type":"string","description":"","default":"Total"},
+        "type": {"type":"enum","values":["area","bar","donut","line","scatter"],"description":"","required":true},
+        "view-data-label": {"type":"string","description":"","default":"View data"},
+        "x": {"type":"string","structured":"chart-channel","description":"","required":true},
+        "y": {"type":"string","structured":"chart-measure","description":"","required":true}
+      },
+      "slots": {},
+      "tag": "ki-chart",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1763,6 +1799,24 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-sources",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-sparkline": {
+      "description": "",
+      "events": {},
+      "props": {
+        "area": {"type":"boolean","description":"","default":false},
+        "description": {"type":"string","description":"","required":true},
+        "heading": {"type":"string","description":"","required":true},
+        "height": {"type":"number","description":"","default":28,"minimum":1},
+        "label": {"type":"string","description":""},
+        "tone": {"type":"enum","values":["neutral","primary"],"description":"","default":"primary"},
+        "values": {"type":"string","structured":"sparkline-values","description":"","required":true},
+        "width": {"type":"number","description":"","minimum":1}
+      },
+      "slots": {},
+      "tag": "ki-sparkline",
       "whenNotToUse": "",
       "whenToUse": ""
     },

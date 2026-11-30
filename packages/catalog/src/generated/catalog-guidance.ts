@@ -263,6 +263,40 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "present a standalone card or a layout container outside a carousel.",
     "whenToUse": "supply a single slide to a ki-carousel. Put the full slide in the\ndefault slot and optional decorative preview media in the preview slot."
   },
+  "ki-chart": {
+    "description": "Displays data in a responsive SVG with keyboard inspection and a data table.",
+    "events": {
+      "ki-select": "Picks a datum using the mouse or Enter."
+    },
+    "props": {
+      "center-label": "Optional caption underneath the donut total.",
+      "chart-role-label": "Accessible description of the group role. Defaults to chart.",
+      "color": "Field that identifies the series. Omit for a single series.",
+      "data": "Inline rows or the name of a dataset supplied by the host.",
+      "description": "Finding the chart communicates.",
+      "empty-label": "Message when no rows can be plotted. Defaults to No data to display.",
+      "heading": "Name of the chart.",
+      "heading-level": "Heading level in the surrounding document. Defaults to 3.",
+      "hide-data-label": "Open data action label. Defaults to Hide data.",
+      "highlight": "Bar category to emphasize in a single series.",
+      "keyboard-label": "Screen reader instructions for value inspection.",
+      "label": "Scatter field for the item name in the tooltip and table.",
+      "legend-label": "Accessible name of the legend. Defaults to Legend.",
+      "orientation": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
+      "other-label": "Label for combined categories. Defaults to Other.",
+      "share-label": "Donut share column label. Defaults to Share.",
+      "size": "Scatter field for dot area. Omit for fixed-size dots.",
+      "stacked": "Stack bar segments within a category. Defaults to false.",
+      "total-label": "Combined stack value label. Defaults to Total.",
+      "type": "Plot form.",
+      "view-data-label": "Disclosed data action label. Defaults to View data.",
+      "x": "Category, time or numeric position channel.",
+      "y": "Measure channel. Use the same unit across every series."
+    },
+    "slots": {},
+    "whenNotToUse": "For a single statistic or measures requiring different y scales.",
+    "whenToUse": "Compare categories, show a trend, relate two measures or show parts of a whole."
+  },
   "ki-checkbox": {
     "description": "A form-associated checkbox for selecting independent options.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",
     "events": {
@@ -1591,6 +1625,23 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "For ordinary navigation, unrelated links, or form controls.",
     "whenToUse": "To show the evidence behind an answer. Add direct `ki-source`\nchildren and place `ki-citation` markers next to the claims they support."
+  },
+  "ki-sparkline": {
+    "description": "Displays a small inline trend with a named endpoint.",
+    "events": {},
+    "props": {
+      "area": "Fill below the trend line. Defaults to false.",
+      "description": "Finding to announce with an agent-generated trend.",
+      "heading": "Subject of an agent-generated trend. Used as the name when label is omitted.",
+      "height": "Height in pixels. Defaults to 28.",
+      "label": "Name the trend and its period.",
+      "tone": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+      "values": "Finite observations, oldest first, as a number array or comma-separated attribute.",
+      "width": "Width in pixels. Omit to fill the available space."
+    },
+    "slots": {},
+    "whenNotToUse": "When readers need exact values, selection or axes.",
+    "whenToUse": "Add recent shape to a statistic, table cell or short piece of text."
   },
   "ki-spinner": {
     "description": "A compact status for an indeterminate wait.",

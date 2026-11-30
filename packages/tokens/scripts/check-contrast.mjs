@@ -1340,6 +1340,56 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
   return failures;
 }
 
+function sweepChartMarks(theme, scheme, declarations) {
+  const failures = [];
+  const surface = resolveColour('--ki-chart-bg', declarations);
+  const mark = (name) => resolveColour(`--ki-chart-${name}`, declarations);
+  for (const name of [
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    'neutral',
+    'div-below',
+    'div-mid',
+    'div-above',
+  ]) {
+    // Gold also has exact values in the table. The exception only covers the light step.
+    const min =
+      name === '5' && scheme === 'light'
+        ? theme.startsWith('material3')
+          ? 2.5
+          : 2.75
+        : NON_TEXT_MIN_RATIO;
+    const ratio = contrastRatio(mark(name), surface);
+    if (ratio < min)
+      failures.push(
+        `${theme}/${scheme} --ki-chart-${name} on --ki-chart-bg: ${ratio} (min ${min})`,
+      );
+  }
+  if (theme.endsWith('+contrast-more')) {
+    for (const name of ['grid', 'axis']) {
+      const ratio = contrastRatio(compositeOver(mark(name), surface), surface);
+      if (ratio < SEPARATOR_RATIO)
+        failures.push(
+          `${theme}/${scheme} --ki-chart-${name} contrast: ${ratio} (min ${SEPARATOR_RATIO})`,
+        );
+    }
+  }
+  let previous = 1;
+  for (let step = 1; step <= 6; step += 1) {
+    const ratio = contrastRatio(mark(`seq-${step}`), surface);
+    if (ratio <= previous)
+      failures.push(`${theme}/${scheme} chart sequential step ${step} does not increase contrast`);
+    previous = ratio;
+  }
+  return failures;
+}
+
 function evaluateContext(theme, scheme, declarations) {
   const failures = [];
   const swept = componentPairs(declarations);
@@ -1350,6 +1400,7 @@ function evaluateContext(theme, scheme, declarations) {
   failures.push(...sweepOverlayRamps(theme, scheme, declarations));
   failures.push(...sweepPlaceholders(theme, scheme, declarations));
   failures.push(...sweepPageGraphics(theme, scheme, declarations));
+  failures.push(...sweepChartMarks(theme, scheme, declarations));
   failures.push(...sweepToneInks(theme, scheme, declarations));
   failures.push(...sweepToneFamilies(theme, scheme, declarations));
 

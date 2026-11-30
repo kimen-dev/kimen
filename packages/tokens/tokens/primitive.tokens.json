@@ -400,6 +400,121 @@
         "black": {
           "$value": "#00000000"
         }
+      },
+      "chart": {
+        "$type": "color",
+        "1": {
+          "$value": "light-dark(#bc4c26, #dd6f48)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "2": {
+          "$value": "light-dark(#1a9a8a, #33b3a1)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "3": {
+          "$value": "light-dark(#4a63c7, #7088de)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "4": {
+          "$value": "light-dark(#d35d86, #d46d92)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "5": {
+          "$value": "light-dark(#c8921a, #bf8c2c)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "6": {
+          "$value": "light-dark(#1b7bb0, #3d95c8)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "7": {
+          "$value": "light-dark(#2f8f4e, #4caa6a)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "8": {
+          "$value": "light-dark(#7b4fa6, #9b74c6)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "neutral": {
+          "$value": "light-dark(#8a847c, #7d776f)",
+          "$extensions": {
+            "dev.kimen.sheet-group": "chart-palette"
+          }
+        },
+        "seq": {
+          "1": {
+            "$value": "light-dark(#fde1d8, #3a221a)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          },
+          "2": {
+            "$value": "light-dark(#f1b8a6, #5c2f20)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          },
+          "3": {
+            "$value": "light-dark(#e59279, #8a3d24)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          },
+          "4": {
+            "$value": "light-dark(#d6613c, #b9522f)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          },
+          "5": {
+            "$value": "light-dark(#bc4c26, #dd6f48)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          },
+          "6": {
+            "$value": "light-dark(#8e2a01, #f0a184)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          }
+        },
+        "div": {
+          "below": {
+            "$value": "light-dark(#1a9a8a, #33b3a1)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          },
+          "mid": {
+            "$value": "light-dark(#767676, #808080)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          },
+          "above": {
+            "$value": "light-dark(#bc4c26, #dd6f48)",
+            "$extensions": {
+              "dev.kimen.sheet-group": "chart-palette"
+            }
+          }
+        }
       }
     },
     "space": {
@@ -524,15 +639,11 @@
         "$description": "Compact density spacing multiplier (spec 045): 16px -> 12px."
       },
       "pressed": {
-        "$value": 0.98,
-        "$description": "Scale of a control while pressed."
+        "$value": 0.98
       },
       "activity-pulse-min": {
         "$value": 0.7,
         "$description": "Smallest scale for a typing dot during a pulse."
-      },
-      "pressed": {
-        "$value": 0.98
       }
     },
     "transform": {
@@ -2898,6 +3009,57 @@
       "in-out": {
         "$value": [0.42, 0, 0.58, 1],
         "$description": "Symmetric easing for a pulse that returns to its starting size."
+      }
+    },
+    "chart-metric": {
+      "stroke": {
+        "$value": "2px",
+        "$type": "dimension",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "sparkline-stroke": {
+        "$value": "1.75px",
+        "$type": "dimension",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "dot": {
+        "$value": "10px",
+        "$type": "dimension",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "swatch-radius": {
+        "$value": "3px",
+        "$type": "dimension",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "area-opacity": {
+        "$value": 0.14,
+        "$type": "number",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "dim-opacity": {
+        "$value": 0.35,
+        "$type": "number",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
+      },
+      "hairline": {
+        "$value": "1px",
+        "$type": "dimension",
+        "$extensions": {
+          "dev.kimen.sheet-group": "chart-palette"
+        }
       }
     }
   }

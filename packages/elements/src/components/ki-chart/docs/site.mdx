@@ -1,0 +1,41 @@
+---
+title: ki-chart
+description: Compare categories, inspect trends, relate measures or show parts of a whole.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+
+Use `ki-chart` for bars, lines, areas, scatter points and donuts. Give it a
+heading that names the subject and a description that states the finding.
+
+```js
+const chart = document.createElement('ki-chart');
+Object.assign(chart, {
+  type: 'bar',
+  heading: 'Agent runs per day',
+  description: 'Thursday had the most runs.',
+  data: { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] },
+  x: { field: 'day', type: 'ordinal' },
+  y: { field: 'runs', type: 'quantitative' },
+  highlight: 'Thu',
+});
+document.body.append(chart);
+```
+
+Assign channels and data as properties. To name host-owned data, use
+`data: { source: 'daily-runs' }` and supply a synchronous `resolveSource`
+function. A catalog spec can name a source. The host supplies the resolver.
+
+Use View data to read exact values. Tab reaches the plot once. Arrow keys
+inspect the values, Home and End jump to the ends, Escape dismisses the popup
+and Enter emits `ki-select` with the selected datum. A multi-series band
+reports its first series on activation. Gold, the fifth categorical color,
+measures 2.8:1 against white and 2.51:1 on the Material 3 light card. The data table carries its exact values.
+
+## API reference
+
+<CemApi tag="ki-chart" />
+
+## Workshop
+
+[Open ki-chart in Storybook](/storybook/?path=/docs/docs-components-ki-chart--docs)

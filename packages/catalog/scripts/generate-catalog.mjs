@@ -65,8 +65,9 @@ import { NATIVE_PRIMITIVES } from './primitives.mjs';
  * (table, caption, thead, tbody, tr, th, td) under a strict content model.
  * Additive: a 1.8.0 spec keeps its meaning, and a 1.8.0 boundary refuses a
  * 1.9.0 spec rather than reading table tags it cannot guard.
+ * 1.10.0 (specs 180–181): closed structured chart inputs augment the scalar props.
  */
-export const CATALOG_SCHEMA_VERSION = '1.9.0';
+export const CATALOG_SCHEMA_VERSION = '1.10.0';
 
 /**
  * A spec owns no form, so a submit or reset button in it could only act on
@@ -308,6 +309,29 @@ export function deriveCatalog(
         }
         narrowFormActionType(attribute.name, entry);
         props.set(attribute.name, entry);
+      }
+      for (const member of declaration.members ?? []) {
+        if (member.catalogStructured === undefined) continue;
+        if (
+          ![
+            'chart-data',
+            'chart-channel',
+            'chart-measure',
+            'chart-field',
+            'sparkline-values',
+          ].includes(member.catalogStructured)
+        ) {
+          violations.push(`${tag}.${member.name}: unknown structured catalog property`);
+          continue;
+        }
+        props.set(member.name, {
+          type: 'string',
+          structured: member.catalogStructured,
+          description: member.description ?? '',
+          ...(member.required === true || member.catalogRequired === true
+            ? { required: true }
+            : {}),
+        });
       }
       const action = catalogActions.get(tag);
       const publicEvents = declaration.events ?? [];

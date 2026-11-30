@@ -209,6 +209,11 @@ export function buildManifest(docs, inputs = {}) {
               attribute: prop.attr,
               reflects: Boolean(prop.reflectToAttr),
               required: requiredFlag(prop),
+              catalogRequired:
+                prop.docsTags?.some((tag) => tag.name === 'catalogRequired') || undefined,
+              catalogStructured: prop.docsTags
+                ?.find((tag) => tag.name === 'catalogStructured')
+                ?.text.trim(),
               deprecatedValues: deprecatedValues(prop),
               ...numericBounds(prop),
               format: propFormat(prop),

@@ -12,7 +12,7 @@
  * `action` event. Every guardrail invariant is still enforced downstream by
  * the guarded renderer (@kimen/catalog).
  */
-import type { UiSpec, UiSpecNode } from '@kimen/catalog';
+import { validateUiSpec, type UiSpec, type UiSpecNode } from '@kimen/catalog';
 import type { A2uiCoverageEntry } from './coverage.js';
 import {
   A2UI_CLIENT_FUNCTION_ALLOWLIST,
@@ -1011,6 +1011,40 @@ function resolveComponent(
       rule: 'reserved-type',
       value: type,
     });
+  }
+  // These literal Kimen extensions share the neutral chart contract in both
+  // dialects. The standard A2UI catalog remains unchanged.
+  if (type === 'KimenChart' || type === 'KimenSparkline') {
+    const props = body['props'];
+    const extra = Object.keys(body).find(
+      (key) => key !== 'props' && !context.dialect.protocol.commonProperties.includes(key),
+    );
+    if (extra || !isPlainObject(props)) {
+      return fail({
+        path: where(id, extra ?? 'props'),
+        rule: 'malformed-chart',
+        message: 'A Kimen chart extension takes only a literal props record',
+      });
+    }
+    const component = type === 'KimenChart' ? 'ki-chart' : 'ki-sparkline';
+    const candidate = { component, props };
+    const report = validateUiSpec({ version: 1, root: candidate });
+    if (!report.ok) {
+      return fail({
+        path: where(id, 'props'),
+        rule: 'malformed-chart',
+        message: report.issues.map((issue) => issue.message).join('; '),
+      });
+    }
+    const scalarProps = Object.fromEntries(
+      Object.entries(props).map(([name, value]) => [
+        name,
+        typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+          ? value
+          : JSON.stringify(value),
+      ]),
+    );
+    return [node(component, scalarProps, [])];
   }
   const entry = coverageOf(type, context.dialect.protocol.coverage);
   if (entry?.kind === 'forbidden') {

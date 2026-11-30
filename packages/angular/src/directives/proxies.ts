@@ -20,6 +20,7 @@ import { defineCustomElement as defineKiButtonGroup } from '@kimen/elements/comp
 import { defineCustomElement as defineKiCard } from '@kimen/elements/components/ki-card.js';
 import { defineCustomElement as defineKiCarousel } from '@kimen/elements/components/ki-carousel.js';
 import { defineCustomElement as defineKiCarouselItem } from '@kimen/elements/components/ki-carousel-item.js';
+import { defineCustomElement as defineKiChart } from '@kimen/elements/components/ki-chart.js';
 import { defineCustomElement as defineKiCheckbox } from '@kimen/elements/components/ki-checkbox.js';
 import { defineCustomElement as defineKiCheckboxGroup } from '@kimen/elements/components/ki-checkbox-group.js';
 import { defineCustomElement as defineKiChip } from '@kimen/elements/components/ki-chip.js';
@@ -87,6 +88,7 @@ import { defineCustomElement as defineKiSkeleton } from '@kimen/elements/compone
 import { defineCustomElement as defineKiSlider } from '@kimen/elements/components/ki-slider.js';
 import { defineCustomElement as defineKiSource } from '@kimen/elements/components/ki-source.js';
 import { defineCustomElement as defineKiSources } from '@kimen/elements/components/ki-sources.js';
+import { defineCustomElement as defineKiSparkline } from '@kimen/elements/components/ki-sparkline.js';
 import { defineCustomElement as defineKiSpinner } from '@kimen/elements/components/ki-spinner.js';
 import { defineCustomElement as defineKiStack } from '@kimen/elements/components/ki-stack.js';
 import { defineCustomElement as defineKiStat } from '@kimen/elements/components/ki-stat.js';
@@ -445,6 +447,31 @@ export class KiCarouselItem {
 
 
 export declare interface KiCarouselItem extends Components.KiCarouselItem {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiChart,
+  inputs: ['centerLabel', 'chartRoleLabel', 'color', 'data', 'description', 'emptyLabel', 'heading', 'headingLevel', 'hideDataLabel', 'highlight', 'keyboardLabel', 'label', 'legendLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'totalLabel', 'type', 'viewDataLabel', 'x', 'y']
+})
+@Component({
+  selector: 'ki-chart',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['centerLabel', 'chartRoleLabel', 'color', 'data', { name: 'description', required: true }, 'emptyLabel', { name: 'heading', required: true }, 'headingLevel', 'hideDataLabel', 'highlight', 'keyboardLabel', 'label', 'legendLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'totalLabel', { name: 'type', required: true }, 'viewDataLabel', 'x', 'y'],
+})
+export class KiChart {
+  protected el: HTMLKiChartElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiChart extends Components.KiChart {
+}
 
 
 @ProxyCmp({
@@ -2045,6 +2072,29 @@ export class KiSources {
 
 
 export declare interface KiSources extends Components.KiSources {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiSparkline,
+  inputs: ['area', 'description', 'heading', 'height', 'label', 'tone', 'values', 'width']
+})
+@Component({
+  selector: 'ki-sparkline',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['area', 'description', 'heading', 'height', 'label', 'tone', { name: 'values', required: true }, 'width'],
+})
+export class KiSparkline {
+  protected el: HTMLKiSparklineElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiSparkline extends Components.KiSparkline {}
 
 
 @ProxyCmp({

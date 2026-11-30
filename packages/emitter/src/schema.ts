@@ -1,3 +1,4 @@
+import { chartPropSchema } from '@kimen/catalog';
 /**
  * Catalog-specialized JSON Schema derivation (spec 033, FR-002/FR-003):
  * the neutral UI-spec format narrowed to exactly one catalog — one branch
@@ -137,20 +138,67 @@ function actionBinding(events: readonly string[], strict: boolean): Record<strin
   return { anyOf: [name, perEvent] };
 }
 
+type ChartShape = ReturnType<typeof chartPropSchema>;
+
+function lowerChartShape(shape: ChartShape): Record<string, unknown> {
+  if ('anyOf' in shape) return { anyOf: shape.anyOf.map(lowerChartShape) };
+  if (shape.type === 'object') {
+    const required = Object.keys(shape.properties);
+    return {
+      type: 'object',
+      properties: Object.fromEntries(
+        Object.entries(shape.properties).map(([name, prop]) => [
+          name,
+          nullable(lowerChartShape(prop), !shape.required.includes(name)),
+        ]),
+      ),
+      required,
+      additionalProperties: false,
+    };
+  }
+  if (shape.type === 'array') return { ...shape, items: lowerChartShape(shape.items) };
+  return { ...shape };
+}
+
+function structuredPropSchema(
+  kind: NonNullable<CatalogPropConstraint['structured']>,
+  strict: boolean,
+): Record<string, unknown> {
+  const shape = chartPropSchema(kind);
+  if (!strict) return { ...shape };
+  // Strict tools cannot declare record keys that come from the dataset.
+  // Inline rows travel as JSON text and pass the same closed runtime guard.
+  if (kind === 'chart-data' && 'anyOf' in shape) {
+    return {
+      anyOf: [
+        ...shape.anyOf.slice(1).map(lowerChartShape),
+        {
+          type: 'string',
+          pattern: NON_BLANK,
+          description: 'JSON-encoded object with inline rows using scalar values.',
+        },
+      ],
+    };
+  }
+  return lowerChartShape(shape);
+}
+
 function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<string, unknown> {
   const base: Record<string, unknown> =
-    constraint.type === 'enum'
-      ? { enum: [...(constraint.values ?? [])], type: 'string' }
-      : constraint.type === 'number-or-string'
-        ? {
-            anyOf: [
-              { type: 'number' },
-              constraint.required === true
-                ? { type: 'string', pattern: NON_BLANK }
-                : { type: 'string' },
-            ],
-          }
-        : { type: constraint.type };
+    constraint.structured !== undefined
+      ? structuredPropSchema(constraint.structured, strict)
+      : constraint.type === 'enum'
+        ? { enum: [...(constraint.values ?? [])], type: 'string' }
+        : constraint.type === 'number-or-string'
+          ? {
+              anyOf: [
+                { type: 'number' },
+                constraint.required === true
+                  ? { type: 'string', pattern: NON_BLANK }
+                  : { type: 'string' },
+              ],
+            }
+          : { type: constraint.type };
   if (constraint.description !== '') {
     base['description'] = constraint.description;
   }
@@ -165,7 +213,11 @@ function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<
     // A required string must name something — unless the catalog admits the
     // exact empty string as a deliberate value (spec 037: a decorative
     // image's alt), where the boundary alone tells "" from white space.
-    if (constraint.type === 'string' && constraint.allowEmpty !== true) {
+    if (
+      constraint.type === 'string' &&
+      constraint.structured === undefined &&
+      constraint.allowEmpty !== true
+    ) {
       base['pattern'] = NON_BLANK;
     }
     // A required prop has no placeholder: it is never nullable (S16).

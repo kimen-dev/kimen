@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 596 semantic and 2672
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -132,6 +132,29 @@ every component at once.
 | `--ki-anchored-surface-radius` | `12px` | Corner radius for a small anchored surface. |
 | `--ki-anchored-surface-rich-max-width` | `19rem` | Maximum inline size of an anchored help card. |
 
+### `ki.chart`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-chart-1` | `light-dark(#bc4c26, #dd6f48)` | Rust series. |
+| `--ki-chart-2` | `light-dark(#1a9a8a, #33b3a1)` | Petrol series. |
+| `--ki-chart-3` | `light-dark(#4a63c7, #7088de)` | Indigo series. |
+| `--ki-chart-4` | `light-dark(#d35d86, #d46d92)` | Rose series. |
+| `--ki-chart-5` | `light-dark(#c8921a, #bf8c2c)` | Gold series. 2.8:1 on white. Provide exact values. |
+| `--ki-chart-6` | `light-dark(#1b7bb0, #3d95c8)` | Sky series. |
+| `--ki-chart-7` | `light-dark(#2f8f4e, #4caa6a)` | Green series. |
+| `--ki-chart-8` | `light-dark(#7b4fa6, #9b74c6)` | Violet series. |
+| `--ki-chart-div-above` | `light-dark(#bc4c26, #dd6f48)` | Above the midpoint. |
+| `--ki-chart-div-below` | `light-dark(#1a9a8a, #33b3a1)` | Below the midpoint. |
+| `--ki-chart-div-mid` | `light-dark(#767676, #808080)` | Neutral midpoint. |
+| `--ki-chart-neutral` | `light-dark(#8a847c, #7d776f)` | Neutral series. |
+| `--ki-chart-seq-1` | `light-dark(#fde1d8, #3a221a)` | Lowest magnitude. |
+| `--ki-chart-seq-2` | `light-dark(#f1b8a6, #5c2f20)` | Sequential step 2. |
+| `--ki-chart-seq-3` | `light-dark(#e59279, #8a3d24)` | Sequential step 3. |
+| `--ki-chart-seq-4` | `light-dark(#d6613c, #b9522f)` | Sequential step 4. |
+| `--ki-chart-seq-5` | `light-dark(#bc4c26, #dd6f48)` | Sequential step 5. |
+| `--ki-chart-seq-6` | `light-dark(#8e2a01, #f0a184)` | Highest magnitude. |
+
 ### `ki.contrast-more`
 
 | Token | Value (onmars light) | Description |
@@ -202,6 +225,18 @@ every component at once.
 | `--ki-corner-search-bar` | `1000px` | Pill corner for a search bar. |
 | `--ki-corner-search-view` | `20px` | Corner for a docked search view. |
 | `--ki-corner-sheet` | `16px` | Inner corner radius of an edge-aligned sheet. |
+
+### `ki.data-graphic`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-data-graphic-area-opacity` | `0.14` | Data graphic area opacity. |
+| `--ki-data-graphic-dim-opacity` | `0.35` | Data graphic dim opacity. |
+| `--ki-data-graphic-dot` | `10px` | Data graphic dot. |
+| `--ki-data-graphic-hairline` | `1px` | Data graphic hairline. |
+| `--ki-data-graphic-sparkline-stroke` | `1.75px` | Data graphic sparkline stroke. |
+| `--ki-data-graphic-stroke` | `2px` | Data graphic stroke. |
+| `--ki-data-graphic-swatch-radius` | `3px` | Data graphic swatch radius. |
 
 ### `ki.density`
 
@@ -1524,6 +1559,32 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-carousel-item-fg` | `#181613` | Text on the carousel slide surface. |
 | `--ki-carousel-item-min-block-size` | `6rem` | Minimum block size of a full slide. |
 | `--ki-carousel-item-padding` | `1rem` | Inset of full slide content. |
+
+### `ki-chart`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-chart-area-opacity` | `0.14` | Area fill opacity. |
+| `--ki-chart-axis` | `rgba(24, 22, 19, 0.16)` | Baseline ink. |
+| `--ki-chart-bg` | `#ffffff` | Chart surface. |
+| `--ki-chart-border-color` | `rgba(24, 22, 19, 0.1)` | Chart hairline. |
+| `--ki-chart-border-width` | `1px` | Chart edge width. |
+| `--ki-chart-description-gap` | `0.125rem` | Chart description gap. |
+| `--ki-chart-dim-opacity` | `0.35` | Inactive mark opacity. |
+| `--ki-chart-dot-size` | `10px` | Scatter mark size. |
+| `--ki-chart-fg` | `#181613` | Chart heading ink. |
+| `--ki-chart-gap` | `0.5rem` | Chart gap. |
+| `--ki-chart-grid` | `rgba(24, 22, 19, 0.1)` | Grid ink. |
+| `--ki-chart-label` | `#5e5953` | Label ink. |
+| `--ki-chart-label-gap` | `0.375rem` | Chart label gap. |
+| `--ki-chart-line-width` | `2px` | Line and ring width. |
+| `--ki-chart-padding` | `1.25rem` | Card inset. |
+| `--ki-chart-radius` | `14px` | Chart corner. |
+| `--ki-chart-section-gap` | `0.75rem` | Chart section gap. |
+| `--ki-chart-swatch-radius` | `3px` | Swatch corner. |
+| `--ki-chart-tooltip-width` | `18rem` | Tooltip width. |
+| `--ki-contrast-more-chart-axis` | `rgba(0, 0, 0, 0.48)` | Read the baseline under more contrast. |
+| `--ki-contrast-more-chart-grid` | `rgba(0, 0, 0, 0.48)` | Read the grid under more contrast. |
 
 ### `ki-checkbox`
 
@@ -3232,6 +3293,15 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sources-summary-pressed-scale` | `0.98` | Scale of the source-count control while pressed. |
 | `--ki-sources-summary-radius` | `8px` | Corner radius of the source-count control. |
 
+### `ki-sparkline`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-sparkline-area-opacity` | `0.14` | Area fill opacity. |
+| `--ki-sparkline-line-width` | `1.75px` | Trend stroke width. |
+| `--ki-sparkline-neutral-ink` | `light-dark(#8a847c, #7d776f)` | Neutral trend ink. |
+| `--ki-sparkline-primary-ink` | `light-dark(#bc4c26, #dd6f48)` | Primary trend ink. |
+
 ### `ki-spinner`
 
 | Token | Value (onmars light) | Description |
@@ -4013,6 +4083,8 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-alert-warning-border` | `--ki-contrast-more-alert-warning-border` | `var(--ki-outline-strong)` |
 | `--ki-card-border-color` | `--ki-contrast-more-card-border-color` | `var(--ki-outline-strong)` |
 | `--ki-card-border-width` | `--ki-contrast-more-card-border-width` | `var(--ki-size-border-hairline)` |
+| `--ki-chart-axis` | `--ki-contrast-more-chart-axis` | `var(--ki-outline-strong)` |
+| `--ki-chart-grid` | `--ki-contrast-more-chart-grid` | `var(--ki-outline-strong)` |
 | `--ki-details-border` | `--ki-contrast-more-details-border` | `var(--ki-outline-strong)` |
 | `--ki-dialog-border` | `--ki-contrast-more-dialog-border` | `var(--ki-size-border-hairline) var(--ki-border-style-solid) var(--ki-outline-strong)` |
 | `--ki-dialog-divider-color` | `--ki-contrast-more-dialog-divider-color` | `var(--ki-outline-strong)` |

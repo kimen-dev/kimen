@@ -12,7 +12,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
   catalogGuidance,
   "0.7.1",
 ) as {
-  readonly catalogSchemaVersion: "1.9.0";
+  readonly catalogSchemaVersion: "1.10.0";
   readonly components: {
     readonly caption: {
       readonly description: "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.";
@@ -759,6 +759,137 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-carousel-item";
       readonly whenNotToUse: "present a standalone card or a layout container outside a carousel.";
       readonly whenToUse: "supply a single slide to a ki-carousel. Put the full slide in the\ndefault slot and optional decorative preview media in the preview slot.";
+    };
+    readonly "ki-chart": {
+      readonly description: "Displays data in a responsive SVG with keyboard inspection and a data table.";
+      readonly activationEvent: "ki-select";
+      readonly events: {
+        readonly "ki-select": "Picks a datum using the mouse or Enter.";
+      };
+      readonly props: {
+        readonly "center-label": {
+          readonly type: "string";
+          readonly description: "Optional caption underneath the donut total.";
+        };
+        readonly "chart-role-label": {
+          readonly type: "string";
+          readonly description: "Accessible description of the group role. Defaults to chart.";
+          readonly default: "chart";
+        };
+        readonly color: {
+          readonly type: "string";
+          readonly structured: "chart-field";
+          readonly description: "Field that identifies the series. Omit for a single series.";
+        };
+        readonly data: {
+          readonly type: "string";
+          readonly structured: "chart-data";
+          readonly description: "Inline rows or the name of a dataset supplied by the host.";
+          readonly required: true;
+        };
+        readonly description: {
+          readonly type: "string";
+          readonly description: "Finding the chart communicates.";
+          readonly required: true;
+        };
+        readonly "empty-label": {
+          readonly type: "string";
+          readonly description: "Message when no rows can be plotted. Defaults to No data to display.";
+          readonly default: "No data to display";
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Name of the chart.";
+          readonly required: true;
+        };
+        readonly "heading-level": {
+          readonly type: "number";
+          readonly description: "Heading level in the surrounding document. Defaults to 3.";
+          readonly default: 3;
+        };
+        readonly "hide-data-label": {
+          readonly type: "string";
+          readonly description: "Open data action label. Defaults to Hide data.";
+          readonly default: "Hide data";
+        };
+        readonly highlight: {
+          readonly type: "string";
+          readonly description: "Bar category to emphasize in a single series.";
+        };
+        readonly "keyboard-label": {
+          readonly type: "string";
+          readonly description: "Screen reader instructions for value inspection.";
+          readonly default: "Use the arrow keys to inspect values. Press Enter to select a value.";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly structured: "chart-field";
+          readonly description: "Scatter field for the item name in the tooltip and table.";
+        };
+        readonly "legend-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the legend. Defaults to Legend.";
+          readonly default: "Legend";
+        };
+        readonly orientation: {
+          readonly type: "enum";
+          readonly values: readonly ["horizontal", "vertical"];
+          readonly description: "Bar direction. Use horizontal for long category labels. Defaults to vertical.";
+          readonly default: "vertical";
+        };
+        readonly "other-label": {
+          readonly type: "string";
+          readonly description: "Label for combined categories. Defaults to Other.";
+          readonly default: "Other";
+        };
+        readonly "share-label": {
+          readonly type: "string";
+          readonly description: "Donut share column label. Defaults to Share.";
+          readonly default: "Share";
+        };
+        readonly size: {
+          readonly type: "string";
+          readonly structured: "chart-field";
+          readonly description: "Scatter field for dot area. Omit for fixed-size dots.";
+        };
+        readonly stacked: {
+          readonly type: "boolean";
+          readonly description: "Stack bar segments within a category. Defaults to false.";
+          readonly default: false;
+        };
+        readonly "total-label": {
+          readonly type: "string";
+          readonly description: "Combined stack value label. Defaults to Total.";
+          readonly default: "Total";
+        };
+        readonly type: {
+          readonly type: "enum";
+          readonly values: readonly ["area", "bar", "donut", "line", "scatter"];
+          readonly description: "Plot form.";
+          readonly required: true;
+        };
+        readonly "view-data-label": {
+          readonly type: "string";
+          readonly description: "Disclosed data action label. Defaults to View data.";
+          readonly default: "View data";
+        };
+        readonly x: {
+          readonly type: "string";
+          readonly structured: "chart-channel";
+          readonly description: "Category, time or numeric position channel.";
+          readonly required: true;
+        };
+        readonly y: {
+          readonly type: "string";
+          readonly structured: "chart-measure";
+          readonly description: "Measure channel. Use the same unit across every series.";
+          readonly required: true;
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-chart";
+      readonly whenNotToUse: "For a single statistic or measures requiring different y scales.";
+      readonly whenToUse: "Compare categories, show a trend, relate two measures or show parts of a whole.";
     };
     readonly "ki-checkbox": {
       readonly description: "A form-associated checkbox for selecting independent options.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.";
@@ -4159,6 +4290,58 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-sources";
       readonly whenNotToUse: "For ordinary navigation, unrelated links, or form controls.";
       readonly whenToUse: "To show the evidence behind an answer. Add direct `ki-source`\nchildren and place `ki-citation` markers next to the claims they support.";
+    };
+    readonly "ki-sparkline": {
+      readonly description: "Displays a small inline trend with a named endpoint.";
+      readonly events: {};
+      readonly props: {
+        readonly area: {
+          readonly type: "boolean";
+          readonly description: "Fill below the trend line. Defaults to false.";
+          readonly default: false;
+        };
+        readonly description: {
+          readonly type: "string";
+          readonly description: "Finding to announce with an agent-generated trend.";
+          readonly required: true;
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Subject of an agent-generated trend. Used as the name when label is omitted.";
+          readonly required: true;
+        };
+        readonly height: {
+          readonly type: "number";
+          readonly description: "Height in pixels. Defaults to 28.";
+          readonly default: 28;
+          readonly minimum: 1;
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Name the trend and its period.";
+        };
+        readonly tone: {
+          readonly type: "enum";
+          readonly values: readonly ["neutral", "primary"];
+          readonly description: "Ink for the trend. Defaults to primary, the rust categorical mark.";
+          readonly default: "primary";
+        };
+        readonly values: {
+          readonly type: "string";
+          readonly structured: "sparkline-values";
+          readonly description: "Finite observations, oldest first, as a number array or comma-separated attribute.";
+          readonly required: true;
+        };
+        readonly width: {
+          readonly type: "number";
+          readonly description: "Width in pixels. Omit to fill the available space.";
+          readonly minimum: 1;
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-sparkline";
+      readonly whenNotToUse: "When readers need exact values, selection or axes.";
+      readonly whenToUse: "Add recent shape to a statistic, table cell or short piece of text.";
     };
     readonly "ki-spinner": {
       readonly description: "A compact status for an indeterminate wait.";

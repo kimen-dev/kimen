@@ -1,0 +1,22 @@
+{
+  "ki": {
+    "sparkline": {
+      "primary-ink": {
+        "$value": "{ki.chart.1}",
+        "$description": "Primary trend ink."
+      },
+      "neutral-ink": {
+        "$value": "{ki.chart.neutral}",
+        "$description": "Neutral trend ink."
+      },
+      "line-width": {
+        "$value": "{ki.data-graphic.sparkline-stroke}",
+        "$description": "Trend stroke width."
+      },
+      "area-opacity": {
+        "$value": "{ki.data-graphic.area-opacity}",
+        "$description": "Area fill opacity."
+      }
+    }
+  }
+}

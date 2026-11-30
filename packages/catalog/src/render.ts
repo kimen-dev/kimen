@@ -12,6 +12,7 @@
  * layer (Art. I, one source of truth). It is client-side (touches `document`);
  * SSR/DSD is a deferred bet.
  */
+import { chartProperty, readChartProp } from './chart-props.js';
 import {
   type ActionGate,
   createActionGate,
@@ -718,6 +719,15 @@ export function writeProp(
   idFor?: DialogIdFor,
   entry?: CatalogEntry,
 ): void {
+  const profile = chartProperty(component, name);
+  if (profile !== undefined && ownEntry(entry?.props, name)?.structured === profile) {
+    Reflect.set(
+      element,
+      name,
+      typeof value === 'string' ? readChartProp(value, profile) : undefined,
+    );
+    return;
+  }
   let attributeValue = value;
   if (
     (name === 'commandfor' && isDialogInvoker(component)) ||

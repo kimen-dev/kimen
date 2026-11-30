@@ -28,6 +28,12 @@
 // weight gate (scripts/host-weight.mjs) fails if either creeps back.
 import * as z from 'zod/mini';
 
+import {
+  acceptsChartProp,
+  normalizeChartProps,
+  readChartProp,
+  type ChartPropKind,
+} from './chart-props.js';
 import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
 import {
@@ -45,6 +51,8 @@ import { useClassicZodDefaults } from './zod-defaults.js';
 /** One prop constraint, exactly as narrow as the manifest documents. */
 export interface CatalogPropConstraint {
   readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';
+  /** Closed structured data carried as JSON in the internal prop transport. */
+  readonly structured?: ChartPropKind;
   /** Closed value set offered to authors (present exactly when `type` is `enum`). */
   readonly values?: readonly string[];
   /** Deprecated enum values accepted when validating existing specs. */
@@ -574,6 +582,19 @@ function checkProp(
   path: string,
   issues: ValidationIssue[],
 ): void {
+  if (constraint.structured !== undefined) {
+    if (
+      typeof value !== 'string' ||
+      !acceptsChartProp(readChartProp(value, constraint.structured), constraint.structured)
+    ) {
+      issues.push({
+        code: 'invalid-prop-type',
+        message: `${component} prop "${name}" does not match the ${constraint.structured} schema`,
+        path,
+      });
+    }
+    return;
+  }
   switch (constraint.type) {
     case 'boolean':
     case 'number':
@@ -1159,6 +1180,7 @@ export function validatePlainData(
     rootPath = 'root',
   }: { readonly fragment?: boolean; readonly rootPath?: string } = {},
 ): ValidationReport & { spec?: UiSpec } {
+  normalizeChartProps(data);
   const parsed = uiSpecSchema.safeParse(data);
   if (!parsed.success) {
     return {

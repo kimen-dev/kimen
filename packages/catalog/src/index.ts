@@ -77,3 +77,5 @@ export {
  * version the catalog derives from travels in `catalogData.elementsVersion`.
  */
 export const CATALOG_SCHEMA_VERSION: string = catalogStructure.catalogSchemaVersion;
+
+export { chartPropSchema, type ChartPropKind, type ChartPropShape } from './chart-props.js';

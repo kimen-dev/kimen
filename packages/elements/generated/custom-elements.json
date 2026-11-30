@@ -7589,6 +7589,776 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-chart.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiChart",
+          "customElement": true,
+          "tagName": "ki-chart",
+          "description": "Displays data in a responsive SVG with keyboard inspection and a data table.",
+          "whenToUse": "Compare categories, show a trend, relate two measures or show parts of a whole.",
+          "whenNotToUse": "For a single statistic or measures requiring different y scales.",
+          "catalogAction": "ki-select",
+          "attributes": [
+            {
+              "name": "center-label",
+              "fieldName": "centerLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional caption underneath the donut total."
+            },
+            {
+              "name": "chart-role-label",
+              "fieldName": "chartRoleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'chart'",
+              "description": "Accessible description of the group role. Defaults to chart."
+            },
+            {
+              "name": "description",
+              "fieldName": "description",
+              "type": {
+                "text": "string"
+              },
+              "description": "Finding the chart communicates.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "empty-label",
+              "fieldName": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No data to display'",
+              "description": "Message when no rows can be plotted. Defaults to No data to display."
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "description": "Name of the chart.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "heading-level",
+              "fieldName": "headingLevel",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "Heading level in the surrounding document. Defaults to 3."
+            },
+            {
+              "name": "hide-data-label",
+              "fieldName": "hideDataLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Hide data'",
+              "description": "Open data action label. Defaults to Hide data."
+            },
+            {
+              "name": "highlight",
+              "fieldName": "highlight",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Bar category to emphasize in a single series."
+            },
+            {
+              "name": "keyboard-label",
+              "fieldName": "keyboardLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Use the arrow keys to inspect values. Press Enter to select a value.'",
+              "description": "Screen reader instructions for value inspection."
+            },
+            {
+              "name": "legend-label",
+              "fieldName": "legendLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Legend'",
+              "description": "Accessible name of the legend. Defaults to Legend."
+            },
+            {
+              "name": "orientation",
+              "fieldName": "orientation",
+              "type": {
+                "text": "\"horizontal\" | \"vertical\""
+              },
+              "default": "'vertical'",
+              "description": "Bar direction. Use horizontal for long category labels. Defaults to vertical."
+            },
+            {
+              "name": "other-label",
+              "fieldName": "otherLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Other'",
+              "description": "Label for combined categories. Defaults to Other."
+            },
+            {
+              "name": "share-label",
+              "fieldName": "shareLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Share'",
+              "description": "Donut share column label. Defaults to Share."
+            },
+            {
+              "name": "stacked",
+              "fieldName": "stacked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Stack bar segments within a category. Defaults to false."
+            },
+            {
+              "name": "total-label",
+              "fieldName": "totalLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Total'",
+              "description": "Combined stack value label. Defaults to Total."
+            },
+            {
+              "name": "type",
+              "fieldName": "type",
+              "type": {
+                "text": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+              },
+              "description": "Plot form.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "view-data-label",
+              "fieldName": "viewDataLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'View data'",
+              "description": "Disclosed data action label. Defaults to View data."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "centerLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional caption underneath the donut total.",
+              "attribute": "center-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "chartRoleLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'chart'",
+              "description": "Accessible description of the group role. Defaults to chart.",
+              "attribute": "chart-role-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "privacy": "public",
+              "type": {
+                "text": "ChartField | undefined"
+              },
+              "description": "Field that identifies the series. Omit for a single series.",
+              "reflects": false,
+              "catalogStructured": "chart-field"
+            },
+            {
+              "kind": "field",
+              "name": "data",
+              "privacy": "public",
+              "type": {
+                "text": "undefined | { rows: readonly Readonly<Record<string, ChartValue>>[]; source?: never; } | { source: string; rows?: never; }"
+              },
+              "description": "Inline rows or the name of a dataset supplied by the host.",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true,
+              "catalogStructured": "chart-data"
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Finding the chart communicates.",
+              "attribute": "description",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No data to display'",
+              "description": "Message when no rows can be plotted. Defaults to No data to display.",
+              "attribute": "empty-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Name of the chart.",
+              "attribute": "heading",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "headingLevel",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "Heading level in the surrounding document. Defaults to 3.",
+              "attribute": "heading-level",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "hideDataLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Hide data'",
+              "description": "Open data action label. Defaults to Hide data.",
+              "attribute": "hide-data-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "highlight",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Bar category to emphasize in a single series.",
+              "attribute": "highlight",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "keyboardLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Use the arrow keys to inspect values. Press Enter to select a value.'",
+              "description": "Screen reader instructions for value inspection.",
+              "attribute": "keyboard-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "ChartField | undefined"
+              },
+              "description": "Scatter field for the item name in the tooltip and table.",
+              "reflects": false,
+              "catalogStructured": "chart-field"
+            },
+            {
+              "kind": "field",
+              "name": "legendLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Legend'",
+              "description": "Accessible name of the legend. Defaults to Legend.",
+              "attribute": "legend-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "privacy": "public",
+              "type": {
+                "text": "\"horizontal\" | \"vertical\""
+              },
+              "default": "'vertical'",
+              "description": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
+              "attribute": "orientation",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "otherLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Other'",
+              "description": "Label for combined categories. Defaults to Other.",
+              "attribute": "other-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "resolveSource",
+              "privacy": "public",
+              "type": {
+                "text": "((source: string) => readonly Readonly<Record<string, ChartValue>>[] | undefined) | undefined"
+              },
+              "description": "Trusted host callback for named data. Replace the callback or data to refresh the dataset.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "shareLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Share'",
+              "description": "Donut share column label. Defaults to Share.",
+              "attribute": "share-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "privacy": "public",
+              "type": {
+                "text": "ChartField | undefined"
+              },
+              "description": "Scatter field for dot area. Omit for fixed-size dots.",
+              "reflects": false,
+              "catalogStructured": "chart-field"
+            },
+            {
+              "kind": "field",
+              "name": "stacked",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Stack bar segments within a category. Defaults to false.",
+              "attribute": "stacked",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "totalLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Total'",
+              "description": "Combined stack value label. Defaults to Total.",
+              "attribute": "total-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "privacy": "public",
+              "type": {
+                "text": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\""
+              },
+              "description": "Plot form.",
+              "attribute": "type",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "viewDataLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'View data'",
+              "description": "Disclosed data action label. Defaults to View data.",
+              "attribute": "view-data-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "x",
+              "privacy": "public",
+              "type": {
+                "text": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\" | \"ordinal\"; format?: never; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; } | undefined"
+              },
+              "description": "Category, time or numeric position channel.",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true,
+              "catalogStructured": "chart-channel"
+            },
+            {
+              "kind": "field",
+              "name": "y",
+              "privacy": "public",
+              "type": {
+                "text": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\" | \"ordinal\"; format?: never; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; } | undefined"
+              },
+              "description": "Measure channel. Use the same unit across every series.",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true,
+              "catalogStructured": "chart-measure"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-select",
+              "type": {
+                "text": "CustomEvent<{ datum: ChartDatum }>"
+              },
+              "description": "Picks a datum using the mouse or Enter."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "card",
+              "description": "Chart surface and outline."
+            },
+            {
+              "name": "description",
+              "description": "Finding described by the chart author."
+            },
+            {
+              "name": "heading",
+              "description": "Chart title."
+            },
+            {
+              "name": "legend",
+              "description": "Series or donut legend."
+            },
+            {
+              "name": "plot",
+              "description": "Focusable plot surface."
+            },
+            {
+              "name": "table",
+              "description": "Accessible table of chart values."
+            },
+            {
+              "name": "tooltip",
+              "description": "Popup with the active values."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-chart-area-opacity",
+              "description": "Area fill opacity.",
+              "default": "var(--ki-data-graphic-area-opacity)"
+            },
+            {
+              "name": "--ki-chart-axis",
+              "description": "Baseline ink.",
+              "default": "var(--ki-outline-med-em)"
+            },
+            {
+              "name": "--ki-chart-bg",
+              "description": "Chart surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-chart-border-color",
+              "description": "Chart hairline.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-chart-border-width",
+              "description": "Chart edge width.",
+              "default": "var(--ki-data-graphic-hairline)"
+            },
+            {
+              "name": "--ki-chart-description-gap",
+              "description": "Chart description gap.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-chart-dim-opacity",
+              "description": "Inactive mark opacity.",
+              "default": "var(--ki-data-graphic-dim-opacity)"
+            },
+            {
+              "name": "--ki-chart-dot-size",
+              "description": "Scatter mark size.",
+              "default": "var(--ki-data-graphic-dot)"
+            },
+            {
+              "name": "--ki-chart-fg",
+              "description": "Chart heading ink.",
+              "default": "var(--ki-card-fg)"
+            },
+            {
+              "name": "--ki-chart-gap",
+              "description": "Chart gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-chart-grid",
+              "description": "Grid ink.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-chart-label",
+              "description": "Label ink.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-chart-label-gap",
+              "description": "Chart label gap.",
+              "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-chart-line-width",
+              "description": "Line and ring width.",
+              "default": "var(--ki-data-graphic-stroke)"
+            },
+            {
+              "name": "--ki-chart-padding",
+              "description": "Card inset.",
+              "default": "var(--ki-space-5xl)"
+            },
+            {
+              "name": "--ki-chart-radius",
+              "description": "Chart corner.",
+              "default": "var(--ki-radius-component-xl)"
+            },
+            {
+              "name": "--ki-chart-section-gap",
+              "description": "Chart section gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-chart-swatch-radius",
+              "description": "Swatch corner.",
+              "default": "var(--ki-data-graphic-swatch-radius)"
+            },
+            {
+              "name": "--ki-chart-tooltip-width",
+              "description": "Tooltip width.",
+              "default": "var(--ki-tooltip-max-inline-size)"
+            },
+            {
+              "name": "--ki-elevation-e3",
+              "description": "Elevation e3 shadow for floating surfaces such as menus.",
+              "default": "0 2px 6px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 12px 28px 0 light-dark(rgba(24,22,19,0.09),transparent),0 10px 24px 0 light-dark(transparent,rgba(0,0,0,0.45))",
+              "material3Default": "0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-surface-tooltip-inverse",
+              "description": "Opaque background for an inverse tooltip. Pair with ki.text.tooltip-inverse.",
+              "default": "light-dark(var(--ki-color-gray-900),var(--ki-color-gray-100))",
+              "material3Default": "var(--ki-color-gray-900)"
+            },
+            {
+              "name": "--ki-table-bg",
+              "description": "Table frame and caption surface.",
+              "default": "var(--ki-surface-s0)"
+            },
+            {
+              "name": "--ki-table-border",
+              "description": "Frame and row dividers.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-table-border-width",
+              "description": "Frame and row divider stroke.",
+              "default": "var(--ki-layout-rule-width)"
+            },
+            {
+              "name": "--ki-table-cell-padding-inline",
+              "description": "Horizontal space inside cells.",
+              "default": "var(--ki-layout-spacing-xl)"
+            },
+            {
+              "name": "--ki-table-fg",
+              "description": "Primary record and caption ink.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-table-header-bg",
+              "description": "Column header surface, including when sticky.",
+              "default": "var(--ki-surface-s1)"
+            },
+            {
+              "name": "--ki-table-header-fg",
+              "description": "Column header ink.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
+              "name": "--ki-table-row-height-compact",
+              "description": "Compact data row height.",
+              "default": "var(--ki-layout-spacing-12xl)"
+            },
+            {
+              "name": "--ki-text-tooltip-inverse",
+              "description": "Content ink on the inverse tooltip surface.",
+              "default": "light-dark(var(--ki-color-gray-50),var(--ki-color-gray-950))",
+              "material3Default": "var(--ki-color-gray-50)"
+            },
+            {
+              "name": "--ki-tooltip-font-size",
+              "description": "Font size (13px).",
+              "default": "var(--ki-typography-size-caption-2)",
+              "material3Default": "var(--ki-font-size-caption-2)"
+            },
+            {
+              "name": "--ki-tooltip-line-height",
+              "description": "Line height (20px).",
+              "default": "var(--ki-font-line-height-para)",
+              "material3Default": "var(--ki-font-line-height-caption-2)"
+            },
+            {
+              "name": "--ki-tooltip-padding-block",
+              "description": "Block padding (12px).",
+              "default": "var(--ki-space-sm)",
+              "material3Default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-tooltip-padding-inline",
+              "description": "Inline padding (12px).",
+              "default": "var(--ki-space-lg)",
+              "material3Default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-tooltip-radius",
+              "description": "Radius (16px).",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-component-xs)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-para",
+              "description": "semantic dimension for typography line height para.",
+              "default": "var(--ki-font-line-height-para)"
+            },
+            {
+              "name": "--ki-typography-line-height-title-1",
+              "description": "semantic dimension for typography line height title 1.",
+              "default": "var(--ki-font-line-height-title-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
+            },
+            {
+              "name": "--ki-typography-size-heading-1",
+              "description": "semantic dimension for typography size heading 1.",
+              "default": "var(--ki-font-size-heading-1)"
+            },
+            {
+              "name": "--ki-typography-size-title-1",
+              "description": "semantic dimension for typography size title 1.",
+              "default": "var(--ki-font-size-title-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-medium",
+              "description": "semantic font weight for typography weight body medium.",
+              "default": "var(--ki-font-weight-body-medium)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiChart",
+          "declaration": {
+            "name": "KiChart",
+            "module": "dist/components/ki-chart.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-chart",
+          "declaration": {
+            "name": "KiChart",
+            "module": "dist/components/ki-chart.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-checkbox.js",
       "declarations": [
         {
@@ -17020,7 +17790,8 @@
               "description": "Accessible name of the generated action. Also its visible text in the extended state.",
               "attribute": "label",
               "reflects": false,
-              "required": true
+              "required": true,
+              "catalogRequired": true
             },
             {
               "kind": "field",
@@ -24751,6 +25522,7 @@
               "attribute": "href",
               "reflects": false,
               "required": true,
+              "catalogRequired": true,
               "format": "url"
             },
             {
@@ -27747,6 +28519,7 @@
               "attribute": "href",
               "reflects": false,
               "required": true,
+              "catalogRequired": true,
               "format": "url"
             },
             {
@@ -37438,6 +38211,7 @@
               "attribute": "href",
               "reflects": true,
               "required": true,
+              "catalogRequired": true,
               "format": "url"
             },
             {
@@ -37472,7 +38246,8 @@
               "description": "Plain-text title of the generated source link. In HTML use the `title`\nattribute. A direct anchor supplies its own visible and accessible name.",
               "attribute": "title",
               "reflects": true,
-              "required": true
+              "required": true,
+              "catalogRequired": true
             }
           ],
           "events": [],
@@ -37927,6 +38702,246 @@
           "declaration": {
             "name": "KiSources",
             "module": "dist/components/ki-sources.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-sparkline.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiSparkline",
+          "customElement": true,
+          "tagName": "ki-sparkline",
+          "description": "Displays a small inline trend with a named endpoint.",
+          "whenToUse": "Add recent shape to a statistic, table cell or short piece of text.",
+          "whenNotToUse": "When readers need exact values, selection or axes.",
+          "attributes": [
+            {
+              "name": "area",
+              "fieldName": "area",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Fill below the trend line. Defaults to false."
+            },
+            {
+              "name": "description",
+              "fieldName": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Finding to announce with an agent-generated trend.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Subject of an agent-generated trend. Used as the name when label is omitted.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "height",
+              "fieldName": "height",
+              "type": {
+                "text": "number"
+              },
+              "default": "28",
+              "description": "Height in pixels. Defaults to 28.",
+              "minimum": 1
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name the trend and its period."
+            },
+            {
+              "name": "tone",
+              "fieldName": "tone",
+              "type": {
+                "text": "\"neutral\" | \"primary\""
+              },
+              "default": "'primary'",
+              "description": "Ink for the trend. Defaults to primary, the rust categorical mark."
+            },
+            {
+              "name": "values",
+              "fieldName": "values",
+              "type": {
+                "text": "string"
+              },
+              "description": "Finite observations, oldest first, as a number array or comma-separated attribute.",
+              "required": true
+            },
+            {
+              "name": "width",
+              "fieldName": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Width in pixels. Omit to fill the available space.",
+              "minimum": 1
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "area",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Fill below the trend line. Defaults to false.",
+              "attribute": "area",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Finding to announce with an agent-generated trend.",
+              "attribute": "description",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Subject of an agent-generated trend. Used as the name when label is omitted.",
+              "attribute": "heading",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "28",
+              "description": "Height in pixels. Defaults to 28.",
+              "attribute": "height",
+              "reflects": false,
+              "minimum": 1
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name the trend and its period.",
+              "attribute": "label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "tone",
+              "privacy": "public",
+              "type": {
+                "text": "\"neutral\" | \"primary\""
+              },
+              "default": "'primary'",
+              "description": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+              "attribute": "tone",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "values",
+              "privacy": "public",
+              "type": {
+                "text": "readonly number[] | string"
+              },
+              "description": "Finite observations, oldest first, as a number array or comma-separated attribute.",
+              "attribute": "values",
+              "reflects": false,
+              "required": true,
+              "catalogStructured": "sparkline-values"
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Width in pixels. Omit to fill the available space.",
+              "attribute": "width",
+              "reflects": true,
+              "minimum": 1
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "image",
+              "description": "SVG containing the trend."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-sparkline-area-opacity",
+              "description": "Area fill opacity.",
+              "default": "var(--ki-data-graphic-area-opacity)"
+            },
+            {
+              "name": "--ki-sparkline-line-width",
+              "description": "Trend stroke width.",
+              "default": "var(--ki-data-graphic-sparkline-stroke)"
+            },
+            {
+              "name": "--ki-sparkline-neutral-ink",
+              "description": "Neutral trend ink.",
+              "default": "var(--ki-chart-neutral)"
+            },
+            {
+              "name": "--ki-sparkline-primary-ink",
+              "description": "Primary trend ink.",
+              "default": "var(--ki-chart-1)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiSparkline",
+          "declaration": {
+            "name": "KiSparkline",
+            "module": "dist/components/ki-sparkline.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-sparkline",
+          "declaration": {
+            "name": "KiSparkline",
+            "module": "dist/components/ki-sparkline.js"
           }
         }
       ]

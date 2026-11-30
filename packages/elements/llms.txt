@@ -61,6 +61,7 @@ methods, CSS custom properties and examples.
 - [ki-card](llms/ki-card.md): group related media, a title, supporting text and actions into one scannable surface.
 - [ki-carousel](llms/ki-carousel.md): show a short set of related highlights, onboarding steps or media panels.
 - [ki-carousel-item](llms/ki-carousel-item.md): supply a single slide to a ki-carousel.
+- [ki-chart](llms/ki-chart.md): Compare categories, show a trend, relate two measures or show parts of a whole.
 - [ki-checkbox](llms/ki-checkbox.md): selecting one or more independent options that a form submits later, including a "select all" parent that presents partial selection with `indeterminate`.
 - [ki-checkbox-group](llms/ki-checkbox-group.md): people may select several visible options that share a question, form field, and optional selection limits.
 - [ki-chip](llms/ki-chip.md): apply independent filters, represent values selected in an entry field, or offer a small contextual action alongside content.
@@ -128,6 +129,7 @@ methods, CSS custom properties and examples.
 - [ki-slider](llms/ki-slider.md): coarse adjustments such as volume, balance or a price filter, with a descriptive label.
 - [ki-source](llms/ki-source.md): As a direct child of `ki-sources`.
 - [ki-sources](llms/ki-sources.md): To show the evidence behind an answer.
+- [ki-sparkline](llms/ki-sparkline.md): Add recent shape to a statistic, table cell or short piece of text.
 - [ki-spinner](llms/ki-spinner.md): show brief inline activity such as saving a change or running a tool.
 - [ki-stack](llms/ki-stack.md): keep the same spacing in hand-written and generated layouts.
 - [ki-stat](llms/ki-stat.md): Summarize one numeric metric in a dashboard or report.

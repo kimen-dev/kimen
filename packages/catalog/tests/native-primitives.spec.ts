@@ -91,8 +91,8 @@ describe('037 — the closed set renders as native elements', () => {
     expect(img?.getAttribute('alt')).toBe('Gráfico de ventas');
   });
 
-  it('S1 the built-in catalog carries exactly the native primitives at catalog schema 1.9.0', () => {
-    expect(catalogData.catalogSchemaVersion).toBe('1.9.0');
+  it('S1 the built-in catalog carries exactly the native primitives at catalog schema 1.10.0', () => {
+    expect(catalogData.catalogSchemaVersion).toBe('1.10.0');
     // The eight of 037 and the seven read-only table elements of 158.
     expect([...NATIVE_PRIMITIVE_TAGS].sort()).toEqual([
       'caption',

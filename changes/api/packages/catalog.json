@@ -61,7 +61,19 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface CatalogPropConstraint {\n    readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';\n    readonly values?: readonly string[];\n    readonly deprecatedValues?: readonly string[];\n    readonly documentedValues?: readonly string[];\n    readonly default?: boolean | number | string;\n    readonly required?: boolean;\n    readonly allowEmpty?: boolean;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly format?: 'idref' | 'text' | 'url';\n    readonly description: string;\n}"
+          "signature": "interface CatalogPropConstraint {\n    readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';\n    readonly structured?: ChartPropKind;\n    readonly values?: readonly string[];\n    readonly deprecatedValues?: readonly string[];\n    readonly documentedValues?: readonly string[];\n    readonly default?: boolean | number | string;\n    readonly required?: boolean;\n    readonly allowEmpty?: boolean;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly format?: 'idref' | 'text' | 'url';\n    readonly description: string;\n}"
+        },
+        "ChartPropKind": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-field' | 'sparkline-values';"
+        },
+        "ChartPropShape": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ChartPropShape = {\n    type: 'string';\n    enum?: readonly string[];\n    pattern?: string;\n} | {\n    type: 'number' | 'integer';\n    minimum?: number;\n    maximum?: number;\n} | {\n    type: 'boolean' | 'null';\n} | {\n    type: 'array';\n    items: ChartPropShape;\n    minItems?: number;\n} | {\n    type: 'object';\n    properties: Record<string, ChartPropShape>;\n    required: readonly string[];\n    additionalProperties: false | ChartPropShape;\n} | {\n    anyOf: readonly ChartPropShape[];\n};"
         },
         "DEFAULT_LIVE_BATCH_BUDGETS": {
           "kinds": [
@@ -266,6 +278,12 @@
             "value"
           ],
           "signature": "generated data: the catalog generated from the elements manifest, sealed by catalog-sync"
+        },
+        "chartPropSchema": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function chartPropSchema(kind: ChartPropKind): ChartPropShape;"
         },
         "createCatalog": {
           "kinds": [

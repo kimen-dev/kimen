@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  max-inline-size: 100%;
+
+  --_ink: var(--ki-sparkline-primary-ink);
+}
+
+:host([width]) {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+:host([tone="neutral"]) {
+  --_ink: var(--ki-sparkline-neutral-ink);
+}
+
+svg {
+  display: block;
+  inline-size: 100%;
+}
+
+circle,
+.area {
+  fill: var(--_ink);
+}
+
+.area {
+  opacity: var(--ki-sparkline-area-opacity);
+}
+
+.line {
+  fill: none;
+  stroke: var(--_ink);
+  stroke-width: var(--ki-sparkline-line-width);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+@media (forced-colors: active) {
+  svg {
+    --_ink: CanvasText;
+
+    forced-color-adjust: none;
+  }
+}
