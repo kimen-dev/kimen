@@ -346,6 +346,10 @@ slot[name="end"]::slotted(ki-switch) {
   }
 }
 
+[part="item"].native-link {
+  isolation: isolate;
+}
+
 .native-link .primary ::slotted(a[href]) {
   color: inherit;
   outline: none;
@@ -356,6 +360,7 @@ slot[name="end"]::slotted(ki-switch) {
 .native-link .primary ::slotted(a[href])::after {
   position: absolute;
   inset: 0;
+  z-index: 1;
   border-radius: inherit;
   content: "";
 }

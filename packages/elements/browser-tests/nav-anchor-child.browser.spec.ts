@@ -368,13 +368,22 @@ it('S14 exposes the authored mobile name and current page', () =>
   accessibleDestination(rows.mobile));
 it('S21 exposes the authored list name and follows it from the supporting text', async () => {
   const item = mount(rows.list, `${marked}<span slot="secondary">Supporting text</span>`);
-  await componentPart(item, 'item');
+  const surface = await componentPart(item, 'item');
   await expect.element(destination()).toHaveAttribute('aria-current', 'page');
-  expect(await preferences.ariaSnapshot('#nav-fixture')).toContain('link "Destination"');
+  const secondary = surface.querySelector<HTMLElement>('slot[name="secondary"]')?.parentElement;
+  if (!secondary) throw new Error('Missing supporting line');
+  // Keep the fade active through both mouse commands, even on a slow runner.
+  secondary.style.animationFillMode = 'both';
+  const fade = secondary.getAnimations()[0];
+  if (!fade) throw new Error('Missing supporting line fade');
+  fade.pause();
+  fade.currentTime = 1;
+  expect(Number(getComputedStyle(secondary).opacity)).toBeLessThan(1);
   const clicks = interceptNavigation();
   await preferences.setMousePressed('#nav-fixture [slot="secondary"]');
   await preferences.setMousePressed(null);
   expect(clicks[0]?.target).toBe(destination().element());
+  expect(await preferences.ariaSnapshot('#nav-fixture')).toContain('link "Destination"');
 });
 it('S26 exposes the native link and the containing tree item state', async () => {
   await accessibleDestination(rows.tree);
