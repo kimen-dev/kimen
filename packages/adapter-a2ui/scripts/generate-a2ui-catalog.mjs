@@ -181,14 +181,33 @@ function documentFor(protocol) {
     ValueFunction: v1
       ? { anyOf: [ref('StringFunction'), ref('IndexFunction')] }
       : ref('StringFunction'),
+    ...(v1
+      ? {
+          ContextLiteral: {
+            anyOf: [
+              { type: ['string', 'number', 'boolean', 'null'] },
+              { type: 'array', items: ref('ContextLiteral') },
+              {
+                type: 'object',
+                propertyNames: { pattern: '^(?:[^@]|@@|$)' },
+                additionalProperties: ref('ContextLiteral'),
+              },
+            ],
+          },
+          ContextValue: {
+            anyOf: [ref('DataBinding'), ref('ValueFunction'), ref('ContextLiteral')],
+          },
+        }
+      : {}),
     Action: closed(
       {
         event: closed(
           {
             name: { ...string, minLength: 1 },
-            context: v1
-              ? { type: 'object' }
-              : { type: 'object', additionalProperties: ref('Argument') },
+            context: {
+              type: 'object',
+              additionalProperties: ref(v1 ? 'ContextValue' : 'Argument'),
+            },
             ...(v1 ? { userMessage: dynamicString } : {}),
           },
           ['name'],

@@ -176,3 +176,22 @@ it.each([
     }
   },
 );
+
+it('S4 limits 1.0 context functions to explicit supported catalogs and the system call', () => {
+  const ajv = new Ajv2020({ strict: false });
+  const catalog = read('../../adapter-a2ui/generated/v1.json');
+  ajv.addSchema(catalog);
+  const accepts = ajv.compile({ $ref: String(catalog['$id']) + '#/components/KiButton' });
+  const button = (value: unknown) => ({
+    component: 'KiButton',
+    action: { event: { name: 'commit', context: { value } } },
+  });
+  const basic = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json';
+  const format = { '@call': 'formatString', args: { value: 'Ship' } };
+  expect(accepts(button({ ...format, catalogId: basic }))).toBe(true);
+  expect(accepts(button({ '@call': '@index' }))).toBe(true);
+  expect(accepts(button({ '@call': '@index', catalogId: basic }))).toBe(false);
+  expect(accepts(button(format))).toBe(false);
+  expect(accepts(button({ '@invented': true }))).toBe(false);
+  expect(accepts(button({ '@@note': ['literal', null] }))).toBe(true);
+});
