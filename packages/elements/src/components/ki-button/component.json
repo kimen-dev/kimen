@@ -25,6 +25,12 @@
     },
     "tokenStylesheets": {
       "onmars": 37
+    },
+    "pages": {
+      "button": 11
+    },
+    "fullSheetPages": {
+      "button": 11
     }
   }
 }
