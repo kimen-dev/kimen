@@ -1387,7 +1387,7 @@ const emitters: readonly EventCase[] = [
     flags: notice,
     trigger: async () => {
       await mount('<ki-user-menu name="Mars"></ki-user-menu>');
-      await button('Account: Mars').click();
+      await button('Account: Mars, M').click();
       await page.getByRole('menuitem', { name: 'Sign out' }).click();
     },
   },

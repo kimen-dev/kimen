@@ -2134,7 +2134,7 @@ export namespace Components {
      */
     interface KiCommandPalette {
         /**
-          * Accessible name of the close button and legend label.
+          * Close action and legend label. The button name also includes the Escape keycap.
           * @default 'Close'
          */
         "closeLabel": string;
@@ -5141,7 +5141,7 @@ export namespace Components {
          */
         "unreadFilterLabel": string;
         /**
-          * Accessible name for an unread row. The component replaces {title}.
+          * Accessible name for an unread row. The component replaces {title} with the visible row text.
           * @default '{title}, unread'
          */
         "unreadLabel": string;
@@ -8519,7 +8519,7 @@ export namespace Components {
          */
         "themeLabel": string;
         /**
-          * Accessible trigger label. The component replaces {name} with the account name.
+          * Accessible trigger label. The component replaces {name} and includes any avatar initials.
           * @default 'Account: {name}'
          */
         "triggerLabel": string;
@@ -14808,7 +14808,7 @@ declare namespace LocalJSX {
      */
     interface KiCommandPalette {
         /**
-          * Accessible name of the close button and legend label.
+          * Close action and legend label. The button name also includes the Escape keycap.
           * @default 'Close'
          */
         "closeLabel"?: string;
@@ -17971,7 +17971,7 @@ declare namespace LocalJSX {
          */
         "unreadFilterLabel"?: string;
         /**
-          * Accessible name for an unread row. The component replaces {title}.
+          * Accessible name for an unread row. The component replaces {title} with the visible row text.
           * @default '{title}, unread'
          */
         "unreadLabel"?: string;
@@ -21555,7 +21555,7 @@ declare namespace LocalJSX {
          */
         "themeLabel"?: string;
         /**
-          * Accessible trigger label. The component replaces {name} with the account name.
+          * Accessible trigger label. The component replaces {name} and includes any avatar initials.
           * @default 'Account: {name}'
          */
         "triggerLabel"?: string;

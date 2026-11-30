@@ -82,7 +82,7 @@ export class KiUserMenu {
   /** Accessible name of the popup. */
   @Prop() menuLabel = 'Account';
 
-  /** Accessible trigger label. The component replaces {name} with the account name. */
+  /** Accessible trigger label. The component replaces {name} and includes any avatar initials. */
   @Prop() triggerLabel = 'Account: {name}';
 
   /** Visible and accessible label for the appearance choice group. */
@@ -278,30 +278,32 @@ export class KiUserMenu {
             .map((part) => part.charAt(0))
             .join(''));
     const labels = { light: this.lightLabel, dark: this.darkLabel, system: this.systemLabel };
+    const triggerLabel = this.name
+      ? this.triggerLabel.replace('{name}', () => this.name)
+      : this.menuLabel;
     return (
       <div>
-        <button
-          type="button"
-          part="trigger"
-          tabIndex={0}
-          aria-label={
-            this.name ? this.triggerLabel.replace('{name}', () => this.name) : this.menuLabel
-          }
-          aria-haspopup="menu"
-          aria-expanded={String(this.open)}
-          aria-controls="account-menu"
-          ref={(element) => {
-            this.trigger = element;
-          }}
-          onClick={() => {
-            this.open = !this.open;
-          }}
-          onKeyDown={this.onTriggerKeyDown}
-          onKeyUp={releaseKeyboardPress}
-          onBlur={endKeyboardPress}
-        >
+        <div class="avatar-trigger">
+          <button
+            type="button"
+            part="trigger"
+            tabIndex={0}
+            aria-label={initials ? `${triggerLabel}, ${initials}` : triggerLabel}
+            aria-haspopup="menu"
+            aria-expanded={String(this.open)}
+            aria-controls="account-menu"
+            ref={(element) => {
+              this.trigger = element;
+            }}
+            onClick={() => {
+              this.open = !this.open;
+            }}
+            onKeyDown={this.onTriggerKeyDown}
+            onKeyUp={releaseKeyboardPress}
+            onBlur={endKeyboardPress}
+          />
           <ki-avatar size="sm" {...(src ? { src } : {})} initials={initials} aria-hidden="true" />
-        </button>
+        </div>
         <div
           part="panel"
           popover="manual"

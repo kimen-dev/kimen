@@ -21455,7 +21455,7 @@
           "mutable": false,
           "attr": "close-label",
           "reflectToAttr": false,
-          "docs": "Accessible name of the close button and legend label.",
+          "docs": "Close action and legend label. The button name also includes the Escape keycap.",
           "docsTags": [
             {
               "name": "default",
@@ -54564,7 +54564,7 @@
           "mutable": false,
           "attr": "unread-label",
           "reflectToAttr": false,
-          "docs": "Accessible name for an unread row. The component replaces {title}.",
+          "docs": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
           "docsTags": [
             {
               "name": "default",
@@ -89557,7 +89557,7 @@
           "mutable": false,
           "attr": "trigger-label",
           "reflectToAttr": false,
-          "docs": "Accessible trigger label. The component replaces {name} with the account name.",
+          "docs": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
           "docsTags": [
             {
               "name": "default",

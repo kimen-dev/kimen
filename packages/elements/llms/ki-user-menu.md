@@ -49,7 +49,7 @@ Supply additional actions as direct `ki-menu-item` children with no `type` or wi
 - `system-label` (string, default 'System'): Accessible label of the system scheme action.
 - `theme` ("dark" | "light" | "system" | undefined): Current appearance choice. Omit to hide the theme controls.
 - `theme-label` (string, default 'Theme'): Visible and accessible label for the appearance choice group.
-- `trigger-label` (string, default 'Account: {name}'): Accessible trigger label. The component replaces {name} with the account name.
+- `trigger-label` (string, default 'Account: {name}'): Accessible trigger label. The component replaces {name} and includes any avatar initials.
 - `value` (string, default ''): Last selected action value. Writing it does not activate an action.
 - `workspace` (string, default ''): Workspace name. Omit to hide the workspace switcher action.
 

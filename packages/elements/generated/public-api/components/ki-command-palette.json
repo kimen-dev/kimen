@@ -4,7 +4,7 @@
       "close-label": {
         "default": "'Close'",
         "deprecatedSince": null,
-        "description": "Accessible name of the close button and legend label.",
+        "description": "Close action and legend label. The button name also includes the Escape keycap.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -552,7 +552,7 @@
       "closeLabel": {
         "default": "'Close'",
         "deprecatedSince": null,
-        "description": "Accessible name of the close button and legend label.",
+        "description": "Close action and legend label. The button name also includes the Escape keycap.",
         "replacement": null,
         "required": false,
         "type": "string"

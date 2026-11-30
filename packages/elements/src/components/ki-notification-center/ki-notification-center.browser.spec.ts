@@ -2,6 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-notification-center.js';
 
@@ -72,7 +73,7 @@ it('S2: filters unread items with the keyboard', async () => {
   await open();
   const all = dialog().getByRole('radio', { name: 'All' });
   (all.element() as HTMLElement).focus();
-  await userEvent.keyboard('{End}');
+  await userEvent.keyboard('{ArrowLeft}');
   await expect
     .element(dialog().getByRole('radio', { name: /^Unread/ }))
     .toHaveAttribute('aria-checked', 'true');
@@ -113,10 +114,22 @@ it('S4: identifies the row and its action', async () => {
 });
 
 it('S5: exposes a named dialog with an unread row', async () => {
-  mount();
+  const center = mount();
+  center.items = [
+    {
+      id: 'mention',
+      actor: 'AG',
+      title: 'Ana mentioned you',
+      body: 'Review the palette',
+      time: 'Now',
+      read: false,
+    },
+  ];
   await open();
   await expect
-    .element(dialog().getByRole('button', { name: 'Ana mentioned you, unread' }))
+    .element(
+      dialog().getByRole('button', { name: 'AG Ana mentioned you Review the palette Now, unread' }),
+    )
     .toBeVisible();
   await expectAccessible(fixture);
 });
@@ -137,10 +150,10 @@ it('S6: uses an overridden notification surface', async () => {
 it('S7: Escape returns focus to the external bell', async () => {
   mount(true);
   await open();
-  await expect.element(dialog()).toHaveFocus();
+  await expectFocused(dialog());
   await userEvent.keyboard('{Escape}');
   const bell = page.getByRole('button', { name: 'Notifications', exact: true });
-  await expect.element(bell).toHaveFocus();
+  await expectFocused(bell);
   await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -186,7 +199,7 @@ it('S9: keeps the open panel synchronized when switching to the built-in bell', 
   await expect.element(bell).toHaveAttribute('aria-expanded', 'true');
   await expect.element(dialog()).toBeVisible();
   await userEvent.keyboard('{Escape}');
-  await expect.element(bell).toHaveFocus();
+  await expectFocused(bell);
   await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
   await bell.click();
   await expect.element(dialog()).toBeVisible();

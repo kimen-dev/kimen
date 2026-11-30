@@ -2,6 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { contrast, parseColor, surfaceOf } from '../../../browser-tests/modes';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-command-palette.js';
@@ -67,7 +68,7 @@ it('S2: runs the keyboard-selected action and closes', async () => {
     report(event.detail);
   });
   palette.open = true;
-  await expect.element(combobox()).toHaveFocus();
+  await expectFocused(combobox());
   await userEvent.keyboard('{ArrowDown}{Enter}');
   await expect.poll(() => report.mock.calls).toEqual([[{ id: 'settings' }]]);
   await expect.element(paletteDialog()).not.toBeInTheDocument();
@@ -81,6 +82,7 @@ it('S3: names the modal, group and active option', async () => {
   await expect.element(page.getByRole('group', { name: 'Go to' })).toBeVisible();
   const option = page.getByRole('option', { name: 'Overview', selected: true });
   await expect.element(combobox()).toHaveAttribute('aria-activedescendant', option.element().id);
+  await expect.element(page.getByRole('button', { name: 'Close, Esc' })).toBeVisible();
   await expectAccessible(fixture);
 });
 
@@ -123,7 +125,7 @@ it('S6: opens with the opted-in shortcut and focuses search', async () => {
   await palette.setGlobalShortcut();
   await expect.element(page.getByRole('button', { name: 'Search commands' })).toBeVisible();
   await userEvent.keyboard('{Control>}{Shift>}k{/Shift}{/Control}');
-  await expect.element(combobox()).toHaveFocus();
+  await expectFocused(combobox());
 });
 
 it('S7: Escape restores focus to the invoker', async () => {
@@ -131,9 +133,9 @@ it('S7: Escape restores focus to the invoker', async () => {
   const trigger = page.getByRole('button', { name: 'Search commands' });
   (trigger.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
-  await expect.element(combobox()).toHaveFocus();
+  await expectFocused(combobox());
   await userEvent.keyboard('{Escape}');
-  await expect.element(trigger).toHaveFocus();
+  await expectFocused(trigger);
 });
 
 it('S8: shows a previously used command in Recent', async () => {
@@ -151,7 +153,7 @@ it('S9: exposes the empty-search message in a live status', async () => {
   const palette = mount();
   palette.open = true;
   await combobox().fill('billing');
-  await expect.element(paletteDialog().getByRole('status')).toHaveTextContent('No commands match.');
+  await expect.element(page.getByRole('status')).toHaveTextContent('No commands match.');
 });
 
 it('S11: hands off focus synchronously after a selected command closes the modal', async () => {
@@ -164,7 +166,7 @@ it('S11: hands off focus synchronously after a selected command closes the modal
     focusAtDispatch(document.activeElement);
   });
   palette.open = true;
-  await expect.element(combobox()).toHaveFocus();
+  await expectFocused(combobox());
   await userEvent.keyboard('{Enter}');
   await expect.poll(() => focusAtDispatch.mock.calls).toEqual([[destination]]);
   await expect.element(destination).toHaveFocus();
@@ -206,7 +208,7 @@ it('S10: leaves opted-in shortcuts to shadow editors and ignores IME keys', asyn
       cancelable: true,
     }),
   );
-  await expect.element(combobox()).toHaveFocus();
+  await expectFocused(combobox());
 });
 
 it('marks original matching text without interpreting command labels as HTML', async () => {
@@ -215,8 +217,7 @@ it('marks original matching text without interpreting command labels as HTML', a
   palette.open = true;
   await combobox().fill('set');
   const option = page.getByRole('option', { name: '<b>Sét</b>tings' });
-  await expect.element(option).toBeVisible();
-  expect(option.element().querySelector('mark')?.textContent).toBe('Sét');
+  await expect.poll(() => option.query()?.querySelector('mark')?.textContent).toBe('Sét');
   expect(option.element().querySelector('b')).toBeNull();
 });
 
@@ -226,7 +227,7 @@ it.each(['light', 'dark'])('draws a persistent active outline in %s', async (sch
   palette.open = true;
   try {
     await media.emulateReducedMotion('reduce');
-    await expect.element(combobox()).toHaveFocus();
+    await expectFocused(combobox());
     const option = page.getByRole('option', { name: 'Overview', selected: true });
     await expect.element(option).toBeVisible();
     const element = option.element();
@@ -248,10 +249,10 @@ it('returns to the connected menu trigger when the focused row disappears under 
   const trigger = page.getByRole('button', { name: 'Actions' });
   await trigger.click();
   const row = page.getByRole('menuitem', { name: 'Edit' });
-  await expect.element(row).toHaveFocus();
+  await expectFocused(row);
   palette.open = true;
-  await expect.element(combobox()).toHaveFocus();
+  await expectFocused(combobox());
   fixture.querySelector('ki-menu-item')?.remove();
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect.element(trigger).toHaveFocus();
+  await page.getByRole('button', { name: 'Close, Esc', exact: true }).click();
+  await expectFocused(trigger);
 });

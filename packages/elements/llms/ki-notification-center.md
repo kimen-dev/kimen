@@ -48,7 +48,7 @@ Activate a row to mark it read. Mark all as read announces the number of items c
 - `settings-label` (string, default ''): Name of the optional settings action. Omit to hide it.
 - `trigger-label` (string, default '{heading}, {count} unread'): Unread trigger label. The component replaces {heading} and {count}.
 - `unread-filter-label` (string, default 'Unread · {count}'): Visible name of the unread filter. The component replaces {count}.
-- `unread-label` (string, default '{title}, unread'): Accessible name for an unread row. The component replaces {title}.
+- `unread-label` (string, default '{title}, unread'): Accessible name for an unread row. The component replaces {title} with the visible row text.
 - `value` (string, default ''): Last selection as JSON. It uses the same fields as the selection event.
 - `view-all-label` (string, default ''): Label of the optional action for opening the full feed.
 

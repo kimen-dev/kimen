@@ -2,6 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { contrast, parseColor, surfaceOf } from '../../../browser-tests/modes';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-user-menu.js';
@@ -30,7 +31,7 @@ afterAll(() => {
   styles.remove();
 });
 
-const trigger = () => page.getByRole('button', { name: 'Account: Mars' });
+const trigger = () => page.getByRole('button', { name: 'Account: Mars, M' });
 const menu = () => page.getByRole('menu', { name: 'Account' });
 
 function mount(workspace = '') {
@@ -50,7 +51,7 @@ it('S1: shows the identity, workspace and sign-out action', async () => {
   await expect.element(page.getByText('Mars', { exact: true })).toBeVisible();
   await expect.element(page.getByText('mars@example.com')).toBeVisible();
   await expect.element(menu().getByRole('menuitem', { name: 'Acme Studio' })).toBeVisible();
-  await expect.element(menu().getByRole('menuitem').last()).toHaveTextContent('Sign out');
+  await expect.element(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
   await expectAccessible(fixture);
 });
 
@@ -87,11 +88,11 @@ it('S4: Escape returns focus to the collapsed trigger', async () => {
   await expect.element(trigger()).toBeVisible();
   (trigger().element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowDown}');
-  await expect.element(menu().getByRole('menuitemradio', { name: 'Light' })).toHaveFocus();
+  await expectFocused(menu().getByRole('menuitemradio', { name: 'Light' }));
   await userEvent.keyboard('{End}{ArrowUp}');
-  await expect.element(menu().getByRole('menuitem', { name: 'Settings' })).toHaveFocus();
+  await expectFocused(page.getByRole('menuitem', { name: /^Settings/ }));
   await userEvent.keyboard('{Escape}');
-  await expect.element(trigger()).toHaveFocus();
+  await expectFocused(trigger());
   await expect.element(trigger()).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -119,7 +120,7 @@ it('S6: activates the final action with the keyboard', async () => {
   await expect.element(trigger()).toBeVisible();
   (trigger().element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowUp}');
-  await expect.element(menu().getByRole('menuitem', { name: 'Sign out' })).toHaveFocus();
+  await expectFocused(menu().getByRole('menuitem', { name: 'Sign out' }));
   await userEvent.keyboard('{Enter}');
   expect(report).toHaveBeenCalledExactlyOnceWith({ value: 'sign-out' });
 });
@@ -131,20 +132,18 @@ it('S7: excludes declarative and dynamically changed checkable account actions',
     '<ki-menu-item value="pin" type="checkbox">Pin</ki-menu-item>',
   );
   await trigger().click();
-  await expect.element(menu().getByRole('menuitem', { name: 'Settings' })).toBeVisible();
-  await expect
-    .element(menu().getByRole('menuitemcheckbox', { name: 'Pin' }))
-    .not.toBeInTheDocument();
+  await expect.element(page.getByRole('menuitem', { name: /^Settings/ })).toBeVisible();
+  await expect.element(page.getByRole('menuitemcheckbox', { name: 'Pin' })).not.toBeInTheDocument();
 
   const settings = account.querySelector<HTMLKiMenuItemElement>('[value="settings"]');
   if (!settings) throw new Error('Missing Settings fixture');
   settings.type = 'radio';
   await expect.element(settings).toHaveAttribute('type', 'radio');
   await expect
-    .element(menu().getByRole('menuitemradio', { name: 'Settings' }))
+    .element(page.getByRole('menuitemradio', { name: /^Settings/ }))
     .not.toBeInTheDocument();
   settings.type = 'item';
-  await expect.element(menu().getByRole('menuitem', { name: 'Settings' })).toBeVisible();
+  await expect.element(page.getByRole('menuitem', { name: /^Settings/ })).toBeVisible();
 });
 
 it.each(['light', 'dark'])('keeps an outline on the checked theme in %s', async (scheme) => {
@@ -154,9 +153,9 @@ it.each(['light', 'dark'])('keeps an outline on the checked theme in %s', async 
   try {
     await media.emulateReducedMotion('reduce');
     const selected = menu().getByRole('menuitemradio', { name: 'System', checked: true });
-    const settings = menu().getByRole('menuitem', { name: 'Settings' });
+    const settings = page.getByRole('menuitem', { name: /^Settings/ });
     settings.element().focus();
-    await expect.element(settings).toHaveFocus();
+    await expectFocused(settings);
     const element = selected.element();
     const style = getComputedStyle(element);
     expect(style.outlineStyle).toBe('solid');

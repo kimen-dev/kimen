@@ -46,6 +46,9 @@ baselines:
   loads Instrument Sans and Newsreader from `packages/tokens/fonts/` for
   onmars and Roboto from `visual/fonts/` for Material 3 to pin text metrics.
   Licenses and SHA-256 pins are in the repository `NOTICE`.
+- A data-only child can declare `visual.coveredBy` in its `component.json`
+  when its parent's gallery shows its rendered states. The child keeps its
+  contract fixture and the parent supplies the light and dark screenshots.
 - Tolerance: strict comparator defaults — 0 mismatched pixels, per-pixel
   threshold 0.1, antialiasing ignored. The 0.1 threshold means a very fine
   color shift (grey delta under ~26/255) does NOT trip this gate; the

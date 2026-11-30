@@ -16714,7 +16714,7 @@
                 "text": "string"
               },
               "default": "'Close'",
-              "description": "Accessible name of the close button and legend label."
+              "description": "Close action and legend label. The button name also includes the Escape keycap."
             },
             {
               "name": "empty-label",
@@ -16834,7 +16834,7 @@
                 "text": "string"
               },
               "default": "'Close'",
-              "description": "Accessible name of the close button and legend label.",
+              "description": "Close action and legend label. The button name also includes the Escape keycap.",
               "attribute": "close-label",
               "reflects": false
             },
@@ -42251,7 +42251,7 @@
                 "text": "string"
               },
               "default": "'{title}, unread'",
-              "description": "Accessible name for an unread row. The component replaces {title}."
+              "description": "Accessible name for an unread row. The component replaces {title} with the visible row text."
             },
             {
               "name": "value",
@@ -42447,7 +42447,7 @@
                 "text": "string"
               },
               "default": "'{title}, unread'",
-              "description": "Accessible name for an unread row. The component replaces {title}.",
+              "description": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
               "attribute": "unread-label",
               "reflects": false
             },
@@ -69760,7 +69760,7 @@
                 "text": "string"
               },
               "default": "'Account: {name}'",
-              "description": "Accessible trigger label. The component replaces {name} with the account name."
+              "description": "Accessible trigger label. The component replaces {name} and includes any avatar initials."
             },
             {
               "name": "value",
@@ -69945,7 +69945,7 @@
                 "text": "string"
               },
               "default": "'Account: {name}'",
-              "description": "Accessible trigger label. The component replaces {name} with the account name.",
+              "description": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
               "attribute": "trigger-label",
               "reflects": false
             },

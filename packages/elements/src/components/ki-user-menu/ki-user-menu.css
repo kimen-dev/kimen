@@ -7,6 +7,19 @@
   display: none;
 }
 
+.avatar-trigger {
+  display: inline-grid;
+}
+
+.avatar-trigger > * {
+  grid-area: 1 / 1;
+}
+
+.avatar-trigger > ki-avatar {
+  place-self: center;
+  pointer-events: none;
+}
+
 [part="trigger"],
 [part="theme"] button {
   display: inline-grid;
@@ -135,6 +148,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .avatar-trigger > ki-avatar {
+    transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
   [part="trigger"],
   [part="theme"] button {
     transition:
@@ -144,6 +161,7 @@
   }
 
   [part="trigger"]:is(:active, [data-ki-pressed]),
+  [part="trigger"]:is(:active, [data-ki-pressed]) + ki-avatar,
   [part="theme"] button:is(:active, [data-ki-pressed]) {
     transform: scale(var(--ki-motion-scale-pressed));
   }

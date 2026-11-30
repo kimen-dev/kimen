@@ -108,7 +108,7 @@
       "unread-label": {
         "default": "'{title}, unread'",
         "deprecatedSince": null,
-        "description": "Accessible name for an unread row. The component replaces {title}.",
+        "description": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -702,7 +702,7 @@
       "unreadLabel": {
         "default": "'{title}, unread'",
         "deprecatedSince": null,
-        "description": "Accessible name for an unread row. The component replaces {title}.",
+        "description": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
         "replacement": null,
         "required": false,
         "type": "string"

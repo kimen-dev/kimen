@@ -2,6 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-command.js';
 import { defineCustomElement as define1 } from '../../../dist/components/ki-command-palette.js';
 
@@ -38,7 +39,7 @@ it('S1: presents a grouped declaration and reports its value on Enter', async ()
   await expect
     .element(page.getByRole('group', { name: 'Go to' }).getByRole('option', { name: 'Settings' }))
     .toBeVisible();
-  await expect.element(page.getByRole('combobox')).toHaveFocus();
+  await expectFocused(page.getByRole('combobox'));
   await userEvent.keyboard('{Enter}');
   await expect.poll(() => report.mock.calls).toEqual([[{ id: 'settings' }]]);
 });
