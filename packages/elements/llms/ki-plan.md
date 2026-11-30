@@ -16,7 +16,7 @@ Expose private reasoning, a single tool call, or navigation through a wizard.
 
 Show ordered assistant work and optionally request approval before it runs.
 
-Pass a new `steps` array when progress changes, or update individual `ki-plan-step` children. Running steps are announced politely. A proposed plan emits `ki-plan-action` for Approve, Edit and Reject. The application owns the plan state.
+Pass a new `steps` array when progress changes, or update individual `ki-plan-step` children. Running steps are announced politely. A proposal with valid steps emits `ki-plan-approve`, `ki-plan-edit` or `ki-plan-reject`. Bind guarded actions by event. The application owns the plan state.
 
 ```html
 <ki-plan heading="Report" state="running"><ki-plan-step state="done">Read the runs</ki-plan-step><ki-plan-step state="running" detail="Grouping by service">Chart failures</ki-plan-step><ki-plan-step>Write the summary</ki-plan-step></ki-plan>
@@ -38,7 +38,7 @@ Pass a new `steps` array when progress changes, or update individual `ki-plan-st
 - `heading` (string, default 'Plan'): Visible and accessible plan name.
 - `progress-label` (string, default 'Plan progress'): Name of the progress indicator.
 - `reject-label` (string, default 'Reject {plan}'): Reject control. {plan} is replaced with the plan name when present.
-- `running-label` (string, default 'Running: {step}'): Live update pattern. {step} is replaced with the active step text.
+- `running-label` (string, default 'Running: {step} ({number}/{total})'): Live update pattern. {step}, {number} and {total} identify the active step.
 - `state` ("done" | "proposed" | "running", default 'running'): Proposed plans show the decision controls.
 - `steps` (string | undefined): JSON array of ordered steps for HTML and declarative surfaces.
 - `updates-label` (string, default 'Plan updates'): Accessible name of the live status.
@@ -56,7 +56,9 @@ Pass a new `steps` array when progress changes, or update individual `ki-plan-st
 
 ## Events
 
-- `ki-plan-action` (CustomEvent<{ action: KiPlanAction; heading: string }>): Requests an approval, edit or rejection of the proposed plan.
+- `ki-plan-approve` (CustomEvent<{ heading: string }>): Requests approval of the named plan.
+- `ki-plan-edit` (CustomEvent<{ heading: string }>): Requests changes to the named plan.
+- `ki-plan-reject` (CustomEvent<{ heading: string }>): Requests rejection of the named plan.
 
 ## Methods
 
@@ -64,9 +66,10 @@ None.
 
 ## CSS custom properties
 
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-plan-bg`: Plan surface. Default: `var(--ki-card-bg)`.
-- `--ki-plan-border`: Plan outline. Default: `var(--ki-outline-low-em)`.
+- `--ki-plan-border`: Plan outline. Default: `var(--ki-card-border-color)`.
 - `--ki-plan-fg`: Plan ink. Default: `var(--ki-text-high-em)`.
 - `--ki-plan-radius`: Plan corner. Default: `var(--ki-card-radius)`.
 - `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.

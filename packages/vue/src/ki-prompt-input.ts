@@ -34,6 +34,7 @@ export const KiPromptInput: StencilVueComponent<JSX.KiPromptInput, JSX.KiPromptI
   'mentionLabel',
   'commandLabel',
   'mentionKeysLabel',
+  'mentionResultsLabel',
   'mentionAddedLabel',
   'mentionRemovedLabel',
   'ki-suggest',

@@ -72,9 +72,9 @@ None.
 - `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-context-meter-mark-color`: Used capacity ring. Default: `var(--ki-surface-primary-med-em)`.
-- `--ki-context-meter-series-1`: First breakdown color. Default: `var(--ki-surface-primary-med-em)`.
-- `--ki-context-meter-series-2`: Second breakdown color. Default: `var(--ki-surface-secondary-med-em)`.
-- `--ki-context-meter-series-3`: Third breakdown color. Default: `var(--ki-surface-tertiary-med-em)`.
+- `--ki-context-meter-series-1`: First breakdown color. Default: `var(--ki-text-high-em)`.
+- `--ki-context-meter-series-2`: Second breakdown color. Default: `var(--ki-text-med-em)`.
+- `--ki-context-meter-series-3`: Third breakdown color. Default: `var(--ki-text-low-em)`.
 - `--ki-context-meter-track-color`: Empty capacity track. Default: `var(--ki-progress-track-color)`.
 - `--ki-context-meter-trigger-fg`: Context trigger ink. Default: `var(--ki-button-quaternary-neutral-rest-fg)`.
 - `--ki-context-meter-warning-fg`: Threshold warning ink. Default: `var(--ki-text-warning-high-em)`.

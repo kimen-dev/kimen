@@ -80,13 +80,14 @@ None.
 
 - `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-conversation-list-bg`: History surface. Default: `var(--ki-card-bg)`.
-- `--ki-conversation-list-border`: History outline. Default: `var(--ki-outline-low-em)`.
+- `--ki-conversation-list-border`: History outline. Default: `var(--ki-card-border-color)`.
 - `--ki-conversation-list-fg`: History ink. Default: `var(--ki-text-high-em)`.
 - `--ki-conversation-list-radius`: History corner. Default: `var(--ki-card-radius)`.
-- `--ki-conversation-list-row-current-bg`: Current row fill. Default: `var(--ki-surface-primary-low-em)`.
-- `--ki-conversation-list-row-current-fg`: Current row ink. Default: `var(--ki-text-primary-on-primary-light)`.
-- `--ki-conversation-list-row-hover-bg`: Hovered row fill. Default: `var(--ki-surface-hover-overlay)`.
+- `--ki-conversation-list-row-current-bg`: Current row fill. Default: `var(--ki-sidebar-item-current-bg)`.
+- `--ki-conversation-list-row-current-fg`: Current row ink. Default: `var(--ki-sidebar-item-current-fg)`.
+- `--ki-conversation-list-row-hover-bg`: Hovered row fill. Default: `var(--ki-list-item-hover-bg)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
@@ -99,7 +100,6 @@ None.
 - `--ki-spacing-action-compact-gap`: Compact gap between adjacent toolbar actions. Default: `var(--ki-space-xxs)`.
 - `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
 - `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
-- `--ki-spacing-standard-inset`: Standard content inset. Default: `var(--ki-space-xl)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-letter-spacing-spaced-out`: Expanded letter spacing for overlines (0.02em). Default: `var(--ki-font-letter-spacing-spaced-out)`.

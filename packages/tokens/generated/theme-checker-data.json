@@ -4865,7 +4865,7 @@
       ["feature-icon-warning-fg","var(--ki-text-warning-high-em)"],
       ["feature-icon-danger-bg","var(--ki-surface-danger-tint)"],
       ["feature-icon-danger-fg","var(--ki-text-danger-high-em)"],
-      ["file-card-radius","var(--ki-radius-component-lg)"],
+      ["file-card-radius","var(--ki-card-radius)"],
       ["file-card-error-border","var(--ki-outline-danger-med-em)"],
       ["file-card-error-fg","var(--ki-text-danger-high-em)"],
       ["file-upload-bg-image","var(--ki-surface-image-none)"],

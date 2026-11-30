@@ -40,10 +40,11 @@ it('S1: shows the breakdown and free capacity', async () => {
   mount();
   await page.getByRole('button', { name: /Context used/ }).click();
   await expect.element(page.getByRole('dialog', { name: 'Context window' })).toBeVisible();
-  const rows = page.getByRole('dialog').getByRole('listitem').all();
-  expect(rows.map((row) => row.element().textContent.trim())).toEqual(
-    expect.arrayContaining(['Files52.1K', 'Free72K']),
-  );
+  const rows = page.getByRole('dialog').getByRole('listitem');
+  const files = rows.filter({ hasText: 'Files' });
+  const free = rows.filter({ hasText: 'Free' });
+  await expect.element(files.getByText('52.1K', { exact: true })).toBeVisible();
+  await expect.element(free.getByText('72K', { exact: true })).toBeVisible();
 });
 
 it('S2: opens by Enter and returns focus after Escape', async () => {

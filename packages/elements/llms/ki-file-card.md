@@ -67,17 +67,17 @@ None.
 
 - `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-file-card-bg`: Attachment surface. Default: `var(--ki-card-bg)`.
-- `--ki-file-card-border`: Attachment outline. Default: `var(--ki-outline-low-em)`.
+- `--ki-file-card-border`: Attachment outline. Default: `var(--ki-card-border-color)`.
 - `--ki-file-card-error-border`: Failed upload outline. Default: `var(--ki-outline-danger-med-em)`.
 - `--ki-file-card-error-fg`: Failed upload ink. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-file-card-fg`: Attachment ink. Default: `var(--ki-text-high-em)`.
-- `--ki-file-card-radius`: Attachment corner. Default: `var(--ki-radius-component-lg)`.
+- `--ki-file-card-radius`: Attachment corner. Default: `var(--ki-card-radius)`.
 - `--ki-file-card-tile-bg`: File tile surface. Default: `var(--ki-surface-s2)`.
 - `--ki-file-card-tile-fg`: File type glyph. Default: `var(--ki-text-high-em)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-spacing-action-compact-gap`: Compact gap between adjacent toolbar actions. Default: `var(--ki-space-xxs)`.
-- `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
 - `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
 - `--ki-spacing-standard-inset`: Standard content inset. Default: `var(--ki-space-xl)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.

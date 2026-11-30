@@ -206,7 +206,9 @@ export class KiConversationList {
     const rows = new Map(this.rows.map((row) => [row.dataset.conversationId, row]));
     const surviving = order?.find((next) => rows.has(next));
     const target = order
-      ? rows.get(surviving ?? id)
+      ? surviving === undefined
+        ? undefined
+        : rows.get(surviving)
       : options.find((button) => button.dataset.conversationId === id);
     const fallback =
       root.querySelector<HTMLElement>('[data-history-search]') ??

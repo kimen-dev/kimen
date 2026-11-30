@@ -1440,9 +1440,10 @@ export const catalogStructure: Catalog = {
     },
     "ki-plan": {
       "description": "",
-      "activationEvent": "ki-plan-action",
       "events": {
-        "ki-plan-action": ""
+        "ki-plan-approve": "",
+        "ki-plan-edit": "",
+        "ki-plan-reject": ""
       },
       "props": {
         "approval-label": {"type":"string","description":"","default":"Needs approval"},
@@ -1452,7 +1453,7 @@ export const catalogStructure: Catalog = {
         "heading": {"type":"string","description":"","default":"Plan"},
         "progress-label": {"type":"string","description":"","default":"Plan progress"},
         "reject-label": {"type":"string","description":"","default":"Reject {plan}"},
-        "running-label": {"type":"string","description":"","default":"Running: {step}"},
+        "running-label": {"type":"string","description":"","default":"Running: {step} ({number}/{total})"},
         "state": {"type":"enum","values":["done","proposed","running"],"description":"","default":"running"},
         "steps": {"type":"string","description":""},
         "updates-label": {"type":"string","description":"","default":"Plan updates"}
@@ -1543,6 +1544,7 @@ export const catalogStructure: Catalog = {
         "mention-keys-label": {"type":"string","description":"","default":"↑ ↓ to navigate · Enter to insert · Esc to close"},
         "mention-label": {"type":"string","description":"","default":"Mention"},
         "mention-removed-label": {"type":"string","description":"","default":"Removed {label}"},
+        "mention-results-label": {"type":"string","description":"","default":"{list} suggestions available"},
         "name": {"type":"string","description":""},
         "placeholder": {"type":"string","description":""},
         "remove-label": {"type":"string","description":"","default":"Remove"},

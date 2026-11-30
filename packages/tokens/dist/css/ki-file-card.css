@@ -341,8 +341,8 @@
   --ki-counter-neutral-fg:var(--ki-text-inverse-black);
   --ki-file-card-bg:var(--ki-card-bg);
   --ki-file-card-fg:var(--ki-text-high-em);
-  --ki-file-card-border:var(--ki-outline-low-em);
-  --ki-file-card-radius:var(--ki-radius-component-lg);
+  --ki-file-card-border:var(--ki-card-border-color);
+  --ki-file-card-radius:var(--ki-card-radius);
   --ki-file-card-tile-bg:var(--ki-surface-s2);
   --ki-file-card-tile-fg:var(--ki-text-high-em);
   --ki-file-card-error-border:var(--ki-outline-danger-med-em);

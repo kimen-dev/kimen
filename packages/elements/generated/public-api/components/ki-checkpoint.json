@@ -44,7 +44,7 @@
       "restorable": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Show the Restore action.",
+        "description": "Show the Restore action when a checkpoint identifier is available.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -230,7 +230,7 @@
       "restorable": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Show the Restore action.",
+        "description": "Show the Restore action when a checkpoint identifier is available.",
         "replacement": null,
         "required": false,
         "type": "boolean"

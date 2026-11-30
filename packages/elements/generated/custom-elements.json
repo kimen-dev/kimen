@@ -8827,7 +8827,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Show the Restore action."
+              "description": "Show the Restore action when a checkpoint identifier is available."
             },
             {
               "name": "restore-label",
@@ -8922,7 +8922,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Show the Restore action.",
+              "description": "Show the Restore action when a checkpoint identifier is available.",
               "attribute": "restorable",
               "reflects": false
             },
@@ -12787,17 +12787,17 @@
             {
               "name": "--ki-context-meter-series-1",
               "description": "First breakdown color.",
-              "default": "var(--ki-surface-primary-med-em)"
+              "default": "var(--ki-text-high-em)"
             },
             {
               "name": "--ki-context-meter-series-2",
               "description": "Second breakdown color.",
-              "default": "var(--ki-surface-secondary-med-em)"
+              "default": "var(--ki-text-med-em)"
             },
             {
               "name": "--ki-context-meter-series-3",
               "description": "Third breakdown color.",
-              "default": "var(--ki-surface-tertiary-med-em)"
+              "default": "var(--ki-text-low-em)"
             },
             {
               "name": "--ki-context-meter-track-color",
@@ -13629,6 +13629,11 @@
               "material3Default": "var(--ki-radius-round)"
             },
             {
+              "name": "--ki-card-body-padding",
+              "description": "dimension used by the card component for body padding.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
               "name": "--ki-conversation-list-bg",
               "description": "History surface.",
               "default": "var(--ki-card-bg)"
@@ -13636,7 +13641,7 @@
             {
               "name": "--ki-conversation-list-border",
               "description": "History outline.",
-              "default": "var(--ki-outline-low-em)"
+              "default": "var(--ki-card-border-color)"
             },
             {
               "name": "--ki-conversation-list-fg",
@@ -13651,17 +13656,17 @@
             {
               "name": "--ki-conversation-list-row-current-bg",
               "description": "Current row fill.",
-              "default": "var(--ki-surface-primary-low-em)"
+              "default": "var(--ki-sidebar-item-current-bg)"
             },
             {
               "name": "--ki-conversation-list-row-current-fg",
               "description": "Current row ink.",
-              "default": "var(--ki-text-primary-on-primary-light)"
+              "default": "var(--ki-sidebar-item-current-fg)"
             },
             {
               "name": "--ki-conversation-list-row-hover-bg",
               "description": "Hovered row fill.",
-              "default": "var(--ki-surface-hover-overlay)"
+              "default": "var(--ki-list-item-hover-bg)"
             },
             {
               "name": "--ki-density-target-min",
@@ -13725,11 +13730,6 @@
               "name": "--ki-spacing-action-inset",
               "description": "Interior space at the edge of an action surface or divider.",
               "default": "var(--ki-space-xs)"
-            },
-            {
-              "name": "--ki-spacing-standard-inset",
-              "description": "Standard content inset.",
-              "default": "var(--ki-space-xl)"
             },
             {
               "name": "--ki-text-med-em",
@@ -20506,6 +20506,11 @@
               "material3Default": "var(--ki-radius-round)"
             },
             {
+              "name": "--ki-card-body-padding",
+              "description": "dimension used by the card component for body padding.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
               "name": "--ki-file-card-bg",
               "description": "Attachment surface.",
               "default": "var(--ki-card-bg)"
@@ -20513,7 +20518,7 @@
             {
               "name": "--ki-file-card-border",
               "description": "Attachment outline.",
-              "default": "var(--ki-outline-low-em)"
+              "default": "var(--ki-card-border-color)"
             },
             {
               "name": "--ki-file-card-error-border",
@@ -20533,7 +20538,7 @@
             {
               "name": "--ki-file-card-radius",
               "description": "Attachment corner.",
-              "default": "var(--ki-radius-component-lg)"
+              "default": "var(--ki-card-radius)"
             },
             {
               "name": "--ki-file-card-tile-bg",
@@ -20554,11 +20559,6 @@
               "name": "--ki-spacing-action-compact-gap",
               "description": "Compact gap between adjacent toolbar actions.",
               "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-spacing-action-gap",
-              "description": "Gap between distinct actions in a horizontal group.",
-              "default": "var(--ki-space-md)"
             },
             {
               "name": "--ki-spacing-action-inset",
@@ -31593,7 +31593,6 @@
           "description": "An ordered plan with step progress, polite updates and proposal actions.",
           "whenToUse": "Show planned and active assistant work and optionally ask for approval.",
           "whenNotToUse": "Expose private reasoning, a single tool call, or navigation through a wizard.",
-          "catalogAction": "ki-plan-action",
           "attributes": [
             {
               "name": "approval-label",
@@ -31664,8 +31663,8 @@
               "type": {
                 "text": "string"
               },
-              "default": "'Running: {step}'",
-              "description": "Live update pattern. {step} is replaced with the active step text."
+              "default": "'Running: {step} ({number}/{total})'",
+              "description": "Live update pattern. {step}, {number} and {total} identify the active step."
             },
             {
               "name": "state",
@@ -31786,8 +31785,8 @@
               "type": {
                 "text": "string"
               },
-              "default": "'Running: {step}'",
-              "description": "Live update pattern. {step} is replaced with the active step text.",
+              "default": "'Running: {step} ({number}/{total})'",
+              "description": "Live update pattern. {step}, {number} and {total} identify the active step.",
               "attribute": "running-label",
               "reflects": false
             },
@@ -31839,11 +31838,25 @@
           ],
           "events": [
             {
-              "name": "ki-plan-action",
+              "name": "ki-plan-approve",
               "type": {
-                "text": "CustomEvent<{ action: KiPlanAction; heading: string }>"
+                "text": "CustomEvent<{ heading: string }>"
               },
-              "description": "Requests an approval, edit or rejection of the proposed plan."
+              "description": "Requests approval of the named plan."
+            },
+            {
+              "name": "ki-plan-edit",
+              "type": {
+                "text": "CustomEvent<{ heading: string }>"
+              },
+              "description": "Requests changes to the named plan."
+            },
+            {
+              "name": "ki-plan-reject",
+              "type": {
+                "text": "CustomEvent<{ heading: string }>"
+              },
+              "description": "Requests rejection of the named plan."
             }
           ],
           "slots": [
@@ -31872,6 +31885,11 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-card-body-padding",
+              "description": "dimension used by the card component for body padding.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
               "name": "--ki-outline-hairline-width",
               "description": "Width of a hairline component surface edge.",
               "default": "var(--ki-size-border-hairline)"
@@ -31884,7 +31902,7 @@
             {
               "name": "--ki-plan-border",
               "description": "Plan outline.",
-              "default": "var(--ki-outline-low-em)"
+              "default": "var(--ki-card-border-color)"
             },
             {
               "name": "--ki-plan-fg",
@@ -33022,6 +33040,15 @@
               "description": "Polite removal announcement. {label} is replaced with the removed mention."
             },
             {
+              "name": "mention-results-label",
+              "fieldName": "mentionResultsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{list} suggestions available'",
+              "description": "Polite announcement that the editor has suggestions. {list} is the list name."
+            },
+            {
               "name": "name",
               "fieldName": "name",
               "type": {
@@ -33290,6 +33317,18 @@
             },
             {
               "kind": "field",
+              "name": "mentionResultsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{list} suggestions available'",
+              "description": "Polite announcement that the editor has suggestions. {list} is the list name.",
+              "attribute": "mention-results-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "name",
               "privacy": "public",
               "type": {
@@ -33505,6 +33544,11 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-button-ghost-neutral-active-bg",
+              "description": "Fill of a pressed ghost neutral button.",
+              "default": "var(--ki-surface-primary-low-em)"
+            },
+            {
               "name": "--ki-button-ghost-neutral-hover-bg",
               "description": "color used by the button component for ghost neutral hover background.",
               "default": "var(--ki-surface-primary-base-em-alpha)"
@@ -33525,6 +33569,11 @@
               "default": "var(--ki-text-primary-high-em)"
             },
             {
+              "name": "--ki-button-primary-neutral-active-bg",
+              "description": "Fill of a pressed primary neutral button.",
+              "default": "var(--ki-surface-primary-med-em)"
+            },
+            {
               "name": "--ki-button-primary-neutral-disabled-bg",
               "description": "Disabled neutral primary fill. Pair with the disabled foreground for readable text.",
               "default": "var(--ki-surface-disabled-low-em)"
@@ -33538,6 +33587,17 @@
               "name": "--ki-button-primary-neutral-disabled-fg",
               "description": "Disabled neutral primary text color. Pair with the disabled background for readable text.",
               "default": "var(--ki-text-muted)"
+            },
+            {
+              "name": "--ki-button-primary-neutral-hover-bg",
+              "description": "Fill of the neutral primary button on hover. The overlay supplies the visible hover change.",
+              "default": "var(--ki-surface-primary-med-em-hover)",
+              "material3Default": "var(--ki-surface-primary-med-em)"
+            },
+            {
+              "name": "--ki-button-primary-neutral-hover-fg",
+              "description": "color used by the button component for primary neutral hover foreground.",
+              "default": "var(--ki-text-primary-on-primary)"
             },
             {
               "name": "--ki-button-primary-neutral-rest-bg",
@@ -33554,6 +33614,22 @@
               "name": "--ki-button-primary-neutral-rest-fg",
               "description": "color used by the button component for primary neutral rest foreground.",
               "default": "var(--ki-text-primary-on-primary)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-active-bg",
+              "description": "Fill of a pressed secondary neutral button.",
+              "default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-hover-bg",
+              "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
+              "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-hover-fg",
+              "description": "Neutral secondary button text color on hover.",
+              "default": "var(--ki-text-high-em)"
             },
             {
               "name": "--ki-button-secondary-neutral-rest-bg",
@@ -33614,6 +33690,11 @@
               "default": "var(--ki-size-target-min)"
             },
             {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
               "name": "--ki-focus-ring-color",
               "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
               "default": "light-dark(#bb4e2a,#c5735a)",
@@ -33660,6 +33741,16 @@
               "default": "var(--ki-menu-layout-row-min)"
             },
             {
+              "name": "--ki-menu-item-hover-bg",
+              "description": "Background behind hovered or keyboard-focused actions.",
+              "default": "var(--ki-surface-s3)"
+            },
+            {
+              "name": "--ki-menu-item-hover-fg",
+              "description": "Foreground for hovered or keyboard-focused actions.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
               "name": "--ki-menu-item-radius",
               "description": "Action row corner radius.",
               "default": "var(--ki-menu-layout-row-radius)"
@@ -33678,6 +33769,23 @@
               "name": "--ki-menu-shadow",
               "description": "Popup elevation shadow.",
               "default": "var(--ki-elevation-e3)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
             },
             {
               "name": "--ki-outline-hairline-width",

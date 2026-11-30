@@ -53,7 +53,7 @@ import { KiMessageFeedback, KiMessageRole } from "./components/ki-message/ki-mes
 import { KiMobileNavVariant } from "./components/ki-mobile-nav/ki-mobile-nav";
 import { KiNoteTone } from "./components/ki-note/ki-note.icons";
 import { KiNoteSize } from "./components/ki-note/ki-note";
-import { KiPlanAction, KiPlanState, KiPlanStepData } from "./components/ki-plan/ki-plan";
+import { KiPlanState, KiPlanStepData } from "./components/ki-plan/ki-plan";
 import { KiPlanStepState } from "./components/ki-plan-step/ki-plan-step";
 import { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./components/ki-popover/ki-popover";
 import { KiProgressShape } from "./components/ki-progress/ki-progress";
@@ -136,7 +136,7 @@ export { KiMessageFeedback, KiMessageRole } from "./components/ki-message/ki-mes
 export { KiMobileNavVariant } from "./components/ki-mobile-nav/ki-mobile-nav";
 export { KiNoteTone } from "./components/ki-note/ki-note.icons";
 export { KiNoteSize } from "./components/ki-note/ki-note";
-export { KiPlanAction, KiPlanState, KiPlanStepData } from "./components/ki-plan/ki-plan";
+export { KiPlanState, KiPlanStepData } from "./components/ki-plan/ki-plan";
 export { KiPlanStepState } from "./components/ki-plan-step/ki-plan-step";
 export { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./components/ki-popover/ki-popover";
 export { KiProgressShape } from "./components/ki-progress/ki-progress";
@@ -914,7 +914,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Show the Restore action.
+          * Show the Restore action when a checkpoint identifier is available.
           * @default false
          */
         "restorable": boolean;
@@ -3271,7 +3271,6 @@ export namespace Components {
      * An ordered plan with step progress, polite updates and proposal actions.
      * @whenToUse Show planned and active assistant work and optionally ask for approval.
      * @whenNotToUse Expose private reasoning, a single tool call, or navigation through a wizard.
-     * @catalogAction ki-plan-action
      */
     interface KiPlan {
         /**
@@ -3310,8 +3309,8 @@ export namespace Components {
          */
         "rejectLabel": string;
         /**
-          * Live update pattern. {step} is replaced with the active step text.
-          * @default 'Running: {step}'
+          * Live update pattern. {step}, {number} and {total} identify the active step.
+          * @default 'Running: {step} ({number}/{total})'
          */
         "runningLabel": string;
         /**
@@ -3539,6 +3538,11 @@ export namespace Components {
           * @default 'Removed {label}'
          */
         "mentionRemovedLabel": string;
+        /**
+          * Polite announcement that the editor has suggestions. {list} is the list name.
+          * @default '{list} suggestions available'
+         */
+        "mentionResultsLabel": string;
         /**
           * Optional key for the text in native form data. Files are carried by ki-submit.
          */
@@ -6949,13 +6953,14 @@ declare global {
         new (): HTMLKiPaginationElement;
     };
     interface HTMLKiPlanElementEventMap {
-        "ki-plan-action": { action: KiPlanAction; heading: string };
+        "ki-plan-approve": { heading: string };
+        "ki-plan-edit": { heading: string };
+        "ki-plan-reject": { heading: string };
     }
     /**
      * An ordered plan with step progress, polite updates and proposal actions.
      * @whenToUse Show planned and active assistant work and optionally ask for approval.
      * @whenNotToUse Expose private reasoning, a single tool call, or navigation through a wizard.
-     * @catalogAction ki-plan-action
      */
     interface HTMLKiPlanElement extends Components.KiPlan, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiPlanElementEventMap>(type: K, listener: (this: HTMLKiPlanElement, ev: KiPlanCustomEvent<HTMLKiPlanElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -8838,7 +8843,7 @@ declare namespace LocalJSX {
          */
         "onKi-restore"?: (event: KiCheckpointCustomEvent<{ id: string }>) => void;
         /**
-          * Show the Restore action.
+          * Show the Restore action when a checkpoint identifier is available.
           * @default false
          */
         "restorable"?: boolean;
@@ -11377,7 +11382,6 @@ declare namespace LocalJSX {
      * An ordered plan with step progress, polite updates and proposal actions.
      * @whenToUse Show planned and active assistant work and optionally ask for approval.
      * @whenNotToUse Expose private reasoning, a single tool call, or navigation through a wizard.
-     * @catalogAction ki-plan-action
      */
     interface KiPlan {
         /**
@@ -11406,9 +11410,17 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
-          * Requests an approval, edit or rejection of the proposed plan.
+          * Requests approval of the named plan.
          */
-        "onKi-plan-action"?: (event: KiPlanCustomEvent<{ action: KiPlanAction; heading: string }>) => void;
+        "onKi-plan-approve"?: (event: KiPlanCustomEvent<{ heading: string }>) => void;
+        /**
+          * Requests changes to the named plan.
+         */
+        "onKi-plan-edit"?: (event: KiPlanCustomEvent<{ heading: string }>) => void;
+        /**
+          * Requests rejection of the named plan.
+         */
+        "onKi-plan-reject"?: (event: KiPlanCustomEvent<{ heading: string }>) => void;
         /**
           * Name of the progress indicator.
           * @default 'Plan progress'
@@ -11420,8 +11432,8 @@ declare namespace LocalJSX {
          */
         "rejectLabel"?: string;
         /**
-          * Live update pattern. {step} is replaced with the active step text.
-          * @default 'Running: {step}'
+          * Live update pattern. {step}, {number} and {total} identify the active step.
+          * @default 'Running: {step} ({number}/{total})'
          */
         "runningLabel"?: string;
         /**
@@ -11661,6 +11673,11 @@ declare namespace LocalJSX {
           * @default 'Removed {label}'
          */
         "mentionRemovedLabel"?: string;
+        /**
+          * Polite announcement that the editor has suggestions. {list} is the list name.
+          * @default '{list} suggestions available'
+         */
+        "mentionResultsLabel"?: string;
         /**
           * Optional key for the text in native form data. Files are carried by ki-submit.
          */
@@ -14409,6 +14426,7 @@ declare namespace LocalJSX {
         "mentionLabel": string;
         "commandLabel": string;
         "mentionKeysLabel": string;
+        "mentionResultsLabel": string;
         "mentionAddedLabel": string;
         "mentionRemovedLabel": string;
     }
@@ -15501,7 +15519,6 @@ declare module "@stencil/core" {
              * An ordered plan with step progress, polite updates and proposal actions.
              * @whenToUse Show planned and active assistant work and optionally ask for approval.
              * @whenNotToUse Expose private reasoning, a single tool call, or navigation through a wizard.
-             * @catalogAction ki-plan-action
              */
             "ki-plan": LocalJSX.IntrinsicElements["ki-plan"] & JSXBase.HTMLAttributes<HTMLKiPlanElement>;
             /**

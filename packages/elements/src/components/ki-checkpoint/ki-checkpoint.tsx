@@ -60,7 +60,8 @@ export class KiCheckpoint {
   };
 
   private get restoreTarget(): string {
-    return this.restorable ? (this.checkpointId ?? this.host.id).trim() : '';
+    const id = this.checkpointId ?? this.host.id;
+    return this.restorable && id.trim() ? id : '';
   }
 
   private readonly restore = (event: CustomEvent): void => {

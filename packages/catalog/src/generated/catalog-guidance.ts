@@ -321,7 +321,7 @@ export const catalogGuidance: CatalogGuidance = {
       "confirmation-label": "Accessible name of the modal decision.",
       "consequence": "Description of what restoration changes.",
       "label": "Name of the point in conversation history.",
-      "restorable": "Show the Restore action.",
+      "restorable": "Show the Restore action when a checkpoint identifier is available.",
       "restore-label": "Visible Restore action label.",
       "result-label": "Application-provided restoration result, announced politely when it changes.",
       "time": "Human-readable checkpoint time."
@@ -1281,7 +1281,9 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-plan": {
     "description": "An ordered plan with step progress, polite updates and proposal actions.",
     "events": {
-      "ki-plan-action": "Requests an approval, edit or rejection of the proposed plan."
+      "ki-plan-approve": "Requests approval of the named plan.",
+      "ki-plan-edit": "Requests changes to the named plan.",
+      "ki-plan-reject": "Requests rejection of the named plan."
     },
     "props": {
       "approval-label": "Text shown when the plan needs approval.",
@@ -1291,7 +1293,7 @@ export const catalogGuidance: CatalogGuidance = {
       "heading": "Visible and accessible plan name.",
       "progress-label": "Name of the progress indicator.",
       "reject-label": "Reject control. {plan} is replaced with the plan name when present.",
-      "running-label": "Live update pattern. {step} is replaced with the active step text.",
+      "running-label": "Live update pattern. {step}, {number} and {total} identify the active step.",
       "state": "Proposed plans show the decision controls.",
       "steps": "JSON array of ordered steps for HTML and declarative surfaces.",
       "updates-label": "Accessible name of the live status."
@@ -1378,6 +1380,7 @@ export const catalogGuidance: CatalogGuidance = {
       "mention-keys-label": "Instruction below the suggestion list.",
       "mention-label": "Name of the default @ suggestion list.",
       "mention-removed-label": "Polite removal announcement. {label} is replaced with the removed mention.",
+      "mention-results-label": "Polite announcement that the editor has suggestions. {list} is the list name.",
       "name": "Optional key for the text in native form data. Files are carried by ki-submit.",
       "placeholder": "Hint displayed while the text field is empty.",
       "remove-label": "Prefix of an attachment's remove button name, followed by the file name.",

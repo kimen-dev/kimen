@@ -128,3 +128,20 @@ it('offers no approval when a proposed plan has an invalid step', async () => {
     .element(page.getByRole('button', { name: 'Approve Migration' }))
     .not.toBeInTheDocument();
 });
+
+it.each([
+  ['Edit', 'ki-plan-edit'],
+  ['Reject', 'ki-plan-reject'],
+])('emits the declared %s decision only once', async (decision, eventName) => {
+  const plan = mount();
+  plan.state = 'proposed';
+  const event = vi.fn<(event: Event) => void>();
+  for (const name of ['ki-plan-approve', 'ki-plan-edit', 'ki-plan-reject']) {
+    plan.addEventListener(name, event);
+  }
+  await page.getByRole('button', { name: `${decision} Migration` }).click();
+  expect(event).toHaveBeenCalledOnce();
+  const dispatched = event.mock.calls[0]?.[0] as CustomEvent<unknown>;
+  expect(dispatched.type).toBe(eventName);
+  expect(dispatched.detail).toEqual({ heading: 'Migration' });
+});

@@ -13,7 +13,7 @@
       },
       "border": {
         "$type": "color",
-        "$value": "{ki.outline.low-em}",
+        "$value": "{ki.card.border-color}",
         "$description": "Attachment outline."
       },
       "radius": {

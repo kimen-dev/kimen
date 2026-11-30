@@ -36,7 +36,7 @@ Set `restorable` and provide an identifier with `checkpoint-id`. Describe the ef
 - `confirmation-label` (string, default 'Restore this checkpoint?'): Accessible name of the modal decision.
 - `consequence` (string | undefined): Description of what restoration changes.
 - `label` (string, required): Name of the point in conversation history.
-- `restorable` (boolean, default false): Show the Restore action.
+- `restorable` (boolean, default false): Show the Restore action when a checkpoint identifier is available.
 - `restore-label` (string, default 'Restore'): Visible Restore action label.
 - `result-label` (string | undefined): Application-provided restoration result, announced politely when it changes.
 - `time` (string | undefined): Human-readable checkpoint time.

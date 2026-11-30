@@ -13,7 +13,7 @@
       },
       "border": {
         "$type": "color",
-        "$value": "{ki.outline.low-em}",
+        "$value": "{ki.card.border-color}",
         "$description": "History outline."
       },
       "radius": {
@@ -23,17 +23,17 @@
       },
       "row-hover-bg": {
         "$type": "color",
-        "$value": "{ki.list-item.hover-bg}",
+        "$value": "{ki.list.item.hover-bg}",
         "$description": "Hovered row fill."
       },
       "row-current-bg": {
         "$type": "color",
-        "$value": "{ki.sidebar-item.current-bg}",
+        "$value": "{ki.sidebar.item.current.bg}",
         "$description": "Current row fill."
       },
       "row-current-fg": {
         "$type": "color",
-        "$value": "{ki.sidebar-item.current-fg}",
+        "$value": "{ki.sidebar.item.current.fg}",
         "$description": "Current row ink."
       }
     }

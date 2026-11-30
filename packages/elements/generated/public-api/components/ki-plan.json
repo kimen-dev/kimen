@@ -58,9 +58,9 @@
         "type": "string"
       },
       "running-label": {
-        "default": "'Running: {step}'",
+        "default": "'Running: {step} ({number}/{total})'",
         "deprecatedSince": null,
-        "description": "Live update pattern. {step} is replaced with the active step text.",
+        "description": "Live update pattern. {step}, {number} and {total} identify the active step.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -91,6 +91,14 @@
       }
     },
     "cssProperties": {
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-outline-hairline-width": {
         "default": null,
         "deprecatedSince": null,
@@ -190,13 +198,29 @@
     },
     "description": "An ordered plan with step progress, polite updates and proposal actions.",
     "events": {
-      "ki-plan-action": {
+      "ki-plan-approve": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Requests an approval, edit or rejection of the proposed plan.",
+        "description": "Requests approval of the named plan.",
         "replacement": null,
         "required": false,
-        "type": "CustomEvent<{ action: KiPlanAction; heading: string }>"
+        "type": "CustomEvent<{ heading: string }>"
+      },
+      "ki-plan-edit": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests changes to the named plan.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ heading: string }>"
+      },
+      "ki-plan-reject": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests rejection of the named plan.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ heading: string }>"
       }
     },
     "methods": {},
@@ -292,9 +316,9 @@
         "type": "string"
       },
       "runningLabel": {
-        "default": "'Running: {step}'",
+        "default": "'Running: {step} ({number}/{total})'",
         "deprecatedSince": null,
-        "description": "Live update pattern. {step} is replaced with the active step text.",
+        "description": "Live update pattern. {step}, {number} and {total} identify the active step.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -357,12 +381,6 @@
           "value"
         ],
         "signature": "interface KiPlan extends Components.KiPlan, HTMLElement {\n}\nexport const KiPlan: {\n    prototype: KiPlan;\n    new (): KiPlan;\n};"
-      },
-      "KiPlanAction": {
-        "kinds": [
-          "type"
-        ],
-        "signature": "export type KiPlanAction = 'approve' | 'edit' | 'reject';"
       },
       "KiPlanState": {
         "kinds": [

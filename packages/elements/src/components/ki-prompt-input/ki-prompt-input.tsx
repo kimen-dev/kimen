@@ -60,6 +60,11 @@ interface DraftSnapshot {
   direction: HTMLTextAreaElement['selectionDirection'];
 }
 
+interface DraftEdit {
+  before: DraftSnapshot;
+  after: DraftSnapshot;
+}
+
 const DRAFT_HISTORY_LIMIT = 100;
 
 /**
@@ -201,8 +206,8 @@ export class KiPromptInput {
   private rememberedText = '';
   private pendingEdit?: { before: DraftSnapshot; start: number; end: number };
   private compositionStart: DraftSnapshot | undefined;
-  private historyBack: DraftSnapshot[] = [];
-  private historyForward: DraftSnapshot[] = [];
+  private historyBack: DraftEdit[] = [];
+  private historyForward: DraftEdit[] = [];
   private arrowFrom: number | undefined;
   private popup: HTMLElement | undefined;
   private mirror: HTMLElement | undefined;
@@ -318,8 +323,8 @@ export class KiPromptInput {
     delete this.pendingEdit;
   }
 
-  private recordEdit(before: DraftSnapshot): void {
-    this.historyBack.push(before);
+  private recordEdit(before: DraftSnapshot, field: HTMLTextAreaElement): void {
+    this.historyBack.push({ before, after: this.snapshot(field) });
     if (this.historyBack.length > DRAFT_HISTORY_LIMIT) this.historyBack.shift();
     this.historyForward = [];
   }
@@ -328,15 +333,15 @@ export class KiPromptInput {
     const backward = inputType === 'historyUndo';
     const from = backward ? this.historyBack : this.historyForward;
     const to = backward ? this.historyForward : this.historyBack;
-    const restored = from.pop();
-    if (restored) to.push(this.snapshot(field));
-    const draft = restored ?? this.snapshot(field);
+    const edit = from.pop();
+    if (edit) to.push(edit);
+    const draft = edit ? (backward ? edit.before : edit.after) : this.snapshot(field);
     field.value = draft.text;
     field.setSelectionRange(draft.start, draft.end, draft.direction);
     this.tokens = draft.tokens;
     this.updateDraft(field);
     this.closeSuggestions();
-    if (restored) this.notifyDraftInput();
+    if (edit) this.notifyDraftInput();
   }
 
   private readonly onCompositionStart = (event: CompositionEvent): void => {
@@ -345,12 +350,13 @@ export class KiPromptInput {
   };
 
   private readonly onCompositionEnd = (event: CompositionEvent): void => {
+    const field = event.currentTarget as HTMLTextAreaElement;
     const before = this.compositionStart;
     this.compositionStart = undefined;
     if (before && (before.text !== this.rememberedText || before.tokens !== this.tokens)) {
-      this.recordEdit(before);
+      this.recordEdit(before, field);
     }
-    this.requestSuggestions(event.currentTarget as HTMLTextAreaElement);
+    this.requestSuggestions(field);
   };
 
   private updateDraft(field: HTMLTextAreaElement): void {
@@ -383,10 +389,10 @@ export class KiPromptInput {
       );
       this.tokens = updateMentionRanges(this.tokens, start, end, insertedLength);
     }
-    if (!this.compositionStart && (changed || before.tokens.length !== this.tokens.length)) {
-      this.recordEdit(before);
-    }
     this.updateDraft(field);
+    if (!this.compositionStart && (changed || before.tokens.length !== this.tokens.length)) {
+      this.recordEdit(before, field);
+    }
     if (!event.isComposing && !this.compositionStart) this.requestSuggestions(field);
   };
 
@@ -442,12 +448,13 @@ export class KiPromptInput {
     end: number,
     mention?: MentionRange,
   ): void {
-    this.recordEdit(this.snapshot(field));
+    const before = this.snapshot(field);
     const tokens = updateMentionRanges(this.tokens, start, end, text.length);
     if (mention) tokens.push(mention);
     this.tokens = tokens.sort((a, b) => a.start - b.start);
     field.setRangeText(text, start, end, 'end');
     this.updateDraft(field);
+    this.recordEdit(before, field);
     this.closeSuggestions();
     this.notifyDraftInput();
   }

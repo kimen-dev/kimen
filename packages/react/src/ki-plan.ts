@@ -10,18 +10,22 @@
 import { createComponent } from './runtime.js';
 import type { Components } from '@kimen/elements/components';
 import { KiPlan as KiPlanElement, defineCustomElement as defineKiPlan } from '@kimen/elements/components/ki-plan.js';
-import type { KiPlanAction, KiPlanCustomEvent } from '@kimen/elements/components';
+import type { KiPlanCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiPlanEvents = {
-  onKiPlanAction: EventName<KiPlanCustomEvent<{ action: KiPlanAction; heading: string }>>
+  onKiPlanApprove: EventName<KiPlanCustomEvent<{ heading: string }>>,
+  onKiPlanEdit: EventName<KiPlanCustomEvent<{ heading: string }>>,
+  onKiPlanReject: EventName<KiPlanCustomEvent<{ heading: string }>>
 };
 
 export const KiPlan: StencilReactComponent<KiPlanElement, KiPlanEvents, Components.KiPlan> = /*@__PURE__*/ createComponent<KiPlanElement, KiPlanEvents, Components.KiPlan>({
     tagName: 'ki-plan',
     elementClass: KiPlanElement,
     events: {
-      onKiPlanAction: 'ki-plan-action'
+      onKiPlanApprove: 'ki-plan-approve',
+      onKiPlanEdit: 'ki-plan-edit',
+      onKiPlanReject: 'ki-plan-reject'
     } as KiPlanEvents,
     defineCustomElement: defineKiPlan,
 });

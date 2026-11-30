@@ -135,8 +135,8 @@ button ki-icon {
 
 [part="attach"] {
   border-color: transparent;
-  background-color: var(--ki-button-quaternary-neutral-rest-bg);
-  color: var(--ki-button-quaternary-neutral-rest-fg);
+  background-color: var(--ki-button-ghost-neutral-rest-bg);
+  color: var(--ki-button-ghost-neutral-rest-fg);
 }
 
 [part="send"] {
@@ -159,8 +159,8 @@ button:disabled {
   }
 
   [part="attach"]:not(:disabled):hover {
-    background-color: var(--ki-button-quaternary-neutral-hover-bg);
-    color: var(--ki-button-quaternary-neutral-hover-fg);
+    background-color: var(--ki-button-ghost-neutral-hover-bg);
+    color: var(--ki-button-ghost-neutral-hover-fg);
   }
 
   [part="send"]:not(:disabled):hover {
@@ -174,7 +174,7 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
 }
 
 [part="attach"]:not(:disabled):is(:active, [data-ki-pressed]) {
-  background-color: var(--ki-button-quaternary-neutral-active-bg);
+  background-color: var(--ki-button-ghost-neutral-active-bg);
 }
 
 [part="send"]:not(:disabled):is(:active, [data-ki-pressed]) {

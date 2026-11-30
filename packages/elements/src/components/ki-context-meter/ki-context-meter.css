@@ -14,7 +14,7 @@
   gap: var(--ki-spacing-action-inset);
   min-block-size: max(var(--ki-density-target-min), var(--ki-button-sm-height));
   padding-block: 0;
-  padding-inline: var(--ki-space-xl);
+  padding-inline: var(--ki-spacing-standard-inset);
   border: 0;
   border-radius: var(--ki-button-sm-radius);
   background: transparent;

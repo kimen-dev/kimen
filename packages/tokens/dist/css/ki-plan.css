@@ -365,7 +365,7 @@
   --ki-plan-step-danger-fg:var(--ki-text-danger-high-em);
   --ki-plan-bg:var(--ki-card-bg);
   --ki-plan-fg:var(--ki-text-high-em);
-  --ki-plan-border:var(--ki-outline-low-em);
+  --ki-plan-border:var(--ki-card-border-color);
   --ki-plan-radius:var(--ki-card-radius);
   --ki-progress-linear-thickness:var(--ki-space-xs);
   --ki-progress-linear-radius:var(--ki-radius-round);

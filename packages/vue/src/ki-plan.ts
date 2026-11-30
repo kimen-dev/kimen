@@ -22,8 +22,12 @@ export const KiPlan: StencilVueComponent<JSX.KiPlan> = /*@__PURE__*/ defineConta
   'updatesLabel',
   'runningLabel',
   'countLabel',
-  'ki-plan-action'
+  'ki-plan-approve',
+  'ki-plan-edit',
+  'ki-plan-reject'
 ], [
-  'ki-plan-action'
+  'ki-plan-approve',
+  'ki-plan-edit',
+  'ki-plan-reject'
 ]);
 

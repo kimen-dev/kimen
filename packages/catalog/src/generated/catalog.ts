@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.9.0";
   readonly components: {
@@ -915,7 +915,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly restorable: {
           readonly type: "boolean";
-          readonly description: "Show the Restore action.";
+          readonly description: "Show the Restore action when a checkpoint identifier is available.";
           readonly default: false;
         };
         readonly "restore-label": {
@@ -3447,9 +3447,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     };
     readonly "ki-plan": {
       readonly description: "An ordered plan with step progress, polite updates and proposal actions.";
-      readonly activationEvent: "ki-plan-action";
       readonly events: {
-        readonly "ki-plan-action": "Requests an approval, edit or rejection of the proposed plan.";
+        readonly "ki-plan-approve": "Requests approval of the named plan.";
+        readonly "ki-plan-edit": "Requests changes to the named plan.";
+        readonly "ki-plan-reject": "Requests rejection of the named plan.";
       };
       readonly props: {
         readonly "approval-label": {
@@ -3489,8 +3490,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "running-label": {
           readonly type: "string";
-          readonly description: "Live update pattern. {step} is replaced with the active step text.";
-          readonly default: "Running: {step}";
+          readonly description: "Live update pattern. {step}, {number} and {total} identify the active step.";
+          readonly default: "Running: {step} ({number}/{total})";
         };
         readonly state: {
           readonly type: "enum";
@@ -3735,6 +3736,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Polite removal announcement. {label} is replaced with the removed mention.";
           readonly default: "Removed {label}";
+        };
+        readonly "mention-results-label": {
+          readonly type: "string";
+          readonly description: "Polite announcement that the editor has suggestions. {list} is the list name.";
+          readonly default: "{list} suggestions available";
         };
         readonly name: {
           readonly type: "string";
@@ -5840,5 +5846,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };
