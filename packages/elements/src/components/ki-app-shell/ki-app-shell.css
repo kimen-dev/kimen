@@ -2,8 +2,13 @@
   position: relative;
   display: block;
   min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
   color: var(--ki-app-shell-fg);
   background: var(--ki-app-shell-bg);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .measure {
@@ -120,6 +125,7 @@
 
 [part="skip"]:not(:focus) {
   clip-path: inset(50%);
+  pointer-events: none;
 }
 
 @media (hover: hover) {

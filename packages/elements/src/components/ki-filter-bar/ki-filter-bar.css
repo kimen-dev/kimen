@@ -1,6 +1,11 @@
 :host {
   display: block;
   min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 [part="bar"] {
@@ -11,7 +16,6 @@
   border-radius: var(--ki-filter-bar-radius);
   background: var(--ki-filter-bar-bg);
   color: var(--ki-filter-bar-fg);
-  font-family: var(--ki-typography-family-body);
 }
 
 [part="controls"],

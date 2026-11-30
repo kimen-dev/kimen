@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0",
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-app-shell/cssProperties/--ki-typography-family-body": "9dc2a246d0c50e3774e07844f740e07aef585630b2df7c0d5bc0535a06954ae8",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-filter-bar": "060a763afeb19f14499cdddb93ecd96114dca8b70f0bf7111c4e8b9f90e082f0"
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Expose the application shell body typeface and include lazy filter controls in the filter bar token sheet.",
+  "release": "minor",
+  "schemaVersion": 2
+}

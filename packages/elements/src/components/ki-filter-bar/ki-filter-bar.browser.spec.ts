@@ -68,6 +68,10 @@ const statusMenu = () => page.getByRole('button', { name: 'Status', exact: true 
 const remove = (label: string) =>
   page.getByRole('button', { name: `Remove ${label}`, exact: true });
 
+function expectFocus(control: ReturnType<typeof page.getByRole>) {
+  return expect.poll(() => control.element().matches(':focus')).toBe(true);
+}
+
 it('S1 publishes one complete snapshot when a menu choice changes', async () => {
   const { changed, lastValue } = mount({ owner: 'ana' });
   await statusMenu().click();
@@ -80,15 +84,15 @@ it('S1 publishes one complete snapshot when a menu choice changes', async () => 
 });
 
 it('S2 changes the time range with the keyboard', async () => {
-  const { bar, lastValue } = mount();
+  const { lastValue } = mount();
   const any = page.getByRole('radio', { name: 'Any time', exact: true });
   await expect.element(any).toBeVisible();
-  bar.shadowRoot?.querySelector('ki-segment')?.shadowRoot?.querySelector('button')?.focus();
-  await expect.element(any).toHaveFocus();
+  (any.element() as HTMLElement).focus();
+  await expectFocus(any);
   await userEvent.keyboard('{ArrowRight}');
   const week = page.getByRole('radio', { name: 'Last week', exact: true });
   await expect.element(week).toBeChecked();
-  await expect.element(week).toHaveFocus();
+  await expectFocus(week);
   expect(lastValue()).toEqual({ timeRange: 'week', search: '' });
 });
 
@@ -96,23 +100,21 @@ it('S3 exposes search and a result status the application can update', async () 
   const { bar, changed } = mount();
   await expect.element(page.getByRole('search', { name: 'Filter runs' })).toBeVisible();
   bar.results = 24;
-  await expect.element(page.getByRole('status')).toHaveTextContent('24 results');
+  const results = page.getByRole('status').filter({ hasText: /^24 results$/u });
+  await expect.element(results).toHaveTextContent('24 results');
   expect(changed).not.toHaveBeenCalled();
   await expectAccessible(fixture);
 });
 
 it('S4 focuses the next remove action after a keyboard removal', async () => {
-  const { bar, lastValue } = mount({ status: ['failed'], owner: 'ana' });
+  const { lastValue } = mount({ status: ['failed'], owner: 'ana' });
   const failed = remove('Status: Failed');
   await expect.element(failed).toBeVisible();
-  bar.shadowRoot
-    ?.querySelector('ki-chip')
-    ?.shadowRoot?.querySelector<HTMLButtonElement>('[part="remove"]')
-    ?.focus();
-  await expect.element(failed).toHaveFocus();
+  (failed.element() as HTMLElement).focus();
+  await expectFocus(failed);
   await userEvent.keyboard('{Enter}');
   await expect.element(failed).not.toBeInTheDocument();
-  await expect.element(remove('Owner: Ana')).toHaveFocus();
+  await expectFocus(remove('Owner: Ana'));
   expect(lastValue()).toEqual({ owner: 'ana', timeRange: 'all', search: '' });
 });
 
@@ -122,7 +124,7 @@ it('S5 clears all choices with one event and returns focus to search', async () 
   expect(changed).toHaveBeenCalledTimes(1);
   expect(lastValue()).toEqual({ search: '', timeRange: 'all' });
   await expect.element(search()).toHaveValue('');
-  await expect.element(search()).toHaveFocus();
+  await expectFocus(search());
   await expect.element(page.getByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
 });
 

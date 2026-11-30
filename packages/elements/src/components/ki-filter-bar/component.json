@@ -5,6 +5,17 @@
   "pointer": {
     "hoverWitness": false
   },
+  "tokenDependencies": [
+    "ki-button",
+    "ki-chip",
+    "ki-chip-group",
+    "ki-menu",
+    "ki-menu-item",
+    "ki-option",
+    "ki-segment",
+    "ki-segmented-control",
+    "ki-select"
+  ],
   "catalog": true,
   "catalogAction": "ki-filter-change",
   "sizeBudget": {

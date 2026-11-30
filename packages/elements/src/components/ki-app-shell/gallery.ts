@@ -12,32 +12,36 @@ const nav = `<ki-sidebar slot="nav" label="Workspace routes" collapsible>
 
 const content = `<ki-card><strong slot="header">Runs today</strong><p>24 completed</p></ki-card>`;
 
+export const applicationPages = [
+  `
+  <ki-app-shell collapse-at="600px" label="Workspace" aside>
+    ${nav}
+    <header slot="header"><ki-breadcrumb label="Location"><ki-breadcrumb-item href="#workspace">Workspace</ki-breadcrumb-item><ki-breadcrumb-item current>Overview</ki-breadcrumb-item></ki-breadcrumb></header>
+    <h1>Overview</h1>
+    ${content}
+    <p slot="aside">Recent activity</p>
+  </ki-app-shell>`,
+  `
+  <ki-app-shell collapse-at="600px" label="Workspace icon rail" collapsed>
+    ${nav}
+    <ki-top-nav slot="header" variant="app-bar" title="Overview"></ki-top-nav>
+    ${content}
+  </ki-app-shell>`,
+  `
+  <ki-app-shell style="inline-size:min(100%, 350px)" label="Compact workspace">
+    ${nav}
+    <ki-top-nav slot="header" variant="app-bar" title="Overview"></ki-top-nav>
+    ${content}
+    <ki-mobile-nav slot="mobile-nav" label="Primary routes">
+      <ki-mobile-nav-item icon-name="house"><a href="#overview" aria-current="page">Overview</a></ki-mobile-nav-item>
+      <ki-mobile-nav-item icon-name="inbox"><a href="#runs">Runs</a></ki-mobile-nav-item>
+    </ki-mobile-nav>
+  </ki-app-shell>`,
+];
+
 export default {
   width: 900,
-  html: `
-    <div style="display:grid;gap:var(--ki-space-3xl)">
-      <ki-app-shell collapse-at="600px" label="Workspace" aside>
-        ${nav}
-        <header slot="header"><ki-breadcrumb label="Location"><ki-breadcrumb-item href="#workspace">Workspace</ki-breadcrumb-item><ki-breadcrumb-item current>Overview</ki-breadcrumb-item></ki-breadcrumb></header>
-        <h1>Overview</h1>
-        ${content}
-        <p slot="aside">Recent activity</p>
-      </ki-app-shell>
-      <ki-app-shell collapse-at="600px" label="Workspace icon rail" collapsed>
-        ${nav}
-        <ki-top-nav slot="header" variant="app-bar" title="Overview"></ki-top-nav>
-        ${content}
-      </ki-app-shell>
-      <ki-app-shell style="inline-size:350px" label="Compact workspace">
-        ${nav}
-        <ki-top-nav slot="header" variant="app-bar" title="Overview"></ki-top-nav>
-        ${content}
-        <ki-mobile-nav slot="mobile-nav" label="Primary routes">
-          <ki-mobile-nav-item icon-name="house"><a href="#overview" aria-current="page">Overview</a></ki-mobile-nav-item>
-          <ki-mobile-nav-item icon-name="inbox"><a href="#runs">Runs</a></ki-mobile-nav-item>
-        </ki-mobile-nav>
-      </ki-app-shell>
-    </div>`,
+  html: `<div style="display:grid;gap:var(--ki-space-3xl)">${applicationPages.join('')}</div>`,
 } satisfies VisualGallery;
 
 export const drawerGallery = {

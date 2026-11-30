@@ -57,6 +57,11 @@ function mount({
 const trigger = () => page.getByRole('button', { name: 'Navigation', exact: true });
 const drawer = () => page.getByRole('dialog', { name: 'Navigation', exact: true });
 
+function expectFocus(control: ReturnType<typeof page.getByRole>) {
+  // The document reports a shadow host as active even when the control has focus.
+  return expect.poll(() => control.element().matches(':focus')).toBe(true);
+}
+
 it('S1 reflects a user collapse, keeps destinations available and accepts silent writes', async () => {
   const shell = mount();
   const changed = vi.fn();
@@ -73,17 +78,23 @@ it('S1 reflects a user collapse, keeps destinations available and accepts silent
   expect(changed).toHaveBeenCalledTimes(1);
 });
 
-it('S2 sends keyboard focus to the main landmark through the skip link', async () => {
-  const shell = mount();
-  const skip = page.getByRole('link', { name: 'Skip to main content' });
-  await expect
-    .poll(() => shell.shadowRoot?.querySelector<HTMLAnchorElement>('[part="skip"]'))
-    .toBeTruthy();
-  shell.shadowRoot?.querySelector<HTMLElement>('[part="skip"]')?.focus();
-  await expect.element(skip).toHaveFocus();
-  await userEvent.keyboard('{Enter}');
-  await expect.element(page.getByRole('main')).toHaveFocus();
-});
+it.each(['authored', 'fallback'])(
+  'S2 sends keyboard focus to the %s main landmark through the skip link',
+  async (kind) => {
+    const before = document.createElement('input');
+    fixture.append(before);
+    const shell = mount({ connect: false });
+    if (kind === 'fallback') shell.querySelector('main')?.remove();
+    fixture.append(shell);
+    await expect.element(page.getByRole('navigation', { name: 'Workspace routes' })).toBeVisible();
+    before.focus();
+
+    await userEvent.tab();
+    await expectFocus(page.getByRole('link', { name: 'Skip to main content' }));
+    await userEvent.keyboard('{Enter}');
+    await expectFocus(page.getByRole('main'));
+  },
+);
 
 it('S6 keeps the built-in onmars header on the 56px scale', async () => {
   const shell = mount({ connect: false });
@@ -165,16 +176,17 @@ it('S4 projects compact routes into a modal drawer with a working keyboard loop'
   expect(shell.querySelector('ki-sidebar')).toBe(sidebar);
   const runs = page.getByRole('link', { name: 'Runs' });
   await expect.element(runs).toBeVisible();
-  await expect.element(page.getByRole('button', { name: 'Collapse sidebar' })).toHaveFocus();
+  const toggle = page.getByRole('button', { name: 'Collapse sidebar' });
+  await expectFocus(toggle);
   await userEvent.tab();
   await expect.element(page.getByRole('link', { name: 'Overview' })).toHaveFocus();
   await userEvent.tab();
   await expect.element(runs).toHaveFocus();
   await userEvent.tab();
   const close = page.getByRole('button', { name: 'Close navigation' });
-  await expect.element(close).toHaveFocus();
+  await expectFocus(close);
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'Collapse sidebar' })).toHaveFocus();
+  await expectFocus(toggle);
 });
 
 it('S5 restores focus to the trigger on Escape', async () => {
@@ -183,7 +195,7 @@ it('S5 restores focus to the trigger on Escape', async () => {
   await expect.element(drawer()).toBeVisible();
   await userEvent.keyboard('{Escape}');
   await expect.element(drawer()).not.toBeInTheDocument();
-  await expect.element(trigger()).toHaveFocus();
+  await expectFocus(trigger());
   await expect.element(trigger()).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -199,7 +211,7 @@ it('S5 returns focus to the trigger after navigation opened during a resize', as
   await userEvent.keyboard('{Escape}');
 
   await expect.element(drawer()).not.toBeInTheDocument();
-  await expect.element(trigger()).toHaveFocus();
+  await expectFocus(trigger());
   await expect.element(trigger()).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -230,7 +242,7 @@ it('S7 uses the container breakpoint and shows the supplied mobile navigation', 
   const skip = page.getByRole('link', { name: 'Skip to main content' });
   (skip.element() as HTMLElement).focus();
   await userEvent.tab();
-  await expect.element(trigger()).toHaveFocus();
+  await expectFocus(trigger());
   await userEvent.tab();
   await expect.element(page.getByRole('link', { name: 'Home' })).toHaveFocus();
   await userEvent.tab();
@@ -245,14 +257,16 @@ it('S8 keeps authored native links and a functional skip target in an unenhanced
   const frame = document.createElement('iframe');
   frame.title = 'Static application';
   frame.sandbox.add('allow-same-origin');
-  frame.srcdoc = `<!doctype html><html lang="en"><title>Workspace</title>
-    <base href="about:srcdoc">
+  const html = `<!doctype html><html lang="en"><title>Workspace</title>
     <ki-app-shell>
       <a slot="skip" href="#content">Skip to content</a>
       <header slot="header">Workspace</header>
       <nav slot="nav" aria-label="Routes"><a href="#runs">Runs</a></nav>
       <main id="content" tabindex="-1"><h1>Overview</h1><section id="runs">Runs</section></main>
     </ki-app-shell>`;
+  // A standalone document URL makes fragment links local to this test page.
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  frame.src = url;
   const loaded = new Promise<void>((resolve) => {
     frame.addEventListener(
       'load',
@@ -262,13 +276,17 @@ it('S8 keeps authored native links and a functional skip target in an unenhanced
       { once: true },
     );
   });
-  fixture.append(frame);
-  await loaded;
-  const doc = frame.contentDocument;
-  expect(doc?.querySelector('ki-app-shell')?.shadowRoot).toBeNull();
-  doc?.querySelector<HTMLAnchorElement>('[slot="skip"]')?.click();
-  await expect.poll(() => doc?.activeElement?.id).toBe('content');
-  expect(doc?.querySelector('nav > a')?.getAttribute('href')).toBe('#runs');
+  try {
+    fixture.append(frame);
+    await loaded;
+    const doc = frame.contentDocument;
+    expect(doc?.querySelector('ki-app-shell')?.shadowRoot).toBeNull();
+    doc?.querySelector<HTMLAnchorElement>('[slot="skip"]')?.click();
+    await expect.poll(() => doc?.activeElement?.id).toBe('content');
+    expect(doc?.querySelector('nav > a')?.getAttribute('href')).toBe('#runs');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 });
 
 it('S9 keeps focus on a destination as it moves into the drawer and back', async () => {
