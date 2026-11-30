@@ -10,7 +10,7 @@ The generated surfaces (`packages/elements/generated/*`, the catalog and
 | `tone` | prop, reflected | `"neutral"` | `neutral` · `info` · `success` · `warning` · `danger`; icon and ink only; `danger` is `role="alert"` and waits. |
 | `heading` | prop, reflected | — | Bold first line, inside the live region. |
 | `duration` | prop (ms, ≥ 0) | 5000 | `0` waits; ignored with an action or in `danger`. |
-| `dismissible` | prop, reflected | `true` | Renders the dismiss `ki-icon-button`. |
+| `dismissible` | prop, reflected | `true` | Renders the quaternary dismiss `ki-icon-button`. |
 | `dismiss-label` | prop, reflected | `"Dismiss"` | Name of the dismiss button. |
 | `dismissed` | prop, reflected, mutable | `false` | True once the toast has left. |
 | `queued` | prop, reflected, output-only | `false` | Written by `ki-toaster`. |

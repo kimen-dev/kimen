@@ -4,7 +4,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vite
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { expectMatchingButtonPaint } from '../../../browser-tests/button-paint';
 import { whileKeyHeld } from '../../../browser-tests/keyboard';
+import { defineCustomElement as defineKiButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement } from '../../../dist/components/ki-code-block.js';
 
 const styles = document.createElement('style');
@@ -23,6 +25,7 @@ let clipboardDescriptor: PropertyDescriptor | undefined;
 
 beforeAll(() => {
   defineCustomElement();
+  defineKiButton();
   styles.textContent = tokensCss;
   document.head.append(styles);
   document.body.append(fixture);
@@ -73,6 +76,25 @@ async function mount(attributes = '', text = source): Promise<HTMLElement> {
 function highlighted(host: HTMLElement): HTMLElement[] {
   return [...part(host, 'code').querySelectorAll<HTMLElement>('[data-highlighted]')];
 }
+
+it('S21 paints the code copy button as quaternary', async () => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    await mount('language="ts"');
+    const reference = document.createElement('ki-button');
+    reference.variant = 'quaternary';
+    reference.size = 'xs';
+    reference.textContent = 'Reference';
+    fixture.append(reference);
+
+    await expectMatchingButtonPaint(
+      page.getByRole('button', { name: 'Copy code' }),
+      page.getByRole('button', { name: 'Reference' }),
+    );
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});
 
 it('S1 displays language, filename, syntax colors, one-based numbers and line ranges', async () => {
   const host = await mount('language="ts" filename="main.ts" line-numbers highlight="1,3-4"');

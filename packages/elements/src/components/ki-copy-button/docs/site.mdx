@@ -9,13 +9,16 @@ import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 <Demo code={`<ki-copy-button value="https://kimen.dev/i/4f9a" label="Copy invite link"></ki-copy-button>
 <ki-copy-button value="token-4f9a" variant="secondary">Copy token</ki-copy-button>`} />
 
+Copy buttons use the quaternary variant by default. Set `variant="ghost"`
+for a link-like appearance.
+
 Use `value` for known text or `from` for the ID of a source in the same
 document or shadow root. When the person activates the button, it reads the
 source's current string value or its text content.
 
 ```html
 <ki-input id="invite" label="Invite link" value="https://kimen.dev/i/4f9a" readonly></ki-input>
-<ki-copy-button from="invite" label="Copy invite link" variant="secondary"></ki-copy-button>
+<ki-copy-button from="invite" label="Copy invite link"></ki-copy-button>
 ```
 
 Give an icon-only button a label that identifies what will be copied.

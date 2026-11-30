@@ -1,5 +1,7 @@
 # Feature Specification: ki-toast and ki-toaster
 
+**2026-11-30 founder amendment (Y9).** The dismiss control uses quaternary paint and its glyph keeps the toast’s dismiss ink.
+
 **2026-11-27 founder decision (F4).** The gate-driven.dev integrator report led to one boolean attribute rule. An absent attribute uses the property default. A present attribute is true unless its value is exactly `"false"`.
 
 <!-- KIMEN OVERRIDE of spec-template. Resolved with priority 1 by resolve_template().
@@ -541,6 +543,13 @@ Feature: Toast
     When the page changes only the toast's dismiss ink
     Then before the change both dismiss glyphs use the same ink
     And after the change only the toast's dismiss glyph uses the new ink
+
+  # 2026-11-30 founder amendment (Y9)
+  # S48
+  Scenario: The toast dismiss control uses quaternary paint
+    Given a dismissible toast beside a quaternary icon button
+    When the person compares the controls at rest and while hovering each one
+    Then both controls use the same foreground, fill, border and shadow at each state
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -551,7 +560,7 @@ Feature: Toast
 | Keyboard path | S22, S23, S24, S25, S26, S44, S45 | |
 | Assistive-tech outcome | S27, S28, S29, S30, S31, S32, S33, S34 | |
 | Form participation | N/A | Neither element is a form control: a toast reports an event and holds no value, and its action is the application's own button, which takes part in forms on its own terms. |
-| Theming | S35, S36, S37, S38, S39, S40, S41, S42, S43, S47 | |
+| Theming | S35, S36, S37, S38, S39, S40, S41, S42, S43, S47, S48 | |
 
 ## Requirements *(mandatory)*
 
@@ -577,9 +586,9 @@ Feature: Toast
   toaster (or the toast itself outside one), while focus is inside it, or
   while the document is hidden, and continue with what was left (S6–S8, S23).
 - **FR-006**: With `dismissible` (default `true`) the toast MUST render a
-  `ki-icon-button` (`size="xs"`, `variant="ghost"`) named by `dismiss-label`
+  `ki-icon-button` (`size="xs"`, `variant="quaternary"`) named by `dismiss-label`
   ("Dismiss" by default); activating it makes the toast leave with
-  `reason = "button"` (S9, S11, S30).
+  `reason = "button"` (S9, S11, S30, S48).
 - **FR-007**: Activating an element in the `action` slot MUST let the
   element's own handler run, then make the toast leave with
   `reason = "action"`; the action sits outside the live region (S10).

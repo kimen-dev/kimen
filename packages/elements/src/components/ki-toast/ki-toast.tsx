@@ -450,7 +450,7 @@ export class KiToast {
           <ki-icon-button
             part="dismiss"
             size="xs"
-            variant="ghost"
+            variant="quaternary"
             label={this.dismissLabel}
             onClick={onDismiss}
           >

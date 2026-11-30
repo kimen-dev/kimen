@@ -7,7 +7,7 @@
 | `line-numbers` | boolean | false | Display decorative one-based line numbers. |
 | `highlight` | string | unset | Comma-separated, one-based lines or inclusive ranges. |
 | `wrap` | boolean | false | Soft-wrap code within the available width. |
-| `copyable` | boolean | true | Show the copy control. |
+| `copyable` | boolean | true | Show the quaternary copy control. |
 | `label` | string | `Code` | Figure and scroll area label when there is no language or filename. |
 | `highlight-label` | string | `Highlighted lines` | Prefix for the accessible description of the highlighted ranges. |
 | `copy-label` | string | `Copy code` | Accessible name of CopyButton. |

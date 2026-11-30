@@ -1,5 +1,7 @@
 # Feature Specification: ki-copy-button
 
+**2026-11-30 founder amendment (Y9).** Copy buttons use quaternary by default for tool actions. Consumers can explicitly choose ghost for a link-like appearance.
+
 **Branch** `feat/366-ki-copy-button`
 
 **Source** Issue #366 and the CopyButton design-system preview.
@@ -12,7 +14,7 @@
 | Keyboard path | S5 | Covered |
 | Assistive-tech outcome | S4, S6 | Covered |
 | Form participation | S8 | Covered |
-| Theming | S9 | Covered |
+| Theming | S9, S11 | Covered |
 
 ## Interpretations
 
@@ -106,4 +108,16 @@ Feature: ki-copy-button copies text and confirms the result in place
     Given a guarded surface renders a copy button with a declared action
     When the person successfully copies its value
     Then the surface dispatches that action once
+
+  # 2026-11-30 founder amendment (Y9)
+  # S11
+  Scenario Outline: A copy button uses quaternary by default
+    Given an <theme> page with a copy button without a variant and a quaternary button
+    When the person compares the buttons at rest and while hovering each one
+    Then both buttons use the same foreground, fill, border and shadow at each state
+
+    Examples:
+      | theme      |
+      | onmars     |
+      | material3  |
 ```

@@ -1,7 +1,11 @@
 // @spec:086-ki-copy-button
 import { expect, it, vi } from 'vitest';
 
-import { type ActionEvent, renderUiSpec } from '../src/index.js';
+import { type ActionEvent, catalogData, renderUiSpec } from '../src/index.js';
+
+it('S11 publishes quaternary as the default copy button variant', () => {
+  expect(catalogData.components['ki-copy-button'].props.variant.default).toBe('quaternary');
+});
 
 it('S10 dispatches only the declared action after a successful copy', () => {
   const surface = document.createElement('div');

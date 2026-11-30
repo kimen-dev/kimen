@@ -5,7 +5,7 @@
 | `value` | string | unset | Exact clipboard text for a direct copy. |
 | `from` | string | unset | ID of the source in the current tree. Takes precedence over `value`. |
 | `label` | string | `Copy` | Accessible name for icon-only use. |
-| `variant` | `primary\|secondary\|quaternary\|ghost` | `ghost` | Button emphasis. |
+| `variant` | `primary\|secondary\|quaternary\|ghost` | `quaternary` | Button emphasis. Choose ghost for a link-like appearance. |
 | `size` | `xs\|sm\|md\|lg\|xl` | `md` | Button size. |
 | `feedback-duration` | number | `1500` | Milliseconds of feedback. Zero keeps feedback until the next result. |
 | `copied-label` | string | `Copied` | Polite success announcement. |

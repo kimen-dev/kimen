@@ -7,7 +7,7 @@ export default {
     row(
       '<ki-copy-button value="https://kimen.dev/i/4f9a" label="Copy invite link"></ki-copy-button>' +
         '<ki-copy-button value="token" variant="secondary">Copy token</ki-copy-button>' +
-        '<ki-copy-button value="id" variant="quaternary">Copy ID</ki-copy-button>',
+        '<ki-copy-button value="id">Copy ID</ki-copy-button>',
     ),
     row(
       '<ki-copy-button data-gallery-feedback="check" value="token" feedback-duration="0">Copy token</ki-copy-button>' +

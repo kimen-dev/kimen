@@ -1,5 +1,7 @@
 # Feature Specification for ki-code-block
 
+**2026-11-30 founder amendment (Y9).** The code block presents its copy control as a quaternary tool action.
+
 **2026-11-27 founder decision (F4).** The gate-driven.dev integrator report led to one boolean attribute rule. An absent attribute uses the property default. A present attribute is true unless its value is exactly `"false"`.
 
 **Branch** `feat/369-ki-code-block`
@@ -14,7 +16,7 @@
 | Keyboard path | S5, S6, S19 | Native scrolling and copy activation |
 | Assistive-tech outcome | S7, S15, S19 | Named figure, highlighted lines, hidden numbers and unchanged colored source |
 | Form participation | N/A | The figure displays text and its copy button is a non-submit action. There is no field value or validity. |
-| Theming | S8, S9, S10, S11, S16, S20 | Token overrides, system preferences, direction and density |
+| Theming | S8, S9, S10, S11, S16, S20, S21 | Token overrides, system preferences, direction and density |
 
 ## Interpretations
 
@@ -161,4 +163,11 @@ Feature: ki-code-block presents a source snippet with syntax and copy controls
     When the theme sets the syntax keyword weight to "500"
     Then the keyword uses weight "500"
     And the step text retains its inherited weight
+
+  # 2026-11-30 founder amendment (Y9)
+  # S21
+  Scenario: The code copy control uses quaternary paint
+    Given a copyable code block beside a quaternary button
+    When the person compares the controls at rest and while hovering each one
+    Then both controls use the same foreground, fill, border and shadow at each state
 ```
