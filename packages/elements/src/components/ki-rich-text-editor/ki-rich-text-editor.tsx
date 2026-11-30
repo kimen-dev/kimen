@@ -510,6 +510,10 @@ export class KiRichTextEditor {
     this.nativeEdit = this.snapshot();
     const type = event.inputType;
     if (!event.cancelable) return;
+    // At a forward caret the browser may inherit formatting from the previous run.
+    const forwardCaret =
+      this.selection.focus.affinity === 'forward' &&
+      samePoint(this.selection.anchor, this.selection.focus);
     if (type === 'historyUndo' || type === 'historyRedo') {
       event.preventDefault();
       this.activate(type === 'historyUndo' ? 'undo' : 'redo');
@@ -519,7 +523,9 @@ export class KiRichTextEditor {
       this.edit(splitBlock(this.blocks, this.selection), type);
     } else if (
       type === 'insertLineBreak' ||
-      (type === 'insertText' && (this.pendingMarks || !this.plain) && event.data !== null)
+      (type === 'insertText' &&
+        (this.pendingMarks || !this.plain || forwardCaret) &&
+        event.data !== null)
     ) {
       event.preventDefault();
       const text = type === 'insertLineBreak' ? '\n' : (event.data ?? '');

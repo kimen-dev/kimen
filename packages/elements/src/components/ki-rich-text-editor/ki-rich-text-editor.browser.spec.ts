@@ -151,12 +151,13 @@ it('S6 rebuilds formatted paste through the allowlist and inserts plain paste li
 });
 
 it('S7 follows toolbar arrow keys with a single roving tab stop', async () => {
-  await mount({ toolbar: 'bold italic' });
+  const { host } = await mount({ toolbar: 'bold italic' });
+  const italic = button('Italic');
   await expect.element(button('Bold')).toHaveAttribute('tabindex', '0');
   (button('Bold').element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(button('Italic')).toHaveFocus();
-  await expect.element(button('Italic')).toHaveAttribute('tabindex', '0');
+  await expect.poll(() => host.shadowRoot?.activeElement).toBe(italic.element());
+  await expect.element(italic).toHaveAttribute('tabindex', '0');
   await expect.element(button('Bold')).toHaveAttribute('tabindex', '-1');
 });
 

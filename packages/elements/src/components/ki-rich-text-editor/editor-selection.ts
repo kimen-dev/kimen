@@ -75,34 +75,31 @@ function pointAt(
 }
 
 export function readSelection(surface: HTMLElement): Span | undefined {
-  const selection = selectionFor(surface);
-  if (!selection?.rangeCount) return undefined;
   const blocks = blockElements(surface);
-  if (
-    selection.anchorNode &&
-    selection.focusNode &&
-    surface.contains(selection.anchorNode) &&
-    surface.contains(selection.focusNode)
-  ) {
-    const anchor = pointAt(surface, blocks, selection.anchorNode, selection.anchorOffset);
-    const focus = pointAt(surface, blocks, selection.focusNode, selection.focusOffset);
-    return anchor && focus ? { anchor, focus } : undefined;
-  }
   const root = surface.getRootNode();
-  if (!(root instanceof ShadowRoot)) return undefined;
-  const composed = selection as unknown as {
+  const documentSelection = surface.ownerDocument.getSelection() as unknown as {
     getComposedRanges?(options: { shadowRoots: ShadowRoot[] }): StaticRange[];
     direction?: string;
-  };
-  const range = composed.getComposedRanges?.({ shadowRoots: [root] })[0];
-  if (!range) return undefined;
-  const start = pointAt(surface, blocks, range.startContainer, range.startOffset);
-  const end = pointAt(surface, blocks, range.endContainer, range.endOffset);
-  return start && end
-    ? composed.direction === 'backward'
-      ? { anchor: end, focus: start }
-      : { anchor: start, focus: end }
-    : undefined;
+  } | null;
+  // The legacy shadow selection can normalize a caret to the preceding text node.
+  const range =
+    root instanceof ShadowRoot
+      ? documentSelection?.getComposedRanges?.({ shadowRoots: [root] })[0]
+      : undefined;
+  if (range) {
+    const start = pointAt(surface, blocks, range.startContainer, range.startOffset);
+    const end = pointAt(surface, blocks, range.endContainer, range.endOffset);
+    if (start && end) {
+      return documentSelection?.direction === 'backward'
+        ? { anchor: end, focus: start }
+        : { anchor: start, focus: end };
+    }
+  }
+  const selection = selectionFor(surface);
+  if (!selection?.anchorNode || !selection.focusNode) return undefined;
+  const anchor = pointAt(surface, blocks, selection.anchorNode, selection.anchorOffset);
+  const focus = pointAt(surface, blocks, selection.focusNode, selection.focusOffset);
+  return anchor && focus ? { anchor, focus } : undefined;
 }
 
 function positionIn(block: HTMLElement, point: Point): [Node, number] {
