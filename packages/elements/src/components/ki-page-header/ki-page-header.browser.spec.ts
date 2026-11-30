@@ -30,7 +30,7 @@ function mount(markup: string): HTMLElement {
 }
 
 const header =
-  '<ki-page-header heading="Deployments" description="Every release"><nav slot="breadcrumb" aria-label="Location"><a href="#projects">Projects</a></nav><button slot="actions" tabindex="0">Deploy</button><a slot="tabs" href="#history">History</a></ki-page-header>';
+  '<ki-page-header heading="Deployments" description="Every release"><nav slot="breadcrumb" aria-label="Location"><a href="#projects">Projects</a></nav><button slot="actions" tabindex="0">Deploy</button><a slot="tabs" href="#history" tabindex="0">History</a></ki-page-header>';
 
 it('S1: moves the actions below the title as the container narrows', async () => {
   const host = mount(header);
@@ -51,10 +51,15 @@ it('S1: moves the actions below the title as the container narrows', async () =>
 it('S2: visits the actions after the breadcrumb and before the bottom navigation', async () => {
   mount(header);
   const projects = page.getByRole('link', { name: 'Projects' });
+  const deploy = page.getByRole('button', { name: 'Deploy' });
+  const history = page.getByRole('link', { name: 'History' });
   await expect.element(projects).toBeVisible();
+  expect(deploy.element()).toBeVisible();
   (projects.element() as HTMLElement).focus();
   await userEvent.tab();
-  expect(document.activeElement).toBe(page.getByRole('button', { name: 'Deploy' }).element());
+  expect(document.activeElement).toBe(deploy.element());
+  await userEvent.tab();
+  expect(document.activeElement).toBe(history.element());
 });
 
 it('S3: provides a level-one heading and preserves the named breadcrumb', async () => {

@@ -33,7 +33,7 @@ function mount(markup: string): HTMLElement {
 }
 
 const article =
-  '<ki-toc for="steps"></ki-toc><article id="steps" style="overflow:auto;block-size:10rem"><div style="min-block-size:15rem"><h2 id="install">Install</h2></div><div style="min-block-size:15rem"><h2 id="setup">Setup</h2></div><div style="min-block-size:15rem"><h2 id="reference">Reference</h2></div></article>';
+  '<ki-toc for="steps"></ki-toc><article id="steps" aria-label="Setup guide" tabindex="0" style="overflow:auto;block-size:10rem"><div style="min-block-size:15rem"><h2 id="install">Install</h2></div><div style="min-block-size:15rem"><h2 id="setup">Setup</h2><a href="#reference" tabindex="0">Read the reference</a></div><div style="min-block-size:15rem"><h2 id="reference">Reference</h2></div></article>';
 
 it('S1: tracks a section when a nested scroll region moves', async () => {
   mount(article);
@@ -64,6 +64,11 @@ it('S2: focuses the destination heading on Enter', async () => {
     await expect
       .poll(() => Math.abs(target.getBoundingClientRect().top - region.getBoundingClientRect().top))
       .toBeLessThan(1);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(
+      page.getByRole('link', { name: 'Read the reference' }).element(),
+    );
+    expect(target).not.toHaveAttribute('tabindex');
   } finally {
     window.history.replaceState(previousState, '', previousUrl);
     await media.emulateReducedMotion(null);

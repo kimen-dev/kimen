@@ -25199,6 +25199,11 @@
               "default": "var(--ki-size-border-hairline)"
             },
             {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
               "name": "--ki-typography-size-caption-1",
               "description": "semantic dimension for typography size caption 1.",
               "default": "var(--ki-font-size-caption-1)"
@@ -40004,6 +40009,11 @@
               "name": "--ki-split-panel-separator-size",
               "description": "Separator target size.",
               "default": "var(--ki-layout-spacing-7xl)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
             }
           ]
         }

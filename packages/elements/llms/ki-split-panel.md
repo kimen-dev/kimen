@@ -103,3 +103,4 @@ None.
 - `--ki-split-panel-grip-radius`: Grip corner. Default: `var(--ki-switch-thumb-radius)`.
 - `--ki-split-panel-grip-width`: Grip thickness. Default: `var(--ki-layout-spacing-sm)`.
 - `--ki-split-panel-separator-size`: Separator target size. Default: `var(--ki-layout-spacing-7xl)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

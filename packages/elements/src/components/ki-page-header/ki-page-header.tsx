@@ -1,4 +1,4 @@
-import { Component, Prop, State, h } from '@stencil/core';
+import { Component, Element, Prop, State, h } from '@stencil/core';
 
 /**
  * Arranges a page title with its location, supporting details and actions.
@@ -18,6 +18,8 @@ import { Component, Prop, State, h } from '@stencil/core';
  */
 @Component({ tag: 'ki-page-header', styleUrl: 'ki-page-header.css', shadow: true })
 export class KiPageHeader {
+  @Element() private readonly host!: HTMLElement;
+
   /**
    * Visible page title.
    * @catalogRequired
@@ -32,6 +34,11 @@ export class KiPageHeader {
 
   @State() private hasActions = false;
   @State() private hasMeta = false;
+
+  componentWillLoad(): void {
+    this.hasActions = this.host.querySelector(':scope > [slot="actions"]') !== null;
+    this.hasMeta = this.host.querySelector(':scope > [slot="meta"]') !== null;
+  }
 
   private readonly syncGroup = (event: Event): void => {
     const slot = event.currentTarget as HTMLSlotElement;

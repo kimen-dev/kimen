@@ -266,6 +266,8 @@ it('assigns a moved nested splitter to its new first pane and preserves authored
   const nested = required(fixture.querySelector('#nested'));
   const from = required(fixture.querySelector('#from'));
   const to = required(fixture.querySelector('#to'));
+  const authoredEnd = required(to.querySelector(':scope > [slot="end"]'));
+  const nestedEnd = required(nested.lastElementChild);
   await expect
     .poll(() =>
       from.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="end"]')?.assignedElements(),
@@ -279,5 +281,12 @@ it('assigns a moved nested splitter to its new first pane and preserves authored
         ?.assignedElements({ flatten: true }),
     )
     .toEqual([nested]);
-  expect(to.querySelector('[slot="end"]')?.textContent).toBe('Authored end');
+  await expect
+    .poll(() =>
+      to.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="end"]')?.assignedElements(),
+    )
+    .toEqual([authoredEnd]);
+  expect(
+    nested.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="end"]')?.assignedElements(),
+  ).toEqual([nestedEnd]);
 });

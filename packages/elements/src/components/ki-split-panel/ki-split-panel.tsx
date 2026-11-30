@@ -25,6 +25,7 @@ interface Drag {
   id: number;
   initial: KiSplitPanelResizeDetail;
   position: number;
+  start: number;
   coordinate: number;
   available: number;
   direction: number;
@@ -285,6 +286,7 @@ export class KiSplitPanel {
       id: event.pointerId,
       initial: this.snapshot,
       position: this.position,
+      start: this.visiblePosition,
       coordinate: this.vertical ? event.clientY : event.clientX,
       available,
       direction: this.direction,
@@ -301,12 +303,7 @@ export class KiSplitPanel {
       this.restoreDrag(drag);
       return;
     }
-    const start = drag.initial.collapsed
-      ? 0
-      : drag.initial.endCollapsed
-        ? 100
-        : drag.initial.position;
-    this.expandAt(start + (delta / drag.available) * 100);
+    this.expandAt(drag.start + (delta / drag.available) * 100);
   };
 
   private readonly finishDrag = (event: PointerEvent): void => {

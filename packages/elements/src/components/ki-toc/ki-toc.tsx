@@ -205,11 +205,19 @@ export class KiToc {
     )
       return;
     event.preventDefault();
-    const temporaryTabIndex = !entry.heading.hasAttribute('tabindex');
-    if (temporaryTabIndex) entry.heading.tabIndex = -1;
-    entry.heading.focus({ preventScroll: true });
-    if (temporaryTabIndex) entry.heading.removeAttribute('tabindex');
-    entry.heading.scrollIntoView({
+    const { heading } = entry;
+    const temporaryTabIndex = !heading.hasAttribute('tabindex');
+    if (temporaryTabIndex) heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    if (temporaryTabIndex) {
+      const restoreTabIndex = () => {
+        if (heading.getAttribute('tabindex') === '-1') heading.removeAttribute('tabindex');
+      };
+      if (heading.matches(':focus'))
+        heading.addEventListener('blur', restoreTabIndex, { once: true });
+      else restoreTabIndex();
+    }
+    heading.scrollIntoView({
       block: 'start',
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });

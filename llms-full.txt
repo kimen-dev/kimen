@@ -6239,6 +6239,7 @@ CSS custom properties:
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
@@ -10369,6 +10370,7 @@ CSS custom properties:
 - `--ki-split-panel-grip-radius`: Grip corner. Default: `var(--ki-switch-thumb-radius)`.
 - `--ki-split-panel-grip-width`: Grip thickness. Default: `var(--ki-layout-spacing-sm)`.
 - `--ki-split-panel-separator-size`: Separator target size. Default: `var(--ki-layout-spacing-7xl)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 
 ### ki-stack
 
@@ -12461,7 +12463,7 @@ Point `for` at a region in the same document or shadow root. The default `levels
     <a href="#verify-release">Verify</a>
   </nav>
 </ki-toc>
-<article id="deploy-guide" style="block-size:10rem;overflow:auto" aria-label="Release guide">
+<article id="deploy-guide" tabindex="0" style="block-size:10rem;overflow:auto" aria-label="Release guide">
   <h2 id="prepare-release">Prepare</h2>
   <p>Review the checks and select the release.</p>
   <h3 id="verify-environment">Check the environment</h3>

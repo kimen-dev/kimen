@@ -2,6 +2,7 @@
   display: inline-block;
   max-inline-size: 100%;
   vertical-align: middle;
+  font-family: var(--ki-typography-family-body);
 }
 
 :host([hidden]) {
