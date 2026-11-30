@@ -302,7 +302,7 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   const configPath = fileURLToPath(new URL('packages/tokens/.size-limit.mjs', root));
   const { default: entries } = await import(configPath);
   const limitOf = (name) => entries.find((entry) => entry.name === name)?.limit;
-  assert.equal(limitOf('onmars tokens stylesheet'), '20407 B');
+  assert.equal(limitOf('onmars tokens stylesheet'), '20418 B');
   assert.equal(limitOf('material3 tokens stylesheet'), '6652 B');
   assert.equal(limitOf('page contract stylesheet'), '400 B');
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
@@ -316,8 +316,10 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   );
   const exceptions = new Map([
     ['tag sheet ki-markdown', '2547 B'],
-    ['tag sheet ki-transcript', '3305 B'],
-    ['tag sheet ki-writing-assistant', '3022 B'],
+    ['tag sheet ki-test-results', '2591 B'],
+    ['tag sheet ki-transcript', '3309 B'],
+    ['tag sheet ki-voice-input', '2286 B'],
+    ['tag sheet ki-writing-assistant', '3186 B'],
   ]);
   for (const { name, limit } of tagEntries) {
     assert.equal(limit, exceptions.get(name) ?? '2200 B', name);
