@@ -3,6 +3,10 @@ const CSS_EXPORT = /^\.\/css(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?$/u;
 const DEFAULT_THEME_EXPORT = './css';
 const PAGE_CONTRACT_EXPORT = './css/base';
 const ANCHOR_BUTTON_EXPORT = './css/anchor-button';
+const ANCHOR_BUTTON_SHARED_TOKENS = new Set([
+  // The outline shadow mirrors ki-button.toggle.css.
+  '--ki-elevation-none',
+]);
 const ANCHOR_BUTTON_MEDIA = new Set([
   '@media (hover: hover)',
   '@media (prefers-reduced-motion: no-preference)',
@@ -879,7 +883,10 @@ function oneAnchorButtonContract({ target, css, names }) {
         throw new Error(`${label} must not publish token ${property}`);
       }
       for (const [, reference] of value.matchAll(/var\(\s*(--ki-[a-z0-9-]+)/gu)) {
-        if (!reference.startsWith('--ki-button-') || !names.has(reference)) {
+        if (
+          !(reference.startsWith('--ki-button-') || ANCHOR_BUTTON_SHARED_TOKENS.has(reference)) ||
+          !names.has(reference)
+        ) {
           throw new Error(`${label} reads unsupported button token ${reference}`);
         }
       }

@@ -152,8 +152,8 @@ a[href][data-ki-button="outline"] {
   --_ki-anchor-button-hover-bg: var(--ki-button-outline-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-outline-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-outline-hover-border);
-  --_ki-anchor-button-rest-shadow: none;
-  --_ki-anchor-button-hover-shadow: none;
+  --_ki-anchor-button-rest-shadow: var(--ki-elevation-none);
+  --_ki-anchor-button-hover-shadow: var(--ki-elevation-none);
   --_ki-anchor-button-backdrop: none;
 }
 
