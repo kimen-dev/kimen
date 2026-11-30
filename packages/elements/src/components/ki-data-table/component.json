@@ -56,10 +56,10 @@
   ],
   "sizeBudget": {
     "marginal": {
-      "brotli": 32228
+      "brotli": 35427
     },
     "worstCase": {
-      "brotli": 38487
+      "brotli": 42349
     },
     "tokenTagSheet": {
       "brotli": 2669
@@ -69,35 +69,35 @@
     },
     "fullSheetPages": {
       "button": 71,
-      "tenComponents": 428
+      "tenComponents": 456
     },
     "genuiHost": {
-      "raw": 4560,
-      "gzip": 1068,
-      "brotli": 934
+      "raw": 6295,
+      "gzip": 1587,
+      "brotli": 1418
     },
     "mcpApps": {
-      "raw": 24875,
-      "gzip": 6758,
-      "brotli": 5492
+      "raw": 38210,
+      "gzip": 11950,
+      "brotli": 7911
     },
     "mcpAppsData": {
-      "raw": 2462,
-      "gzip": 756,
-      "brotli": 690
+      "raw": 4802,
+      "gzip": 1324,
+      "brotli": 1193
     },
     "mcpAppsForm": {
-      "raw": 2463,
-      "gzip": 813,
-      "brotli": 697
+      "raw": 3985,
+      "gzip": 1344,
+      "brotli": 1144
     },
     "mcpServer": {
-      "raw": 38860,
-      "gzip": 10319,
-      "brotli": 7659
+      "raw": 54103,
+      "gzip": 15379,
+      "brotli": 10456
     },
     "pages": {
-      "tenComponents": 357
+      "tenComponents": 385
     }
   }
 }
