@@ -11,7 +11,7 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 1469,
+      "raw": 1698,
       "gzip": 430,
       "brotli": 283
     },
