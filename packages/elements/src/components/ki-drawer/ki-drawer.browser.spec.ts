@@ -390,7 +390,7 @@ it('S7 enters a forwarded field and wraps at both ends of the forwarded slot', a
   const field = page.getByRole('textbox', { name: 'Forwarded field' });
   await expect.element(field).toHaveFocus();
   await userEvent.tab();
-  await expect.element(closeButton()).toHaveFocus();
+  await expect.poll(() => drawer.shadowRoot?.activeElement).toBe(closeButton().element());
   await userEvent.tab({ shift: true });
   await expect.element(field).toHaveFocus();
 });
