@@ -6,7 +6,7 @@ Link by `for` to a same-root `ki-audio` or `ki-video`. Audio exposes additive `g
 
 ## Derived from
 
-- Rows, current tint and inline-start marker ink derive from `ki-list-item` selection. Timestamp actions use `ki-button` ghost styling and `ki-audio` mono figures.
+- Rows, current tint and inline-start marker ink derive from `ki-list-item` selection. Timestamp actions use `ki-button` ghost styling and tabular figures in the body typeface, as in `ki-audio`. Static timestamps use the monospace family.
 - Speaker identity uses `ki-avatar` xs. Tools use `ki-input` sm and `ki-copy-button`. The outer surface follows `ki-card`.
 
 ## Scenario Family Coverage

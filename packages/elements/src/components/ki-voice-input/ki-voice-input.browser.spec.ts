@@ -9,6 +9,8 @@ import { defineCustomElement as definePrompt } from '../../../dist/components/ki
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
+const status = (voice: HTMLKiVoiceInputElement) =>
+  voice.shadowRoot?.querySelector('[part~="status"][role="status"]');
 
 beforeAll(() => {
   defineCustomElement();
@@ -64,7 +66,7 @@ it.each(['finish', 'cancel', 'disconnect'] as const)(
     voice.addEventListener('ki-recording', recording);
     await page.getByRole('button', { name: 'Start dictation' }).click();
     await page.getByRole('button', { name: 'Stop dictation' }).click();
-    await expect.element(page.getByRole('status')).toHaveTextContent('Transcribing');
+    await expect.poll(() => status(voice)?.textContent).toBe('Transcribing');
     expect(recording).not.toHaveBeenCalled();
     if (outcome === 'cancel') voice.state = 'idle';
     if (outcome === 'disconnect') voice.remove();
@@ -99,25 +101,24 @@ it('S2: Enter stops delegated capture', async () => {
   );
   const button = page.getByRole('button', { name: 'Stop dictation' });
   await expect.element(button).toBeVisible();
-  await expect.element(button).toHaveFocus();
+  expect(button.element().matches(':focus')).toBe(true);
   await userEvent.keyboard('{Enter}');
   expect(requested).toHaveBeenNthCalledWith(
     2,
     expect.objectContaining({ detail: { action: 'stop', maxDuration: 0 } }),
   );
-  await expect.element(page.getByRole('status')).toHaveTextContent('Transcribing');
+  await expect.poll(() => status(voice)?.textContent).toBe('Transcribing');
 });
 
 it('S3: announces processing in a live status', async () => {
   const voice = mount();
-  const status = page.getByRole('status');
   await expect.element(page.getByRole('button', { name: 'Start dictation' })).toBeEnabled();
-  await expect.element(status).toBeInTheDocument();
-  const mountedStatus = status.element();
-  expect(mountedStatus.textContent).toBe('');
+  const mountedStatus = status(voice);
+  expect(mountedStatus).toBeInstanceOf(HTMLElement);
+  expect(mountedStatus?.textContent).toBe('');
   voice.state = 'transcribing';
-  await expect.poll(() => status.element().textContent).toBe('Transcribing');
-  expect(status.element()).toBe(mountedStatus);
+  await expect.poll(() => status(voice)?.textContent).toBe('Transcribing');
+  expect(status(voice)).toBe(mountedStatus);
   await expectAccessible(fixture);
 });
 
@@ -163,7 +164,7 @@ it('S6 S8: appends repeated returned words without sending the prompt', async ()
   const capture = async () => {
     await page.getByRole('button', { name: 'Start dictation' }).click();
     await page.getByRole('button', { name: 'Stop dictation' }).click();
-    await expect.element(page.getByRole('status')).toHaveTextContent('Transcribing');
+    await expect.poll(() => status(voice)?.textContent).toBe('Transcribing');
   };
   await capture();
   voice.transcript = 'we test';

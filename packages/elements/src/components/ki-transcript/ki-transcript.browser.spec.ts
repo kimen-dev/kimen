@@ -38,6 +38,12 @@ function mount({ inline = true } = {}) {
   video.id = 'recording';
   video.label = 'Play recording';
   const media = document.createElement('video');
+  const captions = document.createElement('track');
+  captions.kind = 'captions';
+  captions.srclang = 'en';
+  captions.label = 'English';
+  captions.src = 'data:text/vtt,WEBVTT';
+  media.append(captions);
   video.append(media);
   const transcript = document.createElement('ki-transcript');
   transcript.setAttribute('for', video.id);
@@ -78,7 +84,7 @@ it('S2: seeks from its keyboard and pointer controls', async () => {
   expect(seek).toHaveBeenCalledWith(expect.objectContaining({ detail: { time: 4 } }));
   expect(media.currentTime).toBe(4);
   expect(media.paused).toBe(true);
-  await expect.element(later).toHaveFocus();
+  expect(later.element().matches(':focus')).toBe(true);
   await page.getByRole('button', { name: 'Play from 0:00' }).click();
   expect(media.currentTime).toBe(0);
   expect(media.paused).toBe(true);
@@ -100,6 +106,7 @@ it('queues a seek for replacement audio and follows cue transitions without paus
   await expect.element(slider).toBeEnabled();
   const active = () => transcript.shadowRoot?.querySelector('[aria-current="true"]')?.textContent;
   await expect.poll(active).toContain('Ana');
+  await expect.element(page.getByRole('button', { name: 'Play from 0:01' })).toBeEnabled();
 
   recording.search = 'replacement';
   audio.src = recording.href;

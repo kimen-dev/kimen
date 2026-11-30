@@ -16,6 +16,8 @@ import {
   transcriptSegments,
 } from './ki-transcript.model';
 
+const timelineEvents = ['timeupdate', 'seeking', 'loadedmetadata', 'emptied'];
+
 /**
  * An ordered, searchable transcript synchronized to a recording.
  *
@@ -99,7 +101,7 @@ export class KiTranscript {
     | HTMLVideoElement
     | undefined;
 
-  private binding?: MutationObserver;
+  private binding: MutationObserver | undefined;
   private sourceRequest?: AbortController;
   private request = 0;
   private seconds = -1;
@@ -118,18 +120,21 @@ export class KiTranscript {
 
   disconnectedCallback(): void {
     this.binding?.disconnect();
+    this.binding = undefined;
     this.sourceRequest?.abort();
     this.unbindPlayer();
   }
 
-  @Watch('target')
+  // Direct custom elements can receive prop writes before Stencil enables ordinary watchers.
+  @Watch('target', { immediate: true })
   protected targetChanged(): void {
-    this.bindPlayer();
+    if (this.binding) this.bindPlayer();
   }
 
-  @Watch('segments')
-  @Watch('src')
+  @Watch('segments', { immediate: true })
+  @Watch('src', { immediate: true })
   protected async loadCues(): Promise<void> {
+    if (!this.binding) return;
     this.sourceRequest?.abort();
     this.sourceState = 'idle';
     const inline = transcriptSegments(this.segments);
@@ -182,19 +187,13 @@ export class KiTranscript {
     if (player === this.player) return;
     this.unbindPlayer();
     this.player = player;
-    player?.addEventListener('timeupdate', this.syncTime);
-    player?.addEventListener('seeking', this.syncTime);
-    player?.addEventListener('loadedmetadata', this.syncTime);
-    player?.addEventListener('emptied', this.syncTime);
+    for (const event of timelineEvents) player?.addEventListener(event, this.syncTime);
     this.syncTime();
   };
 
   private unbindPlayer(): void {
     this.request += 1;
-    this.player?.removeEventListener('timeupdate', this.syncTime);
-    this.player?.removeEventListener('seeking', this.syncTime);
-    this.player?.removeEventListener('loadedmetadata', this.syncTime);
-    this.player?.removeEventListener('emptied', this.syncTime);
+    for (const event of timelineEvents) this.player?.removeEventListener(event, this.syncTime);
     this.player = undefined;
     this.seconds = -1;
     this.activeCue = undefined;

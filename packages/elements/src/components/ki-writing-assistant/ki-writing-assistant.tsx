@@ -216,6 +216,8 @@ export class KiWritingAssistant {
   }
 
   componentWillLoad(): void {
+    // The target may have changed after connection, before ordinary watchers start.
+    this.bindEditor();
     this.setHistory();
     this.updateSuggestion();
   }

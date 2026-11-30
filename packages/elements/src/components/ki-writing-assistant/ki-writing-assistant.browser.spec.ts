@@ -49,7 +49,7 @@ it('S1: commits a rewrite on accept and restores the original on Previous', asyn
   assistant.suggestion = 'Revised text';
   await page.getByRole('button', { name: 'Accept suggestion' }).click();
   await expect.element(editor).toHaveValue('Revised text');
-  await expect.element(editor).toHaveFocus();
+  await expect.poll(() => editor.element().matches(':focus')).toBe(true);
   await expect.element(page.getByRole('status').getByText('Version 2 of 2')).toBeInTheDocument();
   expect(accepted).toHaveBeenCalledOnce();
   await page.getByRole('button', { name: 'Previous version' }).click();
@@ -83,16 +83,16 @@ it('S3: keyboard selection transfers focus to Stop while busy and restores it af
   (trigger.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
   const action = page.getByRole('menuitem', { name: 'Improve writing' });
-  await expect.element(action).toHaveFocus();
+  await expect.poll(() => action.element().matches(':focus')).toBe(true);
   await userEvent.keyboard('{Enter}');
   const stop = page.getByRole('button', { name: 'Stop' });
-  await expect.element(stop).toHaveFocus();
+  await expect.poll(() => stop.element().matches(':focus')).toBe(true);
   expect(field.readonly).toBe(true);
   expect(field.getAttribute('aria-busy')).toBe('true');
   await expectAccessible(fixture);
   await userEvent.keyboard('{Enter}');
   expect(stopped).toHaveBeenCalledOnce();
-  await expect.element(trigger).toHaveFocus();
+  await expect.poll(() => trigger.element().matches(':focus')).toBe(true);
   expect(field.readonly).toBe(false);
   expect(field.hasAttribute('aria-busy')).toBe(false);
 });
@@ -109,7 +109,7 @@ it('S4: rejecting from the keyboard with no actions dismisses the comparison and
   await userEvent.keyboard('{Enter}');
   const editor = page.getByRole('textbox', { name: 'Release summary' });
   await expect.element(editor).toHaveValue('Original text');
-  await expect.element(editor).toHaveFocus();
+  await expect.poll(() => editor.element().matches(':focus')).toBe(true);
   await expect
     .element(page.getByRole('region', { name: 'Suggested rewrite' }))
     .not.toBeInTheDocument();
@@ -172,11 +172,12 @@ it.each(['finish', 'disconnect'] as const)(
     editor.readonly = undefined;
     editor.setAttribute('aria-busy', 'false');
     fixture.append(editor);
-    const { assistant } = mount();
+    const { assistant, field } = mount();
     assistant.target = editor.id;
     await expect.element(page.getByRole('button', { name: 'Writing assistant' })).toBeEnabled();
     assistant.loading = true;
     await expect.poll(() => editor.readonly).toBe(true);
+    expect(field.readonly).toBe(false);
     if (outcome === 'disconnect') assistant.remove();
     else assistant.loading = false;
     await expect.poll(() => editor.readonly).toBeUndefined();

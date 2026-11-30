@@ -58,10 +58,6 @@ li {
   border-radius: var(--ki-button-sm-radius);
 }
 
-li:has(button):not([aria-current="true"]):hover {
-  background: var(--ki-transcript-cue-hover-color);
-}
-
 li[aria-current="true"] {
   border-inline-start: var(--ki-focus-ring-width) solid var(--ki-transcript-current-marker-color);
   padding-inline-start: calc(var(--ki-layout-spacing-md) - var(--ki-focus-ring-width));
@@ -107,12 +103,20 @@ button {
   border: 0;
   border-radius: var(--ki-button-xs-radius);
   background: none;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   text-decoration: underline;
 }
 
-button:hover {
-  background: var(--ki-surface-hover-overlay);
+@media (hover: hover) {
+  li:has(button):not([aria-current="true"]):hover {
+    background: var(--ki-transcript-cue-hover-color);
+  }
+
+  button:hover {
+    background: var(--ki-surface-hover-overlay);
+  }
 }
 
 button:is(:active, [data-ki-pressed]) {

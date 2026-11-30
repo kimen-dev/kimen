@@ -1,6 +1,7 @@
 :host {
   display: block;
   min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
 }
 
 :host([hidden]) {
@@ -47,8 +48,10 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: var(--ki-button-secondary-neutral-hover-bg);
+@media (hover: hover) {
+  button:hover {
+    background: var(--ki-button-secondary-neutral-hover-bg);
+  }
 }
 
 button:is(:active, [data-ki-pressed]) {
