@@ -112,10 +112,11 @@ it('S3: announces processing in a live status', async () => {
   const voice = mount();
   const status = page.getByRole('status');
   await expect.element(page.getByRole('button', { name: 'Start dictation' })).toBeEnabled();
-  await expect.element(status).toHaveTextContent(/^$/u);
+  await expect.element(status).toBeInTheDocument();
   const mountedStatus = status.element();
+  expect(mountedStatus.textContent).toBe('');
   voice.state = 'transcribing';
-  await expect.element(status).toHaveTextContent(/^Transcribing$/u);
+  await expect.poll(() => status.element().textContent).toBe('Transcribing');
   expect(status.element()).toBe(mountedStatus);
   await expectAccessible(fixture);
 });

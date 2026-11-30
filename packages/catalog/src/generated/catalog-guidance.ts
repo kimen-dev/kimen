@@ -2080,7 +2080,7 @@ export const catalogGuidance: CatalogGuidance = {
       "searchable": "Offer a search field for speaker names and words.",
       "seek-label": "Accessible cue action name. The timestamp replaces {time}.",
       "segments": "Ordered cue data with times in seconds. HTML accepts a JSON array.",
-      "src": "WebVTT source to load when segments are omitted."
+      "src": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps."
     },
     "slots": {},
     "whenNotToUse": "closed captions over a video or a conversation thread.",
@@ -2155,7 +2155,7 @@ export const catalogGuidance: CatalogGuidance = {
       "state": "Capture lifecycle. A delegated host sets this as its capture progresses.",
       "stop-label": "Name of the action that ends dictation.",
       "transcribing-label": "Status while the host produces a transcript.",
-      "transcript": "Returned text to append to the linked prompt and announce.",
+      "transcript": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result.",
       "unavailable-label": "Status if the microphone cannot be used."
     },
     "slots": {},
@@ -2165,7 +2165,7 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-writing-assistant": {
     "description": "An editor-side toolbar for requesting, reviewing and revisiting rewrites.",
     "events": {
-      "ki-writing-action": "The writer requests an action with the current draft and optional choice."
+      "ki-writing-action": "The writer requests an action with the current draft, correlation ID and optional choice."
     },
     "props": {
       "accept-label": "Apply the proposed rewrite.",
@@ -2188,7 +2188,7 @@ export const catalogGuidance: CatalogGuidance = {
       "rewrite-label": "Name of the proposed side of the comparison.",
       "shorter-label": "Default action to reduce length.",
       "stop-label": "Name of the stop request.",
-      "suggestion": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+      "suggestion": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID.",
       "tone-label": "Default action to change tone.",
       "translate-label": "Default action to translate a draft.",
       "version": "One-based active version for application-managed history. Omit to use the newest.",

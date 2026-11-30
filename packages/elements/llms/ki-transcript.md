@@ -27,6 +27,8 @@ Read and search a transcript synchronized with a recording.
 <ki-transcript for="meeting" src="/media/meeting.vtt" searchable></ki-transcript>
 ```
 
+For a guarded MCP Apps surface, supply inline `segments`.
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-transcript`: the default, only the tokens ki-transcript needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -49,7 +51,7 @@ Read and search a transcript synchronized with a recording.
 - `searchable` (boolean, default false): Offer a search field for speaker names and words.
 - `seek-label` (string, default 'Play from {time}'): Accessible cue action name. The timestamp replaces {time}.
 - `segments` (string): Ordered cue data with times in seconds. HTML accepts a JSON array.
-- `src` (string | undefined, URL): WebVTT source to load when segments are omitted.
+- `src` (string | undefined, URL): WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.
 - `for` (string | undefined, ID of another element of the same spec): ID of a same-root ki-audio or ki-video. Video uses its authored native video.
 
 ## Slots
@@ -75,6 +77,10 @@ None.
 ## CSS custom properties
 
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-line-height`: dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-card-gap`: 12px gap between card regions. Material 3 uses zero. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-zero)`.
@@ -91,10 +97,10 @@ None.
 - `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
 - `--ki-outline-low-em`: semantic color for outline low em. Default: onmars `light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))`, material3 `light-dark(#e7e0ec,#36343b)`.
 - `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
-- `--ki-surface-s3`: semantic color for surface s3. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))`, material3 `light-dark(#ece6f0,#2b2930)`.
 - `--ki-transcript-cue-hover-color`: Cue hover color. Default: `var(--ki-list-item-hover-bg)`.
 - `--ki-transcript-current-bg`: Current bg. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-transcript-current-fg`: Current fg. Default: `var(--ki-list-item-selected-fg)`.
+- `--ki-transcript-current-marker-color`: Current marker color. Default: `var(--ki-list-item-selected-fg)`.
 - `--ki-transcript-panel-bg`: Panel bg. Default: `var(--ki-card-bg)`.
 - `--ki-transcript-panel-fg`: Panel fg. Default: `var(--ki-card-fg)`.
 - `--ki-transcript-panel-radius`: Panel radius. Default: `var(--ki-card-radius)`.
@@ -102,7 +108,10 @@ None.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-family-mono`: semantic font family for typography family mono. Default: `var(--ki-font-family-mono)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
+- `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.

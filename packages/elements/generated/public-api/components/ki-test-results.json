@@ -147,6 +147,14 @@
       }
     },
     "cssProperties": {
+      "--ki-alert-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px corner radius of the card inside the separately styled shell.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-sm-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -375,6 +383,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null

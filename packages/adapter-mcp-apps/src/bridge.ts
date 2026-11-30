@@ -102,7 +102,7 @@ interface PendingAction {
  */
 export const KIMEN_APP_INFO: Implementation = {
   name: 'kimen-surface',
-  version: '0.7.1',
+  version: '0.7.2',
 };
 
 /** Where the surface is in the MCP Apps lifecycle. */

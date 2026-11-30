@@ -75,6 +75,14 @@
         "required": false,
         "type": null
       },
+      "--ki-button-secondary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Top and inline border color of the neutral secondary button at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-secondary-neutral-rest-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -103,6 +111,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "dimension used by the button component for sm line height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -155,10 +171,10 @@
         "required": false,
         "type": null
       },
-      "--ki-layout-spacing-md": {
+      "--ki-layout-rule-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The md spacing step for a stack or grid gap.",
+        "description": "The width of a hairline rule separating adjacent content.",
         "replacement": null,
         "required": false,
         "type": null
@@ -247,14 +263,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font weight for typography weight body medium.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-typography-weight-body-semibold": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic font weight for typography weight body semibold.",
         "replacement": null,
         "required": false,
         "type": null

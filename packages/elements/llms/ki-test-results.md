@@ -76,6 +76,7 @@ None.
 
 ## CSS custom properties
 
+- `--ki-alert-radius`: 16px corner radius of the card inside the separately styled shell. Default: `var(--ki-radius-component-lg)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-card-gap`: 12px gap between card regions. Material 3 uses zero. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-zero)`.
@@ -94,7 +95,7 @@ None.
 - `--ki-test-results-panel-bg`: Panel bg. Default: `var(--ki-card-bg)`.
 - `--ki-test-results-panel-fg`: Panel fg. Default: `var(--ki-card-fg)`.
 - `--ki-test-results-panel-radius`: Panel radius. Default: `var(--ki-card-radius)`.
-- `--ki-test-results-skipped-color`: Skipped color. Default: `var(--ki-outline-med-em)`.
+- `--ki-test-results-skipped-color`: Skipped color. Default: `var(--ki-text-med-em)`.
 - `--ki-test-results-success-mark-color`: Success mark color. Default: `var(--ki-surface-success-high-em)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
@@ -105,3 +106,4 @@ None.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

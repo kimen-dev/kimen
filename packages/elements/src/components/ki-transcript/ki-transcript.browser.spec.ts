@@ -33,7 +33,7 @@ afterAll(() => {
   styles.remove();
 });
 
-function mount() {
+function mount({ inline = true } = {}) {
   const video = document.createElement('ki-video');
   video.id = 'recording';
   video.label = 'Play recording';
@@ -42,10 +42,11 @@ function mount() {
   const transcript = document.createElement('ki-transcript');
   transcript.setAttribute('for', video.id);
   transcript.searchable = true;
-  transcript.segments = [
-    { start: 0, end: 4, speaker: 'Ana', text: 'Ready to start?' },
-    { start: 4, end: 10, speaker: 'Leo', text: 'Yes, let’s begin.' },
-  ];
+  if (inline)
+    transcript.segments = [
+      { start: 0, end: 4, speaker: 'Ana', text: 'Ready to start?' },
+      { start: 4, end: 10, speaker: 'Leo', text: 'Yes, let’s begin.' },
+    ];
   fixture.append(video, transcript);
   return { media, transcript };
 }
@@ -140,8 +141,7 @@ it('S5: loads WebVTT with a voice annotation and literal cue text', async () => 
     resolve = done;
   });
   const fetchCaptions = vi.spyOn(window, 'fetch').mockReturnValueOnce(response);
-  const { transcript, media } = mount();
-  transcript.segments = undefined;
+  const { transcript, media } = mount({ inline: false });
   transcript.src = '/recording.vtt';
   await expect.element(page.getByRole('status')).toHaveTextContent('Loading transcript');
   expect(fetchCaptions).toHaveBeenCalledWith(

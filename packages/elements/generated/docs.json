@@ -1999,7 +1999,7 @@
               "docs": ""
             }
           ],
-          "docs": "Seek to seconds without changing whether the recording is playing.",
+          "docs": "Seek to seconds without changing playback state. Waits for the current\nsource's metadata; settles without seeking if the source changes, fails,\nor the player disconnects.",
           "docsTags": []
         }
       ],
@@ -47668,6 +47668,12 @@
           "default": "var(--ki-surface-special-secondary-alpha-base)"
         },
         {
+          "name": "--ki-button-secondary-neutral-rest-border",
+          "description": "Top and inline border color of the neutral secondary button at rest.",
+          "default": "var(--ki-outline-secondary-button-top)",
+          "material3Default": "var(--ki-outline-none)"
+        },
+        {
           "name": "--ki-button-secondary-neutral-rest-fg",
           "description": "Neutral secondary button text color at rest.",
           "default": "var(--ki-text-high-em)"
@@ -47686,6 +47692,11 @@
           "name": "--ki-button-sm-line-height",
           "description": "dimension used by the button component for sm line height.",
           "default": "var(--ki-typography-line-height-body-1)"
+        },
+        {
+          "name": "--ki-button-sm-padding-inline",
+          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+          "default": "var(--ki-space-md)"
         },
         {
           "name": "--ki-button-sm-radius",
@@ -47720,9 +47731,9 @@
           "default": "var(--ki-space-xxs)"
         },
         {
-          "name": "--ki-layout-spacing-md",
-          "description": "The md spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-md)"
+          "name": "--ki-layout-rule-width",
+          "description": "The width of a hairline rule separating adjacent content.",
+          "default": "var(--ki-size-border-hairline)"
         },
         {
           "name": "--ki-layout-spacing-xs",
@@ -47780,11 +47791,6 @@
           "name": "--ki-typography-weight-body-medium",
           "description": "semantic font weight for typography weight body medium.",
           "default": "var(--ki-font-weight-body-medium)"
-        },
-        {
-          "name": "--ki-typography-weight-body-semibold",
-          "description": "semantic font weight for typography weight body semibold.",
-          "default": "var(--ki-font-weight-body-semibold)"
         }
       ]
     },
@@ -53156,6 +53162,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-alert-radius",
+          "description": "16px corner radius of the card inside the separately styled shell.",
+          "default": "var(--ki-radius-component-lg)"
+        },
+        {
           "name": "--ki-button-sm-radius",
           "description": "Corner radius for sm buttons, linked to the component radius scale.",
           "default": "var(--ki-radius-component-sm)",
@@ -53252,7 +53263,7 @@
         {
           "name": "--ki-test-results-skipped-color",
           "description": "Skipped color.",
-          "default": "var(--ki-outline-med-em)"
+          "default": "var(--ki-text-med-em)"
         },
         {
           "name": "--ki-test-results-success-mark-color",
@@ -53305,6 +53316,11 @@
           "name": "--ki-typography-weight-body-medium",
           "description": "semantic font weight for typography weight body medium.",
           "default": "var(--ki-font-weight-body-medium)"
+        },
+        {
+          "name": "--ki-typography-weight-body-normal",
+          "description": "semantic font weight for typography weight body normal.",
+          "default": "var(--ki-font-weight-body-normal)"
         }
       ]
     },
@@ -59636,7 +59652,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-transcript\n\nRead and search a transcript synchronized with a recording.\n\n```html\n<ki-transcript heading=\"Design sync\" searchable\n  segments='[{\"start\":0,\"end\":4,\"speaker\":\"Ana\",\"text\":\"Ready to start?\"},{\"start\":4,\"end\":11,\"speaker\":\"Leo\",\"text\":\"Yes, let’s begin.\"}]'>\n</ki-transcript>\n```\n\n```html\n<ki-audio id=\"meeting\" src=\"/media/meeting.mp3\"></ki-audio>\n<ki-transcript for=\"meeting\" src=\"/media/meeting.vtt\" searchable></ki-transcript>\n```\n"
+        "examples": "# ki-transcript\n\nRead and search a transcript synchronized with a recording.\n\n```html\n<ki-transcript heading=\"Design sync\" searchable\n  segments='[{\"start\":0,\"end\":4,\"speaker\":\"Ana\",\"text\":\"Ready to start?\"},{\"start\":4,\"end\":11,\"speaker\":\"Leo\",\"text\":\"Yes, let’s begin.\"}]'>\n</ki-transcript>\n```\n\n```html\n<ki-audio id=\"meeting\" src=\"/media/meeting.mp3\"></ki-audio>\n<ki-transcript for=\"meeting\" src=\"/media/meeting.vtt\" searchable></ki-transcript>\n```\n\nFor a guarded MCP Apps surface, supply inline `segments`.\n"
       },
       "props": [
         {
@@ -60039,7 +60055,7 @@
           "mutable": false,
           "attr": "src",
           "reflectToAttr": false,
-          "docs": "WebVTT source to load when segments are omitted.",
+          "docs": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.",
           "docsTags": [
             {
               "name": "format",
@@ -60160,6 +60176,26 @@
           "material3Default": "var(--ki-radius-round)"
         },
         {
+          "name": "--ki-button-xs-font-size",
+          "description": "12px text for the extra-small size.",
+          "default": "var(--ki-typography-size-caption-2)"
+        },
+        {
+          "name": "--ki-button-xs-height",
+          "description": "dimension used by the button component for xs height.",
+          "default": "var(--ki-space-7xl)"
+        },
+        {
+          "name": "--ki-button-xs-line-height",
+          "description": "dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1).",
+          "default": "var(--ki-typography-line-height-caption-2)"
+        },
+        {
+          "name": "--ki-button-xs-padding-inline",
+          "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+          "default": "var(--ki-space-sm)"
+        },
+        {
           "name": "--ki-button-xs-radius",
           "description": "Corner radius for xs buttons, linked to the component radius scale.",
           "default": "var(--ki-radius-component-xs)",
@@ -60247,12 +60283,6 @@
           "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
         },
         {
-          "name": "--ki-surface-s3",
-          "description": "semantic color for surface s3.",
-          "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
-          "material3Default": "light-dark(#ece6f0,#2b2930)"
-        },
-        {
           "name": "--ki-transcript-cue-hover-color",
           "description": "Cue hover color.",
           "default": "var(--ki-list-item-hover-bg)"
@@ -60265,6 +60295,11 @@
         {
           "name": "--ki-transcript-current-fg",
           "description": "Current fg.",
+          "default": "var(--ki-list-item-selected-fg)"
+        },
+        {
+          "name": "--ki-transcript-current-marker-color",
+          "description": "Current marker color.",
           "default": "var(--ki-list-item-selected-fg)"
         },
         {
@@ -60303,9 +60338,19 @@
           "default": "var(--ki-font-line-height-body-1)"
         },
         {
+          "name": "--ki-typography-line-height-para",
+          "description": "semantic dimension for typography line height para.",
+          "default": "var(--ki-font-line-height-para)"
+        },
+        {
           "name": "--ki-typography-size-body-1",
           "description": "semantic dimension for typography size body 1.",
           "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-body-2",
+          "description": "semantic dimension for typography size body 2.",
+          "default": "var(--ki-font-size-body-2)"
         },
         {
           "name": "--ki-typography-size-caption-2",
@@ -60316,6 +60361,11 @@
           "name": "--ki-typography-weight-body-medium",
           "description": "semantic font weight for typography weight body medium.",
           "default": "var(--ki-font-weight-body-medium)"
+        },
+        {
+          "name": "--ki-typography-weight-body-normal",
+          "description": "semantic font weight for typography weight body normal.",
+          "default": "var(--ki-font-weight-body-normal)"
         },
         {
           "name": "--ki-typography-weight-body-semibold",
@@ -61279,7 +61329,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-voice-input\n\nDictate into a prompt that the person can edit before sending.\n\n```html\n<ki-prompt-input id=\"report\" label=\"Report\">\n  <ki-voice-input slot=\"actions\" for=\"report\" capture=\"host\" max-duration=\"30\"></ki-voice-input>\n</ki-prompt-input>\n```\n\n```js\nconst voice = document.querySelector('ki-voice-input');\nvoice.addEventListener('ki-record-request', ({ detail }) => {\n  if (detail.action === 'start') voice.state = 'listening';\n  else voice.state = 'transcribing';\n});\n// Set this after the application's transcription completes.\nvoice.transcript = 'List yesterday’s failed runs.';\n```\n"
+        "examples": "# ki-voice-input\n\nDictate into a prompt that the person can edit before sending.\n\n```html\n<ki-prompt-input id=\"report\" label=\"Report\">\n  <ki-voice-input slot=\"actions\" for=\"report\" capture=\"host\" max-duration=\"30\"></ki-voice-input>\n</ki-prompt-input>\n```\n\n```js\nconst voice = document.querySelector('ki-voice-input');\nvoice.addEventListener('ki-record-request', ({ detail }) => {\n  if (detail.action === 'start') voice.state = 'listening';\n  else voice.state = 'transcribing';\n});\n// Call this after each transcription completes.\nawait voice.deliverTranscript('List yesterday’s failed runs.');\n```\n"
       },
       "props": [
         {
@@ -61745,7 +61795,7 @@
           "mutable": false,
           "attr": "transcript",
           "reflectToAttr": false,
-          "docs": "Returned text to append to the linked prompt and announce.",
+          "docs": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result.",
           "docsTags": [],
           "values": [
             {
@@ -61790,7 +61840,42 @@
           "setter": false
         }
       ],
-      "methods": [],
+      "methods": [
+        {
+          "name": "deliverTranscript",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(text: string) => Promise<void>",
+            "parameters": [
+              {
+                "name": "text",
+                "type": "string",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "deliverTranscript(text: string) => Promise<void>",
+          "parameters": [
+            {
+              "name": "text",
+              "type": "string",
+              "docs": ""
+            }
+          ],
+          "docs": "Append one capture result and return to idle, even when consecutive results match.",
+          "docsTags": []
+        }
+      ],
       "events": [
         {
           "event": "ki-record-request",
@@ -61857,6 +61942,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-md-padding-inline",
+          "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
+          "default": "var(--ki-space-lg)"
+        },
+        {
           "name": "--ki-button-xs-height",
           "description": "dimension used by the button component for xs height.",
           "default": "var(--ki-space-7xl)"
@@ -61870,6 +61960,11 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-rule-width",
+          "description": "The width of a hairline rule separating adjacent content.",
+          "default": "var(--ki-size-border-hairline)"
         },
         {
           "name": "--ki-layout-spacing-md",
@@ -61899,6 +61994,12 @@
           "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
+          "name": "--ki-outline-low-em",
+          "description": "semantic color for outline low em.",
+          "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+          "material3Default": "light-dark(#e7e0ec,#36343b)"
+        },
+        {
           "name": "--ki-progress-linear-radius",
           "description": "dimension used by the progress component for linear radius.",
           "default": "var(--ki-radius-round)"
@@ -61924,14 +62025,14 @@
           "default": "var(--ki-font-size-body-1)"
         },
         {
-          "name": "--ki-typography-weight-body-medium",
-          "description": "semantic font weight for typography weight body medium.",
-          "default": "var(--ki-font-weight-body-medium)"
+          "name": "--ki-typography-weight-body-normal",
+          "description": "semantic font weight for typography weight body normal.",
+          "default": "var(--ki-font-weight-body-normal)"
         },
         {
           "name": "--ki-voice-input-meter-fill-color",
           "description": "Meter fill color.",
-          "default": "var(--ki-text-primary-high-em)"
+          "default": "var(--ki-progress-indicator-color)"
         },
         {
           "name": "--ki-voice-input-meter-track-color",
@@ -61941,7 +62042,7 @@
         {
           "name": "--ki-voice-input-recording-bg",
           "description": "Recording bg.",
-          "default": "var(--ki-surface-s2)"
+          "default": "var(--ki-card-bg)"
         },
         {
           "name": "--ki-voice-input-recording-danger-dot-color",
@@ -61951,12 +62052,12 @@
         {
           "name": "--ki-voice-input-recording-fg",
           "description": "Recording fg.",
-          "default": "var(--ki-text-high-em)"
+          "default": "var(--ki-card-fg)"
         },
         {
           "name": "--ki-voice-input-recording-radius",
           "description": "Recording radius.",
-          "default": "var(--ki-button-md-radius)"
+          "default": "var(--ki-card-radius)"
         },
         {
           "name": "--ki-voice-input-status-fg",
@@ -61993,7 +62094,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-writing-assistant\n\nReview suggestions and revisit accepted drafts alongside an editor.\n\n```html\n<ki-textarea id=\"release-summary\" label=\"Release summary\" value=\"Charts and tables are ready.\"></ki-textarea>\n<ki-writing-assistant for=\"release-summary\" suggestion=\"The release includes charts and tables.\"></ki-writing-assistant>\n```\n\n```js\nassistant.addEventListener('ki-writing-action', ({ detail }) => {\n  requestRewrite(detail.id, detail.value, detail.option);\n});\n```\n"
+        "examples": "# ki-writing-assistant\n\nReview suggestions and revisit accepted drafts alongside an editor.\n\n```html\n<ki-textarea id=\"release-summary\" label=\"Release summary\" value=\"Charts and tables are ready.\"></ki-textarea>\n<ki-writing-assistant for=\"release-summary\" suggestion=\"The release includes charts and tables.\"></ki-writing-assistant>\n```\n\n```js\nassistant.addEventListener('ki-writing-action', ({ detail }) => {\n  void requestRewrite(detail.id, detail.value, detail.option).then((text) =>\n    assistant.completeSuggestion(detail.requestId, text),\n  );\n});\n```\n"
       },
       "props": [
         {
@@ -62570,7 +62671,7 @@
           "mutable": true,
           "attr": "suggestion",
           "reflectToAttr": false,
-          "docs": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+          "docs": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID.",
           "docsTags": [],
           "values": [
             {
@@ -62804,7 +62905,52 @@
           "setter": false
         }
       ],
-      "methods": [],
+      "methods": [
+        {
+          "name": "completeSuggestion",
+          "returns": {
+            "type": "Promise<boolean>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(requestId: number, value: string) => Promise<boolean>",
+            "parameters": [
+              {
+                "name": "requestId",
+                "type": "number",
+                "docs": ""
+              },
+              {
+                "name": "value",
+                "type": "string",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<boolean>"
+          },
+          "signature": "completeSuggestion(requestId: number, value: string) => Promise<boolean>",
+          "parameters": [
+            {
+              "name": "requestId",
+              "type": "number",
+              "docs": ""
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "docs": ""
+            }
+          ],
+          "docs": "Deliver an action result. Returns false if the request no longer belongs\nto the attached editor and its current draft.",
+          "docsTags": []
+        }
+      ],
       "events": [
         {
           "event": "ki-writing-accept",
@@ -62822,16 +62968,16 @@
         },
         {
           "event": "ki-writing-action",
-          "detail": "{ id: string; option?: string; value: string; }",
+          "detail": "{ id: string; option?: string; value: string; requestId: number; }",
           "bubbles": true,
           "complexType": {
-            "original": "{ id: string; option?: string; value: string }",
-            "resolved": "{ id: string; option?: string; value: string; }",
+            "original": "{ id: string; option?: string; value: string; requestId: number }",
+            "resolved": "{ id: string; option?: string; value: string; requestId: number; }",
             "references": {}
           },
           "cancelable": false,
           "composed": true,
-          "docs": "The writer requests an action with the current draft and optional choice.",
+          "docs": "The writer requests an action with the current draft, correlation ID and optional choice.",
           "docsTags": []
         },
         {
@@ -62920,10 +63066,37 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-sm-padding-inline",
+          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+          "default": "var(--ki-space-md)"
+        },
+        {
           "name": "--ki-button-sm-radius",
           "description": "Corner radius for sm buttons, linked to the component radius scale.",
           "default": "var(--ki-radius-component-sm)",
           "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-card-bg",
+          "description": "Card background. Keep it distinct from the inset media surface.",
+          "default": "var(--ki-surface-special-light-s0-dark-s1)",
+          "material3Default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-card-body-padding",
+          "description": "dimension used by the card component for body padding.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-card-fg",
+          "description": "color used by the card component for foreground.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-card-radius",
+          "description": "16px card corner radius. Increase it for larger cards.",
+          "default": "var(--ki-radius-component-xl)",
+          "material3Default": "var(--ki-radius-component-lg)"
         },
         {
           "name": "--ki-layout-rule-width",
@@ -62939,6 +63112,12 @@
           "name": "--ki-layout-spacing-xs",
           "description": "The xs spacing step for a stack or grid gap.",
           "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-outline-low-em",
+          "description": "semantic color for outline low em.",
+          "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+          "material3Default": "light-dark(#e7e0ec,#36343b)"
         },
         {
           "name": "--ki-text-med-em",
@@ -62962,9 +63141,9 @@
           "default": "var(--ki-font-line-height-body-1)"
         },
         {
-          "name": "--ki-typography-size-caption-2",
-          "description": "semantic dimension for typography size caption 2.",
-          "default": "var(--ki-font-size-caption-2)"
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
         },
         {
           "name": "--ki-typography-visually-hidden-size",
@@ -62977,9 +63156,9 @@
           "default": "var(--ki-font-weight-body-medium)"
         },
         {
-          "name": "--ki-typography-weight-body-semibold",
-          "description": "semantic font weight for typography weight body semibold.",
-          "default": "var(--ki-font-weight-body-semibold)"
+          "name": "--ki-typography-weight-body-normal",
+          "description": "semantic font weight for typography weight body normal.",
+          "default": "var(--ki-font-weight-body-normal)"
         },
         {
           "name": "--ki-writing-assistant-hairline-color",
@@ -63009,12 +63188,12 @@
         {
           "name": "--ki-writing-assistant-toolbar-bg",
           "description": "Toolbar bg.",
-          "default": "var(--ki-surface-s0)"
+          "default": "var(--ki-card-bg)"
         },
         {
           "name": "--ki-writing-assistant-toolbar-fg",
           "description": "Toolbar fg.",
-          "default": "var(--ki-text-high-em)"
+          "default": "var(--ki-card-fg)"
         }
       ]
     }

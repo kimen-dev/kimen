@@ -1534,7 +1534,7 @@
               "kind": "method",
               "name": "seek",
               "privacy": "public",
-              "description": "Seek to seconds without changing whether the recording is playing.",
+              "description": "Seek to seconds without changing playback state. Waits for the current\nsource's metadata; settles without seeking if the source changes, fails,\nor the player disconnects.",
               "return": {
                 "type": {
                   "text": "Promise<void>"
@@ -38604,6 +38604,12 @@
               "default": "var(--ki-surface-special-secondary-alpha-base)"
             },
             {
+              "name": "--ki-button-secondary-neutral-rest-border",
+              "description": "Top and inline border color of the neutral secondary button at rest.",
+              "default": "var(--ki-outline-secondary-button-top)",
+              "material3Default": "var(--ki-outline-none)"
+            },
+            {
               "name": "--ki-button-secondary-neutral-rest-fg",
               "description": "Neutral secondary button text color at rest.",
               "default": "var(--ki-text-high-em)"
@@ -38622,6 +38628,11 @@
               "name": "--ki-button-sm-line-height",
               "description": "dimension used by the button component for sm line height.",
               "default": "var(--ki-typography-line-height-body-1)"
+            },
+            {
+              "name": "--ki-button-sm-padding-inline",
+              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-md)"
             },
             {
               "name": "--ki-button-sm-radius",
@@ -38656,9 +38667,9 @@
               "default": "var(--ki-space-xxs)"
             },
             {
-              "name": "--ki-layout-spacing-md",
-              "description": "The md spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-md)"
+              "name": "--ki-layout-rule-width",
+              "description": "The width of a hairline rule separating adjacent content.",
+              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-layout-spacing-xs",
@@ -38716,11 +38727,6 @@
               "name": "--ki-typography-weight-body-medium",
               "description": "semantic font weight for typography weight body medium.",
               "default": "var(--ki-font-weight-body-medium)"
-            },
-            {
-              "name": "--ki-typography-weight-body-semibold",
-              "description": "semantic font weight for typography weight body semibold.",
-              "default": "var(--ki-font-weight-body-semibold)"
             }
           ]
         }
@@ -43010,6 +43016,11 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-alert-radius",
+              "description": "16px corner radius of the card inside the separately styled shell.",
+              "default": "var(--ki-radius-component-lg)"
+            },
+            {
               "name": "--ki-button-sm-radius",
               "description": "Corner radius for sm buttons, linked to the component radius scale.",
               "default": "var(--ki-radius-component-sm)",
@@ -43106,7 +43117,7 @@
             {
               "name": "--ki-test-results-skipped-color",
               "description": "Skipped color.",
-              "default": "var(--ki-outline-med-em)"
+              "default": "var(--ki-text-med-em)"
             },
             {
               "name": "--ki-test-results-success-mark-color",
@@ -43159,6 +43170,11 @@
               "name": "--ki-typography-weight-body-medium",
               "description": "semantic font weight for typography weight body medium.",
               "default": "var(--ki-font-weight-body-medium)"
+            },
+            {
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
             }
           ]
         }
@@ -48319,7 +48335,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "WebVTT source to load when segments are omitted.",
+              "description": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.",
               "format": "url"
             },
             {
@@ -48495,7 +48511,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "WebVTT source to load when segments are omitted.",
+              "description": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.",
               "attribute": "src",
               "reflects": false,
               "format": "url"
@@ -48551,6 +48567,26 @@
               "description": "Corner radius for sm buttons, linked to the component radius scale.",
               "default": "var(--ki-radius-component-sm)",
               "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-button-xs-font-size",
+              "description": "12px text for the extra-small size.",
+              "default": "var(--ki-typography-size-caption-2)"
+            },
+            {
+              "name": "--ki-button-xs-height",
+              "description": "dimension used by the button component for xs height.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-button-xs-line-height",
+              "description": "dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1).",
+              "default": "var(--ki-typography-line-height-caption-2)"
+            },
+            {
+              "name": "--ki-button-xs-padding-inline",
+              "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-sm)"
             },
             {
               "name": "--ki-button-xs-radius",
@@ -48640,12 +48676,6 @@
               "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
             },
             {
-              "name": "--ki-surface-s3",
-              "description": "semantic color for surface s3.",
-              "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
-              "material3Default": "light-dark(#ece6f0,#2b2930)"
-            },
-            {
               "name": "--ki-transcript-cue-hover-color",
               "description": "Cue hover color.",
               "default": "var(--ki-list-item-hover-bg)"
@@ -48658,6 +48688,11 @@
             {
               "name": "--ki-transcript-current-fg",
               "description": "Current fg.",
+              "default": "var(--ki-list-item-selected-fg)"
+            },
+            {
+              "name": "--ki-transcript-current-marker-color",
+              "description": "Current marker color.",
               "default": "var(--ki-list-item-selected-fg)"
             },
             {
@@ -48696,9 +48731,19 @@
               "default": "var(--ki-font-line-height-body-1)"
             },
             {
+              "name": "--ki-typography-line-height-para",
+              "description": "semantic dimension for typography line height para.",
+              "default": "var(--ki-font-line-height-para)"
+            },
+            {
               "name": "--ki-typography-size-body-1",
               "description": "semantic dimension for typography size body 1.",
               "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-2",
+              "description": "semantic dimension for typography size body 2.",
+              "default": "var(--ki-font-size-body-2)"
             },
             {
               "name": "--ki-typography-size-caption-2",
@@ -48709,6 +48754,11 @@
               "name": "--ki-typography-weight-body-medium",
               "description": "semantic font weight for typography weight body medium.",
               "default": "var(--ki-font-weight-body-medium)"
+            },
+            {
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
             },
             {
               "name": "--ki-typography-weight-body-semibold",
@@ -49632,7 +49682,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Returned text to append to the linked prompt and announce."
+              "description": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result."
             },
             {
               "name": "unavailable-label",
@@ -49824,7 +49874,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Returned text to append to the linked prompt and announce.",
+              "description": "Returned text to append to the linked prompt. Use deliverTranscript for each capture result.",
               "attribute": "transcript",
               "reflects": false
             },
@@ -49839,6 +49889,29 @@
               "description": "Status if the microphone cannot be used.",
               "attribute": "unavailable-label",
               "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "deliverTranscript",
+              "privacy": "public",
+              "description": "Append one capture result and return to idle, even when consecutive results match.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "text",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "deliverTranscript(text: string) => Promise<void>"
             }
           ],
           "events": [
@@ -49874,6 +49947,11 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-button-md-padding-inline",
+              "description": "Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-lg)"
+            },
+            {
               "name": "--ki-button-xs-height",
               "description": "dimension used by the button component for xs height.",
               "default": "var(--ki-space-7xl)"
@@ -49887,6 +49965,11 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-rule-width",
+              "description": "The width of a hairline rule separating adjacent content.",
+              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-layout-spacing-md",
@@ -49916,6 +49999,12 @@
               "material3Default": "cubic-bezier(0.2,0,0,1)"
             },
             {
+              "name": "--ki-outline-low-em",
+              "description": "semantic color for outline low em.",
+              "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+              "material3Default": "light-dark(#e7e0ec,#36343b)"
+            },
+            {
               "name": "--ki-progress-linear-radius",
               "description": "dimension used by the progress component for linear radius.",
               "default": "var(--ki-radius-round)"
@@ -49941,14 +50030,14 @@
               "default": "var(--ki-font-size-body-1)"
             },
             {
-              "name": "--ki-typography-weight-body-medium",
-              "description": "semantic font weight for typography weight body medium.",
-              "default": "var(--ki-font-weight-body-medium)"
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
             },
             {
               "name": "--ki-voice-input-meter-fill-color",
               "description": "Meter fill color.",
-              "default": "var(--ki-text-primary-high-em)"
+              "default": "var(--ki-progress-indicator-color)"
             },
             {
               "name": "--ki-voice-input-meter-track-color",
@@ -49958,7 +50047,7 @@
             {
               "name": "--ki-voice-input-recording-bg",
               "description": "Recording bg.",
-              "default": "var(--ki-surface-s2)"
+              "default": "var(--ki-card-bg)"
             },
             {
               "name": "--ki-voice-input-recording-danger-dot-color",
@@ -49968,12 +50057,12 @@
             {
               "name": "--ki-voice-input-recording-fg",
               "description": "Recording fg.",
-              "default": "var(--ki-text-high-em)"
+              "default": "var(--ki-card-fg)"
             },
             {
               "name": "--ki-voice-input-recording-radius",
               "description": "Recording radius.",
-              "default": "var(--ki-button-md-radius)"
+              "default": "var(--ki-card-radius)"
             },
             {
               "name": "--ki-voice-input-status-fg",
@@ -50192,7 +50281,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Proposed plain-text rewrite. An empty string proposes clearing the field."
+              "description": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID."
             },
             {
               "name": "for",
@@ -50494,7 +50583,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+              "description": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID.",
               "attribute": "suggestion",
               "reflects": false
             },
@@ -50581,6 +50670,38 @@
               "description": "Live status while the application writes.",
               "attribute": "writing-label",
               "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "completeSuggestion",
+              "privacy": "public",
+              "description": "Deliver an action result. Returns false if the request no longer belongs\nto the attached editor and its current draft.",
+              "return": {
+                "type": {
+                  "text": "Promise<boolean>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "requestId",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "completeSuggestion(requestId: number, value: string) => Promise<boolean>"
             }
           ],
           "events": [
@@ -50594,9 +50715,9 @@
             {
               "name": "ki-writing-action",
               "type": {
-                "text": "CustomEvent<{ id: string; option?: string; value: string }>"
+                "text": "CustomEvent<{ id: string; option?: string; value: string; requestId: number }>"
               },
-              "description": "The writer requests an action with the current draft and optional choice."
+              "description": "The writer requests an action with the current draft, correlation ID and optional choice."
             },
             {
               "name": "ki-writing-reject",
@@ -50633,10 +50754,37 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-button-sm-padding-inline",
+              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-md)"
+            },
+            {
               "name": "--ki-button-sm-radius",
               "description": "Corner radius for sm buttons, linked to the component radius scale.",
               "default": "var(--ki-radius-component-sm)",
               "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-card-bg",
+              "description": "Card background. Keep it distinct from the inset media surface.",
+              "default": "var(--ki-surface-special-light-s0-dark-s1)",
+              "material3Default": "var(--ki-surface-s1)"
+            },
+            {
+              "name": "--ki-card-body-padding",
+              "description": "dimension used by the card component for body padding.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-card-fg",
+              "description": "color used by the card component for foreground.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-card-radius",
+              "description": "16px card corner radius. Increase it for larger cards.",
+              "default": "var(--ki-radius-component-xl)",
+              "material3Default": "var(--ki-radius-component-lg)"
             },
             {
               "name": "--ki-layout-rule-width",
@@ -50652,6 +50800,12 @@
               "name": "--ki-layout-spacing-xs",
               "description": "The xs spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-outline-low-em",
+              "description": "semantic color for outline low em.",
+              "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+              "material3Default": "light-dark(#e7e0ec,#36343b)"
             },
             {
               "name": "--ki-text-med-em",
@@ -50675,9 +50829,9 @@
               "default": "var(--ki-font-line-height-body-1)"
             },
             {
-              "name": "--ki-typography-size-caption-2",
-              "description": "semantic dimension for typography size caption 2.",
-              "default": "var(--ki-font-size-caption-2)"
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
             },
             {
               "name": "--ki-typography-visually-hidden-size",
@@ -50690,9 +50844,9 @@
               "default": "var(--ki-font-weight-body-medium)"
             },
             {
-              "name": "--ki-typography-weight-body-semibold",
-              "description": "semantic font weight for typography weight body semibold.",
-              "default": "var(--ki-font-weight-body-semibold)"
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
             },
             {
               "name": "--ki-writing-assistant-hairline-color",
@@ -50722,12 +50876,12 @@
             {
               "name": "--ki-writing-assistant-toolbar-bg",
               "description": "Toolbar bg.",
-              "default": "var(--ki-surface-s0)"
+              "default": "var(--ki-card-bg)"
             },
             {
               "name": "--ki-writing-assistant-toolbar-fg",
               "description": "Toolbar fg.",
-              "default": "var(--ki-text-high-em)"
+              "default": "var(--ki-card-fg)"
             }
           ]
         }

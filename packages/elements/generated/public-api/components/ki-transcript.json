@@ -116,7 +116,7 @@
       "src": {
         "default": null,
         "deprecatedSince": null,
-        "description": "WebVTT source to load when segments are omitted.",
+        "description": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -127,6 +127,38 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px text for the extra-small size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -259,14 +291,6 @@
         "required": false,
         "type": null
       },
-      "--ki-surface-s3": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic color for surface s3.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-transcript-cue-hover-color": {
         "default": null,
         "deprecatedSince": null,
@@ -287,6 +311,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Current fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-transcript-current-marker-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current marker color.",
         "replacement": null,
         "required": false,
         "type": null
@@ -347,10 +379,26 @@
         "required": false,
         "type": null
       },
+      "--ki-typography-line-height-para": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height para.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-size-body-1": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -367,6 +415,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null
@@ -542,7 +598,7 @@
       "src": {
         "default": null,
         "deprecatedSince": null,
-        "description": "WebVTT source to load when segments are omitted.",
+        "description": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"

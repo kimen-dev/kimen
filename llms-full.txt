@@ -535,7 +535,7 @@ Events:
 
 Methods:
 - `getCurrentTime()` (Promise<number>): Read the current playback position in seconds for synchronized controls.
-- `seek(seconds)` (Promise<void>): Seek to seconds without changing whether the recording is playing.
+- `seek(seconds)` (Promise<void>): Seek to seconds without changing playback state. Waits for the current source's metadata; settles without seeking if the source changes, fails, or the player disconnects.
 
 CSS custom properties:
 - `--ki-audio-backdrop-filter`: Complete backdrop filter applied to the player, off by default. Default: `var(--ki-effect-component-no-backdrop-filter)`.
@@ -10139,17 +10139,19 @@ Methods: none
 CSS custom properties:
 - `--ki-button-secondary-neutral-hover-bg`: Fill of the neutral secondary button on hover. The overlay supplies the visible hover change. Default: onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-surface-special-secondary-alpha-base)`.
 - `--ki-button-secondary-neutral-rest-bg`: Resting fill of the neutral secondary button. Onmars v2 uses white. Default: `var(--ki-surface-special-secondary-alpha-base)`.
+- `--ki-button-secondary-neutral-rest-border`: Top and inline border color of the neutral secondary button at rest. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-button-secondary-neutral-rest-fg`: Neutral secondary button text color at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
 - `--ki-button-sm-line-height`: dimension used by the button component for sm line height. Default: `var(--ki-typography-line-height-body-1)`.
+- `--ki-button-sm-padding-inline`: Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-md)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
-- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-rule-width`: The width of a hairline rule separating adjacent content. Default: `var(--ki-size-border-hairline)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
@@ -10161,7 +10163,6 @@ CSS custom properties:
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-stat
 
@@ -11407,6 +11408,7 @@ Events:
 Methods: none
 
 CSS custom properties:
+- `--ki-alert-radius`: 16px corner radius of the card inside the separately styled shell. Default: `var(--ki-radius-component-lg)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-card-gap`: 12px gap between card regions. Material 3 uses zero. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-zero)`.
@@ -11425,7 +11427,7 @@ CSS custom properties:
 - `--ki-test-results-panel-bg`: Panel bg. Default: `var(--ki-card-bg)`.
 - `--ki-test-results-panel-fg`: Panel fg. Default: `var(--ki-card-fg)`.
 - `--ki-test-results-panel-radius`: Panel radius. Default: `var(--ki-card-radius)`.
-- `--ki-test-results-skipped-color`: Skipped color. Default: `var(--ki-outline-med-em)`.
+- `--ki-test-results-skipped-color`: Skipped color. Default: `var(--ki-text-med-em)`.
 - `--ki-test-results-success-mark-color`: Success mark color. Default: `var(--ki-surface-success-high-em)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
@@ -11436,6 +11438,7 @@ CSS custom properties:
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
 
 ### ki-textarea
 
@@ -12768,6 +12771,8 @@ Read and search a transcript synchronized with a recording.
 <ki-transcript for="meeting" src="/media/meeting.vtt" searchable></ki-transcript>
 ```
 
+For a guarded MCP Apps surface, supply inline `segments`.
+
 Attributes:
 - `copied-label` (string, default 'Copied'): Feedback after copying.
 - `copy-error-label` (string, default 'Could not copy the transcript'): Feedback when copying fails.
@@ -12782,7 +12787,7 @@ Attributes:
 - `searchable` (boolean, default false): Offer a search field for speaker names and words.
 - `seek-label` (string, default 'Play from {time}'): Accessible cue action name. The timestamp replaces {time}.
 - `segments` (string): Ordered cue data with times in seconds. HTML accepts a JSON array.
-- `src` (string | undefined, URL): WebVTT source to load when segments are omitted.
+- `src` (string | undefined, URL): WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.
 - `for` (string | undefined, ID of another element of the same spec): ID of a same-root ki-audio or ki-video. Video uses its authored native video.
 
 Slots: none
@@ -12801,6 +12806,10 @@ Methods: none
 
 CSS custom properties:
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-line-height`: dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-card-gap`: 12px gap between card regions. Material 3 uses zero. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-zero)`.
@@ -12817,10 +12826,10 @@ CSS custom properties:
 - `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
 - `--ki-outline-low-em`: semantic color for outline low em. Default: onmars `light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))`, material3 `light-dark(#e7e0ec,#36343b)`.
 - `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
-- `--ki-surface-s3`: semantic color for surface s3. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))`, material3 `light-dark(#ece6f0,#2b2930)`.
 - `--ki-transcript-cue-hover-color`: Cue hover color. Default: `var(--ki-list-item-hover-bg)`.
 - `--ki-transcript-current-bg`: Current bg. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-transcript-current-fg`: Current fg. Default: `var(--ki-list-item-selected-fg)`.
+- `--ki-transcript-current-marker-color`: Current marker color. Default: `var(--ki-list-item-selected-fg)`.
 - `--ki-transcript-panel-bg`: Panel bg. Default: `var(--ki-card-bg)`.
 - `--ki-transcript-panel-fg`: Panel fg. Default: `var(--ki-card-fg)`.
 - `--ki-transcript-panel-radius`: Panel radius. Default: `var(--ki-card-radius)`.
@@ -12828,9 +12837,12 @@ CSS custom properties:
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-family-mono`: semantic font family for typography family mono. Default: `var(--ki-font-family-mono)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
+- `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-tree
@@ -13168,8 +13180,8 @@ voice.addEventListener('ki-record-request', ({ detail }) => {
   if (detail.action === 'start') voice.state = 'listening';
   else voice.state = 'transcribing';
 });
-// Set this after the application's transcription completes.
-voice.transcript = 'List yesterday’s failed runs.';
+// Call this after each transcription completes.
+await voice.deliverTranscript('List yesterday’s failed runs.');
 ```
 
 Attributes:
@@ -13187,7 +13199,7 @@ Attributes:
 - `stop-label` (string, default 'Stop dictation'): Name of the action that ends dictation.
 - `for` (string | undefined, ID of another element of the same spec): ID of the same-root ki-prompt-input receiving returned words.
 - `transcribing-label` (string, default 'Transcribing'): Status while the host produces a transcript.
-- `transcript` (string | undefined): Returned text to append to the linked prompt and announce.
+- `transcript` (string | undefined): Returned text to append to the linked prompt. Use deliverTranscript for each capture result.
 - `unavailable-label` (string, default 'Microphone capture is unavailable'): Status if the microphone cannot be used.
 
 Slots: none
@@ -13201,29 +13213,33 @@ Events:
 - `ki-record-request` (CustomEvent<{ action: 'start' | 'stop'; maxDuration: number }>): A user asks the host to start or stop delegated capture.
 - `ki-recording` (CustomEvent<{ blob: Blob; duration: number }>): Local capture completed. The event delivers the audio Blob to the application.
 
-Methods: none
+Methods:
+- `deliverTranscript(text)` (Promise<void>): Append one capture result and return to idle, even when consecutive results match.
 
 CSS custom properties:
+- `--ki-button-md-padding-inline`: Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-lg)`.
 - `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
 - `--ki-corner-activity-mark`: Round corners for rings and typing dots. Default: `var(--ki-radius-round)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-rule-width`: The width of a hairline rule separating adjacent content. Default: `var(--ki-size-border-hairline)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-outline-low-em`: semantic color for outline low em. Default: onmars `light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))`, material3 `light-dark(#e7e0ec,#36343b)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-family-mono`: semantic font family for typography family mono. Default: `var(--ki-font-family-mono)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
-- `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
-- `--ki-voice-input-meter-fill-color`: Meter fill color. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
+- `--ki-voice-input-meter-fill-color`: Meter fill color. Default: `var(--ki-progress-indicator-color)`.
 - `--ki-voice-input-meter-track-color`: Meter track color. Default: `var(--ki-progress-track-color)`.
-- `--ki-voice-input-recording-bg`: Recording bg. Default: `var(--ki-surface-s2)`.
+- `--ki-voice-input-recording-bg`: Recording bg. Default: `var(--ki-card-bg)`.
 - `--ki-voice-input-recording-danger-dot-color`: Recording danger dot color. Default: `var(--ki-surface-danger-high-em)`.
-- `--ki-voice-input-recording-fg`: Recording fg. Default: `var(--ki-text-high-em)`.
-- `--ki-voice-input-recording-radius`: Recording radius. Default: `var(--ki-button-md-radius)`.
+- `--ki-voice-input-recording-fg`: Recording fg. Default: `var(--ki-card-fg)`.
+- `--ki-voice-input-recording-radius`: Recording radius. Default: `var(--ki-card-radius)`.
 - `--ki-voice-input-status-fg`: Status fg. Default: `var(--ki-text-med-em)`.
 
 ### ki-writing-assistant
@@ -13246,7 +13262,9 @@ Review suggestions and revisit accepted drafts alongside an editor.
 
 ```js
 assistant.addEventListener('ki-writing-action', ({ detail }) => {
-  requestRewrite(detail.id, detail.value, detail.option);
+  void requestRewrite(detail.id, detail.value, detail.option).then((text) =>
+    assistant.completeSuggestion(detail.requestId, text),
+  );
 });
 ```
 
@@ -13270,7 +13288,7 @@ Attributes:
 - `rewrite-label` (string, default 'Suggested rewrite'): Name of the proposed side of the comparison.
 - `shorter-label` (string, default 'Make it shorter'): Default action to reduce length.
 - `stop-label` (string, default 'Stop'): Name of the stop request.
-- `suggestion` (string | undefined): Proposed plain-text rewrite. An empty string proposes clearing the field.
+- `suggestion` (string | undefined): Direct plain-text rewrite. An empty string proposes clearing the field. For async actions, deliver the result with completeSuggestion and its request ID.
 - `for` (string | undefined, required, ID of another element of the same spec): ID of a same-root field with a string value and a read-only property.
 - `tone-label` (string, default 'Change tone'): Default action to change tone.
 - `translate-label` (string, default 'Translate'): Default action to translate a draft.
@@ -13287,33 +13305,40 @@ Parts:
 
 Events:
 - `ki-writing-accept` (CustomEvent<{ value: string }>): The writer accepted a suggestion, which was applied to the editor.
-- `ki-writing-action` (CustomEvent<{ id: string; option?: string; value: string }>): The writer requests an action with the current draft and optional choice.
+- `ki-writing-action` (CustomEvent<{ id: string; option?: string; value: string; requestId: number }>): The writer requests an action with the current draft, correlation ID and optional choice.
 - `ki-writing-reject` (CustomEvent<{ value: string }>): The writer dismissed a suggestion.
 - `ki-writing-stop` (CustomEvent<void>): The writer requests cancellation of the current operation.
 - `ki-writing-version` (CustomEvent<{ version: number; value?: string }>): Reports the one-based version chosen or requested from the application.
 
-Methods: none
+Methods:
+- `completeSuggestion(requestId, value)` (Promise<boolean>): Deliver an action result. Returns false if the request no longer belongs to the attached editor and its current draft.
 
 CSS custom properties:
+- `--ki-button-sm-padding-inline`: Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-md)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-card-bg`: Card background. Keep it distinct from the inset media surface. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-fg`: color used by the card component for foreground. Default: `var(--ki-text-high-em)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-layout-rule-width`: The width of a hairline rule separating adjacent content. Default: `var(--ki-size-border-hairline)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-outline-low-em`: semantic color for outline low em. Default: onmars `light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))`, material3 `light-dark(#e7e0ec,#36343b)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-family-mono`: semantic font family for typography family mono. Default: `var(--ki-font-family-mono)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
-- `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
 - `--ki-writing-assistant-hairline-color`: Hairline color. Default: `var(--ki-outline-low-em)`.
 - `--ki-writing-assistant-original-bg`: Original bg. Default: `var(--ki-surface-s2)`.
 - `--ki-writing-assistant-original-fg`: Original fg. Default: `var(--ki-text-high-em)`.
 - `--ki-writing-assistant-rewrite-bg`: Rewrite bg. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-writing-assistant-rewrite-fg`: Rewrite fg. Default: `var(--ki-list-item-selected-fg)`.
-- `--ki-writing-assistant-toolbar-bg`: Toolbar bg. Default: `var(--ki-surface-s0)`.
-- `--ki-writing-assistant-toolbar-fg`: Toolbar fg. Default: `var(--ki-text-high-em)`.
+- `--ki-writing-assistant-toolbar-bg`: Toolbar bg. Default: `var(--ki-card-bg)`.
+- `--ki-writing-assistant-toolbar-fg`: Toolbar fg. Default: `var(--ki-card-fg)`.
 
 ## GenUI layer
 

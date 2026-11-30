@@ -14,7 +14,7 @@ import type { KiWritingAssistantCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiWritingAssistantEvents = {
-  onKiWritingAction: EventName<KiWritingAssistantCustomEvent<{ id: string; option?: string; value: string }>>,
+  onKiWritingAction: EventName<KiWritingAssistantCustomEvent<{ id: string; option?: string; value: string; requestId: number }>>,
   onKiWritingStop: EventName<KiWritingAssistantCustomEvent<void>>,
   onKiWritingAccept: EventName<KiWritingAssistantCustomEvent<{ value: string }>>,
   onKiWritingReject: EventName<KiWritingAssistantCustomEvent<{ value: string }>>,

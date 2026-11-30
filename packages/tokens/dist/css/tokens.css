@@ -3290,7 +3290,7 @@
   --ki-test-results-failure-danger-fg:var(--ki-text-danger-high-em);
   --ki-test-results-success-mark-color:var(--ki-surface-success-high-em);
   --ki-test-results-danger-mark-color:var(--ki-surface-danger-high-em);
-  --ki-test-results-skipped-color:var(--ki-outline-med-em);
+  --ki-test-results-skipped-color:var(--ki-text-med-em);
   --ki-textarea-padding-inline:var(--ki-space-xl);
   --ki-textarea-padding-block:var(--ki-space-md);
   --ki-textarea-label-gap:var(--ki-space-xs);
@@ -3564,6 +3564,7 @@
   --ki-transcript-current-fg:var(--ki-list-item-selected-fg);
   --ki-transcript-cue-hover-color:var(--ki-list-item-hover-bg);
   --ki-transcript-time-link-color:var(--ki-link-fg);
+  --ki-transcript-current-marker-color:var(--ki-list-item-selected-fg);
   --ki-tree-bg:var(--ki-surface-s0);
   --ki-tree-fg:var(--ki-text-high-em);
   --ki-tree-bg-image:var(--ki-surface-image-none);
@@ -3610,15 +3611,15 @@
   --ki-video-focus-ring-width:var(--ki-focus-ring-width);
   --ki-video-focus-ring-offset:var(--ki-focus-ring-offset);
   --ki-video-motion-duration:var(--ki-motion-duration-fast);
-  --ki-voice-input-recording-bg:var(--ki-surface-s2);
-  --ki-voice-input-recording-fg:var(--ki-text-high-em);
-  --ki-voice-input-recording-radius:var(--ki-button-md-radius);
+  --ki-voice-input-recording-bg:var(--ki-card-bg);
+  --ki-voice-input-recording-fg:var(--ki-card-fg);
+  --ki-voice-input-recording-radius:var(--ki-card-radius);
   --ki-voice-input-recording-danger-dot-color:var(--ki-surface-danger-high-em);
   --ki-voice-input-meter-track-color:var(--ki-progress-track-color);
-  --ki-voice-input-meter-fill-color:var(--ki-text-primary-high-em);
+  --ki-voice-input-meter-fill-color:var(--ki-progress-indicator-color);
   --ki-voice-input-status-fg:var(--ki-text-med-em);
-  --ki-writing-assistant-toolbar-bg:var(--ki-surface-s0);
-  --ki-writing-assistant-toolbar-fg:var(--ki-text-high-em);
+  --ki-writing-assistant-toolbar-bg:var(--ki-card-bg);
+  --ki-writing-assistant-toolbar-fg:var(--ki-card-fg);
   --ki-writing-assistant-hairline-color:var(--ki-outline-low-em);
   --ki-writing-assistant-original-bg:var(--ki-surface-s2);
   --ki-writing-assistant-original-fg:var(--ki-text-high-em);

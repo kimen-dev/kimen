@@ -637,7 +637,7 @@
       "seek": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Seek to seconds without changing whether the recording is playing.",
+        "description": "Seek to seconds without changing playback state. Waits for the current\nsource's metadata; settles without seeking if the source changes, fails,\nor the player disconnects.",
         "parameters": [
           {
             "default": null,

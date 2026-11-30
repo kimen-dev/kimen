@@ -164,7 +164,7 @@
       "suggestion": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+        "description": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -219,10 +219,50 @@
       }
     },
     "cssProperties": {
+      "--ki-button-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-sm-radius": {
         "default": null,
         "deprecatedSince": null,
         "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card background. Keep it distinct from the inset media surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the card component for foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px card corner radius. Increase it for larger cards.",
         "replacement": null,
         "required": false,
         "type": null
@@ -247,6 +287,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline low em.",
         "replacement": null,
         "required": false,
         "type": null
@@ -283,10 +331,10 @@
         "required": false,
         "type": null
       },
-      "--ki-typography-size-caption-2": {
+      "--ki-typography-size-body-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "semantic dimension for typography size caption 2.",
+        "description": "semantic dimension for typography size body 1.",
         "replacement": null,
         "required": false,
         "type": null
@@ -307,10 +355,10 @@
         "required": false,
         "type": null
       },
-      "--ki-typography-weight-body-semibold": {
+      "--ki-typography-weight-body-normal": {
         "default": null,
         "deprecatedSince": null,
-        "description": "semantic font weight for typography weight body semibold.",
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null
@@ -385,10 +433,10 @@
       "ki-writing-action": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The writer requests an action with the current draft and optional choice.",
+        "description": "The writer requests an action with the current draft, correlation ID and optional choice.",
         "replacement": null,
         "required": false,
-        "type": "CustomEvent<{ id: string; option?: string; value: string }>"
+        "type": "CustomEvent<{ id: string; option?: string; value: string; requestId: number }>"
       },
       "ki-writing-reject": {
         "default": null,
@@ -415,7 +463,33 @@
         "type": "CustomEvent<{ version: number; value?: string }>"
       }
     },
-    "methods": {},
+    "methods": {
+      "completeSuggestion": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Deliver an action result. Returns false if the request no longer belongs\nto the attached editor and its current draft.",
+        "parameters": [
+          {
+            "default": null,
+            "name": "requestId",
+            "optional": false,
+            "rest": false,
+            "type": "number"
+          },
+          {
+            "default": null,
+            "name": "value",
+            "optional": false,
+            "rest": false,
+            "type": "string"
+          }
+        ],
+        "replacement": null,
+        "required": false,
+        "signature": "completeSuggestion(requestId: number, value: string) => Promise<boolean>",
+        "type": "Promise<boolean>"
+      }
+    },
     "parts": {
       "comparison": {
         "default": null,
@@ -590,7 +664,7 @@
       "suggestion": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+        "description": "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"

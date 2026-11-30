@@ -336,7 +336,7 @@ export namespace Components {
          */
         "rates": string;
         /**
-          * Seek to seconds without changing whether the recording is playing.
+          * Seek to seconds without changing playback state. Waits for the current source's metadata; settles without seeking if the source changes, fails, or the player disconnects.
          */
         "seek": (seconds: number) => Promise<void>;
         /**
@@ -5165,7 +5165,7 @@ export namespace Components {
          */
         "segments"?: readonly KiTranscriptSegment[] | string;
         /**
-          * WebVTT source to load when segments are omitted.
+          * WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.
           * @format url
          */
         "src"?: string;
@@ -5285,6 +5285,10 @@ export namespace Components {
          */
         "capture": 'local' | 'host';
         /**
+          * Append one capture result and return to idle, even when consecutive results match.
+         */
+        "deliverTranscript": (text: string) => Promise<void>;
+        /**
           * Status if microphone permission is denied.
           * @default 'Microphone access was denied'
          */
@@ -5349,7 +5353,7 @@ export namespace Components {
          */
         "transcribingLabel": string;
         /**
-          * Returned text to append to the linked prompt and announce.
+          * Returned text to append to the linked prompt. Use deliverTranscript for each capture result.
          */
         "transcript"?: string;
         /**
@@ -5395,6 +5399,10 @@ export namespace Components {
           * @default 'Back to writing actions'
          */
         "backLabel": string;
+        /**
+          * Deliver an action result. Returns false if the request no longer belongs to the attached editor and its current draft.
+         */
+        "completeSuggestion": (requestId: number, value: string) => Promise<boolean>;
         /**
           * Default action to correct writing.
           * @default 'Fix spelling and grammar'
@@ -5461,7 +5469,7 @@ export namespace Components {
          */
         "stopLabel": string;
         /**
-          * Proposed plain-text rewrite. An empty string proposes clearing the field.
+          * Direct plain-text rewrite. An empty string proposes clearing the field. For async actions, deliver the result with completeSuggestion and its request ID.
          */
         "suggestion": string | undefined;
         /**
@@ -7906,7 +7914,7 @@ declare global {
         new (): HTMLKiVoiceInputElement;
     };
     interface HTMLKiWritingAssistantElementEventMap {
-        "ki-writing-action": { id: string; option?: string; value: string };
+        "ki-writing-action": { id: string; option?: string; value: string; requestId: number };
         "ki-writing-stop": void;
         "ki-writing-accept": { value: string };
         "ki-writing-reject": { value: string };
@@ -13355,7 +13363,7 @@ declare namespace LocalJSX {
          */
         "segments"?: readonly KiTranscriptSegment[] | string;
         /**
-          * WebVTT source to load when segments are omitted.
+          * WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.
           * @format url
          */
         "src"?: string;
@@ -13563,7 +13571,7 @@ declare namespace LocalJSX {
          */
         "transcribingLabel"?: string;
         /**
-          * Returned text to append to the linked prompt and announce.
+          * Returned text to append to the linked prompt. Use deliverTranscript for each capture result.
          */
         "transcript"?: string;
         /**
@@ -13644,9 +13652,9 @@ declare namespace LocalJSX {
          */
         "onKi-writing-accept"?: (event: KiWritingAssistantCustomEvent<{ value: string }>) => void;
         /**
-          * The writer requests an action with the current draft and optional choice.
+          * The writer requests an action with the current draft, correlation ID and optional choice.
          */
-        "onKi-writing-action"?: (event: KiWritingAssistantCustomEvent<{ id: string; option?: string; value: string }>) => void;
+        "onKi-writing-action"?: (event: KiWritingAssistantCustomEvent<{ id: string; option?: string; value: string; requestId: number }>) => void;
         /**
           * The writer dismissed a suggestion.
          */
@@ -13695,7 +13703,7 @@ declare namespace LocalJSX {
          */
         "stopLabel"?: string;
         /**
-          * Proposed plain-text rewrite. An empty string proposes clearing the field.
+          * Direct plain-text rewrite. An empty string proposes clearing the field. For async actions, deliver the result with completeSuggestion and its request ID.
          */
         "suggestion"?: string | undefined;
         /**

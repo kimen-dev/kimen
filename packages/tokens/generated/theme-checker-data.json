@@ -3484,6 +3484,7 @@
     ["transcript-cue-hover-color",9],
     ["transcript-current-bg",9],
     ["transcript-current-fg",9],
+    ["transcript-current-marker-color",9],
     ["transcript-panel-bg",9],
     ["transcript-panel-fg",9],
     ["transcript-panel-radius",10,"px"],
@@ -5795,7 +5796,7 @@
       ["video-play-shadow","0var(--ki-shadow-distance-1)var(--ki-shadow-distance-1)var(--ki-shadow-spread-1)var(--ki-elevation-shadow),0var(--ki-shadow-distance-2)var(--ki-shadow-distance-2)var(--ki-shadow-spread-2)var(--ki-elevation-shadow),0var(--ki-shadow-distance-3)var(--ki-shadow-distance-3)var(--ki-shadow-spread-3)var(--ki-elevation-shadow),0var(--ki-shadow-distance-4)var(--ki-shadow-distance-4)var(--ki-shadow-spread-4)var(--ki-elevation-shadow),0var(--ki-shadow-distance-5)var(--ki-shadow-distance-5)var(--ki-shadow-spread-5)var(--ki-elevation-shadow),0var(--ki-shadow-distance-6)var(--ki-shadow-distance-6)var(--ki-shadow-spread-6)var(--ki-elevation-shadow),var(--ki-shadow-inner-primary-default)"],
       ["video-focus-ring-width","var(--ki-focus-ring-width)"],
       ["video-focus-ring-offset","var(--ki-focus-ring-offset)"],
-      ["voice-input-recording-radius","var(--ki-button-md-radius)"],
+      ["voice-input-recording-radius","var(--ki-card-radius)"],
       ["voice-input-recording-danger-dot-color","var(--ki-surface-danger-high-em)"]
     ]
   }

@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.9.0";
   readonly components: {
@@ -5410,7 +5410,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly src: {
           readonly type: "string";
-          readonly description: "WebVTT source to load when segments are omitted.";
+          readonly description: "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.";
           readonly format: "url";
         };
       };
@@ -5596,7 +5596,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly transcript: {
           readonly type: "string";
-          readonly description: "Returned text to append to the linked prompt and announce.";
+          readonly description: "Returned text to append to the linked prompt. Use deliverTranscript for each capture result.";
         };
         readonly "unavailable-label": {
           readonly type: "string";
@@ -5613,7 +5613,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly description: "An editor-side toolbar for requesting, reviewing and revisiting rewrites.";
       readonly activationEvent: "ki-writing-action";
       readonly events: {
-        readonly "ki-writing-action": "The writer requests an action with the current draft and optional choice.";
+        readonly "ki-writing-action": "The writer requests an action with the current draft, correlation ID and optional choice.";
       };
       readonly props: {
         readonly "accept-label": {
@@ -5718,7 +5718,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly suggestion: {
           readonly type: "string";
-          readonly description: "Proposed plain-text rewrite. An empty string proposes clearing the field.";
+          readonly description: "Direct plain-text rewrite. An empty string proposes clearing the field.\nFor async actions, deliver the result with completeSuggestion and its request ID.";
         };
         readonly "tone-label": {
           readonly type: "string";
@@ -5850,5 +5850,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };

@@ -2743,7 +2743,8 @@ export declare interface KiVideo extends Components.KiVideo {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiVoiceInput,
-  inputs: ['addedLabel', 'capture', 'deniedLabel', 'elapsed', 'level', 'levelLabel', 'listeningLabel', 'maxDuration', 'permissionLabel', 'startLabel', 'state', 'stopLabel', 'target', 'transcribingLabel', 'transcript', 'unavailableLabel']
+  inputs: ['addedLabel', 'capture', 'deniedLabel', 'elapsed', 'level', 'levelLabel', 'listeningLabel', 'maxDuration', 'permissionLabel', 'startLabel', 'state', 'stopLabel', 'target', 'transcribingLabel', 'transcript', 'unavailableLabel'],
+  methods: ['deliverTranscript']
 })
 @Component({
   selector: 'ki-voice-input',
@@ -2768,7 +2769,8 @@ export declare interface KiVoiceInput extends Components.KiVoiceInput {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiWritingAssistant,
-  inputs: ['acceptLabel', 'actions', 'aiLabel', 'aiPopoverLabel', 'aiTriggerLabel', 'backLabel', 'fixLabel', 'friendlyLabel', 'improveLabel', 'loading', 'menuLabel', 'nextLabel', 'originalLabel', 'previousLabel', 'professionalLabel', 'rejectLabel', 'rewriteLabel', 'shorterLabel', 'stopLabel', 'suggestion', 'target', 'toneLabel', 'translateLabel', 'version', 'versionLabel', 'versions', 'writingLabel']
+  inputs: ['acceptLabel', 'actions', 'aiLabel', 'aiPopoverLabel', 'aiTriggerLabel', 'backLabel', 'fixLabel', 'friendlyLabel', 'improveLabel', 'loading', 'menuLabel', 'nextLabel', 'originalLabel', 'previousLabel', 'professionalLabel', 'rejectLabel', 'rewriteLabel', 'shorterLabel', 'stopLabel', 'suggestion', 'target', 'toneLabel', 'translateLabel', 'version', 'versionLabel', 'versions', 'writingLabel'],
+  methods: ['completeSuggestion']
 })
 @Component({
   selector: 'ki-writing-assistant',
