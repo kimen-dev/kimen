@@ -1,4 +1,5 @@
 import {
+  AttrDeserialize,
   Component,
   Element,
   Event,
@@ -55,6 +56,11 @@ export class KiForm {
   @Prop() fieldGrid = false;
   /** Show the form footer and its actions. */
   @Prop() showActions = true;
+
+  @AttrDeserialize('showActions')
+  protected deserializeShowActions(value: string | null): boolean {
+    return value !== 'false';
+  }
   /** Label for the submit action. */
   @Prop() submitLabel = 'Submit';
   /** Label for the authored-form reset action. */
@@ -116,7 +122,7 @@ export class KiForm {
     } else if (this.host.isConnected && !this.authoredForm) {
       this.authoredForm = new AuthoredForm(this.host);
       const form = this.authoredForm.element;
-      EventTarget.prototype.addEventListener.call(form, 'submit', this.submit as EventListener);
+      EventTarget.prototype.addEventListener.call(form, 'submit', this.submit);
       EventTarget.prototype.addEventListener.call(form, 'reset', this.clearFeedback);
     }
   }
@@ -136,11 +142,11 @@ export class KiForm {
     if (!this.updatingValue) this.initialValues = this.value;
   }
 
-  private syncContent(data = this.form && new FormData(this.form)): void {
-    if (!this.schema || !data) return;
+  private syncContent(data?: FormData): void {
+    if (!this.schema || !this.schemaForm) return;
     this.updatingValue = true;
     try {
-      this.value = schemaContent(this.schema, data);
+      this.value = schemaContent(this.schema, data ?? new FormData(this.schemaForm));
     } finally {
       this.updatingValue = false;
     }
@@ -155,11 +161,10 @@ export class KiForm {
   /** Snapshot of the native form's current successful controls. */
   @Method()
   getFormData(): Promise<FormData> {
-    return Promise.resolve(this.form ? new FormData(this.form) : new FormData());
+    return Promise.resolve(new FormData(this.form));
   }
 
-  private validateFields(focus: boolean): boolean {
-    const form = this.form;
+  private validateFields(focus: boolean, form = this.form): boolean {
     if (!form) return false;
     checkSchemaFields(form, this.schema, this);
     const invalid = invalidFormFields(form);
@@ -177,12 +182,12 @@ export class KiForm {
     });
   };
 
-  private submit = (event: SubmitEvent): void => {
+  private submit = (event: Event): void => {
     const form = this.form;
     if (!form || event.target !== form) return;
     event.preventDefault();
     event.stopPropagation();
-    this.submitData(form, event.submitter);
+    this.submitData(form, event instanceof SubmitEvent ? event.submitter : null);
   };
 
   private submitBuiltIn = (): void => {
@@ -190,7 +195,8 @@ export class KiForm {
     if (form) this.submitData(form);
   };
 
-  private implicitSubmit = (event: KeyboardEvent): void => {
+  @Listen('keydown')
+  implicitSubmit(event: KeyboardEvent): void {
     // When the author supplies actions, the browser owns implicit submission.
     if (event.key !== 'Enter') return;
     const form = this.form;
@@ -203,7 +209,7 @@ export class KiForm {
       return;
     event.preventDefault();
     this.submitData(form);
-  };
+  }
 
   private actions: HTMLSlotElement | undefined;
 
@@ -214,7 +220,7 @@ export class KiForm {
 
   private submitData(form: HTMLFormElement, submitter?: HTMLElement | null): void {
     this.announcement = '';
-    if (!this.validateFields(true)) return;
+    if (!this.validateFields(true, form)) return;
     const formData = new FormData(form, submitter);
     this.syncContent(formData);
     const content = this.schema ? this.value : undefined;
@@ -295,11 +301,9 @@ export class KiForm {
     return (
       <div
         class="form"
-        role={this.heading ? 'form' : undefined}
-        aria-label={this.heading}
+        {...(this.heading ? { role: 'form', 'aria-label': this.heading } : {})}
         onInput={this.updateFields}
         onChange={this.updateFields}
-        onKeyDown={this.implicitSubmit}
       >
         {(Boolean(this.heading) || Boolean(this.message)) && (
           <header class="form-header">

@@ -1,4 +1,5 @@
 import {
+  AttrDeserialize,
   Component,
   Element,
   Event,
@@ -49,6 +50,11 @@ export class KiWizard {
   @Prop({ mutable: true, reflect: true }) current?: string;
   /** Require a valid current step before moving forward. */
   @Prop() linear = true;
+
+  @AttrDeserialize('linear')
+  protected deserializeLinear(value: string | null): boolean {
+    return value !== 'false';
+  }
   /** Text for the back action. */
   @Prop() backLabel = 'Back';
   /** Text for the next action. */
@@ -331,8 +337,7 @@ export class KiWizard {
                 {...(schema ? { schema } : {})}
                 chooseLabel={this.chooseLabel}
                 integerLabel={this.integerLabel}
-                minLengthLabel={this.minLengthLabel}
-                maxLengthLabel={this.maxLengthLabel}
+                {...{ minLengthLabel: this.minLengthLabel, maxLengthLabel: this.maxLengthLabel }}
                 active={index === active}
                 ref={(element: HTMLKiWizardStepElement | undefined) => {
                   if (element) this.generated.set(id, element);

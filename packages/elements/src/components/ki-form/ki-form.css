@@ -16,7 +16,7 @@
 
 .form {
   padding: calc(var(--ki-card-body-padding) * var(--ki-density-space-scale));
-  border: var(--ki-card-outlined-border-width) solid var(--ki-card-outlined-border);
+  border: var(--ki-card-border-width) solid var(--ki-card-border-color);
   border-radius: var(--ki-card-radius);
   background-color: var(--ki-card-bg);
   color: var(--ki-card-fg);

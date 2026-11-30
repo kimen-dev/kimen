@@ -533,6 +533,7 @@ export const catalogStructure: Catalog = {
       "props": {
         "area-label": {"type":"string","description":"","default":"Saturation and brightness"},
         "area-value-label": {"type":"string","description":"","default":"Saturation {saturation}%, brightness {brightness}%"},
+        "brightness-label": {"type":"string","description":"","default":"Brightness"},
         "choose-label": {"type":"string","description":"","default":"Choose a colour"},
         "disabled": {"type":"boolean","description":"","default":false},
         "format": {"type":"enum","values":["hex","hsl","oklch","rgb"],"description":"","default":"hex"},
@@ -544,6 +545,7 @@ export const catalogStructure: Catalog = {
         "name": {"type":"string","description":""},
         "required": {"type":"boolean","description":"","default":false},
         "required-label": {"type":"string","description":"","default":"Choose a colour."},
+        "saturation-label": {"type":"string","description":"","default":"Saturation"},
         "swatches": {"type":"string","description":"","default":""},
         "swatches-label": {"type":"string","description":"","default":"Swatches"},
         "value": {"type":"string","description":"","default":""}
@@ -931,7 +933,9 @@ export const catalogStructure: Catalog = {
         "field-grid": {"type":"boolean","description":"","default":false},
         "heading": {"type":"string","description":""},
         "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
+        "max-length-label": {"type":"string","description":"","default":"Enter no more than {limit} characters."},
         "message": {"type":"string","description":""},
+        "min-length-label": {"type":"string","description":"","default":"Enter at least {limit} characters."},
         "reset-label": {"type":"string","description":"","default":"Reset"},
         "show-actions": {"type":"boolean","description":"","default":true},
         "submit-label": {"type":"string","description":"","default":"Submit"},
@@ -2370,6 +2374,8 @@ export const catalogStructure: Catalog = {
         "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
         "label": {"type":"string","description":"","default":"Setup","required":true},
         "linear": {"type":"boolean","description":"","default":true},
+        "max-length-label": {"type":"string","description":"","default":"Enter no more than {limit} characters."},
+        "min-length-label": {"type":"string","description":"","default":"Enter at least {limit} characters."},
         "next-label": {"type":"string","description":"","default":"Next"},
         "status-label": {"type":"string","description":""},
         "upcoming-label": {"type":"string","description":"","default":"Not started"}
@@ -2390,6 +2396,8 @@ export const catalogStructure: Catalog = {
         "description": {"type":"string","description":""},
         "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
         "label": {"type":"string","description":"","required":true},
+        "max-length-label": {"type":"string","description":"","default":"Enter no more than {limit} characters."},
+        "min-length-label": {"type":"string","description":"","default":"Enter at least {limit} characters."},
         "step-id": {"type":"string","description":""}
       },
       "slots": {

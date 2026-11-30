@@ -227,6 +227,22 @@
         "required": false,
         "type": null
       },
+      "--ki-button-secondary-neutral-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for secondary neutral disabled background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for secondary neutral disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-secondary-neutral-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -299,6 +315,22 @@
         "required": false,
         "type": null
       },
+      "--ki-card-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card border color. Set the border width to show an edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for border width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-card-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -307,26 +339,26 @@
         "required": false,
         "type": null
       },
-      "--ki-card-outlined-border": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Boundary colour for an outlined card.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-card-outlined-border-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hairline width for an outlined card.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-card-radius": {
         "default": null,
         "deprecatedSince": null,
         "description": "16px card corner radius. Increase it for larger cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-space-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
         "replacement": null,
         "required": false,
         "type": null
@@ -387,6 +419,38 @@
         "required": false,
         "type": null
       },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-surface-pressed-overlay-inverse": {
         "default": null,
         "deprecatedSince": null,
@@ -435,10 +499,10 @@
         "required": false,
         "type": null
       },
-      "--ki-typography-size-body-2": {
+      "--ki-typography-size-body-1": {
         "default": null,
         "deprecatedSince": null,
-        "description": "semantic dimension for typography size body 2.",
+        "description": "semantic dimension for typography size body 1.",
         "replacement": null,
         "required": false,
         "type": null

@@ -21,6 +21,8 @@ export const KiColorPicker: StencilVueComponent<JSX.KiColorPicker> = /*@__PURE__
   'chooseLabel',
   'areaLabel',
   'areaValueLabel',
+  'saturationLabel',
+  'brightnessLabel',
   'hueLabel',
   'inputLabel',
   'swatchesLabel',

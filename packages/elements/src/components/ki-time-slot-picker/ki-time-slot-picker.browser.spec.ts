@@ -138,7 +138,9 @@ it('disambiguates repeated fall-back times and both endpoints of a range', async
   ];
   await expect.element(slot('02:30 GMT+1')).toBeVisible();
   await slot('02:30 GMT+2').click();
-  await expect.element(page.getByRole('status')).toHaveTextContent(/02:30 GMT\+2.*02:30 GMT\+1/);
+  await expect
+    .poll(() => picker.shadowRoot?.querySelector('[part="summary"]')?.textContent)
+    .toMatch(/02:30 GMT\+2.*02:30 GMT\+1/);
   expect(new FormData(form).get('appointment')).toBe(summer);
   await slot('02:30 GMT+1').click();
   expect(new FormData(form).get('appointment')).toBe(winter);

@@ -1114,7 +1114,7 @@ export namespace Components {
         "value": string;
     }
     /**
-     * A colour field with a palette, a two-dimensional area, and a hue slider.
+     * A colour field with a palette, a two-dimensional area, and three sliders.
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
@@ -1122,15 +1122,20 @@ export namespace Components {
      */
     interface KiColorPicker {
         /**
-          * Accessible name of the colour area.
+          * Accessible group name for the saturation and brightness sliders.
           * @default 'Saturation and brightness'
          */
         "areaLabel": string;
         /**
-          * Accessible value template for the area.
+          * Accessible description template for the saturation and brightness group.
           * @default 'Saturation {saturation}%, brightness {brightness}%'
          */
         "areaValueLabel": string;
+        /**
+          * Visible and accessible label of the brightness slider.
+          * @default 'Brightness'
+         */
+        "brightnessLabel": string;
         /**
           * Placeholder until a colour is selected.
           * @default 'Choose a colour'
@@ -1186,6 +1191,11 @@ export namespace Components {
           * @default 'Choose a colour.'
          */
         "requiredLabel": string;
+        /**
+          * Visible and accessible label of the saturation slider.
+          * @default 'Saturation'
+         */
+        "saturationLabel": string;
         /**
           * Comma-separated hex palette.
           * @default ''
@@ -2136,9 +2146,19 @@ export namespace Components {
          */
         "integerLabel": string;
         /**
+          * Error for a schema answer longer than the {limit} character maximum.
+          * @default 'Enter no more than {limit} characters.'
+         */
+        "maxLengthLabel": string;
+        /**
           * Supporting text above the fields.
          */
         "message"?: string;
+        /**
+          * Error for a schema answer shorter than the {limit} character minimum.
+          * @default 'Enter at least {limit} characters.'
+         */
+        "minLengthLabel": string;
         /**
           * Label for the authored-form reset action.
           * @default 'Reset'
@@ -5368,6 +5388,16 @@ export namespace Components {
          */
         "linear": boolean;
         /**
+          * Error for a schema answer longer than the {limit} character maximum.
+          * @default 'Enter no more than {limit} characters.'
+         */
+        "maxLengthLabel": string;
+        /**
+          * Error for a schema answer shorter than the {limit} character minimum.
+          * @default 'Enter at least {limit} characters.'
+         */
+        "minLengthLabel": string;
+        /**
           * Text for the next action.
           * @default 'Next'
          */
@@ -5408,7 +5438,7 @@ export namespace Components {
          */
         "description"?: string;
         /**
-          * Move focus to the heading or the first invalid field.
+          * Move focus to the heading or the first invalid field of the visible step.
          */
         "focusStep": (invalid?: boolean) => Promise<void>;
         /**
@@ -5425,6 +5455,16 @@ export namespace Components {
           * @catalogRequired
          */
         "label": string;
+        /**
+          * Error for a schema answer longer than the {limit} character maximum.
+          * @default 'Enter no more than {limit} characters.'
+         */
+        "maxLengthLabel": string;
+        /**
+          * Error for a schema answer shorter than the {limit} character minimum.
+          * @default 'Enter at least {limit} characters.'
+         */
+        "minLengthLabel": string;
         /**
           * Optional schema to use in place of authored fields.
          */
@@ -6071,7 +6111,7 @@ declare global {
         "ki-change": { value: string };
     }
     /**
-     * A colour field with a palette, a two-dimensional area, and a hue slider.
+     * A colour field with a palette, a two-dimensional area, and three sliders.
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
@@ -9013,7 +9053,7 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
-     * A colour field with a palette, a two-dimensional area, and a hue slider.
+     * A colour field with a palette, a two-dimensional area, and three sliders.
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
@@ -9021,15 +9061,20 @@ declare namespace LocalJSX {
      */
     interface KiColorPicker {
         /**
-          * Accessible name of the colour area.
+          * Accessible group name for the saturation and brightness sliders.
           * @default 'Saturation and brightness'
          */
         "areaLabel"?: string;
         /**
-          * Accessible value template for the area.
+          * Accessible description template for the saturation and brightness group.
           * @default 'Saturation {saturation}%, brightness {brightness}%'
          */
         "areaValueLabel"?: string;
+        /**
+          * Visible and accessible label of the brightness slider.
+          * @default 'Brightness'
+         */
+        "brightnessLabel"?: string;
         /**
           * Placeholder until a colour is selected.
           * @default 'Choose a colour'
@@ -9093,6 +9138,11 @@ declare namespace LocalJSX {
           * @default 'Choose a colour.'
          */
         "requiredLabel"?: string;
+        /**
+          * Visible and accessible label of the saturation slider.
+          * @default 'Saturation'
+         */
+        "saturationLabel"?: string;
         /**
           * Comma-separated hex palette.
           * @default ''
@@ -10099,9 +10149,19 @@ declare namespace LocalJSX {
          */
         "integerLabel"?: string;
         /**
+          * Error for a schema answer longer than the {limit} character maximum.
+          * @default 'Enter no more than {limit} characters.'
+         */
+        "maxLengthLabel"?: string;
+        /**
           * Supporting text above the fields.
          */
         "message"?: string;
+        /**
+          * Error for a schema answer shorter than the {limit} character minimum.
+          * @default 'Enter at least {limit} characters.'
+         */
+        "minLengthLabel"?: string;
         /**
           * Schema form outcome. Only an accepted response carries answers.
          */
@@ -13533,6 +13593,16 @@ declare namespace LocalJSX {
          */
         "linear"?: boolean;
         /**
+          * Error for a schema answer longer than the {limit} character maximum.
+          * @default 'Enter no more than {limit} characters.'
+         */
+        "maxLengthLabel"?: string;
+        /**
+          * Error for a schema answer shorter than the {limit} character minimum.
+          * @default 'Enter at least {limit} characters.'
+         */
+        "minLengthLabel"?: string;
+        /**
           * Text for the next action.
           * @default 'Next'
          */
@@ -13590,6 +13660,16 @@ declare namespace LocalJSX {
           * @catalogRequired
          */
         "label": string;
+        /**
+          * Error for a schema answer longer than the {limit} character maximum.
+          * @default 'Enter no more than {limit} characters.'
+         */
+        "maxLengthLabel"?: string;
+        /**
+          * Error for a schema answer shorter than the {limit} character minimum.
+          * @default 'Enter at least {limit} characters.'
+         */
+        "minLengthLabel"?: string;
         /**
           * Optional schema to use in place of authored fields.
          */
@@ -13797,6 +13877,8 @@ declare namespace LocalJSX {
         "chooseLabel": string;
         "areaLabel": string;
         "areaValueLabel": string;
+        "saturationLabel": string;
+        "brightnessLabel": string;
         "hueLabel": string;
         "inputLabel": string;
         "swatchesLabel": string;
@@ -13993,6 +14075,8 @@ declare namespace LocalJSX {
         "cancelLabel": string;
         "chooseLabel": string;
         "integerLabel": string;
+        "minLengthLabel": string;
+        "maxLengthLabel": string;
         "errorsLabel": string;
         "submittedLabel": string;
         "declinedLabel": string;
@@ -14630,6 +14714,8 @@ declare namespace LocalJSX {
         "errorLabel": string;
         "chooseLabel": string;
         "integerLabel": string;
+        "minLengthLabel": string;
+        "maxLengthLabel": string;
     }
     interface KiWizardStepAttributes {
         "stepId": string;
@@ -14638,6 +14724,8 @@ declare namespace LocalJSX {
         "active": boolean;
         "chooseLabel": string;
         "integerLabel": string;
+        "minLengthLabel": string;
+        "maxLengthLabel": string;
     }
 
     interface IntrinsicElements {
@@ -14966,7 +15054,7 @@ declare module "@stencil/core" {
              */
             "ki-code-input": LocalJSX.IntrinsicElements["ki-code-input"] & JSXBase.HTMLAttributes<HTMLKiCodeInputElement>;
             /**
-             * A colour field with a palette, a two-dimensional area, and a hue slider.
+             * A colour field with a palette, a two-dimensional area, and three sliders.
              * @whenToUse Choose an accent or series colour with an optional preset palette.
              * @whenNotToUse Use a choice control for a list of named options.
              * @catalogAction ki-change

@@ -16,8 +16,9 @@ Use ki-wizard for a sequence of separately validated steps.
 
 Use named native or Kimen fields in the default slot. Use fieldsets with legends
 to group related controls. Set `field-grid` to arrange direct fields in columns.
-The built-in Submit and Reset buttons use the native form. To customize them,
-provide an element in the `actions` slot with submit and reset controls.
+Built-in Submit validates the fields and emits a submission on click or Enter
+from a single-line field. Reset restores native field defaults. To supply your
+own native submit or reset controls, place them in the `actions` slot.
 
 An invalid submission announces a summary and focuses the first invalid field.
 A valid `ki-submit` supplies `event.detail.formData`, including repeated field
@@ -54,7 +55,9 @@ Cancel return their respective actions without content.
 - `field-grid` (boolean, default false): Arrange fields in columns when space permits.
 - `heading` (string | undefined): Optional form heading.
 - `integer-label` (string, default 'Enter a whole number.'): Error shown when a schema integer contains a fraction.
+- `max-length-label` (string, default 'Enter no more than {limit} characters.'): Error for a schema answer longer than the {limit} character maximum.
 - `message` (string | undefined): Supporting text above the fields.
+- `min-length-label` (string, default 'Enter at least {limit} characters.'): Error for a schema answer shorter than the {limit} character minimum.
 - `reset-label` (string, default 'Reset'): Label for the authored-form reset action.
 - `show-actions` (boolean, default true): Show the form footer and its actions.
 - `submit-label` (string, default 'Submit'): Label for the submit action.
@@ -81,6 +84,13 @@ None.
 
 ## CSS custom properties
 
+- `--ki-card-bg`: Card background. Keep it distinct from the inset media surface. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
+- `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-border-color`: Card border color. Set the border width to show an edge. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-none)`.
+- `--ki-card-border-width`: dimension used by the card component for border width. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
+- `--ki-card-fg`: color used by the card component for foreground. Default: `var(--ki-text-high-em)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-form-field-min`: Minimum field column width. Default: `var(--ki-menu-min-inline-size)`.
 - `--ki-form-gap`: Space between fields. Default: `var(--ki-layout-spacing-3xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.

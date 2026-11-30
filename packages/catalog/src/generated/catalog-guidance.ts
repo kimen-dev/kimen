@@ -413,13 +413,14 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "Collect a one-time code of four to eight characters for sign-in or verification."
   },
   "ki-color-picker": {
-    "description": "A colour field with a palette, a two-dimensional area, and a hue slider.",
+    "description": "A colour field with a palette, a two-dimensional area, and three sliders.",
     "events": {
       "ki-change": "A user committed a new colour."
     },
     "props": {
-      "area-label": "Accessible name of the colour area.",
-      "area-value-label": "Accessible value template for the area.",
+      "area-label": "Accessible group name for the saturation and brightness sliders.",
+      "area-value-label": "Accessible description template for the saturation and brightness group.",
+      "brightness-label": "Visible and accessible label of the brightness slider.",
       "choose-label": "Placeholder until a colour is selected.",
       "disabled": "Disable keyboard and pointer interaction.",
       "format": "Representation used for changes and native form data.",
@@ -431,6 +432,7 @@ export const catalogGuidance: CatalogGuidance = {
       "name": "Form data key.",
       "required": "A colour must be chosen before submitting.",
       "required-label": "Message for a required colour left empty.",
+      "saturation-label": "Visible and accessible label of the saturation slider.",
       "swatches": "Comma-separated hex palette.",
       "swatches-label": "Accessible name of the palette.",
       "value": "Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value."
@@ -799,7 +801,9 @@ export const catalogGuidance: CatalogGuidance = {
       "field-grid": "Arrange fields in columns when space permits.",
       "heading": "Optional form heading.",
       "integer-label": "Error shown when a schema integer contains a fraction.",
+      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
       "message": "Supporting text above the fields.",
+      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
       "reset-label": "Label for the authored-form reset action.",
       "show-actions": "Show the form footer and its actions.",
       "submit-label": "Label for the submit action.",
@@ -2163,6 +2167,8 @@ export const catalogGuidance: CatalogGuidance = {
       "integer-label": "Error shown when a generated schema integer contains a fraction.",
       "label": "Name of the progress indicator.",
       "linear": "Require a valid current step before moving forward.",
+      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
+      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
       "next-label": "Text for the next action.",
       "status-label": "Optional localized trailing status, such as a saved-draft message.",
       "upcoming-label": "Progress label for an incomplete step."
@@ -2182,6 +2188,8 @@ export const catalogGuidance: CatalogGuidance = {
       "description": "Supporting text below the heading.",
       "integer-label": "Error shown when a schema integer contains a fraction.",
       "label": "Step label and region heading.",
+      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
+      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
       "step-id": "Stable identifier used by ki-wizard.current. An HTML id is also accepted."
     },
     "slots": {

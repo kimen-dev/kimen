@@ -30,3 +30,15 @@ it('S3: a step exposes a named region and focuses its heading on request', async
   await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
   await expectAccessible(fixture);
 });
+
+it('restores the visible step when its false visibility override is removed', async () => {
+  const step = document.createElement('ki-wizard-step');
+  step.label = 'Review';
+  step.setAttribute('active', 'false');
+  fixture.append(step);
+  const review = page.getByRole('region', { name: 'Review' });
+  await expect.poll(() => step.active).toBe(false);
+  await expect.element(review).not.toBeInTheDocument();
+  step.removeAttribute('active');
+  await expect.element(review).toBeVisible();
+});

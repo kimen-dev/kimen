@@ -1,4 +1,4 @@
-import { Component, Element, Listen, Method, Prop, Watch, h } from '@stencil/core';
+import { AttrDeserialize, Component, Element, Listen, Method, Prop, Watch, h } from '@stencil/core';
 import { type KiFormSchema, checkSchemaFields, renderSchemaField } from '../ki-form/ki-form.schema';
 import { AuthoredForm, isFieldEnter } from '../ki-form/ki-form.owner';
 import { focusInvalidFormField, invalidFormFields } from '../ki-form/ki-form.validation';
@@ -28,6 +28,11 @@ export class KiWizardStep {
   @Prop({ attribute: null }) schema?: KiFormSchema;
   /** Visibility managed by the owning wizard. */
   @Prop() active = true;
+
+  @AttrDeserialize('active')
+  protected deserializeActive(value: string | null): boolean {
+    return value !== 'false';
+  }
   /** Placeholder for a schema choice menu. */
   @Prop() chooseLabel = 'Choose';
   /** Error shown when a schema integer contains a fraction. */
@@ -124,7 +129,7 @@ export class KiWizardStep {
   /** Get the step's current native form entries. */
   @Method()
   getFormData(): Promise<FormData> {
-    return Promise.resolve(this.form ? new FormData(this.form) : new FormData());
+    return Promise.resolve(new FormData(this.form));
   }
 
   render() {

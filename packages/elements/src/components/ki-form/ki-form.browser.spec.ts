@@ -78,8 +78,9 @@ it('S3: an invalid form announces errors and focuses the first field', async () 
   await expectAccessible(fixture);
 });
 
-it('S4: reset restores the authored initial value', async () => {
-  mount();
+it('S4: built-in reset restores the initial value of a field named reset', async () => {
+  const form = mount();
+  form.querySelector('ki-input')?.setAttribute('name', 'reset');
   const field = page.getByRole('textbox', { name: /City/ });
   await field.fill('Lisbon');
   await page.getByRole('button', { name: 'Reset' }).click();
@@ -213,8 +214,7 @@ it('uses the flat card surface and its hairline for the form container', async (
   mount();
   const reference = document.createElement('span');
   reference.style.backgroundColor = 'var(--ki-card-bg)';
-  reference.style.border =
-    'var(--ki-card-outlined-border-width) solid var(--ki-card-outlined-border)';
+  reference.style.border = 'var(--ki-card-border-width) solid var(--ki-card-border-color)';
   fixture.append(reference);
   await expect.element(page.getByRole('form', { name: 'Address' })).toBeVisible();
   const frame = page.getByRole('form', { name: 'Address' }).element();
@@ -223,4 +223,13 @@ it('uses the flat card surface and its hairline for the form container', async (
   expect(actual.backgroundColor).toBe(expected.backgroundColor);
   expect(actual.borderBlockStartWidth).toBe(expected.borderBlockStartWidth);
   expect(actual.boxShadow).toBe('none');
+});
+
+it('restores the built-in actions when their false override is removed', async () => {
+  const form = mount();
+  const submit = page.getByRole('button', { name: 'Submit' });
+  form.setAttribute('show-actions', 'false');
+  await expect.element(submit).not.toBeInTheDocument();
+  form.removeAttribute('show-actions');
+  await expect.element(submit).toBeVisible();
 });

@@ -41,6 +41,8 @@ manages visibility and focuses the heading when this step becomes active.
 - `description` (string | undefined): Supporting text below the heading.
 - `integer-label` (string, default 'Enter a whole number.'): Error shown when a schema integer contains a fraction.
 - `label` (string, required): Step label and region heading.
+- `max-length-label` (string, default 'Enter no more than {limit} characters.'): Error for a schema answer longer than the {limit} character maximum.
+- `min-length-label` (string, default 'Enter at least {limit} characters.'): Error for a schema answer shorter than the {limit} character minimum.
 - `step-id` (string | undefined): Stable identifier used by ki-wizard.current. An HTML id is also accepted.
 
 ## Slots
@@ -57,12 +59,13 @@ None.
 
 ## Methods
 
-- `focusStep(invalid)` (Promise<void>): Move focus to the heading or the first invalid field.
+- `focusStep(invalid)` (Promise<void>): Move focus to the heading or the first invalid field of the visible step.
 - `getFormData()` (Promise<FormData>): Get the step's current native form entries.
 - `validate()` (Promise<boolean>): Check the step and remember its first invalid field.
 
 ## CSS custom properties
 
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.

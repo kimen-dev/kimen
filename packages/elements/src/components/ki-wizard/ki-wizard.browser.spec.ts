@@ -181,3 +181,14 @@ it('reserves configured IDs when two generated steps request the same ID', async
   await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
   expect(wizard.current).toBe('step-2');
 });
+
+it('returns to linear navigation when the false override is removed', async () => {
+  const wizard = mount('');
+  await expect.element(page.getByRole('region', { name: 'Workspace' })).toBeVisible();
+  wizard.setAttribute('linear', 'false');
+  await expect.poll(() => wizard.linear).toBe(false);
+  wizard.removeAttribute('linear');
+  await next();
+  await expect.element(page.getByRole('textbox', { name: /Workspace name/ })).toHaveFocus();
+  expect(wizard.current).toBe('workspace');
+});

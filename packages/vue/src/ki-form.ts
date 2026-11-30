@@ -22,6 +22,8 @@ export const KiForm: StencilVueComponent<JSX.KiForm> = /*@__PURE__*/ defineConta
   'cancelLabel',
   'chooseLabel',
   'integerLabel',
+  'minLengthLabel',
+  'maxLengthLabel',
   'errorsLabel',
   'submittedLabel',
   'declinedLabel',

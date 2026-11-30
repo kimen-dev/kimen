@@ -41,6 +41,22 @@
         "required": true,
         "type": "string"
       },
+      "max-length-label": {
+        "default": "'Enter no more than {limit} characters.'",
+        "deprecatedSince": null,
+        "description": "Error for a schema answer longer than the {limit} character maximum.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "min-length-label": {
+        "default": "'Enter at least {limit} characters.'",
+        "deprecatedSince": null,
+        "description": "Error for a schema answer shorter than the {limit} character minimum.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "step-id": {
         "default": null,
         "deprecatedSince": null,
@@ -51,6 +67,14 @@
       }
     },
     "cssProperties": {
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-color": {
         "default": null,
         "deprecatedSince": null,
@@ -154,7 +178,7 @@
       "focusStep": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Move focus to the heading or the first invalid field.",
+        "description": "Move focus to the heading or the first invalid field of the visible step.",
         "parameters": [
           {
             "default": null,
@@ -230,6 +254,22 @@
         "description": "Step label and region heading.",
         "replacement": null,
         "required": true,
+        "type": "string"
+      },
+      "maxLengthLabel": {
+        "default": "'Enter no more than {limit} characters.'",
+        "deprecatedSince": null,
+        "description": "Error for a schema answer longer than the {limit} character maximum.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "minLengthLabel": {
+        "default": "'Enter at least {limit} characters.'",
+        "deprecatedSince": null,
+        "description": "Error for a schema answer shorter than the {limit} character minimum.",
+        "replacement": null,
+        "required": false,
         "type": "string"
       },
       "schema": {

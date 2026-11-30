@@ -16,6 +16,8 @@ export const KiWizardStep: StencilVueComponent<JSX.KiWizardStep> = /*@__PURE__*/
   'schema',
   'active',
   'chooseLabel',
-  'integerLabel'
+  'integerLabel',
+  'minLengthLabel',
+  'maxLengthLabel'
 ]);
 

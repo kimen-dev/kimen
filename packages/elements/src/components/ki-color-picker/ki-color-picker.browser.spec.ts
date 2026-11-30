@@ -62,6 +62,22 @@ it('S2: ArrowUp increases each focused slider independently', async () => {
   await expect.element(brightness).toHaveAttribute('aria-valuenow', '76');
 });
 
+it('clicking the two-dimensional area updates both slider values and emits once', async () => {
+  const { picker } = mount();
+  const saturation = page.getByRole('slider', { name: 'Saturation', exact: true });
+  const brightness = page.getByRole('slider', { name: 'Brightness', exact: true });
+  await expect.element(saturation).toBeVisible();
+  const area = picker.shadowRoot?.querySelector('[part="area"]');
+  if (!area) throw new Error('Missing colour area');
+  const { width, height } = area.getBoundingClientRect();
+  const changes = vi.fn();
+  picker.addEventListener('ki-change', changes);
+  await page.elementLocator(area).click({ position: { x: width * 0.4, y: height * 0.3 } });
+  await expect.element(saturation).toHaveAttribute('aria-valuenow', '40');
+  await expect.element(brightness).toHaveAttribute('aria-valuenow', '70');
+  expect(changes).toHaveBeenCalledOnce();
+});
+
 it('S3: the colour editor has three named sliders and pressed swatches', async () => {
   mount();
   for (const name of ['Hue', 'Saturation', 'Brightness']) {
@@ -165,6 +181,34 @@ it('restores a cleared optional colour and discards a draft when restoring the s
   await expect.element(entry).toHaveValue('');
   expect(new FormData(form).has('accent')).toBe(false);
   expect(changes).not.toHaveBeenCalled();
+});
+
+it('saves an explicit empty state to restore into a fresh picker with a default', async () => {
+  const { form } = mount();
+  const saved = vi.spyOn(ElementInternals.prototype, 'setFormValue');
+  try {
+    await page.getByRole('textbox', { name: 'Hex or OKLCH' }).fill('');
+    await userEvent.keyboard('{Enter}');
+    expect(new FormData(form).has('accent')).toBe(false);
+    const state = saved.mock.calls.find(([value, state]) => value === null && state === '')?.[1];
+    if (typeof state !== 'string') throw new Error('No empty colour state was saved');
+    form.remove();
+    const fresh = mount();
+    const editor = page.getByRole('textbox', { name: 'Hex or OKLCH' });
+    await expect.element(editor).toHaveValue('#bc4c26');
+    const changes = vi.fn();
+    fresh.picker.addEventListener('ki-change', changes);
+    (
+      fresh.picker as HTMLKiColorPickerElement & {
+        formStateRestoreCallback(state: string): void;
+      }
+    ).formStateRestoreCallback(state);
+    await expect.element(editor).toHaveValue('');
+    expect(new FormData(fresh.form).has('accent')).toBe(false);
+    expect(changes).not.toHaveBeenCalled();
+  } finally {
+    saved.mockRestore();
+  }
 });
 
 it('omits a disabled fieldset colour and restores it when enabled again', async () => {

@@ -625,14 +625,14 @@ export declare interface KiCodeInput extends Components.KiCodeInput {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiColorPicker,
-  inputs: ['areaLabel', 'areaValueLabel', 'chooseLabel', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'swatches', 'swatchesLabel', 'value']
+  inputs: ['areaLabel', 'areaValueLabel', 'brightnessLabel', 'chooseLabel', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'saturationLabel', 'swatches', 'swatchesLabel', 'value']
 })
 @Component({
   selector: 'ki-color-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['areaLabel', 'areaValueLabel', 'chooseLabel', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'swatches', 'swatchesLabel', 'value'],
+  inputs: ['areaLabel', 'areaValueLabel', 'brightnessLabel', 'chooseLabel', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'saturationLabel', 'swatches', 'swatchesLabel', 'value'],
 })
 export class KiColorPicker {
   protected el: HTMLKiColorPickerElement;
@@ -1041,7 +1041,7 @@ export declare interface KiFileUpload extends Components.KiFileUpload {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiForm,
-  inputs: ['cancelLabel', 'cancelledLabel', 'chooseLabel', 'declineLabel', 'declinedLabel', 'errorsLabel', 'fieldGrid', 'heading', 'integerLabel', 'message', 'resetLabel', 'schema', 'showActions', 'submitLabel', 'submittedLabel', 'value'],
+  inputs: ['cancelLabel', 'cancelledLabel', 'chooseLabel', 'declineLabel', 'declinedLabel', 'errorsLabel', 'fieldGrid', 'heading', 'integerLabel', 'maxLengthLabel', 'message', 'minLengthLabel', 'resetLabel', 'schema', 'showActions', 'submitLabel', 'submittedLabel', 'value'],
   methods: ['validate', 'getFormData']
 })
 @Component({
@@ -1049,7 +1049,7 @@ export declare interface KiFileUpload extends Components.KiFileUpload {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['cancelLabel', 'cancelledLabel', 'chooseLabel', 'declineLabel', 'declinedLabel', 'errorsLabel', 'fieldGrid', 'heading', 'integerLabel', 'message', 'resetLabel', 'schema', 'showActions', 'submitLabel', 'submittedLabel', 'value'],
+  inputs: ['cancelLabel', 'cancelledLabel', 'chooseLabel', 'declineLabel', 'declinedLabel', 'errorsLabel', 'fieldGrid', 'heading', 'integerLabel', 'maxLengthLabel', 'message', 'minLengthLabel', 'resetLabel', 'schema', 'showActions', 'submitLabel', 'submittedLabel', 'value'],
 })
 export class KiForm {
   protected el: HTMLKiFormElement;
@@ -2745,14 +2745,14 @@ export declare interface KiVideo extends Components.KiVideo {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiWizard,
-  inputs: ['backLabel', 'chooseLabel', 'countLabel', 'current', 'currentLabel', 'doneLabel', 'errorLabel', 'finishLabel', 'integerLabel', 'label', 'linear', 'nextLabel', 'statusLabel', 'steps', 'upcomingLabel']
+  inputs: ['backLabel', 'chooseLabel', 'countLabel', 'current', 'currentLabel', 'doneLabel', 'errorLabel', 'finishLabel', 'integerLabel', 'label', 'linear', 'maxLengthLabel', 'minLengthLabel', 'nextLabel', 'statusLabel', 'steps', 'upcomingLabel']
 })
 @Component({
   selector: 'ki-wizard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['backLabel', 'chooseLabel', 'countLabel', 'current', 'currentLabel', 'doneLabel', 'errorLabel', 'finishLabel', 'integerLabel', 'label', 'linear', 'nextLabel', 'statusLabel', 'steps', 'upcomingLabel'],
+  inputs: ['backLabel', 'chooseLabel', 'countLabel', 'current', 'currentLabel', 'doneLabel', 'errorLabel', 'finishLabel', 'integerLabel', 'label', 'linear', 'maxLengthLabel', 'minLengthLabel', 'nextLabel', 'statusLabel', 'steps', 'upcomingLabel'],
 })
 export class KiWizard {
   protected el: HTMLKiWizardElement;
@@ -2770,7 +2770,7 @@ export declare interface KiWizard extends Components.KiWizard {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiWizardStep,
-  inputs: ['active', 'chooseLabel', 'description', 'integerLabel', 'label', 'schema', 'stepId'],
+  inputs: ['active', 'chooseLabel', 'description', 'integerLabel', 'label', 'maxLengthLabel', 'minLengthLabel', 'schema', 'stepId'],
   methods: ['validate', 'focusStep', 'getFormData']
 })
 @Component({
@@ -2778,7 +2778,7 @@ export declare interface KiWizard extends Components.KiWizard {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['active', 'chooseLabel', 'description', 'integerLabel', { name: 'label', required: true }, 'schema', 'stepId'],
+  inputs: ['active', 'chooseLabel', 'description', 'integerLabel', { name: 'label', required: true }, 'maxLengthLabel', 'minLengthLabel', 'schema', 'stepId'],
 })
 export class KiWizardStep {
   protected el: HTMLKiWizardStepElement;

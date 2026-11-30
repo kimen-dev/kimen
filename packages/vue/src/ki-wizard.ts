@@ -25,6 +25,8 @@ export const KiWizard: StencilVueComponent<JSX.KiWizard> = /*@__PURE__*/ defineC
   'errorLabel',
   'chooseLabel',
   'integerLabel',
+  'minLengthLabel',
+  'maxLengthLabel',
   'ki-step-change',
   'ki-finish'
 ], [

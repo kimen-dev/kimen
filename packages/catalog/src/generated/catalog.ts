@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.9.0";
   readonly components: {
@@ -1146,7 +1146,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Collect a one-time code of four to eight characters for sign-in or verification.";
     };
     readonly "ki-color-picker": {
-      readonly description: "A colour field with a palette, a two-dimensional area, and a hue slider.";
+      readonly description: "A colour field with a palette, a two-dimensional area, and three sliders.";
       readonly activationEvent: "ki-change";
       readonly events: {
         readonly "ki-change": "A user committed a new colour.";
@@ -1154,13 +1154,18 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly "area-label": {
           readonly type: "string";
-          readonly description: "Accessible name of the colour area.";
+          readonly description: "Accessible group name for the saturation and brightness sliders.";
           readonly default: "Saturation and brightness";
         };
         readonly "area-value-label": {
           readonly type: "string";
-          readonly description: "Accessible value template for the area.";
+          readonly description: "Accessible description template for the saturation and brightness group.";
           readonly default: "Saturation {saturation}%, brightness {brightness}%";
+        };
+        readonly "brightness-label": {
+          readonly type: "string";
+          readonly description: "Visible and accessible label of the brightness slider.";
+          readonly default: "Brightness";
         };
         readonly "choose-label": {
           readonly type: "string";
@@ -1217,6 +1222,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Message for a required colour left empty.";
           readonly default: "Choose a colour.";
+        };
+        readonly "saturation-label": {
+          readonly type: "string";
+          readonly description: "Visible and accessible label of the saturation slider.";
+          readonly default: "Saturation";
         };
         readonly swatches: {
           readonly type: "string";
@@ -2213,9 +2223,19 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Error shown when a schema integer contains a fraction.";
           readonly default: "Enter a whole number.";
         };
+        readonly "max-length-label": {
+          readonly type: "string";
+          readonly description: "Error for a schema answer longer than the {limit} character maximum.";
+          readonly default: "Enter no more than {limit} characters.";
+        };
         readonly message: {
           readonly type: "string";
           readonly description: "Supporting text above the fields.";
+        };
+        readonly "min-length-label": {
+          readonly type: "string";
+          readonly description: "Error for a schema answer shorter than the {limit} character minimum.";
+          readonly default: "Enter at least {limit} characters.";
         };
         readonly "reset-label": {
           readonly type: "string";
@@ -5609,6 +5629,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Require a valid current step before moving forward.";
           readonly default: true;
         };
+        readonly "max-length-label": {
+          readonly type: "string";
+          readonly description: "Error for a schema answer longer than the {limit} character maximum.";
+          readonly default: "Enter no more than {limit} characters.";
+        };
+        readonly "min-length-label": {
+          readonly type: "string";
+          readonly description: "Error for a schema answer shorter than the {limit} character minimum.";
+          readonly default: "Enter at least {limit} characters.";
+        };
         readonly "next-label": {
           readonly type: "string";
           readonly description: "Text for the next action.";
@@ -5658,6 +5688,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Step label and region heading.";
           readonly required: true;
+        };
+        readonly "max-length-label": {
+          readonly type: "string";
+          readonly description: "Error for a schema answer longer than the {limit} character maximum.";
+          readonly default: "Enter no more than {limit} characters.";
+        };
+        readonly "min-length-label": {
+          readonly type: "string";
+          readonly description: "Error for a schema answer shorter than the {limit} character minimum.";
+          readonly default: "Enter at least {limit} characters.";
         };
         readonly "step-id": {
           readonly type: "string";
@@ -5766,5 +5806,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };
