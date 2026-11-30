@@ -1720,7 +1720,7 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 A generated link sits inside the heading you supply, such as an `h3`. A direct
 anchor supplies its own semantics. To expose a level-three heading with an
 authored link, put the heading inside the anchor so the anchor stays a direct
-child of the card.
+child of the card. Load `@kimen/tokens/css/base` so the heading inherits the card title styles.
 
 ```html
 <ki-card>

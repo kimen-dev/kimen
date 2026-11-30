@@ -11,6 +11,7 @@ import { commands, page, server, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from './axe';
 import {
   installKimen,
+  loadOwnTheme,
   mount,
   resetRoot,
   SCHEMES,
@@ -446,6 +447,36 @@ it('S10 selects authored card body text and follows the link once on a plain cli
   } finally {
     document.getSelection()?.removeAllRanges();
     if (location.href !== startUrl) history.replaceState(history.state, '', startUrl);
+  }
+});
+
+it('S13 matches the href card height and title typography with a heading in the authored link', async () => {
+  const removeBase = loadOwnTheme(baseCss);
+  try {
+    const authored = await mount(`
+      <ki-card>
+        <a slot="header" href="#projects"><h3>Projects</h3></a>
+        <p>See recent work.</p>
+      </ki-card>`);
+    const generated = await mount(`
+      <ki-card href="#projects">
+        <h3 slot="header">Projects</h3>
+        <p>See recent work.</p>
+      </ki-card>`);
+    const heading = authored.querySelector('a > h3');
+    const generatedTitle = partIn(generated, 'ki-card', 'trigger');
+    if (!heading) throw new Error('Authored card heading did not render');
+    const font = (element: Element) => {
+      const style = getComputedStyle(element);
+      return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight];
+    };
+    expect(font(heading)).toEqual(font(generatedTitle));
+    expect(partIn(authored, 'ki-card', 'card').getBoundingClientRect().height).toBeCloseTo(
+      partIn(generated, 'ki-card', 'card').getBoundingClientRect().height,
+      1,
+    );
+  } finally {
+    removeBase();
   }
 });
 

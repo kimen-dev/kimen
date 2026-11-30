@@ -442,6 +442,25 @@ test('the page contract permits the confirmation details grid as scoped layout',
   );
 });
 
+test('the page contract permits font inheritance for headings in the authored card link', () => {
+  const heading = ':where(ki-card > a[slot="header"]) :where(h1, h2, h3, h4, h5, h6)';
+  assert.deepEqual(
+    buildPageContract(`${pageContract}${heading} { font: inherit; }`)['./css/base'],
+    {
+      pageContract: true,
+      target: './dist/css/base.css',
+    },
+  );
+  assert.throws(
+    () => buildPageContract(`${pageContract}${heading} { font: 2rem serif; }`),
+    /declares the hardcoded value font: 2rem serif/u,
+  );
+  assert.throws(
+    () => buildPageContract(`${pageContract}:where(h3) { font: inherit; }`),
+    /declares the hardcoded value font: inherit/u,
+  );
+});
+
 // Modes (specs 043/044): each mode is a media-query block and a declaration
 // rule with the same declarations, after the token rule, in contract order.
 // Every declaration is important and re-points a token to its mode value, a

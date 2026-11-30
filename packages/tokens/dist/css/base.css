@@ -4,8 +4,13 @@
   font-family: var(--ki-typography-family-body);
 }
 
-:where(ki-segment, ki-radio, ki-checkbox, ki-option, ki-menu-item, ki-list-item, ki-tab, ki-tree-item, ki-step, ki-timeline-item, ki-breadcrumb-item, ki-sidebar-item, ki-mobile-nav-item):where(:not(:defined)) {
+:where(ki-segment, ki-radio, ki-checkbox, ki-option, ki-menu-item, ki-list-item, ki-tab, ki-tree-item, ki-step, ki-timeline-item, ki-sidebar-item, ki-mobile-nav-item):where(:not(:defined)) {
   display: block;
+}
+
+:where(ki-card > a[slot="header"]) :where(h1, h2, h3, h4, h5, h6) {
+  margin: var(--ki-layout-spacing-zero);
+  font: inherit;
 }
 
 :where(ki-confirmation > dl:has(> dt)) {

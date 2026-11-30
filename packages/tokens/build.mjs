@@ -357,6 +357,11 @@ const pageContractCss = `:root {
   margin-inline-start: var(--ki-link-icon-gap);
 }
 
+:where(ki-card > a[slot="header"]) :where(h1, h2, h3, h4, h5, h6) {
+  margin: var(--ki-layout-spacing-zero);
+  font: inherit;
+}
+
 :where(ki-confirmation > dl:has(> dt)) {
   display: grid;
   grid-template-columns: fit-content(50%) minmax(0, 1fr);

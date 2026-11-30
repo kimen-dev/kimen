@@ -834,7 +834,8 @@ function isPreRegistrationLayout(rule, property, value) {
  * The exemption is narrow and fails closed in both directions: declaring any
  * `--ki-*` custom property here would smuggle a token past the surface gate,
  * and declaring a literal visual value would bypass Art. VI. Both are rejected.
- * Only the scoped pre-registration and confirmation grid layouts use literals.
+ * The scoped pre-registration and confirmation grids use layout keywords.
+ * An authored card heading inherits the tokenized title font from its link.
  * The default theme stylesheet owns `color-scheme`. A
  * `:root { color-scheme }` loaded after it would tie with
  * `[data-ki-color-scheme]` on the root and win by order, silently undoing a
@@ -855,6 +856,12 @@ function onePageContract({ subpath, target, css }) {
         rule.selector === ':where(ki-confirmation>dl:has(>dt))' &&
         ((property === 'display' && value === 'grid') ||
           (property === 'grid-template-columns' && value === 'fit-content(50%) minmax(0, 1fr)'))
+      )
+        continue;
+      if (
+        rule.selector === ":where(ki-card>a[slot='header']):where(h1,h2,h3,h4,h5,h6)" &&
+        property === 'font' &&
+        value === 'inherit'
       )
         continue;
       const references = [...value.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)/gu)].map(

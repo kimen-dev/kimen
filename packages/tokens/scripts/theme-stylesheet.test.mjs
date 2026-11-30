@@ -87,6 +87,17 @@ test('the page stylesheet sizes and spaces an icon inside an authored ki-link an
   assert.match(icon, /margin-inline-start: var\(--ki-link-icon-gap\)/u);
 });
 
+test('the page stylesheet passes the authored card title font to its heading', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const heading = css.match(
+    /:where\(ki-card > a\[slot="header"\]\) :where\(h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6\)\s*\{([^}]+)\}/u,
+  )?.[1];
+  assert.ok(heading, 'The page contract styles headings inside authored card links');
+  assert.match(heading, /margin: var\(--ki-layout-spacing-zero\);/u);
+  assert.match(heading, /font: inherit;/u);
+});
+
 /** A composition as the emitter sees it: name -> emitted expression + resolved value. */
 const composition = (entries) =>
   new Map(
