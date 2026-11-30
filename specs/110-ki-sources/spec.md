@@ -20,11 +20,13 @@ title, domain, and optional snippet.
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1–S6, S15, S16, S17, S22, S26 | Citation order, disclosure, previews, URL policy, streaming and isolated lists. |
+| Core behavior | S1–S6, S15, S16, S17, S22, S26, S27 | Citation order, disclosure, previews, URL policy, streaming and isolated lists. |
 | Keyboard path | S7, S8, S23 | Focus opens the preview, Escape dismisses it, Enter opens the list and focuses the source. |
 | Assistive-tech outcome | S9, S24 | Link names, ordered list and axe. |
 | Form participation | N/A | The elements display and navigate references. They have no value to submit, validate or reset. |
 | Theming | S10–S14, S18–S21, S25 | Semantic overrides, RTL, forced colors, reduced motion, touch density and the onmars and Material 3 summary states. |
+
+**Z6 bug-fix amendment (S27).** Two quick summary activations keep the source list closed after the second activation.
 
 ## Interpretations
 
@@ -263,4 +265,11 @@ Feature: Sources
     Given an expanded source list with a direct link named "Study" in a source
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # Family: core behavior
+  # S27
+  Scenario: Two quick activations leave the source list closed
+    Given a closed source list
+    When the reader activates its summary twice in quick succession
+    Then the source list stays closed after the second activation
 ```

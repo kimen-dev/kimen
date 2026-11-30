@@ -186,3 +186,10 @@ Feature: Sources
     Given an expanded source list with a direct link named "Study" in a source
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # Family: core behavior
+  # S27
+  Scenario: Two quick activations leave the source list closed
+    Given a closed source list
+    When the reader activates its summary twice in quick succession
+    Then the source list stays closed after the second activation

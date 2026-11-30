@@ -7,6 +7,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-reasoning.js';
 import { expectAccessible, parkPointer } from './axe';
 import { textRatio } from './modes';
+import { settleFrames } from './visual/fixtures';
 
 type ReasoningElement = HTMLElement & {
   duration?: number;
@@ -228,10 +229,10 @@ it('S8 applies the supplied summary ink, surface and step rule colors', async ()
 });
 
 it('S9 stops the thinking shimmer under reduced motion and keeps text readable', async () => {
+  const { summary } = await mount('<ki-reasoning></ki-reasoning>');
+  const label = thinkingLabel(summary);
+  const animations = () => label.getAnimations({ subtree: true });
   try {
-    const { summary } = await mount('<ki-reasoning></ki-reasoning>');
-    const label = thinkingLabel(summary);
-    const animations = () => label.getAnimations({ subtree: true });
     await browser.emulateReducedMotion('no-preference');
     await expect.poll(() => animations().length).toBeGreaterThan(0);
 
@@ -254,8 +255,10 @@ it('S9 stops the thinking shimmer under reduced motion and keeps text readable',
 });
 
 it('S10 preserves readable summary text and the rule in forced colors', async ({ skip }) => {
-  await browser.emulateForcedColors('active');
+  const { summary, body } = await mount(`<ki-reasoning open>${stepList}</ki-reasoning>`);
+  await expect.element(page.getByText('Thinking…')).toBeVisible();
   try {
+    await browser.emulateForcedColors('active');
     fixture.style.backgroundColor = 'rgb(1, 2, 3)';
     const usesForcedPalette = () =>
       matchMedia('(forced-colors: active)').matches &&
@@ -267,7 +270,6 @@ it('S10 preserves readable summary text and the rule in forced colors', async ({
     }
 
     fixture.style.color = 'CanvasText';
-    const { summary, body } = await mount(`<ki-reasoning open>${stepList}</ki-reasoning>`);
     const label = thinkingLabel(summary);
     const paletteInk = getComputedStyle(fixture).color;
     await expect.element(page.getByText('Thinking…')).toBeVisible();
@@ -295,4 +297,29 @@ it('S13 double-clicking the reasoning summary leaves it closed without selecting
   expect(panel.open).toBe(false);
   await expect.poll(() => host.open).toBe(false);
   expectNoTextSelection(host);
+});
+
+it('S14 keeps the reasoning disclosure closed after a second activation before render', async () => {
+  const { host, panel, summary } = await mount(`<ki-reasoning>${stepList}</ki-reasoning>`);
+  await settleFrames(3);
+
+  const beforeRender = new Promise<boolean>((resolve) => {
+    // Capture the first native toggle so our frame runs before Stencil's update.
+    panel.addEventListener(
+      'toggle',
+      () => {
+        requestAnimationFrame(() => {
+          const pending = host.open && !host.hasAttribute('open');
+          summary.click();
+          resolve(pending);
+        });
+      },
+      { capture: true, once: true },
+    );
+  });
+  summary.click();
+  expect(await beforeRender).toBe(true);
+  await settleFrames(3);
+  expect(panel.open).toBe(false);
+  expect(host.open).toBe(false);
 });

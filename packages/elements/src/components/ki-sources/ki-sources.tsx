@@ -47,6 +47,7 @@ export class KiSources {
 
   @State() private sources: NumberedSource[] = [];
 
+  private disclosure?: HTMLDetailsElement;
   private disconnect: (() => void) | undefined;
   private readonly assignedSlots = new Map<HTMLElement, string>();
 
@@ -86,7 +87,7 @@ export class KiSources {
   };
 
   private reveal = (id: string): boolean => {
-    const disclosure = this.host.shadowRoot?.querySelector('details');
+    const disclosure = this.disclosure;
     const target =
       this.sources.find((source) => source.id === id)?.authored?.anchor ??
       disclosure?.querySelector<HTMLAnchorElement>(`[data-source-id="${CSS.escape(id)}"]`);
@@ -102,14 +103,21 @@ export class KiSources {
   // next render has not run. User toggles still flow from details to the host.
   @Watch('open')
   protected syncDisclosure(open: boolean): void {
-    const disclosure = this.host.shadowRoot?.querySelector('details');
+    const disclosure = this.disclosure;
     if (disclosure && disclosure.open !== open) disclosure.open = open;
   }
 
-  private onToggle = (event: Event): void => {
-    if (event.currentTarget instanceof HTMLDetailsElement) {
-      this.open = event.currentTarget.open;
+  // Only a new element takes the property; a later render never rewrites a
+  // native toggle with a stale value.
+  private adoptDisclosure = (details?: HTMLElement): void => {
+    if (details instanceof HTMLDetailsElement && details !== this.disclosure) {
+      this.disclosure = details;
+      details.open = this.open;
     }
+  };
+
+  private onToggle = (): void => {
+    if (this.disclosure) this.open = this.disclosure.open;
   };
 
   private renderSource(source: NumberedSource) {
@@ -164,8 +172,8 @@ export class KiSources {
         key="disclosure"
         part="disclosure"
         hidden={count === 0}
-        open={this.open}
         onToggle={this.onToggle}
+        ref={this.adoptDisclosure}
       >
         <summary part="summary" tabIndex={0}>
           {summary}
