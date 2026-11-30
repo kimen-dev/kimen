@@ -259,11 +259,11 @@ const PROFILE_TOKEN_SHARED_DELTAS = {
 // server raw allowance also covers the base's measured 2,622 B overage.
 // Stock form and data documents omit block expanders and their glyphs.
 const PAGE_PATTERN_SHARED_DELTAS = {
-  mcpApps: { raw: 23_347, gzip: 6_748, brotli: 5_521 },
-  mcpAppsData: { raw: 9_033, gzip: 2_244, brotli: 1_776 },
-  mcpAppsForm: { raw: 9_033, gzip: 2_234, brotli: 1_739 },
-  mcpServer: { raw: 59_024, gzip: 15_885, brotli: 12_085 },
-  genuiHost: { raw: 22_740, gzip: 6_638, brotli: 5_649 },
+  mcpApps: { raw: 28_237, gzip: 8_383, brotli: 6_946 },
+  mcpAppsData: { raw: 4_206, gzip: 1_097, brotli: 948 },
+  mcpAppsForm: { raw: 4_366, gzip: 944, brotli: 1_037 },
+  mcpServer: { raw: 68_864, gzip: 18_265, brotli: 14_331 },
+  genuiHost: { raw: 27_853, gzip: 8_289, brotli: 7_169 },
 };
 
 export function deriveBundleSizeBudgets(components) {
