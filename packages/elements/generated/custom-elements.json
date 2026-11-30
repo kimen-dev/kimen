@@ -11870,7 +11870,7 @@
               "kind": "method",
               "name": "setGlobalShortcut",
               "privacy": "public",
-              "description": "Enables or disables the document shortcut for trusted application code.",
+              "description": "Enables or disables the document shortcut for trusted application code.\nSet `inEditable` to reserve the chord inside inputs and editable surfaces.",
               "return": {
                 "type": {
                   "text": "Promise<void>"
@@ -11885,9 +11885,18 @@
                   "description": "",
                   "optional": false,
                   "rest": false
+                },
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "{ inEditable?: boolean; }"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
                 }
               ],
-              "signature": "setGlobalShortcut(enabled: boolean) => Promise<void>"
+              "signature": "setGlobalShortcut(enabled: boolean, options: { inEditable?: boolean; }) => Promise<void>"
             }
           ],
           "events": [
@@ -11896,7 +11905,7 @@
               "type": {
                 "text": "CustomEvent<KiCommandDetail>"
               },
-              "description": "Reports the selected command after initiating dismissal."
+              "description": "Reports the selected command after the native modal closes and focus returns."
             }
           ],
           "slots": [
@@ -11944,6 +11953,18 @@
             }
           ],
           "cssProperties": [
+            {
+              "name": "--ki-button-quaternary-neutral-active-bg",
+              "description": "Fill of a pressed quaternary neutral button.",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-hover-bg",
+              "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+            },
             {
               "name": "--ki-button-xs-height",
               "description": "dimension used by the button component for xs height.",
@@ -12006,6 +12027,11 @@
               "default": "var(--ki-size-target-min)"
             },
             {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
               "name": "--ki-focus-ring-color",
               "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
               "default": "light-dark(#bb4e2a,#c5735a)",
@@ -12020,6 +12046,23 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-input-font-size",
+              "description": "dimension used by the input component for font size.",
+              "default": "var(--ki-typography-size-body-1)"
+            },
+            {
+              "name": "--ki-input-font-size-touch",
+              "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+              "default": "var(--ki-space-3xl)",
+              "material3Default": "var(--ki-typography-size-body-2)"
+            },
+            {
+              "name": "--ki-input-rest-bg",
+              "description": "Resting field fill. It separates the input area from the page.",
+              "default": "var(--ki-surface-special-light-s0-dark-s1)",
+              "material3Default": "var(--ki-surface-s1)"
             },
             {
               "name": "--ki-layout-spacing-3xl",
@@ -12062,27 +12105,31 @@
               "default": "var(--ki-menu-layout-row-min)"
             },
             {
+              "name": "--ki-menu-item-hover-bg",
+              "description": "Background behind hovered or keyboard-focused actions.",
+              "default": "var(--ki-surface-s3)"
+            },
+            {
               "name": "--ki-menu-item-radius",
               "description": "Action row corner radius.",
               "default": "var(--ki-menu-layout-row-radius)"
             },
             {
-              "name": "--ki-search-input-size",
-              "description": "Query font size in the search bar.",
-              "default": "var(--ki-typography-size-body-1)",
-              "material3Default": "var(--ki-typography-size-body-2)"
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
             },
             {
-              "name": "--ki-search-input-touch-size",
-              "description": "Minimum input font size on coarse pointers to avoid focus zoom.",
-              "default": "var(--ki-space-3xl)",
-              "material3Default": "var(--ki-layout-spacing-3xl)"
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
             },
             {
-              "name": "--ki-surface-s2",
-              "description": "semantic color for surface s2.",
-              "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
-              "material3Default": "light-dark(#f3edf7,#211f26)"
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
             },
             {
               "name": "--ki-text-med-em",
@@ -12104,6 +12151,11 @@
               "name": "--ki-typography-size-overline",
               "description": "semantic dimension for typography size overline.",
               "default": "var(--ki-font-size-overline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-bold",
+              "description": "semantic font weight for typography weight body bold.",
+              "default": "var(--ki-font-weight-body-bold)"
             },
             {
               "name": "--ki-typography-weight-body-semibold",
@@ -27411,7 +27463,7 @@
               "default": "'item'",
               "description": "Action role. A checkbox stays open. A radio selects one action within its group.",
               "attribute": "type",
-              "reflects": false
+              "reflects": true
             },
             {
               "kind": "field",
@@ -29744,6 +29796,11 @@
               "default": "var(--ki-size-target-min)"
             },
             {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
               "name": "--ki-focus-ring-color",
               "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
               "default": "light-dark(#bb4e2a,#c5735a)",
@@ -29788,6 +29845,18 @@
               "name": "--ki-list-item-interactive-radius",
               "description": "Corner radius of link and option rows.",
               "default": "var(--ki-radius-component-md)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
             },
             {
               "name": "--ki-motion-scale-pressed",
@@ -31357,7 +31426,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Visibility. Reflects activation and native dismissal."
+              "description": "Visibility. Reflects activation and dismissal."
             },
             {
               "name": "placement",
@@ -31438,7 +31507,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Visibility. Reflects activation and native dismissal.",
+              "description": "Visibility. Reflects activation and dismissal.",
               "attribute": "open",
               "reflects": true
             },
@@ -49075,6 +49144,11 @@
               "material3Default": "var(--ki-radius-round)"
             },
             {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
               "name": "--ki-focus-ring-color",
               "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
               "default": "light-dark(#bb4e2a,#c5735a)",
@@ -50191,7 +50265,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Additional ki-menu-item actions placed before Sign out."
+              "description": "Direct plain ki-menu-item actions (type omitted or item) placed before Sign out."
             }
           ],
           "cssParts": [
@@ -50226,9 +50300,21 @@
           ],
           "cssProperties": [
             {
-              "name": "--ki-avatar-radius",
-              "description": "Corner radius for the avatar shape. The default makes it circular.",
-              "default": "var(--ki-radius-round)"
+              "name": "--ki-button-quaternary-neutral-active-bg",
+              "description": "Fill of a pressed quaternary neutral button.",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-sm-height",
+              "description": "dimension used by the button component for sm height.",
+              "default": "var(--ki-space-10xl)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
             },
             {
               "name": "--ki-button-xs-height",
@@ -50283,16 +50369,6 @@
               "default": "var(--ki-space-xs)"
             },
             {
-              "name": "--ki-list-item-selected-bg",
-              "description": "Background of a selected list option.",
-              "default": "var(--ki-surface-primary-low-em)"
-            },
-            {
-              "name": "--ki-list-item-selected-fg",
-              "description": "Text and indicator on a selected list option.",
-              "default": "var(--ki-text-primary-on-primary-light)"
-            },
-            {
               "name": "--ki-menu-border",
               "description": "Popup edge and the filter divider.",
               "default": "var(--ki-outline-low-em)"
@@ -50328,6 +50404,18 @@
               "default": "var(--ki-elevation-e3)"
             },
             {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
               "name": "--ki-motion-scale-pressed",
               "description": "Scale of a held action.",
               "default": "var(--ki-scale-pressed)"
@@ -50338,10 +50426,22 @@
               "default": "var(--ki-anchored-surface-gap)"
             },
             {
-              "name": "--ki-surface-s3",
-              "description": "semantic color for surface s3.",
-              "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
-              "material3Default": "light-dark(#ece6f0,#2b2930)"
+              "name": "--ki-radio-selected-hover-bg",
+              "description": "Fill of a selected radio on hover. Keep the state distinct from rest in both schemes.",
+              "default": "var(--ki-surface-primary-med-em-hover)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-radio-selected-rest-bg",
+              "description": "Resting fill of a selected radio. Uses brand color behind the contrasting dot.",
+              "default": "var(--ki-surface-primary-med-em)",
+              "material3Default": "var(--ki-surface-s0)"
+            },
+            {
+              "name": "--ki-radio-selected-rest-fg",
+              "description": "Color of the 8px selected dot.",
+              "default": "var(--ki-text-primary-on-primary)",
+              "material3Default": "var(--ki-surface-primary-high-em)"
             },
             {
               "name": "--ki-text-med-em",

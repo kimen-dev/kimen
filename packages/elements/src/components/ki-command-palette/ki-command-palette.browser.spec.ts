@@ -6,6 +6,8 @@ import { expectAccessible } from '../../../browser-tests/axe';
 import { contrast, parseColor, surfaceOf } from '../../../browser-tests/modes';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-command-palette.js';
 import { defineCustomElement as define1 } from '../../../dist/components/ki-command.js';
+import { defineCustomElement as defineMenu } from '../../../dist/components/ki-menu.js';
+import { defineCustomElement as defineMenuItem } from '../../../dist/components/ki-menu-item.js';
 
 import type { KiCommandDetail } from './ki-command-palette';
 
@@ -18,6 +20,8 @@ const media = commands as unknown as {
 beforeAll(() => {
   define0();
   define1();
+  defineMenu();
+  defineMenuItem();
   styles.textContent = tokensCss;
   document.head.append(styles);
   document.body.append(fixture);
@@ -232,4 +236,22 @@ it.each(['light', 'dark'])('draws a persistent active outline in %s', async (sch
   } finally {
     await media.emulateReducedMotion(null);
   }
+});
+
+it('returns to the connected menu trigger when the focused row disappears under the palette', async () => {
+  const palette = mount();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    `<button id="actions" type="button">Actions</button>
+    <ki-menu anchor="actions"><ki-menu-item value="edit">Edit</ki-menu-item></ki-menu>`,
+  );
+  const trigger = page.getByRole('button', { name: 'Actions' });
+  await trigger.click();
+  const row = page.getByRole('menuitem', { name: 'Edit' });
+  await expect.element(row).toHaveFocus();
+  palette.open = true;
+  await expect.element(combobox()).toHaveFocus();
+  fixture.querySelector('ki-menu-item')?.remove();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect.element(trigger).toHaveFocus();
 });

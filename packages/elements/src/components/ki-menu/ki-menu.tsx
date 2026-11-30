@@ -12,7 +12,11 @@ import {
   Watch,
 } from '@stencil/core';
 
-import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
+import {
+  resolveOverlayAnchor,
+  setOverlayOpen,
+  watchOverlayDismissal,
+} from '../../utils/anchored-overlay';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
@@ -92,7 +96,7 @@ export class KiMenu {
   private triggerEvents?: AbortController;
   private anchorObserver?: MutationObserver;
   private itemObserver: MutationObserver | undefined;
-  private overlay = new AnchoredOverlay();
+  private stopDismissal: (() => void) | undefined;
   private popupEvents: AbortController | undefined;
   private resize: ResizeObserver | undefined;
   private restoreTrigger: (() => void) | undefined;
@@ -294,13 +298,14 @@ export class KiMenu {
     });
     this.shown = true;
     this.refreshItems();
-    this.overlay.show(this.panel, this.trigger, {
+    this.stopDismissal = watchOverlayDismissal(this.panel, this.trigger, {
       outsidePointer: true,
       escape: 'bubble',
       onDismiss: (reason) => {
         this.close(reason === 'escape');
       },
     });
+    setOverlayOpen(this.panel, true);
     this.position();
 
     this.popupEvents = new AbortController();
@@ -349,7 +354,9 @@ export class KiMenu {
   private hide(): void {
     if (!this.shown) return;
     this.shown = false;
-    this.overlay.hide();
+    this.stopDismissal?.();
+    this.stopDismissal = undefined;
+    setOverlayOpen(this.panel, false);
     this.popupEvents?.abort();
     this.resize?.disconnect();
     this.itemObserver?.disconnect();

@@ -87,7 +87,7 @@ it('S2: filters unread items with the keyboard', async () => {
 it('S3: announces the new read state', async () => {
   const center = mount();
   center.addEventListener('ki-select', (event: CustomEvent<KiNotificationSelectDetail>) => {
-    center.items = center.items?.map((item) =>
+    center.items = (center.items ?? []).map((item) =>
       event.detail.readIds?.includes(item.id) ? { ...item, read: true } : item,
     );
   });

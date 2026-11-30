@@ -4,7 +4,7 @@ import '../../../icons/monitor.js';
 import '../../../icons/moon.js';
 import '../../../icons/sun.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
-import { AnchoredOverlay } from '../../utils/anchored-overlay';
+import { AnchoredOverlay, watchOverlayDismissal } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import {
@@ -122,6 +122,7 @@ export class KiUserMenu {
     }),
     outsidePointer: true as const,
     escape: 'bubble' as const,
+    watchDismissal: watchOverlayDismissal,
     onDismiss: (reason: string) => {
       if (reason === 'escape') this.overlay.hide(true);
       this.open = false;

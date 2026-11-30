@@ -123,10 +123,26 @@
       }
     },
     "cssProperties": {
-      "--ki-avatar-radius": {
+      "--ki-button-quaternary-neutral-active-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corner radius for the avatar shape. The default makes it circular.",
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -211,22 +227,6 @@
         "required": false,
         "type": null
       },
-      "--ki-list-item-selected-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Background of a selected list option.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-list-item-selected-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Text and indicator on a selected list option.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-menu-border": {
         "default": null,
         "deprecatedSince": null,
@@ -283,6 +283,22 @@
         "required": false,
         "type": null
       },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-motion-scale-pressed": {
         "default": null,
         "deprecatedSince": null,
@@ -299,10 +315,26 @@
         "required": false,
         "type": null
       },
-      "--ki-surface-s3": {
+      "--ki-radio-selected-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "semantic color for surface s3.",
+        "description": "Fill of a selected radio on hover. Keep the state distinct from rest in both schemes.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-radio-selected-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of a selected radio. Uses brand color behind the contrasting dot.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-radio-selected-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Color of the 8px selected dot.",
         "replacement": null,
         "required": false,
         "type": null
@@ -560,7 +592,7 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Additional ki-menu-item actions placed before Sign out.",
+        "description": "Direct plain ki-menu-item actions (type omitted or item) placed before Sign out.",
         "replacement": null,
         "required": false,
         "type": null

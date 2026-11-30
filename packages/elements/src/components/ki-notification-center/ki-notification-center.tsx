@@ -3,7 +3,11 @@ import '../../../icons/bot.js';
 import '../../../icons/check-check.js';
 import '../../../icons/settings.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
-import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
+import {
+  AnchoredOverlay,
+  resolveOverlayAnchor,
+  watchOverlayDismissal,
+} from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import {
   endKeyboardPress,
@@ -145,6 +149,7 @@ export class KiNotificationCenter {
   private overlayOptions = {
     outsidePointer: true as const,
     escape: 'bubble' as const,
+    watchDismissal: watchOverlayDismissal,
     position: anchoredOverlayPosition({
       placement: 'bottom-end',
       offset: (popup) => Number.parseFloat(getComputedStyle(popup).scrollMarginBlock) || 0,
@@ -434,7 +439,10 @@ export class KiNotificationCenter {
             onClick={this.toggle}
             ref={(element) => {
               this.bell = element;
-              if (element && this.open) this.syncOpen();
+              if (element && this.open)
+                queueMicrotask(() => {
+                  this.syncOpen();
+                });
             }}
           >
             <ki-icon name="bell" />

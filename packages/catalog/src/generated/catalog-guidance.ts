@@ -463,7 +463,7 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-command-palette": {
     "description": "A modal keyboard entry point to application commands.",
     "events": {
-      "ki-command": "Reports the selected command after initiating dismissal."
+      "ki-command": "Reports the selected command after the native modal closes and focus returns."
     },
     "props": {
       "close-label": "Accessible name of the close button and legend label.",
@@ -1280,7 +1280,7 @@ export const catalogGuidance: CatalogGuidance = {
       "for": "ID of the button in the same document or shadow tree.",
       "kind": "Use dialog for controls or toggletip for supplemental information. Rich toggletips can contain actions.",
       "label": "Accessible name of a dialog popover.",
-      "open": "Visibility. Reflects activation and native dismissal.",
+      "open": "Visibility. Reflects activation and dismissal.",
       "placement": "Preferred side and logical alignment. Flips when room is limited."
     },
     "slots": {
@@ -2201,7 +2201,7 @@ export const catalogGuidance: CatalogGuidance = {
       "workspace": "Workspace name. Omit to hide the workspace switcher action."
     },
     "slots": {
-      "": "Additional ki-menu-item actions placed before Sign out."
+      "": "Direct plain ki-menu-item actions (type omitted or item) placed before Sign out."
     },
     "whenNotToUse": "Object actions or a full settings page.",
     "whenToUse": "Offer a signed-in identity, workspace, scheme choices, and account actions."

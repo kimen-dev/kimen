@@ -107,6 +107,22 @@
       }
     },
     "cssProperties": {
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-xs-height": {
         "default": null,
         "deprecatedSince": null,
@@ -203,6 +219,14 @@
         "required": false,
         "type": null
       },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-color": {
         "default": null,
         "deprecatedSince": null,
@@ -223,6 +247,30 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting field fill. It separates the input area from the page.",
         "replacement": null,
         "required": false,
         "type": null
@@ -291,6 +339,14 @@
         "required": false,
         "type": null
       },
+      "--ki-menu-item-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background behind hovered or keyboard-focused actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-menu-item-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -299,26 +355,26 @@
         "required": false,
         "type": null
       },
-      "--ki-search-input-size": {
+      "--ki-motion-duration-fast": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Query font size in the search bar.",
+        "description": "Fast interaction transition duration.",
         "replacement": null,
         "required": false,
         "type": null
       },
-      "--ki-search-input-touch-size": {
+      "--ki-motion-easing-standard": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Minimum input font size on coarse pointers to avoid focus zoom.",
+        "description": "Standard interaction transition easing curve.",
         "replacement": null,
         "required": false,
         "type": null
       },
-      "--ki-surface-s2": {
+      "--ki-motion-scale-pressed": {
         "default": null,
         "deprecatedSince": null,
-        "description": "semantic color for surface s2.",
+        "description": "Scale of a held action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -355,6 +411,14 @@
         "required": false,
         "type": null
       },
+      "--ki-typography-weight-body-bold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body bold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-weight-body-semibold": {
         "default": null,
         "deprecatedSince": null,
@@ -369,7 +433,7 @@
       "ki-command": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Reports the selected command after initiating dismissal.",
+        "description": "Reports the selected command after the native modal closes and focus returns.",
         "replacement": null,
         "required": false,
         "type": "CustomEvent<KiCommandDetail>"
@@ -379,7 +443,7 @@
       "setGlobalShortcut": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Enables or disables the document shortcut for trusted application code.",
+        "description": "Enables or disables the document shortcut for trusted application code.\nSet `inEditable` to reserve the chord inside inputs and editable surfaces.",
         "parameters": [
           {
             "default": null,
@@ -387,11 +451,18 @@
             "optional": false,
             "rest": false,
             "type": "boolean"
+          },
+          {
+            "default": null,
+            "name": "options",
+            "optional": false,
+            "rest": false,
+            "type": "{ inEditable?: boolean; }"
           }
         ],
         "replacement": null,
         "required": false,
-        "signature": "setGlobalShortcut(enabled: boolean) => Promise<void>",
+        "signature": "setGlobalShortcut(enabled: boolean, options: { inEditable?: boolean; }) => Promise<void>",
         "type": "Promise<void>"
       }
     },

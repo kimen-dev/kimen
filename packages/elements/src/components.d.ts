@@ -1309,9 +1309,9 @@ export namespace Components {
          */
         "searchLabel": string;
         /**
-          * Enables or disables the document shortcut for trusted application code.
+          * Enables or disables the document shortcut for trusted application code. Set `inEditable` to reserve the chord inside inputs and editable surfaces.
          */
-        "setGlobalShortcut": (enabled?: boolean) => Promise<void>;
+        "setGlobalShortcut": (enabled?: boolean, options?: { inEditable?: boolean; }) => Promise<void>;
         /**
           * Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.
           * @default 'Mod+K'
@@ -3250,7 +3250,7 @@ export namespace Components {
          */
         "label": string | undefined;
         /**
-          * Visibility. Reflects activation and native dismissal.
+          * Visibility. Reflects activation and dismissal.
           * @default false
          */
         "open": boolean;
@@ -9211,7 +9211,7 @@ declare namespace LocalJSX {
          */
         "moveLabel"?: string;
         /**
-          * Reports the selected command after initiating dismissal.
+          * Reports the selected command after the native modal closes and focus returns.
          */
         "onKi-command"?: (event: KiCommandPaletteCustomEvent<KiCommandDetail>) => void;
         /**
@@ -11300,7 +11300,7 @@ declare namespace LocalJSX {
          */
         "onKi-open"?: (event: KiPopoverCustomEvent<void>) => void;
         /**
-          * Visibility. Reflects activation and native dismissal.
+          * Visibility. Reflects activation and dismissal.
           * @default false
          */
         "open"?: boolean;

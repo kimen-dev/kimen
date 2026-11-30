@@ -14062,7 +14062,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-command-palette\n\nSet `open` from an application button or shortcut. Use the `commands` JavaScript property or direct `ki-command` children with unique values. Listen for `ki-command` and route its `detail.id` to an application action.\n\nThe search matches characters in order, even when letters are omitted. Up and Down move the active result, Enter runs it, and Escape returns focus to the invoker. Recent commands appear when the query is empty. Call `setGlobalShortcut()` in JavaScript to opt into the document shortcut. The default `shortcut` is `Mod+K`, which uses Command on Apple platforms and Control elsewhere. Change it with a modifier chord such as `Ctrl+Shift+K`.\n\n```html\n<ki-command-palette open>\n  <ki-command value=\"deploy\" group=\"Actions\" icon-name=\"rocket\" shortcut=\"Mod+D\">Deploy Billing API</ki-command>\n  <ki-command value=\"ask\" group=\"Actions\" shortcut=\"Mod+J\">Ask the agent</ki-command>\n  <ki-command value=\"overview\" group=\"Go to\" icon-name=\"layout-dashboard\">Overview</ki-command>\n  <ki-command value=\"settings\" group=\"Go to\" icon-name=\"settings\" shortcut=\"Mod+,\">Settings</ki-command>\n</ki-command-palette>\n```\n"
+        "examples": "# Using ki-command-palette\n\nSet `open` from an application button or shortcut. Use the `commands` JavaScript property or direct `ki-command` children with unique values. Listen for `ki-command` and route its `detail.id` to an application action.\n\nThe search matches characters in order, even when letters are omitted. Up and Down move the active result, Enter runs it, and Escape returns focus to the invoker. Recent commands appear when the query is empty. Call `setGlobalShortcut()` in JavaScript to opt into the document shortcut. Editable controls keep their shortcuts by default. Trusted apps can call `setGlobalShortcut(true, { inEditable: true })` to reserve the chord there. The command handler runs after the modal closes and focus returns. The default `shortcut` is `Mod+K`, which uses Command on Apple platforms and Control elsewhere. Change it with a modifier chord such as `Ctrl+Shift+K`.\n\n```html\n<ki-command-palette open>\n  <ki-command value=\"deploy\" group=\"Actions\" icon-name=\"rocket\" shortcut=\"Mod+D\">Deploy Billing API</ki-command>\n  <ki-command value=\"ask\" group=\"Actions\" shortcut=\"Mod+J\">Ask the agent</ki-command>\n  <ki-command value=\"overview\" group=\"Go to\" icon-name=\"layout-dashboard\">Overview</ki-command>\n  <ki-command value=\"settings\" group=\"Go to\" icon-name=\"settings\" shortcut=\"Mod+,\">Settings</ki-command>\n</ki-command-palette>\n```\n"
       },
       "props": [
         {
@@ -14483,11 +14483,16 @@
             "docs": ""
           },
           "complexType": {
-            "signature": "(enabled?: boolean) => Promise<void>",
+            "signature": "(enabled?: boolean, options?: { inEditable?: boolean; }) => Promise<void>",
             "parameters": [
               {
                 "name": "enabled",
                 "type": "boolean",
+                "docs": ""
+              },
+              {
+                "name": "options",
+                "type": "{ inEditable?: boolean; }",
                 "docs": ""
               }
             ],
@@ -14499,15 +14504,20 @@
             },
             "return": "Promise<void>"
           },
-          "signature": "setGlobalShortcut(enabled?: boolean) => Promise<void>",
+          "signature": "setGlobalShortcut(enabled?: boolean, options?: { inEditable?: boolean; }) => Promise<void>",
           "parameters": [
             {
               "name": "enabled",
               "type": "boolean",
               "docs": ""
+            },
+            {
+              "name": "options",
+              "type": "{ inEditable?: boolean; }",
+              "docs": ""
             }
           ],
-          "docs": "Enables or disables the document shortcut for trusted application code.",
+          "docs": "Enables or disables the document shortcut for trusted application code.\nSet `inEditable` to reserve the chord inside inputs and editable surfaces.",
           "docsTags": []
         }
       ],
@@ -14529,7 +14539,7 @@
           },
           "cancelable": false,
           "composed": true,
-          "docs": "Reports the selected command after initiating dismissal.",
+          "docs": "Reports the selected command after the native modal closes and focus returns.",
           "docsTags": []
         }
       ],
@@ -14596,6 +14606,18 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-quaternary-neutral-active-bg",
+          "description": "Fill of a pressed quaternary neutral button.",
+          "default": "var(--ki-surface-pressed-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-hover-bg",
+          "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+          "default": "var(--ki-surface-hover-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-button-xs-height",
           "description": "dimension used by the button component for xs height.",
           "default": "var(--ki-space-7xl)"
@@ -14657,6 +14679,11 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
@@ -14671,6 +14698,23 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-input-font-size",
+          "description": "dimension used by the input component for font size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-input-font-size-touch",
+          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "default": "var(--ki-space-3xl)",
+          "material3Default": "var(--ki-typography-size-body-2)"
+        },
+        {
+          "name": "--ki-input-rest-bg",
+          "description": "Resting field fill. It separates the input area from the page.",
+          "default": "var(--ki-surface-special-light-s0-dark-s1)",
+          "material3Default": "var(--ki-surface-s1)"
         },
         {
           "name": "--ki-layout-spacing-3xl",
@@ -14713,27 +14757,31 @@
           "default": "var(--ki-menu-layout-row-min)"
         },
         {
+          "name": "--ki-menu-item-hover-bg",
+          "description": "Background behind hovered or keyboard-focused actions.",
+          "default": "var(--ki-surface-s3)"
+        },
+        {
           "name": "--ki-menu-item-radius",
           "description": "Action row corner radius.",
           "default": "var(--ki-menu-layout-row-radius)"
         },
         {
-          "name": "--ki-search-input-size",
-          "description": "Query font size in the search bar.",
-          "default": "var(--ki-typography-size-body-1)",
-          "material3Default": "var(--ki-typography-size-body-2)"
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
         },
         {
-          "name": "--ki-search-input-touch-size",
-          "description": "Minimum input font size on coarse pointers to avoid focus zoom.",
-          "default": "var(--ki-space-3xl)",
-          "material3Default": "var(--ki-layout-spacing-3xl)"
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
-          "name": "--ki-surface-s2",
-          "description": "semantic color for surface s2.",
-          "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
-          "material3Default": "light-dark(#f3edf7,#211f26)"
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
         },
         {
           "name": "--ki-text-med-em",
@@ -14755,6 +14803,11 @@
           "name": "--ki-typography-size-overline",
           "description": "semantic dimension for typography size overline.",
           "default": "var(--ki-font-size-overline)"
+        },
+        {
+          "name": "--ki-typography-weight-body-bold",
+          "description": "semantic font weight for typography weight body bold.",
+          "default": "var(--ki-font-weight-body-bold)"
         },
         {
           "name": "--ki-typography-weight-body-semibold",
@@ -33570,7 +33623,7 @@
           },
           "mutable": false,
           "attr": "type",
-          "reflectToAttr": false,
+          "reflectToAttr": true,
           "docs": "Action role. A checkbox stays open. A radio selects one action within its group.",
           "docsTags": [
             {
@@ -35923,7 +35976,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-notification-center\n\nUse `items` in JavaScript for notification data with multiple actions, or direct `ki-notification` children for declarative data. An optional `for` points to your own notification button by ID. The built-in bell displays the unread count.\n\nActivate a row to mark it read. Mark all as read announces the number of items changed, including items outside the active filter. The `ki-select` event reports the row or action in `detail.value`, with `detail.id` on item actions and `detail.readIds` on read changes. Persist those changes in the application when supplying a new feed. Escape returns focus to the bell.\n\n```html\n<ki-notification-center open settings-label=\"Notification settings\" view-all-label=\"View all notifications\">\n  <ki-notification value=\"mention\" heading=\"Ana mentioned you\" group=\"Today\" time=\"4 min ago\" actor=\"AG\" mention>Can you check the dark palette?</ki-notification>\n  <ki-notification value=\"deployment\" heading=\"Deploy failed\" group=\"Today\" time=\"18 min ago\" icon-name=\"circle-x\" action-label=\"View logs\">Search index</ki-notification>\n  <ki-notification value=\"report\" heading=\"Weekly report is ready\" group=\"Earlier\" time=\"Yesterday\" read></ki-notification>\n</ki-notification-center>\n```\n"
+        "examples": "# Using ki-notification-center\n\nUse `items` in JavaScript for notification data with multiple actions, or direct `ki-notification` children for declarative data. An optional `for` points to your own notification button by ID. The built-in bell displays the unread count.\n\nActivate a row to mark it read. Mark all as read announces the number of items changed, including items outside the active filter. The `ki-select` event reports the row or action in `detail.value`, with `detail.id` on item actions and `detail.readIds` on read changes. Persist those changes in the application when supplying a new feed. Pending reads follow existing item IDs through feed updates, and every bulk action announces its own count. Escape returns focus to the bell.\n\n```html\n<ki-notification-center open settings-label=\"Notification settings\" view-all-label=\"View all notifications\">\n  <ki-notification value=\"mention\" heading=\"Ana mentioned you\" group=\"Today\" time=\"4 min ago\" actor=\"AG\" mention>Can you check the dark palette?</ki-notification>\n  <ki-notification value=\"deployment\" heading=\"Deploy failed\" group=\"Today\" time=\"18 min ago\" icon-name=\"circle-x\" action-label=\"View logs\">Search index</ki-notification>\n  <ki-notification value=\"report\" heading=\"Weekly report is ready\" group=\"Earlier\" time=\"Yesterday\" read></ki-notification>\n</ki-notification-center>\n```\n"
       },
       "props": [
         {
@@ -36617,6 +36670,11 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
@@ -36661,6 +36719,18 @@
           "name": "--ki-list-item-interactive-radius",
           "description": "Corner radius of link and option rows.",
           "default": "var(--ki-radius-component-md)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
           "name": "--ki-motion-scale-pressed",
@@ -38778,7 +38848,7 @@
           "mutable": true,
           "attr": "open",
           "reflectToAttr": true,
-          "docs": "Visibility. Reflects activation and native dismissal.",
+          "docs": "Visibility. Reflects activation and dismissal.",
           "docsTags": [
             {
               "name": "default",
@@ -60410,7 +60480,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-tour\n\nGive each target an ID in the same document or shadow root. Supply direct `ki-tour-step` children or set the `steps` property in JavaScript. Set `open` from a button when the user is ready. Set `current` to a zero-based index to start at a particular step.\n\nA named non-modal dialog highlights its target, and Back and Next move to available steps. Skip, Finish and Escape end the tour and return focus to the active target when possible. Listen to `ki-step-change` for navigation and `ki-tour-end` to record the outcome.\n\n```html\n<ki-button id=\"new-run\" type=\"button\" size=\"sm\">New run</ki-button>\n<ki-button id=\"import-data\" type=\"button\" size=\"sm\" variant=\"outline\">Import data</ki-button>\n<ki-button id=\"share-data\" type=\"button\" size=\"sm\" variant=\"outline\">Share</ki-button>\n<ki-tour open current=\"1\">\n  <ki-tour-step for=\"new-run\" heading=\"Start a run\">Create a new run.</ki-tour-step>\n  <ki-tour-step for=\"import-data\" heading=\"Bring your own data\">Import a CSV or connect a database.</ki-tour-step>\n  <ki-tour-step for=\"share-data\" heading=\"Share what you learned\">Invite your workspace to view the run.</ki-tour-step>\n</ki-tour>\n```\n"
+        "examples": "# Using ki-tour\n\nGive each target an ID in the same document or shadow root. Supply direct `ki-tour-step` children or set the `steps` property in JavaScript. Set `open` from a button when the user is ready. Set `current` to a zero-based index to start at a particular step.\n\nA named non-modal dialog highlights its target, and Back and Next move to available steps. Skip, Finish and Escape end the tour and return focus to the active target when possible. A tour can run inside an open modal when the tour and its target are both inside it. A tour mounted outside the active modal waits until it closes. Listen to `ki-step-change` for navigation and `ki-tour-end` to record the outcome.\n\n```html\n<ki-button id=\"new-run\" type=\"button\" size=\"sm\">New run</ki-button>\n<ki-button id=\"import-data\" type=\"button\" size=\"sm\" variant=\"outline\">Import data</ki-button>\n<ki-button id=\"share-data\" type=\"button\" size=\"sm\" variant=\"outline\">Share</ki-button>\n<ki-tour open current=\"1\">\n  <ki-tour-step for=\"new-run\" heading=\"Start a run\">Create a new run.</ki-tour-step>\n  <ki-tour-step for=\"import-data\" heading=\"Bring your own data\">Import a CSV or connect a database.</ki-tour-step>\n  <ki-tour-step for=\"share-data\" heading=\"Share what you learned\">Invite your workspace to view the run.</ki-tour-step>\n</ki-tour>\n```\n"
       },
       "props": [
         {
@@ -60809,6 +60879,11 @@
           "description": "Corner radius for sm buttons, linked to the component radius scale.",
           "default": "var(--ki-radius-component-sm)",
           "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -61755,7 +61830,7 @@
         },
         {
           "name": "slot",
-          "text": "- Additional ki-menu-item actions placed before Sign out."
+          "text": "- Direct plain ki-menu-item actions (type omitted or item) placed before Sign out."
         },
         {
           "name": "part",
@@ -61791,7 +61866,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-user-menu\n\nSet `name`, `email` and an optional `workspace`. Use `avatar-src` for an image and `avatar-initials` for its fallback. Signed-in identity is always in the header. Add `ki-menu-item` children for account actions. Sign out is supplied by the component.\n\nSet `theme` to `light`, `dark` or `system` to offer those choices. Arrow keys, Home, End and typing move through actions, Enter selects, and Escape returns focus to the avatar. Read `detail.value` on `ki-select` to apply the selected scheme, switch workspace, run a custom action or sign out.\n\n```html\n<ki-user-menu name=\"Mars\" email=\"mars@example.com\" workspace=\"Acme Studio\" theme=\"system\" open>\n  <ki-menu-item value=\"profile\"><ki-icon slot=\"start\" name=\"user\"></ki-icon>Profile</ki-menu-item>\n  <ki-menu-item value=\"settings\" shortcut=\"Mod+,\"><ki-icon slot=\"start\" name=\"settings\"></ki-icon>Settings</ki-menu-item>\n  <ki-menu-item value=\"help\">Help and docs</ki-menu-item>\n</ki-user-menu>\n```\n"
+        "examples": "# Using ki-user-menu\n\nSet `name`, `email` and an optional `workspace`. Use `avatar-src` for an image and `avatar-initials` for its fallback. Signed-in identity is always in the header. Add `ki-menu-item` children for account actions. Sign out is supplied by the component.\n\nSet `theme` to `light`, `dark` or `system` to offer those choices. Arrow keys, Home, End and typing move through actions, Enter selects, and Escape returns focus to the avatar. Read `detail.value` on `ki-select` to apply the selected scheme, switch workspace, run a custom action or sign out.\n\nSupply additional actions as direct `ki-menu-item` children with no `type` or with `type=\"item\"`.\n\n```html\n<ki-user-menu name=\"Mars\" email=\"mars@example.com\" workspace=\"Acme Studio\" theme=\"system\" open>\n  <ki-menu-item value=\"profile\"><ki-icon slot=\"start\" name=\"user\"></ki-icon>Profile</ki-menu-item>\n  <ki-menu-item value=\"settings\" shortcut=\"Mod+,\"><ki-icon slot=\"start\" name=\"settings\"></ki-icon>Settings</ki-menu-item>\n  <ki-menu-item value=\"help\">Help and docs</ki-menu-item>\n</ki-user-menu>\n```\n"
       },
       "props": [
         {
@@ -62300,7 +62375,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "Additional ki-menu-item actions placed before Sign out."
+          "docs": "Direct plain ki-menu-item actions (type omitted or item) placed before Sign out."
         }
       ],
       "parts": [
@@ -62349,9 +62424,21 @@
       },
       "cssProperties": [
         {
-          "name": "--ki-avatar-radius",
-          "description": "Corner radius for the avatar shape. The default makes it circular.",
-          "default": "var(--ki-radius-round)"
+          "name": "--ki-button-quaternary-neutral-active-bg",
+          "description": "Fill of a pressed quaternary neutral button.",
+          "default": "var(--ki-surface-pressed-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-button-sm-height",
+          "description": "dimension used by the button component for sm height.",
+          "default": "var(--ki-space-10xl)"
+        },
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
         },
         {
           "name": "--ki-button-xs-height",
@@ -62406,16 +62493,6 @@
           "default": "var(--ki-space-xs)"
         },
         {
-          "name": "--ki-list-item-selected-bg",
-          "description": "Background of a selected list option.",
-          "default": "var(--ki-surface-primary-low-em)"
-        },
-        {
-          "name": "--ki-list-item-selected-fg",
-          "description": "Text and indicator on a selected list option.",
-          "default": "var(--ki-text-primary-on-primary-light)"
-        },
-        {
           "name": "--ki-menu-border",
           "description": "Popup edge and the filter divider.",
           "default": "var(--ki-outline-low-em)"
@@ -62451,6 +62528,18 @@
           "default": "var(--ki-elevation-e3)"
         },
         {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
           "name": "--ki-motion-scale-pressed",
           "description": "Scale of a held action.",
           "default": "var(--ki-scale-pressed)"
@@ -62461,10 +62550,22 @@
           "default": "var(--ki-anchored-surface-gap)"
         },
         {
-          "name": "--ki-surface-s3",
-          "description": "semantic color for surface s3.",
-          "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
-          "material3Default": "light-dark(#ece6f0,#2b2930)"
+          "name": "--ki-radio-selected-hover-bg",
+          "description": "Fill of a selected radio on hover. Keep the state distinct from rest in both schemes.",
+          "default": "var(--ki-surface-primary-med-em-hover)",
+          "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-radio-selected-rest-bg",
+          "description": "Resting fill of a selected radio. Uses brand color behind the contrasting dot.",
+          "default": "var(--ki-surface-primary-med-em)",
+          "material3Default": "var(--ki-surface-s0)"
+        },
+        {
+          "name": "--ki-radio-selected-rest-fg",
+          "description": "Color of the 8px selected dot.",
+          "default": "var(--ki-text-primary-on-primary)",
+          "material3Default": "var(--ki-surface-primary-high-em)"
         },
         {
           "name": "--ki-text-med-em",

@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.9.0";
   readonly components: {
@@ -1290,7 +1290,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly description: "A modal keyboard entry point to application commands.";
       readonly activationEvent: "ki-command";
       readonly events: {
-        readonly "ki-command": "Reports the selected command after initiating dismissal.";
+        readonly "ki-command": "Reports the selected command after the native modal closes and focus returns.";
       };
       readonly props: {
         readonly "close-label": {
@@ -3431,7 +3431,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly open: {
           readonly type: "boolean";
-          readonly description: "Visibility. Reflects activation and native dismissal.";
+          readonly description: "Visibility. Reflects activation and dismissal.";
           readonly default: false;
         };
         readonly placement: {
@@ -5697,7 +5697,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "Additional ki-menu-item actions placed before Sign out.";
+        readonly "": "Direct plain ki-menu-item actions (type omitted or item) placed before Sign out.";
       };
       readonly tag: "ki-user-menu";
       readonly whenNotToUse: "Object actions or a full settings page.";
@@ -5815,5 +5815,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };

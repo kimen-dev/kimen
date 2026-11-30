@@ -162,6 +162,14 @@ it('S9: defers a sibling tour anchored inside a modal and resumes when the modal
   tour.open = true;
   const panel = page.getByRole('dialog', { name: 'Tour target' });
   await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+  });
+  expect(tour.open).toBe(true);
   expect(tour.shadowRoot?.querySelector('[part="panel"]')?.matches(':popover-open')).toBe(false);
   modal.close();
   await expect.element(panel).toHaveFocus();
@@ -198,8 +206,9 @@ it('follows a transformed ancestor and advances after the live target is removed
   tour.open = true;
   await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toHaveFocus();
   expectSpotlight(tour, target);
+  const before = target.getBoundingClientRect().left;
   wrapper.style.transform = 'translateX(100px)';
-  await expect.poll(() => wrapper.getAnimations().length).toBe(0);
+  await expect.poll(() => target.getBoundingClientRect().left - before).toBeCloseTo(100, 0);
   await expect
     .poll(() => {
       const spotlight = tour.shadowRoot?.querySelector('[part="spotlight"]');
@@ -216,7 +225,7 @@ it('follows a transformed ancestor and advances after the live target is removed
 
 it.each(['hidden', 'clipped'])('ends when the active target becomes %s', async (mode) => {
   const tour = mount();
-  tour.steps = tour.steps?.slice(0, 1);
+  tour.steps = [{ target: 'create', heading: 'Create a run', body: 'Start a new run.' }];
   const target = page.getByRole('button', { name: 'Create', exact: true }).element();
   const scroller = document.createElement('div');
   scroller.style.cssText = 'overflow:auto;block-size:60px';

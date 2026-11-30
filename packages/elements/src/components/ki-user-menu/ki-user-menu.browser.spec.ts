@@ -136,11 +136,14 @@ it('S7: excludes declarative and dynamically changed checkable account actions',
     .element(menu().getByRole('menuitemcheckbox', { name: 'Pin' }))
     .not.toBeInTheDocument();
 
-  account.querySelector('[value="settings"]')?.setAttribute('type', 'radio');
+  const settings = account.querySelector<HTMLKiMenuItemElement>('[value="settings"]');
+  if (!settings) throw new Error('Missing Settings fixture');
+  settings.type = 'radio';
+  await expect.element(settings).toHaveAttribute('type', 'radio');
   await expect
     .element(menu().getByRole('menuitemradio', { name: 'Settings' }))
     .not.toBeInTheDocument();
-  account.querySelector('[value="settings"]')?.removeAttribute('type');
+  settings.type = 'item';
   await expect.element(menu().getByRole('menuitem', { name: 'Settings' })).toBeVisible();
 });
 

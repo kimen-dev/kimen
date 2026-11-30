@@ -8,6 +8,7 @@ import {
   overlayAncestors,
   resolveOverlayAnchor,
   setOverlayOpen,
+  watchOverlayDismissal,
 } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import { focusThroughShadow } from '../../utils/shadow-focus';
@@ -125,6 +126,7 @@ export class KiTour {
       },
     }),
     escape: 'bubble' as const,
+    watchDismissal: watchOverlayDismissal,
     onDismiss: (reason: string) => {
       if (reason === 'escape') this.end('escape');
       else this.reconcile();
