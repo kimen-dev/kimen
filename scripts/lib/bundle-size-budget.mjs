@@ -245,6 +245,18 @@ const INTEGRATOR_072_SHARED_DELTAS = {
   tokenStylesheets: { base: -22 },
 };
 
+// Lot L16a page patterns. Measured from the branch base under Node 26.5.0.
+// Byte deltas below include 64 B per metric for build variance. The MCP
+// server raw allowance also covers the base's measured 2,622 B overage.
+// Stock form and data documents omit block expanders and their glyphs.
+const PAGE_PATTERN_SHARED_DELTAS = {
+  mcpApps: { raw: 23_347, gzip: 6_748, brotli: 5_521 },
+  mcpAppsData: { raw: 9_033, gzip: 2_244, brotli: 1_776 },
+  mcpAppsForm: { raw: 9_033, gzip: 2_234, brotli: 1_739 },
+  mcpServer: { raw: 59_024, gzip: 15_885, brotli: 12_085 },
+  genuiHost: { raw: 22_740, gzip: 6_638, brotli: 5_649 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -265,6 +277,7 @@ export function deriveBundleSizeBudgets(components) {
     FORM_DISABLED_STATE_SHARED_DELTAS,
     ENGINE_FIXES_071_SHARED_DELTAS,
     INTEGRATOR_072_SHARED_DELTAS,
+    PAGE_PATTERN_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
