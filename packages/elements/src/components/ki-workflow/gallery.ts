@@ -19,7 +19,7 @@ export default {
   width: 1100,
   minHeight: 960,
   html: `
-    <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--ki-space-xl);">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:var(--ki-space-xl);">
       <ki-workflow label="Urgent tickets" selected="classify" edges='${edges}'>
         <ki-button slot="action" size="sm" type="button">Run</ki-button>
         ${steps}
@@ -42,11 +42,14 @@ export default {
       )
       .toEqual([4, 4]);
     const list = wrapper.querySelector('ki-workflow[data-example="list"]');
-    const toggle = () => list?.shadowRoot?.querySelector<HTMLElement>('[label="Show list"]');
-    await expect.poll(toggle).toBeTruthy();
-    toggle()?.click();
+    const toggle = () =>
+      list?.shadowRoot?.getElementById('toggle-view')?.shadowRoot?.querySelector('button');
+    await expect.poll(() => toggle()?.getAttribute('aria-label')).toBe('Show list');
+    const button = toggle();
+    if (!button) throw new Error('Workflow view control did not render');
+    button.click();
     await expect
-      .poll(() => list?.shadowRoot?.querySelector('[part="list"]')?.parentElement?.hidden)
-      .toBe(false);
+      .poll(() => list?.shadowRoot?.querySelector('[part="list"]')?.children.length)
+      .toBe(5);
   },
 } satisfies VisualGallery;

@@ -72,10 +72,6 @@
   border-radius: var(--ki-workflow-node-radius);
 }
 
-.step:hover ki-workflow-node {
-  --ki-workflow-node-border: var(--ki-outline-control);
-}
-
 .step[data-target] ki-workflow-node {
   --ki-workflow-node-border: var(--ki-workflow-edge-active-color);
 }
@@ -208,8 +204,7 @@
   color: var(--ki-workflow-node-selected-fg);
 }
 
-.list-step[aria-current]::after {
-  content: "";
+.selection-marker {
   position: absolute;
   inset-block: var(--ki-layout-spacing-xs);
   inset-inline-start: var(--ki-layout-spacing-xs);
@@ -232,12 +227,25 @@
   box-shadow: var(--ki-focus-primary);
 }
 
-.list-step:hover:not([aria-current]) {
-  background-color: var(--ki-list-item-hover-bg);
-  color: var(--ki-list-item-hover-fg);
+@media (hover: hover) {
+  .step:hover {
+    --ki-workflow-node-border: var(--ki-outline-control);
+  }
+
+  .list-step:hover:not([aria-current]) {
+    background-color: var(--ki-list-item-hover-bg);
+    color: var(--ki-list-item-hover-fg);
+  }
+
+  .list-step[aria-current]:hover {
+    background-image: linear-gradient(
+      var(--ki-surface-hover-overlay),
+      var(--ki-surface-hover-overlay)
+    );
+  }
 }
 
-.list-step[aria-current]:is(:hover, :active, [data-ki-pressed]) {
+.list-step[aria-current]:is(:active, [data-ki-pressed]) {
   background-image: linear-gradient(
     var(--ki-surface-hover-overlay),
     var(--ki-surface-hover-overlay)
