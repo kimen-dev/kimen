@@ -4,8 +4,10 @@ export type ActionScalar = boolean | number | string;
 export type ActionData = Readonly<Record<string, ActionScalar | readonly ActionScalar[]>>;
 
 export interface ActionDetailField {
-  readonly type: 'boolean' | 'number' | 'string';
-  /** Required for strings, in UTF-16 code units. */
+  readonly type: 'boolean' | 'number' | 'string' | 'scalar';
+  /** When set, the event may omit the field. */
+  readonly optional?: boolean;
+  /** Required for string and scalar fields, in UTF-16 code units. */
   readonly maxLength?: number;
   /** When set, the field is an array of the declared scalar type. */
   readonly maxItems?: number;
@@ -38,8 +40,11 @@ export function validActionDetails(
             name !== 'prototype' &&
             name !== 'toJSON' &&
             record(field) &&
-            Object.keys(field).every((key) => ['type', 'maxLength', 'maxItems'].includes(key)) &&
-            (field['type'] === 'string'
+            Object.keys(field).every((key) =>
+              ['type', 'maxLength', 'maxItems', 'optional'].includes(key),
+            ) &&
+            (field['optional'] === undefined || typeof field['optional'] === 'boolean') &&
+            (field['type'] === 'string' || field['type'] === 'scalar'
               ? cappedInteger(field['maxLength'], 1_024)
               : (field['type'] === 'boolean' || field['type'] === 'number') &&
                 field['maxLength'] === undefined) &&
@@ -56,9 +61,9 @@ function ownValue(object: unknown, key: string | number): unknown {
 }
 
 function matches(value: unknown, field: ActionDetailField): value is ActionScalar {
-  if (typeof value !== field.type) return false;
+  if (field.type !== 'scalar' && typeof value !== field.type) return false;
   if (typeof value === 'string') return value.length <= (field.maxLength ?? 0);
-  return typeof value === 'boolean' || Number.isFinite(value);
+  return typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value));
 }
 
 function readValue(value: unknown, field: ActionDetailField): ActionData[string] | undefined {
@@ -84,7 +89,12 @@ export function projectActionDetail(details: ActionDetails, event: Event): Actio
     ActionData[string]
   >;
   for (const [name, field] of Object.entries(fields ?? {})) {
-    const value = readValue(ownValue(detail, name), field);
+    const descriptor =
+      typeof detail === 'object' && detail !== null
+        ? Object.getOwnPropertyDescriptor(detail, name)
+        : undefined;
+    if (descriptor === undefined && field.optional === true) continue;
+    const value = readValue(descriptor?.value, field);
     if (value === undefined) return null;
     data[name] = value;
   }

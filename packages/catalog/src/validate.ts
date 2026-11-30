@@ -124,7 +124,7 @@ export interface CatalogEntry {
   readonly events: Readonly<Record<string, string>>;
   /** Which declared event dispatches an action when the component has several events. */
   readonly activationEvent?: string;
-  /** Allowlisted event fields, with scalar and array bounds. Opts out of prop-derived action data. */
+  /** Bounded data fields that replace the prop-derived payload for the declared events. */
   readonly actionDetails?: ActionDetails;
 }
 
@@ -989,9 +989,10 @@ function checkCollect(
     return;
   }
   for (const [name, id] of entries) {
-    const chartSelectionField =
-      node.component === 'ki-chart' && ['category', 'series', 'value'].includes(name);
-    if (entry !== undefined && (ownEntry(entry.props, name) !== undefined || chartSelectionField)) {
+    const detailField = Object.values(entry?.actionDetails ?? {}).some((fields) =>
+      Object.hasOwn(fields, name),
+    );
+    if (entry !== undefined && (ownEntry(entry.props, name) !== undefined || detailField)) {
       context.issues.push({
         code: 'collect-key-conflict',
         message: `${node.component} reserves "${name}"; a collected value may not take its name`,

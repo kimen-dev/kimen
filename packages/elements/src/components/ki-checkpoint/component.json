@@ -7,6 +7,14 @@
   },
   "catalog": true,
   "catalogAction": "ki-restore",
+  "catalogActionDetails": {
+    "ki-restore": {
+      "id": {
+        "type": "string",
+        "maxLength": 128
+      }
+    }
+  },
   "sizeBudget": {
     "mcpApps": {
       "raw": 4127,

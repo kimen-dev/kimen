@@ -7,6 +7,14 @@
   },
   "catalog": true,
   "catalogAction": "ki-node-activate",
+  "catalogActionDetails": {
+    "ki-node-activate": {
+      "id": {
+        "type": "string",
+        "maxLength": 128
+      }
+    }
+  },
   "budgetGroup": {
     "members": ["ki-workflow", "ki-workflow-node"]
   },

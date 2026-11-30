@@ -7,6 +7,14 @@
   },
   "catalog": true,
   "catalogAction": "ki-open-conversation",
+  "catalogActionDetails": {
+    "ki-open-conversation": {
+      "id": {
+        "type": "string",
+        "maxLength": 128
+      }
+    }
+  },
   "sizeBudget": {
     "mcpApps": {
       "raw": 12393,

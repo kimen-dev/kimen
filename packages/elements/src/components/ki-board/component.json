@@ -7,6 +7,25 @@
   },
   "catalog": true,
   "catalogAction": "ki-card-move",
+  "catalogActionDetails": {
+    "ki-card-move": {
+      "id": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "from": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "to": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "index": {
+        "type": "number"
+      }
+    }
+  },
   "visual": {
     "material3Dark": true
   },

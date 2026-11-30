@@ -7,6 +7,14 @@
   },
   "catalog": true,
   "catalogAction": "ki-event-activate",
+  "catalogActionDetails": {
+    "ki-event-activate": {
+      "id": {
+        "type": "string",
+        "maxLength": 128
+      }
+    }
+  },
   "visual": {
     "material3Dark": true
   },

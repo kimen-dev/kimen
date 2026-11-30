@@ -7,6 +7,21 @@
   },
   "catalog": true,
   "catalogAction": "ki-select",
+  "catalogActionDetails": {
+    "ki-select": {
+      "category": {
+        "type": "scalar",
+        "maxLength": 1024
+      },
+      "series": {
+        "type": "scalar",
+        "maxLength": 1024
+      },
+      "value": {
+        "type": "number"
+      }
+    }
+  },
   "sizeBudget": {
     "mcpApps": {
       "raw": 88119,

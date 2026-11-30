@@ -7,6 +7,26 @@
   },
   "catalog": true,
   "catalogAction": "ki-writing-action",
+  "catalogActionDetails": {
+    "ki-writing-action": {
+      "id": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "option": {
+        "type": "string",
+        "maxLength": 128,
+        "optional": true
+      },
+      "value": {
+        "type": "string",
+        "maxLength": 1024
+      },
+      "requestId": {
+        "type": "number"
+      }
+    }
+  },
   "sizeBudget": {
     "mcpApps": {
       "raw": 18066,

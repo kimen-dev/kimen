@@ -101,7 +101,8 @@ const entrySchema = z.strictObject({
       z.record(
         z.string(),
         z.strictObject({
-          type: z.enum(['boolean', 'number', 'string']),
+          type: z.enum(['boolean', 'number', 'string', 'scalar']),
+          optional: z.optional(z.boolean()),
           maxLength: z.optional(z.number()),
           maxItems: z.optional(z.number()),
         }),
@@ -476,12 +477,13 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
             Object.entries(input.actionDetails).map(([event, fields]) => [
               event,
               sortedRecord(
-                Object.entries(fields).map(([name, { type, maxLength, maxItems }]) => [
+                Object.entries(fields).map(([name, { type, maxLength, maxItems, optional }]) => [
                   name,
                   {
                     type,
                     ...(maxLength === undefined ? {} : { maxLength }),
                     ...(maxItems === undefined ? {} : { maxItems }),
+                    ...(optional === true ? { optional } : {}),
                   },
                 ]),
               ),

@@ -42,7 +42,13 @@ it.each(entries)(
     const element = surface.querySelector(component);
     expect(element).not.toBeNull();
     if (event) {
-      element?.dispatchEvent(new CustomEvent(event, { bubbles: true }));
+      const detail =
+        event === 'ki-open-conversation'
+          ? { id: 'one' }
+          : event === 'ki-restore'
+            ? { id: 'before' }
+            : undefined;
+      element?.dispatchEvent(new CustomEvent(event, { bubbles: true, detail }));
       expect(onAction).toHaveBeenCalledOnce();
     }
     expect(validateUiSpec({ version: 1, root: { component, props: invalid } }).ok).toBe(false);

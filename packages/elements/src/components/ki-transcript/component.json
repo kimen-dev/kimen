@@ -7,6 +7,13 @@
   },
   "catalog": true,
   "catalogAction": "ki-seek",
+  "catalogActionDetails": {
+    "ki-seek": {
+      "time": {
+        "type": "number"
+      }
+    }
+  },
   "sizeBudget": {
     "mcpApps": {
       "raw": 13154,

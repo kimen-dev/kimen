@@ -7,6 +7,17 @@
   },
   "catalog": true,
   "catalogAction": "ki-record-request",
+  "catalogActionDetails": {
+    "ki-record-request": {
+      "action": {
+        "type": "string",
+        "maxLength": 5
+      },
+      "maxDuration": {
+        "type": "number"
+      }
+    }
+  },
   "sizeBudget": {
     "mcpApps": {
       "raw": 9393,
