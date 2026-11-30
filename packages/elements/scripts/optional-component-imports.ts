@@ -4,8 +4,11 @@ function isDirectEntry(output: { hoistTransitiveImports?: boolean; entryFileName
   return output.hoistTransitiveImports === false && output.entryFileNames === '[name].js';
 }
 
-// The direct entries register optional children on demand. The Stencil lazy
-// loader already registers all tags and loads each implementation on demand.
+// Stencil's Rollup build maps virtual `kimen-optional:ki-*` imports to sibling
+// modules in the direct entries, which register optional children on demand.
+// The lazy loader registers all tags itself, so its build replaces these calls
+// with no-ops. Knip sees the source specifiers before Rollup and reports the
+// prefix as a package name. knip.json excludes that name in elements only.
 export const optionalComponentImports = {
   name: 'kimen-optional-component-imports',
   resolveId(id: string) {
