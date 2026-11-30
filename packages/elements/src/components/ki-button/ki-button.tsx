@@ -255,10 +255,11 @@ export class KiButton {
     }
   }
 
+  @Watch('aria-label')
   @Watch('aria-description')
   @Watch('aria-haspopup')
   protected forwardButtonAria(): void {
-    syncButtonAria(this.host, this.button);
+    syncButtonAria(this.host, this.button, this.host.ariaLabel);
   }
 
   // A disabled native button never dispatches a real click, but an
