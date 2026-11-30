@@ -218,7 +218,7 @@ it('S19 preserves the native list destination and its navigation chevron', async
     const indicator = await componentPart(item, 'indicator');
     const chevron = indicator.querySelector<HTMLElement>('ki-icon');
     if (!chevron) throw new Error('Missing navigation chevron');
-    await expect.element(chevron).toHaveAttribute('name', 'chevron-right');
+    expect((chevron as HTMLElement & { name?: string }).name).toBe('chevron-right');
     await expect.element(chevron).toBeVisible();
     expect(warn.mock.calls.flat().join(' ')).not.toContain(
       'ki-list-item supports one interactive element',
