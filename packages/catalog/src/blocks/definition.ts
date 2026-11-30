@@ -1,5 +1,6 @@
 import * as z from 'zod/mini';
 
+import { NODE_ID_GRAMMAR } from '../identifiers.js';
 import type { UiSpecNode } from '../validate.js';
 import { useClassicZodDefaults } from '../zod-defaults.js';
 
@@ -8,13 +9,25 @@ useClassicZodDefaults();
 export const text = z.string().check(z.maxLength(300), z.regex(/\S/u));
 export const actionName = z.string().check(z.maxLength(64), z.regex(/\S/u));
 export const key = z.string().check(z.regex(/^[a-z][a-z0-9_-]{0,31}$/u));
-export const fieldKey = key.check(
-  z.refine((value) => !['constructor', 'prototype'].includes(value)),
-);
+export const rootId = z.optional(z.string().check(z.regex(NODE_ID_GRAMMAR)));
+
+export function childId(context: BlockContext, ...keys: string[]): string {
+  // Length prefixes distinguish keys containing separators. Keep long paths
+  // within the node grammar without depending on array positions.
+  const path = [context.namespace, ...keys]
+    .map((part) => `${String(part.length)}_${part}`)
+    .join('-');
+  if (path.length <= 64) return path;
+  let hash = 14695981039346656037n;
+  for (const char of path)
+    hash = BigInt.asUintN(64, (hash ^ BigInt(char.charCodeAt(0))) * 1099511628211n);
+  return `${path.slice(0, 47)}-${hash.toString(16).padStart(16, '0')}`;
+}
 
 export interface BlockContext {
   readonly page: boolean;
   readonly namespace: string;
+  readonly id: string | undefined;
 }
 
 type BlockShape = z.ZodMiniType<Record<string, unknown> & { block: string }>;
@@ -25,6 +38,7 @@ export interface BlockMetadata<Schema extends BlockShape> {
   readonly whenNotToUse: string;
   readonly tags: readonly string[];
   readonly icons: readonly string[];
+  readonly rules: string;
   readonly example: {
     readonly version: 1;
     readonly actions: readonly string[];
@@ -93,8 +107,15 @@ export function shell(
   layout: string,
   children: readonly UiSpecNode[],
 ): UiSpecNode {
-  return node(context.page ? 'main' : 'section', children, {
-    'aria-label': label,
-    'data-ki-block-layout': layout,
-  });
+  return {
+    ...node(
+      context.page ? 'main' : 'section',
+      [node('div', children, { 'data-ki-block-layout': 'body' })],
+      {
+        'aria-label': label,
+        'data-ki-block-layout': layout,
+      },
+    ),
+    ...(context.id === undefined ? {} : { id: context.id }),
+  };
 }

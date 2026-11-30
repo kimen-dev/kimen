@@ -1247,6 +1247,7 @@ loading, or toggle actions, use `ki-button`.
 Attributes:
 - `command` ("close" | "request-close" | "show-modal" | undefined): Dialog action to run for `commandfor`. Use `show-modal` to open, `close` for direct dismissal, or `request-close` for guarded dismissal. Choose a command for local dialog control and omit it for other actions.
 - `commandfor` (string | undefined): ID of a ki-dialog in the same document or shadow tree as this button. Set it together with `command` to connect a dialog declaratively.
+- `current` (boolean, default false): Mark the internal control as the current page when it represents a navigation destination.
 - `disabled` (boolean, default false): Prevents activation, removes the button from keyboard reach, and exposes the unavailable state through the internal native button. Wins over `loading` when both are set. When NOT to use: do not use disabled for pending/loading semantics; use `loading`.
 - `download` (string | undefined): File name to download `href` as; empty lets the browser choose.
 - `href` (string | undefined, URL): Destination URL. Nonblank, it renders a native link with the same look; toggle, form and dialog props are then ignored.

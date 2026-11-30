@@ -12,6 +12,8 @@
  * layer (Art. I, one source of truth). It is client-side (touches `document`);
  * SSR/DSD is a deferred bet.
  */
+import { settingsFocusAfterPaint, wireBlockInteractions } from './blocks/interactions.js';
+import { createFocusRepair } from './focus-repair.js';
 import { installBlockStyles } from './blocks/styles.js';
 import {
   type ActionGate,
@@ -1046,6 +1048,7 @@ function buildNode(node: UiSpecNode, path: string, scope: BuildScope): Element {
   installBlockStyles(scope.surface, props);
   writeProps(element, node.component, props, idFor, ownEntry(entries, node.component));
   writeDialogId(element, node.id, idFor);
+  wireBlockInteractions(element, node);
   const { id } = node;
   wireAction(
     element,
@@ -1149,6 +1152,7 @@ function prepare(
   budgets: RenderBudgets,
   optionsVersion: string | undefined,
   context: ValidationContext & { readonly catalog: Catalog },
+  requireBlockIds?: boolean,
 ): PreparedSpec {
   const { catalog } = context;
   const { data, issues } = toPlainData(input, ABSOLUTE_MAX_BYTES);
@@ -1191,6 +1195,7 @@ function prepare(
   }
   const report = validatePlainData(data, context, undefined, {
     maxExpandedBytes: budgets.maxBytes,
+    ...(requireBlockIds === undefined ? {} : { requireBlockIds }),
   });
   if (!report.ok || report.spec === undefined) {
     return {
@@ -1224,7 +1229,10 @@ export function toDiagnostic(issue: {
 export type PreflightOptions = Omit<
   RenderOptions,
   'isLocalAction' | 'onAction' | 'onDiagnostic' | 'surface'
->;
+> & {
+  /** Require authored IDs on block inputs destined for a live surface. */
+  readonly requireBlockIds?: boolean;
+};
 
 /**
  * The guarded renderer's verdict on an untrusted UI spec, without a DOM
@@ -1248,6 +1256,7 @@ export function prepareUiSpec(
     { ...DEFAULT_RENDER_BUDGETS, ...options.budgets },
     options.catalogSchemaVersion,
     { allowedUrlOrigins: options.allowedUrlOrigins, catalog: options.catalog ?? builtInCatalog },
+    options.requireBlockIds,
   );
   return prepared.diagnostics.length > 0
     ? { diagnostics: prepared.diagnostics, ok: false }
@@ -1280,6 +1289,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
     return { diagnostics: prepared.diagnostics, ok: false };
   }
   const doc = ownerDocument(options.surface);
+  const blockFocus = settingsFocusAfterPaint(options.surface, options.surface);
   options.surface.replaceChildren(
     buildNode(prepared.spec.root, 'root', {
       allowedUrlOrigins: options.allowedUrlOrigins,
@@ -1297,6 +1307,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
       surface: options.surface,
     }),
   );
+  if (blockFocus !== undefined) createFocusRepair(doc).request(blockFocus);
   return { diagnostics: [], ok: true };
 }
 

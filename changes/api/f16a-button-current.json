@@ -1,0 +1,21 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-button/attributes/current": "249e5a33ce029f7d7e0a0807a5818bd556dda9699160ab285aecc3e38f305766",
+    "/packages/@kimen~1elements/components/ki-button/properties/current": "249e5a33ce029f7d7e0a0807a5818bd556dda9699160ab285aecc3e38f305766",
+    "/packages/@kimen~1elements/modules/./symbols/KiButton": "20a45ccb7364254c45f3e8fe02942170ac50a1a13446d58c6d110b2f7a941618",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "a4e40896221e3647f3b6b07b6245f9dd0b8f62209caec4a37cc0ba97818d8d4a",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "d9dce5e3dda306a1c77213e5777e89246017ad1c474f0d2ea24447fa7f60e541",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "977b7369f08c60044366a4986fb29ea96151049fafd8a57e91468ab7a35ae6c1",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "d983ff66b4a71b1f2a728b0370aa315f8abd9325839c3738d046b8b90d123914"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add optional current-page semantics. The snapshot gate classifies the emitted KiButton and loader declaration changes as major.",
+  "release": "major",
+  "schemaVersion": 2
+}

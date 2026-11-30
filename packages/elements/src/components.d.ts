@@ -504,6 +504,11 @@ export namespace Components {
          */
         "commandfor"?: string;
         /**
+          * Mark the internal control as the current page when it represents a navigation destination.
+          * @default false
+         */
+        "current": boolean;
+        /**
           * Prevents activation, removes the button from keyboard reach, and exposes the unavailable state through the internal native button. Wins over `loading` when both are set. When NOT to use: do not use disabled for pending/loading semantics; use `loading`.
           * @default false
          */
@@ -7804,6 +7809,11 @@ declare namespace LocalJSX {
          */
         "commandfor"?: string;
         /**
+          * Mark the internal control as the current page when it represents a navigation destination.
+          * @default false
+         */
+        "current"?: boolean;
+        /**
           * Prevents activation, removes the button from keyboard reach, and exposes the unavailable state through the internal native button. Wins over `loading` when both are set. When NOT to use: do not use disabled for pending/loading semantics; use `loading`.
           * @default false
          */
@@ -12683,6 +12693,7 @@ declare namespace LocalJSX {
     }
     interface KiButtonAttributes {
         "variant": KiButtonVariant;
+        "current": boolean;
         "tone": KiButtonTone;
         "size": KiButtonSize;
         "toggle": boolean;

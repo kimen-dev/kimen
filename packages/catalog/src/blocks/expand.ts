@@ -10,6 +10,7 @@ export function expandBlocks(
   data: unknown,
   page: boolean,
   rootPath: string,
+  requireIds: boolean,
 ): { data: unknown; issues: ValidationIssue[]; expanded: boolean } {
   const issues: ValidationIssue[] = [];
   if (!isRecord(data)) return { data, expanded: false, issues };
@@ -36,7 +37,17 @@ export function expandBlocks(
         fail(path, 'A UI spec can expand at most 32 page patterns', 'size-budget');
         return value;
       }
-      const result = entry.parse(value, { namespace: `b${String(blockCount)}`, page: pageRoot });
+      const authored = value['id'];
+      if (authored === undefined && requireIds) {
+        fail(`${path}.id`, 'A block on a live surface needs a stable id');
+        return value;
+      }
+      const rootId = typeof authored === 'string' ? authored : undefined;
+      const result = entry.parse(value, {
+        id: rootId,
+        namespace: rootId ?? `b${String(blockCount)}`,
+        page: pageRoot,
+      });
       if (result.issues !== undefined) {
         for (const issue of result.issues) {
           fail([path, ...issue.path.map(String)].join('.'), issue.message);

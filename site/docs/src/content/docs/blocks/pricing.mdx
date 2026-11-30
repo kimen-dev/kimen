@@ -4,8 +4,8 @@ description: Present three plans, a billing period, and a feature comparison.
 ---
 
 Use Pricing to help someone choose or change a plan. The recommended plan
-leads the card sequence and has the primary action. At narrow widths the
-cards stack in that same order. For payment details, use a checkout form.
+leads the cards and the comparison columns and has the primary action.
+Below 760 px of available width, the cards stack in reading order. For payment details, use a checkout form.
 
 Call `kimen_get_block` with `{"id":"pricing"}` for the full contract and
 example. Supply three distinct plans, with recommendation text on exactly
@@ -23,6 +23,7 @@ accessible label. Supply the included and absent labels in the comparison.
 ```json
 {
   "block": "pricing",
+  "id": "plans",
   "title": "Plans",
   "billing": "month",
   "period": { "label": "Billing", "month": "Monthly", "year": "Yearly", "action": "billing.period" },

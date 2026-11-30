@@ -8,6 +8,7 @@ import {
   defineBlock,
   node,
   pageTitle,
+  rootId,
   shell,
   text,
 } from './definition.js';
@@ -19,24 +20,37 @@ const states = {
   error: { icon: 'triangle-alert', tone: 'danger', variant: 'primary' },
 } as const;
 
-const schema = z.strictObject({
+const common = {
   block: z.literal('states'),
-  kind: z.enum(['first-use', 'no-results', 'no-access', 'error']),
+  id: rootId,
   pageTitle: z.optional(text),
   heading: text,
   description: text,
-  query: z.optional(text),
   action: actionName,
   actionLabel: text,
-  template: z.optional(z.strictObject({ action: actionName, label: text })),
-  errorId: z.optional(text),
-  errorIdLabel: z.optional(text),
-  copyLabel: z.optional(text),
-  copiedLabel: z.optional(text),
-  copyErrorLabel: z.optional(text),
-});
+};
+const schema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    ...common,
+    kind: z.literal('first-use'),
+    template: z.optional(z.strictObject({ action: actionName, label: text })),
+  }),
+  z.strictObject({ ...common, kind: z.literal('no-results'), query: z.optional(text) }),
+  z.strictObject({ ...common, kind: z.literal('no-access') }),
+  z.strictObject({
+    ...common,
+    kind: z.literal('error'),
+    errorId: text,
+    errorIdLabel: text,
+    copyLabel: text,
+    copiedLabel: z.optional(text),
+    copyErrorLabel: z.optional(text),
+  }),
+]);
 
 export const statesInfo = {
+  rules:
+    'Use pageTitle on full pages. first-use can offer a template; no-results can interpolate query at {query}; no-access offers a way to request access or leave; error requires errorId, errorIdLabel and copyLabel.',
   description: 'First use, no results, no access or a recoverable error.',
   whenToUse: 'The current content area is empty, inaccessible or failed to load.',
   whenNotToUse: 'Use field error text for a field or a toast for a passing problem.',
@@ -51,6 +65,7 @@ export const statesInfo = {
       description: 'Check the spelling or remove a filter.',
       heading: 'No results for “{query}”',
       kind: 'no-results',
+      id: 'search-results',
       pageTitle: 'Search',
       query: 'webhok',
     },
@@ -59,23 +74,16 @@ export const statesInfo = {
 } satisfies BlockMetadata<typeof schema>;
 
 export const statesBlock = /* @__PURE__ */ defineBlock(schema, (data, context) => {
-  const { kind, errorId, errorIdLabel, copyLabel } = data;
+  const { kind } = data;
   if (context.page && data.pageTitle === undefined) return 'A full States page needs pageTitle';
-  if (data.template !== undefined && kind !== 'first-use') return 'template belongs to first-use';
-  if (data.query !== undefined && kind !== 'no-results') return 'query belongs to no-results';
-  const errorOnly = [errorId, errorIdLabel, copyLabel, data.copiedLabel, data.copyErrorLabel];
-  if (kind !== 'error' && errorOnly.some((value) => value !== undefined)) {
-    return 'Clipboard and error ID slots belong to the error state';
-  }
   const { icon, tone, variant } = states[kind];
+  const query = kind === 'no-results' ? data.query : undefined;
   const heading =
-    data.query === undefined
-      ? data.heading
-      : data.heading.replaceAll('{query}', () => data.query ?? '');
+    query === undefined ? data.heading : data.heading.replaceAll('{query}', () => query);
   const children: UiSpecNode[] = [];
   if (data.pageTitle !== undefined) children.push(pageTitle(context.page, data.pageTitle));
   const actions = [control(data.actionLabel, data.action, variant)];
-  if (data.template !== undefined) {
+  if (kind === 'first-use' && data.template !== undefined) {
     actions.push(control(data.template.label, data.template.action));
   }
   const content: UiSpecNode[] = [
@@ -93,9 +101,7 @@ export const statesBlock = /* @__PURE__ */ defineBlock(schema, (data, context) =
     },
   ];
   if (kind === 'error') {
-    if (errorId === undefined || errorIdLabel === undefined || copyLabel === undefined) {
-      return 'An error needs errorId, errorIdLabel and copyLabel';
-    }
+    const { errorId, errorIdLabel, copyLabel } = data;
     content.push(
       node(
         'div',

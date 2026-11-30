@@ -12,6 +12,10 @@ The billing control uses `ki-segmented-control` and `ki-segment`. It reports the
 | Form participation | N/A | Reports a period and plan actions and owns no form. |
 | Theming | S5 |
 
+The page shell measures the available inline size before applying padding.
+The recommendation leads the cards and the comparison columns. Native
+table headers and cells follow the same order as the plan actions.
+
 ## Behavior contract
 
 ```gherkin
@@ -34,13 +38,13 @@ Feature: Pricing pattern
     Given a complete Pricing page
     When the host renders it
     Then the page has one heading and each plan is a named region
-    And the comparison has named headers and included marks
+    And the comparison has named headers and included marks in card order
 
   # S4
   Scenario: Recommended pricing leads the narrow layout
     Given a Pricing page with the second plan recommended
     When the page is displayed below the narrow breakpoint
-    Then the plans stack and the recommended plan is encountered first
+    Then the plans stack with the recommendation first in reading and focus order
 
   # S5
   Scenario: Pricing follows the base surface color

@@ -3,6 +3,7 @@ import type { UiSpecNode } from '../validate.js';
 const attribute = 'data-ki-block-layout';
 
 const css = `
+@scope ([data-ki-block-surface]) {
 [data-ki-block-layout] {
   box-sizing: border-box;
   min-inline-size: 0;
@@ -16,16 +17,18 @@ const css = `
   color: var(--ki-text-high-em);
   font-family: var(--ki-typography-family-body);
   overflow-wrap: anywhere;
+}
+[data-ki-block-layout="body"] {
   display: grid;
   gap: var(--ki-space-3xl);
   padding: var(--ki-space-7xl);
 }
-[data-ki-block-layout] :is(h1, h2, h3, p) {
+[data-ki-block-layout] :is(h1, h2, h3, h4, p) {
   margin-block: 0;
 }
-[data-ki-block-layout] h1,
-[data-ki-block-layout="pricing-header"] > h2,
-section[data-ki-block-layout="states"] > h2 {
+[data-ki-block-layout="body"] > :is(h1, h2),
+[data-ki-block-layout="pricing-header"] > :is(h1, h2),
+[data-ki-block-layout="settings-content"] > :is(h2, h3) {
   font-family: var(--ki-typography-family-display);
   font-size: var(--ki-typography-size-heading-3);
   line-height: var(--ki-typography-line-height-heading-3);
@@ -70,9 +73,17 @@ section[data-ki-block-layout="states"] > h2 {
 [data-ki-block-layout="settings-item"] ki-button::part(button) {
   justify-content: start;
 }
-[data-ki-block-layout="settings-item"][aria-current="page"] ki-button::part(button) {
-  background: var(--ki-surface-primary-low-em);
-  color: var(--ki-text-primary-on-primary-light);
+[data-ki-block-layout="settings-item"] ki-button[current] {
+  --ki-button-quaternary-neutral-rest-bg: var(--ki-sidebar-item-current-bg, var(--ki-surface-primary-low-em));
+  --ki-button-quaternary-neutral-rest-fg: var(--ki-sidebar-item-current-fg, var(--ki-text-primary-on-primary-light));
+}
+[data-ki-block-layout="settings-item"] ki-button[current]::part(button) {
+  border-inline-start: var(--ki-size-border-thin) solid var(--ki-text-high-em);
+}
+[data-ki-block-layout="settings-content"] > :is(h2, h3):focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 [data-ki-block-layout="settings-card"] ki-card > :is(ki-input, ki-select, ki-switch) {
   display: block;
@@ -135,21 +146,27 @@ section[data-ki-block-layout="states"] > h2 {
   [data-ki-block-layout="plan-grid"] {
     grid-template-columns: minmax(0, 1fr);
   }
-  [data-ki-block-layout="settings-group"] > [data-ki-block-layout="settings-grid"] > [data-ki-block-layout="settings-nav"],
-  [data-ki-block-layout="settings-groups"] > [data-ki-block-layout="settings-grid"] > [data-ki-block-layout="settings-content"] {
+  [data-ki-block-layout="settings-group"] > [data-ki-block-layout="body"] > [data-ki-block-layout="settings-grid"] > [data-ki-block-layout="settings-nav"],
+  [data-ki-block-layout="settings-groups"] > [data-ki-block-layout="body"] > [data-ki-block-layout="settings-grid"] > [data-ki-block-layout="settings-content"] {
     display: none;
   }
   [data-ki-block-layout="settings-back"] {
     display: block;
   }
 }
+}
 `;
 
 const sheets = new WeakMap<Document, CSSStyleSheet>();
 
 /** One static, CSP-compatible sheet per realm. No spec text enters CSS. */
-export function installBlockStyles(surface: Element, props: UiSpecNode['props']): void {
+export function installBlockStyles(
+  surface: Element,
+  props: UiSpecNode['props'],
+  mountParent = surface,
+): void {
   if (props?.[attribute] === undefined) return;
+  surface.setAttribute('data-ki-block-surface', '');
   const doc = surface.ownerDocument;
   const Sheet = doc.defaultView?.CSSStyleSheet;
   if (Sheet === undefined) return;
@@ -159,7 +176,7 @@ export function installBlockStyles(surface: Element, props: UiSpecNode['props'])
     sheet.replaceSync(css);
     sheets.set(doc, sheet);
   }
-  const root = surface.getRootNode();
+  const root = mountParent.getRootNode();
   const scope = root.nodeType === 11 && 'host' in root ? (root as ShadowRoot) : doc;
   if (!scope.adoptedStyleSheets.includes(sheet)) {
     scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, sheet];

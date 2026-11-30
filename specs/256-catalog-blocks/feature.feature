@@ -53,3 +53,11 @@ Feature: Catalog page patterns
     When the app receives the tool result
     Then the guarded surface displays the pattern
     And only declared actions can be relayed
+
+  # S8
+  Scenario: A live surface addresses each pattern separately
+    Given two instances of Settings with different authored IDs
+    When the host inserts both instances and replaces one
+    Then each instance is independently addressable
+    And field identities survive card and field reordering
+    And removing one instance leaves the other on the surface

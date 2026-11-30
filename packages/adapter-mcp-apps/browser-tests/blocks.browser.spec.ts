@@ -128,31 +128,48 @@ it('S2 S3 S4 S6 saves one Settings card and confirms the danger action independe
   host.paint(example('settings'));
   await expect.element(ui().getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
   await expect.element(ui().getByRole('navigation', { name: 'Settings' })).toBeVisible();
-  expect(host.view.document.querySelector('nav [aria-current=page]')?.textContent).toBe('General');
+  const current = ui().getByRole('button', { name: 'General' });
+  await expect.element(current).toHaveAttribute('aria-current', 'page');
+  expect(host.view.getComputedStyle(current.element()).borderInlineStartStyle).toBe('solid');
+  expect(
+    parseFloat(host.view.getComputedStyle(current.element()).borderInlineStartWidth),
+  ).toBeGreaterThan(
+    parseFloat(
+      host.view.getComputedStyle(ui().getByRole('button', { name: 'Members' }).element())
+        .borderInlineStartWidth,
+    ),
+  );
   const name = ui().getByRole('textbox', { name: 'Name' });
   await name.fill('Updated studio');
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
   await ui().getByRole('button', { name: 'Save workspace' }).click();
-  await expect
-    .poll(host.actions)
-    .toMatchObject([
-      { action: 'workspace.save', data: { 'workspace-name': 'Updated studio', summary: true } },
-    ]);
-  const [saved] = host.actions() as { data: Record<string, unknown> }[];
-  expect(saved?.data).not.toHaveProperty('notify');
+  await expect.poll(host.actions).toHaveLength(1);
+  const [saved] = host.actions() as { action: string; data: Record<string, unknown> }[];
+  if (saved === undefined) throw new Error('Missing Save action');
+  expect(saved.action).toBe('workspace.save');
+  const { 'workspace-name': workspaceName, language, summary, ...buttonProps } = saved.data;
+  expect({ language, summary, workspaceName }).toEqual({
+    language: 'en',
+    summary: true,
+    workspaceName: 'Updated studio',
+  });
+  expect(buttonProps).toEqual({ size: 'sm', type: 'button', variant: 'primary' });
   const opener = ui().getByRole('button', { name: 'Delete workspace…' });
   (opener.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
   const dialog = ui().getByRole('dialog', { name: 'Delete workspace' });
   await expect.element(dialog).toBeVisible();
   expect(host.actions()).toHaveLength(1);
-  await userEvent.keyboard('{Escape}');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect.element(dialog).not.toBeVisible();
-  expect(host.actions()).toHaveLength(1);
-  await opener.click();
-  await dialog.getByRole('button', { name: 'Delete workspace' }).click();
+  await expect.element(opener).toHaveFocus();
   await expect.poll(host.actions).toHaveLength(2);
-  expect(host.actions()[1]).toMatchObject({ action: 'workspace.delete' });
+  expect(host.actions()[1]).toMatchObject({ action: 'workspace.keep' });
+  await opener.click();
+  await expect.element(dialog.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+  await dialog.getByRole('button', { name: 'Delete workspace' }).click();
+  await expect.poll(host.actions).toHaveLength(3);
+  expect(host.actions()[2]).toMatchObject({ action: 'workspace.delete' });
   assertBaseColor(host.view);
 });
 
@@ -163,14 +180,26 @@ it('S5 uses separate navigation and group views on a narrow Settings surface', a
   const groups = ui().getByRole('navigation', { name: 'Settings' });
   await expect.element(groups).toBeVisible();
   await expect.element(ui().getByRole('textbox', { name: 'Name' })).not.toBeVisible();
-  await groups.getByRole('button', { name: 'Members' }).click();
+  const members = groups.getByRole('button', { name: 'Members' });
+  (members.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
   await expect
     .poll(host.actions)
     .toMatchObject([{ action: 'settings.group', data: { value: 'members' } }]);
   host.paint({ ...settings, root: { ...settings.root, current: 'members' } });
-  await expect.element(ui().getByRole('heading', { name: 'Members' })).toBeVisible();
+  const heading = ui().getByRole('heading', { name: 'Members' });
+  await expect.element(heading).toBeVisible();
+  await expect.element(heading).toHaveFocus();
   await expect.element(groups).not.toBeVisible();
-  await expect.element(ui().getByRole('button', { name: 'All settings' })).toBeVisible();
+  await expect.element(ui().getByRole('textbox', { name: 'Name' })).toHaveValue('Acme Studio');
+  await expect.element(ui().getByRole('combobox', { name: 'Language' })).toBeVisible();
+  await expect.element(ui().getByRole('switch', { name: 'Weekly summary' })).toBeChecked();
+  const back = ui().getByRole('button', { name: 'All settings' });
+  await back.click();
+  await expect.poll(host.actions).toHaveLength(2);
+  expect(host.actions()[1]).toMatchObject({ action: 'settings.back' });
+  host.paint({ ...settings, root: { ...settings.root, current: 'members', view: 'groups' } });
+  await expect.element(members).toHaveFocus();
 });
 
 it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected interval', async () => {
@@ -180,9 +209,25 @@ it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected int
   await expect.element(ui().getByRole('table', { name: 'Compare plans' })).toBeVisible();
   await expect.element(ui().getByRole('img', { name: 'Included' }).first()).toBeVisible();
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
-  const pro = ui().getByRole('region', { name: 'Pro' }).element();
-  const free = ui().getByRole('region', { name: 'Free' }).element();
-  expect(pro.getBoundingClientRect().bottom).toBeLessThan(free.getBoundingClientRect().top);
+  const names = ['Pro', 'Free', 'Enterprise'];
+  const plans = names.map((name) => ui().getByRole('region', { name }).element());
+  expect([
+    ...host.view.document.querySelectorAll('[data-ki-block-layout="plan-grid"] > section'),
+  ]).toEqual(plans);
+  expect(
+    [...host.view.document.querySelectorAll('thead th')].map((header) => header.textContent),
+  ).toEqual(['Feature', ...names]);
+  for (const [index, plan] of plans.entries()) {
+    const next = plans[index + 1];
+    if (next)
+      expect(plan.getBoundingClientRect().bottom).toBeLessThan(next.getBoundingClientRect().top);
+  }
+  const trial = ui().getByRole('button', { name: 'Start a trial' });
+  (trial.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Tab}');
+  await expect.element(ui().getByRole('button', { name: 'Start free' })).toHaveFocus();
+  await userEvent.keyboard('{Tab}');
+  await expect.element(ui().getByRole('button', { name: 'Talk to us' })).toHaveFocus();
   const monthly = ui().getByRole('radio', { name: 'Monthly' }).element();
   (monthly as HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
@@ -191,3 +236,25 @@ it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected int
     .toMatchObject([{ action: 'billing.period', data: { value: 'year' } }]);
   assertBaseColor(host.view);
 });
+
+it.each([759, 760, 780])(
+  'uses outer surface width %i for both responsive patterns',
+  async (width) => {
+    const host = await start(width + 40);
+    const mount = host.view.document.getElementById('kimen-surface');
+    if (mount === null) throw new Error('Missing packaged surface');
+    mount.style.inlineSize = `${String(width)}px`;
+    host.paint(example('pricing'));
+    const pro = ui().getByRole('region', { name: 'Pro' });
+    const free = ui().getByRole('region', { name: 'Free' });
+    await expect.element(pro).toBeVisible();
+    expect(
+      free.element().getBoundingClientRect().top > pro.element().getBoundingClientRect().bottom,
+    ).toBe(width < 760);
+    host.paint(example('settings'));
+    await expect.element(ui().getByRole('heading', { name: 'General' })).toBeVisible();
+    const nav = ui().getByRole('navigation', { name: 'Settings' });
+    if (width < 760) await expect.element(nav).not.toBeVisible();
+    else await expect.element(nav).toBeVisible();
+  },
+);

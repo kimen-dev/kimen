@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiButton } from '@kimen/elements/component
 
 export const KiButton: StencilVueComponent<JSX.KiButton> = /*@__PURE__*/ defineContainer<JSX.KiButton>('ki-button', defineKiButton, [
   'variant',
+  'current',
   'tone',
   'size',
   'toggle',

@@ -1,12 +1,16 @@
 import * as z from 'zod/mini';
 
+import { catalogStructure } from '../generated/catalog-structure.js';
+import { FORBIDDEN_KEYS } from '../identifiers.js';
 import type { UiSpecNode } from '../validate.js';
 import {
   actionName,
   control,
+  childId,
+  type BlockContext,
   type BlockMetadata,
   defineBlock,
-  fieldKey,
+  rootId,
   key,
   node,
   pageTitle,
@@ -15,6 +19,16 @@ import {
 } from './definition.js';
 
 const groupIcons = ['settings', 'users', 'credit-card', 'bell', 'key-round', 'bot'] as const;
+const reserved = [
+  ...FORBIDDEN_KEYS,
+  ...Object.keys(catalogStructure.components['ki-button']?.props ?? {}),
+];
+const fieldKey = z.string().check(
+  z.regex(new RegExp(`^(?!(?:${reserved.join('|')})$)[a-z][a-z0-9_-]{0,31}$`, 'u'), {
+    error: ({ input }) =>
+      `Invalid or reserved Settings field key "${typeof input === 'string' ? input : ''}"`,
+  }),
+);
 const field = { key: fieldKey, label: text };
 const help = z.optional(text);
 const options = z
@@ -32,6 +46,7 @@ const fields = z.discriminatedUnion('type', [
   z.strictObject({ ...field, type: z.literal('choice'), value: key, help, options }),
 ]);
 const card = z.strictObject({
+  key,
   heading: text,
   save: z.strictObject({ action: actionName, label: text }),
   fields: z.array(fields).check(z.minLength(1), z.maxLength(8)),
@@ -48,6 +63,7 @@ const danger = z.strictObject({
 });
 const schema = z.strictObject({
   block: z.literal('settings'),
+  id: rootId,
   title: text,
   navLabel: text,
   navHeading: z.optional(text),
@@ -100,25 +116,34 @@ function fieldNode(data: Field, id: string): UiSpecNode {
   };
 }
 
-function settingsCard(data: Card, headingTag: string, idFor: () => string): UiSpecNode {
-  const ids = data.fields.map((item) => [item, idFor()] as const);
+function settingsCard(data: Card, headingTag: string, context: BlockContext): UiSpecNode {
+  const ids = data.fields.map(
+    (item) => [item, childId(context, 'settings', 'field', data.key, item.key)] as const,
+  );
   const controls = ids.map(([item, id]) => fieldNode(item, id));
   const collect = Object.fromEntries(ids.map(([item, id]) => [item.key, id]));
-  const save = { ...control(data.save.label, data.save.action, 'primary'), collect };
-  return node(
-    'section',
-    [
-      {
-        component: 'ki-card',
-        slots: {
-          '': controls,
-          footer: [node('div', [save], { align: 'end' })],
-          header: [node(headingTag, [data.heading])],
+  const save = {
+    ...control(data.save.label, data.save.action, 'primary'),
+    collect,
+    id: childId(context, 'settings', 'save', data.key),
+  };
+  return {
+    ...node(
+      'section',
+      [
+        {
+          component: 'ki-card',
+          slots: {
+            '': controls,
+            footer: [node('div', [save], { align: 'end' })],
+            header: [node(headingTag, [data.heading])],
+          },
         },
-      },
-    ],
-    { 'aria-label': data.heading, 'data-ki-block-layout': 'settings-card' },
-  );
+      ],
+      { 'aria-label': data.heading, 'data-ki-block-layout': 'settings-card' },
+    ),
+    id: childId(context, 'settings', 'card', data.key),
+  };
 }
 
 function dangerZone(data: z.output<typeof danger>, id: string, headingTag: string): UiSpecNode {
@@ -161,6 +186,8 @@ function dangerZone(data: z.output<typeof danger>, id: string, headingTag: strin
 }
 
 export const settingsInfo = {
+  rules:
+    'Use unique group keys, card keys and per-card field keys. current names a group; choice values are unique and value names one option. Approval must use its own declared action.',
   description:
     'Settings navigation with cards that save separately and a confirmation for destructive changes.',
   whenToUse: 'Workspace, account or agent settings spread across groups.',
@@ -199,6 +226,7 @@ export const settingsInfo = {
     root: {
       back: { action: 'settings.back', label: 'All settings' },
       block: 'settings',
+      id: 'workspace-settings',
       cards: [
         {
           fields: [
@@ -228,6 +256,7 @@ export const settingsInfo = {
             },
           ],
           heading: 'Workspace',
+          key: 'workspace',
           save: { action: 'workspace.save', label: 'Save workspace' },
         },
         {
@@ -241,6 +270,7 @@ export const settingsInfo = {
             },
           ],
           heading: 'Notifications',
+          key: 'notifications',
           save: { action: 'notifications.save', label: 'Save notifications' },
         },
       ],
@@ -288,6 +318,9 @@ export const settingsBlock = /* @__PURE__ */ defineBlock(schema, (data, context)
   if (new Set(groupKeys).size !== groupKeys.length || current === undefined) {
     return 'Group keys must be distinct and current must name one group';
   }
+  if (new Set(data.cards.map((item) => item.key)).size !== data.cards.length) {
+    return 'Card keys must be distinct';
+  }
   for (const { fields: items } of data.cards) {
     if (new Set(items.map((item) => item.key)).size !== items.length) {
       return 'Each field key must be unique within its card';
@@ -305,12 +338,16 @@ export const settingsBlock = /* @__PURE__ */ defineBlock(schema, (data, context)
     [
       ...(data.navHeading === undefined ? [] : [node('p', [data.navHeading])]),
       ...data.groups.map((group) => {
-        const button = control(group.label, data.navigate, 'quaternary', { value: group.key });
+        const button = control(group.label, data.navigate, 'quaternary', {
+          value: group.key,
+          ...(group.key === data.current ? { current: true } : {}),
+        });
         return node(
           'div',
           [
             {
               ...button,
+              id: childId(context, 'settings', 'group', group.key),
               slots: {
                 '': [group.label],
                 start: [node('ki-icon', [], { name: group.icon, size: 'sm' })],
@@ -319,7 +356,6 @@ export const settingsBlock = /* @__PURE__ */ defineBlock(schema, (data, context)
           ],
           {
             'data-ki-block-layout': 'settings-item',
-            ...(group.key === data.current ? { 'aria-current': 'page' } : {}),
           },
         );
       }),
@@ -328,20 +364,20 @@ export const settingsBlock = /* @__PURE__ */ defineBlock(schema, (data, context)
   );
   const groupHeading = context.page ? 'h2' : 'h3';
   const cardHeading = context.page ? 'h3' : 'h4';
-  let fieldNumber = 0;
   const content = node(
     'div',
     [
       node('div', [control(data.back.label, data.back.action, 'quaternary')], {
         'data-ki-block-layout': 'settings-back',
       }),
-      node(groupHeading, [current.label]),
-      ...data.cards.map((item) =>
-        settingsCard(item, cardHeading, () => `${context.namespace}-f${String(++fieldNumber)}`),
-      ),
+      {
+        ...node(groupHeading, [current.label]),
+        id: childId(context, 'settings', 'heading', current.key),
+      },
+      ...data.cards.map((item) => settingsCard(item, cardHeading, context)),
       ...(data.danger === undefined
         ? []
-        : [dangerZone(data.danger, `${context.namespace}-confirm`, cardHeading)]),
+        : [dangerZone(data.danger, childId(context, 'settings', 'confirm'), cardHeading)]),
     ],
     { 'data-ki-block-layout': 'settings-content' },
   );

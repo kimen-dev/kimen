@@ -230,7 +230,7 @@ export function createKimenServer(): McpServer {
       title: 'Render a Kimen UI spec',
     },
     ({ spec }) => {
-      const verdict = judgeSpec(spec);
+      const verdict = judgeSpec(spec, true);
       if (!verdict.ok) {
         return {
           content: [{ text: `Nothing was rendered. ${reportText(verdict.report)}`, type: 'text' }],

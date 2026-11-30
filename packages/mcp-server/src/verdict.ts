@@ -65,7 +65,7 @@ function toIssue(diagnostic: RenderDiagnostic): SpecIssue {
  * measured against the byte budget and parsed by the catalog itself, any
  * other value crosses its purity wall.
  */
-export function judgeSpec(input: unknown): SpecVerdict {
+export function judgeSpec(input: unknown, requireBlockIds = false): SpecVerdict {
   // S8: JSON text over the byte budget is refused before it is parsed, by
   // the catalog's own string pre-check (the renderer's preparation parses
   // first and measures the parsed payload).
@@ -78,7 +78,7 @@ export function judgeSpec(input: unknown): SpecVerdict {
             rule: issue.code,
           })),
         }
-      : prepareUiSpec(input, { allowedUrlOrigins: ALLOWED_URL_ORIGINS });
+      : prepareUiSpec(input, { allowedUrlOrigins: ALLOWED_URL_ORIGINS, requireBlockIds });
   const { diagnostics } = prepared;
   if (!prepared.ok) {
     return {

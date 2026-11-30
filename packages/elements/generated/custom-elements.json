@@ -3409,6 +3409,15 @@
               "description": "ID of a ki-dialog in the same document or shadow tree as this button.\nSet it together with `command` to connect a dialog declaratively."
             },
             {
+              "name": "current",
+              "fieldName": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Mark the internal control as the current page when it represents a navigation destination."
+            },
+            {
               "name": "disabled",
               "fieldName": "disabled",
               "type": {
@@ -3563,6 +3572,18 @@
               },
               "description": "ID of a ki-dialog in the same document or shadow tree as this button.\nSet it together with `command` to connect a dialog declaratively.",
               "attribute": "commandfor",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Mark the internal control as the current page when it represents a navigation destination.",
+              "attribute": "current",
               "reflects": true
             },
             {

@@ -1,6 +1,6 @@
 # Catalog page patterns
 
-Blocks are strict, bounded JSON objects with a `block` discriminator. A block can take the root or any compatible slot. A standalone block can declare its actions beside the slot data. Inside an envelope, declare them once in the document's `actions`. Expansion is deterministic and uses the ordinary prop, slot, URL, action and budget guards.
+Blocks are strict, bounded JSON objects with a `block` discriminator. A block can take the root or any compatible slot. A standalone block can declare its actions beside the slot data. Inside an envelope, declare them once in the document's `actions`. Each block on a live surface has an authored root ID. Settings card and field identities come from authored keys and survive reordering. Expansion is deterministic and uses the ordinary prop, slot, URL, action and budget guards.
 
 The registry owns usage, schemas, representative input and expanders. Inline values are the input to expanders. A source slot must declare its accepted names and accompanying data. Block expansion does not fetch or resolve external references. A2UI accepts neutral patterns through its explicit host API on an existing protocol surface. MCP Apps accepts them through `structuredContent.kimenSurface.spec`.
 
@@ -62,4 +62,12 @@ Feature: Catalog page patterns
     When the app receives the tool result
     Then the guarded surface displays the pattern
     And only declared actions can be relayed
+
+  # S8
+  Scenario: A live surface addresses each pattern separately
+    Given two instances of Settings with different authored IDs
+    When the host inserts both instances and replaces one
+    Then each instance is independently addressable
+    And field identities survive card and field reordering
+    And removing one instance leaves the other on the surface
 ```

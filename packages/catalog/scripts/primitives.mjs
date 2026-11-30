@@ -76,12 +76,8 @@ export const NATIVE_PRIMITIVES = {
       'A native layout container (`<div>`) that lays its children out as a flex column or row, separated by a spacing token. It has no visual identity of its own: no background, border or padding.',
     events: {},
     props: {
-      'aria-current': {
-        description: 'Marks the current settings destination.',
-        type: 'enum',
-        values: ['page'],
-      },
       'data-ki-block-layout': blockLayout(
+        'body',
         'state-content',
         'settings-grid',
         'settings-content',

@@ -6,7 +6,7 @@
  */
 import type { Catalog, CatalogEntry, CatalogPropConstraint, UiSpecNode } from '@kimen/catalog';
 import { COLLECT_MAX_ENTRIES, NATIVE_PRIMITIVE_TAGS, validateUiSpec } from '@kimen/catalog';
-import { emissionBlocks } from './blocks.js';
+import { emissionBlocks, promptBlockExample } from './blocks.js';
 import type { Derivation, ResolvedEntry } from './issues.js';
 import { invalidOption, resolveEntries, success, versionStamp } from './issues.js';
 import type { DerivationOptions } from './schema.js';
@@ -224,17 +224,15 @@ export function catalogPrompt(
     lines.push(
       '',
       '## Blocks',
-      'A block is a predesigned page pattern. A node at the root or in a slot can be {"block": "<id>", ...block fields}. Declare every action the block uses in the document actions. Supply literal data or the source names the block contract lists.',
+      'A block node has a "block" name and the fields in its contract. Give every live block a stable "id". Declare its actions in the document.',
     );
     for (const block of blocks) {
       lines.push(
         `### ${block.id}`,
         block.description,
-        `- Use when: ${block.whenToUse}`,
-        `- Avoid when: ${block.whenNotToUse}`,
-        'Example:',
+        block.rules,
         '```json',
-        JSON.stringify(block.example),
+        promptBlockExample(block),
         '```',
       );
     }

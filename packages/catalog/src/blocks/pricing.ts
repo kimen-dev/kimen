@@ -7,6 +7,7 @@ import {
   defineBlock,
   node,
   pageTitle,
+  rootId,
   shell,
   text,
 } from './definition.js';
@@ -22,10 +23,23 @@ const plan = z.strictObject({
 });
 const schema = z.strictObject({
   block: z.literal('pricing'),
+  id: rootId,
   title: text,
   billing: z.enum(['month', 'year']),
   period: z.strictObject({ label: text, month: text, year: text, action: actionName }),
-  plans: z.array(plan).check(z.length(3)),
+  plans: z
+    .array(plan)
+    .check(
+      z.length(3),
+      z.refine((items) => items.filter((item) => item.recommendation !== undefined).length === 1, {
+        error: 'Exactly one plan needs a recommendation',
+      }),
+    )
+    .register(z.globalRegistry, {
+      contains: { type: 'object', required: ['recommendation'] },
+      maxContains: 1,
+      minContains: 1,
+    }),
   compare: z.strictObject({
     source: z.literal('plans.features'),
     title: text,
@@ -44,6 +58,8 @@ const schema = z.strictObject({
 });
 
 export const pricingInfo = {
+  rules:
+    'Use three distinct plan names and one recommendation. Give comparison values in authored plan order; the page puts the recommendation first throughout.',
   description: 'Three plan cards, a billing period selector and a feature comparison.',
   whenToUse: 'Help someone choose or change a plan.',
   whenNotToUse: 'Use a payment form for checkout and a tour for feature discovery.',
@@ -75,6 +91,7 @@ export const pricingInfo = {
     root: {
       billing: 'month',
       block: 'pricing',
+      id: 'plans',
       compare: {
         absentLabel: 'Not included',
         featureLabel: 'Feature',
@@ -122,10 +139,14 @@ export const pricingInfo = {
 } satisfies BlockMetadata<typeof schema>;
 
 export const pricingBlock = /* @__PURE__ */ defineBlock(schema, (data, context) => {
-  const recommended = data.plans.filter((item) => item.recommendation !== undefined);
-  if (recommended.length !== 1 || new Set(data.plans.map((item) => item.name)).size !== 3) {
-    return 'Give three distinct plan names and one recommendation';
+  if (new Set(data.plans.map((item) => item.name)).size !== 3) {
+    return 'Give three distinct plan names';
   }
+  const order = data.plans.map((plan, index) => ({ index, plan }));
+  const recommended = order.findIndex(({ plan }) => plan.recommendation !== undefined);
+  const [first] = order.splice(recommended, 1);
+  if (first === undefined) return 'Exactly one plan needs a recommendation';
+  order.unshift(first);
   const periods = {
     ...node(
       'ki-segmented-control',
@@ -137,10 +158,7 @@ export const pricingBlock = /* @__PURE__ */ defineBlock(schema, (data, context) 
     ),
     action: data.period.action,
   };
-  const planCards = [
-    ...recommended,
-    ...data.plans.filter((item) => item.recommendation === undefined),
-  ].map((item) =>
+  const planCards = order.map(({ plan: item }) =>
     node(
       'section',
       [
@@ -169,27 +187,29 @@ export const pricingBlock = /* @__PURE__ */ defineBlock(schema, (data, context) 
     ),
   );
   const { compare } = data;
-  const header = [compare.featureLabel, ...data.plans.map((item) => item.name)].map((title) =>
+  const header = [compare.featureLabel, ...order.map(({ plan: item }) => item.name)].map((title) =>
     node('th', [title], { scope: 'col' }),
   );
   const body = compare.rows.map(({ feature, values }) =>
     node('tr', [
       node('th', [feature], { scope: 'row' }),
-      ...values.map((value) =>
-        node(
-          'td',
-          typeof value === 'string'
-            ? [value]
-            : value
-              ? [node('ki-icon', [], { label: compare.includedLabel, name: 'check' })]
-              : [
-                  '—',
-                  node('div', [compare.absentLabel], {
-                    'data-ki-block-layout': 'visually-hidden',
-                  }),
-                ],
+      ...order
+        .map(({ index }) => values[index] ?? false)
+        .map((value) =>
+          node(
+            'td',
+            typeof value === 'string'
+              ? [value]
+              : value
+                ? [node('ki-icon', [], { label: compare.includedLabel, name: 'check' })]
+                : [
+                    '—',
+                    node('div', [compare.absentLabel], {
+                      'data-ki-block-layout': 'visually-hidden',
+                    }),
+                  ],
+          ),
         ),
-      ),
     ]),
   );
   return shell(context, data.title, 'pricing', [

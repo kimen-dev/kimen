@@ -164,6 +164,7 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "command": "Dialog action to run for `commandfor`. Use `show-modal` to open,\n`close` for direct dismissal, or `request-close` for guarded dismissal.\nChoose a command for local dialog control and omit it for other actions.",
       "commandfor": "ID of a ki-dialog in the same document or shadow tree as this button.\nSet it together with `command` to connect a dialog declaratively.",
+      "current": "Mark the internal control as the current page when it represents a navigation destination.",
       "disabled": "Prevents activation, removes the button from keyboard reach, and exposes\nthe unavailable state through the internal native button. Wins over\n`loading` when both are set.\nWhen NOT to use: do not use disabled for pending/loading semantics; use\n`loading`.",
       "download": "File name to download `href` as; empty lets the browser choose.",
       "href": "Destination URL. Nonblank, it renders a native link with the same look;\ntoggle, form and dialog props are then ignored.",

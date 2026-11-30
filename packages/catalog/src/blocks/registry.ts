@@ -19,6 +19,7 @@ export interface BlockSummary {
   readonly whenNotToUse: string;
   readonly components: readonly string[];
   readonly icons: readonly string[];
+  readonly rules: string;
 }
 
 /** One closed slot contract and a full example containing its declared actions. */
@@ -33,11 +34,12 @@ export interface BlockDescription extends BlockSummary {
 
 /** Lists the registered patterns in identifier order. */
 export function listBlocks(): readonly BlockSummary[] {
-  return metadata.map(([id, { description, whenToUse, whenNotToUse, tags, icons }]) => ({
+  return metadata.map(([id, { description, whenToUse, whenNotToUse, tags, icons, rules }]) => ({
     components: [...tags],
     description,
     icons: [...icons],
     id,
+    rules,
     whenNotToUse,
     whenToUse,
   }));
@@ -50,13 +52,14 @@ export function getBlock(id: string): BlockDescription | undefined {
   if (definition === undefined || info === undefined) return undefined;
   const slotSchema = z.toJSONSchema(definition.schema);
   delete slotSchema.$schema;
-  const { description, example, icons, tags, whenToUse, whenNotToUse } = info;
+  const { description, example, icons, tags, whenToUse, whenNotToUse, rules } = info;
   return {
     components: [...tags],
     description,
     example: structuredClone(example),
     icons: [...icons],
     id,
+    rules,
     slotSchema,
     whenNotToUse,
     whenToUse,

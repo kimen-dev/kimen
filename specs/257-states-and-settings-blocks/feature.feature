@@ -17,21 +17,23 @@ Feature: States and Settings patterns
     Given a Settings group with a danger zone
     When the person opens the confirmation by keyboard
     Then the destructive action has not fired
-    And the person can approve or dismiss the confirmation
+    And Cancel closes the dialog and reports the denial
+    And focus returns to the trigger so the person can reopen it
 
   # S4
   Scenario: States and Settings expose an accessible page outline
     Given a complete States page and a complete Settings page
     When the host renders each page
     Then each has one page heading and a main landmark
-    And the settings navigation marks the current group
+    And the current Settings button exposes its current state and a visible marker
 
   # S5
   Scenario: Settings opens the selected group on small screens
     Given a narrow Settings surface showing the group list
     When the person chooses a group
     Then the selection reports the requested group
-    And the returned group view shows its cards and a back control
+    And the returned group view shows its cards and focuses the group heading
+    And Back returns focus to the selected destination
 
   # S6
   Scenario: State and settings pages follow the surface color

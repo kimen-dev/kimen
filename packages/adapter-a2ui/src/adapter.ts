@@ -130,6 +130,7 @@ interface SurfaceState {
   /** The surface's catalog (in 1.0, the optional default for components without `@catalogId`). */
   readonly catalogId: string | undefined;
   components: ReadonlyMap<string, A2uiComponent>;
+  neutralActive?: true;
   dataModel: Record<string, unknown>;
   /** Frozen on the first successful render that binds an action (S8). */
   declaredActions: readonly string[] | null;
@@ -436,6 +437,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
           surfaceId,
         );
       }
+      delete state.neutralActive;
       if (state.declaredActions === null && translation.actions.length > 0) {
         state.declaredActions = translation.actions;
       }
@@ -640,6 +642,10 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
         surfaceId,
       );
     }
+    if (state.neutralActive) {
+      state.dataModel = written.model;
+      return OK;
+    }
     return commit(surfaceId, state, state.components, written.model);
   };
 
@@ -654,6 +660,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
       });
     }
     const prepared = prepareUiSpec(spec, {
+      requireBlockIds: true,
       ...(options.budgets === undefined ? {} : { budgets: options.budgets }),
       ...(options.catalogSchemaVersion === undefined
         ? {}
@@ -704,6 +711,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
         surfaceId,
       );
     }
+    state.neutralActive = true;
     if (state.declaredActions === null && actions.length > 0) state.declaredActions = actions;
     return OK;
   };

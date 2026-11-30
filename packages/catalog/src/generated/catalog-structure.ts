@@ -27,8 +27,7 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "align": {"default":"stretch","description":"Cross-axis alignment of the children (flow-relative: `start` follows the writing direction).","type":"enum","values":["start","center","end","stretch"]},
-        "aria-current": {"description":"Marks the current settings destination.","type":"enum","values":["page"]},
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["state-content","settings-grid","settings-content","settings-back","settings-item","pricing-header","plan-grid","visually-hidden"]},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["body","state-content","settings-grid","settings-content","settings-back","settings-item","pricing-header","plan-grid","visually-hidden"]},
         "direction": {"default":"column","description":"Main axis: `column` stacks the children in the block direction, `row` lines them up in the inline direction.","type":"enum","values":["column","row"]},
         "gap": {"default":"md","description":"Space between the children, one of the spacing token steps (`--ki-space-<step>`): zero, xs, sm, md, lg, xl, 3xl or 7xl.","type":"enum","values":["zero","xs","sm","md","lg","xl","3xl","7xl"]},
         "justify": {"default":"start","description":"Main-axis distribution of the children (flow-relative).","type":"enum","values":["start","center","end","space-between"]},
@@ -277,6 +276,7 @@ export const catalogStructure: Catalog = {
       "props": {
         "command": {"type":"enum","values":["close","request-close","show-modal"],"description":""},
         "commandfor": {"type":"string","description":""},
+        "current": {"type":"boolean","description":"","default":false},
         "disabled": {"type":"boolean","description":"","default":false},
         "download": {"type":"string","description":""},
         "href": {"type":"string","description":"","format":"url"},

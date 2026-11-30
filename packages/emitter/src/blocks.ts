@@ -27,6 +27,11 @@ export function strictBlockSchema(
   // This provider's string subset uses pattern. The runtime still checks the length cap.
   delete rest['maxLength'];
   delete rest['minLength'];
+  // Strict output has no contains vocabulary. Pricing preflight still
+  // enforces exactly one recommendation after normalizing nulls.
+  delete rest['contains'];
+  delete rest['maxContains'];
+  delete rest['minContains'];
   if (Array.isArray(oneOf) || Array.isArray(anyOf)) {
     const variants: unknown[] = Array.isArray(oneOf) ? oneOf : Array.isArray(anyOf) ? anyOf : [];
     return { ...rest, anyOf: variants.filter(isRecord).map(strictBlockSchema) };
@@ -61,17 +66,18 @@ export function normalizeBlock(value: Record<string, unknown>): unknown {
 function normalizeMembers(value: unknown, schema: Readonly<Record<string, unknown>>): unknown {
   const variants = schema['oneOf'] ?? schema['anyOf'];
   if (Array.isArray(variants) && isRecord(value)) {
-    const match = (variants as unknown[]).find(
-      (candidate) =>
-        isRecord(candidate) &&
-        isRecord(candidate['properties']) &&
-        Object.entries(candidate['properties']).some(
-          ([name, property]) =>
-            isRecord(property) &&
-            Object.hasOwn(property, 'const') &&
-            property['const'] === value[name],
-        ),
-    );
+    const match = (variants as unknown[]).find((candidate) => {
+      if (!isRecord(candidate) || !isRecord(candidate['properties'])) return false;
+      const discriminants = Object.entries(candidate['properties']).filter(
+        ([, property]) => isRecord(property) && Object.hasOwn(property, 'const'),
+      );
+      return (
+        discriminants.length > 0 &&
+        discriminants.every(
+          ([name, property]) => isRecord(property) && property['const'] === value[name],
+        )
+      );
+    });
     return isRecord(match) ? normalizeMembers(value, match) : value;
   }
   const items = schema['items'];
@@ -90,4 +96,84 @@ function normalizeMembers(value: unknown, schema: Readonly<Record<string, unknow
         : [[name, normalizeMembers(child, property)]];
     }),
   );
+}
+
+// Keep the full discovery examples in the block catalog. These small, valid
+// prompt examples teach the authoring shape without spending context on copy.
+export function promptBlockExample(block: BlockDescription): string {
+  switch (block.id) {
+    case 'pricing':
+      return JSON.stringify({
+        version: 1,
+        actions: ['period', 'free', 'pro', 'team'],
+        root: {
+          block: 'pricing',
+          id: 'plans',
+          title: 'Plans',
+          billing: 'month',
+          period: { action: 'period', label: 'Billing', month: 'Monthly', year: 'Yearly' },
+          plans: [
+            {
+              name: 'Free',
+              price: '€0',
+              per: 'forever',
+              description: 'One app',
+              action: 'free',
+              actionLabel: 'Start free',
+            },
+            {
+              name: 'Pro',
+              price: '€9',
+              per: 'a month',
+              description: 'Ten apps',
+              recommendation: 'Most popular',
+              action: 'pro',
+              actionLabel: 'Choose Pro',
+            },
+            {
+              name: 'Team',
+              price: '€19',
+              per: 'a month',
+              description: 'Shared apps',
+              action: 'team',
+              actionLabel: 'Choose Team',
+            },
+          ],
+          compare: {
+            source: 'plans.features',
+            title: 'Features',
+            featureLabel: 'Feature',
+            includedLabel: 'Included',
+            absentLabel: 'Absent',
+            rows: [{ feature: 'Sharing', values: [false, false, true] }],
+          },
+        },
+      });
+    case 'settings':
+      return JSON.stringify({
+        version: 1,
+        actions: ['open', 'back', 'save'],
+        root: {
+          block: 'settings',
+          id: 'settings',
+          title: 'Settings',
+          navLabel: 'Settings groups',
+          groups: [{ key: 'team', label: 'Team', icon: 'users' }],
+          current: 'team',
+          navigate: 'open',
+          view: 'group',
+          back: { action: 'back', label: 'All settings' },
+          cards: [
+            {
+              key: 'team',
+              heading: 'Team',
+              save: { action: 'save', label: 'Save' },
+              fields: [{ key: 'team-name', type: 'text', label: 'Name', value: 'Studio' }],
+            },
+          ],
+        },
+      });
+    default:
+      return JSON.stringify(block.example);
+  }
 }

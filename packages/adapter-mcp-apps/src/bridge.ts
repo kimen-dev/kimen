@@ -443,6 +443,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
         report({ detail: diagnostic.message, reason: diagnostic.rule, value: diagnostic.value });
       },
       surface: mount,
+      mountParent: options.surface,
       ...budgets,
     });
     const root = spec.root;
@@ -532,7 +533,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
         : ACCEPTED;
     }
     const spec = payload['spec'];
-    const verdict = prepareUiSpec(spec, preflightOptions);
+    const verdict = prepareUiSpec(spec, { ...preflightOptions, requireBlockIds: true });
     if (!verdict.ok) {
       return refuseAll(verdict.diagnostics);
     }

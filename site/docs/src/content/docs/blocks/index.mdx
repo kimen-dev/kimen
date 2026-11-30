@@ -26,7 +26,8 @@ envelope. A root block owns the page heading and main landmark. Embed the
 block in a component slot when the host already supplies the page outline.
 
 `validateUiSpec`, `renderUiSpec`, and the MCP validate and render tools
-accept the same block inputs. The renderer installs the scoped layout styles
+accept block inputs. Give live blocks an authored `id` and reuse it for
+updates to that block. The renderer installs the scoped layout styles
 when needed. Load Kimen tokens and register the component and glyph
 dependencies listed by discovery when you mount a block in your own app.
 The stock MCP Apps document already includes those dependencies.

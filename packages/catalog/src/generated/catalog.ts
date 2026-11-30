@@ -35,15 +35,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "enum";
           readonly values: readonly ["start", "center", "end", "stretch"];
         };
-        readonly "aria-current": {
-          readonly description: "Marks the current settings destination.";
-          readonly type: "enum";
-          readonly values: readonly ["page"];
-        };
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden"];
+          readonly values: readonly ["body", "state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden"];
         };
         readonly direction: {
           readonly default: "column";
@@ -514,6 +509,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly commandfor: {
           readonly type: "string";
           readonly description: "ID of a ki-dialog in the same document or shadow tree as this button.\nSet it together with `command` to connect a dialog declaratively.";
+        };
+        readonly current: {
+          readonly type: "boolean";
+          readonly description: "Mark the internal control as the current page when it represents a navigation destination.";
+          readonly default: false;
         };
         readonly disabled: {
           readonly type: "boolean";

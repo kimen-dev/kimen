@@ -61,7 +61,9 @@ Direct consumers can use `listBlocks()` and `getBlock(id)` from the catalog.
 
 Put the block object at `root` or in a compatible component slot and put its
 action names in the document’s `actions`. A standalone
-`{ "block": "<id>", "actions": [...], ... }` also works. Supply data inline
+`{ "block": "<pattern>", "id": "<instance>", "actions": [...], ... }` also
+works. The authored `id` is required on a live surface. Reuse it for updates
+to the same block, and give Settings cards stable keys. Supply data inline
 with the keys from the schema. Use named sources only where the block lists
 them. The catalog expands the block and the ordinary renderer guards every
 generated node. Hosts handle navigation, billing changes, and persistence.

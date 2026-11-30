@@ -306,10 +306,5 @@ export function writeNativeLayout(
     element.removeAttribute('data-ki-block-layout');
     applyLayout(element, props);
   }
-  if (props['aria-current'] === 'page') {
-    element.setAttribute('aria-current', 'page');
-  } else {
-    element.removeAttribute('aria-current');
-  }
   return true;
 }
