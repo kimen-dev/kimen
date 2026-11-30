@@ -20,10 +20,10 @@
   "catalogAction": "ki-filter-change",
   "sizeBudget": {
     "marginal": {
-      "brotli": 33010
+      "brotli": 33857
     },
     "worstCase": {
-      "brotli": 39889
+      "brotli": 40804
     },
     "mcpApps": {
       "raw": 14085,

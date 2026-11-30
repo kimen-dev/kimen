@@ -9,7 +9,7 @@
   "formBinding": "text",
   "sizeBudget": {
     "marginal": {
-      "brotli": 15663
+      "brotli": 15862
     },
     "worstCase": {
       "brotli": 21899

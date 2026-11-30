@@ -105,10 +105,14 @@ const BASE_BUDGETS = {
   // Integrator feedback 0.6.0, measured together against ec60e8a8.
   // The component metadata accounts for the raw button and top-nav growth.
   // These bases absorb the remaining shared cost, with the v0.6.0 headroom.
-  mcpApps: { raw: 474_670, gzip: 79_531, brotli: 65_905 },
+  // Kimen 0.8.0 train: independent lot measurements underestimate the
+  // integrated raw MCP documents and executable and the guarded host's raw
+  // and gzip output. Raise only the measured overruns, with the established
+  // local-to-CI and release-version headroom. Component allowances still apply.
+  mcpApps: { raw: 479_378, gzip: 79_531, brotli: 65_905 },
   mcpAppsData: { raw: 341_934, gzip: 70_971, brotli: 60_549 },
   mcpAppsForm: { raw: 430_159, gzip: 86_340, brotli: 71_949 },
-  mcpServer: { raw: 1_665_594, gzip: 317_746, brotli: 301_943 },
+  mcpServer: { raw: 1_672_751, gzip: 317_746, brotli: 301_943 },
   // A browser host that validates and renders agent specs (validateUiSpec and
   // renderUiSpec from the packed @kimen/catalog, bundled for production:
   // packages/catalog/scripts/host-weight.mjs). Set on 2026-11-25 at what it
@@ -117,7 +121,7 @@ const BASE_BUDGETS = {
   // same margins. No component declares an allowance here: a component that
   // joins the catalog grows the host by its structure, so re-base this by the
   // cost it measures.
-  genuiHost: { raw: 125_581, gzip: 29_774, brotli: 26_193 },
+  genuiHost: { raw: 128_208, gzip: 30_622, brotli: 26_193 },
   // #316 and #341 together measured 5.30 kB for Material 3 after regeneration.
   // Document 2's shared semantic tokens (radii, popup, floating-list, feature-tile…) added
   // about 420 B of onmars growth no single component owns; approved 2026-11-20 to publish.

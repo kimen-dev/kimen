@@ -339,9 +339,8 @@ describe('language-model index and documents', () => {
       ),
     );
 
-    // About six thousand tokens at four bytes each: an agent can always
-    // afford to read the index before it has chosen anything.
-    expect(LLMS_INDEX_MAX_BYTES).toBe(24_576);
+    // The full first-sentence guidance and all links fit within 28 KiB.
+    expect(LLMS_INDEX_MAX_BYTES).toBe(28_672);
     for (const index of indexes) {
       expect(index.byteLength).toBeLessThanOrEqual(LLMS_INDEX_MAX_BYTES);
       expect(indexLinks(index.toString('utf8')).length).toBeGreaterThan(0);

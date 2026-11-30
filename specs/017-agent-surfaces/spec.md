@@ -329,7 +329,7 @@ Feature: Agent surfaces
   and load it, then H2 sections that are lists of `[name](url): notes`
   links. It MUST link one document per published component, annotated with
   the first sentence of that component's when-to-use guidance, and MUST stay
-  within a declared size budget of 16 384 bytes that a test enforces.
+  within a declared size budget of 28 672 bytes that a test enforces.
 - **FR-012**: The build MUST produce one Markdown document per published
   component carrying, from the component contract alone: description,
   when-to-use and when-NOT-to-use guidance verbatim, examples, attributes,

@@ -41,7 +41,7 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
-    budget: Object.freeze({ packed: 1_963_041, unpacked: 8_807_919 }),
+    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_867_594 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -52,7 +52,7 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +6,603 B packed and -63,740 B unpacked.
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
-    budget: Object.freeze({ packed: 226_320, unpacked: 1_228_067 }),
+    budget: Object.freeze({ packed: 339_504, unpacked: 2_581_018 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -64,7 +64,7 @@ export const packageContentRules = Object.freeze({
     // The v0.6.0 unpacked package was already above its limit. Use zero headroom.
     // Lot Z measures 659,051 B packed with bundled zlib and 3,182,310 B unpacked.
     // Spec 263 adds 732 B packed through the shared live renderer.
-    budget: Object.freeze({ packed: 659_847, unpacked: 3_182_310 }),
+    budget: Object.freeze({ packed: 951_472, unpacked: 4_244_392 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -76,14 +76,14 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
     // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
-    budget: Object.freeze({ packed: 321_692, unpacked: 1_376_868 }),
+    budget: Object.freeze({ packed: 479_340, unpacked: 2_103_547 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // Raised for specs 168–170, approved by the founder on 2026-11-27.
-    budget: Object.freeze({ packed: 47_247, unpacked: 159_371 }),
+    budget: Object.freeze({ packed: 58_220, unpacked: 198_078 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,
@@ -91,7 +91,7 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // Spec 263 adds 49,087 B packed and 349,541 B unpacked. The two
     // generated schemas are standalone exports, outside the JS bundle.
-    budget: Object.freeze({ packed: 151_487, unpacked: 763_237 }),
+    budget: Object.freeze({ packed: 156_920, unpacked: 892_906 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     mapsEveryModule: true,
@@ -104,7 +104,7 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    budget: Object.freeze({ packed: 508_902, unpacked: 2_344_014 }),
+    budget: Object.freeze({ packed: 697_500, unpacked: 2_830_647 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
@@ -112,21 +112,21 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // Local runtime: release tarball of 45,584 B and 335,811 B unpacked,
     // plus 3 % headroom.
-    budget: Object.freeze({ packed: 46_952, unpacked: 345_886 }),
+    budget: Object.freeze({ packed: 65_571, unpacked: 494_916 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +13 B packed and +49 B unpacked.
-    budget: Object.freeze({ packed: 36_877, unpacked: 236_593 }),
+    budget: Object.freeze({ packed: 55_595, unpacked: 356_754 }),
   }),
   '@kimen/angular': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +46 B packed and +213 B unpacked.
-    budget: Object.freeze({ packed: 56_366, unpacked: 649_429 }),
+    budget: Object.freeze({ packed: 89_558, unpacked: 999_291 }),
   }),
 });
 

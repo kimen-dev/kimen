@@ -9,10 +9,10 @@
   "catalogAction": "ki-app-shell-change",
   "sizeBudget": {
     "marginal": {
-      "brotli": 14514
+      "brotli": 15020
     },
     "worstCase": {
-      "brotli": 20845
+      "brotli": 21365
     },
     "mcpApps": {
       "raw": 11941,

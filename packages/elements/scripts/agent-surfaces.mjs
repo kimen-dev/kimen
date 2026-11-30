@@ -347,8 +347,9 @@ export function buildLlmsTxt(docs, pkg, preamble, inputs = {}) {
  * anything. A test holds both committed indexes to it.
  */
 // Raised from 16 KiB on 2026-11-20 when document 2 roughly doubled the component
-// count (approved to publish): about six thousand tokens still fit an agent's first read.
-export const LLMS_INDEX_MAX_BYTES = 24_576;
+// count (approved to publish). The 0.8.0 train adds 52 element links.
+// The integrated root index measures 27,442 bytes and keeps the full notes.
+export const LLMS_INDEX_MAX_BYTES = 28_672;
 
 // The names the indexes link. They are part of the published contract: the
 // package ships the documents at these paths and the site serves them, with

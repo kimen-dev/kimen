@@ -162,7 +162,7 @@ Rules:
   spaces. It is never reworded.
 - A section with no entries is omitted. Blocks are separated by one blank
   line; the file ends with a single LF.
-- Both committed indexes stay at or below `LLMS_INDEX_MAX_BYTES` (16 384).
+- Both committed indexes stay at or below `LLMS_INDEX_MAX_BYTES` (28 672).
 
 ## Component document format (FR-012)
 
