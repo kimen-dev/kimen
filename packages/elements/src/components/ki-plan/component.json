@@ -6,7 +6,6 @@
     "hoverWitness": false
   },
   "catalog": true,
-  "catalogAction": "ki-plan-action",
   "budgetGroup": {
     "members": ["ki-plan", "ki-plan-step"]
   },

@@ -8,6 +8,8 @@ The affordance derives from `ki-button`, the ring and track from `ki-progress`, 
 
 `used` and `max` are token counts. `segments` accepts a property array or a JSON attribute. The optional Compact control requests compaction through `ki-compact`. Zero or invalid capacity is displayed as zero usage.
 
+The breakdown uses three levels of semantic ink with contrasting separators and a labelled legend.
+
 ## Scenario family coverage
 
 | Family | Scenarios | Notes |

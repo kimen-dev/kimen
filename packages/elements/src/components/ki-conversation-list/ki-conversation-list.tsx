@@ -4,12 +4,14 @@ import '../../../icons/pin.js';
 import '../../../icons/search.js';
 import '../../../icons/square-pen.js';
 import '../../../icons/trash-2.js';
-import { Component, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
+import { isCompositionKey } from '../../utils/keyboard-intent';
+import { focusThroughShadow } from '../../utils/shadow-focus';
 import { arrayData } from '../../utils/array-data';
 import { groupConversations, type KiConversationHistoryItem } from './ki-conversation-list.data';
 
@@ -25,6 +27,8 @@ import { groupConversations, type KiConversationHistoryItem } from './ki-convers
  */
 @Component({ tag: 'ki-conversation-list', styleUrl: 'ki-conversation-list.css', shadow: true })
 export class KiConversationList {
+  @Element() private readonly host!: HTMLElement;
+
   /** Conversations with stable IDs and ISO timestamps or epoch milliseconds. */
   @Prop({ attribute: null }) items?: readonly KiConversationHistoryItem[];
 
@@ -112,30 +116,40 @@ export class KiConversationList {
   kiPin!: EventEmitter<{ id: string; pinned: boolean }>;
 
   @State() private query = '';
-  @State() private renaming: string | undefined;
+  @State() private renaming: { id: string; draft: string } | undefined;
   @State() private deleting: KiConversationHistoryItem | undefined;
 
   private focusEditor = false;
   private focusRow: string | undefined;
-  private editor: HTMLKiInputElement | undefined;
+  private deletedRowOrder: string[] | undefined;
+  private closingDelete: string | undefined;
   private dialog: HTMLKiDialogElement | undefined;
-  private readonly rows = new Map<string, HTMLButtonElement>();
+
+  private get rows(): HTMLButtonElement[] {
+    return Array.from(this.host.shadowRoot?.querySelectorAll<HTMLButtonElement>('.open') ?? []);
+  }
+
+  componentWillRender(): void {
+    this.focusEditor ||=
+      this.host.shadowRoot?.activeElement?.hasAttribute('data-history-editor') === true;
+  }
 
   componentDidRender(): void {
-    if (this.focusEditor && this.editor) {
+    if (this.focusEditor) {
       this.focusEditor = false;
-      this.editor.focus();
+      const editor = this.host.shadowRoot?.querySelector<HTMLElement>('[data-history-editor]');
+      if (editor && this.host.shadowRoot?.activeElement !== editor) focusThroughShadow(editor);
     }
     if (this.focusRow !== undefined) {
-      this.rows.get(this.focusRow)?.focus();
+      this.rows.find((row) => row.dataset.conversationId === this.focusRow)?.focus();
       this.focusRow = undefined;
     }
   }
 
   private finishRename(event: KeyboardEvent, item: KiConversationHistoryItem): void {
-    if (event.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
+    if (isCompositionKey(event) || (event.key !== 'Enter' && event.key !== 'Escape')) return;
     event.preventDefault();
-    const title = this.editor?.value.trim();
+    const title = this.renaming?.draft.trim();
     this.focusRow = item.id;
     this.renaming = undefined;
     if (event.key === 'Enter' && title && title !== item.title)
@@ -150,7 +164,7 @@ export class KiConversationList {
     switch (event.detail.value) {
       case 'rename':
         this.focusEditor = true;
-        this.renaming = item.id;
+        this.renaming = { id: item.id, draft: item.title };
         break;
       case 'pin':
         this.kiPin.emit({ id: item.id, pinned: !item.pinned });
@@ -163,30 +177,60 @@ export class KiConversationList {
 
   private readonly closeConfirmation = (event: CustomEvent): void => {
     event.stopPropagation();
-    void this.dialog?.close();
+    this.closingDelete = this.deleting?.id;
     this.deleting = undefined;
+    void this.dialog?.close();
   };
 
   private readonly confirmDelete = (event: CustomEvent): void => {
     const item = this.deleting;
+    if (item) {
+      const ids = this.rows.map((row) => row.dataset.conversationId ?? '');
+      const index = ids.indexOf(item.id);
+      this.deletedRowOrder = [...ids.slice(index + 1), ...ids.slice(0, index).reverse()];
+    }
     this.closeConfirmation(event);
     if (item) this.kiDelete.emit({ id: item.id });
+  };
+
+  private readonly restoreDeleteFocus = (event: CustomEvent): void => {
+    event.stopPropagation();
+    const id = this.closingDelete ?? this.deleting?.id;
+    const order = this.deletedRowOrder;
+    this.closingDelete = undefined;
+    this.deletedRowOrder = undefined;
+    this.deleting = undefined;
+    const root = this.host.shadowRoot;
+    if (!root || id === undefined) return;
+    const options = Array.from(root.querySelectorAll<HTMLElement>('.options'));
+    const rows = new Map(this.rows.map((row) => [row.dataset.conversationId, row]));
+    const surviving = order?.find((next) => rows.has(next));
+    const target = order
+      ? rows.get(surviving ?? id)
+      : options.find((button) => button.dataset.conversationId === id);
+    const fallback =
+      root.querySelector<HTMLElement>('[data-history-search]') ??
+      root.querySelector<HTMLElement>('[data-history-new]');
+    const destination = target ?? fallback;
+    if (destination) focusThroughShadow(destination);
   };
 
   private row(item: KiConversationHistoryItem, anchor: string) {
     const current = this.current === item.id;
     return (
       <li key={item.id} part="row" data-current={current ? '' : undefined}>
-        {this.renaming === item.id ? (
+        {this.renaming?.id === item.id ? (
           <ki-input
             key="rename"
             class="row-control"
             size="sm"
             labelHidden
             label={this.nameLabel}
-            value={item.title}
-            ref={(element) => {
-              this.editor = element;
+            data-history-editor=""
+            value={this.renaming.draft}
+            onInput={(event) => {
+              const draft = (event.currentTarget as HTMLKiInputElement).value;
+              if (this.renaming?.id === item.id) this.renaming.draft = draft;
             }}
             onKeyDown={(event) => {
               this.finishRename(event, item);
@@ -202,10 +246,7 @@ export class KiConversationList {
             onKeyDown={startKeyboardPress}
             onKeyUp={releaseKeyboardPress}
             onBlur={endKeyboardPress}
-            ref={(element) => {
-              if (element) this.rows.set(item.id, element);
-              else this.rows.delete(item.id);
-            }}
+            data-conversation-id={item.id}
             onClick={() => this.kiOpenConversation.emit({ id: item.id })}
           >
             <span class="title" dir="auto">
@@ -217,6 +258,7 @@ export class KiConversationList {
         <ki-icon-button
           id={anchor}
           class="options"
+          data-conversation-id={item.id}
           size="xs"
           variant="quaternary"
           label={`${this.optionsLabel} ${item.title}`}
@@ -269,6 +311,7 @@ export class KiConversationList {
             size="sm"
             variant="quaternary"
             label={this.newLabel}
+            data-history-new=""
             onClick={() => this.kiNewConversation.emit()}
           >
             <ki-icon name="square-pen" />
@@ -277,6 +320,7 @@ export class KiConversationList {
         {this.searchable && (
           <ki-input
             type="search"
+            data-history-search=""
             size="sm"
             labelHidden
             label={this.searchLabel}
@@ -312,10 +356,7 @@ export class KiConversationList {
           ref={(element) => {
             this.dialog = element;
           }}
-          onKi-close={(event) => {
-            event.stopPropagation();
-            this.deleting = undefined;
-          }}
+          onKi-close={this.restoreDeleteFocus}
         >
           {this.deleting && (
             <ki-confirmation

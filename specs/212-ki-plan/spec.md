@@ -6,7 +6,7 @@ The enclosure derives from `ki-card`, progress from `ki-progress`, steps from `k
 
 ## API choices
 
-`steps` accepts a property array or a JSON attribute. Declarative `ki-plan-step` children are also supported. Both pending and the card spelling todo are accepted. Approve, edit and reject are reported through `ki-plan-action` and the application owns state transitions.
+`steps` accepts a property array or a JSON attribute. Declarative `ki-plan-step` children are also supported. Both pending and the card spelling todo are accepted. A proposal needs at least one valid step. Approve, edit and reject emit `ki-plan-approve`, `ki-plan-edit` and `ki-plan-reject` respectively. Bind each guarded action to its event. The application owns state transitions. Running announcements identify the step position even when titles repeat.
 
 ## Scenario family coverage
 

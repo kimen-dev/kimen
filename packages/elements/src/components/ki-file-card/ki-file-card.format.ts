@@ -2,14 +2,24 @@ const units = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
 
 export function formatFileSize(bytes: number | undefined, locale: string | undefined): string {
   if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0) return '';
-  const index = Math.min(units.length - 1, Math.floor(Math.log10(Math.max(1, bytes)) / 3));
+  let index = Math.min(units.length - 1, Math.floor(Math.log10(Math.max(1, bytes)) / 3));
+  if (index < units.length - 1 && bytes / 1000 ** index >= 999.95) index++;
+  const value = formatter(locale, { maximumFractionDigits: 1 }).format(bytes / 1000 ** index);
+  return `${value} ${units[index] ?? units[0]}`;
+}
+
+export function formatFileProgress(value: number, locale: string | undefined): string {
+  return formatter(locale, { style: 'percent' }).format(value / 100);
+}
+
+function formatter(
+  locale: string | undefined,
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat {
   try {
-    const value = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
-      bytes / 1000 ** index,
-    );
-    return `${value} ${units[index] ?? units[0]}`;
+    return new Intl.NumberFormat(locale, options);
   } catch {
-    return formatFileSize(bytes, undefined);
+    return new Intl.NumberFormat(undefined, options);
   }
 }
 

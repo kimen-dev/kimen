@@ -13,7 +13,7 @@
   align-items: center;
   gap: var(--ki-spacing-standard-inset);
   min-inline-size: 0;
-  padding: var(--ki-spacing-action-gap);
+  padding: var(--ki-card-body-padding);
   border: var(--ki-outline-hairline-width) solid var(--ki-file-card-border);
   border-radius: var(--ki-file-card-radius);
   background: var(--ki-file-card-bg);

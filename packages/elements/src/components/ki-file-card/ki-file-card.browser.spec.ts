@@ -49,6 +49,7 @@ it('S2: requests removal from the keyboard', async () => {
   await expect.element(button).toBeVisible();
   (button.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
+  expect(remove).toHaveBeenCalledOnce();
   expect((remove.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail).toEqual({
     action: 'remove',
     name: 'q3-runs.csv',
@@ -58,18 +59,29 @@ it('S2: requests removal from the keyboard', async () => {
 it('S3: exposes progress and announces progress updates', async () => {
   const file = mount();
   file.state = 'uploading';
+  file.progress = 25;
+  const status = page.getByRole('status');
+  await expect.element(status).toHaveTextContent('Uploading · 25%');
+  const liveRegion = status.element();
   file.progress = 64;
   await expect
     .element(page.getByRole('progressbar', { name: 'Uploading q3-runs.csv' }))
     .toHaveAttribute('aria-valuenow', '64');
-  await expect.element(page.getByRole('status')).toHaveTextContent('Uploading · 64%');
+  await expect.element(status).toHaveTextContent('Uploading · 64%');
+  expect(status.element()).toBe(liveRegion);
 });
 
 it('S4: exposes the upload error', async () => {
   const file = mount();
+  file.name = 'recording.mov';
   file.errorLabel = 'Too large, 25 MB at most';
+  file.state = 'uploading';
+  const status = page.getByRole('status');
+  await expect.element(status).toHaveTextContent('Uploading');
+  const liveRegion = status.element();
   file.state = 'error';
-  await expect.element(page.getByRole('status')).toHaveTextContent('Too large, 25 MB at most');
+  await expect.element(status).toHaveTextContent('Too large, 25 MB at most');
+  expect(status.element()).toBe(liveRegion);
 });
 
 it('S5: paints the custom enclosure background', async () => {
@@ -78,4 +90,33 @@ it('S5: paints the custom enclosure background', async () => {
   await expect
     .element(page.getByRole('group', { name: 'q3-runs.csv' }))
     .toHaveStyle({ backgroundColor: 'rgb(236, 228, 219)' });
+});
+
+it('localizes a mounted upload and dispatches Download once', async () => {
+  const file = mount();
+  file.locale = 'ar-EG';
+  file.state = 'uploading';
+  file.progress = 64;
+  file.action = 'download';
+  const percent = new Intl.NumberFormat(file.locale, { style: 'percent' }).format(0.64);
+  await expect.element(page.getByRole('status')).toHaveTextContent(percent);
+  const download = vi.fn<(detail: unknown) => void>();
+  file.addEventListener('ki-file-action', (event) => {
+    download((event as CustomEvent<unknown>).detail);
+  });
+  await page.getByRole('button', { name: 'Download q3-runs.csv' }).click();
+  expect(download.mock.calls).toEqual([[{ action: 'download', name: 'q3-runs.csv' }]]);
+});
+
+it('derives the attachment enclosure corner from the themed card', async () => {
+  const file = mount();
+  const enclosure = page.getByRole('group', { name: 'q3-runs.csv' });
+  await expect.element(enclosure).toBeVisible();
+  const probe = document.createElement('span');
+  probe.style.borderRadius = 'var(--ki-card-radius)';
+  fixture.append(probe);
+  expect(getComputedStyle(enclosure.element()).borderStartStartRadius).toBe(
+    getComputedStyle(probe).borderStartStartRadius,
+  );
+  expect(getComputedStyle(file).boxShadow).toBe('none');
 });

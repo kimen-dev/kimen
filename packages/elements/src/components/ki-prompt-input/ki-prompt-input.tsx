@@ -15,7 +15,12 @@ import {
 } from '@stencil/core';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { arrayData } from '../../utils/array-data';
-import { getVerticalKeyboardIntent } from '../../utils/keyboard-intent';
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
+import { getVerticalKeyboardIntent, isCompositionKey } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import {
   changedRange,
@@ -46,6 +51,16 @@ export interface KiPromptInputSubmitDetail {
   files: File[];
   tokens?: KiPromptMentionToken[];
 }
+
+interface DraftSnapshot {
+  text: string;
+  tokens: MentionRange[];
+  start: number;
+  end: number;
+  direction: HTMLTextAreaElement['selectionDirection'];
+}
+
+const DRAFT_HISTORY_LIMIT = 100;
 
 /**
  * A multiline assistant composer with local file attachments and send and stop requests.
@@ -151,6 +166,9 @@ export class KiPromptInput {
   /** Instruction below the suggestion list. */
   @Prop() mentionKeysLabel = '↑ ↓ to navigate · Enter to insert · Esc to close';
 
+  /** Polite announcement that the editor has suggestions. {list} is the list name. */
+  @Prop() mentionResultsLabel = '{list} suggestions available';
+
   /** Polite insertion announcement. {label} is replaced with the inserted mention. */
   @Prop() mentionAddedLabel = 'Inserted {label}';
 
@@ -181,7 +199,11 @@ export class KiPromptInput {
 
   private query: MentionQuery | undefined;
   private rememberedText = '';
-  private editStart: number | undefined;
+  private pendingEdit?: { before: DraftSnapshot; start: number; end: number };
+  private compositionStart: DraftSnapshot | undefined;
+  private historyBack: DraftSnapshot[] = [];
+  private historyForward: DraftSnapshot[] = [];
+  private arrowFrom: number | undefined;
   private popup: HTMLElement | undefined;
   private mirror: HTMLElement | undefined;
 
@@ -232,6 +254,7 @@ export class KiPromptInput {
     if (this.rememberedText !== text) {
       this.rememberedText = text;
       this.tokens = [];
+      this.clearHistory();
       this.closeSuggestions();
     }
     if (this.effectiveDisabled) this.closeSuggestions();
@@ -255,6 +278,7 @@ export class KiPromptInput {
   }
 
   formResetCallback(): void {
+    this.clearHistory();
     this.tokens = [];
     this.closeSuggestions();
     this.mentionAnnouncement = '';
@@ -277,32 +301,110 @@ export class KiPromptInput {
     return arrayData(this.triggers, this.triggersJson).filter(isMentionTrigger);
   }
 
+  private snapshot(field: HTMLTextAreaElement): DraftSnapshot {
+    return {
+      text: this.rememberedText,
+      tokens: this.tokens,
+      start: field.selectionStart,
+      end: field.selectionEnd,
+      direction: field.selectionDirection,
+    };
+  }
+
+  private clearHistory(): void {
+    this.historyBack = [];
+    this.historyForward = [];
+    this.compositionStart = undefined;
+    delete this.pendingEdit;
+  }
+
+  private recordEdit(before: DraftSnapshot): void {
+    this.historyBack.push(before);
+    if (this.historyBack.length > DRAFT_HISTORY_LIMIT) this.historyBack.shift();
+    this.historyForward = [];
+  }
+
+  private restoreDraft(field: HTMLTextAreaElement, inputType: 'historyUndo' | 'historyRedo'): void {
+    const backward = inputType === 'historyUndo';
+    const from = backward ? this.historyBack : this.historyForward;
+    const to = backward ? this.historyForward : this.historyBack;
+    const restored = from.pop();
+    if (restored) to.push(this.snapshot(field));
+    const draft = restored ?? this.snapshot(field);
+    field.value = draft.text;
+    field.setSelectionRange(draft.start, draft.end, draft.direction);
+    this.tokens = draft.tokens;
+    this.updateDraft(field);
+    this.closeSuggestions();
+    if (restored) this.notifyDraftInput();
+  }
+
+  private readonly onCompositionStart = (event: CompositionEvent): void => {
+    this.compositionStart = this.snapshot(event.currentTarget as HTMLTextAreaElement);
+    this.closeSuggestions();
+  };
+
   private readonly onCompositionEnd = (event: CompositionEvent): void => {
+    const before = this.compositionStart;
+    this.compositionStart = undefined;
+    if (before && (before.text !== this.rememberedText || before.tokens !== this.tokens)) {
+      this.recordEdit(before);
+    }
     this.requestSuggestions(event.currentTarget as HTMLTextAreaElement);
   };
 
-  private readonly onInput = (event: globalThis.Event): void => {
+  private updateDraft(field: HTMLTextAreaElement): void {
+    this.rememberedText = field.value;
+    this.value = field.value;
+  }
+
+  private notifyDraftInput(): void {
+    this.host.dispatchEvent(new globalThis.Event('input', { bubbles: true, composed: true }));
+  }
+
+  private readonly onInput = (event: InputEvent): void => {
     const field = event.currentTarget as HTMLTextAreaElement;
-    if (field.value !== this.rememberedText && this.tokens.length) {
+    const edit = this.pendingEdit;
+    delete this.pendingEdit;
+    if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
+      this.restoreDraft(field, event.inputType);
+      event.stopPropagation();
+      return;
+    }
+    const before = edit?.before ?? this.snapshot(field);
+    const changed = field.value !== before.text;
+    // A clipboard replacement can erase a token even when its visible text is unchanged.
+    if (this.tokens.length && (changed || (edit && edit.start !== edit.end))) {
       const { start, end, insertedLength } = changedRange(
-        this.rememberedText,
+        before.text,
         field.value,
-        this.editStart,
+        edit?.start,
+        edit?.end,
       );
       this.tokens = updateMentionRanges(this.tokens, start, end, insertedLength);
     }
-    this.editStart = undefined;
-    this.rememberedText = field.value;
-    this.value = field.value;
-    if (!(event as InputEvent).isComposing) this.requestSuggestions(field);
+    if (!this.compositionStart && (changed || before.tokens.length !== this.tokens.length)) {
+      this.recordEdit(before);
+    }
+    this.updateDraft(field);
+    if (!event.isComposing && !this.compositionStart) this.requestSuggestions(field);
   };
 
   @Listen('beforeinput')
   protected onBeforeInput(event: InputEvent): void {
     const field = this.textarea;
     if (!field || event.composedPath()[0] !== field) return;
-    let { selectionStart: start, selectionEnd: end } = field;
-    if (start === end && event.inputType.startsWith('delete')) {
+    if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
+      if (event.cancelable) {
+        event.preventDefault();
+        this.restoreDraft(field, event.inputType);
+      }
+      return;
+    }
+    const before = this.snapshot(field);
+    let { start, end } = before;
+    const deleting = event.inputType.startsWith('delete');
+    if (start === end && deleting) {
       const forward = event.inputType.endsWith('Forward');
       const token = this.tokens.find((item) =>
         forward ? item.start === start : item.end === start,
@@ -313,15 +415,17 @@ export class KiPromptInput {
       }
     }
     const [from, to] = expandMentionRange(this.tokens, start, end);
-    this.editStart = from;
-    if (from === field.selectionStart && to === field.selectionEnd) return;
+    this.pendingEdit = { before, start: before.start, end: before.end };
+    if (from === before.start && to === before.end) return;
     if (!event.cancelable) return;
-    if (!event.inputType.startsWith('delete')) {
+    if (!deleting) {
       // The platform still owns typing, IME and clipboard insertion.
       field.setSelectionRange(from, to);
+      this.pendingEdit = { before, start: from, end: to };
       return;
     }
     event.preventDefault();
+    delete this.pendingEdit;
     const removed = this.tokens.find((token) => token.start >= from && token.end <= to);
     this.replaceDraft(field, '', from, to);
     if (removed)
@@ -338,14 +442,14 @@ export class KiPromptInput {
     end: number,
     mention?: MentionRange,
   ): void {
+    this.recordEdit(this.snapshot(field));
     const tokens = updateMentionRanges(this.tokens, start, end, text.length);
     if (mention) tokens.push(mention);
     this.tokens = tokens.sort((a, b) => a.start - b.start);
     field.setRangeText(text, start, end, 'end');
-    this.rememberedText = field.value;
-    this.value = field.value;
+    this.updateDraft(field);
     this.closeSuggestions();
-    this.host.dispatchEvent(new globalThis.Event('input', { bubbles: true, composed: true }));
+    this.notifyDraftInput();
   }
 
   private requestSuggestions(field: HTMLTextAreaElement): void {
@@ -399,8 +503,21 @@ export class KiPromptInput {
     if (!field) return;
     const start = field.selectionStart;
     const end = field.selectionEnd;
-    const [from, to] = expandMentionRange(this.tokens, start, end);
-    if (start !== from || end !== to) field.setSelectionRange(from, to, field.selectionDirection);
+    if (start === end) {
+      const token = this.tokens.find((item) => item.start < start && start < item.end);
+      if (token) {
+        const previous = this.arrowFrom;
+        const forward =
+          previous !== undefined && previous !== start
+            ? start > previous
+            : start - token.start > token.end - start;
+        const edge = forward ? token.end : token.start;
+        field.setSelectionRange(edge, edge);
+      }
+    } else {
+      const [from, to] = expandMentionRange(this.tokens, start, end);
+      if (start !== from || end !== to) field.setSelectionRange(from, to, field.selectionDirection);
+    }
     if (
       this.query &&
       (start !== end ||
@@ -450,6 +567,46 @@ export class KiPromptInput {
 
   private renderSuggestions() {
     const query = this.query?.query.toLocaleLowerCase() ?? '';
+    const groups: { name: string | undefined; options: ReturnType<typeof renderOption>[] }[] = [];
+    const renderOption = (suggestion: KiPromptMentionSuggestion, index: number) => {
+      const active = this.activeSuggestion === index;
+      const match = query ? suggestion.label.toLocaleLowerCase().indexOf(query) : -1;
+      return (
+        // The textarea owns keyboard focus and activates the option via aria-activedescendant.
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
+        <div
+          id={`mention-option-${String(index)}`}
+          key={index}
+          part="suggestion"
+          role="option"
+          aria-selected={String(active)}
+          onPointerDown={(event) => {
+            event.preventDefault();
+          }}
+          onClick={() => {
+            this.pickSuggestion(suggestion);
+          }}
+        >
+          <span>
+            {match < 0
+              ? suggestion.label
+              : [
+                  suggestion.label.slice(0, match),
+                  <strong key="match">
+                    {suggestion.label.slice(match, match + query.length)}
+                  </strong>,
+                  suggestion.label.slice(match + query.length),
+                ]}
+          </span>
+        </div>
+      );
+    };
+    this.suggestions.forEach((suggestion, index) => {
+      const last = groups.at(-1);
+      const option = renderOption(suggestion, index);
+      if (last && last.name === suggestion.group) last.options.push(option);
+      else groups.push({ name: suggestion.group, options: [option] });
+    });
     return (
       <div
         key="suggestions"
@@ -460,46 +617,18 @@ export class KiPromptInput {
         }}
       >
         <div id="mention-results" role="listbox" aria-label={this.suggestionLabel}>
-          {this.suggestions.map((suggestion, index) => {
-            const active = this.activeSuggestion === index;
-            const match = query ? suggestion.label.toLocaleLowerCase().indexOf(query) : -1;
-            const group =
-              this.suggestions[index - 1]?.group !== suggestion.group && suggestion.group;
-            return [
-              group && (
-                <div key={`group-${String(index)}`} class="mention-group" role="presentation">
-                  {group}
+          {groups.map(({ name, options }, index) =>
+            name ? (
+              <div key={index} role="group" aria-label={name}>
+                <div class="mention-group" aria-hidden="true">
+                  {name}
                 </div>
-              ),
-              // The textarea owns keyboard focus and activates the option via aria-activedescendant.
-              // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
-              <div
-                id={`mention-option-${String(index)}`}
-                key={index}
-                part="suggestion"
-                role="option"
-                aria-selected={String(active)}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                }}
-                onClick={() => {
-                  this.pickSuggestion(suggestion);
-                }}
-              >
-                <span>
-                  {match < 0
-                    ? suggestion.label
-                    : [
-                        suggestion.label.slice(0, match),
-                        <strong key="match">
-                          {suggestion.label.slice(match, match + query.length)}
-                        </strong>,
-                        suggestion.label.slice(match + query.length),
-                      ]}
-                </span>
-              </div>,
-            ];
-          })}
+                {options}
+              </div>
+            ) : (
+              options
+            ),
+          )}
         </div>
         <div class="mention-keys" aria-hidden="true">
           {this.mentionKeysLabel}
@@ -533,7 +662,24 @@ export class KiPromptInput {
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (event.isComposing) return;
+    if (isCompositionKey(event) || this.compositionStart) return;
+    if (event.key === 'Enter' && event.repeat) return;
+    const field = this.textarea;
+    const key = event.key.toLowerCase();
+    if (
+      field &&
+      !event.altKey &&
+      (event.ctrlKey || event.metaKey) &&
+      (key === 'z' || key === 'y')
+    ) {
+      event.preventDefault();
+      this.restoreDraft(field, key === 'y' || event.shiftKey ? 'historyRedo' : 'historyUndo');
+      return;
+    }
+    this.arrowFrom =
+      field && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+        ? field.selectionStart
+        : undefined;
     if (this.query && event.key === 'Escape') {
       if (this.suggestions.length) {
         event.preventDefault();
@@ -576,29 +722,6 @@ export class KiPromptInput {
           this.pickSuggestion(suggestion);
           return;
         }
-      }
-    }
-    const field = this.textarea;
-    if (
-      field &&
-      !event.shiftKey &&
-      !event.altKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-    ) {
-      const left = getComputedStyle(field).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
-      const backward = event.key === left;
-      const pos = field.selectionStart;
-      const token = this.tokens.find(({ start, end }) =>
-        backward ? start < pos && end >= pos : start <= pos && end > pos,
-      );
-      if (token && field.selectionStart === field.selectionEnd) {
-        const edge = backward ? token.start : token.end;
-        field.setSelectionRange(edge, edge);
-        event.preventDefault();
-        this.closeSuggestions();
-        return;
       }
     }
     if (!shouldSubmit(event, this.submitOn)) return;
@@ -714,20 +837,7 @@ export class KiPromptInput {
             />
           </ul>
         )}
-        <div
-          key="editor"
-          class="sizer"
-          data-draft={this.textarea?.value ?? text}
-          {...(expanded
-            ? {
-                role: 'combobox',
-                'aria-label': this.label,
-                'aria-expanded': 'true',
-                'aria-controls': 'mention-results',
-                'aria-haspopup': 'listbox',
-              }
-            : {})}
-        >
+        <div key="editor" class="sizer" data-draft={this.textarea?.value ?? text}>
           {this.tokens.length > 0 && this.renderTokenMirror(text)}
           <textarea
             key="textarea"
@@ -746,7 +856,10 @@ export class KiPromptInput {
               this.textarea = el;
             }}
             onInput={this.onInput}
-            {...{ onCompositionEnd: this.onCompositionEnd }}
+            {...{
+              onCompositionStart: this.onCompositionStart,
+              onCompositionEnd: this.onCompositionEnd,
+            }}
             onBlur={() => {
               this.closeSuggestions();
             }}
@@ -754,12 +867,19 @@ export class KiPromptInput {
             onClick={this.selectionChanged}
             onScroll={this.syncMirrorScroll}
             onKeyDown={this.onKeyDown}
+            onKeyUp={() => {
+              if (this.arrowFrom === undefined) return;
+              this.selectionChanged();
+              this.arrowFrom = undefined;
+            }}
             onPaste={this.onFileTransfer}
           />
         </div>
         {expanded && this.renderSuggestions()}
         <span key="mention-status" class="mention-status" role="status">
-          {this.mentionAnnouncement}
+          {expanded
+            ? this.mentionResultsLabel.replaceAll('{list}', () => this.suggestionLabel)
+            : this.mentionAnnouncement}
         </span>
         <div key="actions" part="actions">
           {attachmentsEnabled && (
@@ -770,6 +890,9 @@ export class KiPromptInput {
               part="attach"
               aria-label={this.attachLabel}
               disabled={disabled}
+              onKeyDown={startKeyboardPress}
+              onKeyUp={releaseKeyboardPress}
+              onBlur={endKeyboardPress}
               onClick={this.openPicker}
             >
               <ki-icon key="paperclip" name="paperclip" />
@@ -788,6 +911,9 @@ export class KiPromptInput {
             part={streaming ? 'stop' : 'send'}
             aria-label={streaming ? this.stopLabel : this.sendLabel}
             disabled={streaming ? disabled : !this.canSend}
+            onKeyDown={startKeyboardPress}
+            onKeyUp={releaseKeyboardPress}
+            onBlur={endKeyboardPress}
             onClick={streaming ? this.stop : this.send}
           >
             <ki-icon key="glyph" name={streaming ? 'square' : 'arrow-up'} />

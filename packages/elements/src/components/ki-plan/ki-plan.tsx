@@ -4,12 +4,20 @@ import { arrayData } from '../../utils/array-data';
 import type { KiPlanStepState } from '../ki-plan-step/ki-plan-step';
 
 export type KiPlanState = 'proposed' | 'running' | 'done';
-export type KiPlanAction = 'approve' | 'edit' | 'reject';
 export interface KiPlanStepData {
   text: string;
   state: KiPlanStepState;
   detail?: string;
 }
+
+const stepStates = new Set<KiPlanStepState>([
+  'pending',
+  'todo',
+  'running',
+  'done',
+  'failed',
+  'skipped',
+]);
 
 function isStep(value: unknown): value is KiPlanStepData {
   return (
@@ -17,8 +25,9 @@ function isStep(value: unknown): value is KiPlanStepData {
     typeof value === 'object' &&
     'text' in value &&
     typeof value.text === 'string' &&
+    value.text.trim() !== '' &&
     'state' in value &&
-    typeof value.state === 'string' &&
+    stepStates.has(value.state as KiPlanStepState) &&
     (!('detail' in value) || value.detail === undefined || typeof value.detail === 'string')
   );
 }
@@ -32,7 +41,6 @@ function isStep(value: unknown): value is KiPlanStepData {
  * @part steps - Ordered list of planned work.
  * @part actions - Proposal controls.
  * @part status - Polite announcement of running steps.
- * @catalogAction ki-plan-action
  */
 @Component({ tag: 'ki-plan', styleUrl: 'ki-plan.css', shadow: true })
 export class KiPlan {
@@ -68,15 +76,23 @@ export class KiPlan {
   /** Accessible name of the live status. */
   @Prop() updatesLabel = 'Plan updates';
 
-  /** Live update pattern. {step} is replaced with the active step text. */
-  @Prop() runningLabel = 'Running: {step}';
+  /** Live update pattern. {step}, {number} and {total} identify the active step. */
+  @Prop() runningLabel = 'Running: {step} ({number}/{total})';
 
   /** Visible progress summary. {done} and {total} represent step counts. */
   @Prop() countLabel = '{done} of {total} done';
 
-  /** Requests an approval, edit or rejection of the proposed plan. */
-  @Event({ eventName: 'ki-plan-action', cancelable: false })
-  kiPlanAction!: EventEmitter<{ action: KiPlanAction; heading: string }>;
+  /** Requests approval of the named plan. */
+  @Event({ eventName: 'ki-plan-approve', cancelable: false })
+  kiPlanApprove!: EventEmitter<{ heading: string }>;
+
+  /** Requests changes to the named plan. */
+  @Event({ eventName: 'ki-plan-edit', cancelable: false })
+  kiPlanEdit!: EventEmitter<{ heading: string }>;
+
+  /** Requests rejection of the named plan. */
+  @Event({ eventName: 'ki-plan-reject', cancelable: false })
+  kiPlanReject!: EventEmitter<{ heading: string }>;
 
   @State() private children: KiPlanStepData[] = [];
   @State() private announcement = '';
@@ -111,15 +127,23 @@ export class KiPlan {
     }));
   };
 
-  private get dataSteps(): KiPlanStepData[] | undefined {
+  private get dataSteps(): readonly unknown[] | undefined {
     if (this.steps === undefined && this.stepsJson === undefined) return undefined;
-    return arrayData(this.steps, this.stepsJson).filter(isStep);
+    return arrayData(this.steps, this.stepsJson);
   }
 
   componentDidRender(): void {
-    const running = (this.dataSteps ?? this.children)
-      .filter((step) => step.state === 'running')
-      .map((step) => this.runningLabel.replaceAll('{step}', () => step.text))
+    const steps = (this.dataSteps ?? this.children).filter(isStep);
+    const running = steps
+      .map((step, index) =>
+        step.state === 'running'
+          ? this.runningLabel
+              .replaceAll('{step}', () => step.text)
+              .replaceAll('{number}', String(index + 1))
+              .replaceAll('{total}', String(steps.length))
+          : '',
+      )
+      .filter(Boolean)
       .join(' ');
     if (this.previousRunning !== undefined && this.previousRunning !== running)
       this.announcement = running;
@@ -127,8 +151,10 @@ export class KiPlan {
   }
 
   render() {
-    const steps = this.dataSteps;
-    const displayed = steps ?? this.children;
+    const supplied = this.dataSteps;
+    const displayed = (supplied ?? this.children).filter(isStep);
+    const validProposal =
+      displayed.length > 0 && displayed.length === (supplied ?? this.children).length;
     const listRole = 'list';
     const proposed = this.state === 'proposed';
     const completed = displayed.filter((step) => step.state === 'done').length;
@@ -136,9 +162,9 @@ export class KiPlan {
       .replaceAll('{done}', String(completed))
       .replaceAll('{total}', String(displayed.length));
     const actions = [
-      { action: 'approve', label: this.approveLabel, variant: 'primary' },
-      { action: 'edit', label: this.editLabel, variant: 'secondary' },
-      { action: 'reject', label: this.rejectLabel, variant: 'quaternary' },
+      { event: this.kiPlanApprove, label: this.approveLabel, variant: 'primary' },
+      { event: this.kiPlanEdit, label: this.editLabel, variant: 'secondary' },
+      { event: this.kiPlanReject, label: this.rejectLabel, variant: 'quaternary' },
     ] as const;
     return (
       <section part="card" aria-label={this.heading}>
@@ -157,8 +183,8 @@ export class KiPlan {
           <ki-progress label={this.progressLabel} value={completed} max={displayed.length} />
         )}
         <ol role={listRole} aria-label={this.heading} part="steps">
-          {steps ? (
-            steps.map((step, index) => (
+          {supplied ? (
+            displayed.map((step, index) => (
               <ki-plan-step
                 key={index}
                 text={step.text}
@@ -170,15 +196,15 @@ export class KiPlan {
             <slot />
           )}
         </ol>
-        {proposed && (
+        {proposed && validProposal && (
           <div part="actions">
-            {actions.map(({ action, label, variant }) => (
+            {actions.map(({ event, label, variant }) => (
               <ki-button
-                key={action}
+                key={variant}
                 type="button"
                 size="sm"
                 variant={variant}
-                onClick={() => this.kiPlanAction.emit({ action, heading: this.heading })}
+                onClick={() => event.emit({ heading: this.heading })}
               >
                 {label.replaceAll('{plan}', () => this.heading)}
               </ki-button>

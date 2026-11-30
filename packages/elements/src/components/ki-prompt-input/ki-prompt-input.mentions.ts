@@ -46,21 +46,53 @@ export function isMentionTrigger(value: unknown): value is KiPromptMentionTrigge
   );
 }
 
+const queryCharacter = /^[\p{L}\p{M}\p{N}_.-]$/u;
+const mentionBoundary = /^[\s\p{Ps}\p{Pi}"']$/u;
+
+function previousCharacter(text: string, offset: number): number {
+  const code = text.charCodeAt(offset - 1);
+  const lead = text.charCodeAt(offset - 2);
+  return code >= 0xdc00 && code <= 0xdfff && lead >= 0xd800 && lead <= 0xdbff
+    ? offset - 2
+    : offset - 1;
+}
+
 export function findMention(
   text: string,
   caret: number,
   triggers: readonly string[],
   tokens: readonly MentionRange[],
 ): MentionQuery | undefined {
-  const part = /[^\s]*$/u.exec(text.slice(0, caret))?.[0] ?? '';
-  const trigger = triggers.find((char) => part.startsWith(char));
+  if (triggers.length === 0) return undefined;
+  let start = caret;
+  while (start > 0) {
+    const previous = previousCharacter(text, start);
+    if (!queryCharacter.test(text.slice(previous, start))) break;
+    start = previous;
+  }
+  const wordTrigger = triggers.find(
+    (char) => start + char.length <= caret && text.startsWith(char, start),
+  );
+  const trigger =
+    wordTrigger ??
+    triggers.find((char) => start >= char.length && text.startsWith(char, start - char.length));
   if (!trigger) return undefined;
-  const start = caret - part.length;
-  if (tokens.some((token) => token.start < caret && token.end > start)) return undefined;
-  const suffix = /^[^\s]*/u.exec(text.slice(caret))?.[0] ?? '';
-  const end = caret + suffix.length;
-  if (tokens.some((token) => token.start < end && token.end > caret)) return undefined;
-  return { trigger, query: part.slice(trigger.length), start, end };
+  if (!wordTrigger) start -= trigger.length;
+  const queryStart = start + trigger.length;
+  if (start > 0 && !mentionBoundary.test(text.slice(previousCharacter(text, start), start))) {
+    return undefined;
+  }
+
+  let end = caret;
+  let lastWordEnd = caret;
+  while (end < text.length) {
+    const character = String.fromCodePoint(text.codePointAt(end) ?? 0);
+    if (!queryCharacter.test(character)) break;
+    end += character.length;
+    if (character !== '.' && character !== '-') lastWordEnd = end;
+  }
+  if (tokens.some((token) => token.start < lastWordEnd && token.end > start)) return undefined;
+  return { trigger, query: text.slice(queryStart, caret), start, end: lastWordEnd };
 }
 
 export function expandMentionRange(
@@ -97,6 +129,7 @@ export function changedRange(
   previous: string,
   next: string,
   editStart = Number.POSITIVE_INFINITY,
+  editEnd?: number,
 ): { start: number; end: number; insertedLength: number } {
   let start = 0;
   while (
@@ -104,9 +137,10 @@ export function changedRange(
     previous[start] === next[start]
   )
     start++;
+  const minimumEnd = Math.max(start, editEnd ?? start);
   let end = previous.length;
   let nextEnd = next.length;
-  while (end > start && nextEnd > start && previous[end - 1] === next[nextEnd - 1]) {
+  while (end > minimumEnd && nextEnd > start && previous[end - 1] === next[nextEnd - 1]) {
     end--;
     nextEnd--;
   }

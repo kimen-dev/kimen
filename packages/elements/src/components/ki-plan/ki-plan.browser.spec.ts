@@ -38,9 +38,10 @@ function mount() {
 
 it('S1: shows ordered steps and completed progress', async () => {
   mount();
-  await expect
-    .element(page.getByRole('progressbar', { name: 'Plan progress' }))
-    .toHaveAttribute('aria-valuenow', '1');
+  const progress = page.getByRole('progressbar', { name: 'Plan progress' });
+  await expect.element(progress).toHaveAttribute('aria-valuenow', '1');
+  await expect.element(progress).toHaveAttribute('aria-valuemin', '0');
+  await expect.element(progress).toHaveAttribute('aria-valuemax', '2');
   const list = page.getByRole('list', { name: 'Migration' });
   await expect.element(list).toBeVisible();
   expect(list.getByRole('listitem').all()).toHaveLength(2);
@@ -53,13 +54,13 @@ it('S2: authorizes a proposed plan using Enter', async () => {
   const plan = mount();
   plan.state = 'proposed';
   const action = vi.fn<(event: Event) => void>();
-  plan.addEventListener('ki-plan-action', action);
+  plan.addEventListener('ki-plan-approve', action);
   const approve = page.getByRole('button', { name: 'Approve Migration' });
   await expect.element(approve).toBeVisible();
   (approve.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
+  expect(action).toHaveBeenCalledOnce();
   expect((action.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail).toEqual({
-    action: 'approve',
     heading: 'Migration',
   });
 });
@@ -74,7 +75,7 @@ it('S3: announces the new running declarative step', async () => {
   chart.state = 'running';
   await expect
     .element(page.getByRole('status', { name: 'Plan updates' }))
-    .toHaveTextContent('Running: Chart');
+    .toHaveTextContent(/Running: .*Chart/);
 });
 
 it('S4: represents failed and skipped outcomes in words', async () => {
@@ -93,4 +94,37 @@ it('S5: paints the custom enclosure background', async () => {
   await expect
     .element(page.getByRole('region', { name: 'Migration' }))
     .toHaveStyle({ backgroundColor: 'rgb(236, 228, 219)' });
+});
+
+it('announces different running steps with the same title', async () => {
+  const plan = mount();
+  plan.steps = [
+    { text: 'Validate', detail: 'Staging', state: 'pending' },
+    { text: 'Validate', detail: 'Production', state: 'pending' },
+  ];
+  await expect.element(page.getByRole('list', { name: 'Migration' })).toBeVisible();
+  plan.steps = [
+    { text: 'Validate', detail: 'Staging', state: 'running' },
+    { text: 'Validate', detail: 'Production', state: 'pending' },
+  ];
+  const status = page.getByRole('status', { name: 'Plan updates' });
+  await expect.element(status).toHaveTextContent('Validate');
+  const first = status.element().textContent;
+  plan.steps = [
+    { text: 'Validate', detail: 'Staging', state: 'done' },
+    { text: 'Validate', detail: 'Production', state: 'running' },
+  ];
+  await expect.poll(() => status.element().textContent).not.toBe(first);
+  await expect.element(status).toHaveTextContent('Validate');
+});
+
+it('offers no approval when a proposed plan has an invalid step', async () => {
+  const plan = mount();
+  plan.steps = undefined;
+  plan.stepsJson = '[{"text":"Validate","state":"finished"}]';
+  plan.state = 'proposed';
+  await expect.element(page.getByRole('region', { name: 'Migration' })).toBeVisible();
+  await expect
+    .element(page.getByRole('button', { name: 'Approve Migration' }))
+    .not.toBeInTheDocument();
 });

@@ -11,7 +11,7 @@
 [part="history"] {
   display: grid;
   gap: var(--ki-spacing-action-gap);
-  padding: var(--ki-spacing-standard-inset);
+  padding: var(--ki-card-body-padding);
   border: var(--ki-outline-hairline-width) solid var(--ki-conversation-list-border);
   border-radius: var(--ki-conversation-list-radius);
   background: var(--ki-conversation-list-bg);
@@ -95,7 +95,11 @@ ul {
 
 @media (prefers-reduced-motion: no-preference) {
   .open {
-    transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
   }
 
   .open:is(:active, [data-ki-pressed]) {

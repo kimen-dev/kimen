@@ -23,17 +23,17 @@
       },
       "row-hover-bg": {
         "$type": "color",
-        "$value": "{ki.surface.hover-overlay}",
+        "$value": "{ki.list-item.hover-bg}",
         "$description": "Hovered row fill."
       },
       "row-current-bg": {
         "$type": "color",
-        "$value": "{ki.surface.primary-low-em}",
+        "$value": "{ki.sidebar-item.current-bg}",
         "$description": "Current row fill."
       },
       "row-current-fg": {
         "$type": "color",
-        "$value": "{ki.text.primary-on-primary-light}",
+        "$value": "{ki.sidebar-item.current-fg}",
         "$description": "Current row ink."
       }
     }

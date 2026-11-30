@@ -10,7 +10,7 @@
 [part="card"] {
   display: grid;
   gap: var(--ki-spacing-standard-inset);
-  padding: var(--ki-spacing-standard-inset);
+  padding: var(--ki-card-body-padding);
   border: var(--ki-outline-hairline-width) solid var(--ki-plan-border);
   border-radius: var(--ki-plan-radius);
   background: var(--ki-plan-bg);

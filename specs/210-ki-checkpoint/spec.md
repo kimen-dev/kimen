@@ -8,6 +8,8 @@ The rules derive from `ki-divider`, the glyph from `ki-icon`, the action from `k
 
 Set `checkpoint-id` for the event identity or use the host ID. Provide the consequence and optionally a result update when the application completes restoration. The component requests restoration after explicit confirmation.
 
+A restorable checkpoint requires a nonblank target. In guarded specs, supply `checkpoint-id`. Authored HTML may use the element ID as a fallback.
+
 ## Scenario family coverage
 
 | Family | Scenarios | Notes |

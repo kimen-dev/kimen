@@ -6,7 +6,7 @@ Rows derive from `ki-list-item`, the current row from `ki-sidebar-item`, the act
 
 ## API choices
 
-The application owns the items and the current conversation. Item dates use ISO strings or epoch milliseconds. Use `items` as a JavaScript property or a JSON array in the HTML attribute. Open, rename, delete, pin and new-chat requests use separate events. Date groups follow local calendar days. Extra menu actions in the example are outside the card API.
+The application owns the items and the current conversation. Item dates use ISO strings or epoch milliseconds. Use `items` as a JavaScript property or a JSON array in the HTML attribute. Open, rename, delete, pin and new-chat requests use separate events. Date groups follow local calendar days. The selected conversation ID in guarded actions will use the shared bounded event-detail payload contract after it reaches main. Extra menu actions in the example are outside the card API.
 
 ## Scenario family coverage
 

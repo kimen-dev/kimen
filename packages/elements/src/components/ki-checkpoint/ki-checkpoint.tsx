@@ -28,7 +28,7 @@ export class KiCheckpoint {
   /** Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID. */
   @Prop() checkpointId?: string;
 
-  /** Show the Restore action. */
+  /** Show the Restore action when a checkpoint identifier is available. */
   @Prop() restorable = false;
 
   /** Visible Restore action label. */
@@ -59,14 +59,20 @@ export class KiCheckpoint {
     this.confirming = false;
   };
 
+  private get restoreTarget(): string {
+    return this.restorable ? (this.checkpointId ?? this.host.id).trim() : '';
+  }
+
   private readonly restore = (event: CustomEvent): void => {
     event.stopPropagation();
-    if (!this.confirming || !this.restorable) return;
+    const id = this.restoreTarget;
+    if (!this.confirming || !id) return;
     this.close();
-    this.kiRestore.emit({ id: this.checkpointId ?? this.host.id });
+    this.kiRestore.emit({ id });
   };
 
   render() {
+    const target = this.restoreTarget;
     return (
       <div part="row">
         <span part="line" aria-hidden="true" />
@@ -75,7 +81,7 @@ export class KiCheckpoint {
           <span dir="auto">{this.label}</span>
           {this.time && <time>{this.time}</time>}
         </span>
-        {this.restorable && (
+        {target && (
           <ki-button
             size="xs"
             variant="quaternary"
@@ -92,37 +98,35 @@ export class KiCheckpoint {
         <span class="sr-only" role="status">
           {this.resultLabel}
         </span>
-        {this.restorable && (
-          <ki-dialog
-            heading={this.confirmationLabel}
-            open={this.confirming}
-            ref={(element) => {
-              this.dialog = element;
-            }}
-            onKi-close={(event) => {
-              event.stopPropagation();
-              this.confirming = false;
-            }}
-          >
-            {this.confirming && (
-              <ki-confirmation
-                heading={this.label}
-                action={(this.checkpointId ?? this.host.id) || this.label}
-                approveLabel={this.restoreLabel}
-                denyLabel={this.cancelLabel}
-                tone="danger"
-                {...(this.consequence ? { consequence: this.consequence } : {})}
-                onKi-approve={this.restore}
-                onKi-deny={(event) => {
-                  event.stopPropagation();
-                  this.close();
-                }}
-              >
-                <slot name="details" />
-              </ki-confirmation>
-            )}
-          </ki-dialog>
-        )}
+        <ki-dialog
+          heading={this.confirmationLabel}
+          open={this.confirming && !!target}
+          ref={(element) => {
+            this.dialog = element;
+          }}
+          onKi-close={(event) => {
+            event.stopPropagation();
+            this.confirming = false;
+          }}
+        >
+          {this.confirming && target && (
+            <ki-confirmation
+              heading={this.label}
+              action={target}
+              approveLabel={this.restoreLabel}
+              denyLabel={this.cancelLabel}
+              tone="danger"
+              {...(this.consequence ? { consequence: this.consequence } : {})}
+              onKi-approve={this.restore}
+              onKi-deny={(event) => {
+                event.stopPropagation();
+                this.close();
+              }}
+            >
+              <slot name="details" />
+            </ki-confirmation>
+          )}
+        </ki-dialog>
       </div>
     );
   }

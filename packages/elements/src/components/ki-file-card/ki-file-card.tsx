@@ -10,7 +10,7 @@ import '../../../icons/x.js';
 import { Component, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
 import { offendingScheme } from '../../utils/url-scheme';
 import { clampValue } from '../ki-progress/ki-progress.math';
-import { fileIcon, formatFileSize } from './ki-file-card.format';
+import { fileIcon, formatFileProgress, formatFileSize } from './ki-file-card.format';
 
 export type KiFileCardState = 'ready' | 'uploading' | 'error';
 export type KiFileCardAction = 'remove' | 'download' | 'none';
@@ -121,7 +121,10 @@ export class KiFileCard {
             {error
               ? this.errorLabel
               : uploading
-                ? [this.uploadingLabel, knownProgress ? `${String(Math.round(progress))}%` : '']
+                ? [
+                    this.uploadingLabel,
+                    knownProgress ? formatFileProgress(progress, this.locale) : '',
+                  ]
                     .filter(Boolean)
                     .join(' · ')
                 : ''}

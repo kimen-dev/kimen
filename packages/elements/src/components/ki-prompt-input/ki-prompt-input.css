@@ -123,6 +123,7 @@ button {
 button:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 button ki-icon {
@@ -134,8 +135,8 @@ button ki-icon {
 
 [part="attach"] {
   border-color: transparent;
-  background-color: var(--ki-button-ghost-neutral-rest-bg);
-  color: var(--ki-button-ghost-neutral-rest-fg);
+  background-color: var(--ki-button-quaternary-neutral-rest-bg);
+  color: var(--ki-button-quaternary-neutral-rest-fg);
 }
 
 [part="send"] {
@@ -144,18 +145,56 @@ button ki-icon {
   color: var(--ki-button-primary-neutral-rest-fg);
 }
 
-@media (hover: hover) {
-  [part="attach"]:not(:disabled):hover {
-    background-color: var(--ki-button-ghost-neutral-hover-bg);
-    color: var(--ki-button-ghost-neutral-hover-fg);
-  }
-}
-
 button:disabled {
   border-color: var(--ki-button-primary-neutral-disabled-border);
   background-color: var(--ki-button-primary-neutral-disabled-bg);
   color: var(--ki-button-primary-neutral-disabled-fg);
   cursor: default;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    background-color: var(--ki-button-secondary-neutral-hover-bg);
+    color: var(--ki-button-secondary-neutral-hover-fg);
+  }
+
+  [part="attach"]:not(:disabled):hover {
+    background-color: var(--ki-button-quaternary-neutral-hover-bg);
+    color: var(--ki-button-quaternary-neutral-hover-fg);
+  }
+
+  [part="send"]:not(:disabled):hover {
+    background-color: var(--ki-button-primary-neutral-hover-bg);
+    color: var(--ki-button-primary-neutral-hover-fg);
+  }
+}
+
+button:not(:disabled):is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-secondary-neutral-active-bg);
+}
+
+[part="attach"]:not(:disabled):is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-quaternary-neutral-active-bg);
+}
+
+[part="send"]:not(:disabled):is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-primary-neutral-active-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  [part="suggestion"] {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  button:not(:disabled):is(:active, [data-ki-pressed]),
+  [part="suggestion"]:active {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
 }
 
 [part="tools"] {
@@ -256,8 +295,12 @@ button:disabled {
   cursor: pointer;
 }
 
-[part="suggestion"][aria-selected="true"],
 [part="suggestion"]:hover {
+  background-color: var(--ki-menu-item-hover-bg);
+  color: var(--ki-menu-item-hover-fg);
+}
+
+[part="suggestion"][aria-selected="true"] {
   background-color: var(--ki-combobox-option-active-bg);
   color: var(--ki-combobox-option-active-fg);
 }

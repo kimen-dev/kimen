@@ -28,17 +28,17 @@
       },
       "series-1": {
         "$type": "color",
-        "$value": "{ki.surface.primary-med-em}",
+        "$value": "{ki.text.high-em}",
         "$description": "First breakdown color."
       },
       "series-2": {
         "$type": "color",
-        "$value": "{ki.surface.secondary-med-em}",
+        "$value": "{ki.text.med-em}",
         "$description": "Second breakdown color."
       },
       "series-3": {
         "$type": "color",
-        "$value": "{ki.surface.tertiary-med-em}",
+        "$value": "{ki.text.low-em}",
         "$description": "Third breakdown color."
       }
     }

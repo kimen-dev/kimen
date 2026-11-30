@@ -8,6 +8,8 @@ The enclosure derives from `ki-card`, the file tile from `ki-icon`, progress fro
 
 `name`, `type`, `size`, `state`, `progress`, `thumbnail` and `action` follow the card. Remove and download requests use `ki-file-action`. The app supplies any error details and performs the action.
 
+File sizes and progress percentages use `locale`. Decimal file sizes promote to the next unit when rounding reaches 1000.
+
 ## Scenario family coverage
 
 | Family | Scenarios | Notes |

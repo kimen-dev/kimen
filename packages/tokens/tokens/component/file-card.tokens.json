@@ -18,7 +18,7 @@
       },
       "radius": {
         "$type": "dimension",
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.card.radius}",
         "$description": "Attachment corner."
       },
       "tile-bg": {

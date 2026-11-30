@@ -42,3 +42,8 @@ export function getVerticalKeyboardIntent(key: string): KeyboardIntent | null {
 export function isNavigationIntent(intent: KeyboardIntent | null): intent is NavigationIntent {
   return intent === 'next' || intent === 'previous' || intent === 'first' || intent === 'last';
 }
+
+/** Safari can report the Enter that commits IME text as non-composing. */
+export function isCompositionKey(event: { isComposing: boolean; keyCode?: number }): boolean {
+  return event.isComposing || event.keyCode === 229;
+}
