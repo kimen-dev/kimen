@@ -3,10 +3,15 @@
 // @spec:258-pricing-block
 import { getBlock } from '@kimen/catalog';
 import { afterEach, expect, it, vi } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { commands, type Locator, page, userEvent } from 'vitest/browser';
 
 import { createKimenSurfaceResource } from '../src/index.js';
-import { type Fixture, initializeResult, toolResult } from '../tests/spec-messages.js';
+import {
+  type Fixture,
+  hostContextChanged,
+  initializeResult,
+  toolResult,
+} from '../tests/spec-messages.js';
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -67,21 +72,44 @@ async function start(width = 1080) {
     paint: (spec: unknown) => {
       send(toolResult(spec));
     },
+    send,
     view,
   };
+}
+
+async function expectFocused(locator: Locator): Promise<void> {
+  // The frame document reports the custom element host as active.
+  await expect.poll(() => locator.query()?.matches(':focus')).toBe(true);
 }
 
 it('S3 S7 displays hostile text literally and relays the declared action from an MCP Apps block', async () => {
   const host = await start();
   const states = example('states');
   const markup = '<img src=x onerror=alert(1)>';
+  // The supporting text is a text node assigned to the default slot.
+  const displayedText = () => {
+    const description = host.view.document
+      .querySelector('main ki-empty-state')
+      ?.shadowRoot?.querySelector('[part~="description"]');
+    if (description?.checkVisibility() !== true) return undefined;
+    return description
+      .querySelector('slot')
+      ?.assignedNodes()
+      .map((node) => node.textContent)
+      .join('');
+  };
   host.paint({ ...states.root, actions: states.actions, description: markup });
-  await expect.element(ui().getByText(markup)).toBeVisible();
+  await expect.poll(displayedText).toBe(markup);
   expect(host.view.document.querySelector('main img')).toBeNull();
   host.paint({ ...states.root, actions: [], description: 'Should not paint' });
+  // Seeing the theme change proves the frame processed the preceding tool result.
+  host.send(hostContextChanged({ theme: 'dark' }));
+  await expect
+    .poll(() => host.view.document.documentElement.getAttribute('data-ki-color-scheme'))
+    .toBe('dark');
+  expect(displayedText()).toBe(markup);
   await ui().getByRole('button', { name: 'Clear filters' }).click();
   await expect.poll(host.actions).toEqual([expect.objectContaining({ action: 'clear-filters' })]);
-  await expect.element(ui().getByText(markup)).toBeVisible();
 });
 
 it('S4 S6 renders an accessible States page on the base token and copies the error id', async () => {
@@ -161,8 +189,8 @@ it('S2 S3 S4 S6 saves one Settings card and confirms the danger action independe
   await expect.element(dialog).toBeVisible();
   expect(host.actions()).toHaveLength(1);
   await dialog.getByRole('button', { name: 'Cancel' }).click();
-  await expect.element(dialog).not.toBeVisible();
-  await expect.element(opener).toHaveFocus();
+  await expect.element(dialog).not.toBeInTheDocument();
+  await expectFocused(opener);
   await expect.poll(host.actions).toHaveLength(2);
   expect(host.actions()[1]).toMatchObject({ action: 'workspace.keep' });
   await opener.click();
@@ -179,7 +207,7 @@ it('S5 uses separate navigation and group views on a narrow Settings surface', a
   host.paint({ ...settings, root: { ...settings.root, view: 'groups' } });
   const groups = ui().getByRole('navigation', { name: 'Settings' });
   await expect.element(groups).toBeVisible();
-  await expect.element(ui().getByRole('textbox', { name: 'Name' })).not.toBeVisible();
+  await expect.element(ui().getByRole('textbox', { name: 'Name' })).not.toBeInTheDocument();
   const members = groups.getByRole('button', { name: 'Members' });
   (members.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
@@ -189,8 +217,8 @@ it('S5 uses separate navigation and group views on a narrow Settings surface', a
   host.paint({ ...settings, root: { ...settings.root, current: 'members' } });
   const heading = ui().getByRole('heading', { name: 'Members' });
   await expect.element(heading).toBeVisible();
-  await expect.element(heading).toHaveFocus();
-  await expect.element(groups).not.toBeVisible();
+  await expectFocused(heading);
+  await expect.element(groups).not.toBeInTheDocument();
   await expect.element(ui().getByRole('textbox', { name: 'Name' })).toHaveValue('Acme Studio');
   await expect.element(ui().getByRole('combobox', { name: 'Language' })).toBeVisible();
   await expect.element(ui().getByRole('switch', { name: 'Weekly summary' })).toBeChecked();
@@ -199,7 +227,7 @@ it('S5 uses separate navigation and group views on a narrow Settings surface', a
   await expect.poll(host.actions).toHaveLength(2);
   expect(host.actions()[1]).toMatchObject({ action: 'settings.back' });
   host.paint({ ...settings, root: { ...settings.root, current: 'members', view: 'groups' } });
-  await expect.element(members).toHaveFocus();
+  await expectFocused(members);
 });
 
 it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected interval', async () => {
@@ -224,10 +252,11 @@ it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected int
   }
   const trial = ui().getByRole('button', { name: 'Start a trial' });
   (trial.element() as HTMLElement).focus();
+  await expectFocused(trial);
   await userEvent.keyboard('{Tab}');
-  await expect.element(ui().getByRole('button', { name: 'Start free' })).toHaveFocus();
+  await expectFocused(ui().getByRole('button', { name: 'Start free' }));
   await userEvent.keyboard('{Tab}');
-  await expect.element(ui().getByRole('button', { name: 'Talk to us' })).toHaveFocus();
+  await expectFocused(ui().getByRole('button', { name: 'Talk to us' }));
   const monthly = ui().getByRole('radio', { name: 'Monthly' }).element();
   (monthly as HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
@@ -254,7 +283,7 @@ it.each([759, 760, 780])(
     host.paint(example('settings'));
     await expect.element(ui().getByRole('heading', { name: 'General' })).toBeVisible();
     const nav = ui().getByRole('navigation', { name: 'Settings' });
-    if (width < 760) await expect.element(nav).not.toBeVisible();
+    if (width < 760) await expect.element(nav).not.toBeInTheDocument();
     else await expect.element(nav).toBeVisible();
   },
 );
