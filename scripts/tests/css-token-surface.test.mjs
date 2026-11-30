@@ -335,10 +335,25 @@ test('the anchor button sheet consumes public button tokens on scoped links', ()
       stylesheetSources: { [subpath]: css },
     });
 
-  assert.deepEqual(build(`@media (hover: hover) { ${rule} }`)[subpath], {
-    anchorButton: true,
-    target,
-  });
+  const sizes = `a[href][data-ki-button][data-ki-size='md'],
+    a[href][data-ki-button][data-ki-size=lg] { color: var(${token}); }`;
+  const tones = `a[href][data-ki-button]:where([data-ki-tone="neutral"]),
+    a[href][data-ki-button="primary"][data-ki-tone="success"] { color: var(${token}); }`;
+  const excluded = `a[href][data-ki-button]:not([data-ki-button="outline"]) {
+    color: var(${token});
+  }`;
+  assert.deepEqual(
+    build(`${sizes} ${tones} ${excluded} @media (hover: hover) { ${rule} }`)[subpath],
+    {
+      anchorButton: true,
+      attributeValues: {
+        'data-ki-button': ['primary'],
+        'data-ki-size': ['lg', 'md'],
+        'data-ki-tone': ['neutral', 'success'],
+      },
+      target,
+    },
+  );
   assert.throws(() => build(rule.replace('] {', '], body {')), /unscoped selector/u);
   assert.throws(() => build(rule.replace(token, '--ki-color')), /unsupported button token/u);
   assert.throws(

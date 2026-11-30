@@ -3,6 +3,7 @@ const CSS_EXPORT = /^\.\/css(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?$/u;
 const DEFAULT_THEME_EXPORT = './css';
 const PAGE_CONTRACT_EXPORT = './css/base';
 const ANCHOR_BUTTON_EXPORT = './css/anchor-button';
+const ANCHOR_BUTTON_ATTRIBUTES = ['data-ki-button', 'data-ki-size', 'data-ki-tone'];
 const ANCHOR_BUTTON_SHARED_TOKENS = new Set([
   // The outline shadow mirrors ki-button.toggle.css.
   '--ki-elevation-none',
@@ -879,10 +880,20 @@ function oneAnchorButtonContract({ target, css, names }) {
   const rules = parseRules(stripComments(css, label), label, {
     allowedMedia: ANCHOR_BUTTON_MEDIA,
   });
+  const values = Object.fromEntries(ANCHOR_BUTTON_ATTRIBUTES.map((name) => [name, new Set()]));
   for (const rule of rules.flatMap((rule) => rule.nested ?? [rule])) {
-    const selectors = splitTopLevel(rule.selector, ',', label);
-    if (selectors.some((selector) => !/^a\[href\]\[data-ki-button(?:[=\]])/u.test(selector))) {
-      throw new Error(`${label} styles an unscoped selector ${rule.prelude}`);
+    for (const selector of splitTopLevel(rule.prelude, ',', label)) {
+      if (!/^a\[href\]\[data-ki-button(?:[=\]])/u.test(canonicalPrelude(selector))) {
+        throw new Error(`${label} styles an unscoped selector ${rule.prelude}`);
+      }
+      // Only positive attributes on the link advertise values. State
+      // exclusions such as :not([data-ki-button="outline"]) do not.
+      const compound = selector.trim().match(/^a(?:\[[^\]]+\]|:where\(\s*\[[^\]]+\]\s*\))+/u)?.[0];
+      for (const [, name, doubleQuoted, singleQuoted, bare] of (compound ?? '').matchAll(
+        /\[(data-ki-(?:button|size|tone))\s*=\s*(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\s*\]/gu,
+      )) {
+        values[name].add(doubleQuoted ?? singleQuoted ?? bare);
+      }
     }
     for (const [property, value] of plainDeclarations(rule.body, label)) {
       if (property.startsWith('--ki-')) {
@@ -899,7 +910,10 @@ function oneAnchorButtonContract({ target, css, names }) {
     }
   }
   if (rules.length === 0) throw new Error(`${label} declares no anchor button styles`);
-  return { target, anchorButton: true };
+  const attributeValues = Object.fromEntries(
+    Object.entries(values).map(([name, options]) => [name, [...options].sort()]),
+  );
+  return { target, anchorButton: true, attributeValues };
 }
 
 function assertFontStylesheet(css, label) {

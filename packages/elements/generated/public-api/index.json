@@ -34985,6 +34985,28 @@
           },
           "./css/anchor-button": {
             "anchorButton": true,
+            "attributeValues": {
+              "data-ki-button": [
+                "ghost",
+                "outline",
+                "primary",
+                "quaternary",
+                "secondary",
+                "tertiary"
+              ],
+              "data-ki-size": [
+                "lg",
+                "md",
+                "sm",
+                "xl",
+                "xs"
+              ],
+              "data-ki-tone": [
+                "danger",
+                "neutral",
+                "success"
+              ]
+            },
             "target": "./css/anchor-button.css"
           },
           "./css/base": {
@@ -109924,5 +109946,5 @@
       }
     }
   },
-  "surfaceSha256": "fee7d9a567f6661ceddba55bb89f7f3382d8366cba57c7cd241231c3a8abd17c"
+  "surfaceSha256": "46a346ff98b08c3145930ef5e9cac35dd50b98d7f14babf6723643628c91fb1d"
 }

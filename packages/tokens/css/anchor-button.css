@@ -1,7 +1,9 @@
 /* Button appearance for native navigation. Public values come from the same
  * tokens as ki-button. State palettes are kept in parity by the browser tests. */
 
-a[href][data-ki-button] {
+/* Explicit defaults are also named in selectors for the stylesheet API snapshot. */
+a[href][data-ki-button],
+a[href][data-ki-button][data-ki-size="md"] {
   --_ki-anchor-button-height: var(--ki-button-md-height);
   --_ki-anchor-button-padding-inline: var(--ki-button-md-padding-inline);
   --_ki-anchor-button-gap: var(--ki-button-md-gap);
@@ -57,7 +59,8 @@ a[href][data-ki-button][data-ki-size="xl"] {
 }
 
 a[href][data-ki-button],
-a[href][data-ki-button="secondary"] {
+a[href][data-ki-button="secondary"],
+a[href][data-ki-button="secondary"][data-ki-tone="neutral"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-secondary-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-secondary-neutral-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-secondary-neutral-rest-border);

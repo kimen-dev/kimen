@@ -105,10 +105,12 @@ that theme. Both spellings, `css/anchor-button` and `css/anchor-button.css`,
 load the same styles.
 
 Choose `primary`, `secondary`, `quaternary`, `ghost`, or `outline`.
-`tertiary` is also available for legacy designs. Optional `data-ki-size`
+`tertiary` is also available for legacy designs. An empty or unrecognized
+`data-ki-button` value uses the secondary palette. Optional `data-ki-size`
 takes `xs`, `sm`, `md` (default), `lg`, or `xl`. Optional `data-ki-tone`
 takes `neutral` (default), `success`, or `danger`. Outline uses the same
-palette for every tone.
+palette for every tone. The anchor follows regional density and the
+reader's reduced-motion preference.
 
 For icons, place a decorative inline SVG or `ki-icon` beside a label wrapped
 in a `span`. Use inline SVG when the icon must display without JavaScript.
