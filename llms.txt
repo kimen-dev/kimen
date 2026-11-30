@@ -81,6 +81,7 @@ methods, CSS custom properties and examples.
 - [ki-conversation](https://kimen.dev/llms/ki-conversation.md): Display chronological user, assistant and event messages.
 - [ki-copy-button](https://kimen.dev/llms/ki-copy-button.md): let a person copy a link, identifier, token or code sample.
 - [ki-counter](https://kimen.dev/llms/ki-counter.md): mark unread or pending items on a trigger, or presence on an avatar.
+- [ki-data-table](https://kimen.dev/llms/ki-data-table.md): Let people find and act on records with shared fields, such as deployments or invoices.
 - [ki-date-picker](https://kimen.dev/llms/ki-date-picker.md): Choose a nearby date or date range when the weekday matters, such as a booking, a deadline or a schedule.
 - [ki-details](https://kimen.dev/llms/ki-details.md): reveal a short explanation, FAQ answer, settings section or tool output on demand.
 - [ki-dialog](https://kimen.dev/llms/ki-dialog.md): destructive confirmations, blocking choices, and brief critical input that must be resolved before returning to the page.

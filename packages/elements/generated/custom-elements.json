@@ -14262,6 +14262,965 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-data-table.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiDataTable",
+          "customElement": true,
+          "tagName": "ki-data-table",
+          "description": "An interactive record grid with search, filtering, sorting, page navigation and selection.",
+          "whenToUse": "Let people find and act on records with shared fields, such as deployments or invoices.\nSupply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.",
+          "whenNotToUse": "Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.",
+          "catalogAction": "ki-row-activate",
+          "attributes": [
+            {
+              "name": "actions-label",
+              "fieldName": "actionsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Actions'",
+              "description": "Name of the trailing action column."
+            },
+            {
+              "name": "activatable",
+              "fieldName": "activatable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Makes the row header an activation button and enables Enter on data cells."
+            },
+            {
+              "name": "bulk-actions",
+              "fieldName": "bulkActions",
+              "type": {
+                "text": "string"
+              },
+              "default": "[]",
+              "description": "Action names offered when rows are selected. Pass an array of strings or its JSON text."
+            },
+            {
+              "name": "bulk-actions-label",
+              "fieldName": "bulkActionsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Bulk actions'",
+              "description": "Accessible label of the bulk actions region."
+            },
+            {
+              "name": "caption",
+              "fieldName": "caption",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible grid name and visible caption.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "clear-filters-label",
+              "fieldName": "clearFiltersLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear filters'",
+              "description": "Clears the active search and filter."
+            },
+            {
+              "name": "clear-selection-label",
+              "fieldName": "clearSelectionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear selection'",
+              "description": "Clears every selected record."
+            },
+            {
+              "name": "columns",
+              "fieldName": "columns",
+              "type": {
+                "text": "string"
+              },
+              "default": "[]",
+              "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "compact-page-label",
+              "fieldName": "compactPageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Page {page} of {pages}'",
+              "description": "Compact pagination template containing {page} and {pages}."
+            },
+            {
+              "name": "density",
+              "fieldName": "density",
+              "type": {
+                "text": "\"compact\" | \"default\""
+              },
+              "default": "'default'",
+              "description": "Uses the compact row height when set to compact."
+            },
+            {
+              "name": "empty-description-label",
+              "fieldName": "emptyDescriptionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Check the spelling or remove a filter.'",
+              "description": "Supporting guidance when search or filters return no rows."
+            },
+            {
+              "name": "empty-label",
+              "fieldName": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No matching rows'",
+              "description": "Empty view heading and status when the query returns no rows."
+            },
+            {
+              "name": "filter",
+              "fieldName": "filter",
+              "type": {
+                "text": "string"
+              },
+              "description": "One filter group, {key,label,options}, where options is an array of strings."
+            },
+            {
+              "name": "grid-label",
+              "fieldName": "gridLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Data table'",
+              "description": "Grid name when no visible caption is supplied."
+            },
+            {
+              "name": "loading",
+              "fieldName": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keeps the grid busy and shows decorative placeholder rows."
+            },
+            {
+              "name": "loading-label",
+              "fieldName": "loadingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Loading records'",
+              "description": "Polite status while records are loading."
+            },
+            {
+              "name": "next-page-label",
+              "fieldName": "nextPageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next page'",
+              "description": "Name of the next-page button."
+            },
+            {
+              "name": "page-label",
+              "fieldName": "pageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Page {page}'",
+              "description": "Page button template containing {page}."
+            },
+            {
+              "name": "page-size",
+              "fieldName": "pageSize",
+              "type": {
+                "text": "number"
+              },
+              "default": "5",
+              "description": "Number of records on each page.",
+              "minimum": 1
+            },
+            {
+              "name": "pagination-label",
+              "fieldName": "paginationLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Table pages'",
+              "description": "Name of the pagination navigation landmark."
+            },
+            {
+              "name": "previous-page-label",
+              "fieldName": "previousPageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous page'",
+              "description": "Name of the previous-page button."
+            },
+            {
+              "name": "result-count-label",
+              "fieldName": "resultCountLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Showing {from}–{to} of {total}'",
+              "description": "Polite result range with {from}, {to} and {total} replaced by localized counts."
+            },
+            {
+              "name": "row-actions",
+              "fieldName": "rowActions",
+              "type": {
+                "text": "string"
+              },
+              "default": "[]",
+              "description": "Action names in the menu on each row. Pass an array of strings or its JSON text."
+            },
+            {
+              "name": "row-actions-label",
+              "fieldName": "rowActionsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Actions for {row}'",
+              "description": "Row menu trigger name with {row} replaced by the row name."
+            },
+            {
+              "name": "row-selection-label",
+              "fieldName": "rowSelectionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Select {row}'",
+              "description": "Checkbox name with {row} replaced by the row name."
+            },
+            {
+              "name": "rows",
+              "fieldName": "rows",
+              "type": {
+                "text": "string"
+              },
+              "default": "[]",
+              "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "search-label",
+              "fieldName": "searchLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search records'",
+              "description": "Accessible search field name."
+            },
+            {
+              "name": "search-placeholder-label",
+              "fieldName": "searchPlaceholderLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search'",
+              "description": "Placeholder displayed in the empty search field."
+            },
+            {
+              "name": "select-all-label",
+              "fieldName": "selectAllLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Select all rows on this page'",
+              "description": "Name of the current-page selection checkbox."
+            },
+            {
+              "name": "selectable",
+              "fieldName": "selectable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Adds a checkbox column. The header checkbox manages the current page."
+            },
+            {
+              "name": "selection-count-label",
+              "fieldName": "selectionCountLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} selected'",
+              "description": "Polite count with {count} replaced by the number of selected records."
+            },
+            {
+              "name": "server",
+              "fieldName": "server",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Report queries instead of filtering, sorting and paginating the supplied rows."
+            },
+            {
+              "name": "sticky-header",
+              "fieldName": "stickyHeader",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keeps column headers visible inside a vertically constrained frame."
+            },
+            {
+              "name": "tones",
+              "fieldName": "tones",
+              "type": {
+                "text": "string"
+              },
+              "description": "Maps status text to neutral, info, success, warning or danger badge tones."
+            },
+            {
+              "name": "total",
+              "fieldName": "total",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Total matching records in server mode, across all pages.",
+              "minimum": 0
+            },
+            {
+              "name": "trend-label",
+              "fieldName": "trendLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Trend: {values}'",
+              "description": "Text alternative for a trend with {values} replaced by the localized values."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "actionsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Actions'",
+              "description": "Name of the trailing action column.",
+              "attribute": "actions-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "activatable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Makes the row header an activation button and enables Enter on data cells.",
+              "attribute": "activatable",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "bulkActions",
+              "privacy": "public",
+              "type": {
+                "text": "readonly string[] | string"
+              },
+              "default": "[]",
+              "description": "Action names offered when rows are selected. Pass an array of strings or its JSON text.",
+              "attribute": "bulk-actions",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "bulkActionsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Bulk actions'",
+              "description": "Accessible label of the bulk actions region.",
+              "attribute": "bulk-actions-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "caption",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible grid name and visible caption.",
+              "attribute": "caption",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "clearFiltersLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear filters'",
+              "description": "Clears the active search and filter.",
+              "attribute": "clear-filters-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "clearSelectionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear selection'",
+              "description": "Clears every selected record.",
+              "attribute": "clear-selection-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "columns",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiDataTableColumn[] | string"
+              },
+              "default": "[]",
+              "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+              "attribute": "columns",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "compactPageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Page {page} of {pages}'",
+              "description": "Compact pagination template containing {page} and {pages}.",
+              "attribute": "compact-page-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "density",
+              "privacy": "public",
+              "type": {
+                "text": "\"compact\" | \"default\""
+              },
+              "default": "'default'",
+              "description": "Uses the compact row height when set to compact.",
+              "attribute": "density",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "emptyDescriptionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Check the spelling or remove a filter.'",
+              "description": "Supporting guidance when search or filters return no rows.",
+              "attribute": "empty-description-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No matching rows'",
+              "description": "Empty view heading and status when the query returns no rows.",
+              "attribute": "empty-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "filter",
+              "privacy": "public",
+              "type": {
+                "text": "KiDataTableFilter | string | undefined"
+              },
+              "description": "One filter group, {key,label,options}, where options is an array of strings.",
+              "attribute": "filter",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "gridLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Data table'",
+              "description": "Grid name when no visible caption is supplied.",
+              "attribute": "grid-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keeps the grid busy and shows decorative placeholder rows.",
+              "attribute": "loading",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loadingLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Loading records'",
+              "description": "Polite status while records are loading.",
+              "attribute": "loading-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextPageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next page'",
+              "description": "Name of the next-page button.",
+              "attribute": "next-page-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Page {page}'",
+              "description": "Page button template containing {page}.",
+              "attribute": "page-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pageSize",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "5",
+              "description": "Number of records on each page.",
+              "attribute": "page-size",
+              "reflects": false,
+              "minimum": 1
+            },
+            {
+              "kind": "field",
+              "name": "paginationLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Table pages'",
+              "description": "Name of the pagination navigation landmark.",
+              "attribute": "pagination-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousPageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous page'",
+              "description": "Name of the previous-page button.",
+              "attribute": "previous-page-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "resultCountLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Showing {from}–{to} of {total}'",
+              "description": "Polite result range with {from}, {to} and {total} replaced by localized counts.",
+              "attribute": "result-count-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "rowActions",
+              "privacy": "public",
+              "type": {
+                "text": "readonly string[] | string"
+              },
+              "default": "[]",
+              "description": "Action names in the menu on each row. Pass an array of strings or its JSON text.",
+              "attribute": "row-actions",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "rowActionsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Actions for {row}'",
+              "description": "Row menu trigger name with {row} replaced by the row name.",
+              "attribute": "row-actions-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "rowSelectionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Select {row}'",
+              "description": "Checkbox name with {row} replaced by the row name.",
+              "attribute": "row-selection-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "rows",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiDataTableRow[] | string"
+              },
+              "default": "[]",
+              "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+              "attribute": "rows",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "searchLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search records'",
+              "description": "Accessible search field name.",
+              "attribute": "search-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "searchPlaceholderLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search'",
+              "description": "Placeholder displayed in the empty search field.",
+              "attribute": "search-placeholder-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "selectAllLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Select all rows on this page'",
+              "description": "Name of the current-page selection checkbox.",
+              "attribute": "select-all-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "selectable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Adds a checkbox column. The header checkbox manages the current page.",
+              "attribute": "selectable",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "selectionCountLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} selected'",
+              "description": "Polite count with {count} replaced by the number of selected records.",
+              "attribute": "selection-count-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "server",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Report queries instead of filtering, sorting and paginating the supplied rows.",
+              "attribute": "server",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stickyHeader",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keeps column headers visible inside a vertically constrained frame.",
+              "attribute": "sticky-header",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "tones",
+              "privacy": "public",
+              "type": {
+                "text": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string | undefined"
+              },
+              "description": "Maps status text to neutral, info, success, warning or danger badge tones.",
+              "attribute": "tones",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "total",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Total matching records in server mode, across all pages.",
+              "attribute": "total",
+              "reflects": false,
+              "minimum": 0
+            },
+            {
+              "kind": "field",
+              "name": "trendLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Trend: {values}'",
+              "description": "Text alternative for a trend with {values} replaced by the localized values.",
+              "attribute": "trend-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-bulk-action",
+              "type": {
+                "text": "CustomEvent<KiDataTableBulkAction>"
+              },
+              "description": "A bulk action name and the selected record keys."
+            },
+            {
+              "name": "ki-query-change",
+              "type": {
+                "text": "CustomEvent<KiDataTableQuery>"
+              },
+              "description": "Server-mode request carrying the complete current search, filters, sort and page."
+            },
+            {
+              "name": "ki-row-action",
+              "type": {
+                "text": "CustomEvent<KiDataTableRowAction>"
+              },
+              "description": "A row menu action name and the record key."
+            },
+            {
+              "name": "ki-row-activate",
+              "type": {
+                "text": "CustomEvent<KiDataTableRowActivation>"
+              },
+              "description": "The key of the activated record. Enable with activatable."
+            },
+            {
+              "name": "ki-selection-change",
+              "type": {
+                "text": "CustomEvent<KiTableSelectionDetail>"
+              },
+              "description": "Selected record keys after a user changes the selection."
+            }
+          ],
+          "slots": [
+            {
+              "name": "toolbar",
+              "description": "Application actions alongside the search and filters."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "bulk",
+              "description": "The region containing the selected count and bulk actions."
+            },
+            {
+              "name": "footer",
+              "description": "The range announcement and pagination controls."
+            },
+            {
+              "name": "frame",
+              "description": "The scrolling table frame. Set a maximum block size here for sticky headers."
+            },
+            {
+              "name": "toolbar",
+              "description": "Search, filter chips and application actions."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-data-table-bulk-bg",
+              "description": "Bulk actions surface.",
+              "default": "var(--ki-table-row-selected-bg)"
+            },
+            {
+              "name": "--ki-data-table-bulk-fg",
+              "description": "Bulk actions ink.",
+              "default": "var(--ki-table-row-selected-fg)"
+            },
+            {
+              "name": "--ki-data-table-bulk-radius",
+              "description": "Bulk actions corner.",
+              "default": "var(--ki-radius-component-md)"
+            },
+            {
+              "name": "--ki-data-table-control-gap",
+              "description": "Gap between grid controls.",
+              "default": "var(--ki-layout-spacing-md)"
+            },
+            {
+              "name": "--ki-data-table-frame-max-block-size",
+              "description": "Scroll frame height with sticky headers.",
+              "default": "var(--ki-spacing-floating-surface-max-block)"
+            },
+            {
+              "name": "--ki-data-table-pagination-inline-size",
+              "description": "Preferred pagination width.",
+              "default": "var(--ki-layout-grid-min)"
+            },
+            {
+              "name": "--ki-data-table-section-gap",
+              "description": "Spacing between grid sections.",
+              "default": "var(--ki-table-cell-padding-inline)"
+            },
+            {
+              "name": "--ki-data-table-trend-block-size",
+              "description": "Height of a trend cell's line.",
+              "default": "var(--ki-layout-spacing-6xl)"
+            },
+            {
+              "name": "--ki-data-table-trend-inline-size",
+              "description": "Width of a trend cell's line.",
+              "default": "var(--ki-layout-spacing-19xl)"
+            },
+            {
+              "name": "--ki-table-fg",
+              "description": "Primary record and caption ink.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-table-focus-ring-color",
+              "description": "Keyboard focus outline ink.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-table-focus-ring-width",
+              "description": "Keyboard focus outline stroke.",
+              "default": "var(--ki-focus-ring-width)"
+            },
+            {
+              "name": "--ki-table-meta-fg",
+              "description": "Secondary and numeric value ink.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
+              "name": "--ki-table-row-height-compact",
+              "description": "Compact data row height.",
+              "default": "var(--ki-layout-spacing-12xl)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiDataTable",
+          "declaration": {
+            "name": "KiDataTable",
+            "module": "dist/components/ki-data-table.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-data-table",
+          "declaration": {
+            "name": "KiDataTable",
+            "module": "dist/components/ki-data-table.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-date-picker.js",
       "declarations": [
         {

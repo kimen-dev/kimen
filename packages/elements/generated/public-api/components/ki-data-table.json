@@ -1,0 +1,850 @@
+{
+  "component": {
+    "attributes": {
+      "actions-label": {
+        "default": "'Actions'",
+        "deprecatedSince": null,
+        "description": "Name of the trailing action column.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "activatable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Makes the row header an activation button and enables Enter on data cells.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "bulk-actions": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Action names offered when rows are selected. Pass an array of strings or its JSON text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "bulk-actions-label": {
+        "default": "'Bulk actions'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the bulk actions region.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "caption": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Accessible grid name and visible caption.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "clear-filters-label": {
+        "default": "'Clear filters'",
+        "deprecatedSince": null,
+        "description": "Clears the active search and filter.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "clear-selection-label": {
+        "default": "'Clear selection'",
+        "deprecatedSince": null,
+        "description": "Clears every selected record.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "columns": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "compact-page-label": {
+        "default": "'Page {page} of {pages}'",
+        "deprecatedSince": null,
+        "description": "Compact pagination template containing {page} and {pages}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "density": {
+        "default": "'default'",
+        "deprecatedSince": null,
+        "description": "Uses the compact row height when set to compact.",
+        "replacement": null,
+        "required": false,
+        "type": "\"compact\" | \"default\""
+      },
+      "empty-description-label": {
+        "default": "'Check the spelling or remove a filter.'",
+        "deprecatedSince": null,
+        "description": "Supporting guidance when search or filters return no rows.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No matching rows'",
+        "deprecatedSince": null,
+        "description": "Empty view heading and status when the query returns no rows.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filter": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "One filter group, {key,label,options}, where options is an array of strings.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "grid-label": {
+        "default": "'Data table'",
+        "deprecatedSince": null,
+        "description": "Grid name when no visible caption is supplied.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "loading": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Keeps the grid busy and shows decorative placeholder rows.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "loading-label": {
+        "default": "'Loading records'",
+        "deprecatedSince": null,
+        "description": "Polite status while records are loading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "next-page-label": {
+        "default": "'Next page'",
+        "deprecatedSince": null,
+        "description": "Name of the next-page button.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "page-label": {
+        "default": "'Page {page}'",
+        "deprecatedSince": null,
+        "description": "Page button template containing {page}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "page-size": {
+        "default": "5",
+        "deprecatedSince": null,
+        "description": "Number of records on each page.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "pagination-label": {
+        "default": "'Table pages'",
+        "deprecatedSince": null,
+        "description": "Name of the pagination navigation landmark.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previous-page-label": {
+        "default": "'Previous page'",
+        "deprecatedSince": null,
+        "description": "Name of the previous-page button.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "result-count-label": {
+        "default": "'Showing {from}–{to} of {total}'",
+        "deprecatedSince": null,
+        "description": "Polite result range with {from}, {to} and {total} replaced by localized counts.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "row-actions": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Action names in the menu on each row. Pass an array of strings or its JSON text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "row-actions-label": {
+        "default": "'Actions for {row}'",
+        "deprecatedSince": null,
+        "description": "Row menu trigger name with {row} replaced by the row name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "row-selection-label": {
+        "default": "'Select {row}'",
+        "deprecatedSince": null,
+        "description": "Checkbox name with {row} replaced by the row name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rows": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "search-label": {
+        "default": "'Search records'",
+        "deprecatedSince": null,
+        "description": "Accessible search field name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "search-placeholder-label": {
+        "default": "'Search'",
+        "deprecatedSince": null,
+        "description": "Placeholder displayed in the empty search field.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "select-all-label": {
+        "default": "'Select all rows on this page'",
+        "deprecatedSince": null,
+        "description": "Name of the current-page selection checkbox.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selectable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Adds a checkbox column. The header checkbox manages the current page.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "selection-count-label": {
+        "default": "'{count} selected'",
+        "deprecatedSince": null,
+        "description": "Polite count with {count} replaced by the number of selected records.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "server": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Report queries instead of filtering, sorting and paginating the supplied rows.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "sticky-header": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Keeps column headers visible inside a vertically constrained frame.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "tones": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maps status text to neutral, info, success, warning or danger badge tones.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "total": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Total matching records in server mode, across all pages.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "trend-label": {
+        "default": "'Trend: {values}'",
+        "deprecatedSince": null,
+        "description": "Text alternative for a trend with {values} replaced by the localized values.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-data-table-bulk-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bulk actions surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-data-table-bulk-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bulk actions ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-data-table-bulk-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bulk actions corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-data-table-control-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between grid controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-data-table-frame-max-block-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scroll frame height with sticky headers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-data-table-pagination-inline-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Preferred pagination width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-data-table-section-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Spacing between grid sections.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-data-table-trend-block-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Height of a trend cell's line.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-data-table-trend-inline-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a trend cell's line.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Primary record and caption ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keyboard focus outline ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keyboard focus outline stroke.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-meta-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Secondary and numeric value ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-table-row-height-compact": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact data row height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An interactive record grid with search, filtering, sorting, page navigation and selection.",
+    "events": {
+      "ki-bulk-action": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A bulk action name and the selected record keys.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiDataTableBulkAction>"
+      },
+      "ki-query-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Server-mode request carrying the complete current search, filters, sort and page.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiDataTableQuery>"
+      },
+      "ki-row-action": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A row menu action name and the record key.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiDataTableRowAction>"
+      },
+      "ki-row-activate": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The key of the activated record. Enable with activatable.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiDataTableRowActivation>"
+      },
+      "ki-selection-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Selected record keys after a user changes the selection.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiTableSelectionDetail>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "bulk": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The region containing the selected count and bulk actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "footer": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The range announcement and pagination controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The scrolling table frame. Set a maximum block size here for sticky headers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "toolbar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Search, filter chips and application actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "actionsLabel": {
+        "default": "'Actions'",
+        "deprecatedSince": null,
+        "description": "Name of the trailing action column.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "activatable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Makes the row header an activation button and enables Enter on data cells.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "bulkActions": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Action names offered when rows are selected. Pass an array of strings or its JSON text.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly string[] | string"
+      },
+      "bulkActionsLabel": {
+        "default": "'Bulk actions'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the bulk actions region.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "caption": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Accessible grid name and visible caption.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "clearFiltersLabel": {
+        "default": "'Clear filters'",
+        "deprecatedSince": null,
+        "description": "Clears the active search and filter.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "clearSelectionLabel": {
+        "default": "'Clear selection'",
+        "deprecatedSince": null,
+        "description": "Clears every selected record.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "columns": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiDataTableColumn[] | string"
+      },
+      "compactPageLabel": {
+        "default": "'Page {page} of {pages}'",
+        "deprecatedSince": null,
+        "description": "Compact pagination template containing {page} and {pages}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "density": {
+        "default": "'default'",
+        "deprecatedSince": null,
+        "description": "Uses the compact row height when set to compact.",
+        "replacement": null,
+        "required": false,
+        "type": "\"compact\" | \"default\""
+      },
+      "emptyDescriptionLabel": {
+        "default": "'Check the spelling or remove a filter.'",
+        "deprecatedSince": null,
+        "description": "Supporting guidance when search or filters return no rows.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No matching rows'",
+        "deprecatedSince": null,
+        "description": "Empty view heading and status when the query returns no rows.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filter": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "One filter group, {key,label,options}, where options is an array of strings.",
+        "replacement": null,
+        "required": false,
+        "type": "KiDataTableFilter | string | undefined"
+      },
+      "gridLabel": {
+        "default": "'Data table'",
+        "deprecatedSince": null,
+        "description": "Grid name when no visible caption is supplied.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "loading": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Keeps the grid busy and shows decorative placeholder rows.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "loadingLabel": {
+        "default": "'Loading records'",
+        "deprecatedSince": null,
+        "description": "Polite status while records are loading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "nextPageLabel": {
+        "default": "'Next page'",
+        "deprecatedSince": null,
+        "description": "Name of the next-page button.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pageLabel": {
+        "default": "'Page {page}'",
+        "deprecatedSince": null,
+        "description": "Page button template containing {page}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pageSize": {
+        "default": "5",
+        "deprecatedSince": null,
+        "description": "Number of records on each page.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "paginationLabel": {
+        "default": "'Table pages'",
+        "deprecatedSince": null,
+        "description": "Name of the pagination navigation landmark.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previousPageLabel": {
+        "default": "'Previous page'",
+        "deprecatedSince": null,
+        "description": "Name of the previous-page button.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "resultCountLabel": {
+        "default": "'Showing {from}–{to} of {total}'",
+        "deprecatedSince": null,
+        "description": "Polite result range with {from}, {to} and {total} replaced by localized counts.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rowActions": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Action names in the menu on each row. Pass an array of strings or its JSON text.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly string[] | string"
+      },
+      "rowActionsLabel": {
+        "default": "'Actions for {row}'",
+        "deprecatedSince": null,
+        "description": "Row menu trigger name with {row} replaced by the row name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rowSelectionLabel": {
+        "default": "'Select {row}'",
+        "deprecatedSince": null,
+        "description": "Checkbox name with {row} replaced by the row name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rows": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiDataTableRow[] | string"
+      },
+      "searchLabel": {
+        "default": "'Search records'",
+        "deprecatedSince": null,
+        "description": "Accessible search field name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchPlaceholderLabel": {
+        "default": "'Search'",
+        "deprecatedSince": null,
+        "description": "Placeholder displayed in the empty search field.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selectAllLabel": {
+        "default": "'Select all rows on this page'",
+        "deprecatedSince": null,
+        "description": "Name of the current-page selection checkbox.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selectable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Adds a checkbox column. The header checkbox manages the current page.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "selectionCountLabel": {
+        "default": "'{count} selected'",
+        "deprecatedSince": null,
+        "description": "Polite count with {count} replaced by the number of selected records.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "server": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Report queries instead of filtering, sorting and paginating the supplied rows.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "stickyHeader": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Keeps column headers visible inside a vertically constrained frame.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "tones": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Maps status text to neutral, info, success, warning or danger badge tones.",
+        "replacement": null,
+        "required": false,
+        "type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string | undefined"
+      },
+      "total": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Total matching records in server mode, across all pages.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "trendLabel": {
+        "default": "'Trend: {values}'",
+        "deprecatedSince": null,
+        "description": "Text alternative for a trend with {values} replaced by the localized values.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "toolbar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application actions alongside the search and filters.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-data-table.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-data-table.d.ts",
+    "symbols": {
+      "KiDataTable": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiDataTable extends Components.KiDataTable, HTMLElement {\n}\nexport const KiDataTable: {\n    prototype: KiDataTable;\n    new (): KiDataTable;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-data-table.js"
+  }
+}

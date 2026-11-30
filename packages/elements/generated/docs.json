@@ -2615,9 +2615,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-data-table": [
+          "ki-avatar"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-avatar-bg",
@@ -3328,10 +3334,14 @@
       ],
       "states": [],
       "dependents": [
+        "ki-data-table",
         "ki-tool-call"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-data-table": [
+          "ki-badge"
+        ],
         "ki-tool-call": [
           "ki-badge"
         ]
@@ -4772,6 +4782,7 @@
       "dependents": [
         "ki-confirmation",
         "ki-conversation",
+        "ki-data-table",
         "ki-pagination"
       ],
       "dependencies": [],
@@ -4780,6 +4791,9 @@
           "ki-button"
         ],
         "ki-conversation": [
+          "ki-button"
+        ],
+        "ki-data-table": [
           "ki-button"
         ],
         "ki-pagination": [
@@ -9362,9 +9376,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-data-table": [
+          "ki-checkbox"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-checkbox-border-width",
@@ -10806,10 +10826,14 @@
       ],
       "states": [],
       "dependents": [
+        "ki-data-table",
         "ki-prompt-input"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-data-table": [
+          "ki-chip"
+        ],
         "ki-prompt-input": [
           "ki-chip"
         ]
@@ -11350,9 +11374,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-data-table": [
+          "ki-chip-group"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-chip-group-font-family",
@@ -17079,6 +17109,1505 @@
       ]
     },
     {
+      "filePath": "src/components/ki-data-table/ki-data-table.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-data-table",
+      "docs": "An interactive record grid with search, filtering, sorting, page navigation and selection.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Let people find and act on records with shared fields, such as deployments or invoices.\nSupply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls."
+        },
+        {
+          "name": "slot",
+          "text": "toolbar - Application actions alongside the search and filters."
+        },
+        {
+          "name": "part",
+          "text": "toolbar - Search, filter chips and application actions."
+        },
+        {
+          "name": "part",
+          "text": "bulk - The region containing the selected count and bulk actions."
+        },
+        {
+          "name": "part",
+          "text": "frame - The scrolling table frame. Set a maximum block size here for sticky headers."
+        },
+        {
+          "name": "part",
+          "text": "footer - The range announcement and pagination controls."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-row-activate"
+        }
+      ],
+      "usage": {
+        "examples": "## A grid with row actions\n\n```html\n<ki-data-table\n  caption=\"Deployments\"\n  search-label=\"Search deployments\"\n  selectable\n  row-actions='[\"Inspect\",\"Re-run\"]'\n  bulk-actions='[\"Re-run\"]'\n  columns='[{\"key\":\"service\",\"label\":\"Service\",\"sortable\":true},{\"key\":\"status\",\"label\":\"Status\",\"type\":\"status\"}]'\n  rows='[{\"id\":\"billing\",\"service\":\"Billing API\",\"status\":\"Passed\"}]'\n  tones='{\"Passed\":\"success\"}'\n></ki-data-table>\n```\n\nListen for `ki-row-action` to receive the action name and the record key.\nUse `ki-selection-change` to track selected keys across visible pages.\n\n## React to server queries\n\n```js\nconst table = document.querySelector('ki-data-table');\ntable.server = true;\ntable.total = 250;\ntable.addEventListener('ki-query-change', async ({ detail }) => {\n  table.loading = true;\n  try {\n    const page = await loadDeploymentPage(detail);\n    table.rows = page.rows;\n    table.total = page.total;\n  } finally {\n    table.loading = false;\n  }\n});\n```\n\n## Bind guarded actions\n\nUse JSON text for `columns` and `rows`. Column types and formats are closed\nand records contain only scalar values or numeric trend arrays.\n\n```json\n{\n  \"version\": 1,\n  \"actions\": [\"inspect\", \"record-selection\"],\n  \"root\": {\n    \"component\": \"ki-data-table\",\n    \"props\": {\n      \"caption\": \"Deployments\",\n      \"columns\": \"[{\\\"key\\\":\\\"service\\\",\\\"label\\\":\\\"Service\\\"}]\",\n      \"rows\": \"[{\\\"id\\\":\\\"billing\\\",\\\"service\\\":\\\"Billing API\\\"}]\",\n      \"selectable\": true,\n      \"activatable\": true\n    },\n    \"action\": {\n      \"ki-row-activate\": \"inspect\",\n      \"ki-selection-change\": \"record-selection\"\n    }\n  }\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "actionsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "actions-label",
+          "reflectToAttr": false,
+          "docs": "Name of the trailing action column.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Actions'"
+            }
+          ],
+          "default": "'Actions'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "activatable",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "activatable",
+          "reflectToAttr": false,
+          "docs": "Makes the row header an activation button and enables Enter on data cells.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "bulkActions",
+          "type": "readonly string[] | string",
+          "complexType": {
+            "original": "readonly string[] | string",
+            "resolved": "readonly string[] | string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "bulk-actions",
+          "reflectToAttr": false,
+          "docs": "Action names offered when rows are selected. Pass an array of strings or its JSON text.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            },
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "readonly string[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "bulkActionsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "bulk-actions-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the bulk actions region.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Bulk actions'"
+            }
+          ],
+          "default": "'Bulk actions'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "caption",
+          "reflectToAttr": false,
+          "docs": "Accessible grid name and visible caption.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "clearFiltersLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "clear-filters-label",
+          "reflectToAttr": false,
+          "docs": "Clears the active search and filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Clear filters'"
+            }
+          ],
+          "default": "'Clear filters'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "clearSelectionLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "clear-selection-label",
+          "reflectToAttr": false,
+          "docs": "Clears every selected record.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Clear selection'"
+            }
+          ],
+          "default": "'Clear selection'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "columns",
+          "type": "readonly KiDataTableColumn[] | string",
+          "complexType": {
+            "original": "readonly KiDataTableColumn[] | string",
+            "resolved": "readonly KiDataTableColumn[] | string",
+            "references": {
+              "KiDataTableColumn": {
+                "location": "import",
+                "path": "./ki-data-table.model",
+                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableColumn",
+                "referenceLocation": "KiDataTableColumn"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "columns",
+          "reflectToAttr": false,
+          "docs": "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            },
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "readonly KiDataTableColumn[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "compactPageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "compact-page-label",
+          "reflectToAttr": false,
+          "docs": "Compact pagination template containing {page} and {pages}.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Page {page} of {pages}'"
+            }
+          ],
+          "default": "'Page {page} of {pages}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "density",
+          "type": "\"compact\" | \"default\"",
+          "complexType": {
+            "original": "KiTableDensity",
+            "resolved": "\"compact\" | \"default\"",
+            "references": {
+              "KiTableDensity": {
+                "location": "import",
+                "path": "../ki-table/ki-table",
+                "id": "src/components/ki-table/ki-table.tsx::KiTableDensity",
+                "referenceLocation": "KiTableDensity"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "density",
+          "reflectToAttr": false,
+          "docs": "Uses the compact row height when set to compact.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'default'"
+            }
+          ],
+          "default": "'default'",
+          "values": [
+            {
+              "value": "compact",
+              "type": "string"
+            },
+            {
+              "value": "default",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "emptyDescriptionLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "empty-description-label",
+          "reflectToAttr": false,
+          "docs": "Supporting guidance when search or filters return no rows.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Check the spelling or remove a filter.'"
+            }
+          ],
+          "default": "'Check the spelling or remove a filter.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "empty-label",
+          "reflectToAttr": false,
+          "docs": "Empty view heading and status when the query returns no rows.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No matching rows'"
+            }
+          ],
+          "default": "'No matching rows'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "filter",
+          "type": "KiDataTableFilter | string | undefined",
+          "complexType": {
+            "original": "KiDataTableFilter | string",
+            "resolved": "KiDataTableFilter | string | undefined",
+            "references": {
+              "KiDataTableFilter": {
+                "location": "import",
+                "path": "./ki-data-table.model",
+                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableFilter",
+                "referenceLocation": "KiDataTableFilter"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "filter",
+          "reflectToAttr": false,
+          "docs": "One filter group, {key,label,options}, where options is an array of strings.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            }
+          ],
+          "values": [
+            {
+              "type": "KiDataTableFilter"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "gridLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "grid-label",
+          "reflectToAttr": false,
+          "docs": "Grid name when no visible caption is supplied.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Data table'"
+            }
+          ],
+          "default": "'Data table'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loading",
+          "reflectToAttr": false,
+          "docs": "Keeps the grid busy and shows decorative placeholder rows.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loading-label",
+          "reflectToAttr": false,
+          "docs": "Polite status while records are loading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Loading records'"
+            }
+          ],
+          "default": "'Loading records'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextPageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-page-label",
+          "reflectToAttr": false,
+          "docs": "Name of the next-page button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next page'"
+            }
+          ],
+          "default": "'Next page'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "page-label",
+          "reflectToAttr": false,
+          "docs": "Page button template containing {page}.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Page {page}'"
+            }
+          ],
+          "default": "'Page {page}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "page-size",
+          "reflectToAttr": false,
+          "docs": "Number of records on each page.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "1"
+            },
+            {
+              "name": "default",
+              "text": "5"
+            }
+          ],
+          "default": "5",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "paginationLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "pagination-label",
+          "reflectToAttr": false,
+          "docs": "Name of the pagination navigation landmark.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Table pages'"
+            }
+          ],
+          "default": "'Table pages'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousPageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-page-label",
+          "reflectToAttr": false,
+          "docs": "Name of the previous-page button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous page'"
+            }
+          ],
+          "default": "'Previous page'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "resultCountLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "result-count-label",
+          "reflectToAttr": false,
+          "docs": "Polite result range with {from}, {to} and {total} replaced by localized counts.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Showing {from}–{to} of {total}'"
+            }
+          ],
+          "default": "'Showing {from}–{to} of {total}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rowActions",
+          "type": "readonly string[] | string",
+          "complexType": {
+            "original": "readonly string[] | string",
+            "resolved": "readonly string[] | string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "row-actions",
+          "reflectToAttr": false,
+          "docs": "Action names in the menu on each row. Pass an array of strings or its JSON text.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            },
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "readonly string[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rowActionsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "row-actions-label",
+          "reflectToAttr": false,
+          "docs": "Row menu trigger name with {row} replaced by the row name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Actions for {row}'"
+            }
+          ],
+          "default": "'Actions for {row}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rowSelectionLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "row-selection-label",
+          "reflectToAttr": false,
+          "docs": "Checkbox name with {row} replaced by the row name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Select {row}'"
+            }
+          ],
+          "default": "'Select {row}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rows",
+          "type": "readonly KiDataTableRow[] | string",
+          "complexType": {
+            "original": "readonly KiDataTableRow[] | string",
+            "resolved": "readonly KiDataTableRow[] | string",
+            "references": {
+              "KiDataTableRow": {
+                "location": "import",
+                "path": "./ki-data-table.model",
+                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRow",
+                "referenceLocation": "KiDataTableRow"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "rows",
+          "reflectToAttr": false,
+          "docs": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            },
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "readonly KiDataTableRow[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "search-label",
+          "reflectToAttr": false,
+          "docs": "Accessible search field name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Search records'"
+            }
+          ],
+          "default": "'Search records'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "searchPlaceholderLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "search-placeholder-label",
+          "reflectToAttr": false,
+          "docs": "Placeholder displayed in the empty search field.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Search'"
+            }
+          ],
+          "default": "'Search'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "selectAllLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "select-all-label",
+          "reflectToAttr": false,
+          "docs": "Name of the current-page selection checkbox.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Select all rows on this page'"
+            }
+          ],
+          "default": "'Select all rows on this page'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "selectable",
+          "reflectToAttr": false,
+          "docs": "Adds a checkbox column. The header checkbox manages the current page.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "selectionCountLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "selection-count-label",
+          "reflectToAttr": false,
+          "docs": "Polite count with {count} replaced by the number of selected records.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{count} selected'"
+            }
+          ],
+          "default": "'{count} selected'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "server",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "server",
+          "reflectToAttr": false,
+          "docs": "Report queries instead of filtering, sorting and paginating the supplied rows.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stickyHeader",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "sticky-header",
+          "reflectToAttr": false,
+          "docs": "Keeps column headers visible inside a vertically constrained frame.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "tones",
+          "type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string | undefined",
+          "complexType": {
+            "original": "Readonly<Record<string, KiDataTableTone>> | string",
+            "resolved": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string | undefined",
+            "references": {
+              "Readonly": {
+                "location": "global",
+                "id": "global::Readonly"
+              },
+              "Record": {
+                "location": "global",
+                "id": "global::Record"
+              },
+              "KiDataTableTone": {
+                "location": "import",
+                "path": "./ki-data-table.model",
+                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableTone",
+                "referenceLocation": "KiDataTableTone"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "tones",
+          "reflectToAttr": false,
+          "docs": "Maps status text to neutral, info, success, warning or danger badge tones.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            }
+          ],
+          "values": [
+            {
+              "value": "danger",
+              "type": "string"
+            },
+            {
+              "value": "info",
+              "type": "string"
+            },
+            {
+              "value": "neutral",
+              "type": "string"
+            },
+            {
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "value": "warning",
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "total",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "total",
+          "reflectToAttr": false,
+          "docs": "Total matching records in server mode, across all pages.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "trendLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "trend-label",
+          "reflectToAttr": false,
+          "docs": "Text alternative for a trend with {values} replaced by the localized values.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Trend: {values}'"
+            }
+          ],
+          "default": "'Trend: {values}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-bulk-action",
+          "detail": "KiDataTableBulkAction",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiDataTableBulkAction",
+            "resolved": "KiDataTableBulkAction",
+            "references": {
+              "KiDataTableBulkAction": {
+                "location": "import",
+                "path": "./ki-data-table.model",
+                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableBulkAction",
+                "referenceLocation": "KiDataTableBulkAction"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "A bulk action name and the selected record keys.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-query-change",
+          "detail": "KiDataTableQuery",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiDataTableQuery",
+            "resolved": "KiDataTableQuery",
+            "references": {
+              "KiDataTableQuery": {
+                "location": "import",
+                "path": "./ki-data-table.model",
+                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableQuery",
+                "referenceLocation": "KiDataTableQuery"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Server-mode request carrying the complete current search, filters, sort and page.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-row-action",
+          "detail": "KiDataTableRowAction",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiDataTableRowAction",
+            "resolved": "KiDataTableRowAction",
+            "references": {
+              "KiDataTableRowAction": {
+                "location": "import",
+                "path": "./ki-data-table.model",
+                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRowAction",
+                "referenceLocation": "KiDataTableRowAction"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "A row menu action name and the record key.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-row-activate",
+          "detail": "KiDataTableRowActivation",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiDataTableRowActivation",
+            "resolved": "KiDataTableRowActivation",
+            "references": {
+              "KiDataTableRowActivation": {
+                "location": "import",
+                "path": "./ki-data-table.model",
+                "id": "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRowActivation",
+                "referenceLocation": "KiDataTableRowActivation"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "The key of the activated record. Enable with activatable.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-selection-change",
+          "detail": "KiTableSelectionDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiTableSelectionDetail",
+            "resolved": "KiTableSelectionDetail",
+            "references": {
+              "KiTableSelectionDetail": {
+                "location": "import",
+                "path": "../ki-table/ki-table",
+                "id": "src/components/ki-table/ki-table.tsx::KiTableSelectionDetail",
+                "referenceLocation": "KiTableSelectionDetail"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Selected record keys after a user changes the selection.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [
+        {
+          "event": "keydown",
+          "capture": true,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "toolbar",
+          "docs": "Application actions alongside the search and filters."
+        }
+      ],
+      "parts": [
+        {
+          "name": "bulk",
+          "docs": "The region containing the selected count and bulk actions."
+        },
+        {
+          "name": "footer",
+          "docs": "The range announcement and pagination controls."
+        },
+        {
+          "name": "frame",
+          "docs": "The scrolling table frame. Set a maximum block size here for sticky headers."
+        },
+        {
+          "name": "toolbar",
+          "docs": "Search, filter chips and application actions."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-format-date",
+        "ki-badge",
+        "ki-avatar",
+        "ki-format-number",
+        "ki-input",
+        "ki-icon",
+        "ki-chip-group",
+        "ki-chip",
+        "ki-button",
+        "ki-table",
+        "ki-checkbox",
+        "ki-icon-button",
+        "ki-menu",
+        "ki-menu-item",
+        "ki-empty-state",
+        "ki-pagination"
+      ],
+      "dependencyGraph": {
+        "ki-data-table": [
+          "ki-format-date",
+          "ki-badge",
+          "ki-avatar",
+          "ki-format-number",
+          "ki-input",
+          "ki-icon",
+          "ki-chip-group",
+          "ki-chip",
+          "ki-button",
+          "ki-table",
+          "ki-checkbox",
+          "ki-icon-button",
+          "ki-menu",
+          "ki-menu-item",
+          "ki-empty-state",
+          "ki-pagination"
+        ],
+        "ki-table": [
+          "ki-icon"
+        ],
+        "ki-menu": [
+          "ki-icon"
+        ],
+        "ki-empty-state": [
+          "ki-feature-icon",
+          "ki-icon"
+        ],
+        "ki-pagination": [
+          "ki-icon",
+          "ki-icon-button",
+          "ki-button"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-data-table-bulk-bg",
+          "description": "Bulk actions surface.",
+          "default": "var(--ki-table-row-selected-bg)"
+        },
+        {
+          "name": "--ki-data-table-bulk-fg",
+          "description": "Bulk actions ink.",
+          "default": "var(--ki-table-row-selected-fg)"
+        },
+        {
+          "name": "--ki-data-table-bulk-radius",
+          "description": "Bulk actions corner.",
+          "default": "var(--ki-radius-component-md)"
+        },
+        {
+          "name": "--ki-data-table-control-gap",
+          "description": "Gap between grid controls.",
+          "default": "var(--ki-layout-spacing-md)"
+        },
+        {
+          "name": "--ki-data-table-frame-max-block-size",
+          "description": "Scroll frame height with sticky headers.",
+          "default": "var(--ki-spacing-floating-surface-max-block)"
+        },
+        {
+          "name": "--ki-data-table-pagination-inline-size",
+          "description": "Preferred pagination width.",
+          "default": "var(--ki-layout-grid-min)"
+        },
+        {
+          "name": "--ki-data-table-section-gap",
+          "description": "Spacing between grid sections.",
+          "default": "var(--ki-table-cell-padding-inline)"
+        },
+        {
+          "name": "--ki-data-table-trend-block-size",
+          "description": "Height of a trend cell's line.",
+          "default": "var(--ki-layout-spacing-6xl)"
+        },
+        {
+          "name": "--ki-data-table-trend-inline-size",
+          "description": "Width of a trend cell's line.",
+          "default": "var(--ki-layout-spacing-19xl)"
+        },
+        {
+          "name": "--ki-table-fg",
+          "description": "Primary record and caption ink.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-table-focus-ring-color",
+          "description": "Keyboard focus outline ink.",
+          "default": "var(--ki-focus-ring-color)"
+        },
+        {
+          "name": "--ki-table-focus-ring-width",
+          "description": "Keyboard focus outline stroke.",
+          "default": "var(--ki-focus-ring-width)"
+        },
+        {
+          "name": "--ki-table-meta-fg",
+          "description": "Secondary and numeric value ink.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-table-row-height-compact",
+          "description": "Compact data row height.",
+          "default": "var(--ki-layout-spacing-12xl)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-visually-hidden-size",
+          "description": "Nonzero edge for clipped text available to assistive technology.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-date-picker/ki-date-picker.tsx",
       "encapsulation": "shadow",
       "tag": "ki-date-picker",
@@ -20122,7 +21651,9 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [
         "ki-feature-icon",
         "ki-icon"
@@ -20131,6 +21662,9 @@
         "ki-empty-state": [
           "ki-feature-icon",
           "ki-icon"
+        ],
+        "ki-data-table": [
+          "ki-empty-state"
         ]
       },
       "cssProperties": [
@@ -23973,9 +25507,15 @@
       "slots": [],
       "parts": [],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-data-table": [
+          "ki-format-date"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-format-date-font-family",
@@ -24217,9 +25757,15 @@
       "slots": [],
       "parts": [],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-data-table": [
+          "ki-format-number"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-format-number-font-family",
@@ -24671,6 +26217,7 @@
         "ki-combobox",
         "ki-conversation",
         "ki-copy-button",
+        "ki-data-table",
         "ki-date-picker",
         "ki-details",
         "ki-dialog",
@@ -24726,6 +26273,9 @@
           "ki-icon"
         ],
         "ki-copy-button": [
+          "ki-icon"
+        ],
+        "ki-data-table": [
           "ki-icon"
         ],
         "ki-date-picker": [
@@ -25394,11 +26944,15 @@
       ],
       "states": [],
       "dependents": [
+        "ki-data-table",
         "ki-pagination",
         "ki-toast"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-data-table": [
+          "ki-icon-button"
+        ],
         "ki-pagination": [
           "ki-icon-button"
         ],
@@ -29127,9 +30681,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-data-table": [
+          "ki-input"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -32110,13 +33670,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-menu": [
           "ki-icon"
+        ],
+        "ki-data-table": [
+          "ki-menu"
         ]
       },
       "cssProperties": [
@@ -32687,9 +34252,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-data-table": [
+          "ki-menu-item"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -36228,7 +37799,9 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [
         "ki-icon",
         "ki-icon-button",
@@ -36239,6 +37812,9 @@
           "ki-icon",
           "ki-icon-button",
           "ki-button"
+        ],
+        "ki-data-table": [
+          "ki-pagination"
         ]
       },
       "cssProperties": [
@@ -51202,13 +52778,18 @@
       ],
       "parts": [],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-data-table"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-table": [
           "ki-icon"
+        ],
+        "ki-data-table": [
+          "ki-table"
         ]
       },
       "cssProperties": [
@@ -59205,6 +60786,21 @@
       "docstring": "",
       "path": "src/components/ki-counter/ki-counter.tsx"
     },
+    "src/components/ki-table/ki-table.tsx::KiTableDensity": {
+      "declaration": "export type KiTableDensity = 'default' | 'compact';",
+      "docstring": "",
+      "path": "src/components/ki-table/ki-table.tsx"
+    },
+    "src/components/ki-table/ki-table.tsx::KiTableSortDetail": {
+      "declaration": "export interface KiTableSortDetail {\n  key: string;\n  direction: KiTableSortDirection;\n}",
+      "docstring": "",
+      "path": "src/components/ki-table/ki-table.tsx"
+    },
+    "src/components/ki-table/ki-table.tsx::KiTableSelectionDetail": {
+      "declaration": "export interface KiTableSelectionDetail {\n  keys: string[];\n}",
+      "docstring": "",
+      "path": "src/components/ki-table/ki-table.tsx"
+    },
     "src/components/ki-date-picker/ki-date-picker.dates.ts::DatePickerMode": {
       "declaration": "export type DatePickerMode = 'single' | 'range';",
       "docstring": "",
@@ -59560,21 +61156,6 @@
       "docstring": "",
       "path": "src/components/ki-switch/ki-switch.tsx"
     },
-    "src/components/ki-table/ki-table.tsx::KiTableDensity": {
-      "declaration": "export type KiTableDensity = 'default' | 'compact';",
-      "docstring": "",
-      "path": "src/components/ki-table/ki-table.tsx"
-    },
-    "src/components/ki-table/ki-table.tsx::KiTableSortDetail": {
-      "declaration": "export interface KiTableSortDetail {\n  key: string;\n  direction: KiTableSortDirection;\n}",
-      "docstring": "",
-      "path": "src/components/ki-table/ki-table.tsx"
-    },
-    "src/components/ki-table/ki-table.tsx::KiTableSelectionDetail": {
-      "declaration": "export interface KiTableSelectionDetail {\n  keys: string[];\n}",
-      "docstring": "",
-      "path": "src/components/ki-table/ki-table.tsx"
-    },
     "src/components/ki-tabs/ki-tabs.tsx::KiTabsSize": {
       "declaration": "export type KiTabsSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';",
       "docstring": "",
@@ -59659,6 +61240,46 @@
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
       "path": "src/components/ki-combobox/ki-combobox.options.ts"
+    },
+    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableColumn": {
+      "declaration": "export interface KiDataTableColumn {\n  key: string;\n  label: string;\n  sortable?: boolean;\n  numeric?: boolean;\n  type?: KiDataTableColumnType;\n  meta?: boolean;\n  format?: KiDataTableFormat;\n  unit?: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-data-table/ki-data-table.model.ts"
+    },
+    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRow": {
+      "declaration": "export interface KiDataTableRow {\n  id: string;\n  [key: string]: KiDataTableCellValue | undefined;\n}",
+      "docstring": "",
+      "path": "src/components/ki-data-table/ki-data-table.model.ts"
+    },
+    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableFilter": {
+      "declaration": "export interface KiDataTableFilter {\n  key: string;\n  label: string;\n  options: readonly string[];\n}",
+      "docstring": "",
+      "path": "src/components/ki-data-table/ki-data-table.model.ts"
+    },
+    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableTone": {
+      "declaration": "export type KiDataTableTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';",
+      "docstring": "",
+      "path": "src/components/ki-data-table/ki-data-table.model.ts"
+    },
+    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableQuery": {
+      "declaration": "export interface KiDataTableQuery {\n  q: string;\n  filters: string[];\n  sort: KiTableSortDetail | null;\n  page: number;\n}",
+      "docstring": "",
+      "path": "src/components/ki-data-table/ki-data-table.model.ts"
+    },
+    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableBulkAction": {
+      "declaration": "export interface KiDataTableBulkAction {\n  action: string;\n  keys: string[];\n}",
+      "docstring": "",
+      "path": "src/components/ki-data-table/ki-data-table.model.ts"
+    },
+    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRowAction": {
+      "declaration": "export interface KiDataTableRowAction {\n  action: string;\n  key: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-data-table/ki-data-table.model.ts"
+    },
+    "src/components/ki-data-table/ki-data-table.model.ts::KiDataTableRowActivation": {
+      "declaration": "export interface KiDataTableRowActivation {\n  key: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-data-table/ki-data-table.model.ts"
     },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",

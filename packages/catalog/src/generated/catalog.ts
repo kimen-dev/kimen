@@ -1456,6 +1456,204 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "for an object's status (use ki-badge), a count inside a list\nrow (use text or ki-badge), or an announcement that needs its own semantics.";
       readonly whenToUse: "mark unread or pending items on a trigger, or presence on an\navatar. Supply the full meaning in the host's accessible name and use a\npage-owned polite live region for important updates.\nThe ring cuts the counter out of the trigger. Match the surface behind it\non its container, e.g. `.card { --ki-counter-ring: var(--ki-surface-s2); }`.";
     };
+    readonly "ki-data-table": {
+      readonly description: "An interactive record grid with search, filtering, sorting, page navigation and selection.";
+      readonly activationEvent: "ki-row-activate";
+      readonly events: {
+        readonly "ki-bulk-action": "A bulk action name and the selected record keys.";
+        readonly "ki-query-change": "Server-mode request carrying the complete current search, filters, sort and page.";
+        readonly "ki-row-action": "A row menu action name and the record key.";
+        readonly "ki-row-activate": "The key of the activated record. Enable with activatable.";
+        readonly "ki-selection-change": "Selected record keys after a user changes the selection.";
+      };
+      readonly props: {
+        readonly "actions-label": {
+          readonly type: "string";
+          readonly description: "Name of the trailing action column.";
+          readonly default: "Actions";
+        };
+        readonly activatable: {
+          readonly type: "boolean";
+          readonly description: "Makes the row header an activation button and enables Enter on data cells.";
+          readonly default: false;
+        };
+        readonly "bulk-actions": {
+          readonly type: "string";
+          readonly description: "Action names offered when rows are selected. Pass an array of strings or its JSON text.";
+        };
+        readonly "bulk-actions-label": {
+          readonly type: "string";
+          readonly description: "Accessible label of the bulk actions region.";
+          readonly default: "Bulk actions";
+        };
+        readonly caption: {
+          readonly type: "string";
+          readonly description: "Accessible grid name and visible caption.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly "clear-filters-label": {
+          readonly type: "string";
+          readonly description: "Clears the active search and filter.";
+          readonly default: "Clear filters";
+        };
+        readonly "clear-selection-label": {
+          readonly type: "string";
+          readonly description: "Clears every selected record.";
+          readonly default: "Clear selection";
+        };
+        readonly columns: {
+          readonly type: "string";
+          readonly description: "Ordered columns as [{key,label,sortable?,numeric?,meta?,type?,unit?,format?}].\nType is text, number, date, status, person or trend. Format accepts style\n(decimal, percent, currency, unit), notation (standard, compact), currency,\nunit, fraction digits, dateStyle/timeStyle (full, long, medium, short) and timeZone.";
+          readonly required: true;
+        };
+        readonly "compact-page-label": {
+          readonly type: "string";
+          readonly description: "Compact pagination template containing {page} and {pages}.";
+          readonly default: "Page {page} of {pages}";
+        };
+        readonly density: {
+          readonly type: "enum";
+          readonly values: readonly ["compact", "default"];
+          readonly description: "Uses the compact row height when set to compact.";
+          readonly default: "default";
+        };
+        readonly "empty-description-label": {
+          readonly type: "string";
+          readonly description: "Supporting guidance when search or filters return no rows.";
+          readonly default: "Check the spelling or remove a filter.";
+        };
+        readonly "empty-label": {
+          readonly type: "string";
+          readonly description: "Empty view heading and status when the query returns no rows.";
+          readonly default: "No matching rows";
+        };
+        readonly filter: {
+          readonly type: "string";
+          readonly description: "One filter group, {key,label,options}, where options is an array of strings.";
+        };
+        readonly "grid-label": {
+          readonly type: "string";
+          readonly description: "Grid name when no visible caption is supplied.";
+          readonly default: "Data table";
+        };
+        readonly loading: {
+          readonly type: "boolean";
+          readonly description: "Keeps the grid busy and shows decorative placeholder rows.";
+          readonly default: false;
+        };
+        readonly "loading-label": {
+          readonly type: "string";
+          readonly description: "Polite status while records are loading.";
+          readonly default: "Loading records";
+        };
+        readonly "next-page-label": {
+          readonly type: "string";
+          readonly description: "Name of the next-page button.";
+          readonly default: "Next page";
+        };
+        readonly "page-label": {
+          readonly type: "string";
+          readonly description: "Page button template containing {page}.";
+          readonly default: "Page {page}";
+        };
+        readonly "page-size": {
+          readonly type: "number";
+          readonly description: "Number of records on each page.";
+          readonly default: 5;
+          readonly minimum: 1;
+        };
+        readonly "pagination-label": {
+          readonly type: "string";
+          readonly description: "Name of the pagination navigation landmark.";
+          readonly default: "Table pages";
+        };
+        readonly "previous-page-label": {
+          readonly type: "string";
+          readonly description: "Name of the previous-page button.";
+          readonly default: "Previous page";
+        };
+        readonly "result-count-label": {
+          readonly type: "string";
+          readonly description: "Polite result range with {from}, {to} and {total} replaced by localized counts.";
+          readonly default: "Showing {from}–{to} of {total}";
+        };
+        readonly "row-actions": {
+          readonly type: "string";
+          readonly description: "Action names in the menu on each row. Pass an array of strings or its JSON text.";
+        };
+        readonly "row-actions-label": {
+          readonly type: "string";
+          readonly description: "Row menu trigger name with {row} replaced by the row name.";
+          readonly default: "Actions for {row}";
+        };
+        readonly "row-selection-label": {
+          readonly type: "string";
+          readonly description: "Checkbox name with {row} replaced by the row name.";
+          readonly default: "Select {row}";
+        };
+        readonly rows: {
+          readonly type: "string";
+          readonly description: "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array.";
+          readonly required: true;
+        };
+        readonly "search-label": {
+          readonly type: "string";
+          readonly description: "Accessible search field name.";
+          readonly default: "Search records";
+        };
+        readonly "search-placeholder-label": {
+          readonly type: "string";
+          readonly description: "Placeholder displayed in the empty search field.";
+          readonly default: "Search";
+        };
+        readonly "select-all-label": {
+          readonly type: "string";
+          readonly description: "Name of the current-page selection checkbox.";
+          readonly default: "Select all rows on this page";
+        };
+        readonly selectable: {
+          readonly type: "boolean";
+          readonly description: "Adds a checkbox column. The header checkbox manages the current page.";
+          readonly default: false;
+        };
+        readonly "selection-count-label": {
+          readonly type: "string";
+          readonly description: "Polite count with {count} replaced by the number of selected records.";
+          readonly default: "{count} selected";
+        };
+        readonly server: {
+          readonly type: "boolean";
+          readonly description: "Report queries instead of filtering, sorting and paginating the supplied rows.";
+          readonly default: false;
+        };
+        readonly "sticky-header": {
+          readonly type: "boolean";
+          readonly description: "Keeps column headers visible inside a vertically constrained frame.";
+          readonly default: false;
+        };
+        readonly tones: {
+          readonly type: "string";
+          readonly description: "Maps status text to neutral, info, success, warning or danger badge tones.";
+        };
+        readonly total: {
+          readonly type: "number";
+          readonly description: "Total matching records in server mode, across all pages.";
+          readonly minimum: 0;
+        };
+        readonly "trend-label": {
+          readonly type: "string";
+          readonly description: "Text alternative for a trend with {values} replaced by the localized values.";
+          readonly default: "Trend: {values}";
+        };
+      };
+      readonly slots: {
+        readonly toolbar: "Application actions alongside the search and filters.";
+      };
+      readonly tag: "ki-data-table";
+      readonly whenNotToUse: "Show authored markup, key-value details or page layout. Use ki-table for a native table without grid controls.";
+      readonly whenToUse: "Let people find and act on records with shared fields, such as deployments or invoices.\nSupply a caption, named columns and rows with stable IDs. Allow selection with selectable, or enable row activation with activatable.";
+    };
     readonly "ki-date-picker": {
       readonly description: "A locale-aware date field with an anchored keyboard-operable calendar.";
       readonly events: {

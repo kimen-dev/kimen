@@ -378,3 +378,13 @@ function is agent-callable (`allowedCallers` defaults to `rendererOnly`).
   support awaits a neutral accessibility channel in the catalog.
 - **No agent function calls.** The adapter neither answers
   `callRendererFunction` with a result nor issues `callAgentFunction`.
+
+## Kimen data-table extension
+
+Both supported envelopes accept the local `DataTable` component extension
+in the Kimen adapter. It maps to `ki-data-table`. Supply `caption`,
+`columns` and `rows`. Columns and rows can be literal arrays, bindings to
+arrays, or JSON array text. Optional `pageSize` and `selectable` configure
+the view. An `action` binds to row activation. The neutral validator checks
+the column and record shapes before rendering. The extension adds no
+catalog ID or client functions.
