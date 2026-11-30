@@ -8669,10 +8669,14 @@ Events:
 Methods: none
 
 CSS custom properties:
+- `--ki-button-font-weight`: font weight used by the button component for font weight. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-button-primary-active-overlay`: Pressed overlay on primary buttons. Use a stronger wash than hover so pressing stays visible with reduced motion. Default: `var(--ki-state-layer-pressed)`.
+- `--ki-button-primary-neutral-active-bg`: Fill of a pressed primary neutral button. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-button-primary-neutral-hover-bg`: Fill of the neutral primary button on hover. The overlay supplies the visible hover change. Default: onmars `var(--ki-surface-primary-med-em-hover)`, material3 `var(--ki-surface-primary-med-em)`.
 - `--ki-button-primary-neutral-rest-bg`: Resting fill of the neutral primary button. Uses the brand color by default. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-button-primary-neutral-rest-fg`: color used by the button component for primary neutral rest foreground. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-button-quaternary-neutral-disabled-bg`: color used by the button component for quaternary neutral disabled background. Default: `var(--ki-transparent-inverse)`.
 - `--ki-button-quaternary-neutral-disabled-fg`: Disabled text color of the neutral quaternary button. The color alone signals the disabled state. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-text-muted)`.
 - `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-button-quaternary-neutral-rest-bg`: color used by the button component for quaternary neutral rest background. Default: `var(--ki-transparent-inverse)`.
@@ -8680,8 +8684,9 @@ CSS custom properties:
 - `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
 - `--ki-button-sm-icon-size`: dimension used by the button component for sm icon size. Default: `var(--ki-space-3xl)`.
-- `--ki-button-sm-padding-inline`: Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-md)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-button-toggle-selected-radius`: Pill shape for a selected text toggle button. Default: `var(--ki-radius-round)`.
+- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-divider-color`: Divider color, shared with list separators by default. Default: onmars `var(--ki-outline-base-em)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-divider-thickness`: 1px thickness of the divider rule. Default: `var(--ki-size-border-hairline)`.
@@ -8691,6 +8696,9 @@ CSS custom properties:
 - `--ki-input-border-width`: 1px field border. Keep its color visible against the surrounding surface. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-xxs)`.
 - `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-input-font-weight`: font weight used by the input component for font weight. Default: `var(--ki-typography-weight-body-normal)`.
+- `--ki-input-hover-border`: color used by the input component for hover border. Default: `var(--ki-outline-control-hover)`.
+- `--ki-input-line-height`: dimension used by the input component for line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-input-rest-bg`: Resting field fill. It separates the input area from the page. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
 - `--ki-input-rest-border`: color used by the input component for rest border. Default: `var(--ki-outline-control)`.
 - `--ki-input-rest-fg`: color used by the input component for rest foreground. Default: `var(--ki-text-high-em)`.
@@ -8698,20 +8706,20 @@ CSS custom properties:
 - `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-4xl`: The 4xl spacing step for a stack or grid gap. Default: `var(--ki-space-4xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
-- `--ki-layout-spacing-sm`: The sm spacing step for a stack or grid gap. Default: `var(--ki-space-sm)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
-- `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-link-fg`: Accent ink for primary links. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-link-hover-fg`: Primary hover ink. Defaults to the resting ink. Default: `inherit`.
 - `--ki-markdown-inline-code-bg`: Solid backing of an inline code span. Default: `var(--ki-surface-s2)`.
 - `--ki-markdown-inline-code-fg`: Ink for source within an inline code span. Default: `var(--ki-text-high-em)`.
-- `--ki-markdown-quote-border`: Logical start rule of a quotation. Default: `var(--ki-outline-med-em)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-rich-text-editor-divider-color`: Toolbar and footer rule. Default: `var(--ki-outline-low-em)`.
 - `--ki-rich-text-editor-editable-min-size`: Minimum editor body height. Default: `var(--ki-layout-spacing-24xl)`.
 - `--ki-rich-text-editor-inline-code-radius`: Inline code corner. Default: `var(--ki-radius-component-xxs)`.
+- `--ki-rich-text-editor-quote-divider-color`: Quote rule. Default: `var(--ki-outline-control)`.
 - `--ki-rich-text-editor-radius`: Editor frame corner. Default: `var(--ki-textarea-radius)`.
 - `--ki-rich-text-editor-rest-bg`: Resting fill. Default: `var(--ki-textarea-rest-bg)`.
 - `--ki-rich-text-editor-rest-border`: Resting frame outline. Default: `var(--ki-textarea-rest-border)`.
@@ -8745,7 +8753,6 @@ CSS custom properties:
 - `--ki-textarea-label-line-height`: Label line height (20px). Default: onmars `var(--ki-typography-line-height-para)`, material3 `var(--ki-typography-line-height-caption-2)`.
 - `--ki-textarea-label-padding-inline`: 2px inline label inset, aligning the text with the field edge. Default: `var(--ki-space-xxs)`.
 - `--ki-textarea-line-height`: dimension used by the textarea component for line height. Default: `var(--ki-typography-line-height-body-1)`.
-- `--ki-textarea-padding-inline`: 12px inline padding of the medium text area. Default: `var(--ki-space-xl)`.
 - `--ki-textarea-readonly-bg`: color used by the textarea component for readonly background. Default: `var(--ki-surface-s0)`.
 - `--ki-textarea-readonly-border`: color used by the textarea component for readonly border. Default: `var(--ki-outline-control)`.
 - `--ki-textarea-readonly-fg`: color used by the textarea component for readonly foreground. Default: `var(--ki-text-high-em)`.
@@ -8761,7 +8768,6 @@ CSS custom properties:
 - `--ki-typography-size-title-2`: semantic dimension for typography size title 2. Default: `var(--ki-font-size-title-2)`.
 - `--ki-typography-weight-body-bold`: semantic font weight for typography weight body bold. Default: `var(--ki-font-weight-body-bold)`.
 - `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
-- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-scroller
 

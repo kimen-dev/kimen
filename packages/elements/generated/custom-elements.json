@@ -33847,6 +33847,21 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-button-font-weight",
+              "description": "font weight used by the button component for font weight.",
+              "default": "var(--ki-typography-weight-body-medium)"
+            },
+            {
+              "name": "--ki-button-primary-active-overlay",
+              "description": "Pressed overlay on primary buttons. Use a stronger wash than hover so pressing stays visible with reduced motion.",
+              "default": "var(--ki-state-layer-pressed)"
+            },
+            {
+              "name": "--ki-button-primary-neutral-active-bg",
+              "description": "Fill of a pressed primary neutral button.",
+              "default": "var(--ki-surface-primary-med-em)"
+            },
+            {
               "name": "--ki-button-primary-neutral-hover-bg",
               "description": "Fill of the neutral primary button on hover. The overlay supplies the visible hover change.",
               "default": "var(--ki-surface-primary-med-em-hover)",
@@ -33867,6 +33882,11 @@
               "description": "Fill of a pressed quaternary neutral button.",
               "default": "var(--ki-surface-pressed-overlay-inverse)",
               "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-disabled-bg",
+              "description": "color used by the button component for quaternary neutral disabled background.",
+              "default": "var(--ki-transparent-inverse)"
             },
             {
               "name": "--ki-button-quaternary-neutral-disabled-fg",
@@ -33907,15 +33927,20 @@
               "default": "var(--ki-space-3xl)"
             },
             {
-              "name": "--ki-button-sm-padding-inline",
-              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
-              "default": "var(--ki-space-md)"
-            },
-            {
               "name": "--ki-button-sm-radius",
               "description": "Corner radius for sm buttons, linked to the component radius scale.",
               "default": "var(--ki-radius-component-sm)",
               "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-button-toggle-selected-radius",
+              "description": "Pill shape for a selected text toggle button.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-density-control-offset",
+              "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+              "default": "var(--ki-space-zero)"
             },
             {
               "name": "--ki-density-target-min",
@@ -33966,6 +33991,21 @@
               "material3Default": "var(--ki-typography-size-body-2)"
             },
             {
+              "name": "--ki-input-font-weight",
+              "description": "font weight used by the input component for font weight.",
+              "default": "var(--ki-typography-weight-body-normal)"
+            },
+            {
+              "name": "--ki-input-hover-border",
+              "description": "color used by the input component for hover border.",
+              "default": "var(--ki-outline-control-hover)"
+            },
+            {
+              "name": "--ki-input-line-height",
+              "description": "dimension used by the input component for line height.",
+              "default": "var(--ki-typography-line-height-body-1)"
+            },
+            {
               "name": "--ki-input-rest-bg",
               "description": "Resting field fill. It separates the input area from the page.",
               "default": "var(--ki-surface-special-light-s0-dark-s1)",
@@ -34002,11 +34042,6 @@
               "default": "var(--ki-space-md)"
             },
             {
-              "name": "--ki-layout-spacing-sm",
-              "description": "The sm spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-sm)"
-            },
-            {
               "name": "--ki-layout-spacing-xl",
               "description": "The xl spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xl)"
@@ -34017,14 +34052,19 @@
               "default": "var(--ki-space-xs)"
             },
             {
-              "name": "--ki-layout-spacing-xxs",
-              "description": "The xxs spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-xxs)"
+              "name": "--ki-layout-touch-target",
+              "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+              "default": "var(--ki-size-target-touch)"
             },
             {
               "name": "--ki-link-fg",
               "description": "Accent ink for primary links.",
               "default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-link-hover-fg",
+              "description": "Primary hover ink. Defaults to the resting ink.",
+              "default": "inherit"
             },
             {
               "name": "--ki-markdown-inline-code-bg",
@@ -34035,11 +34075,6 @@
               "name": "--ki-markdown-inline-code-fg",
               "description": "Ink for source within an inline code span.",
               "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-markdown-quote-border",
-              "description": "Logical start rule of a quotation.",
-              "default": "var(--ki-outline-med-em)"
             },
             {
               "name": "--ki-motion-duration-fast",
@@ -34072,6 +34107,11 @@
               "name": "--ki-rich-text-editor-inline-code-radius",
               "description": "Inline code corner.",
               "default": "var(--ki-radius-component-xxs)"
+            },
+            {
+              "name": "--ki-rich-text-editor-quote-divider-color",
+              "description": "Quote rule.",
+              "default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-rich-text-editor-radius",
@@ -34247,11 +34287,6 @@
               "default": "var(--ki-typography-line-height-body-1)"
             },
             {
-              "name": "--ki-textarea-padding-inline",
-              "description": "12px inline padding of the medium text area.",
-              "default": "var(--ki-space-xl)"
-            },
-            {
               "name": "--ki-textarea-readonly-bg",
               "description": "color used by the textarea component for readonly background.",
               "default": "var(--ki-surface-s0)"
@@ -34325,11 +34360,6 @@
               "name": "--ki-typography-weight-body-normal",
               "description": "semantic font weight for typography weight body normal.",
               "default": "var(--ki-font-weight-body-normal)"
-            },
-            {
-              "name": "--ki-typography-weight-body-semibold",
-              "description": "semantic font weight for typography weight body semibold.",
-              "default": "var(--ki-font-weight-body-semibold)"
             }
           ]
         }

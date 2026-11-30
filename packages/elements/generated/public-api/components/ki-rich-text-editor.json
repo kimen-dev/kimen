@@ -283,6 +283,30 @@
       }
     },
     "cssProperties": {
+      "--ki-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the button component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-primary-active-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed overlay on primary buttons. Use a stronger wash than hover so pressing stays visible with reduced motion.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-primary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed primary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-primary-neutral-hover-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -311,6 +335,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral disabled background.",
         "replacement": null,
         "required": false,
         "type": null
@@ -371,18 +403,26 @@
         "required": false,
         "type": null
       },
-      "--ki-button-sm-padding-inline": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-button-sm-radius": {
         "default": null,
         "deprecatedSince": null,
         "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-toggle-selected-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pill shape for a selected text toggle button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
         "replacement": null,
         "required": false,
         "type": null
@@ -459,6 +499,30 @@
         "required": false,
         "type": null
       },
+      "--ki-input-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the input component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for hover border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for line height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-input-rest-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -515,14 +579,6 @@
         "required": false,
         "type": null
       },
-      "--ki-layout-spacing-sm": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "The sm spacing step for a stack or grid gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-layout-spacing-xl": {
         "default": null,
         "deprecatedSince": null,
@@ -539,10 +595,10 @@
         "required": false,
         "type": null
       },
-      "--ki-layout-spacing-xxs": {
+      "--ki-layout-touch-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The xxs spacing step for a stack or grid gap.",
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
         "replacement": null,
         "required": false,
         "type": null
@@ -551,6 +607,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Accent ink for primary links.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Primary hover ink. Defaults to the resting ink.",
         "replacement": null,
         "required": false,
         "type": null
@@ -567,14 +631,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Ink for source within an inline code span.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-markdown-quote-border": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Logical start rule of a quotation.",
         "replacement": null,
         "required": false,
         "type": null
@@ -623,6 +679,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Inline code corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-quote-divider-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Quote rule.",
         "replacement": null,
         "required": false,
         "type": null
@@ -891,14 +955,6 @@
         "required": false,
         "type": null
       },
-      "--ki-textarea-padding-inline": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "12px inline padding of the medium text area.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-textarea-readonly-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -1015,14 +1071,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font weight for typography weight body normal.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-typography-weight-body-semibold": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic font weight for typography weight body semibold.",
         "replacement": null,
         "required": false,
         "type": null
