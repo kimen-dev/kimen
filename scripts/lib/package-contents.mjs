@@ -63,7 +63,8 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +19,407 B packed and -12,491 B unpacked.
     // The v0.6.0 unpacked package was already above its limit. Use zero headroom.
     // Lot Z measures 659,051 B packed with bundled zlib and 3,182,310 B unpacked.
-    budget: Object.freeze({ packed: 659_115, unpacked: 3_182_310 }),
+    // Spec 263 adds 732 B packed through the shared live renderer.
+    budget: Object.freeze({ packed: 659_847, unpacked: 3_182_310 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -74,7 +75,8 @@ export const packageContentRules = Object.freeze({
     ]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
-    budget: Object.freeze({ packed: 320_603, unpacked: 1_376_868 }),
+    // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
+    budget: Object.freeze({ packed: 321_692, unpacked: 1_376_868 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -87,7 +89,9 @@ export const packageContentRules = Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
-    budget: Object.freeze({ packed: 102_400, unpacked: 413_696 }),
+    // Spec 263 adds 49,087 B packed and 349,541 B unpacked. The two
+    // generated schemas are standalone exports, outside the JS bundle.
+    budget: Object.freeze({ packed: 151_487, unpacked: 763_237 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     mapsEveryModule: true,

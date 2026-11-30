@@ -245,6 +245,18 @@ const INTEGRATOR_072_SHARED_DELTAS = {
   tokenStylesheets: { base: -22 },
 };
 
+// Spec 263 shares the live renderer with the A2UI adapter. Measured against
+// 5fd2ab6c with identical build inputs, the necessary marginal is 99 B raw
+// and 349 B Brotli for the full MCP Apps document, 101 B raw for each
+// profile, and 99 B raw and 512 B Brotli for kimen-mcp. Existing compressed
+// headroom covers the other metrics.
+const KIMEN_A2UI_LIVE_SHARED_DELTAS = {
+  mcpApps: { raw: 99, brotli: 349 },
+  mcpAppsData: { raw: 101 },
+  mcpAppsForm: { raw: 101 },
+  mcpServer: { raw: 99, brotli: 512 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -265,6 +277,7 @@ export function deriveBundleSizeBudgets(components) {
     FORM_DISABLED_STATE_SHARED_DELTAS,
     ENGINE_FIXES_071_SHARED_DELTAS,
     INTEGRATOR_072_SHARED_DELTAS,
+    KIMEN_A2UI_LIVE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
