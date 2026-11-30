@@ -1,7 +1,9 @@
 import { renderUiSpec } from '@kimen/catalog';
 import { afterEach, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { createKimenSurfaceResource } from '../src/index.js';
+import { initializeResult, toolResult } from '../tests/spec-messages.js';
 
 let frame: HTMLIFrameElement | undefined;
 
@@ -39,3 +41,88 @@ it('renders a guarded diagram as SVG with its provided heading and literal text'
   expect(image()?.textContent).toContain('<image href=/x>');
   expect(image()?.querySelector('image')).toBeNull();
 });
+
+it.each([true, false])(
+  'S13 S14: exposes host delivery only with download support (%s)',
+  async (supported) => {
+    const outbound: Record<string, unknown>[] = [];
+    const receive = (event: MessageEvent<Record<string, unknown> | null>): void => {
+      if (event.source === frame?.contentWindow && event.data?.['jsonrpc'] === '2.0') {
+        outbound.push(event.data);
+      }
+    };
+    window.addEventListener('message', receive);
+    try {
+      frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      frame.srcdoc = createKimenSurfaceResource('diagram').text;
+      document.body.append(frame);
+      const host = frame.contentWindow;
+      if (!host) throw new Error('Missing MCP Apps frame window');
+
+      const request = (method: string) => outbound.find((message) => message['method'] === method);
+      await expect.poll(() => request('ui/initialize')).toBeDefined();
+      host.postMessage(
+        initializeResult(1, undefined, {}, supported ? { downloadFile: {} } : {}),
+        location.origin,
+      );
+      await expect.poll(() => request('ui/notifications/initialized')).toBeDefined();
+      host.postMessage(
+        toolResult({
+          version: 1,
+          root: {
+            component: 'ki-diagram',
+            props: {
+              heading: 'Order lifecycle',
+              description: 'An order is checked before shipping.',
+              source: 'flowchart TD\nA[Check] --> B[Ship]',
+              view: 'source',
+            },
+          },
+        }),
+        location.origin,
+      );
+
+      const diagram = () => frame?.contentDocument?.querySelector('ki-diagram')?.shadowRoot;
+      await expect
+        .poll(() =>
+          diagram()?.querySelector('ki-code-block')?.shadowRoot?.querySelector('ki-copy-button'),
+        )
+        .toBeTruthy();
+      const download = diagram()?.querySelector('ki-button');
+      if (!supported) {
+        expect(download).toBeNull();
+        expect(request('ui/download-file')).toBeUndefined();
+        return;
+      }
+      const button = download?.shadowRoot?.querySelector('button');
+      if (!button) throw new Error('The host supports saving, but the download control is absent');
+      button.focus();
+      await userEvent.keyboard('{Enter}');
+      await expect
+        .poll(() => request('ui/download-file'))
+        .toMatchObject({
+          params: {
+            contents: [
+              {
+                type: 'resource',
+                resource: {
+                  uri: 'file:///diagram.svg',
+                  mimeType: 'image/svg+xml',
+                },
+              },
+            ],
+          },
+        });
+      const payload = request('ui/download-file')?.['params'] as {
+        contents: [{ resource: { text: string } }];
+      };
+      expect(payload.contents[0].resource.text).toContain('<title>Order lifecycle</title>');
+      expect(outbound.filter((message) => message['method'] === 'ui/download-file')).toHaveLength(
+        1,
+      );
+    } finally {
+      window.removeEventListener('message', receive);
+    }
+  },
+);

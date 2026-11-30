@@ -16,7 +16,7 @@ interface PositionedNode extends Point {
 
 interface PositionedEdge {
   points: Point[];
-  label: Point & { lines: string[] };
+  label: Point & { lines: string[]; width: number; height: number };
   dashed: boolean;
   arrow: boolean;
 }
@@ -31,10 +31,12 @@ export interface DiagramLayout {
 
 // SVG user-space geometry. Measure conservatively so layout requires no DOM or fonts.
 const PAD = 22;
-const LINE_HEIGHT = 18;
+export const LABEL_STEP = 18;
 const COLUMN_GAP = 32;
 
 const LABEL_WIDTH = 184;
+const LABEL_GAP = 8;
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 function glyphWidth(glyph: string): number {
   if (/^[iIl.,'!:|]$/.test(glyph)) return 4;
@@ -56,7 +58,7 @@ function labelMetrics(text: string) {
   };
 
   for (const word of text.split(/\s+/).filter(Boolean)) {
-    const glyphs = Array.from(word);
+    const glyphs = Array.from(graphemes.segment(word), ({ segment }) => segment);
     const wordWidth = glyphs.reduce((sum, glyph) => sum + glyphWidth(glyph), 0);
     if (line && width + wordWidth + 4 > LABEL_WIDTH) flush();
     if (line) {
@@ -71,7 +73,7 @@ function labelMetrics(text: string) {
     }
   }
   if (line) flush();
-  return { lines, width: longest, height: lines.length * LINE_HEIGHT };
+  return { lines, width: longest, height: lines.length * LABEL_STEP };
 }
 
 function nodeMetrics(node: DiagramNode) {
@@ -124,7 +126,9 @@ function graphRanks(graph: Graph) {
   return { rank: (id: string) => ranks.get(id) ?? 0, first: (roots[0] ?? graph.nodes[0])?.id };
 }
 
-function graphLayout(graph: Graph): DiagramLayout {
+type DiagramGeometry = Omit<DiagramLayout, 'width' | 'height'>;
+
+function graphLayout(graph: Graph): DiagramGeometry {
   const horizontal = graph.direction === 'LR';
   const point = (main: number, cross: number): Point =>
     horizontal ? { x: main, y: cross } : { x: cross, y: main };
@@ -134,10 +138,11 @@ function graphLayout(graph: Graph): DiagramLayout {
     gap: number;
     main: number;
     cross: number;
+    labels: { start: number; end: number }[];
   }[] = [];
   for (const item of graph.nodes.map(nodeMetrics)) {
     const at = rank(item.id);
-    layers[at] ??= { nodes: [], gap: 48, main: 0, cross: 0 };
+    layers[at] ??= { nodes: [], gap: 48, main: 0, cross: 0, labels: [] };
     const layer = layers[at];
     layer.nodes.push(item);
     layer.main = Math.max(layer.main, horizontal ? item.width : item.height);
@@ -154,8 +159,6 @@ function graphLayout(graph: Graph): DiagramLayout {
     layer.gap = Math.max(layer.gap, (horizontal ? width : height) + 24);
   }
 
-  // Let multiline labels beside a TD arrow fit between neighboring columns.
-  const labelReserve = horizontal ? 0 : Math.max(0, ...labeledEdges.map(({ width }) => width)) / 2;
   const crossSize = Math.max(...layers.map(({ cross }) => cross - COLUMN_GAP));
   const locations = new Map<
     string,
@@ -164,7 +167,7 @@ function graphLayout(graph: Graph): DiagramLayout {
   const nodes: PositionedNode[] = [];
   let cursor = PAD;
   for (const layer of layers) {
-    let cross = PAD + labelReserve + (crossSize - layer.cross + COLUMN_GAP) / 2;
+    let cross = PAD + (crossSize - layer.cross + COLUMN_GAP) / 2;
     const main = cursor + layer.main / 2;
     for (const node of layer.nodes) {
       const breadth = horizontal ? node.height : node.width;
@@ -185,60 +188,74 @@ function graphLayout(graph: Graph): DiagramLayout {
     }
     cursor += layer.main + layer.gap;
   }
-  const mainSize = cursor - (layers.at(-1)?.gap ?? 0) + PAD;
-  let rail = crossSize + PAD * 2 + labelReserve * 2;
+  let rail = crossSize + PAD * 2;
   const pairs = new Map<string, Set<string>>();
-  const edges = labeledEdges.map(({ from, to, lines, width, height }): PositionedEdge => {
+  const edges: PositionedEdge[] = [];
+  const outerRoutes: (() => void)[] = [];
+  for (const [index, { from, to, lines, width, height }] of labeledEdges.entries()) {
     // All endpoints came from the same parsed node table.
     const u = locations.get(from);
     const v = locations.get(to);
-    if (!u || !v) throw new Error('Invalid graph endpoint');
+    const layer = layers[rank(from)];
+    if (!u || !v || !layer) throw new Error('Invalid graph endpoint');
     const start = point(u.main + u.span / 2, u.cross);
     const end = point(v.main - v.span / 2, v.cross);
     const destinations = pairs.get(from) ?? new Set<string>();
     const adjacent = rank(to) === rank(from) + 1 && !destinations.has(to);
     destinations.add(to);
     pairs.set(from, destinations);
+    const channel = (u.after + v.before) / 2;
+    const breadth = horizontal ? height : width;
     if (adjacent) {
-      const channel = (u.after + v.before) / 2;
-      const labelCross =
+      let labelCross =
         u.cross === v.cross
           ? u.cross + (horizontal ? -height / 2 - 5 : width / 2 + 5)
           : (u.cross + v.cross) / 2;
-      return {
+      if (lines.length) {
+        // Rank gaps keep labels clear of nodes and other channels. Pack labels
+        // sharing this channel along its cross axis before assigning outer rails.
+        let labelStart = labelCross - breadth / 2;
+        for (const used of layer.labels) {
+          if (labelStart + breadth + LABEL_GAP <= used.start) break;
+          labelStart = Math.max(labelStart, used.end + LABEL_GAP);
+        }
+        const labelEnd = labelStart + breadth;
+        layer.labels.push({ start: labelStart, end: labelEnd });
+        layer.labels.sort((a, b) => a.start - b.start);
+        labelCross = labelStart + breadth / 2;
+        rail = Math.max(rail, labelEnd + PAD);
+      }
+      edges[index] = {
         points: [start, point(channel, u.cross), point(channel, v.cross), end],
-        label: { ...point(channel, labelCross), lines },
+        label: { ...point(channel, labelCross), lines, width, height },
         arrow: true,
         dashed: false,
       };
+    } else {
+      outerRoutes.push(() => {
+        const track = rail;
+        rail += Math.max(16, breadth + 12);
+        edges[index] = {
+          points: [
+            start,
+            point(u.after, u.cross),
+            point(u.after, track),
+            point(v.before, track),
+            point(v.before, v.cross),
+            end,
+          ],
+          label: { ...point(channel, track + breadth / 2 + 5), lines, width, height },
+          arrow: true,
+          dashed: false,
+        };
+      });
     }
-    const track = rail;
-    const labelCross = track + (horizontal ? height : width) / 2 + 5;
-    rail += Math.max(16, (horizontal ? height : width) + 12);
-    return {
-      points: [
-        start,
-        point(u.after, u.cross),
-        point(u.after, track),
-        point(v.before, track),
-        point(v.before, v.cross),
-        end,
-      ],
-      label: { ...point((u.after + v.before) / 2, labelCross), lines },
-      arrow: true,
-      dashed: false,
-    };
-  });
-  return {
-    width: horizontal ? mainSize : rail + PAD,
-    height: horizontal ? rail + PAD : mainSize,
-    nodes,
-    edges,
-    lifelines: [],
-  };
+  }
+  for (const route of outerRoutes) route();
+  return { nodes, edges, lifelines: [] };
 }
 
-function sequenceLayout(sequence: Sequence): DiagramLayout {
+function sequenceLayout(sequence: Sequence): DiagramGeometry {
   const messages = sequence.messages.map((message) => ({
     ...message,
     ...labelMetrics(message.label),
@@ -259,7 +276,6 @@ function sequenceLayout(sequence: Sequence): DiagramLayout {
     node.height = header;
   }
   let y = PAD + header;
-  let right = x - laneGap;
   const edges = messages.map(
     ({ from, to, arrow, dashed, lines, width, height }): PositionedEdge => {
       const start = lanes.get(from);
@@ -270,22 +286,19 @@ function sequenceLayout(sequence: Sequence): DiagramLayout {
         { x: start, y },
         { x: end, y },
       ];
-      const label = { x: (start + end) / 2, y: y - height / 2 - 6, lines };
+      const label = { x: (start + end) / 2, y: y - height / 2 - 6, lines, width, height };
       if (start === end) {
         const turn = start + Math.max(24, width + 12);
         label.x = (start + turn) / 2;
         points[1] = { x: turn, y };
         y += 18;
         points.push({ x: turn, y }, { x: end, y });
-        right = Math.max(right, turn);
       }
       return { points, label, arrow, dashed };
     },
   );
   const bottom = y + PAD;
   return {
-    width: right + PAD,
-    height: bottom + PAD,
     nodes,
     edges,
     lifelines: nodes.map(({ x: lane }) => ({ x: lane, top: PAD + header, bottom })),
@@ -293,5 +306,47 @@ function sequenceLayout(sequence: Sequence): DiagramLayout {
 }
 
 export function layoutDiagram(diagram: Diagram): DiagramLayout {
-  return diagram.kind === 'graph' ? graphLayout(diagram) : sequenceLayout(diagram);
+  const geometry = diagram.kind === 'graph' ? graphLayout(diagram) : sequenceLayout(diagram);
+  const { nodes, edges, lifelines } = geometry;
+  const points: (Point & { width?: number; height?: number })[] = [
+    ...nodes,
+    ...edges.flatMap(({ points, label }) => [...points, ...(label.lines.length ? [label] : [])]),
+    ...lifelines.flatMap(({ x, top, bottom }) => [
+      { x, y: top },
+      { x, y: bottom },
+    ]),
+  ];
+  let left = Infinity;
+  let right = -Infinity;
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (const point of points) {
+    const halfWidth = (point.width ?? 0) / 2;
+    const halfHeight = (point.height ?? 0) / 2;
+    left = Math.min(left, point.x - halfWidth);
+    right = Math.max(right, point.x + halfWidth);
+    top = Math.min(top, point.y - halfHeight);
+    bottom = Math.max(bottom, point.y + halfHeight);
+  }
+  const dx = PAD - Math.floor(left);
+  const dy = PAD - Math.floor(top);
+  const translate = (point: Point) => {
+    point.x += dx;
+    point.y += dy;
+  };
+  for (const node of nodes) translate(node);
+  for (const edge of edges) {
+    for (const point of edge.points) translate(point);
+    translate(edge.label);
+  }
+  for (const line of lifelines) {
+    line.x += dx;
+    line.top += dy;
+    line.bottom += dy;
+  }
+  return {
+    ...geometry,
+    width: Math.ceil(right) + dx + PAD,
+    height: Math.ceil(bottom) + dy + PAD,
+  };
 }

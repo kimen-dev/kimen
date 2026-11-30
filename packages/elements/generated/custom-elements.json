@@ -15399,6 +15399,17 @@
               "catalogRequired": true
             },
             {
+              "name": "heading-level",
+              "fieldName": "headingLevel",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "Native heading level for the surrounding outline. Unsupported values use 3.",
+              "minimum": 2,
+              "maximum": 6
+            },
+            {
               "name": "invalid-source-label",
               "fieldName": "invalidSourceLabel",
               "type": {
@@ -15559,6 +15570,20 @@
               "attribute": "heading",
               "reflects": false,
               "required": true
+            },
+            {
+              "kind": "field",
+              "name": "headingLevel",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "Native heading level for the surrounding outline. Unsupported values use 3.",
+              "attribute": "heading-level",
+              "reflects": false,
+              "minimum": 2,
+              "maximum": 6
             },
             {
               "kind": "field",
@@ -15726,12 +15751,12 @@
             {
               "name": "--ki-diagram-description-color",
               "description": "Supporting text color.",
-              "default": "var(--ki-text-med-em)"
+              "default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-diagram-description-gap",
               "description": "Gap below the heading.",
-              "default": "var(--ki-space-xxs)"
+              "default": "var(--ki-space-xs)"
             },
             {
               "name": "--ki-diagram-description-line-height",
@@ -15746,7 +15771,7 @@
             {
               "name": "--ki-diagram-edge-color",
               "description": "Connector and edge label color.",
-              "default": "var(--ki-text-med-em)"
+              "default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-diagram-edge-label-size",
@@ -15756,7 +15781,7 @@
             {
               "name": "--ki-diagram-emphasis-weight",
               "description": "Title and label weight.",
-              "default": "var(--ki-typography-weight-body-semibold)"
+              "default": "var(--ki-typography-weight-body-medium)"
             },
             {
               "name": "--ki-diagram-error-bg",
@@ -15797,7 +15822,7 @@
             {
               "name": "--ki-diagram-heading-size",
               "description": "Heading size.",
-              "default": "var(--ki-typography-size-body-2)"
+              "default": "var(--ki-typography-size-title-1)"
             },
             {
               "name": "--ki-diagram-label-halo",
@@ -15840,6 +15865,11 @@
               "default": "var(--ki-surface-primary-low-em)"
             },
             {
+              "name": "--ki-diagram-start-border",
+              "description": "Start node boundary color.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
               "name": "--ki-diagram-start-fg",
               "description": "Start node text.",
               "default": "var(--ki-text-primary-on-primary-light)"
@@ -15852,12 +15882,17 @@
             {
               "name": "--ki-diagram-text-weight",
               "description": "Supporting text weight.",
-              "default": "var(--ki-typography-weight-body-medium)"
+              "default": "var(--ki-typography-weight-body-normal)"
             },
             {
               "name": "--ki-diagram-viewport-max-block-size",
               "description": "Maximum visible drawing height.",
               "default": "var(--ki-size-surface-sm)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
             },
             {
               "name": "--ki-focus-ring-color",

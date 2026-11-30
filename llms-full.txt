@@ -3899,7 +3899,7 @@ Examples:
 
 ## Display a process
 
-Give the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it.
+Give the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it. Use `heading-level` to fit the surrounding document outline.
 
 ```html
 <ki-diagram heading="Order lifecycle"
@@ -3935,7 +3935,7 @@ sequenceDiagram
 </ki-diagram>
 ```
 
-Set `view="diagram"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.
+Set `view="diagram"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. In MCP Apps, the host handles saving when it advertises support. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.
 
 ## Use in a guarded spec
 
@@ -3964,6 +3964,7 @@ Attributes:
 - `download-label` (string, default 'Download SVG'): Text of the SVG download action.
 - `error-line-label` (string, default 'Line {line}'): Line-number label for a syntax error. Use {line} for the one-based line number.
 - `heading` (string | undefined, required): Required visible heading and accessible image name.
+- `heading-level` (number, default 3, minimum 2, maximum 6): Native heading level for the surrounding outline. Unsupported values use 3.
 - `invalid-source-label` (string, default 'Unsupported or incomplete diagram syntax.'): Error shown when diagram syntax is unsupported or incomplete.
 - `missing-metadata-label` (string, default 'Provide a diagram heading and description.'): Error shown when the heading or description is blank.
 - `source` (string | undefined, required): Diagram source. If unset, direct text nodes supply the source in authored HTML.
@@ -3997,13 +3998,13 @@ CSS custom properties:
 - `--ki-diagram-border-width`: Frame hairline width. Default: onmars `var(--ki-card-border-width)`, material3 `var(--ki-card-outlined-border-width)`.
 - `--ki-diagram-dash`: Dash and gap length. Default: `var(--ki-space-xs)`.
 - `--ki-diagram-decision-bg`: Decision node fill. Default: `var(--ki-card-filled-bg)`.
-- `--ki-diagram-description-color`: Supporting text color. Default: `var(--ki-text-med-em)`.
-- `--ki-diagram-description-gap`: Gap below the heading. Default: `var(--ki-space-xxs)`.
+- `--ki-diagram-description-color`: Supporting text color. Default: `var(--ki-text-supporting)`.
+- `--ki-diagram-description-gap`: Gap below the heading. Default: `var(--ki-space-xs)`.
 - `--ki-diagram-description-line-height`: Description line height. Default: `var(--ki-typography-line-height-para)`.
 - `--ki-diagram-description-size`: Description and node label size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-diagram-edge-color`: Connector and edge label color. Default: `var(--ki-text-med-em)`.
+- `--ki-diagram-edge-color`: Connector and edge label color. Default: `var(--ki-text-supporting)`.
 - `--ki-diagram-edge-label-size`: Edge label size. Default: `var(--ki-typography-size-overline)`.
-- `--ki-diagram-emphasis-weight`: Title and label weight. Default: `var(--ki-typography-weight-body-semibold)`.
+- `--ki-diagram-emphasis-weight`: Title and label weight. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-diagram-error-bg`: Inline error surface. Default: `var(--ki-surface-danger-tint)`.
 - `--ki-diagram-error-fg`: Inline error text. Default: `var(--ki-text-high-em)`.
 - `--ki-diagram-fg`: Frame text. Default: `var(--ki-card-fg)`.
@@ -4011,7 +4012,7 @@ CSS custom properties:
 - `--ki-diagram-gap`: Gap between frame regions. Default: onmars `var(--ki-card-gap)`, material3 `var(--ki-space-xl)`.
 - `--ki-diagram-header-basis`: Preferred minimum heading width. Default: `var(--ki-space-26xl)`.
 - `--ki-diagram-heading-line-height`: Heading line height. Default: `var(--ki-space-6xl)`.
-- `--ki-diagram-heading-size`: Heading size. Default: `var(--ki-typography-size-body-2)`.
+- `--ki-diagram-heading-size`: Heading size. Default: `var(--ki-typography-size-title-1)`.
 - `--ki-diagram-label-halo`: Edge label outline. Default: `var(--ki-size-border-medium)`.
 - `--ki-diagram-node-bg`: Standard node fill. Default: `var(--ki-card-bg)`.
 - `--ki-diagram-node-border`: Node boundary color. Default: `var(--ki-outline-control)`.
@@ -4020,10 +4021,12 @@ CSS custom properties:
 - `--ki-diagram-padding`: Frame padding. Default: `var(--ki-space-5xl)`.
 - `--ki-diagram-radius`: Frame corner radius. Default: `var(--ki-card-radius)`.
 - `--ki-diagram-start-bg`: Start node fill. Default: `var(--ki-surface-primary-low-em)`.
+- `--ki-diagram-start-border`: Start node boundary color. Default: `var(--ki-text-high-em)`.
 - `--ki-diagram-start-fg`: Start node text. Default: `var(--ki-text-primary-on-primary-light)`.
 - `--ki-diagram-stroke-base`: Twice the diagram stroke width. Default: `var(--ki-size-border-medium)`.
-- `--ki-diagram-text-weight`: Supporting text weight. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-diagram-text-weight`: Supporting text weight. Default: `var(--ki-typography-weight-body-normal)`.
 - `--ki-diagram-viewport-max-block-size`: Maximum visible drawing height. Default: `var(--ki-size-surface-sm)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.

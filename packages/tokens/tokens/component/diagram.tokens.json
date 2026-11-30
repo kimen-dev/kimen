@@ -38,15 +38,15 @@
         "$description": "Diagram and frame typeface."
       },
       "text-weight": {
-        "$value": "{ki.typography.weight.body.medium}",
+        "$value": "{ki.typography.weight.body.normal}",
         "$description": "Supporting text weight."
       },
       "emphasis-weight": {
-        "$value": "{ki.typography.weight.body.semibold}",
+        "$value": "{ki.typography.weight.body.medium}",
         "$description": "Title and label weight."
       },
       "heading-size": {
-        "$value": "{ki.typography.size.body-2}",
+        "$value": "{ki.typography.size.title-1}",
         "$description": "Heading size."
       },
       "heading-line-height": {
@@ -62,11 +62,11 @@
         "$description": "Description line height."
       },
       "description-color": {
-        "$value": "{ki.text.med-em}",
+        "$value": "{ki.text.supporting}",
         "$description": "Supporting text color."
       },
       "description-gap": {
-        "$value": "{ki.space.xxs}",
+        "$value": "{ki.space.xs}",
         "$description": "Gap below the heading."
       },
       "viewport-max-block-size": {
@@ -105,12 +105,16 @@
         "$value": "{ki.surface.primary-low-em}",
         "$description": "Start node fill."
       },
+      "start-border": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Start node boundary color."
+      },
       "start-fg": {
         "$value": "{ki.text.primary-on-primary-light}",
         "$description": "Start node text."
       },
       "edge-color": {
-        "$value": "{ki.text.med-em}",
+        "$value": "{ki.text.supporting}",
         "$description": "Connector and edge label color."
       },
       "stroke-base": {

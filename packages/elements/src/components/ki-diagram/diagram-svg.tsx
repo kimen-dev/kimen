@@ -1,11 +1,9 @@
 import { h } from '@stencil/core';
 
-import type { DiagramLayout } from './diagram-layout';
+import { type DiagramLayout, LABEL_STEP } from './diagram-layout';
 
 type Edge = DiagramLayout['edges'][number];
 type DiagramNode = DiagramLayout['nodes'][number];
-
-const LABEL_STEP = 18;
 
 function textLines(x: number, y: number, lines: string[], className: string) {
   return lines.map((line, index) => (
@@ -136,25 +134,38 @@ const PAINT_PROPERTIES = [
   'unicode-bidi',
 ];
 
-export function downloadDiagram(svg: SVGSVGElement): void {
+export function serializeDiagram(svg: SVGSVGElement): string {
   const copy = svg.cloneNode(true) as SVGSVGElement;
   // The download uses its own title and description and carries the current token values.
   copy.removeAttribute('aria-labelledby');
   copy.removeAttribute('aria-describedby');
+  // eslint-disable-next-line no-control-regex -- XML 1.0 disallows these code points.
+  const invalidXml = /[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu;
+  const walker = copy.ownerDocument.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node as Text;
+    text.data = text.data.replace(invalidXml, '�');
+  }
   const originals = svg.querySelectorAll<SVGElement>('rect, circle, line, polyline, polygon, text');
   const shapes = copy.querySelectorAll<SVGElement>('rect, circle, line, polyline, polygon, text');
   for (const [index, original] of originals.entries()) {
     const paint = getComputedStyle(original);
     const shape = shapes.item(index);
     for (const property of PAINT_PROPERTIES) {
-      shape.style.setProperty(property, paint.getPropertyValue(property));
+      let value = paint.getPropertyValue(property);
+      if (property === 'fill' || property === 'stroke') {
+        if (value.toLowerCase() === 'currentcolor') value = paint.color;
+        if (value !== 'none' && !CSS.supports('color', value)) value = 'none';
+      }
+      shape.style.setProperty(property, value);
     }
   }
 
-  const file = new Blob([new XMLSerializer().serializeToString(copy)], {
-    type: 'image/svg+xml;charset=utf-8',
-  });
-  const doc = svg.ownerDocument;
+  return new XMLSerializer().serializeToString(copy);
+}
+
+export function downloadDiagram(doc: Document, svg: string): void {
+  const file = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
   const anchor = doc.createElement('a');
   const url = URL.createObjectURL(file);
   anchor.href = url;

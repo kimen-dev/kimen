@@ -1,7 +1,7 @@
 import { Component, Element, forceUpdate, h, Prop, State } from '@stencil/core';
 
 import { getIcon } from '../../utils/icon-registry.mjs';
-import { resolveHeadingLevel } from './ki-empty-state.heading.js';
+import { resolveHeadingLevel } from '../../utils/heading-level.js';
 
 /**
  * A short explanation and next step for an empty view.

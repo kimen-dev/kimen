@@ -28,17 +28,17 @@ export interface Sequence {
 export type Diagram = Graph | Sequence;
 type ParseResult = { ok: true; diagram: Diagram } | { ok: false; line: number };
 
-const MAX_SOURCE = 16_384;
+export const MAX_SOURCE = 16_384;
 const MAX_NODES = 100;
 const MAX_EDGES = 150;
 const ID = '[A-Za-z_]\\w*(?:-\\w+)*';
 const NODE_ID = new RegExp(`^${ID}`);
 const PARTICIPANT = new RegExp(`^(?:participant|actor)\\s+(${ID})(?:\\s+as\\s+(.+))?$`);
-const MESSAGE = new RegExp(`^(${ID})\\s*(--?>>?)\\s*(${ID})\\s*:\\s*(.*)$`);
+const MESSAGE = new RegExp(`^(${ID})\\s*(--?>>?)\\s*(${ID})\\s*:`);
 const STATE = new RegExp(`^state\\s+(?:"([^"]+)"\\s+as\\s+)?(${ID})$`);
-const STATE_LABEL = new RegExp(`^(${ID})\\s*:\\s*(.+)$`);
+const STATE_LABEL = new RegExp(`^(${ID})\\s*:`);
 const STATE_REF = `(?:${ID}|\\[\\*\\])`;
-const TRANSITION = new RegExp(`^(${STATE_REF})\\s*-->\\s*(${STATE_REF})(?:\\s*:\\s*(.*))?$`);
+const TRANSITION = new RegExp(`^(${STATE_REF})\\s*-->\\s*(${STATE_REF})`);
 
 const SHAPES = [
   ['([', '])', 'pill'],
@@ -106,20 +106,24 @@ function readState(line: string, nodes: Map<string, DiagramNode>, edges: Graph['
   const declaration = STATE.exec(line);
   const description = STATE_LABEL.exec(line);
   const id = declaration?.[2] ?? description?.[1];
+  const label = description && line.slice(description[0].length).trimStart();
+  if (label === '') return false;
   if (id) {
     if (!nodes.has(id) || description || declaration?.[1]) {
-      nodes.set(id, { id, label: declaration?.[1] ?? description?.[2] ?? id, shape: 'rounded' });
+      nodes.set(id, { id, label: declaration?.[1] ?? label ?? id, shape: 'rounded' });
     }
     return true;
   }
   const transition = TRANSITION.exec(line);
   const from = transition?.[1];
   const to = transition?.[2];
-  if (!from || !to || (from === '[*]' && to === '[*]')) return false;
+  if (!transition || !from || !to || (from === '[*]' && to === '[*]')) return false;
+  const suffix = line.slice(transition[0].length).trimStart();
+  if (suffix && !suffix.startsWith(':')) return false;
   edges.push({
     from: stateRef(from, 'start', nodes),
     to: stateRef(to, 'end', nodes),
-    label: transition[3] ?? '',
+    label: suffix.slice(1).trimStart(),
   });
   return true;
 }
@@ -149,7 +153,9 @@ function readSequence(
     return true;
   }
   const message = MESSAGE.exec(line);
-  const [, from, arrow, to, label] = message ?? [];
+  if (!message) return false;
+  const [prefix, from, arrow, to] = message;
+  const label = line.slice(prefix.length).trimStart();
   if (!from || !to || !arrow || !label) return false;
   if (!participants.has(from)) participants.set(from, from);
   if (!participants.has(to)) participants.set(to, to);
@@ -160,7 +166,7 @@ function readSequence(
 export function parseDiagram(source: string): ParseResult {
   // A line of zero denotes the overall source limit, before inspecting any syntax.
   if (source.length > MAX_SOURCE) return { ok: false, line: 0 };
-  const lines = source.split(/\r\n?|\n/);
+  const lines = source.split(/\r\n|[\r\n\u2028\u2029]/u);
   const nodes = new Map<string, DiagramNode>();
   const edges: Graph['edges'] = [];
   const participants = new Map<string, string>();

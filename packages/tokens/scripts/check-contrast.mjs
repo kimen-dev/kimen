@@ -83,6 +83,25 @@ const MOBILE_NAV_STATE_PAIRS = MOBILE_NAV_SURFACES.map((surface) => ({
   minRatio: NON_TEXT_MIN_RATIO,
 }));
 
+// SVG paint and description tokens have distinct stems, so the component
+// background/foreground naming sweep cannot infer their actual neighbours.
+const DIAGRAM_TEXT_PAIRS = [
+  { text: '--ki-diagram-description-color', surface: '--ki-diagram-bg' },
+  { text: '--ki-diagram-edge-color', surface: '--ki-diagram-bg' },
+  { text: '--ki-diagram-node-fg', surface: '--ki-diagram-decision-bg' },
+];
+const DIAGRAM_MARK_PAIRS = [
+  ...['bg', 'node-bg', 'decision-bg'].map((fill) => ({
+    text: '--ki-diagram-node-border',
+    surface: `--ki-diagram-${fill}`,
+  })),
+  ...['bg', 'start-bg'].map((fill) => ({
+    text: '--ki-diagram-start-border',
+    surface: `--ki-diagram-${fill}`,
+  })),
+  { text: '--ki-diagram-edge-color', surface: '--ki-diagram-bg' },
+].map((pair) => ({ ...pair, minRatio: NON_TEXT_MIN_RATIO }));
+
 // A translucent ramp variant (spec 001 S15) is an sRGB mix of its step with
 // `transparent`. The mix is premultiplied, so the step's channels survive and
 // only its alpha scales: exactly the rgba() a literal variant spelled. No other
@@ -1242,6 +1261,7 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
   const textPairs = [
     ...ENHANCED_TEXT_PAIRS,
     ...MOBILE_NAV_TEXT_PAIRS,
+    ...DIAGRAM_TEXT_PAIRS,
     ...componentPairs(declarations).filter((pair) => pair.minRatio === MIN_RATIO),
   ];
   for (const pair of textPairs) {
@@ -1369,7 +1389,9 @@ function evaluateContext(theme, scheme, declarations) {
   for (const pair of [
     ...CONTRAST_PAIRS,
     ...MOBILE_NAV_TEXT_PAIRS,
+    ...DIAGRAM_TEXT_PAIRS,
     ...MOBILE_NAV_STATE_PAIRS,
+    ...DIAGRAM_MARK_PAIRS,
     ...swept,
     ...icons,
   ]) {

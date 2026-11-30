@@ -110,6 +110,21 @@ b: Complete`),
     expect(parseDiagram(source)).toEqual({ ok: false, line });
   });
 
+  it.each(['\u2028', '\u2029'])('counts Unicode separator %j as a line break', (separator) => {
+    const spaces = ' '.repeat(16_000);
+    for (const [header, statement] of [
+      ['sequenceDiagram', 'A->>B:'],
+      ['stateDiagram-v2', 'A:'],
+      ['stateDiagram-v2', 'A --> B:'],
+    ] as const) {
+      expect(parseDiagram(`${header}\n${statement}${spaces}First${separator}second word`)).toEqual({
+        ok: false,
+        line: 3,
+      });
+      expect(parseDiagram(`${header}${separator}${statement} First`)).toMatchObject({ ok: true });
+    }
+  });
+
   it('bounds source size and graph work', () => {
     expect(parseDiagram('A'.repeat(16_385))).toEqual({ ok: false, line: 0 });
     const nodes = Array.from({ length: 101 }, (_, index) => `N${String(index)}`).join('\n');
@@ -169,6 +184,34 @@ describe('layoutDiagram', () => {
     expect(request?.points[0]?.y).toBeLessThan(reply?.points[0]?.y ?? 0);
     expect(reply?.points[0]?.y).toBeLessThan(self?.points[0]?.y ?? 0);
     expect(self?.points).toHaveLength(4);
+  });
+
+  it('S1: keeps the middle labels of crossing LR branches apart', () => {
+    const drawing = layout(
+      'flowchart LR\nA -->|Alpha| B\nA -->|Bravo| C\nD -->|Charlie| B\nD -->|Delta| C',
+    );
+    const boxes = drawing.edges.map(({ label: { x, y } }) => ({ x, y }));
+    for (const [index, a] of boxes.entries()) {
+      for (const b of boxes.slice(index + 1)) {
+        // The labels share a channel and occupy one 18-unit line each.
+        expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(18);
+      }
+    }
+  });
+
+  it('S3: fits all eight label lines of a TD self-transition within the canvas', () => {
+    const drawing = layout(`stateDiagram-v2\nA --> A: ${'WideLabelWideLabel '.repeat(8).trim()}`);
+    const label = drawing.edges[0]?.label;
+    if (!label) throw new Error('Missing fixture transition');
+    expect(label.lines).toHaveLength(8);
+    expect(label.y - (label.lines.length * 18) / 2).toBeGreaterThan(0);
+    expect(label.y + (label.lines.length * 18) / 2).toBeLessThan(drawing.height);
+  });
+
+  it('wraps and measures a label in whole grapheme clusters', () => {
+    const family = '👨‍👩‍👧‍👦';
+    const drawing = layout(`flowchart LR\nA["${family.repeat(2)}"]`);
+    expect(drawing.nodes[0]?.lines).toEqual([family.repeat(2)]);
   });
 
   it('wraps long labels without clipping an unbroken word', () => {

@@ -62,6 +62,7 @@ import {
   KIMEN_ACTION_TOOL,
   KIMEN_SURFACE_KEY,
   MCP_APPS_PROTOCOL_VERSIONS,
+  METHOD_DOWNLOAD_FILE,
   METHOD_HOST_CONTEXT_CHANGED,
   METHOD_INITIALIZE,
   METHOD_INITIALIZED,
@@ -304,12 +305,37 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
   let initializeId: RequestId | undefined;
   /** Whether the host advertised text messages in its handshake result (spec 040 D3). */
   let acceptsTextMessages = false;
+  let acceptsFileDownloads = false;
   /** Outstanding `tools/call` requests, by id: only their responses are accepted. */
   const pendingActions = new Map<RequestId, PendingAction>();
   /** Outstanding `ui/message` relays, by id, naming the action each relays. */
   const pendingRelays = new Map<RequestId, string>();
   let lastSize: { width: number; height: number } | undefined;
   let sentSize: { width: number; height: number } | undefined;
+
+  const saveDiagram = (text: string): void => {
+    if (state !== 'ready' || !acceptsFileDownloads) return;
+    options.send({
+      id: nextId++,
+      jsonrpc: JSONRPC_VERSION,
+      method: METHOD_DOWNLOAD_FILE,
+      params: {
+        contents: [
+          {
+            type: 'resource',
+            resource: { uri: 'file:///diagram.svg', mimeType: 'image/svg+xml', text },
+          },
+        ],
+      },
+    });
+  };
+
+  options.surface.addEventListener('ki-diagram-save-context', (event) => {
+    const { detail } = event as CustomEvent<unknown>;
+    if (!isRecord(detail)) return;
+    event.stopPropagation();
+    detail['save'] = state === 'ready' && acceptsFileDownloads ? saveDiagram : null;
+  });
 
   const report = (refusal: BridgeRefusal): void => {
     options.onRefusal?.(refusal);
@@ -677,7 +703,9 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
     }
     const context = message.result['hostContext'];
     hostContext = isRecord(context) ? { ...context } : {};
-    acceptsTextMessages = advertisesTextMessages(message.result['hostCapabilities']);
+    const capabilities = message.result['hostCapabilities'];
+    acceptsTextMessages = advertisesTextMessages(capabilities);
+    acceptsFileDownloads = isRecord(capabilities) && isRecord(capabilities['downloadFile']);
     state = 'ready';
     // Before the confirmation leaves: the document is in the host's scheme by
     // the time the host may send it anything to render.

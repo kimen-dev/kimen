@@ -57,6 +57,7 @@
 [part="viewport"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 [part="diagram"] {
@@ -113,6 +114,7 @@
 
 .node[data-start] :is(rect, polygon, circle) {
   fill: var(--ki-diagram-start-bg);
+  stroke: var(--ki-diagram-start-border);
 }
 
 .node .terminal-dot {
@@ -171,6 +173,7 @@
     --ki-diagram-node-border: CanvasText;
     --ki-diagram-edge-color: CanvasText;
     --ki-diagram-start-bg: Highlight;
+    --ki-diagram-start-border: CanvasText;
     --ki-diagram-start-fg: HighlightText;
 
     forced-color-adjust: none;

@@ -70,3 +70,21 @@ Feature: ki-diagram presents diagrams from text
     When the diagram is shown
     Then an inline error asks for the missing frame information
     And the source remains available to copy
+
+  # S12
+  Scenario: The heading fits the surrounding document
+    Given a diagram with heading level 5 below a level 4 section
+    When the reader navigates by heading
+    Then the diagram heading is at level 5 and still names the image
+
+  # S13
+  Scenario: The host saves the drawing in an embedded app
+    Given a valid diagram in an MCP App whose host supports file downloads
+    When the reader activates Download SVG
+    Then the host receives the standalone SVG
+
+  # S14
+  Scenario: A reader can copy source when the host cannot save files
+    Given a valid diagram in an MCP App whose host does not support file downloads
+    When the reader opens the source view
+    Then Copy source is available and Download SVG is absent

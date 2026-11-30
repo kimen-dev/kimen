@@ -793,14 +793,14 @@ export declare interface KiDetails extends Components.KiDetails {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiDiagram,
-  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'description', 'diagramLabel', 'downloadLabel', 'errorLineLabel', 'heading', 'invalidSourceLabel', 'missingMetadataLabel', 'source', 'sourceLabel', 'sourceLimitLabel', 'view', 'viewLabel']
+  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'description', 'diagramLabel', 'downloadLabel', 'errorLineLabel', 'heading', 'headingLevel', 'invalidSourceLabel', 'missingMetadataLabel', 'source', 'sourceLabel', 'sourceLimitLabel', 'view', 'viewLabel']
 })
 @Component({
   selector: 'ki-diagram',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'description', 'diagramLabel', 'downloadLabel', 'errorLineLabel', 'heading', 'invalidSourceLabel', 'missingMetadataLabel', 'source', 'sourceLabel', 'sourceLimitLabel', 'view', 'viewLabel'],
+  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'description', 'diagramLabel', 'downloadLabel', 'errorLineLabel', 'heading', 'headingLevel', 'invalidSourceLabel', 'missingMetadataLabel', 'source', 'sourceLabel', 'sourceLimitLabel', 'view', 'viewLabel'],
 })
 export class KiDiagram {
   protected el: HTMLKiDiagramElement;

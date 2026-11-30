@@ -704,6 +704,7 @@ export const catalogStructure: Catalog = {
         "download-label": {"type":"string","description":"","default":"Download SVG"},
         "error-line-label": {"type":"string","description":"","default":"Line {line}"},
         "heading": {"type":"string","description":"","required":true},
+        "heading-level": {"type":"number","description":"","default":3,"minimum":2,"maximum":6},
         "invalid-source-label": {"type":"string","description":"","default":"Unsupported or incomplete diagram syntax."},
         "missing-metadata-label": {"type":"string","description":"","default":"Provide a diagram heading and description."},
         "source": {"type":"string","description":"","required":true},

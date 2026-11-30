@@ -1645,6 +1645,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Required visible heading and accessible image name.";
           readonly required: true;
         };
+        readonly "heading-level": {
+          readonly type: "number";
+          readonly description: "Native heading level for the surrounding outline. Unsupported values use 3.";
+          readonly default: 3;
+          readonly minimum: 2;
+          readonly maximum: 6;
+        };
         readonly "invalid-source-label": {
           readonly type: "string";
           readonly description: "Error shown when diagram syntax is unsupported or incomplete.";

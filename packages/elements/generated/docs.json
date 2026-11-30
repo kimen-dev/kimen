@@ -15287,7 +15287,8 @@
       ],
       "states": [],
       "dependents": [
-        "ki-code-block"
+        "ki-code-block",
+        "ki-diagram"
       ],
       "dependencies": [
         "ki-icon"
@@ -15297,6 +15298,9 @@
           "ki-icon"
         ],
         "ki-code-block": [
+          "ki-copy-button"
+        ],
+        "ki-diagram": [
           "ki-copy-button"
         ]
       },
@@ -18474,7 +18478,7 @@
         }
       ],
       "usage": {
-        "examples": "## Display a process\n\nGive the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it.\n\n```html\n<ki-diagram heading=\"Order lifecycle\"\n  description=\"Ready orders ship. Orders that fail the check go back for repair.\">\nflowchart LR\n  A[Order] --&gt; B{Ready?}\n  B --&gt;|Yes| C[Ship]\n  B -- No --&gt; D[Repair] --&gt; A\n</ki-diagram>\n```\n\n## Source syntax\n\nUse a supported header on the first statement. Blank lines and whole-line comments starting with `%%` are ignored. Identifiers start with an ASCII letter or underscore and can contain ASCII letters, digits, underscores and single hyphens between those characters. Labels support Unicode text.\n\n| Header | Statements |\n| --- | --- |\n| `flowchart TD`, `flowchart LR` | Bare nodes `A`, boxes `A[Label]`, rounded boxes `A(Label)`, pills `A([Label])`, circles `A((Label))`, and decisions `A{Label}`. Use `A --> B`, `A -->\\|Yes\\| B` or `A -- Yes --> B`. Chain links or separate statements with semicolons. Use double quotes inside the shape or edge delimiters to include delimiter characters in a label. |\n| `sequenceDiagram` | Declare lanes with `participant A` or `actor A as Reader`, or refer to them directly in messages. Use `A->>B: Request` and `B-->>A: Reply` for solid and dashed arrows, or `->` and `-->` for lines without arrowheads. A participant can send a message to itself. |\n| `stateDiagram-v2` | Declare a state with `state Pending`, `state \"In review\" as Pending`, or `Pending: In review`. Draw a transition with `Pending --> Done: Approve`. Use `[*]` as the start on the left of an arrow or the end on the right. |\n\nUse one statement per line for sequences and state diagrams. Labels are plain text. Directives, subgraphs, sequence blocks, nested states, links, Markdown formatting and custom styles are outside the subset. An unsupported statement shows an inline error and preserves the source. Keep input to 16,384 UTF-16 code units, 100 nodes or participants and 150 edges or messages.\n\n## Show source first\n\n```html\n<ki-diagram heading=\"Order lookup\" description=\"The service replies with the current status.\" view=\"source\">\nsequenceDiagram\n  participant C as Customer\n  participant S as Service\n  C-&gt;&gt;S: Look up order\n  S--&gt;&gt;C: Shipped\n</ki-diagram>\n```\n\nSet `view=\"diagram\"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.\n\n## Use in a guarded spec\n\nSupply `heading`, `description` and `source` as props.\n\n```json\n{\n  \"version\": 1,\n  \"root\": {\n    \"component\": \"ki-diagram\",\n    \"props\": {\n      \"heading\": \"Order state\",\n      \"description\": \"An order closes when archived.\",\n      \"source\": \"stateDiagram-v2\\n[*] --> Open\\nOpen --> Closed: Archive\\nClosed --> [*]\"\n    }\n  }\n}\n```\n"
+        "examples": "## Display a process\n\nGive the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it. Use `heading-level` to fit the surrounding document outline.\n\n```html\n<ki-diagram heading=\"Order lifecycle\"\n  description=\"Ready orders ship. Orders that fail the check go back for repair.\">\nflowchart LR\n  A[Order] --&gt; B{Ready?}\n  B --&gt;|Yes| C[Ship]\n  B -- No --&gt; D[Repair] --&gt; A\n</ki-diagram>\n```\n\n## Source syntax\n\nUse a supported header on the first statement. Blank lines and whole-line comments starting with `%%` are ignored. Identifiers start with an ASCII letter or underscore and can contain ASCII letters, digits, underscores and single hyphens between those characters. Labels support Unicode text.\n\n| Header | Statements |\n| --- | --- |\n| `flowchart TD`, `flowchart LR` | Bare nodes `A`, boxes `A[Label]`, rounded boxes `A(Label)`, pills `A([Label])`, circles `A((Label))`, and decisions `A{Label}`. Use `A --> B`, `A -->\\|Yes\\| B` or `A -- Yes --> B`. Chain links or separate statements with semicolons. Use double quotes inside the shape or edge delimiters to include delimiter characters in a label. |\n| `sequenceDiagram` | Declare lanes with `participant A` or `actor A as Reader`, or refer to them directly in messages. Use `A->>B: Request` and `B-->>A: Reply` for solid and dashed arrows, or `->` and `-->` for lines without arrowheads. A participant can send a message to itself. |\n| `stateDiagram-v2` | Declare a state with `state Pending`, `state \"In review\" as Pending`, or `Pending: In review`. Draw a transition with `Pending --> Done: Approve`. Use `[*]` as the start on the left of an arrow or the end on the right. |\n\nUse one statement per line for sequences and state diagrams. Labels are plain text. Directives, subgraphs, sequence blocks, nested states, links, Markdown formatting and custom styles are outside the subset. An unsupported statement shows an inline error and preserves the source. Keep input to 16,384 UTF-16 code units, 100 nodes or participants and 150 edges or messages.\n\n## Show source first\n\n```html\n<ki-diagram heading=\"Order lookup\" description=\"The service replies with the current status.\" view=\"source\">\nsequenceDiagram\n  participant C as Customer\n  participant S as Service\n  C-&gt;&gt;S: Look up order\n  S--&gt;&gt;C: Shipped\n</ki-diagram>\n```\n\nSet `view=\"diagram\"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. In MCP Apps, the host handles saving when it advertises support. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.\n\n## Use in a guarded spec\n\nSupply `heading`, `description` and `source` as props.\n\n```json\n{\n  \"version\": 1,\n  \"root\": {\n    \"component\": \"ki-diagram\",\n    \"props\": {\n      \"heading\": \"Order state\",\n      \"description\": \"An order closes when archived.\",\n      \"source\": \"stateDiagram-v2\\n[*] --> Open\\nOpen --> Closed: Archive\\nClosed --> [*]\"\n    }\n  }\n}\n```\n"
       },
       "props": [
         {
@@ -18707,6 +18711,43 @@
             }
           ],
           "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Native heading level for the surrounding outline. Unsupported values use 3.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "2"
+            },
+            {
+              "name": "maximum",
+              "text": "6"
+            },
+            {
+              "name": "default",
+              "text": "3"
+            }
+          ],
+          "default": "3",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
           "required": false,
           "getter": false,
           "setter": false
@@ -18981,6 +19022,7 @@
         "ki-segmented-control",
         "ki-segment",
         "ki-code-block",
+        "ki-copy-button",
         "ki-button",
         "ki-icon"
       ],
@@ -18989,6 +19031,7 @@
           "ki-segmented-control",
           "ki-segment",
           "ki-code-block",
+          "ki-copy-button",
           "ki-button",
           "ki-icon"
         ],
@@ -19035,12 +19078,12 @@
         {
           "name": "--ki-diagram-description-color",
           "description": "Supporting text color.",
-          "default": "var(--ki-text-med-em)"
+          "default": "var(--ki-text-supporting)"
         },
         {
           "name": "--ki-diagram-description-gap",
           "description": "Gap below the heading.",
-          "default": "var(--ki-space-xxs)"
+          "default": "var(--ki-space-xs)"
         },
         {
           "name": "--ki-diagram-description-line-height",
@@ -19055,7 +19098,7 @@
         {
           "name": "--ki-diagram-edge-color",
           "description": "Connector and edge label color.",
-          "default": "var(--ki-text-med-em)"
+          "default": "var(--ki-text-supporting)"
         },
         {
           "name": "--ki-diagram-edge-label-size",
@@ -19065,7 +19108,7 @@
         {
           "name": "--ki-diagram-emphasis-weight",
           "description": "Title and label weight.",
-          "default": "var(--ki-typography-weight-body-semibold)"
+          "default": "var(--ki-typography-weight-body-medium)"
         },
         {
           "name": "--ki-diagram-error-bg",
@@ -19106,7 +19149,7 @@
         {
           "name": "--ki-diagram-heading-size",
           "description": "Heading size.",
-          "default": "var(--ki-typography-size-body-2)"
+          "default": "var(--ki-typography-size-title-1)"
         },
         {
           "name": "--ki-diagram-label-halo",
@@ -19149,6 +19192,11 @@
           "default": "var(--ki-surface-primary-low-em)"
         },
         {
+          "name": "--ki-diagram-start-border",
+          "description": "Start node boundary color.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
           "name": "--ki-diagram-start-fg",
           "description": "Start node text.",
           "default": "var(--ki-text-primary-on-primary-light)"
@@ -19161,12 +19209,17 @@
         {
           "name": "--ki-diagram-text-weight",
           "description": "Supporting text weight.",
-          "default": "var(--ki-typography-weight-body-medium)"
+          "default": "var(--ki-typography-weight-body-normal)"
         },
         {
           "name": "--ki-diagram-viewport-max-block-size",
           "description": "Maximum visible drawing height.",
           "default": "var(--ki-size-surface-sm)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",

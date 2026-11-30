@@ -584,6 +584,7 @@ export const catalogGuidance: CatalogGuidance = {
       "download-label": "Text of the SVG download action.",
       "error-line-label": "Line-number label for a syntax error. Use {line} for the one-based line number.",
       "heading": "Required visible heading and accessible image name.",
+      "heading-level": "Native heading level for the surrounding outline. Unsupported values use 3.",
       "invalid-source-label": "Error shown when diagram syntax is unsupported or incomplete.",
       "missing-metadata-label": "Error shown when the heading or description is blank.",
       "source": "Diagram source. If unset, direct text nodes supply the source in authored HTML.",

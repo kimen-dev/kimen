@@ -12,6 +12,7 @@ import { defineCustomElement as defineKiDiagram } from '@kimen/elements/componen
 export const KiDiagram: StencilVueComponent<JSX.KiDiagram> = /*@__PURE__*/ defineContainer<JSX.KiDiagram>('ki-diagram', defineKiDiagram, [
   'source',
   'heading',
+  'headingLevel',
   'description',
   'view',
   'viewLabel',

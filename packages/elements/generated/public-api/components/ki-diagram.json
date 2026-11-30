@@ -65,6 +65,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "heading-level": {
+        "default": "3",
+        "deprecatedSince": null,
+        "description": "Native heading level for the surrounding outline. Unsupported values use 3.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
       "invalid-source-label": {
         "default": "'Unsupported or incomplete diagram syntax.'",
         "deprecatedSince": null,
@@ -355,6 +363,14 @@
         "required": false,
         "type": null
       },
+      "--ki-diagram-start-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Start node boundary color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-diagram-start-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -383,6 +399,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Maximum visible drawing height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -553,6 +577,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "headingLevel": {
+        "default": "3",
+        "deprecatedSince": null,
+        "description": "Native heading level for the surrounding outline. Unsupported values use 3.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
       },
       "invalidSourceLabel": {
         "default": "'Unsupported or incomplete diagram syntax.'",

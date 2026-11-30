@@ -228,6 +228,15 @@ export default defineConfig({
         },
       },
       commands: {
+        downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
+          const button = iframe.getByRole('button', { name, exact: true });
+          const [download] = await Promise.all([
+            page.waitForEvent('download', { timeout: 5000 }),
+            button.press('Enter'),
+          ]);
+          const path = await download.path();
+          return { filename: download.suggestedFilename(), text: readFileSync(path, 'utf8') };
+        }),
         followScriptFreeLink: defineBrowserCommand(
           async ({ page }, kind: 'catalog' | 'transcript' = 'catalog') => {
             const browser = page.context().browser();

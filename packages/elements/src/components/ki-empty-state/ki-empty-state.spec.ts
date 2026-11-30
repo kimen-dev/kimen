@@ -1,7 +1,7 @@
 // @spec:087-ki-empty-state
 import { expect, it } from 'vitest';
 
-import { resolveHeadingLevel } from './ki-empty-state.heading.js';
+import { resolveHeadingLevel } from '../../utils/heading-level.js';
 
 it.each([2, 3, 4, 5, 6])('keeps native heading level %s', (level) => {
   expect(resolveHeadingLevel(null, level)).toBe(level);

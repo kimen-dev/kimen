@@ -1,7 +1,7 @@
 // @spec:253-ki-diagram
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-diagram.js';
@@ -115,25 +115,35 @@ it('S3: paints distinct state terminals and the transition label', async () => {
 
 it('S4: switches to copyable source by pointer and back when view is set', async () => {
   const element = mount();
+  await withClipboard(async (writeText) => {
+    await radio('Source').click();
+    await expect.element(image()).not.toBeInTheDocument();
+    expect(element.getAttribute('view')).toBe('source');
+    await copySource();
+    expect(writeText).toHaveBeenCalledWith(flow);
+    element.setAttribute('view', 'diagram');
+    await expect.element(image()).toBeVisible();
+  });
+});
+
+async function copySource() {
   const copy = page.getByRole('button', { name: 'Copy source' });
+  await expect.element(copy).toBeVisible();
+  await copy.click();
+}
+
+async function withClipboard(run: (writeText: ReturnType<typeof vi.fn>) => Promise<void>) {
   const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
 
   try {
-    await radio('Source').click();
-    await expect.element(copy).toBeVisible();
-    await expect.element(image()).not.toBeInTheDocument();
-    expect(element.getAttribute('view')).toBe('source');
-    await copy.click();
-    expect(writeText).toHaveBeenCalledWith(flow);
-    element.setAttribute('view', 'diagram');
-    await expect.element(image()).toBeVisible();
+    await run(writeText);
   } finally {
     if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
     else Reflect.deleteProperty(navigator, 'clipboard');
   }
-});
+}
 
 it('S5: ArrowRight selects source when the drawing choice has focus', async () => {
   mount();
@@ -162,7 +172,10 @@ it('S7: identifies the unsupported line and keeps the original source available'
   await expect.element(page.getByText('Unsupported or incomplete diagram syntax.')).toBeVisible();
   await expect.element(page.getByRole('button', { name: 'Copy source' })).toBeVisible();
   await expect.element(page.getByText('subgraph Unsupported')).toBeVisible();
-  expect(element.shadowRoot?.querySelector('ki-code-block')?.textContent).toBe(invalid);
+  await withClipboard(async (writeText) => {
+    await copySource();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(invalid);
+  });
   expect(element.shadowRoot?.querySelector('svg[role="img"]')).toBeNull();
   await expectAccessible(fixture);
   element.source = flow;
@@ -181,26 +194,30 @@ it('S8: displays bracketed data literally and updates direct text content', asyn
   await expect.poll(() => image().element().querySelector('text')?.textContent).toBe('Changed');
 });
 
-it('S9: downloads sized, styled, standalone SVG using the keyboard from the source view', async () => {
-  const element = mount(flow, { view: 'source' });
+const { downloadFromButton } = commands as unknown as {
+  downloadFromButton: (name: string) => Promise<{ filename: string; text: string }>;
+};
+
+it('S9: delivers a standalone SVG by keyboard from the source view', async () => {
+  const element = mount('flowchart LR\nA["Ready\u0000 & set?"] --> B[Go]', {
+    heading: 'Order\u0000 lifecycle',
+    description: 'An order is checked.\u0001',
+    view: 'source',
+  });
   element.style.setProperty('--ki-diagram-edge-color', 'rgb(35, 91, 77)');
-  const blob = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:diagram-test');
-  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-  const download = page.getByRole('button', { name: 'Download SVG' });
-  await expect.element(download).toBeVisible();
-  (download.element() as HTMLElement).focus();
-  await userEvent.keyboard('{Enter}');
-  expect(click).toHaveBeenCalledOnce();
-  expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('diagram.svg');
-  const file = blob.mock.calls[0]?.[0];
-  expect(file).toBeInstanceOf(Blob);
-  const exported = new DOMParser().parseFromString(await (file as Blob).text(), 'image/svg+xml');
+  element.style.setProperty('--ki-diagram-node-bg', 'url("#custom-paint")');
+  await expect.element(page.getByRole('button', { name: 'Download SVG' })).toBeVisible();
+
+  const { filename, text } = await downloadFromButton('Download SVG');
+  expect(filename).toBe('diagram.svg');
+  expect(text).not.toContain('custom-paint');
+  const exported = new DOMParser().parseFromString(text, 'image/svg+xml');
   expect(exported.documentElement.namespaceURI).toBe('http://www.w3.org/2000/svg');
-  expect(exported.querySelector('title')?.textContent).toBe(heading);
-  expect(exported.querySelector('desc')?.textContent).toBe(description);
+  expect(exported.querySelector('title')?.textContent).toBe('Order� lifecycle');
+  expect(exported.querySelector('desc')?.textContent).toBe('An order is checked.�');
   expect(exported.documentElement.hasAttribute('viewBox')).toBe(true);
   expect(exported.querySelector('polyline')?.style.stroke).toBe('rgb(35, 91, 77)');
-  expect(svgText(exported.documentElement, 'Ready?').textContent).toBe('Ready?');
+  expect(svgText(exported.documentElement, 'Ready� & set?').textContent).toBe('Ready� & set?');
 });
 
 it('S10: paints the custom frame surface', async () => {
@@ -214,6 +231,37 @@ it('S10: paints the custom frame surface', async () => {
 it('S11: asks for missing frame information and displays source', async () => {
   mount(flow, { description: '' });
   await expect.element(page.getByText('Provide a diagram heading and description.')).toBeVisible();
-  await expect.element(page.getByRole('button', { name: 'Copy source' })).toBeVisible();
+  await withClipboard(async (writeText) => {
+    await copySource();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(flow);
+  });
   await expect.element(page.getByRole('button', { name: 'Download SVG' })).not.toBeInTheDocument();
+});
+
+it('bounds the multiline error preview while Copy source preserves the full draft', async () => {
+  const source = `flowchart LR\r\n${'A[Order]\r\n'.repeat(2_000)}B[Last node]  `;
+  const element = mount(source);
+  await expect
+    .element(page.getByRole('alert'))
+    .toHaveTextContent('The diagram source is too long.');
+  const preview = element.shadowRoot?.querySelector('ki-code-block');
+  expect(preview?.textContent).toContain('A[Order]');
+  expect(preview?.textContent).not.toContain('B[Last node]');
+  expect(preview?.textContent.split(/\r\n|\r|\n/u).length).toBeLessThan(40);
+  await withClipboard(async (writeText) => {
+    await copySource();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(source);
+  });
+});
+
+it('S12: places the named image heading below a level four section', async () => {
+  const section = document.createElement('h4');
+  section.textContent = 'Orders';
+  fixture.append(section);
+  const element = mount();
+  element.setAttribute('heading-level', '5');
+  await expect.element(page.getByRole('heading', { name: heading, level: 5 })).toBeVisible();
+  await expect.element(image()).toHaveAccessibleName(heading);
+  element.setAttribute('heading-level', 'invalid');
+  await expect.element(page.getByRole('heading', { name: heading, level: 3 })).toBeVisible();
 });

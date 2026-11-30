@@ -1,11 +1,24 @@
 import '../../../icons/download.js';
 import { Component, Element, h, Prop, State } from '@stencil/core';
 
+import { resolveHeadingLevel } from '../../utils/heading-level';
 import { type DiagramLayout, layoutDiagram } from './diagram-layout';
-import { parseDiagram } from './diagram-parser';
-import { diagramSvg, downloadDiagram } from './diagram-svg';
+import { MAX_SOURCE, parseDiagram } from './diagram-parser';
+import { diagramSvg, downloadDiagram, serializeDiagram } from './diagram-svg';
 
 export type KiDiagramView = 'diagram' | 'source';
+
+interface SaveContext {
+  save?: ((svg: string) => void) | null;
+}
+
+function sourcePreview(source: string): string {
+  return source
+    .slice(0, 2048)
+    .replace(/[\ud800-\udbff]$/u, '')
+    .split(/\r\n?|\n/u, 32)
+    .join('\n');
+}
 
 /**
  * Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.
@@ -47,6 +60,13 @@ export class KiDiagram {
    * @catalogRequired
    */
   @Prop() heading?: string;
+
+  /**
+   * Native heading level for the surrounding outline. Unsupported values use 3.
+   * @minimum 2
+   * @maximum 6
+   */
+  @Prop() headingLevel = 3;
 
   /**
    * Required visible description and accessible image description.
@@ -91,12 +111,20 @@ export class KiDiagram {
   @Prop() missingMetadataLabel = 'Provide a diagram heading and description.';
 
   @State() private authoredSource = '';
+  @State() private saveFile: SaveContext['save'];
 
   private observer: MutationObserver | undefined;
   private cached?: { source: string; layout?: DiagramLayout; errorLine?: number };
 
   connectedCallback(): void {
     this.readSource();
+    // An embedding surface can supply its own file-saving service, or
+    // explicitly disable saving. An ordinary page uses the browser download.
+    const detail: SaveContext = {};
+    this.host.dispatchEvent(
+      new CustomEvent('ki-diagram-save-context', { bubbles: true, composed: true, detail }),
+    );
+    this.saveFile = detail.save;
     this.observer = new MutationObserver(this.readSource);
     this.observer.observe(this.host, { childList: true, characterData: true, subtree: true });
   }
@@ -129,7 +157,10 @@ export class KiDiagram {
 
   private readonly download = (): void => {
     const svg = this.host.shadowRoot?.querySelector<SVGSVGElement>('svg[part="diagram"]');
-    if (svg) downloadDiagram(svg);
+    if (!svg || this.saveFile === null) return;
+    const text = serializeDiagram(svg);
+    if (this.saveFile) this.saveFile(text);
+    else downloadDiagram(svg.ownerDocument, text);
   };
 
   render() {
@@ -137,6 +168,8 @@ export class KiDiagram {
     const description = this.description?.trim() ?? '';
     const source = this.source ?? this.authoredSource;
     const { layout, errorLine } = this.getDrawing(source);
+    const level = resolveHeadingLevel(this.host.getAttribute('heading-level'), this.headingLevel);
+    const oversized = source.length > MAX_SOURCE;
     const complete = Boolean(heading && description);
     const drawing = complete ? layout : undefined;
     const showSource = !drawing || this.view === 'source';
@@ -152,11 +185,7 @@ export class KiDiagram {
       <div part="frame">
         <header part="header">
           <div class="heading-group">
-            {heading && (
-              <h3 id="heading" part="heading">
-                {heading}
-              </h3>
-            )}
+            {heading && h(`h${String(level)}`, { id: 'heading', part: 'heading' }, heading)}
             {description && (
               <p id="description" part="description">
                 {description}
@@ -201,12 +230,24 @@ export class KiDiagram {
             copyLabel={this.copyLabel}
             copiedLabel={this.copiedLabel}
             copyErrorLabel={this.copyErrorLabel}
+            copyable={!oversized}
             wrap
           >
-            {source}
+            {oversized ? sourcePreview(source) : source}
           </ki-code-block>
         )}
-        {drawing && (
+        {oversized && (
+          <footer part="footer">
+            <ki-copy-button
+              size="xs"
+              value={source}
+              label={this.copyLabel}
+              copiedLabel={this.copiedLabel}
+              copyErrorLabel={this.copyErrorLabel}
+            />
+          </footer>
+        )}
+        {drawing && this.saveFile !== null && (
           <footer part="footer">
             <ki-button size="xs" variant="quaternary" type="button" onClick={this.download}>
               <ki-icon slot="start" name="download" aria-hidden="true" />

@@ -1,6 +1,6 @@
 ## Display a process
 
-Give the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it.
+Give the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it. Use `heading-level` to fit the surrounding document outline.
 
 ```html
 <ki-diagram heading="Order lifecycle"
@@ -36,7 +36,7 @@ sequenceDiagram
 </ki-diagram>
 ```
 
-Set `view="diagram"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.
+Set `view="diagram"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. In MCP Apps, the host handles saving when it advertises support. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.
 
 ## Use in a guarded spec
 

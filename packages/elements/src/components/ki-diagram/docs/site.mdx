@@ -10,6 +10,8 @@ Use `ki-diagram` to explain a process, interaction sequence or state machine.
 Supply a heading and a description that describes the main relationship. The
 diagram follows the page's Kimen theme. Readers can switch to Source to read
 or copy the original text, and download the drawing as a standalone SVG.
+Set `heading-level` to match the surrounding document outline. It defaults to 3.
+In MCP Apps, Download SVG appears when the host supports file downloads.
 
 <Demo code={`<ki-diagram heading="Order lifecycle" description="Orders that fail the check go back for repair.">
 flowchart LR
@@ -39,7 +41,8 @@ Use quotes around flowchart labels that contain delimiters.
 
 The parser accepts up to 16,384 UTF-16 code units, 100 nodes or participants
 and 150 edges or messages. Unsupported statements, including directives and
-nested groups, show an inline error with the original source. Supply
+nested groups, show an inline error with the original source. Over-limit input
+shows a short preview with a copy action for the full text. Supply
 `source` as text, or escape HTML-sensitive characters in authored text.
 
 ## API reference

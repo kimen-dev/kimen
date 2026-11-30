@@ -1580,6 +1580,13 @@ export namespace Components {
          */
         "heading"?: string;
         /**
+          * Native heading level for the surrounding outline. Unsupported values use 3.
+          * @minimum 2
+          * @maximum 6
+          * @default 3
+         */
+        "headingLevel": number;
+        /**
           * Error shown when diagram syntax is unsupported or incomplete.
           * @default 'Unsupported or incomplete diagram syntax.'
          */
@@ -9070,6 +9077,13 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
+          * Native heading level for the surrounding outline. Unsupported values use 3.
+          * @minimum 2
+          * @maximum 6
+          * @default 3
+         */
+        "headingLevel"?: number;
+        /**
           * Error shown when diagram syntax is unsupported or incomplete.
           * @default 'Unsupported or incomplete diagram syntax.'
          */
@@ -13085,6 +13099,7 @@ declare namespace LocalJSX {
     interface KiDiagramAttributes {
         "source": string;
         "heading": string;
+        "headingLevel": number;
         "description": string;
         "view": KiDiagramView;
         "viewLabel": string;

@@ -4,19 +4,19 @@ Present a flowchart, message sequence or state machine as a named SVG, with the 
 
 ## Public contract
 
-- `heading` and `description` are required. The former names the image and the latter describes it. Missing or blank metadata produces an inline error and preserves the source.
+- `heading` and `description` are required. The former names the image and the latter describes it. Set `heading-level` to fit the surrounding heading hierarchy. The default is 3. Missing or blank metadata produces an inline error and preserves the source.
 - `source` supplies diagram text and takes precedence over direct text content, including when set to an empty string. Guarded specs supply all three strings as props.
-- `view="diagram|source"` defaults to `diagram` and reflects selections of the two views. The source view uses the copyable code block. Errors show the source and an inline message in either view.
-- The SVG download works from either valid view. It includes the image title, description, text, dimensions and currently resolved paint. The default filename is `diagram.svg`.
+- `view="diagram|source"` defaults to `diagram` and reflects selections of the two views. The source view uses the copyable code block. Errors show the source and an inline message in either view. Over-limit input shows a bounded preview and can still be copied in full.
+- The SVG download works from either valid view. It includes the image title, description, text, dimensions and currently resolved paint. The default filename is `diagram.svg`. In an MCP App, the host handles saving when it advertises support. Other hosts expose the source and its copy action.
 - Labels for the selector, choices, download, source and errors are overridable. The line label accepts a `{line}` placeholder.
 - Labels are plain text. The renderer creates a fixed set of SVG elements from parsed data. Input cannot declare markup, links, styles or SVG attributes.
-- The source language is the documented subset in the component usage examples. Large diagrams scroll at readable size. The parser bounds work at 16,384 UTF-16 code units, 100 nodes or participants, and 150 edges or messages.
+- The source language is the documented subset in the component usage examples. Large diagrams scroll at readable size. The parser bounds work at 16,384 UTF-16 code units, 100 nodes or participants, and 150 edges or messages. Unicode line and paragraph separators count as line breaks.
 
 ## Derived from
 
 | Part | Source |
 | --- | --- |
-| Frame and standard node | `ki-card` surface, hairline, and frame radius. Card typography uses body text with tracked sizes for title and description. Standard nodes take `ki-button` md corners and the control outline. The prototype’s medium-emphasis hairline has lower contrast and cannot carry the node boundary. |
+| Frame and standard node | `ki-card` surface, hairline, and frame radius. The chart frame uses the title and supporting text roles, 20px padding and a card hairline. Standard nodes take `ki-button` md corners and the control outline. The control outline makes standard nodes visible against the card. The start outline uses high-emphasis ink to contrast with the tinted fill and card. |
 | Start, decision and terminal marks | `ki-list-item` current-row rust tint, `ki-card` filled surface, and round `ki-status` marks. |
 | Arrows, lifelines and edge labels | `ki-divider` boundary treatment and supporting text; the diagram mark uses a 1.5px edge. |
 | View selector and download | `ki-segmented-control` xs and `ki-button` xs quaternary with a `ki-icon`. |
@@ -26,16 +26,16 @@ Present a flowchart, message sequence or state machine as a named SVG, with the 
 
 - Ship with `@kimen/elements` and parse a bounded subset in Kimen. Layout is deterministic and independent of browser fonts and dimensions.
 - Follow the inherited Kimen theme and modes. The proposed local `theme` prop would duplicate theme selection.
-- Use the description as the image's accessible description. Keep controls outside the image role. Display the download action only for valid diagrams.
+- Use the description as the image's accessible description. Keep controls outside the image role. Display the download action for valid diagrams when file saving is available. The source view supplies the text alternative for a diagram. The chart rules for inspecting numeric marks and viewing data as a table apply to numeric charts.
 - Use card tokens directly, so the frame has no chart coupling.
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S7, S8, S11 | |
+| Core behavior | S1, S2, S3, S4, S7, S8, S11, S13, S14 | |
 | Keyboard path | S5, S9 | |
-| Assistive-tech outcome | S6, S7 | |
+| Assistive-tech outcome | S6, S7, S12 | |
 | Form participation | — | A diagram renders information and its controls have no submitted value. |
 | Theming | S10 | |
 
@@ -114,4 +114,22 @@ Feature: ki-diagram presents diagrams from text
     When the diagram is shown
     Then an inline error asks for the missing frame information
     And the source remains available to copy
+
+  # S12
+  Scenario: The heading fits the surrounding document
+    Given a diagram with heading level 5 below a level 4 section
+    When the reader navigates by heading
+    Then the diagram heading is at level 5 and still names the image
+
+  # S13
+  Scenario: The host saves the drawing in an embedded app
+    Given a valid diagram in an MCP App whose host supports file downloads
+    When the reader activates Download SVG
+    Then the host receives the standalone SVG
+
+  # S14
+  Scenario: A reader can copy source when the host cannot save files
+    Given a valid diagram in an MCP App whose host does not support file downloads
+    When the reader opens the source view
+    Then Copy source is available and Download SVG is absent
 ```
