@@ -144,7 +144,7 @@ function flatParent(node: Element): Element | null {
 
 function backdropOf(element: Element): Rgba {
   let composited: Rgba = { r: 0, g: 0, b: 0, a: 0 };
-  let node: Element | null = flatParent(element);
+  let node: Element | null = element;
   while (node !== null) {
     composited = over(composited, parseRgb(getComputedStyle(node).backgroundColor));
     if (composited.a >= 1) {
