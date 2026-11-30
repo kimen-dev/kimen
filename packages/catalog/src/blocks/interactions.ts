@@ -65,23 +65,23 @@ export function settingsFocusAfterPaint(
   const control = interaction ?? (page === undefined ? undefined : activations.get(page));
   const id = page?.getAttribute('data-ki-block-id');
   if (id == null || page == null || control == null) return undefined;
-  const fromList = page.getAttribute('data-ki-block-layout') === 'settings-groups';
-  if (!(fromList ? control.matches(items) : control.matches(back))) return undefined;
-  const key = fromList ? control.getAttribute('value') : returnedFrom.get(page);
+  const fromDestination = control.matches(items);
+  if (!fromDestination && !control.matches(back)) return undefined;
+  const key = fromDestination ? control.getAttribute('value') : returnedFrom.get(page);
   return () => {
     const targetPage = [...next.querySelectorAll(settings)].find(
       (candidate) => candidate.getAttribute('data-ki-block-id') === id,
     );
     if (!targetPage?.isConnected || targetPage === page) return undefined;
     const targetLayout = targetPage.getAttribute('data-ki-block-layout');
-    if (fromList && targetLayout === 'settings-group') {
+    if (fromDestination && targetLayout === 'settings-group') {
       const title = targetPage.querySelector(heading);
       if (title === null) return undefined;
       if (key != null) returnedFrom.set(targetPage, key);
       title.setAttribute('tabindex', '-1');
       return title;
     }
-    if (!fromList && targetLayout === 'settings-groups') {
+    if (!fromDestination && targetLayout === 'settings-groups') {
       const controls = [...targetPage.querySelectorAll(items)];
       return (
         controls.find((candidate) => candidate.getAttribute('value') === key) ??

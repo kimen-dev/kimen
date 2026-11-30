@@ -64,28 +64,31 @@ it('S3 closes on a denial while relaying it without a host repaint', () => {
   expect(close).toHaveBeenCalledOnce();
 });
 
-it('S5 focuses a returned Settings group and restores the originating destination on Back', async () => {
-  const surface = document.createElement('div');
-  document.body.append(surface);
-  const { bridge } = connect(surface);
-  const settings = getBlock('settings')?.example;
-  if (settings === undefined) throw new Error('Missing Settings example');
-  const show = (view: string, current: string) =>
-    bridge.receive(toolResult({ ...settings, root: { ...settings.root, current, view } }));
-  expect(show('groups', 'general').ok).toBe(true);
-  const members = control(surface, 'nav ki-button[value="members"]');
-  members.tabIndex = 0;
-  members.focus();
-  members.click();
-  expect(show('group', 'members').ok).toBe(true);
-  const heading = surface.querySelector('[data-ki-block-layout="settings-content"] > h2');
-  await expect.poll(() => document.activeElement).toBe(heading);
-  const back = control(surface, '[data-ki-block-layout="settings-back"] ki-button');
-  back.tabIndex = 0;
-  back.focus();
-  back.click();
-  expect(show('groups', 'general').ok).toBe(true);
-  const restored = control(surface, 'nav ki-button[value="members"]');
-  restored.tabIndex = 0;
-  await expect.poll(() => document.activeElement).toBe(restored);
-});
+it.each(['groups', 'group'])(
+  'S5 focuses the returned Settings group from %s and restores the originating destination on Back',
+  async (initialView) => {
+    const surface = document.createElement('div');
+    document.body.append(surface);
+    const { bridge } = connect(surface);
+    const settings = getBlock('settings')?.example;
+    if (settings === undefined) throw new Error('Missing Settings example');
+    const show = (view: string, current: string) =>
+      bridge.receive(toolResult({ ...settings, root: { ...settings.root, current, view } }));
+    expect(show(initialView, 'general').ok).toBe(true);
+    const members = control(surface, 'nav ki-button[value="members"]');
+    members.tabIndex = 0;
+    members.focus();
+    members.click();
+    expect(show('group', 'members').ok).toBe(true);
+    const heading = surface.querySelector('[data-ki-block-layout="settings-content"] > h2');
+    await expect.poll(() => document.activeElement).toBe(heading);
+    const back = control(surface, '[data-ki-block-layout="settings-back"] ki-button');
+    back.tabIndex = 0;
+    back.focus();
+    back.click();
+    expect(show('groups', 'general').ok).toBe(true);
+    const restored = control(surface, 'nav ki-button[value="members"]');
+    restored.tabIndex = 0;
+    await expect.poll(() => document.activeElement).toBe(restored);
+  },
+);
