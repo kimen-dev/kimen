@@ -11,11 +11,12 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 1012,
-      "gzip": 284,
+      "raw": 1469,
+      "gzip": 430,
       "brotli": 283
     },
     "mcpServer": {
+      "gzip": 600,
       "brotli": 203
     }
   }

@@ -9,6 +9,7 @@
       "brotli": 407
     },
     "mcpServer": {
+      "gzip": 775,
       "brotli": 698
     },
     "worstCase": {
