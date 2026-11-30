@@ -169,7 +169,9 @@ it('S8 blocks an empty required answer and announces its validation message', as
   expect(region?.getAttribute('aria-live')).toBe('polite');
   expect(region?.getAttribute('aria-atomic')).toBe('true');
   expect(region?.textContent).toBe('');
-  const submissions = vi.fn<(event: SubmitEvent) => void>((event) => { event.preventDefault(); });
+  const submissions = vi.fn<(event: SubmitEvent) => void>((event) => {
+    event.preventDefault();
+  });
   form.addEventListener('submit', submissions);
   // Safari's validation UI needs a focusable anchor. The editor remains focusable.
   form.requestSubmit();
