@@ -3,15 +3,15 @@
   "pointer": { "hoverWitness": false },
   "catalog": true,
   "sizeBudget": {
-    "mcpApps": { "raw": 19660, "gzip": 6243, "brotli": 5284 },
-    "mcpAppsData": { "raw": 1650, "gzip": 230, "brotli": 217 },
-    "mcpAppsForm": { "raw": 1650, "gzip": 236, "brotli": 174 },
-    "mcpServer": { "raw": 29028, "gzip": 8209, "brotli": 6372 },
-    "genuiHost": { "raw": 1193, "gzip": 187, "brotli": 135 },
-    "tokenStylesheets": { "onmars": 241, "material3": 32 },
+    "mcpApps": { "raw": 22334, "gzip": 7339, "brotli": 6120 },
+    "mcpAppsData": { "raw": 2087, "gzip": 384, "brotli": 399 },
+    "mcpAppsForm": { "raw": 2089, "gzip": 406, "brotli": 343 },
+    "mcpServer": { "raw": 32067, "gzip": 9328, "brotli": 7156 },
+    "genuiHost": { "raw": 1270, "gzip": 187, "brotli": 129 },
+    "tokenStylesheets": { "onmars": 203, "material3": 32 },
     "tokenTagSheet": { "brotli": 526 },
-    "fullSheetPages": { "button": 235, "tenComponents": 235 },
-    "marginal": { "brotli": 15142 },
-    "worstCase": { "brotli": 21469 }
+    "fullSheetPages": { "button": 222, "tenComponents": 222 },
+    "marginal": { "brotli": 15911 },
+    "worstCase": { "brotli": 22263 }
   }
 }
