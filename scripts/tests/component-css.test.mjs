@@ -37,8 +37,8 @@ test('allows :has() on a descendant of a host selector', () => {
   assert.equal(hasNestedHostHas(`${selector} { display: block; }`), false);
 });
 
-test('component styles avoid :has() inside :host() and :host-context()', async () => {
-  const files = await cssFilesBelow(join(root, 'packages/elements/src/components'));
+test('elements styles avoid :has() inside :host() and :host-context()', async () => {
+  const files = await cssFilesBelow(join(root, 'packages/elements/src'));
   assert.ok(files.length > 0);
   const offenders = [];
   for (const file of files) {

@@ -21,7 +21,7 @@ are generated through [the release pull request](./docs/releasing.md).
 **Migrating from 0.7.1**
 
 - A wrapped `ki-top-nav` uses the new bottom clearance and gives links a minimum height of 44 px on coarse pointers at default density. Let the header grow with its content if you previously fixed its height.
-- At large inherited font sizes, `ki-switch` and other inline controls size their hosts to the control. Recheck layouts with compensating margins or hard-coded row heights, including custom alignment around toast dismiss controls.
+- At large inherited font sizes, `ki-switch` and other inline controls size their hosts to the control. Recheck layouts with compensating margins or hard-coded row heights. The shared button status region sits 1 px higher, including inside the toast dismiss control.
 - In an authored linked `ki-card`, a plain click on non-interactive body content follows the header link. Readers can still select body text and use independent footer controls. Use an unlinked card when only the heading should navigate.
 - When carrying forward a custom `ki-popover` arrow from an earlier theme, use the panel background, border, and border-width tokens for its paint. The `arrow` part in 0.7.1 and later still controls placement and visibility.
 
