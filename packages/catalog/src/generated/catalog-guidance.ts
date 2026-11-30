@@ -268,6 +268,8 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "props": {
       "all-day-label": "Localized name of an all-day event.",
+      "continues-label": "Localized timing for an event continuing through this day.",
+      "continues-until-label": "Localized timing for an event ending on this day. Supply {time}.",
       "date": "Local Gregorian ISO date shown in the view. Defaults to today.",
       "day-label": "Localized day option.",
       "first-day-of-week": "First weekday, from 0 (Sunday) to 6 (Saturday).",
@@ -949,7 +951,8 @@ export const catalogGuidance: CatalogGuidance = {
       "decorative": "Hide the media from assistive technology when it conveys no information.",
       "fallback-label": "Localizable fallback label. An informative fallback appends the image's\ndescription, when available, to this label.",
       "fit": "Cover fills the frame. Contain preserves the whole image in it.",
-      "lightbox": "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.",
+      "lightbox": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
+      "lightbox-item": "Stable ID of the item within the referenced gallery.",
       "loading": "Native loading hint. Use eager for a critical image above the fold.",
       "open-image-label": "Localizable invoker name. The image description replaces {alt}.",
       "radius": "Corner radius of the media frame.",

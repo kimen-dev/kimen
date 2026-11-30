@@ -24,6 +24,8 @@ export const KiCalendar: StencilVueComponent<JSX.KiCalendar> = /*@__PURE__*/ def
   'dayLabel',
   'moreLabel',
   'allDayLabel',
+  'continuesLabel',
+  'continuesUntilLabel',
   'ki-event-activate',
   'ki-range-change'
 ], [

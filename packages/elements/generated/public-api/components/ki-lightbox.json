@@ -91,18 +91,34 @@
       }
     },
     "cssProperties": {
-      "--ki-button-secondary-neutral-hover-bg": {
+      "--ki-button-md-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+        "description": "Corner radius for md buttons, linked to the component radius scale.",
         "replacement": null,
         "required": false,
         "type": null
       },
-      "--ki-button-secondary-neutral-rest-bg": {
+      "--ki-button-quaternary-neutral-active-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
         "replacement": null,
         "required": false,
         "type": null
@@ -175,14 +191,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xl spacing step for a stack or grid gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-lightbox-floating-shadow": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Image stage elevation.",
         "replacement": null,
         "required": false,
         "type": null
@@ -470,7 +478,7 @@
         "kinds": [
           "type"
         ],
-        "signature": "interface KiLightboxImage {\n    src: string;\n    alt: string;\n    caption?: string | undefined;\n}"
+        "signature": "interface KiLightboxImage {\n    id?: string;\n    src: string;\n    alt: string;\n    caption?: string | undefined;\n}"
       },
       "defineCustomElement": {
         "kinds": [

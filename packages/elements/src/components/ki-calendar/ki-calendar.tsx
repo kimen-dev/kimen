@@ -365,7 +365,7 @@ export class KiCalendar {
   render() {
     const locale = this.language;
     const formats = calendarFormats(locale);
-    const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
+    const time = new Intl.DateTimeFormat(locale, { timeStyle: 'short' });
     const number = new Intl.NumberFormat(locale);
     const anchor = this.anchor;
     const today = todayDate();

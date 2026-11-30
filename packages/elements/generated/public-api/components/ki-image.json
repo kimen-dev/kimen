@@ -36,7 +36,15 @@
       "lightbox": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.",
+        "description": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "lightbox-item": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable ID of the item within the referenced gallery.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -83,6 +91,14 @@
       }
     },
     "cssProperties": {
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-primary": {
         "default": null,
         "deprecatedSince": null,
@@ -243,10 +259,18 @@
         "required": false,
         "type": null
       },
-      "--ki-surface-hover-overlay": {
+      "--ki-surface-hover-overlay-inverse": {
         "default": null,
         "deprecatedSince": null,
-        "description": "semantic color for surface hover overlay.",
+        "description": "semantic color for surface hover overlay inverse.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-pressed-overlay-inverse": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
         "replacement": null,
         "required": false,
         "type": null
@@ -358,7 +382,15 @@
       "lightbox": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.",
+        "description": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "lightboxItem": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable ID of the item within the referenced gallery.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"

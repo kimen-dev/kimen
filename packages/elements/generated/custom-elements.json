@@ -3338,6 +3338,28 @@
               "default": "var(--ki-focus-ring-color)"
             },
             {
+              "name": "--ki-button-quaternary-neutral-active-bg",
+              "description": "Fill of a pressed quaternary neutral button.",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-hover-bg",
+              "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-button-xs-height",
+              "description": "dimension used by the button component for xs height.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-button-xs-icon-size",
+              "description": "Icon size at size xs (14px).",
+              "default": "var(--ki-space-2xl)"
+            },
+            {
               "name": "--ki-button-xs-radius",
               "description": "Corner radius for xs buttons, linked to the component radius scale.",
               "default": "var(--ki-radius-component-xs)",
@@ -3380,9 +3402,9 @@
               "default": "var(--ki-space-xxs)"
             },
             {
-              "name": "--ki-layout-spacing-sm",
-              "description": "The sm spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-sm)"
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
             },
             {
               "name": "--ki-layout-spacing-xs",
@@ -3405,12 +3427,6 @@
               "name": "--ki-motion-scale-pressed",
               "description": "Scale of a held action.",
               "default": "var(--ki-scale-pressed)"
-            },
-            {
-              "name": "--ki-surface-hover-overlay",
-              "description": "semantic color for surface hover overlay.",
-              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
-              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
             },
             {
               "name": "--ki-text-med-em",
@@ -3676,7 +3692,8 @@
             {
               "name": "--ki-board-column-bg",
               "description": "Lane surface.",
-              "default": "var(--ki-card-filled-bg)"
+              "default": "var(--ki-card-bg)",
+              "material3Default": "var(--ki-card-filled-bg)"
             },
             {
               "name": "--ki-board-column-count-fg",
@@ -3684,14 +3701,10 @@
               "default": "var(--ki-text-med-em)"
             },
             {
-              "name": "--ki-board-column-count-over-fg",
-              "description": "Over-limit text.",
-              "default": "var(--ki-text-danger-high-em)"
-            },
-            {
               "name": "--ki-board-column-fg",
               "description": "Lane text.",
-              "default": "var(--ki-card-filled-fg)"
+              "default": "var(--ki-card-fg)",
+              "material3Default": "var(--ki-card-filled-fg)"
             },
             {
               "name": "--ki-board-column-min-block",
@@ -3701,7 +3714,8 @@
             {
               "name": "--ki-board-column-padding",
               "description": "Lane inset.",
-              "default": "var(--ki-space-md)"
+              "default": "var(--ki-card-padding-block)",
+              "material3Default": "var(--ki-space-md)"
             },
             {
               "name": "--ki-board-column-radius",
@@ -3719,6 +3733,11 @@
               "default": "var(--ki-card-gap)"
             },
             {
+              "name": "--ki-control-border-width",
+              "description": "Stroke width of the boundary of a compact control.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
@@ -3732,6 +3751,12 @@
               "name": "--ki-layout-spacing-xs",
               "description": "The xs spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-outline-low-em",
+              "description": "semantic color for outline low em.",
+              "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+              "material3Default": "light-dark(#e7e0ec,#36343b)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -7332,6 +7357,24 @@
               "description": "Localized name of an all-day event."
             },
             {
+              "name": "continues-label",
+              "fieldName": "continuesLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Continues'",
+              "description": "Localized timing for an event continuing through this day."
+            },
+            {
+              "name": "continues-until-label",
+              "fieldName": "continuesUntilLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Continues until {time}'",
+              "description": "Localized timing for an event ending on this day. Supply {time}."
+            },
+            {
               "name": "date",
               "fieldName": "date",
               "type": {
@@ -7450,6 +7493,30 @@
               "default": "'All day'",
               "description": "Localized name of an all-day event.",
               "attribute": "all-day-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "continuesLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Continues'",
+              "description": "Localized timing for an event continuing through this day.",
+              "attribute": "continues-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "continuesUntilLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Continues until {time}'",
+              "description": "Localized timing for an event ending on this day. Supply {time}.",
+              "attribute": "continues-until-label",
               "reflects": false
             },
             {
@@ -7644,9 +7711,32 @@
           ],
           "cssProperties": [
             {
-              "name": "--ki-button-lg-height",
-              "description": "dimension used by the button component for lg height.",
-              "default": "var(--ki-space-14xl)"
+              "name": "--ki-button-quaternary-neutral-active-bg",
+              "description": "Fill of a pressed quaternary neutral button.",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-hover-bg",
+              "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-button-sm-font-size",
+              "description": "dimension used by the button component for sm font size.",
+              "default": "var(--ki-typography-size-body-1)"
+            },
+            {
+              "name": "--ki-button-sm-height",
+              "description": "dimension used by the button component for sm height.",
+              "default": "var(--ki-space-10xl)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
             },
             {
               "name": "--ki-button-xs-height",
@@ -7685,9 +7775,15 @@
               "default": "var(--ki-outline-low-em)"
             },
             {
+              "name": "--ki-calendar-padding",
+              "description": "Calendar container inset.",
+              "default": "var(--ki-card-padding-block)"
+            },
+            {
               "name": "--ki-calendar-radius",
               "description": "Grid corner.",
-              "default": "var(--ki-radius-component-md)"
+              "default": "var(--ki-radius-component-xl)",
+              "material3Default": "var(--ki-radius-component-md)"
             },
             {
               "name": "--ki-calendar-series-1",
@@ -7697,7 +7793,8 @@
             {
               "name": "--ki-calendar-series-2",
               "description": "Event series 2.",
-              "default": "var(--ki-text-primary-high-em)"
+              "default": "var(--ki-text-high-em)",
+              "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-calendar-series-3",
@@ -7751,11 +7848,6 @@
               "default": "var(--ki-space-md)"
             },
             {
-              "name": "--ki-layout-spacing-sm",
-              "description": "The sm spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-sm)"
-            },
-            {
               "name": "--ki-layout-spacing-xl",
               "description": "The xl spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xl)"
@@ -7764,11 +7856,6 @@
               "name": "--ki-layout-spacing-xs",
               "description": "The xs spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xs)"
-            },
-            {
-              "name": "--ki-layout-spacing-xxs",
-              "description": "The xxs spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-xxs)"
             },
             {
               "name": "--ki-motion-duration-fast",
@@ -7793,12 +7880,6 @@
               "default": "var(--ki-radius-round)"
             },
             {
-              "name": "--ki-surface-hover-overlay",
-              "description": "semantic color for surface hover overlay.",
-              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
-              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
-            },
-            {
               "name": "--ki-surface-s1",
               "description": "semantic color for surface s1.",
               "default": "light-dark(var(--ki-color-gray-50),var(--ki-color-dark-900))",
@@ -7816,6 +7897,11 @@
               "default": "var(--ki-font-family-body)"
             },
             {
+              "name": "--ki-typography-family-display",
+              "description": "semantic font family for typography family display.",
+              "default": "var(--ki-font-family-display)"
+            },
+            {
               "name": "--ki-typography-size-caption-1",
               "description": "semantic dimension for typography size caption 1.",
               "default": "var(--ki-font-size-caption-1)"
@@ -7829,6 +7915,12 @@
               "name": "--ki-typography-weight-body-semibold",
               "description": "semantic font weight for typography weight body semibold.",
               "default": "var(--ki-font-weight-body-semibold)"
+            },
+            {
+              "name": "--ki-typography-weight-display-normal",
+              "description": "Normal display weight. Onmars uses only 500.",
+              "default": "var(--ki-font-weight-body-normal)",
+              "material3Default": "var(--ki-font-weight-display-normal)"
             }
           ]
         }
@@ -24384,7 +24476,16 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.",
+              "description": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
+              "format": "idref"
+            },
+            {
+              "name": "lightbox-item",
+              "fieldName": "lightboxItem",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Stable ID of the item within the referenced gallery.",
               "format": "idref"
             },
             {
@@ -24489,9 +24590,21 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.",
+              "description": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
               "attribute": "lightbox",
               "reflects": true,
+              "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "lightboxItem",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Stable ID of the item within the referenced gallery.",
+              "attribute": "lightbox-item",
+              "reflects": false,
               "format": "idref"
             },
             {
@@ -24599,6 +24712,11 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
               "name": "--ki-focus-primary",
               "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
               "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
@@ -24702,10 +24820,16 @@
               "default": "var(--ki-scale-pressed)"
             },
             {
-              "name": "--ki-surface-hover-overlay",
-              "description": "semantic color for surface hover overlay.",
-              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
-              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+              "name": "--ki-surface-hover-overlay-inverse",
+              "description": "semantic color for surface hover overlay inverse.",
+              "default": "light-dark(var(--ki-color-black-3),var(--ki-color-white-3))",
+              "material3Default": "light-dark(var(--ki-color-white-8),var(--ki-color-black-8))"
+            },
+            {
+              "name": "--ki-surface-pressed-overlay-inverse",
+              "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
+              "default": "light-dark(var(--ki-color-black-5),var(--ki-color-white-5))",
+              "material3Default": "var(--ki-color-black-5)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -26601,15 +26725,27 @@
           ],
           "cssProperties": [
             {
-              "name": "--ki-button-secondary-neutral-hover-bg",
-              "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
-              "default": "var(--ki-surface-special-light-s2-dark-s3)",
-              "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+              "name": "--ki-button-md-radius",
+              "description": "Corner radius for md buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-md)",
+              "material3Default": "var(--ki-radius-round)"
             },
             {
-              "name": "--ki-button-secondary-neutral-rest-bg",
-              "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
-              "default": "var(--ki-surface-special-secondary-alpha-base)"
+              "name": "--ki-button-quaternary-neutral-active-bg",
+              "description": "Fill of a pressed quaternary neutral button.",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-hover-bg",
+              "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-rest-bg",
+              "description": "color used by the button component for quaternary neutral rest background.",
+              "default": "var(--ki-transparent-inverse)"
             },
             {
               "name": "--ki-button-sm-radius",
@@ -26657,11 +26793,6 @@
               "name": "--ki-layout-spacing-xl",
               "description": "The xl spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xl)"
-            },
-            {
-              "name": "--ki-lightbox-floating-shadow",
-              "description": "Image stage elevation.",
-              "default": "var(--ki-elevation-e4)"
             },
             {
               "name": "--ki-lightbox-max-inline",

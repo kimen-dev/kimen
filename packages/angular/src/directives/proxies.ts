@@ -456,14 +456,14 @@ export declare interface KiButtonGroup extends Components.KiButtonGroup {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiCalendar,
-  inputs: ['allDayLabel', 'date', 'dayLabel', 'events', 'firstDayOfWeek', 'locale', 'monthLabel', 'moreLabel', 'nextLabel', 'previousLabel', 'todayLabel', 'view', 'viewLabel', 'weekLabel']
+  inputs: ['allDayLabel', 'continuesLabel', 'continuesUntilLabel', 'date', 'dayLabel', 'events', 'firstDayOfWeek', 'locale', 'monthLabel', 'moreLabel', 'nextLabel', 'previousLabel', 'todayLabel', 'view', 'viewLabel', 'weekLabel']
 })
 @Component({
   selector: 'ki-calendar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['allDayLabel', 'date', 'dayLabel', 'events', 'firstDayOfWeek', 'locale', 'monthLabel', 'moreLabel', 'nextLabel', 'previousLabel', 'todayLabel', 'view', 'viewLabel', 'weekLabel'],
+  inputs: ['allDayLabel', 'continuesLabel', 'continuesUntilLabel', 'date', 'dayLabel', 'events', 'firstDayOfWeek', 'locale', 'monthLabel', 'moreLabel', 'nextLabel', 'previousLabel', 'todayLabel', 'view', 'viewLabel', 'weekLabel'],
 })
 export class KiCalendar {
   protected el: HTMLKiCalendarElement;
@@ -1256,14 +1256,14 @@ export declare interface KiIconButton extends Components.KiIconButton {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiImage,
-  inputs: ['alt', 'decorative', 'fallbackLabel', 'fit', 'lightbox', 'loading', 'openImageLabel', 'radius', 'ratio', 'src']
+  inputs: ['alt', 'decorative', 'fallbackLabel', 'fit', 'lightbox', 'lightboxItem', 'loading', 'openImageLabel', 'radius', 'ratio', 'src']
 })
 @Component({
   selector: 'ki-image',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['alt', 'decorative', 'fallbackLabel', 'fit', 'lightbox', 'loading', 'openImageLabel', 'radius', 'ratio', { name: 'src', required: true }],
+  inputs: ['alt', 'decorative', 'fallbackLabel', 'fit', 'lightbox', 'lightboxItem', 'loading', 'openImageLabel', 'radius', 'ratio', { name: 'src', required: true }],
 })
 export class KiImage {
   protected el: HTMLKiImageElement;

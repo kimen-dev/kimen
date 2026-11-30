@@ -83,14 +83,6 @@
         "required": false,
         "type": null
       },
-      "--ki-board-column-count-over-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Over-limit text.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-board-column-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -139,6 +131,14 @@
         "required": false,
         "type": null
       },
+      "--ki-control-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of the boundary of a compact control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-width": {
         "default": null,
         "deprecatedSince": null,
@@ -159,6 +159,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline low em.",
         "replacement": null,
         "required": false,
         "type": null

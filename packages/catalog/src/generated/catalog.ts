@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.9.0";
   readonly components: {
@@ -760,6 +760,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Localized name of an all-day event.";
           readonly default: "All day";
+        };
+        readonly "continues-label": {
+          readonly type: "string";
+          readonly description: "Localized timing for an event continuing through this day.";
+          readonly default: "Continues";
+        };
+        readonly "continues-until-label": {
+          readonly type: "string";
+          readonly description: "Localized timing for an event ending on this day. Supply {time}.";
+          readonly default: "Continues until {time}";
         };
         readonly date: {
           readonly type: "string";
@@ -2558,7 +2568,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly lightbox: {
           readonly type: "string";
-          readonly description: "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.";
+          readonly description: "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.";
+          readonly format: "idref";
+        };
+        readonly "lightbox-item": {
+          readonly type: "string";
+          readonly description: "Stable ID of the item within the referenced gallery.";
           readonly format: "idref";
         };
         readonly loading: {
@@ -5731,5 +5746,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };

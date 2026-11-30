@@ -17,6 +17,7 @@ export const KiImage: StencilVueComponent<JSX.KiImage> = /*@__PURE__*/ defineCon
   'fit',
   'radius',
   'lightbox',
+  'lightboxItem',
   'openImageLabel',
   'loading',
   'fallbackLabel',

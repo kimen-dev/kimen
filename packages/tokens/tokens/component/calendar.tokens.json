@@ -48,6 +48,10 @@
       "series-4": {
         "$value": "{ki.outline.control}",
         "$description": "Event series 4."
+      },
+      "padding": {
+        "$value": "{ki.card.padding-block}",
+        "$description": "Calendar container inset."
       }
     },
     "contrast-more": {

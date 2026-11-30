@@ -177,6 +177,7 @@ it('S6: the image stage follows its component token', async () => {
 
 it('S7: a right arrow advances the gallery', async () => {
   const viewer = gallery();
+  await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
   await displayed(viewer, 'Dunes', hills);
   await userEvent.keyboard('[ArrowRight]');
   await displayed(viewer, 'Coast', coast);

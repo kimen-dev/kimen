@@ -746,6 +746,16 @@ export namespace Components {
          */
         "allDayLabel": string;
         /**
+          * Localized timing for an event continuing through this day.
+          * @default 'Continues'
+         */
+        "continuesLabel": string;
+        /**
+          * Localized timing for an event ending on this day. Supply {time}.
+          * @default 'Continues until {time}'
+         */
+        "continuesUntilLabel": string;
+        /**
           * Local Gregorian ISO date shown in the view. Defaults to today.
          */
         "date"?: string;
@@ -2438,10 +2448,15 @@ export namespace Components {
          */
         "fit": KiImageFit;
         /**
-          * Same-tree ki-lightbox ID. A named, informative image becomes its invoker.
+          * Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.
           * @format idref
          */
         "lightbox"?: string;
+        /**
+          * Stable ID of the item within the referenced gallery.
+          * @format idref
+         */
+        "lightboxItem"?: string;
         /**
           * Native loading hint. Use eager for a critical image above the fold.
           * @default 'lazy'
@@ -8549,6 +8564,16 @@ declare namespace LocalJSX {
          */
         "allDayLabel"?: string;
         /**
+          * Localized timing for an event continuing through this day.
+          * @default 'Continues'
+         */
+        "continuesLabel"?: string;
+        /**
+          * Localized timing for an event ending on this day. Supply {time}.
+          * @default 'Continues until {time}'
+         */
+        "continuesUntilLabel"?: string;
+        /**
           * Local Gregorian ISO date shown in the view. Defaults to today.
          */
         "date"?: string;
@@ -10361,10 +10386,15 @@ declare namespace LocalJSX {
          */
         "fit"?: KiImageFit;
         /**
-          * Same-tree ki-lightbox ID. A named, informative image becomes its invoker.
+          * Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.
           * @format idref
          */
         "lightbox"?: string;
+        /**
+          * Stable ID of the item within the referenced gallery.
+          * @format idref
+         */
+        "lightboxItem"?: string;
         /**
           * Native loading hint. Use eager for a critical image above the fold.
           * @default 'lazy'
@@ -13592,6 +13622,8 @@ declare namespace LocalJSX {
         "dayLabel": string;
         "moreLabel": string;
         "allDayLabel": string;
+        "continuesLabel": string;
+        "continuesUntilLabel": string;
     }
     interface KiCalendarEventAttributes {
         "eventId": string;
@@ -13926,6 +13958,7 @@ declare namespace LocalJSX {
         "fit": KiImageFit;
         "radius": KiImageRadius;
         "lightbox": string;
+        "lightboxItem": string;
         "openImageLabel": string;
         "loading": KiImageLoading;
         "fallbackLabel": string;

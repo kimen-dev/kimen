@@ -63,7 +63,12 @@ interface Drag {
 }
 
 type PointerPoint = Pick<PointerEvent, 'clientX' | 'clientY'>;
-type Bounds = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
+interface Bounds {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
 
 function inside(point: PointerPoint, { left, right, top, bottom }: Bounds): boolean {
   return (
@@ -417,36 +422,45 @@ export class KiBoard {
     if (!lanes) return undefined;
     const document = this.host.ownerDocument;
     const viewport = document.documentElement;
-    const bounds: Bounds = {
+    const viewportBounds = {
       left: 0,
       right: viewport.clientWidth,
       top: 0,
       bottom: viewport.clientHeight,
     };
-    const scrollers: { element: HTMLElement; horizontal: boolean; vertical: boolean }[] = [];
+    const bounds = { ...viewportBounds };
+    const scrollers: {
+      element: HTMLElement;
+      edges: Bounds;
+      horizontal: boolean;
+      vertical: boolean;
+    }[] = [];
     for (let element: HTMLElement | null = lanes; element; element = flatParent(element)) {
       if (element === document.scrollingElement) {
-        scrollers.push({ element, horizontal: true, vertical: true });
+        scrollers.push({ element, edges: viewportBounds, horizontal: true, vertical: true });
         break;
       }
       const { overflowX, overflowY } = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
+      const left = rect.left + element.clientLeft;
+      const top = rect.top + element.clientTop;
+      const edges = {
+        left,
+        top,
+        right: left + element.clientWidth,
+        bottom: top + element.clientHeight,
+      };
       if (element === lanes || overflowX !== 'visible') {
-        bounds.left = Math.max(bounds.left, rect.left + element.clientLeft);
-        bounds.right = Math.min(bounds.right, rect.left + element.clientLeft + element.clientWidth);
+        bounds.left = Math.max(bounds.left, edges.left);
+        bounds.right = Math.min(bounds.right, edges.right);
       }
       if (element === lanes || overflowY !== 'visible') {
-        bounds.top = Math.max(bounds.top, rect.top + element.clientTop);
-        bounds.bottom = Math.min(
-          bounds.bottom,
-          rect.top + element.clientTop + element.clientHeight,
-        );
+        bounds.top = Math.max(bounds.top, edges.top);
+        bounds.bottom = Math.min(bounds.bottom, edges.bottom);
       }
-      scrollers.push({
-        element,
-        horizontal: /^(auto|scroll|overlay)$/u.test(overflowX),
-        vertical: /^(auto|scroll|overlay)$/u.test(overflowY),
-      });
+      const horizontal = /^(auto|scroll|overlay)$/u.test(overflowX);
+      const vertical = /^(auto|scroll|overlay)$/u.test(overflowY);
+      if (horizontal || vertical) scrollers.push({ element, edges, horizontal, vertical });
     }
     return { bounds, scrollers };
   }
@@ -501,30 +515,23 @@ export class KiBoard {
     if (!drag || !point) return;
     const region = this.scrollRegion();
     if (!region || !inside(point, region.bounds)) return;
-    const { left, right, top, bottom } = region.bounds;
-    let dx = edgeDelta(point.clientX, left, right);
-    let dy = edgeDelta(point.clientY, top, bottom);
-    let changed = false;
-    for (const { element, horizontal, vertical } of region.scrollers) {
-      if (dx && horizontal) {
+    let movedX = false;
+    let movedY = false;
+    for (const { element, edges, horizontal, vertical } of region.scrollers) {
+      if (!inside(point, edges)) continue;
+      if (horizontal && !movedX) {
         const previous = element.scrollLeft;
-        element.scrollLeft += dx;
-        if (previous !== element.scrollLeft) {
-          changed = true;
-          dx = 0;
-        }
+        element.scrollLeft += edgeDelta(point.clientX, edges.left, edges.right);
+        movedX = element.scrollLeft !== previous;
       }
-      if (dy && vertical) {
+      if (vertical && !movedY) {
         const previous = element.scrollTop;
-        element.scrollTop += dy;
-        if (previous !== element.scrollTop) {
-          changed = true;
-          dy = 0;
-        }
+        element.scrollTop += edgeDelta(point.clientY, edges.top, edges.bottom);
+        movedY = element.scrollTop !== previous;
       }
-      if (!dx && !dy) break;
+      if (movedX && movedY) break;
     }
-    if (!changed) return;
+    if (!movedX && !movedY) return;
     this.previewPointer(drag);
     this.edgeFrame = requestAnimationFrame(this.scrollAtEdge);
   };

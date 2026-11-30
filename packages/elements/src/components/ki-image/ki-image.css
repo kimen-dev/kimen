@@ -98,8 +98,8 @@
   display: grid;
   align-items: center;
   inline-size: 100%;
-  min-inline-size: max(var(--ki-size-target-min), var(--ki-density-target-min));
-  min-block-size: max(var(--ki-size-target-min), var(--ki-density-target-min));
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
   padding: 0;
   border: 0;
   border-radius: var(--ki-image-radius);
@@ -108,11 +108,11 @@
 }
 
 [part="invoker"]:hover {
-  background: var(--ki-button-quaternary-neutral-hover-bg);
+  background: var(--ki-surface-hover-overlay-inverse);
 }
 
 [part="invoker"]:is(:active, [data-ki-pressed]) {
-  background: var(--ki-button-quaternary-neutral-active-bg);
+  background: var(--ki-surface-pressed-overlay-inverse);
 }
 
 [part="invoker"]:focus-visible {

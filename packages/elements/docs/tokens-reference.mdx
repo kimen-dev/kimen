@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2681
+The value tables list 571 semantic and 2680
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1129,12 +1129,11 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-board-column-bg` | `#f3f0eb` | Lane surface. |
+| `--ki-board-column-bg` | `#ffffff` | Lane surface. |
 | `--ki-board-column-count-fg` | `#5e5953` | Lane count text. |
-| `--ki-board-column-count-over-fg` | `#c21a45` | Over-limit text. |
 | `--ki-board-column-fg` | `#181613` | Lane text. |
 | `--ki-board-column-min-block` | `4rem` | Minimum lane height. |
-| `--ki-board-column-padding` | `0.5rem` | Lane inset. |
+| `--ki-board-column-padding` | `1rem` | Lane inset. |
 | `--ki-board-column-radius` | `14px` | Lane corner. |
 
 ### `ki-breadcrumb`
@@ -1492,9 +1491,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-calendar-event-mark-size` | `0.375rem` | Event mark size. |
 | `--ki-calendar-fg` | `#181613` | Calendar text. |
 | `--ki-calendar-line-color` | `rgba(24, 22, 19, 0.1)` | Grid lines. |
-| `--ki-calendar-radius` | `10px` | Grid corner. |
+| `--ki-calendar-padding` | `1rem` | Calendar container inset. |
+| `--ki-calendar-radius` | `14px` | Grid corner. |
 | `--ki-calendar-series-1` | `#181613` | Event series 1. |
-| `--ki-calendar-series-2` | `#ad411c` | Event series 2. |
+| `--ki-calendar-series-2` | `#181613` | Event series 2. |
 | `--ki-calendar-series-3` | `#5e5953` | Event series 3. |
 | `--ki-calendar-series-4` | `#86827b` | Event series 4. |
 | `--ki-calendar-today-bg` | `#ffebe5` | Current day tint. |
@@ -2422,7 +2422,6 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-lightbox-floating-shadow` | `0 4px 12px 0 rgba(24, 22, 19, 0.07), 0 20px 44px 0 rgba(24, 22, 19, 0.12), 0 18px 40px 0 transparent` | Image stage elevation. |
 | `--ki-lightbox-max-inline` | `48rem` | Maximum viewer width. |
 | `--ki-lightbox-stage-bg` | `#f3f0eb` | Image stage surface. |
 | `--ki-lightbox-stage-radius` | `10px` | Image stage corner. |

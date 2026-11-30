@@ -65,12 +65,11 @@
   --ki-board-card-radius:var(--ki-radius-component-md);
   --ki-board-card-border:var(--ki-outline-low-em);
   --ki-board-card-padding:var(--ki-card-gap);
-  --ki-board-column-bg:var(--ki-card-filled-bg);
-  --ki-board-column-fg:var(--ki-card-filled-fg);
+  --ki-board-column-bg:var(--ki-card-bg);
+  --ki-board-column-fg:var(--ki-card-fg);
   --ki-board-column-radius:var(--ki-radius-component-xl);
-  --ki-board-column-padding:var(--ki-space-md);
+  --ki-board-column-padding:var(--ki-card-padding-block);
   --ki-board-column-count-fg:var(--ki-text-med-em);
-  --ki-board-column-count-over-fg:var(--ki-text-danger-high-em);
   --ki-board-column-min-block:var(--ki-space-18xl);
   --ki-board-lane-min-inline:var(--ki-size-surface-compact-list);
   --ki-board-lane-gap:var(--ki-card-gap);

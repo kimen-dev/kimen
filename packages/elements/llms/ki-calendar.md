@@ -41,6 +41,8 @@ Use `ki-range-change` to load a visible interval. It reports inclusive `start` a
 ## Attributes
 
 - `all-day-label` (string, default 'All day'): Localized name of an all-day event.
+- `continues-label` (string, default 'Continues'): Localized timing for an event continuing through this day.
+- `continues-until-label` (string, default 'Continues until {time}'): Localized timing for an event ending on this day. Supply {time}.
 - `date` (string | undefined): Local Gregorian ISO date shown in the view. Defaults to today.
 - `day-label` (string, default 'Day'): Localized day option.
 - `first-day-of-week` (number | undefined, minimum 0, maximum 6): First weekday, from 0 (Sunday) to 6 (Saturday).
@@ -75,7 +77,11 @@ None.
 
 ## CSS custom properties
 
-- `--ki-button-lg-height`: dimension used by the button component for lg height. Default: `var(--ki-space-14xl)`.
+- `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
+- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-calendar-bg`: Calendar surface. Default: `var(--ki-card-bg)`.
@@ -83,9 +89,10 @@ None.
 - `--ki-calendar-event-mark-size`: Event mark size. Default: `var(--ki-space-sm)`.
 - `--ki-calendar-fg`: Calendar text. Default: `var(--ki-card-fg)`.
 - `--ki-calendar-line-color`: Grid lines. Default: `var(--ki-outline-low-em)`.
-- `--ki-calendar-radius`: Grid corner. Default: `var(--ki-radius-component-md)`.
+- `--ki-calendar-padding`: Calendar container inset. Default: `var(--ki-card-padding-block)`.
+- `--ki-calendar-radius`: Grid corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-md)`.
 - `--ki-calendar-series-1`: Event series 1. Default: `var(--ki-text-high-em)`.
-- `--ki-calendar-series-2`: Event series 2. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-calendar-series-2`: Event series 2. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-calendar-series-3`: Event series 3. Default: `var(--ki-text-med-em)`.
 - `--ki-calendar-series-4`: Event series 4. Default: `var(--ki-outline-control)`.
 - `--ki-calendar-today-bg`: Current day tint. Default: `var(--ki-surface-primary-low-em)`.
@@ -96,18 +103,17 @@ None.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
-- `--ki-layout-spacing-sm`: The sm spacing step for a stack or grid gap. Default: `var(--ki-space-sm)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
-- `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
 - `--ki-status-radius`: Corner radius of the dot. The default makes it circular. Default: `var(--ki-radius-round)`.
-- `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
 - `--ki-surface-s1`: semantic color for surface s1. Default: onmars `light-dark(var(--ki-color-gray-50),var(--ki-color-dark-900))`, material3 `light-dark(#f7f2fa,#1d1b20)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-family-display`: semantic font family for typography family display. Default: `var(--ki-font-family-display)`.
 - `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
 - `--ki-typography-size-title-2`: semantic dimension for typography size title 2. Default: `var(--ki-font-size-title-2)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+- `--ki-typography-weight-display-normal`: Normal display weight. Onmars uses only 500. Default: onmars `var(--ki-font-weight-body-normal)`, material3 `var(--ki-font-weight-display-normal)`.

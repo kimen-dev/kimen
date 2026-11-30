@@ -9,7 +9,7 @@
 }
 
 .calendar {
-  padding: var(--ki-space-3xl);
+  padding: var(--ki-calendar-padding);
   border: var(--ki-control-border-width) solid var(--ki-calendar-line-color);
   border-radius: var(--ki-calendar-radius);
   color: var(--ki-calendar-fg);

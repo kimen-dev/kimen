@@ -373,6 +373,8 @@ export const catalogStructure: Catalog = {
       },
       "props": {
         "all-day-label": {"type":"string","description":"","default":"All day"},
+        "continues-label": {"type":"string","description":"","default":"Continues"},
+        "continues-until-label": {"type":"string","description":"","default":"Continues until {time}"},
         "date": {"type":"string","description":""},
         "day-label": {"type":"string","description":"","default":"Day"},
         "first-day-of-week": {"type":"number","description":"","minimum":0,"maximum":6},
@@ -1089,6 +1091,7 @@ export const catalogStructure: Catalog = {
         "fallback-label": {"type":"string","description":"","default":"Image unavailable"},
         "fit": {"type":"enum","values":["contain","cover"],"description":"","default":"cover"},
         "lightbox": {"type":"string","description":"","format":"idref"},
+        "lightbox-item": {"type":"string","description":"","format":"idref"},
         "loading": {"type":"enum","values":["eager","lazy"],"description":"","default":"lazy"},
         "open-image-label": {"type":"string","description":"","default":"Open image: {alt}"},
         "radius": {"type":"enum","values":["lg","md","none"],"description":"","default":"lg"},

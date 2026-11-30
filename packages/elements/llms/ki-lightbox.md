@@ -17,18 +17,18 @@ Use ki-image for inline media or ki-carousel to browse content in place.
 View, zoom and download gallery images in a modal.
 
 ```html
-<ki-image lightbox="gallery" src="/images/coast.webp" alt="Coast at dusk"></ki-image>
+<ki-image lightbox="gallery" lightbox-item="coast" src="/images/coast-thumb.webp" alt="Coast at dusk"></ki-image>
 <ki-lightbox id="gallery">
-  <ki-lightbox-item src="/images/coast.webp" alt="Coast at dusk" caption="View from the ridge"></ki-lightbox-item>
+  <ki-lightbox-item id="coast" src="/images/coast.webp" alt="Coast at dusk" caption="View from the ridge"></ki-lightbox-item>
   <ki-lightbox-item src="/images/dunes.webp" alt="Dunes at sunset"></ki-lightbox-item>
 </ki-lightbox>
 ```
 
 Set the `items` property or declare `ki-lightbox-item` children. Use each image's description as its `alt` and any additional context as a `caption`.
 
-Point an informative `ki-image` at the viewer's ID through its `lightbox` attribute. The image becomes a keyboard-accessible invoker. An external button can call `show(index, invoker)` to specify which control receives focus on close. Use the zero-based `index` and `open` properties to control the viewer from an application.
+Set `lightbox` to the viewer’s ID and `lightbox-item` to the gallery image’s ID. A declarative gallery uses the item’s HTML `id`. An array-backed gallery uses the item’s `id` field. A valid reference makes the thumbnail a keyboard-accessible invoker, including when its preview image fails to load. An external button can call `show(index, invoker)` to specify which control receives focus on close. Use the zero-based `index` and `open` properties to control the viewer from an application.
 
-Use the arrows, swipe or select a thumbnail to change the active image. Escape closes and restores focus. While zoomed, focus the image stage to pan it with the keyboard. The position is announced and the active image's description names the dialog.
+Use the arrows, swipe or select a thumbnail to change the active image. Escape closes and restores focus. While zoomed, drag with the mouse, scroll with touch, or focus the stage to pan with the keyboard. The position is announced and the active image's description names the dialog.
 
 ## Token stylesheets
 
@@ -72,8 +72,10 @@ Use the arrows, swipe or select a thumbnail to change the active image. Escape c
 
 ## CSS custom properties
 
-- `--ki-button-secondary-neutral-hover-bg`: Fill of the neutral secondary button on hover. The overlay supplies the visible hover change. Default: onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-surface-special-secondary-alpha-base)`.
-- `--ki-button-secondary-neutral-rest-bg`: Resting fill of the neutral secondary button. Onmars v2 uses white. Default: `var(--ki-surface-special-secondary-alpha-base)`.
+- `--ki-button-md-radius`: Corner radius for md buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-round)`.
+- `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-button-quaternary-neutral-rest-bg`: color used by the button component for quaternary neutral rest background. Default: `var(--ki-transparent-inverse)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
@@ -83,7 +85,6 @@ Use the arrows, swipe or select a thumbnail to change the active image. Escape c
 - `--ki-icon-button-sm-size`: dimension used by the icon button component for sm box (32px square). Default: `var(--ki-space-10xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
-- `--ki-lightbox-floating-shadow`: Image stage elevation. Default: `var(--ki-elevation-e4)`.
 - `--ki-lightbox-max-inline`: Maximum viewer width. Default: `var(--ki-size-surface-xl)`.
 - `--ki-lightbox-stage-bg`: Image stage surface. Default: `var(--ki-surface-s2)`.
 - `--ki-lightbox-stage-radius`: Image stage corner. Default: `var(--ki-radius-component-md)`.

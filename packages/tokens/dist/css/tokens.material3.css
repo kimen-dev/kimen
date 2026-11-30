@@ -381,6 +381,9 @@
   --ki-badge-info-bg:var(--ki-surface-info-base-em);
   --ki-badge-warning-bg:var(--ki-surface-warning-base-em);
   --ki-badge-xs-radius:var(--ki-radius-round);
+  --ki-board-column-bg:var(--ki-card-filled-bg);
+  --ki-board-column-fg:var(--ki-card-filled-fg);
+  --ki-board-column-padding:var(--ki-space-md);
   --ki-breadcrumb-separator:var(--ki-outline-strong);
   --ki-breadcrumb-hover-bg:var(--ki-surface-s3);
   --ki-breadcrumb-menu-bg:var(--ki-surface-s2);
@@ -461,6 +464,8 @@
   --ki-button-ghost-selected-bg:var(--ki-surface-primary-high-em);
   --ki-button-border-width:0.0625rem;
   --ki-button-outline-hover-bg:var(--ki-surface-s2);
+  --ki-calendar-radius:var(--ki-radius-component-md);
+  --ki-calendar-series-2:var(--ki-text-primary-high-em);
   --ki-card-bg:var(--ki-surface-s1);
   --ki-card-border-color:var(--ki-outline-none);
   --ki-card-border-width:var(--ki-space-zero);

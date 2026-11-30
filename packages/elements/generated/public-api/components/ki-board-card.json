@@ -99,6 +99,38 @@
         "required": false,
         "type": null
       },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Icon size at size xs (14px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-xs-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -163,10 +195,10 @@
         "required": false,
         "type": null
       },
-      "--ki-layout-spacing-sm": {
+      "--ki-layout-spacing-md": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The sm spacing step for a stack or grid gap.",
+        "description": "The md spacing step for a stack or grid gap.",
         "replacement": null,
         "required": false,
         "type": null
@@ -199,14 +231,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Scale of a held action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-surface-hover-overlay": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic color for surface hover overlay.",
         "replacement": null,
         "required": false,
         "type": null
