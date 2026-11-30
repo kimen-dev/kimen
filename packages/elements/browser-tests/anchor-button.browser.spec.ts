@@ -121,6 +121,13 @@ async function mount(
   return { native, nativeLabel, reference, referenceLabel, control };
 }
 
+async function reduceMotion(container: HTMLElement): Promise<void> {
+  // WebKit re-evaluates shadow-root media queries for roots already mounted.
+  const { control } = await mount(container, 'primary');
+  await browserCommands.emulateReducedMotion('reduce');
+  await expect.poll(() => getComputedStyle(control).transitionDuration).toBe('0s');
+}
+
 const paintProperties = [
   'background-color',
   'background-image',
@@ -236,7 +243,7 @@ it.each(contexts)(
   async ({ theme, scheme, contrast }) => {
     const container = region(theme, scheme, contrast);
     try {
-      await browserCommands.emulateReducedMotion('reduce');
+      await reduceMotion(container);
       await parkPointer();
       for (const variant of variants) {
         for (const size of buttonSizes) {
@@ -263,7 +270,7 @@ it('S4 S6 matches a ki-icon and responds to regional button token overrides', as
   container.style.setProperty('--ki-button-md-padding-inline', '20px');
   container.style.setProperty('--ki-button-md-icon-size', '13px');
   try {
-    await browserCommands.emulateReducedMotion('reduce');
+    await reduceMotion(container);
     const pair = await mount(container, 'primary', undefined, undefined, 'ki-icon');
     expect(getComputedStyle(pair.native).backgroundColor).toBe('rgb(10, 120, 60)');
     expect(getComputedStyle(pair.native).borderStartStartRadius).toBe('3px');
@@ -280,7 +287,7 @@ it.each(contexts)(
   async ({ theme, scheme, contrast }) => {
     const container = region(theme, scheme, contrast);
     try {
-      await browserCommands.emulateReducedMotion('reduce');
+      await reduceMotion(container);
       for (const variant of variants) {
         const { native, reference, control } = await mount(container, variant);
         const before = document.createElement('button');
@@ -335,10 +342,11 @@ it('S5 scales to 0.98 when motion is permitted', async () => {
 });
 
 it('S5 S6 matches a native link button in forced colors', async () => {
+  const container = region();
   try {
-    await browserCommands.emulateReducedMotion('reduce');
+    await reduceMotion(container);
     await browserCommands.emulateForcedColors('active');
-    const { native, control } = await mount(region(), 'primary');
+    const { native, control } = await mount(container, 'primary');
     expect(paint(native)).toEqual(paint(control));
     let pressed: string[] = [];
     await whilePressed('#native-cta', () => {
