@@ -6,5 +6,10 @@
     "hoverWitness": false
   },
   "catalog": true,
-  "catalogAction": "ki-card-add"
+  "catalogAction": "ki-card-add",
+  "sizeBudget": {
+    "tokenTagSheet": {
+      "brotli": 51
+    }
+  }
 }

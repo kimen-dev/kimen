@@ -12,5 +12,41 @@
   },
   "budgetGroup": {
     "members": ["ki-lightbox", "ki-lightbox-item"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 12775,
+      "gzip": 3195,
+      "brotli": 1830
+    },
+    "mcpAppsData": {
+      "raw": 308,
+      "gzip": 51,
+      "brotli": 58
+    },
+    "mcpAppsForm": {
+      "raw": 308,
+      "gzip": 48,
+      "brotli": 58
+    },
+    "mcpServer": {
+      "raw": 17919,
+      "gzip": 4023,
+      "brotli": 2683
+    },
+    "genuiHost": {
+      "raw": 1273,
+      "gzip": 184,
+      "brotli": 191
+    },
+    "marginal": {
+      "brotli": 12464
+    },
+    "worstCase": {
+      "brotli": 18769
+    },
+    "tokenTagSheet": {
+      "brotli": 211
+    }
   }
 }

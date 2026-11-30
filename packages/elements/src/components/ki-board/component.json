@@ -12,5 +12,44 @@
   },
   "budgetGroup": {
     "members": ["ki-board", "ki-board-card", "ki-board-column"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 19931,
+      "gzip": 4166,
+      "brotli": 3369
+    },
+    "mcpAppsData": {
+      "raw": 721,
+      "gzip": 108,
+      "brotli": 85
+    },
+    "mcpAppsForm": {
+      "raw": 721,
+      "gzip": 114,
+      "brotli": 113
+    },
+    "mcpServer": {
+      "raw": 28840,
+      "gzip": 6160,
+      "brotli": 4614
+    },
+    "genuiHost": {
+      "raw": 1820,
+      "gzip": 274,
+      "brotli": 251
+    },
+    "tokenStylesheets": {
+      "onmars": 96
+    },
+    "marginal": {
+      "brotli": 15648
+    },
+    "worstCase": {
+      "brotli": 21864
+    },
+    "tokenTagSheet": {
+      "brotli": 771
+    }
   }
 }

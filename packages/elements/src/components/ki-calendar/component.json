@@ -12,5 +12,44 @@
   },
   "budgetGroup": {
     "members": ["ki-calendar", "ki-calendar-event"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 14319,
+      "gzip": 3547,
+      "brotli": 2999
+    },
+    "mcpAppsData": {
+      "raw": 807,
+      "gzip": 96,
+      "brotli": 80
+    },
+    "mcpAppsForm": {
+      "raw": 807,
+      "gzip": 97,
+      "brotli": 63
+    },
+    "mcpServer": {
+      "raw": 20438,
+      "gzip": 4625,
+      "brotli": 3580
+    },
+    "genuiHost": {
+      "raw": 1295,
+      "gzip": 152,
+      "brotli": 142
+    },
+    "tokenStylesheets": {
+      "onmars": 139
+    },
+    "marginal": {
+      "brotli": 16059
+    },
+    "worstCase": {
+      "brotli": 22343
+    },
+    "tokenTagSheet": {
+      "brotli": 652
+    }
   }
 }
