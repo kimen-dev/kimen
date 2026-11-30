@@ -54,8 +54,8 @@ it.each(['1.0', 'v0.9.1'] as const)(
     expect(bound.diagnostics).toEqual([]);
     expect(bound.ok).toBe(true);
     const table = surface.querySelector('ki-data-table');
-    expect(table?.getAttribute('columns')).toBe(JSON.stringify(columns));
-    expect(table?.getAttribute('rows')).toBe(JSON.stringify(rows));
+    expect(JSON.parse(table?.getAttribute('columns') ?? 'null')).toEqual(columns);
+    expect(JSON.parse(table?.getAttribute('rows') ?? 'null')).toEqual(rows);
     expect(table?.getAttribute('page-size')).toBe('2');
     table?.dispatchEvent(new CustomEvent('ki-row-activate', { detail: { key: 'billing' } }));
     expect(onAction).toHaveBeenCalledTimes(1);
