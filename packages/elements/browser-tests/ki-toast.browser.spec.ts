@@ -804,6 +804,22 @@ describe('ki-toast theming', () => {
     }
   });
 
+  it('uses the forced button color for the dismiss glyph', async (test) => {
+    const toast = await mountToast({ duration: 0 });
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
+      if ((await browserCommands.emulateForcedColors('active')) === false) {
+        test.skip('this engine cannot emulate forced colors');
+      }
+      const dismissPath = part(toast, 'dismiss').querySelector('path');
+      if (dismissPath === null) throw new Error('Expected a dismiss glyph');
+      expect(getComputedStyle(dismissPath).fill).toBe(getComputedStyle(dismissButton(toast)).color);
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+      await browserCommands.emulateReducedMotion(null);
+    }
+  });
+
   it('S43 gives the dismiss button and the action touch-sized targets under touch density', async () => {
     const section = document.createElement('section');
     section.setAttribute('data-ki-density', 'touch');

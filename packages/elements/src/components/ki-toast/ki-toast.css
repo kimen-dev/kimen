@@ -151,4 +151,8 @@
   [part="icon"] {
     color: CanvasText;
   }
+
+  [part="dismiss"] svg {
+    color: inherit;
+  }
 }
