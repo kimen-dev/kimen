@@ -19,7 +19,7 @@ interface Point {
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
 const viewport = () => page.getByRole('region', { name: 'Urgent tickets' });
-const step = (name: string) => page.getByRole('group', { name: new RegExp(name) });
+const step = (name: string) => page.getByRole('group', { name });
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const edges = [{ from: 'ticket', to: 'classify', label: 'Urgent', state: 'active' }] as const;
 const nodes = [
