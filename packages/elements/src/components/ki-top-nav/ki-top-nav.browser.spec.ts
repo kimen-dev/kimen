@@ -856,6 +856,15 @@ function textBounds(element: Element): DOMRect {
   return range.getBoundingClientRect();
 }
 
+// A text range can report fractional glyph advances beyond layout precision in WebKit.
+function contentInlineEnd(element: Element): number {
+  const box = element.getBoundingClientRect();
+  const style = getComputedStyle(element);
+  return (
+    box.right - Number.parseFloat(style.paddingRight) - Number.parseFloat(style.borderRightWidth)
+  );
+}
+
 function inlineGeometry(host: HTMLElement) {
   const bar = part(host, 'bar').getBoundingClientRect();
   return [...host.children].map((child) => {
@@ -940,7 +949,7 @@ it.each([
       if (wrapped) await expectLinksBelowActions(host);
       const trailingSpace = () =>
         part(host, 'navigation').getBoundingClientRect().right -
-        (wrapped ? textBounds(last.element()) : last.element().getBoundingClientRect()).right;
+        (wrapped ? contentInlineEnd(last.element()) : last.element().getBoundingClientRect().right);
       expect(trailingSpace()).toBeGreaterThan(0);
 
       host.style.setProperty('--ki-top-nav-links-justify', 'flex-end');
