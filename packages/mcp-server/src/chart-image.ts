@@ -5,6 +5,7 @@ import { gridLegend } from '../../elements/src/components/ki-chart/chart-grid.js
 import { channelFormatter } from '../../elements/src/components/ki-chart/chart-format.js';
 import { donutParts } from '../../elements/src/components/ki-chart/chart-donut.js';
 import {
+  drawBarList,
   drawPlot,
   plotContext,
   plotHeight,
@@ -18,13 +19,13 @@ import type {
   ChartField,
   ChartOrientation,
   ChartType,
-  ChartStatus,
+  ChartStatuses,
   MeasureChannel,
 } from '../../elements/src/components/ki-chart/chart-types.js';
 import { chartPalette } from './generated/chart-palette.js';
 
 const STYLE =
-  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch{display:none}';
+  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch{display:none}.cell{stroke:#4d4d4d}.cell-pattern{stroke:#4d4d4d;stroke-width:2}.cell-step,.cell-status{fill:#4d4d4d;stroke:white;stroke-width:2;stroke-linejoin:round;paint-order:stroke fill;font-size:12px;font-weight:600}';
 
 const xmlEntities: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -77,7 +78,7 @@ function chartImage(props: ChartProps): string | undefined {
   const options: PlotOptions = {
     type,
     color,
-    statuses: read(props['statuses']) as readonly ChartStatus[] | undefined,
+    statuses: read(props['statuses']) as ChartStatuses | undefined,
     summary: read(props['summary']) as ChartField | undefined,
     noDataLabel: String(props['no-data-label'] ?? 'No data'),
     orientation: props['orientation'] as ChartOrientation | undefined,
@@ -91,11 +92,15 @@ function chartImage(props: ChartProps): string | undefined {
   const model = preparePlotData(data.rows, options, x, y, new Map(), other);
   if (!model || (!model.grid?.cells.length && !model.bands.some((band) => band.values.length)))
     return undefined;
-  const height = plotHeight(type, options.orientation, model.bands.length, model.grid);
-  const context = plotContext(model, 640, height, false, x, y, 'en');
+  const baseHeight = plotHeight(type, options.orientation, model.bands.length, model.grid);
+  const context = plotContext(model, 640, baseHeight, false, x, y, 'en');
   const donut = type === 'donut' ? donutParts(model.bands, other, x, y) : undefined;
-  const plot = drawPlot(context, options, x, y, -1, donut, model.grid, 'en');
+  const plot =
+    type === 'bar-list'
+      ? drawBarList(context, options.highlight, missing)
+      : drawPlot(context, options, x, y, -1, donut, model.grid, 'en');
   if (!plot) return undefined;
+  const height = plot.height ?? baseHeight;
 
   const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 0 });
   const legend = model.grid
@@ -106,15 +111,16 @@ function chartImage(props: ChartProps): string | undefined {
         color && 'type' in color ? channelFormatter(color, 'en') : String,
         props['low-label'] as string | undefined,
         props['high-label'] as string | undefined,
-      ).map(({ label, color: ink }) => ({ ink, text: label }))
+      ).map(({ label, color: ink, mark }) => ({ ink, text: label, mark }))
     : donut
       ? donut.parts.map(({ category, value, share, slot, label }) => ({
           ink: chartColor(slot),
+          mark: undefined,
           text: `${label ?? context.xText(category)} · ${value === undefined ? missing : context.yText(value)} · ${percent.format(share)}`,
         }))
       : model.series
           .filter(({ label }) => label !== '')
-          .map(({ slot, label }) => ({ ink: chartColor(slot), text: label }));
+          .map(({ slot, label }) => ({ ink: chartColor(slot), text: label, mark: undefined }));
   const width = plot.width ?? context.width;
   const image = svg(
     'svg',
@@ -130,12 +136,13 @@ function chartImage(props: ChartProps): string | undefined {
     svg('rect', { width: '100%', height: '100%', fill: 'white' }),
     svg('text', { x: 12, y: 22, 'font-weight': 600 }, String(props['heading'])),
     svg('g', { transform: 'translate(0 32)' }, plot.grid, plot.marks),
-    legend.map(({ ink, text }, index) => {
+    legend.map(({ ink, text, mark }, index) => {
       const row = height + 42 + (index + 0.5) * 22;
       return svg(
         'g',
         {},
         svg('circle', { cx: 16, cy: row - 4, r: 4, fill: ink }),
+        mark && svg('text', { x: 16, y: row, class: 'cell-status', 'text-anchor': 'middle' }, mark),
         svg('text', { x: 28, y: row, class: 'tick' }, text),
       );
     }),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { channelFormatter } from './chart-format';
 import { gridIndex, prepareGrid, sequentialStep } from './chart-grid';
 import { prepareBarList, rankedRows } from './chart-bar-list';
 
@@ -27,6 +28,14 @@ describe('chart matrices and rankings', () => {
       color,
     );
     expect(grid.cells.map((cell) => cell.datum?.value)).toEqual([2, undefined, undefined, 9]);
+  });
+
+  it('preserves small exact readings and honors explicit precision', () => {
+    const format = channelFormatter(color, 'en');
+    expect([0.0001, 0.0004].map((value) => format(value))).toEqual(['0.0001', '0.0004']);
+    expect(channelFormatter({ ...color, format: { maximumFractionDigits: 2 } }, 'en')(0.0004)).toBe(
+      '0',
+    );
   });
 
   it('moves vertically within the column and stops at horizontal edges in RTL', () => {

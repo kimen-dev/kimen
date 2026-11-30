@@ -32,7 +32,7 @@ import type {
   ChartOrientation,
   ChartSourceResolver,
   ChartSpec,
-  ChartStatus,
+  ChartStatuses,
   ChartType,
   ChartValue,
   MeasureChannel,
@@ -138,10 +138,10 @@ export class KiChart {
    */
   @Prop({ attribute: null }) hrefField?: ChartField;
 
-  /** Tracker status keys, visible labels and semantic tones.
+  /** Record of tracker statuses keyed by data value, each with a label and tone.
    * @catalogStructured chart-statuses
    */
-  @Prop({ attribute: null }) statuses?: readonly ChartStatus[];
+  @Prop({ attribute: null }) statuses?: ChartStatuses;
 
   /** Tracker field containing a short summary for each row.
    * @catalogStructured chart-field
@@ -227,6 +227,7 @@ export class KiChart {
   }>;
 
   @State() private width = 0;
+  @State() private minTargetSize = 24;
   @State() private keyboardIndex = -1;
   @State() private pointerIndex = -1;
   @State() private announced = '';
@@ -239,6 +240,8 @@ export class KiChart {
   private svg: SVGSVGElement | undefined;
   private observer?: ResizeObserver;
   private observed: HTMLDivElement | undefined;
+  private targetProbe: HTMLSpanElement | undefined;
+  private observedTarget: HTMLSpanElement | undefined;
   private tooltip: HTMLDivElement | undefined;
   private tooltipAnchor: HTMLElement | undefined;
   private tooltipPoint: Point | undefined;
@@ -248,14 +251,19 @@ export class KiChart {
   }
 
   componentDidRender() {
-    if (this.plot !== this.observed) {
+    if (this.plot !== this.observed || this.targetProbe !== this.observedTarget) {
       this.observer?.disconnect();
       this.observed = this.plot;
+      this.observedTarget = this.targetProbe;
       if (this.plot) {
-        this.observer = new ResizeObserver(([entry]) => {
-          if (entry) this.width = Math.floor(entry.contentRect.width);
+        this.observer = new ResizeObserver((entries) => {
+          for (const { target, contentRect } of entries) {
+            if (target === this.observed) this.width = Math.floor(contentRect.width);
+            else this.minTargetSize = Math.max(24, Math.ceil(contentRect.width));
+          }
         });
         this.observer.observe(this.plot);
+        if (this.observedTarget) this.observer.observe(this.observedTarget);
       }
     }
     this.positionTooltip();
@@ -290,6 +298,7 @@ export class KiChart {
 
   connectedCallback() {
     if (this.observed) this.observer?.observe(this.observed);
+    if (this.observedTarget) this.observer?.observe(this.observedTarget);
   }
 
   disconnectedCallback() {
@@ -368,6 +377,7 @@ export class KiChart {
     const { type, model, x, y, color, noDataLabel } = this;
     const grid = model?.grid;
     const tracker = type === 'tracker';
+    const summaryField = tracker ? this.summary?.field : undefined;
     const list = type === 'bar-list';
     const ranked = list && model ? rankedRows(model) : undefined;
     const rtl = this.host.matches(':dir(rtl)');
@@ -388,14 +398,20 @@ export class KiChart {
     const valueText = (value: number | undefined) => (value === undefined ? missing : yText(value));
     const activeIndex = this.pointerIndex >= 0 ? this.pointerIndex : this.keyboardIndex;
     const width = Math.max(1, this.width);
-    const height = plotHeight(type, this.orientation, model?.bands.length ?? 0, grid);
+    const height = plotHeight(
+      type,
+      this.orientation,
+      model?.bands.length ?? 0,
+      grid,
+      this.minTargetSize,
+    );
     const context =
       model && this.width && x && y && !list
         ? plotContext(model, width, height, rtl, x, y, locale)
         : undefined;
     const plot =
       context && x && y
-        ? drawPlot(context, this, x, y, activeIndex, donut, grid, locale)
+        ? drawPlot(context, this, x, y, activeIndex, donut, grid, locale, this.minTargetSize)
         : undefined;
     const plotWidth = plot?.width ?? width;
     const targets = ranked
@@ -425,6 +441,7 @@ export class KiChart {
           y?.title ?? y?.field,
           x?.title ?? x?.field,
           color && 'title' in color ? (color.title ?? color.field) : color?.field,
+          ...(summaryField ? [summaryField] : []),
         ]
       : [
           ...(this.label && type === 'scatter' ? [this.label.field] : []),
@@ -449,6 +466,7 @@ export class KiChart {
             yText(cell.row),
             xText(cell.column),
             gridText(cell, tracker, noDataLabel, measure),
+            ...(summaryField ? [grid.summaries.get(cell.row) ?? missing] : []),
           ])
         : donut
           ? donut.table.map((part) => [
@@ -480,8 +498,11 @@ export class KiChart {
             ])
       : undefined;
     const Heading = `h${String([2, 3, 4, 5, 6].includes(this.headingLevel) ? this.headingLevel : 3)}`;
-    const details = ({ values, summary, text }: PlotTarget) => {
-      if (text !== undefined) return [{ label: undefined, text, slot: undefined }];
+    const details = ({ values, summary, text, rowSummary }: PlotTarget) => {
+      if (text !== undefined)
+        return [text, rowSummary]
+          .filter((entry): entry is string => entry !== undefined)
+          .map((entry) => ({ label: undefined, text: entry, slot: undefined }));
       if (summary) {
         return [
           {
@@ -533,7 +554,14 @@ export class KiChart {
       );
     };
     const keydown = (event: KeyboardEvent) => {
-      if (!targets.length || event.target !== this.plot) return;
+      if (!targets.length) return;
+      if (event.target !== this.plot) {
+        if (list && active && event.key === 'Escape' && (event.target as Element).matches('a')) {
+          event.stopPropagation();
+          this.clear();
+        }
+        return;
+      }
       const keyboardTarget = targets[this.keyboardIndex];
       if (event.key === 'Enter' && keyboardTarget) {
         event.preventDefault();
@@ -580,7 +608,7 @@ export class KiChart {
               aria-label={this.legendLabel}
               class={{ 'matrix-legend': true, scale: !tracker }}
             >
-              {matrixLegend.map(({ label, color: ink, tone }, index) => {
+              {matrixLegend.map(({ label, color: ink, tone, mark }, index) => {
                 const icon = tone && statusIcons[tone];
                 return (
                   <li key={index} aria-hidden={label ? undefined : 'true'}>
@@ -589,6 +617,12 @@ export class KiChart {
                     ) : (
                       <span class="swatch" style={{ '--_series': ink }} aria-hidden="true" />
                     )}
+                    <span
+                      class={{ 'legend-mark': true, 'empty-mark': mark === '/' }}
+                      aria-hidden="true"
+                    >
+                      {mark}
+                    </span>
                     {label && <span>{label}</span>}
                   </li>
                 );
@@ -643,6 +677,22 @@ export class KiChart {
               }
             }}
           >
+            {grid && (
+              <span
+                class="target-probe"
+                aria-hidden="true"
+                ref={(element) => {
+                  this.targetProbe = element;
+                }}
+              />
+            )}
+            {tracker && grid && grid.summaries.size > 0 && (
+              <ul class="sr">
+                {[...grid.summaries].map(([row, summary], index) => (
+                  <li key={index}>{`${yText(row)}: ${summary}`}</li>
+                ))}
+              </ul>
+            )}
             {ranked?.length ? (
               // Safari drops list semantics when list-style is none.
               // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Preserve VoiceOver list navigation.
@@ -691,6 +741,7 @@ export class KiChart {
             ) : hasMarks ? (
               <div
                 class={{ scroller: true, overflowing: plotWidth > width }}
+                tabIndex={-1}
                 ref={(element) => {
                   this.scroller = element;
                 }}

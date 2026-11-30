@@ -100,6 +100,13 @@ header {
   box-shadow: var(--ki-focus-primary);
 }
 
+.target-probe {
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: var(--ki-density-target-min);
+  visibility: hidden;
+}
+
 .scroller.overflowing {
   overflow-inline: auto;
   overscroll-behavior-inline: contain;
@@ -429,7 +436,39 @@ th {
   margin-inline-start: var(--ki-chart-label-gap);
 }
 
+.cell {
+  stroke: var(--ki-text-med-em);
+  stroke-width: var(--ki-chart-border-width);
+}
+
+.cell-pattern {
+  fill: none;
+  stroke: var(--ki-chart-fg);
+  stroke-width: var(--ki-chart-line-width);
+}
+
+.cell-status,
+.cell-step {
+  fill: var(--ki-chart-fg);
+  stroke: var(--ki-chart-bg);
+  stroke-width: var(--ki-chart-line-width);
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-size: var(--ki-typography-size-caption-1);
+  font-weight: var(--ki-typography-weight-body-medium);
+}
+
+.legend-mark {
+  color: var(--ki-chart-fg);
+}
+
+.cell-step,
+.scale .legend-mark:not(.empty-mark) {
+  display: none;
+}
+
 .cell.point-active {
+  stroke: var(--ki-focus-ring-color);
   stroke-width: var(--ki-chart-line-width);
 }
 
@@ -480,8 +519,14 @@ th {
   text-decoration: underline;
 }
 
-.ranked-row a:hover {
-  text-decoration-thickness: var(--ki-link-underline-thickness-hover);
+.highlighted a {
+  color: var(--ki-chart-fg);
+}
+
+@media (hover: hover) {
+  .ranked-row a:hover {
+    text-decoration-thickness: var(--ki-link-underline-thickness-hover);
+  }
 }
 
 .ranked-row a:focus-visible,
@@ -496,14 +541,27 @@ th {
   font-variant-numeric: tabular-nums;
 }
 
+@media print, (forced-colors: active) {
+  .cell-step,
+  .scale .legend-mark:not(.empty-mark) {
+    display: inline;
+  }
+}
+
 @media (forced-colors: active) {
   .cell,
-  .ranked-fill {
+  .cell-pattern {
     stroke: CanvasText;
   }
 
   .cell {
     fill: Canvas;
+  }
+
+  .cell-status,
+  .cell-step {
+    fill: CanvasText;
+    stroke: Canvas;
   }
 
   .cell.point-active {

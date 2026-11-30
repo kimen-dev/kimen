@@ -65,17 +65,18 @@ export type ChartOrientation = (typeof chartOrientations)[number];
 export type ChartSourceResolver = (source: string) => readonly ChartDatum[] | undefined;
 
 export interface ChartStatus {
-  key: string;
   label: string;
   tone: (typeof measurementTones)[number] | 'none';
 }
+
+export type ChartStatuses = Readonly<Record<string, ChartStatus>>;
 
 interface ChartProfiles {
   'chart-data': ChartData;
   'chart-category': CategoryChannel;
   'chart-position': PositionChannel;
   'chart-period': CategoryChannel | DateChannel;
-  'chart-statuses': readonly ChartStatus[];
+  'chart-statuses': ChartStatuses;
   'chart-measure': MeasureChannel;
   'chart-scale-measure': ScaleMeasureChannel;
   'chart-field': ChartField;

@@ -1,8 +1,10 @@
 // @spec:244-ki-meter
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { contrast, over, parseColor, surfaceOf } from '../../../browser-tests/modes';
 import { defineCustomElement } from '../../../dist/components/ki-meter.js';
 
 const styles = document.createElement('style');
@@ -23,7 +25,7 @@ function part(meter: HTMLKiMeterElement, name: string) {
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   fixture.lang = 'en-US';
   document.body.append(fixture);
@@ -31,6 +33,8 @@ beforeAll(() => {
 
 afterEach(() => {
   fixture.replaceChildren();
+  fixture.removeAttribute('data-ki-theme');
+  fixture.removeAttribute('data-ki-color-scheme');
 });
 afterAll(() => {
   fixture.remove();
@@ -56,8 +60,15 @@ it('S2 draws the bullet bands and a separate target', async () => {
     bands: '450,600',
   });
   await expect.element(page.getByText('Target: 450 ms')).toBeVisible();
-  expect(meter.shadowRoot?.querySelectorAll('[part="band"]')).toHaveLength(3);
+  const bands = [...(meter.shadowRoot?.querySelectorAll('[part="band"]') ?? [])];
   const track = part(meter, 'track').getBoundingClientRect();
+  const colors = bands.map((band) => parseColor(getComputedStyle(band).backgroundColor));
+  expect(colors).toHaveLength(3);
+  expect(colors.every(({ a }) => a > 0)).toBe(true);
+  expect(new Set(colors.map((color) => JSON.stringify(color))).size).toBe(3);
+  expect(
+    bands.map((band) => Math.round((band.getBoundingClientRect().width / track.width) * 800)),
+  ).toEqual([450, 150, 200]);
   const target = part(meter, 'target').getBoundingClientRect();
   expect((target.left + target.width / 2 - track.left) / track.width).toBeCloseTo(450 / 800, 2);
 });
@@ -66,10 +77,15 @@ it('S3 puts the reading inside a half ring and places the target on its arc', as
   const meter = mount({ label: 'Score', variant: 'gauge', unit: '', value: 88, target: 85 });
   await expect.element(page.getByText('88', { exact: true })).toBeVisible();
   expect(part(meter, 'indicator').getAttribute('stroke-dasharray')).toMatch(/^88 100$/u);
-  const target = part(meter, 'target').getBoundingClientRect();
-  expect(target.width).toBeGreaterThan(0);
+  const target = part(meter, 'target');
+  const midpoint = (name: 'x' | 'y') =>
+    (Number(target.getAttribute(name + '1')) + Number(target.getAttribute(name + '2'))) / 2;
+  const x = midpoint('x') - 68;
+  const y = 68 - midpoint('y');
+  expect(Math.hypot(x, y)).toBeCloseTo(54);
+  expect(Math.atan2(y, -x) / Math.PI).toBeCloseTo(0.85);
   expect(part(meter, 'value').getBoundingClientRect().bottom).toBeLessThanOrEqual(
-    part(meter, 'track').getBoundingClientRect().bottom + target.height,
+    part(meter, 'track').getBoundingClientRect().bottom + target.getBoundingClientRect().height,
   );
 });
 
@@ -121,4 +137,95 @@ it('S6 stays outside the keyboard tab order', async () => {
   before.focus();
   await userEvent.tab();
   expect(document.activeElement).toBe(after);
+});
+
+it('preserves a small measurement in print and in the meter reading', async () => {
+  mount({ value: 0.0004, unit: 's' });
+  await expect.element(page.getByText('0.0004 s')).toBeVisible();
+  await expect.element(page.getByRole('meter')).toHaveAttribute('aria-valuetext', '0.0004 s');
+});
+
+it.each([
+  ['onmars', 'light'],
+  ['onmars', 'dark'],
+  ['material3', 'light'],
+  ['material3', 'dark'],
+])(
+  'keeps the track and reference visible on filled and empty paint in %s %s',
+  async (theme, scheme) => {
+    fixture.setAttribute('data-ki-theme', theme);
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    fixture.style.backgroundColor = 'var(--ki-surface-base)';
+    const empty = mount({ value: 0 });
+    const bullet = mount({
+      label: 'Bullet',
+      variant: 'bullet',
+      value: 70,
+      target: 60,
+      bands: '25,75',
+    });
+    const gauge = mount({ label: 'Gauge', variant: 'gauge', value: 70, target: 60 });
+    await expect.element(page.getByRole('meter', { name: 'Gauge' })).toBeVisible();
+    const pagePaint = surfaceOf(fixture);
+    const ratio = (color: string, adjacent = pagePaint) =>
+      contrast(over(parseColor(color), adjacent), adjacent);
+    expect(ratio(getComputedStyle(part(empty, 'track')).outlineColor)).toBeGreaterThanOrEqual(3);
+    const gaugeEdge = gauge.shadowRoot?.querySelector('.track-edge');
+    const gaugeHalo = gauge.shadowRoot?.querySelector('.target-halo');
+    if (!gaugeEdge || !gaugeHalo) throw new Error('Missing gauge boundary or target halo');
+    expect(ratio(getComputedStyle(gaugeEdge).stroke)).toBeGreaterThanOrEqual(3);
+
+    const bulletTarget = getComputedStyle(part(bullet, 'target'));
+    const gaugeInk = getComputedStyle(part(gauge, 'target')).stroke;
+    const gaugeHaloInk = getComputedStyle(gaugeHalo).stroke;
+    expect(
+      ratio(bulletTarget.backgroundColor, parseColor(bulletTarget.outlineColor)),
+    ).toBeGreaterThanOrEqual(3);
+    expect(ratio(gaugeInk, parseColor(gaugeHaloInk))).toBeGreaterThanOrEqual(3);
+    const [bulletFill, bulletEmpty, gaugeFill, gaugeEmpty] = [
+      getComputedStyle(part(bullet, 'indicator')).backgroundColor,
+      getComputedStyle(part(bullet, 'band')).backgroundColor,
+      getComputedStyle(part(gauge, 'indicator')).stroke,
+      getComputedStyle(part(gauge, 'track')).stroke,
+    ].map((color) => over(parseColor(color), pagePaint));
+    expect(
+      Math.max(
+        ratio(bulletTarget.backgroundColor, bulletFill),
+        ratio(bulletTarget.outlineColor, bulletFill),
+      ),
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      Math.max(
+        ratio(bulletTarget.backgroundColor, bulletEmpty),
+        ratio(bulletTarget.outlineColor, bulletEmpty),
+      ),
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      Math.max(ratio(gaugeInk, gaugeFill), ratio(gaugeHaloInk, gaugeFill)),
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      Math.max(ratio(gaugeInk, gaugeEmpty), ratio(gaugeHaloInk, gaugeEmpty)),
+    ).toBeGreaterThanOrEqual(3);
+  },
+);
+
+it('paints the bullet reference with system colors distinct from the filled bar', async () => {
+  const meter = mount({ variant: 'bullet', target: 40 });
+  await expect.element(page.getByRole('meter')).toBeVisible();
+  const media = commands as unknown as {
+    emulateForcedColors(mode: 'active' | null): Promise<void>;
+  };
+  try {
+    await media.emulateForcedColors('active');
+    if (!matchMedia('(forced-colors: active)').matches) return;
+    const indicator = getComputedStyle(part(meter, 'indicator'));
+    const target = getComputedStyle(part(meter, 'target'));
+    const witness = document.createElement('span');
+    witness.style.cssText = 'background: CanvasText; forced-color-adjust: none';
+    fixture.append(witness);
+    expect(target.backgroundColor).toBe(getComputedStyle(witness).backgroundColor);
+    expect(target.backgroundColor).not.toBe(indicator.backgroundColor);
+  } finally {
+    await media.emulateForcedColors(null);
+  }
 });

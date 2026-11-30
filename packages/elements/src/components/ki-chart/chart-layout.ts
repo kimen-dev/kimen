@@ -5,6 +5,7 @@ export interface PlotTarget {
   point: Point;
   title: string;
   text?: string;
+  rowSummary?: string | undefined;
   values: Datum[];
   summary?: { value: number | undefined; share: number };
   box?: readonly [number, number, number, number];

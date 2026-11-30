@@ -293,7 +293,7 @@ export const catalogGuidance: CatalogGuidance = {
       "share-label": "Donut share column label. Defaults to Share.",
       "size": "Scatter field for dot area. Omit for fixed-size dots.",
       "stacked": "Stack bar segments within a category. Defaults to false.",
-      "statuses": "Tracker status keys, visible labels and semantic tones.",
+      "statuses": "Record of tracker statuses keyed by data value, each with a label and tone.",
       "summary": "Tracker field containing a short summary for each row.",
       "total-label": "Combined stack value label. Defaults to Total.",
       "type": "Plot form.",

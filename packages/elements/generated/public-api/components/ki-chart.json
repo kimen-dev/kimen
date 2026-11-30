@@ -627,6 +627,14 @@
         "required": false,
         "type": null
       },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-text-tooltip-inverse": {
         "default": null,
         "deprecatedSince": null,
@@ -1030,10 +1038,10 @@
       "statuses": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Tracker status keys, visible labels and semantic tones.",
+        "description": "Record of tracker statuses keyed by data value, each with a label and tone.",
         "replacement": null,
         "required": false,
-        "type": "readonly ChartStatus[] | undefined"
+        "type": "ChartStatuses | undefined"
       },
       "summary": {
         "default": null,

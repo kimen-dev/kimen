@@ -14,7 +14,7 @@ import { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartStatus, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
+import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -94,7 +94,7 @@ export { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartStatus, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
+export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -884,10 +884,10 @@ export namespace Components {
          */
         "stacked": boolean;
         /**
-          * Tracker status keys, visible labels and semantic tones.
+          * Record of tracker statuses keyed by data value, each with a label and tone.
           * @catalogStructured chart-statuses
          */
-        "statuses"?: readonly ChartStatus[];
+        "statuses"?: ChartStatuses;
         /**
           * Tracker field containing a short summary for each row.
           * @catalogStructured chart-field
@@ -8535,10 +8535,10 @@ declare namespace LocalJSX {
          */
         "stacked"?: boolean;
         /**
-          * Tracker status keys, visible labels and semantic tones.
+          * Record of tracker statuses keyed by data value, each with a label and tone.
           * @catalogStructured chart-statuses
          */
-        "statuses"?: readonly ChartStatus[];
+        "statuses"?: ChartStatuses;
         /**
           * Tracker field containing a short summary for each row.
           * @catalogStructured chart-field

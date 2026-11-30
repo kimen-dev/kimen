@@ -4,6 +4,7 @@ import '../../../icons/info.js';
 import '../../../icons/triangle-alert.js';
 
 import { Component, Element, Prop, h } from '@stencil/core';
+import { formatExactNumber } from '../../utils/format-exact-number';
 import { formatLocale } from '../../utils/format-locale';
 import {
   gaugeTarget,
@@ -96,9 +97,9 @@ export class KiMeter {
       : thresholdStatus({ min, max, value, ratio }, this.thresholds ?? []);
     const tone = threshold?.tone;
     const icon = tone && Object.hasOwn(icons, tone) ? icons[tone] : icons.primary;
-    const format = new Intl.NumberFormat(formatLocale(this.host), { maximumFractionDigits: 3 });
+    const format = formatExactNumber(formatLocale(this.host));
     const text = (amount: number) =>
-      [format.format(amount), this.unit].filter(Boolean).join(this.unit === '%' ? '' : ' ');
+      [format(amount), this.unit].filter(Boolean).join(this.unit === '%' ? '' : ' ');
     const valueText = text(value);
     const targetText = target ? `${this.targetLabel}: ${text(target.value)}` : undefined;
     const edges =
@@ -120,6 +121,7 @@ export class KiMeter {
         {variant === 'gauge' ? (
           <div class="dial">
             <svg viewBox="0 0 136 78" aria-hidden="true">
+              <path class="track-edge" d={gaugeArc} />
               <path part="track" d={gaugeArc} pathLength="100" />
               {ratio > 0 && (
                 <path
@@ -129,7 +131,12 @@ export class KiMeter {
                   stroke-dasharray={`${String(ratio * 100)} 100`}
                 />
               )}
-              {target && <line part="target" {...gaugeTarget(target.ratio)} />}
+              {target && (
+                <g>
+                  <line class="target-halo" {...gaugeTarget(target.ratio)} />
+                  <line part="target" {...gaugeTarget(target.ratio)} />
+                </g>
+              )}
             </svg>
             <span part="value">{valueText}</span>
           </div>

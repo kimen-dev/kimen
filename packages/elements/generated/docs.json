@@ -9007,9 +9007,34 @@
         }
       ],
       "usage": {
-        "examples": "# Chart examples\n\nUse a bar to compare categories, a line for change over time, an area for one\nseries whose volume matters, scatter to relate two measures and a donut for\nparts of one total. Give the chart a heading and state the finding in the\ndescription.\n\n```html\n<ki-chart id=\"runs\" type=\"bar\" heading=\"Agent runs per day\"\n  description=\"Thursday had the most runs.\" highlight=\"Thu\"></ki-chart>\n<script type=\"module\">\n  const chart = document.querySelector('#runs');\n  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };\n  chart.x = { field: 'day', type: 'ordinal' };\n  chart.y = { field: 'runs', type: 'quantitative' };\n  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));\n</script>\n```\n\nWith a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and\nassign `chart.resolveSource = (name) => datasets.get(name)`. The callback\nreturns rows synchronously. Replace the callback or the data to refresh.\n\nFor groups, provide `color: { field: 'team' }`. Use `stacked` for totals and\n`orientation=\"horizontal\"` for long category labels. Set `y.aggregate` to\n`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In\nscatter, an aggregate on quantitative x combines x values for the same y\nand series. Supply `y.zero = false` for a tighter line or scatter scale.\n\nScatter expects two quantitative channels. It supports a `size` field for\ndot area and a `label` field for the item name. Use up to three series.\nDonut expects a category and a positive measure. Values beyond five parts\nare combined with the localized Other category. Set `center-label` to\ncaption the computed total. The legend shows each slice's value and share.\n\nUse the document language to localize numbers and dates. Channels accept a\nclosed subset of the options from `ki-format-number` and `ki-format-date`.\nUse `title` in a channel to set its visible label. Read exact values with\nView data. Arrow keys, Home and End inspect the plot, Escape dismisses the\ntooltip, and Enter activates the current datum. When a band spans several\nseries, activation returns its first series and inspection shows every value\nin the band.\n\nGold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value\nis available in the table.\n\nStrict tool schemas use JSON text for inline rows. Named sources and channel\nobjects retain their declared fields. Normalize null option placeholders\nbefore validating a strict emission.\n"
+        "examples": "# Chart examples\n\nUse a bar to compare categories, a line for change over time, an area for one\nseries whose volume matters, scatter to relate two measures and a donut for\nparts of one total. Give the chart a heading and state the finding in the\ndescription.\n\n```html\n<ki-chart id=\"runs\" type=\"bar\" heading=\"Agent runs per day\"\n  description=\"Thursday had the most runs.\" highlight=\"Thu\"></ki-chart>\n<script type=\"module\">\n  const chart = document.querySelector('#runs');\n  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };\n  chart.x = { field: 'day', type: 'ordinal' };\n  chart.y = { field: 'runs', type: 'quantitative' };\n  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));\n</script>\n```\n\nWith a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and\nassign `chart.resolveSource = (name) => datasets.get(name)`. The callback\nreturns rows synchronously. Replace the callback or the data to refresh.\n\nFor groups, provide `color: { field: 'team' }`. Use `stacked` for totals and\n`orientation=\"horizontal\"` for long category labels. Set `y.aggregate` to\n`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In\nscatter, an aggregate on quantitative x combines x values for the same y\nand series. Supply `y.zero = false` for a tighter line or scatter scale.\n\nScatter expects two quantitative channels. It supports a `size` field for\ndot area and a `label` field for the item name. Use up to three series.\nDonut expects a category and a positive measure. Values beyond five parts\nare combined with the localized Other category. Set `center-label` to\ncaption the computed total. The legend shows each slice's value and share.\n\nUse the document language to localize numbers and dates. Channels accept a\nclosed subset of the options from `ki-format-number` and `ki-format-date`.\nUse `title` in a channel to set its visible label. Read exact values with\nView data. Arrow keys, Home and End inspect the plot, Escape dismisses the\ntooltip, and Enter activates the current datum. When a band spans several\nseries, activation returns its first series and inspection shows every value\nin the band.\n\nGold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value\nis available in the table.\n\nStrict tool schemas use JSON text for inline rows. Named sources and channel\nobjects retain their declared fields. Normalize null option placeholders\nbefore validating a strict emission.\n\nFor a heatmap, use a categorical row channel and a quantitative color\nchannel. Include zero as a measured value and omit data for empty cells.\n\n```js\nObject.assign(chart, {\n  type: 'heatmap',\n  x: { field: 'day', type: 'ordinal' },\n  y: { field: 'team', type: 'nominal' },\n  color: { field: 'runs', type: 'quantitative' },\n  data: { rows: [\n    { day: 'Wed', team: 'API', runs: 0 },\n    { day: 'Thu', team: 'API', runs: 12 },\n    { day: 'Thu', team: 'Search', runs: 8 },\n  ] },\n});\n```\n\nFor a tracker, use the same row and column channels with\n`color: { field: 'state' }`. Declare `statuses`, for example\n`{ up: { label: 'Operational', tone: 'success' } }`. A row can\nalso carry a short summary selected by the `summary` field.\n\nFor a bar list, use a category in `x` and a quantity in `y`. Add\n`hrefField: { field: 'url' }` to turn destinations in the dataset into\nlinks. In catalog specs use `'href-field'`. The host's URL policy\napplies to each destination.\n"
       },
       "props": [
+        {
+          "name": "allowedUrlOrigins",
+          "type": "readonly string[] | undefined",
+          "complexType": {
+            "original": "readonly string[]",
+            "resolved": "readonly string[] | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "readonly string[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
         {
           "name": "centerLabel",
           "type": "string | undefined",
@@ -9067,31 +9092,40 @@
         },
         {
           "name": "color",
-          "type": "ChartField | undefined",
+          "type": "ChartField | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } | undefined",
           "complexType": {
-            "original": "ChartField",
-            "resolved": "ChartField | undefined",
+            "original": "ChartField | MeasureChannel",
+            "resolved": "ChartField | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } | undefined",
             "references": {
               "ChartField": {
                 "location": "import",
                 "path": "./chart-types",
                 "id": "src/components/ki-chart/chart-types.ts::ChartField",
                 "referenceLocation": "ChartField"
+              },
+              "MeasureChannel": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::MeasureChannel",
+                "referenceLocation": "MeasureChannel"
               }
             }
           },
           "mutable": false,
           "reflectToAttr": false,
-          "docs": "Field that identifies the series. Omit for a single series.",
+          "docs": "Series or tracker status field, or quantitative heatmap measure.",
           "docsTags": [
             {
               "name": "catalogStructured",
-              "text": "chart-field"
+              "text": "chart-color"
             }
           ],
           "values": [
             {
               "type": "ChartField"
+            },
+            {
+              "type": "ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; }"
             },
             {
               "type": "undefined"
@@ -9138,6 +9172,35 @@
             }
           ],
           "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "denseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "dense-label",
+          "reflectToAttr": false,
+          "docs": "Message for a matrix too large to plot.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'This chart has too many cells to plot. Open View data to read the values.'"
+            }
+          ],
+          "default": "'This chart has too many cells to plot. Open View data to read the values.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
           "required": false,
           "getter": false,
           "setter": false
@@ -9284,6 +9347,32 @@
           "setter": false
         },
         {
+          "name": "highLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "high-label",
+          "reflectToAttr": false,
+          "docs": "Heatmap scale caption at the highest value. Defaults to the formatted maximum.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "highlight",
           "type": "string | undefined",
           "complexType": {
@@ -9294,11 +9383,48 @@
           "mutable": false,
           "attr": "highlight",
           "reflectToAttr": false,
-          "docs": "Bar category to emphasize in a single series.",
+          "docs": "Bar or bar-list category to emphasize in a single series.",
           "docsTags": [],
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "hrefField",
+          "type": "ChartField | undefined",
+          "complexType": {
+            "original": "ChartField",
+            "resolved": "ChartField | undefined",
+            "references": {
+              "ChartField": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartField",
+                "referenceLocation": "ChartField"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Bar-list field containing optional HTTP(S) or relative destinations.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-field"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField"
             },
             {
               "type": "undefined"
@@ -9405,6 +9531,32 @@
           "setter": false
         },
         {
+          "name": "lowLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "low-label",
+          "reflectToAttr": false,
+          "docs": "Heatmap scale caption at the lowest value. Defaults to the formatted minimum.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "missingValueLabel",
           "type": "string",
           "complexType": {
@@ -9423,6 +9575,35 @@
             }
           ],
           "default": "'—'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "noDataLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "no-data-label",
+          "reflectToAttr": false,
+          "docs": "Words for an unreported matrix coordinate. Defaults to No data.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No data'"
+            }
+          ],
+          "default": "'No data'",
           "values": [
             {
               "type": "string"
@@ -9634,6 +9815,80 @@
           "setter": false
         },
         {
+          "name": "statuses",
+          "type": "ChartStatuses | undefined",
+          "complexType": {
+            "original": "ChartStatuses",
+            "resolved": "ChartStatuses | undefined",
+            "references": {
+              "ChartStatuses": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartStatuses",
+                "referenceLocation": "ChartStatuses"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Record of tracker statuses keyed by data value, each with a label and tone.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-statuses"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartStatuses"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "summary",
+          "type": "ChartField | undefined",
+          "complexType": {
+            "original": "ChartField",
+            "resolved": "ChartField | undefined",
+            "references": {
+              "ChartField": {
+                "location": "import",
+                "path": "./chart-types",
+                "id": "src/components/ki-chart/chart-types.ts::ChartField",
+                "referenceLocation": "ChartField"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Tracker field containing a short summary for each row.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "chart-field"
+            }
+          ],
+          "values": [
+            {
+              "type": "ChartField"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "totalLabel",
           "type": "string",
           "complexType": {
@@ -9664,10 +9919,10 @@
         },
         {
           "name": "type",
-          "type": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\"",
+          "type": "\"area\" | \"bar\" | \"bar-list\" | \"donut\" | \"heatmap\" | \"line\" | \"scatter\" | \"tracker\"",
           "complexType": {
             "original": "ChartType",
-            "resolved": "\"area\" | \"bar\" | \"donut\" | \"line\" | \"scatter\"",
+            "resolved": "\"area\" | \"bar\" | \"bar-list\" | \"donut\" | \"heatmap\" | \"line\" | \"scatter\" | \"tracker\"",
             "references": {
               "ChartType": {
                 "location": "import",
@@ -9696,7 +9951,15 @@
               "type": "string"
             },
             {
+              "value": "bar-list",
+              "type": "string"
+            },
+            {
               "value": "donut",
+              "type": "string"
+            },
+            {
+              "value": "heatmap",
               "type": "string"
             },
             {
@@ -9705,6 +9968,10 @@
             },
             {
               "value": "scatter",
+              "type": "string"
+            },
+            {
+              "value": "tracker",
               "type": "string"
             }
           ],
@@ -9805,11 +10072,11 @@
           },
           "mutable": false,
           "reflectToAttr": false,
-          "docs": "Measure channel. Use the same unit across every series.",
+          "docs": "Measure channel, or row category for a heatmap or tracker.",
           "docsTags": [
             {
               "name": "catalogStructured",
-              "text": "chart-scale-measure"
+              "text": "chart-channel"
             }
           ],
           "values": [
@@ -9911,8 +10178,14 @@
       ],
       "states": [],
       "dependents": [],
-      "dependencies": [],
-      "dependencyGraph": {},
+      "dependencies": [
+        "ki-icon"
+      ],
+      "dependencyGraph": {
+        "ki-chart": [
+          "ki-icon"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-button-border-width",
@@ -10002,6 +10275,11 @@
           "material3Default": "var(--ki-radius-round)"
         },
         {
+          "name": "--ki-chart-1",
+          "description": "Rust series.",
+          "default": "var(--ki-color-chart-1)"
+        },
+        {
           "name": "--ki-chart-area-opacity",
           "description": "Area fill opacity.",
           "default": "var(--ki-data-graphic-area-opacity)"
@@ -10067,6 +10345,11 @@
           "default": "var(--ki-data-graphic-stroke)"
         },
         {
+          "name": "--ki-chart-neutral",
+          "description": "Neutral series.",
+          "default": "var(--ki-color-chart-neutral)"
+        },
+        {
           "name": "--ki-chart-padding",
           "description": "Card inset.",
           "default": "var(--ki-space-5xl)"
@@ -10075,6 +10358,16 @@
           "name": "--ki-chart-radius",
           "description": "Chart corner.",
           "default": "var(--ki-radius-component-xl)"
+        },
+        {
+          "name": "--ki-chart-ranked-radius",
+          "description": "Ranked row corner.",
+          "default": "var(--ki-button-sm-radius)"
+        },
+        {
+          "name": "--ki-chart-ranked-row-size",
+          "description": "Ranked row height.",
+          "default": "var(--ki-button-sm-height)"
         },
         {
           "name": "--ki-chart-section-gap",
@@ -10129,6 +10422,16 @@
           "default": "var(--ki-space-xxs)"
         },
         {
+          "name": "--ki-link-fg",
+          "description": "Accent ink for primary links.",
+          "default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-link-underline-thickness-hover",
+          "description": "Underline thickness under a hover-capable pointer.",
+          "default": "var(--ki-typography-underline-thickness-hover)"
+        },
+        {
           "name": "--ki-surface-tooltip-inverse",
           "description": "Opaque background for an inverse tooltip. Pair with ki.text.tooltip-inverse.",
           "default": "light-dark(var(--ki-color-gray-900),var(--ki-color-gray-100))",
@@ -10173,6 +10476,12 @@
           "name": "--ki-table-row-height-compact",
           "description": "Compact data row height.",
           "default": "var(--ki-layout-spacing-12xl)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
         },
         {
           "name": "--ki-text-tooltip-inverse",
@@ -25966,6 +26275,7 @@
         "ki-audio",
         "ki-breadcrumb",
         "ki-carousel",
+        "ki-chart",
         "ki-combobox",
         "ki-conversation",
         "ki-copy-button",
@@ -25981,6 +26291,7 @@
         "ki-list-item",
         "ki-menu",
         "ki-message",
+        "ki-meter",
         "ki-mobile-nav-item",
         "ki-number-input",
         "ki-pagination",
@@ -26015,6 +26326,9 @@
           "ki-icon"
         ],
         "ki-carousel": [
+          "ki-icon"
+        ],
+        "ki-chart": [
           "ki-icon"
         ],
         "ki-combobox": [
@@ -26060,6 +26374,9 @@
           "ki-icon"
         ],
         "ki-message": [
+          "ki-icon"
+        ],
+        "ki-meter": [
           "ki-icon"
         ],
         "ki-mobile-nav-item": [
@@ -34873,6 +35190,649 @@
           "name": "--ki-typography-size-caption-2",
           "description": "semantic dimension for typography size caption 2.",
           "default": "var(--ki-font-size-caption-2)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-meter/ki-meter.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-meter",
+      "docs": "Displays a measured level within known limits.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Show usage, quota, score or a measured level against a target."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For task advancement, use ki-progress. For a value without limits, use ki-stat."
+        },
+        {
+          "name": "part",
+          "text": "label - Visible name of the measurement."
+        },
+        {
+          "name": "part",
+          "text": "value - Formatted measurement with its unit."
+        },
+        {
+          "name": "part",
+          "text": "track - Full range of the measurement."
+        },
+        {
+          "name": "part",
+          "text": "indicator - Filled portion showing the current level."
+        },
+        {
+          "name": "part",
+          "text": "band - A neutral reference interval in bullet form."
+        },
+        {
+          "name": "part",
+          "text": "target - Marker for a reference value."
+        },
+        {
+          "name": "part",
+          "text": "status - State icon and words."
+        }
+      ],
+      "usage": {
+        "examples": "# Meter examples\n\n```html\n<ki-meter label=\"Storage\" value=\"72\" max=\"100\" unit=\"GB\"></ki-meter>\n\n<ki-meter label=\"Response time\" variant=\"bullet\" value=\"380\" max=\"800\"\n  target=\"450\" bands=\"450,600\" unit=\"ms\"></ki-meter>\n\n<ki-meter label=\"Eval score\" variant=\"gauge\" value=\"88\" max=\"100\"\n  target=\"85\" tone=\"success\" status=\"Above target\"></ki-meter>\n```\n\nSet thresholds as a property to update the status with the measurement.\n\n```js\nmeter.thresholds = [\n  { at: 90, tone: 'warning', status: 'Near the monthly limit' },\n  { at: 100, tone: 'danger', status: 'Limit reached' },\n];\n```\n\nThe catalog accepts the same closed threshold records and requires the label\nand value. Use `target-label` to localize the target caption.\n"
+      },
+      "props": [
+        {
+          "name": "bands",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "bands",
+          "reflectToAttr": false,
+          "docs": "Up to two distinct interior bullet band edges, separated by commas.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Visible and accessible name of the measurement.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "max",
+          "reflectToAttr": false,
+          "docs": "Upper bound. Defaults to 100. An invalid range falls back to 0–100.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "100"
+            }
+          ],
+          "default": "100",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "min",
+          "reflectToAttr": false,
+          "docs": "Lower bound. Defaults to zero.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "0"
+            }
+          ],
+          "default": "0",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "status",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "status",
+          "reflectToAttr": false,
+          "docs": "Explicit state words. Overrides a computed threshold and displays with an icon.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "target",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "target",
+          "reflectToAttr": false,
+          "docs": "Reference value for a bullet or gauge, clamped to the range.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "targetLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "target-label",
+          "reflectToAttr": false,
+          "docs": "Caption for a bullet or gauge target. Defaults to Target.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Target'"
+            }
+          ],
+          "default": "'Target'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly MeterThreshold[] | undefined",
+          "complexType": {
+            "original": "readonly MeterThreshold[]",
+            "resolved": "readonly MeterThreshold[] | undefined",
+            "references": {
+              "MeterThreshold": {
+                "location": "import",
+                "path": "./ki-meter.math",
+                "id": "src/components/ki-meter/ki-meter.math.ts::MeterThreshold",
+                "referenceLocation": "MeterThreshold"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Inclusive lower thresholds with a tone and visible status words.",
+          "docsTags": [
+            {
+              "name": "catalogStructured",
+              "text": "meter-thresholds"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly MeterThreshold[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "tone",
+          "type": "\"danger\" | \"primary\" | \"success\" | \"warning\"",
+          "complexType": {
+            "original": "KiMeterTone",
+            "resolved": "\"danger\" | \"primary\" | \"success\" | \"warning\"",
+            "references": {
+              "KiMeterTone": {
+                "location": "local",
+                "path": "src/components/ki-meter/ki-meter.tsx",
+                "id": "src/components/ki-meter/ki-meter.tsx::KiMeterTone"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "tone",
+          "reflectToAttr": false,
+          "docs": "State tone for explicit status words. Defaults to primary.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'primary'"
+            }
+          ],
+          "default": "'primary'",
+          "values": [
+            {
+              "value": "danger",
+              "type": "string"
+            },
+            {
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "value": "warning",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "unit",
+          "reflectToAttr": false,
+          "docs": "Unit printed beside the current level and target.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "value",
+          "reflectToAttr": false,
+          "docs": "Current measurement, clamped to the range.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "0"
+            }
+          ],
+          "default": "0",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "variant",
+          "type": "\"bar\" | \"bullet\" | \"gauge\"",
+          "complexType": {
+            "original": "KiMeterVariant",
+            "resolved": "\"bar\" | \"bullet\" | \"gauge\"",
+            "references": {
+              "KiMeterVariant": {
+                "location": "local",
+                "path": "src/components/ki-meter/ki-meter.tsx",
+                "id": "src/components/ki-meter/ki-meter.tsx::KiMeterVariant"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "variant",
+          "reflectToAttr": false,
+          "docs": "Presentation of the measurement. Defaults to bar.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'bar'"
+            }
+          ],
+          "default": "'bar'",
+          "values": [
+            {
+              "value": "bar",
+              "type": "string"
+            },
+            {
+              "value": "bullet",
+              "type": "string"
+            },
+            {
+              "value": "gauge",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "band",
+          "docs": "A neutral reference interval in bullet form."
+        },
+        {
+          "name": "indicator",
+          "docs": "Filled portion showing the current level."
+        },
+        {
+          "name": "label",
+          "docs": "Visible name of the measurement."
+        },
+        {
+          "name": "status",
+          "docs": "State icon and words."
+        },
+        {
+          "name": "target",
+          "docs": "Marker for a reference value."
+        },
+        {
+          "name": "track",
+          "docs": "Full range of the measurement."
+        },
+        {
+          "name": "value",
+          "docs": "Formatted measurement with its unit."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-icon"
+      ],
+      "dependencyGraph": {
+        "ki-meter": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-data-graphic-hairline",
+          "description": "Data graphic hairline.",
+          "default": "var(--ki-chart-metric-hairline)"
+        },
+        {
+          "name": "--ki-meter-bullet-radius",
+          "description": "Bullet corners.",
+          "default": "var(--ki-radius-component-xxs)"
+        },
+        {
+          "name": "--ki-meter-bullet-size",
+          "description": "Bullet track thickness.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-meter-danger-color",
+          "description": "Danger fill.",
+          "default": "var(--ki-text-danger-high-em)"
+        },
+        {
+          "name": "--ki-meter-gauge-size",
+          "description": "Gauge width unit.",
+          "default": "var(--ki-space-12xl)"
+        },
+        {
+          "name": "--ki-meter-indicator-color",
+          "description": "Meter fill.",
+          "default": "var(--ki-chart-1)"
+        },
+        {
+          "name": "--ki-meter-label-gap",
+          "description": "Meter row gap.",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-meter-marker-inset",
+          "description": "Bullet marker inset.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-meter-reading-gap",
+          "description": "Gap between label and reading.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-meter-status-gap",
+          "description": "Status icon gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-meter-success-color",
+          "description": "Success fill.",
+          "default": "var(--ki-text-success-high-em)"
+        },
+        {
+          "name": "--ki-meter-target-color",
+          "description": "Reference marker.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-meter-target-width",
+          "description": "Reference marker width.",
+          "default": "var(--ki-data-graphic-stroke)"
+        },
+        {
+          "name": "--ki-meter-track-color",
+          "description": "Meter track.",
+          "default": "var(--ki-progress-track-color)"
+        },
+        {
+          "name": "--ki-meter-track-size",
+          "description": "Bar thickness.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-meter-warning-color",
+          "description": "Warning fill.",
+          "default": "var(--ki-text-warning-high-em)"
+        },
+        {
+          "name": "--ki-progress-linear-radius",
+          "description": "dimension used by the progress component for linear radius.",
+          "default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-surface-s0",
+          "description": "semantic color for surface s0.",
+          "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
+          "material3Default": "light-dark(#fef7ff,#141218)"
+        },
+        {
+          "name": "--ki-surface-s2",
+          "description": "semantic color for surface s2.",
+          "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
+          "material3Default": "light-dark(#f3edf7,#211f26)"
+        },
+        {
+          "name": "--ki-surface-s3",
+          "description": "semantic color for surface s3.",
+          "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
+          "material3Default": "light-dark(#ece6f0,#2b2930)"
+        },
+        {
+          "name": "--ki-surface-s4",
+          "description": "semantic color for surface s4.",
+          "default": "light-dark(var(--ki-color-gray-300),var(--ki-color-dark-600))",
+          "material3Default": "light-dark(#e6e0e9,#36343b)"
+        },
+        {
+          "name": "--ki-text-danger-high-em",
+          "description": "semantic color for text danger high em.",
+          "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
+          "material3Default": "light-dark(#8c1d18,#f2b8b5)"
+        },
+        {
+          "name": "--ki-text-high-em",
+          "description": "semantic color for text high em.",
+          "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+          "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-text-success-high-em",
+          "description": "semantic color for text success high em.",
+          "default": "light-dark(var(--ki-color-success-700),var(--ki-color-success-300))"
+        },
+        {
+          "name": "--ki-text-warning-high-em",
+          "description": "Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
+          "default": "light-dark(var(--ki-color-warning-800),var(--ki-color-warning-300))"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-size-heading-1",
+          "description": "semantic dimension for typography size heading 1.",
+          "default": "var(--ki-font-size-heading-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
         }
       ]
     },
@@ -61013,6 +61973,21 @@
       "docstring": "",
       "path": "src/components/ki-message/ki-message.tsx"
     },
+    "src/components/ki-meter/ki-meter.tsx::KiMeterVariant": {
+      "declaration": "export type KiMeterVariant = 'bar' | 'bullet' | 'gauge';",
+      "docstring": "",
+      "path": "src/components/ki-meter/ki-meter.tsx"
+    },
+    "src/components/ki-meter/ki-meter.tsx::KiMeterTone": {
+      "declaration": "export type KiMeterTone = 'primary' | 'success' | 'warning' | 'danger';",
+      "docstring": "",
+      "path": "src/components/ki-meter/ki-meter.tsx"
+    },
+    "src/components/ki-meter/ki-meter.math.ts::MeterThreshold": {
+      "declaration": "export interface MeterThreshold {\n  at: number;\n  tone: StateTone;\n  status: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-meter/ki-meter.math.ts"
+    },
     "src/components/ki-mobile-nav/ki-mobile-nav.tsx::KiMobileNavVariant": {
       "declaration": "export type KiMobileNavVariant = 'fixed' | 'floating';",
       "docstring": "",
@@ -61269,7 +62244,7 @@
       "path": "src/components/ki-tooltip/ki-tooltip.position.ts"
     },
     "src/components/ki-chart/chart-types.ts::ChartType": {
-      "declaration": "\"area\" | \"line\" | \"bar\" | \"scatter\" | \"donut\"",
+      "declaration": "\"area\" | \"line\" | \"bar\" | \"scatter\" | \"donut\" | \"heatmap\" | \"bar-list\" | \"tracker\"",
       "docstring": "",
       "path": "src/components/ki-chart/chart-types.ts"
     },
@@ -61285,6 +62260,16 @@
     },
     "src/components/ki-chart/chart-types.ts::ChartField": {
       "declaration": "export interface ChartField {\n  field: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::MeasureChannel": {
+      "declaration": "export type MeasureChannel = NumberChannel & { aggregate?: ChartAggregate };",
+      "docstring": "",
+      "path": "src/components/ki-chart/chart-types.ts"
+    },
+    "src/components/ki-chart/chart-types.ts::ChartStatuses": {
+      "declaration": "export interface ChartStatuses {\n  readonly [key: string]: ChartStatus;\n}",
       "docstring": "",
       "path": "src/components/ki-chart/chart-types.ts"
     },

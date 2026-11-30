@@ -96,12 +96,12 @@ it('renders the new charts in a plain MCP host with their values and colors', as
           x,
           y,
           color: { field: 'state' },
-          statuses: [
-            { key: 'up', tone: 'success', label: 'Operational' },
-            { key: 'down', tone: 'danger', label: 'Outage' },
-          ],
+          statuses: {
+            up: { tone: 'success', label: 'Operational' },
+            down: { tone: 'success', label: 'Outage' },
+          },
         },
-        />Outage<\/text>/u,
+        /class="cell-status"[^>]*>1<\/text>[\s\S]*class="cell-status"[^>]*>2<\/text>[\s\S]*>Outage<\/text>/u,
       ],
     ] as const) {
       const result = await server.client.callTool({
@@ -121,6 +121,60 @@ it('renders the new charts in a plain MCP host with their values and colors', as
       const image = blocks.find(({ type }) => type === 'image');
       expect(Buffer.from(image?.data ?? '', 'base64').toString()).toMatch(witness);
     }
+  } finally {
+    await server.close();
+  }
+});
+
+it('S17 wraps a long ranked label in its own column and pushes down the next row', async () => {
+  const server = await connect();
+  const first = 'Search across the documentation and examples';
+  const rest = 'for all the tools available to agents in the workspace';
+  try {
+    const result = await server.client.callTool({
+      name: 'kimen_render_spec',
+      arguments: {
+        spec: {
+          version: 1,
+          root: {
+            component: 'ki-chart',
+            props: {
+              type: 'bar-list',
+              heading: 'Activity',
+              description: 'Search led.',
+              data: {
+                rows: [
+                  { tool: 'Support', runs: 9320 },
+                  { tool: first + ' ' + rest, runs: 12840 },
+                ],
+              },
+              x: { field: 'tool', type: 'nominal' },
+              y: { field: 'runs', type: 'quantitative' },
+            },
+          },
+        },
+      },
+    });
+    expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+    const blocks = result.content as { type: string; data?: string }[];
+    const svg = Buffer.from(
+      blocks.find(({ type }) => type === 'image')?.data ?? '',
+      'base64',
+    ).toString();
+    const lines = [...svg.matchAll(/<text x="(8|632)" y="(\d+)"[^>]*>([^<]+)<\/text>/gu)];
+    const labels = lines.filter(([, x]) => x === '8');
+    const values = lines.filter(([, x]) => x === '632');
+    expect(labels.slice(0, -1).length).toBeGreaterThan(1);
+    expect(
+      labels
+        .slice(0, -1)
+        .map((line) => line[3])
+        .join(' '),
+    ).toBe(first + ' ' + rest);
+    expect(labels.at(-1)?.[3]).toBe('Support');
+    expect(values.map((line) => line[3])).toEqual(['12,840', '9,320']);
+    expect(Number(labels.at(-1)?.[2])).toBeGreaterThan(Number(labels.at(-2)?.[2]));
+    expect(Number(values[1]?.[2])).toBe(Number(labels.at(-1)?.[2]));
   } finally {
     await server.close();
   }

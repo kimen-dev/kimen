@@ -81,7 +81,7 @@ Object.assign(chart, {
 
 For a tracker, use the same row and column channels with
 `color: { field: 'state' }`. Declare `statuses`, for example
-`[{ key: 'up', label: 'Operational', tone: 'success' }]`. A row can
+`{ up: { label: 'Operational', tone: 'success' } }`. A row can
 also carry a short summary selected by the `summary` field.
 
 For a bar list, use a category in `x` and a quantity in `y`. Add
@@ -206,6 +206,7 @@ None.
 - `--ki-table-header-bg`: Column header surface, including when sticky. Default: `var(--ki-surface-s1)`.
 - `--ki-table-header-fg`: Column header ink. Default: `var(--ki-text-supporting)`.
 - `--ki-table-row-height-compact`: Compact data row height. Default: `var(--ki-layout-spacing-12xl)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
 - `--ki-text-tooltip-inverse`: Content ink on the inverse tooltip surface. Default: onmars `light-dark(var(--ki-color-gray-50),var(--ki-color-gray-950))`, material3 `var(--ki-color-gray-50)`.
 - `--ki-tooltip-font-size`: Font size (13px). Default: onmars `var(--ki-typography-size-caption-2)`, material3 `var(--ki-font-size-caption-2)`.
 - `--ki-tooltip-line-height`: Line height (20px). Default: onmars `var(--ki-font-line-height-para)`, material3 `var(--ki-font-line-height-caption-2)`.

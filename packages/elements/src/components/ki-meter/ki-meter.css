@@ -15,6 +15,8 @@
 
   --_meter-fill: var(--ki-meter-indicator-color);
   --_meter-status: var(--ki-text-med-em);
+  --_meter-edge: var(--ki-text-med-em);
+  --_meter-halo: var(--ki-surface-s0);
 }
 
 [data-tone="success"] {
@@ -58,6 +60,7 @@ div[part="track"] {
   block-size: var(--ki-meter-track-size);
   border-radius: var(--ki-progress-linear-radius);
   background: var(--ki-meter-track-color);
+  outline: var(--ki-data-graphic-hairline) solid var(--_meter-edge);
 }
 
 div[part="track"] > span {
@@ -109,6 +112,7 @@ div[part="track"] > [part="target"] {
   margin-inline-start: calc(-0.5 * var(--ki-meter-target-width));
   border-radius: var(--ki-progress-linear-radius);
   background: var(--ki-meter-target-color);
+  outline: var(--ki-data-graphic-hairline) solid var(--_meter-halo);
 }
 
 .gauge {
@@ -140,10 +144,16 @@ div[part="track"] > [part="target"] {
   line-height: 1;
 }
 
+.track-edge,
 path[part="track"],
 path[part="indicator"] {
   stroke-linecap: round;
   stroke-width: calc(3 * var(--ki-meter-track-size) / 2);
+}
+
+.track-edge {
+  stroke: var(--_meter-edge);
+  stroke-width: calc(3 * var(--ki-meter-track-size) / 2 + 2 * var(--ki-data-graphic-hairline));
 }
 
 path[part="track"] {
@@ -152,6 +162,11 @@ path[part="track"] {
 
 path[part="indicator"] {
   stroke: var(--_meter-fill);
+}
+
+.target-halo {
+  stroke: var(--_meter-halo);
+  stroke-width: calc(var(--ki-meter-target-width) + 2 * var(--ki-data-graphic-hairline));
 }
 
 line[part="target"] {
@@ -178,17 +193,29 @@ line[part="target"] {
 }
 
 @media (forced-colors: active) {
-  div[part="track"] {
-    outline: thin solid CanvasText;
+  [role="meter"] {
+    --_meter-edge: CanvasText;
+    --_meter-halo: Canvas;
   }
 
-  span[part="indicator"],
-  span[part="target"] {
+  span[part="indicator"] {
     forced-color-adjust: none;
     background: Highlight;
   }
 
-  path[part="track"],
+  div[part="track"] > [part="target"] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .dial svg {
+    forced-color-adjust: none;
+  }
+
+  path[part="track"] {
+    stroke: Canvas;
+  }
+
   line[part="target"] {
     stroke: CanvasText;
   }
@@ -198,6 +225,6 @@ line[part="target"] {
   }
 
   [part="band"] + [part="band"] {
-    border-inline-start: thin solid CanvasText;
+    border-inline-start: var(--ki-data-graphic-hairline) solid CanvasText;
   }
 }

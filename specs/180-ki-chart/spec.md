@@ -12,7 +12,7 @@
 
 - Heatmap uses categorical or temporal `x` columns, categorical `y` rows, and quantitative `color`. Repeated observations sum by default. The sequential scale spans observed values, including zero and negative values. Unreported coordinates use the empty color. `low-label`, `high-label` and `no-data-label` localize the scale.
 - Bar-list uses categorical `x` and quantitative `y`. Values rank descending, ties keep source order, and missing values follow measured values. Negative bars extend from zero in the opposite direction. Optional `href-field` names a data field for row links. A grouped row links only if all its observations agree on the destination. Enter follows a linked row and selects an unlinked value. Data-driven destinations become native anchors when the chart renders.
-- Tracker uses the same matrix of flat `data` rows as heatmap, including named sources. `color` names the status key field. `statuses` is a list of key, label and tone records using `success`, `warning`, `danger` or `none`. A `summary` field can supply the first nonblank summary per row. The last observation wins for repeated service-period pairs. Unknown and absent keys display the localized no-data label. Selection reports the status key as series and its zero-based period position as the numeric value.
+- Tracker uses the same matrix of flat `data` rows as heatmap, including named sources. `color` names the status key field. `statuses` is a record keyed by status, with a label and a tone using `success`, `warning`, `danger` or `none`. A `summary` field can supply the first nonblank summary per row, read during cell inspection and shown in View data even for dense matrices. The last observation wins for repeated service-period pairs. Unknown and absent keys display the localized no-data label. Selection reports the status key as series and its zero-based period position as the numeric value.
 - Both matrices maintain the current column when moving up or down. Dates sort chronologically and categories keep first appearance. Their tables show row, column and value, including missing cells. When a matrix exceeds 4,096 cells, View data lists the reported coordinates and the chart displays the localized table fallback.
 
 ## Derived from
@@ -23,7 +23,7 @@
 - The native data disclosure uses the `ki-button` quaternary xs tokens. The native table derives from compact `ki-table` styling.
 
 
-- Matrix cells derive from `ki-progress` and `ki-status`. The heatmap uses the sequential chart ramp and surface s2 for empty cells. The tracker legend uses status icons and words. Matrix axes use the chart caption styling.
+- Matrix cells derive from `ki-progress` and `ki-status`. The heatmap uses the sequential chart ramp, contrast-tested cell boundaries and patterned empty cells. The tracker pairs numbered cells with the same numbers, status icons and words in the legend. In forced colors heatmaps show numbered scale steps. Matrix axes use the chart caption styling.
 - Ranked rows derive from `ki-list-item`, fills from `ki-progress` and links from `ki-link`. Labels wrap and values stay visible. All three forms use the chart tooltip and View data disclosure.
 
 ## Gherkin Scenarios
@@ -154,7 +154,7 @@ Feature: Read and select chart values
 
   # S21
   Scenario: Guard the new plot channels and vocabulary
-    Given a chart specification using a tracker tone or channel outside its contract
+    Given a chart specification using a tracker tone, channel or setting outside its plot contract
     When the guarded renderer validates the specification
     Then it refuses the incompatible settings
 

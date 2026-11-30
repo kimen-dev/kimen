@@ -1,10 +1,7 @@
 import { absoluteHttpOrigin, offendingScheme } from '../../utils/url-scheme';
 import { prepareData, type Datum, type PreparedChartData } from './chart-data';
 import { chartValue } from './chart-format';
-import type { PlotContext } from './chart-layout';
 import { extent, linear } from './chart-math';
-import type { ChartPlot } from './chart-plot';
-import { svg } from './chart-svg';
 import type { ChartChannel, ChartDatum, ChartField, ChartValue } from './chart-types';
 
 export function prepareBarList(
@@ -64,37 +61,4 @@ export function rankedRows(model: PreparedChartData): RankedRow[] {
       href: model.links?.get(category),
     };
   });
-}
-
-export function drawBarList(
-  context: PlotContext,
-  highlight: string | undefined,
-  missing: string,
-): ChartPlot {
-  const marks = rankedRows({ bands: context.bands, series: context.series }).map(
-    ({ category, values, start, size }, index) => {
-      const y = index * 36;
-      const value = values[0]?.value;
-      return svg(
-        'g',
-        {},
-        svg('rect', {
-          x: (context.width * start) / 100,
-          y,
-          width: (context.width * size) / 100,
-          height: 32,
-          rx: 8,
-          fill: String(category) === highlight ? 'var(--ki-chart-1)' : 'var(--ki-chart-neutral)',
-          opacity: 0.24,
-        }),
-        svg('text', { x: 8, y: y + 21, class: 'direct' }, context.xText(category)),
-        svg(
-          'text',
-          { x: context.width - 8, y: y + 21, class: 'direct', 'text-anchor': 'end' },
-          value === undefined ? missing : context.yText(value),
-        ),
-      );
-    },
-  );
-  return { marks, targets: [] };
 }

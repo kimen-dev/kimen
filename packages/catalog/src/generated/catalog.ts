@@ -888,7 +888,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly statuses: {
           readonly type: "string";
           readonly structured: "chart-statuses";
-          readonly description: "Tracker status keys, visible labels and semantic tones.";
+          readonly description: "Record of tracker statuses keyed by data value, each with a label and tone.";
         };
         readonly summary: {
           readonly type: "string";

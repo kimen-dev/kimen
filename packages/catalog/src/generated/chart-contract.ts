@@ -33,7 +33,12 @@ export const chartContracts = {
       y: 'chart-category',
       color: 'chart-measure',
     },
-    optional: { 'low-label': 'string', 'high-label': 'string', 'no-data-label': 'string' },
+    optional: {
+      'low-label': 'string',
+      'high-label': 'string',
+      'no-data-label': 'string',
+      'dense-label': 'string',
+    },
   },
   'bar-list': {
     required: { data: 'chart-data', x: 'chart-category', y: 'chart-measure' },
@@ -47,7 +52,7 @@ export const chartContracts = {
       color: 'chart-field',
       statuses: 'chart-statuses',
     },
-    optional: { summary: 'chart-field', 'no-data-label': 'string' },
+    optional: { summary: 'chart-field', 'no-data-label': 'string', 'dense-label': 'string' },
   },
 } as const;
 

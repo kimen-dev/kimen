@@ -1,4 +1,4 @@
-import type { ChartChannel, ChartDatum, ChartStatus, ChartType } from './chart-types';
+import type { ChartChannel, ChartDatum, ChartStatuses, ChartType } from './chart-types';
 
 const comparisons = [
   { period: 'Mon', team: 'Platform', value: 1250 },
@@ -32,10 +32,14 @@ type ChartExample = Partial<
     | 'label'
     | 'centerLabel'
     | 'hrefField'
-    | 'statuses'
     | 'summary'
   >
-> & { x: ChartChannel; y: ChartChannel; data: { rows: readonly ChartDatum[] } };
+> & {
+  statuses?: ChartStatuses;
+  x: ChartChannel;
+  y: ChartChannel;
+  data: { rows: readonly ChartDatum[] };
+};
 
 export const chartExamples: Record<ChartExampleName, ChartExample> = {
   single: { x, y, data: { rows: comparisons.slice(0, 4) }, highlight: 'Thu' },
@@ -81,11 +85,11 @@ export const chartExamples: Record<ChartExampleName, ChartExample> = {
     y: { field: 'team', type: 'nominal' },
     color: { field: 'state' },
     summary: { field: 'summary' },
-    statuses: [
-      { key: 'ok', label: 'Operational', tone: 'success' },
-      { key: 'slow', label: 'Degraded', tone: 'warning' },
-      { key: 'down', label: 'Outage', tone: 'danger' },
-    ] satisfies ChartStatus[],
+    statuses: {
+      ok: { label: 'Operational', tone: 'success' },
+      slow: { label: 'Degraded', tone: 'warning' },
+      down: { label: 'Outage', tone: 'danger' },
+    },
     data: {
       rows: [
         { period: 'Mon', team: 'API', state: 'ok', summary: '99.98%' },

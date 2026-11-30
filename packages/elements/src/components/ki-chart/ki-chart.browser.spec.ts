@@ -501,29 +501,35 @@ it('distinguishes forced-color series at a crossing and in the legend', async ()
 it('S15 shows numeric scale endpoints and distinguishes an empty cell from zero', async () => {
   const chart = mount('heatmap');
   await count(chart, 'rect.cell').toBe(12);
-  await expect
-    .element(page.elementLocator(chart).getByText('2,104', { exact: true }))
-    .toBeVisible();
-  const cells = part(chart, 'plot').querySelectorAll('rect.cell');
-  const zero = [...cells].at(8);
-  const empty = [...cells].at(9);
-  if (!zero || !empty) throw new Error('Missing heatmap cells');
-  expect(getComputedStyle(zero).fill).not.toBe(getComputedStyle(empty).fill);
-  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  const legend = page.elementLocator(part(chart, 'legend'));
+  await expect.element(legend.getByText('0', { exact: true })).toBeVisible();
+  await expect.element(legend.getByText('2,104', { exact: true })).toBeVisible();
+  const plot = part(chart, 'plot');
+  expect(plot.querySelectorAll('.cell-empty')).toHaveLength(4);
+  expect(plot.querySelector('.cell-empty path')).not.toBeNull();
+  await openTable(chart);
   expect(tableRows(chart)).toContainEqual(['Support', 'Mon', '0']);
   expect(tableRows(chart)).toContainEqual(['Support', 'Tue', 'No data']);
 });
 
 it('S16 inspects a heatmap in two dimensions through one focus stop', async () => {
+  const before = document.createElement('input');
+  fixture.append(before);
   const chart = mount('heatmap');
+  chart.style.inlineSize = '10rem';
   await count(chart, 'rect.cell').toBe(12);
-  part(chart, 'plot').focus();
+  await count(chart, '.scroller.overflowing').toBe(1);
+  before.focus();
+  await userEvent.tab();
+  expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot'));
   await userEvent.keyboard('{Home}{ArrowRight}{ArrowDown}');
-  expect(chart.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toBe(
-    'Research · Tue: 800',
-  );
+  await announcement(chart).toBe('Research · Tue: 800');
   await userEvent.keyboard('{Escape}');
-  await expect.poll(() => chart.shadowRoot?.querySelector('[part="tooltip"]')).toBeNull();
+  await count(chart, '[part="tooltip"]').toBe(0);
+  await userEvent.tab();
+  await expect
+    .element(page.elementLocator(chart).getByRole('button', { name: 'View data' }))
+    .toHaveFocus();
 });
 
 it('S17 ranks complete labels and printed values at narrow widths', async () => {
@@ -542,19 +548,46 @@ it('S17 ranks complete labels and printed values at narrow widths', async () => 
   await expectAccessible(fixture);
 });
 
-it('S18 activates a native ranked link with Enter from the chart keyboard model', async () => {
-  const chart = mount('bar-list');
-  await count(chart, 'ol li').toBe(3);
-  const destination = page.elementLocator(chart).getByRole('link');
-  await expect.element(destination).toHaveAttribute('href', '#examples');
-  const followed = vi.fn((event: Event) => {
-    event.preventDefault();
-  });
-  destination.element().addEventListener('click', followed, { once: true });
-  part(chart, 'plot').focus();
-  await userEvent.keyboard('{Home}{Enter}');
-  expect(followed).toHaveBeenCalledOnce();
-});
+it.each(['plot', 'link'] as const)(
+  'S18 follows a ranked destination once from the %s Tab stop',
+  async (stop) => {
+    const before = document.createElement('input');
+    fixture.append(before);
+    const chart = mount('bar-list');
+    const target = document.createElement('div');
+    target.id = 'examples';
+    fixture.append(target);
+    await count(chart, 'ol li').toBe(3);
+    const destination = page.elementLocator(chart).getByRole('link');
+    await expect.element(destination).toHaveAttribute('href', '#examples');
+    const followed = vi.fn();
+    const selected = vi.fn();
+    destination.element().addEventListener('click', followed);
+    chart.addEventListener('ki-select', selected);
+    const initialUrl = location.href;
+    try {
+      before.focus();
+      await userEvent.tab();
+      expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot'));
+      if (stop === 'link') {
+        await userEvent.tab();
+        await expect.element(destination).toHaveFocus();
+        await count(chart, '[part="tooltip"]').toBe(1);
+        await userEvent.keyboard('{Escape}');
+        await count(chart, '[part="tooltip"]').toBe(0);
+        await expect.element(destination).toHaveFocus();
+      } else {
+        await userEvent.keyboard('{Home}');
+      }
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => location.hash).toBe('#examples');
+      expect(followed).toHaveBeenCalledOnce();
+      expect(selected).not.toHaveBeenCalled();
+    } finally {
+      history.replaceState(history.state, '', initialUrl);
+    }
+  },
+);
 
 it('S19 presents tracker status words in the legend, popup and table', async () => {
   const chart = mount('tracker');
@@ -567,9 +600,9 @@ it('S19 presents tracker status words in the legend, popup and table', async () 
   await page.elementLocator(plot).hover({
     position: { x: cell.x + cell.width / 2 - x, y: cell.y + cell.height / 2 - y },
   });
-  await expect.poll(() => part(chart, 'tooltip').textContent).toBe('Search · TueOutage');
+  await expect.poll(() => part(chart, 'tooltip').textContent).toBe('Search · TueOutage98.71%');
   await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
-  expect(tableRows(chart)).toContainEqual(['Search', 'Tue', 'Outage']);
+  expect(tableRows(chart)).toContainEqual(['Search', 'Tue', 'Outage', '98.71%']);
   await expectAccessible(fixture);
 });
 
@@ -582,4 +615,152 @@ it('S20 repaints the highest value when the sequential token changes', async () 
   chart.style.setProperty('--ki-chart-seq-6', 'rebeccapurple');
   await expect.poll(() => getComputedStyle(mark).fill).not.toBe(before);
   expect(getComputedStyle(mark).fill).toBe('rgb(102, 51, 153)');
+});
+
+it('retains the row summary in the keyboard reading and dense matrix fallback', async () => {
+  const chart = mount('tracker');
+  await count(chart, 'rect.cell').toBe(8);
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{End}');
+  await announcement(chart).toContain('98.71%');
+
+  chart.data = {
+    rows: Array.from({ length: 65 }, (_, index) => ({
+      period: String(index),
+      team: String(index),
+      state: 'ok',
+      summary: '99.9%',
+    })),
+  };
+  await expect.element(page.elementLocator(chart).getByText(chart.denseLabel)).toBeVisible();
+  await openTable(chart);
+  expect(tableRows(chart)).toContainEqual(['0', '0', 'Operational', '99.9%']);
+});
+
+it('preserves exact heatmap endpoints and readings unless the author rounds them', async () => {
+  const chart = mount('heatmap', {
+    data: {
+      rows: [
+        { period: 'Mon', team: 'API', value: 0.0001 },
+        { period: 'Tue', team: 'API', value: 0.0004 },
+      ],
+    },
+  });
+  await count(chart, 'rect.cell').toBe(2);
+  expect(part(chart, 'legend').textContent).toContain('0.0001');
+  expect(part(chart, 'legend').textContent).toContain('0.0004');
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([
+    ['API', 'Mon', '0.0001'],
+    ['API', 'Tue', '0.0004'],
+  ]);
+  chart.color = { field: 'value', type: 'quantitative', format: { maximumFractionDigits: 2 } };
+  await expect
+    .poll(() => tableRows(chart))
+    .toEqual([
+      ['API', 'Mon', '0'],
+      ['API', 'Tue', '0'],
+    ]);
+});
+
+it('resizes matrix hit areas after touch density changes', async () => {
+  const chart = mount('tracker', {
+    data: {
+      rows: Array.from({ length: 12 }, (_, index) => ({
+        period: String(index),
+        team: 'API',
+        state: 'ok',
+      })),
+    },
+  });
+  chart.style.inlineSize = '18rem';
+  await count(chart, 'rect.cell').toBe(12);
+  fixture.setAttribute('data-ki-density', 'touch');
+  try {
+    const plot = part(chart, 'plot');
+    const cell = plot.querySelector('rect.cell');
+    if (!cell) throw new Error('Missing tracker cell');
+    await expect.poll(() => cell.getBoundingClientRect().width).toBeGreaterThanOrEqual(42);
+    await expect.poll(() => cell.getBoundingClientRect().height).toBeGreaterThanOrEqual(42);
+    const { x, y } = plot.getBoundingClientRect();
+    const box = cell.getBoundingClientRect();
+    await page.elementLocator(plot).hover({ position: { x: box.x + 40 - x, y: box.y + 40 - y } });
+    await expect.poll(() => part(chart, 'tooltip').textContent).toContain('API · 0');
+  } finally {
+    fixture.removeAttribute('data-ki-density');
+  }
+});
+
+it.each([
+  ['onmars', 'light'],
+  ['onmars', 'dark'],
+  ['material3', 'light'],
+  ['material3', 'dark'],
+])(
+  'keeps matrix boundaries and highlighted ranking links readable in %s %s',
+  async (theme, scheme) => {
+    fixture.setAttribute('data-ki-theme', theme);
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    const heat = mount('heatmap');
+    const ranking = mount('bar-list');
+    await count(heat, 'rect.cell').toBe(12);
+    await count(ranking, 'li a').toBe(1);
+    await media.emulateReducedMotion('reduce');
+    try {
+      for (const mode of ['standard', 'more']) {
+        fixture.setAttribute('data-ki-contrast', mode);
+        const chartSurface = getComputedStyle(part(heat, 'card')).backgroundColor;
+        const cells = [...part(heat, 'plot').querySelectorAll('rect.cell')];
+        const minMarkRatio = Math.min(
+          ...cells.map((cell) => {
+            const { fill, stroke } = getComputedStyle(cell);
+            return Math.max(paintRatio(fill, chartSurface), paintRatio(stroke, chartSurface));
+          }),
+        );
+        expect(minMarkRatio).toBeGreaterThanOrEqual(3);
+        const empty = part(heat, 'plot').querySelector('.cell-empty');
+        const pattern = empty?.querySelector('path');
+        const base = empty?.querySelector('rect');
+        if (!pattern || !base) throw new Error('Missing no-data pattern');
+        expect(
+          paintRatio(getComputedStyle(pattern).stroke, getComputedStyle(base).fill),
+        ).toBeGreaterThanOrEqual(3);
+
+        const link = page.elementLocator(ranking).getByRole('link').element();
+        const fill = link.parentElement?.querySelector('.ranked-fill');
+        if (!fill) throw new Error('Missing ranked fill');
+        const surface = parseColor(getComputedStyle(part(ranking, 'card')).backgroundColor);
+        const layer = parseColor(getComputedStyle(fill).backgroundColor);
+        const ink = parseColor(getComputedStyle(link).color);
+        expect(
+          Math.min(contrast(ink, surface), contrast(ink, over(layer, surface))),
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    } finally {
+      fixture.removeAttribute('data-ki-contrast');
+      await media.emulateReducedMotion(null);
+    }
+  },
+);
+
+it('keeps heatmap steps, empty cells and tracker states distinct in forced colors', async () => {
+  const heatmap = mount('heatmap');
+  const tracker = mount('tracker');
+  await count(heatmap, 'rect.cell').toBe(12);
+  await count(tracker, 'rect.cell').toBe(8);
+  try {
+    await media.emulateForcedColors('active');
+    if (!matchMedia('(forced-colors: active)').matches) return;
+    const heat = part(heatmap, 'plot');
+    const steps = [...heat.querySelectorAll('.cell-step')].filter(
+      (mark) => getComputedStyle(mark).display !== 'none',
+    );
+    expect(new Set(steps.map((mark) => mark.textContent)).size).toBeGreaterThan(1);
+    expect(heat.querySelector('.cell-empty path')).not.toBeNull();
+    const statuses = [...part(tracker, 'plot').querySelectorAll('.cell-status')];
+    expect(new Set(statuses.map((mark) => mark.textContent)).size).toBe(3);
+    expect(statuses.every((mark) => getComputedStyle(mark).display !== 'none')).toBe(true);
+  } finally {
+    await media.emulateForcedColors(null);
+  }
 });
