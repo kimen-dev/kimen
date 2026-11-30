@@ -564,16 +564,18 @@ export class KiInput {
 
     const suggestion = this.hasAiLabel ? fieldText(this.aiSuggestionText) : '';
     const messageId = countedFieldDescription(messages, this.countLimit);
-    const description = [messageId, suggestion ? aiSuggestionId : undefined]
-      .filter(Boolean)
-      .join(' ');
+    const description = [messageId, suggestion && aiSuggestionId].filter(Boolean).join(' ');
 
     return (
       <div class="root">
         {/* Review round 1 (Critical-1): the label is a SIBLING of the field so
             slotted adornments never join the control's accessible name
             (research D1 anatomy); for/id keeps click-to-focus. */}
-        <label part="label" htmlFor={this.inputId} class={{ 'visually-hidden': this.labelHidden }}>
+        <label
+          part="label"
+          htmlFor={this.inputId}
+          {...(this.labelHidden && { class: 'visually-hidden' })}
+        >
           {this.label}
           <LabelHint hint={fieldText(this.labelHint)} />
         </label>

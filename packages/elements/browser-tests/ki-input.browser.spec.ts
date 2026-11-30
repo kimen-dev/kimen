@@ -396,6 +396,7 @@ describe('ki-input in a real browser', () => {
       const fieldHeight = requireField(el).getBoundingClientRect().height;
       const totalHeight = el.getBoundingClientRect().height;
       const label = requireLabel(el);
+      expect(label.hasAttribute('class')).toBe(false);
       expect(getComputedStyle(label).clipPath).toBe('none');
 
       el.labelHidden = true;
