@@ -218,10 +218,11 @@ export class KiIconButton {
   @Watch('aria-label')
   @Watch('label')
   protected forwardButtonAria(): void {
-    const button = this.host.shadowRoot?.querySelector('button');
-    if (!button) return;
-    syncButtonAria(this.host, button);
-    button.ariaLabel = this.label || this.host.ariaLabel;
+    syncButtonAria(
+      this.host,
+      this.host.shadowRoot?.querySelector('button'),
+      this.label || this.host.ariaLabel,
+    );
   }
 
   // A real browser never dispatches click on a disabled native button, but
