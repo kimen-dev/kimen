@@ -11,6 +11,24 @@
  * renders untrusted specs into the DOM through this same catalog.
  */
 import { catalogStructure } from './generated/catalog-structure.js';
+import { deepFreeze } from './register.js';
+import type { CatalogEntry, ValidationIssue } from './validate.js';
+import { toPlainData } from './validate.js';
+
+/** Looks up a built-in component's structural contract without loading authoring guidance. */
+export function getCatalogEntry(tag: string): CatalogEntry | undefined {
+  return Object.hasOwn(catalogStructure.components, tag)
+    ? deepFreeze(catalogStructure.components[tag])
+    : undefined;
+}
+
+/** Applies the spec purity wall to a data envelope before a protocol adapter reads it. */
+export function snapshotUiData(
+  input: unknown,
+  maxBytes?: number,
+): { data: unknown; issues: readonly ValidationIssue[] } {
+  return toPlainData(input, maxBytes);
+}
 
 export { catalogData } from './generated/catalog.js';
 export {

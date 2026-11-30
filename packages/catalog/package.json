@@ -73,6 +73,14 @@
           "{projectRoot}/src/generated"
         ]
       },
+      "test-browser": {
+        "inputs": [
+          "default",
+          "^default",
+          "{workspaceRoot}/packages/adapter-a2ui/src/**/*",
+          "{workspaceRoot}/packages/adapter-a2ui/browser-tests/**/*"
+        ]
+      },
       "size": {
         "inputs": [
           "default",

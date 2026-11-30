@@ -13,6 +13,7 @@
  * the guarded renderer (@kimen/catalog).
  */
 import type { UiSpec, UiSpecNode } from '@kimen/catalog';
+import { getCatalogEntry } from '@kimen/catalog';
 import type { A2uiCoverageEntry } from './coverage.js';
 import {
   A2UI_CLIENT_FUNCTION_ALLOWLIST,
@@ -25,6 +26,7 @@ import {
 } from './coverage.js';
 import { isPlainObject, readAt, resolveScopedPointer } from './data-model.js';
 import type { Dialect } from './dialect.js';
+import { componentCatalog, KIMEN_A2UI_CATALOG_ID } from './kimen-catalog.js';
 import type { A2uiComponent } from './protocol.js';
 import type { ValueContext, ValueOutcome } from './values.js';
 import { bindingPath, resolveDynamic, staticFailure, toText } from './values.js';
@@ -57,6 +59,8 @@ export interface A2uiDegradationReport {
 /** The A2UI side of one rendered action: who fired it and what context to resolve. */
 export interface ActionBinding {
   readonly name: string;
+  readonly route: string;
+  readonly kimen: boolean;
   readonly componentId: string;
   readonly context: Readonly<Record<string, unknown>>;
   /** The raw 1.0 `userMessage` (a dynamic string), resolved at dispatch. */
@@ -90,13 +94,15 @@ export interface TranslationResult {
   /** The action names this tree binds. */
   readonly actions: readonly string[];
   /** Neutral node path (the guarded renderer's scheme) → the A2UI action behind it. */
-  readonly bindings: ReadonlyMap<string, ActionBinding>;
+  readonly bindings: ReadonlyMap<string, readonly ActionBinding[]>;
+  readonly usesKimen?: boolean;
   /** Neutral node path → the data-model path a bound input writes back to. */
   readonly writes: ReadonlyMap<string, WriteBackBinding>;
 }
 
 export interface TranslateInput {
   readonly surfaceId: string;
+  readonly catalogId: string | undefined;
   /** The wire dialect of the surface's version family. */
   readonly dialect: Dialect;
   readonly components: ReadonlyMap<string, A2uiComponent>;
@@ -129,7 +135,11 @@ interface WalkContext {
   readonly locale: string | undefined;
   readonly degradations: A2uiDegradationReport[];
   readonly encounteredActions: Set<string>;
-  readonly actionNodes: WeakMap<UiSpecNode, ActionBinding>;
+  readonly actionNodes: WeakMap<UiSpecNode, readonly ActionBinding[]>;
+  readonly catalogId: string | undefined;
+  readonly componentIds: ReadonlyMap<string, number>;
+  readonly scopeIds: Map<string, number>;
+  usesKimen: boolean;
   readonly writeNodes: WeakMap<UiSpecNode, WriteBackBinding>;
   /** Ids on the recursion stack — a repeat is a cycle (fail closed). */
   readonly ancestors: Set<string>;
@@ -293,14 +303,26 @@ class Instance {
    * Resolves a `ChildList` (static ids, or a template over a data-model list)
    * into one group of pieces per child entry.
    */
-  childGroups(property: string): Piece[][] {
-    const raw = this.body[property];
+  childGroups(property: string, raw = this.body[property], allowText = false): Piece[][] {
     if (raw === undefined) {
       return [];
     }
     if (Array.isArray(raw)) {
       const groups: Piece[][] = [];
       for (const childId of raw) {
+        if (
+          allowText &&
+          isPlainObject(childId) &&
+          Object.keys(childId).length === 1 &&
+          Object.hasOwn(childId, 'text')
+        ) {
+          const value = this.settle(resolveDynamic(childId['text'], this.values), property);
+          if (value !== undefined && typeof value !== 'string') {
+            throw this.malformed(property, 'slot text must resolve to a string');
+          }
+          if (value !== undefined && value !== '') groups.push([value]);
+          continue;
+        }
         if (typeof childId !== 'string') {
           throw this.malformed(property, `${this.type} children must be component ids`);
         }
@@ -377,13 +399,21 @@ class Instance {
     if (raw === undefined) {
       return target;
     }
+    const binding = this.readAction(raw);
+    const withAction: UiSpecNode = { ...target, action: binding.route };
+    this.context.actionNodes.set(withAction, [binding]);
+    return withAction;
+  }
+
+  private readAction(raw: unknown, eventName?: string): ActionBinding {
+    const property = eventName === undefined ? 'action' : `events/${eventName}`;
     if (isPlainObject(raw) && Object.keys(raw).length === 1 && isPlainObject(raw['functionCall'])) {
       const call = raw['functionCall'][this.context.dialect.callKey];
       const name = typeof call === 'string' ? call : '';
       if (!A2UI_CLIENT_FUNCTION_ALLOWLIST.includes(name)) {
         throw new Abort({
           message: `action function "${name}" is not in the client function allowlist (empty by default)`,
-          path: where(this.id, 'action'),
+          path: where(this.id, property),
           rule: 'forbidden-function',
           value: name,
         });
@@ -392,7 +422,7 @@ class Instance {
     const event = isPlainObject(raw) && Object.keys(raw).length === 1 ? raw['event'] : undefined;
     if (!isPlainObject(event) || typeof event['name'] !== 'string' || event['name'] === '') {
       throw this.malformed(
-        'action',
+        property,
         `${this.type} action must be { event: { name } } with a non-empty name`,
       );
     }
@@ -403,11 +433,13 @@ class Instance {
     const context = event['context'] ?? {};
     if (!isPlainObject(context) || Object.keys(event).some((key) => !eventKeys.includes(key))) {
       throw this.malformed(
-        'action',
+        property,
         `${this.type} action event may carry only ${eventKeys.join(', ')} in ${dialect.label}, with an object context`,
       );
     }
-    if (dialect.reservedNamespace) {
+    const kimen =
+      componentCatalog(this.body, dialect, this.context.catalogId) === KIMEN_A2UI_CATALOG_ID;
+    if (dialect.reservedNamespace || kimen) {
       // 1.0 context and user message resolve only at dispatch: a reserved key,
       // a capability function or a foreign catalog in them rejects the
       // message now (spec 039 S19, S20, S22).
@@ -420,21 +452,75 @@ class Instance {
       for (const [value, mode] of entries) {
         const failure = staticFailure(value, dialect, mode);
         if (failure !== null) {
-          this.settle(failure, 'action');
+          this.settle(failure, property);
         }
       }
     }
     const name = event['name'];
     this.context.encounteredActions.add(name);
-    const withAction: UiSpecNode = { ...target, action: name };
-    this.context.actionNodes.set(withAction, {
+    return {
       componentId: this.id,
       context,
+      kimen,
       name,
+      route: eventName === undefined ? name : `kimen-a2ui-event:${eventName}`,
       scope: this.scope,
       ...(event['userMessage'] === undefined ? {} : { userMessage: event['userMessage'] }),
-    });
-    return withAction;
+    };
+  }
+
+  /** Kimen references name wire component IDs within the current template scope. */
+  private neutralId(wireId: string): string {
+    const component = this.context.componentIds.get(wireId);
+    if (component === undefined) {
+      // The neutral guard rejects a target that isn't in the resulting tree.
+      return 'a2ui-missing';
+    }
+    const { scopeIds } = this.context;
+    const key = JSON.stringify(this.scope);
+    const scope = scopeIds.get(key) ?? scopeIds.size;
+    scopeIds.set(key, scope);
+    return `a2ui-kimen-${String(scope)}-${String(component)}`;
+  }
+
+  kimen(): Piece[] {
+    const entry = getCatalogEntry(this.type);
+    const props: Record<string, string | number | boolean> = {};
+    for (const [name, raw] of Object.entries(this.body['props'] ?? {})) {
+      const property = `props/${name}`;
+      const value = this.settle(resolveDynamic(raw, this.values), property);
+      if (value === undefined) {
+        continue;
+      }
+      if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
+        throw this.malformed(property, 'Kimen props must resolve to scalars');
+      }
+      const reference = entry?.props[name]?.format === 'idref' || name === 'commandfor';
+      props[name] = reference && typeof value === 'string' ? this.neutralId(value) : value;
+    }
+    const slots = Object.fromEntries(
+      Object.entries(this.body['slots'] ?? {}).map(([name, raw]) => [
+        name,
+        this.childGroups(`slots/${name}`, raw, true).flat(),
+      ]),
+    );
+    const target: UiSpecNode = { component: this.type, id: this.neutralId(this.id), props, slots };
+    const events = this.body['events'];
+    if (!isPlainObject(events)) {
+      return [this.action(target)];
+    }
+    const bindings = Object.entries(events).map(
+      ([name, raw]) => [name, this.readAction(raw, name)] as const,
+    );
+    const withEvents = {
+      ...target,
+      action: Object.fromEntries(bindings.map(([name, binding]) => [name, binding.route])),
+    };
+    this.context.actionNodes.set(
+      withEvents,
+      bindings.map(([, binding]) => binding),
+    );
+    return [withEvents];
   }
 }
 
@@ -1031,22 +1117,31 @@ function resolveComponent(
     });
     return [fallbackNode()];
   };
+  const extension =
+    componentCatalog(body, context.dialect, context.catalogId) === KIMEN_A2UI_CATALOG_ID;
   const builder = Object.hasOwn(BUILDERS, type) ? BUILDERS[type] : undefined;
-  if (entry === undefined || entry.kind === 'unmapped' || builder === undefined) {
+  if (!extension && (entry === undefined || entry.kind === 'unmapped' || builder === undefined)) {
     // Unmapped type: degrade per node to a fixed fallback carrying NO agent
     // content (S4/S11), and report the gap as data.
     return degrade('unmapped-type');
   }
-  const unknown = checkProperties(id, body, entry, context.dialect);
-  if (unknown !== null) {
-    return fail(unknown);
-  }
   context.ancestors.add(id);
   try {
-    return builder(new Instance(id, type, body, scope, depth, context, textPresentation));
+    const instance = new Instance(id, type, body, scope, depth, context, textPresentation);
+    if (extension) {
+      context.usesKimen = true;
+      return instance.kimen();
+    }
+    return builder?.(instance) ?? [];
   } catch (error) {
     if (error instanceof Degrade) {
-      return degrade(error.reason, error.detail);
+      return extension
+        ? fail({
+            message: `unsupported function "${error.detail ?? ''}"`,
+            path: where(id),
+            rule: error.reason,
+          })
+        : degrade(error.reason, error.detail);
     }
     if (error instanceof Abort) {
       return fail(error.diagnostic);
@@ -1062,7 +1157,7 @@ function collectBindings(
   target: UiSpecNode,
   path: string,
   context: Pick<WalkContext, 'actionNodes' | 'writeNodes'>,
-  into: Map<string, ActionBinding>,
+  into: Map<string, readonly ActionBinding[]>,
   writes: Map<string, WriteBackBinding>,
 ): void {
   const binding = context.actionNodes.get(target);
@@ -1107,6 +1202,8 @@ export function translateSurface(input: TranslateInput): TranslationResult {
     abort: null,
     actionNodes: new WeakMap(),
     ancestors: new Set<string>(),
+    catalogId: input.catalogId,
+    componentIds: new Map([...input.components.keys()].map((id, index) => [id, index])),
     components: input.components,
     dataModel: input.dataModel,
     degradations: [],
@@ -1114,7 +1211,9 @@ export function translateSurface(input: TranslateInput): TranslationResult {
     encounteredActions: new Set<string>(),
     locale: input.locale,
     nodes: 0,
+    scopeIds: new Map(),
     surfaceId: input.surfaceId,
+    usesKimen: input.catalogId === KIMEN_A2UI_CATALOG_ID,
     writeNodes: new WeakMap(),
   };
   if (!input.components.has(ROOT_ID)) {
@@ -1140,7 +1239,7 @@ export function translateSurface(input: TranslateInput): TranslationResult {
   const only = pieces.length === 1 ? pieces[0] : undefined;
   const root: UiSpecNode =
     only !== undefined && typeof only !== 'string' ? only : node(ROOT_CONTAINER_TAG, {}, pieces);
-  const bindings = new Map<string, ActionBinding>();
+  const bindings = new Map<string, readonly ActionBinding[]>();
   const writes = new Map<string, WriteBackBinding>();
   collectBindings(root, 'root', context, bindings, writes);
   const encountered = [...context.encounteredActions];
@@ -1149,6 +1248,7 @@ export function translateSurface(input: TranslateInput): TranslationResult {
   const actions = [
     ...new Set([
       ...(input.declaredActions ?? encountered),
+      ...[...bindings.values()].flatMap((node) => node.map((binding) => binding.route)),
       ...(writes.size > 0 ? [WRITE_BACK_ACTION] : []),
     ]),
   ];
@@ -1164,6 +1264,7 @@ export function translateSurface(input: TranslateInput): TranslationResult {
     diagnostics: [],
     ok: true,
     spec,
+    usesKimen: context.usesKimen,
     writes,
   };
 }

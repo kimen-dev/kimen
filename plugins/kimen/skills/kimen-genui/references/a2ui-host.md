@@ -40,31 +40,37 @@ client metadata so the agent picks a supported version and catalog.
 
 - Accepted envelope `version`s: `1.0` (preferred), `v0.9.1` and `v0.9`.
   v0.8 messages (`beginRendering`, `surfaceUpdate`) are rejected.
-- A surface may only use A2UI's **basic catalog** for its version:
-  `https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json` (1.0) or
-  `https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json` (0.9.x).
-  Any other `catalogId` is rejected.
+- Select the basic catalog of your dialect for upstream types, or the
+  Kimen extension for every component in the neutral catalog.
 - The basic catalog's 18 types map to Kimen components (Text → `ki-markdown`,
   Button → `ki-button`, Card → `ki-card`, Row/Column → `ki-stack`,
   TextField → `ki-input`/`ki-textarea`, ChoicePicker → radio, checkbox group
   or combobox, Modal → `ki-button` + `ki-dialog`, …). `Video` shows a fixed
   fallback; `html`, `RawHtml`, `script` and `iframe` reject the message.
-- Kimen components outside the basic catalog (badges, alerts, progress,
-  tables, …) are not reachable through A2UI yet. If you need them, use the
-  catalog path instead.
+- Select `https://kimen.dev/a2ui/catalogs/kimen/v1.json` in
+  `createSurface.catalogId` for both dialects. In 1.0 a component may also
+  select it explicitly with `@catalogId`.
+- Use the generated schema for your dialect: [1.0](https://kimen.dev/a2ui/catalogs/kimen/v1.json)
+  or [0.9.1](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json).
+  Use the catalog tag as `component`, with attribute-named `props`,
+  named `slots` (IDs, text entries or a template), and either `action`
+  or an `events` map for declared events.
 
 ## Behaviour to plan around
 
 - The adapter keeps the data model: bindings (`{ "path": … }` in 0.9.x,
   `{ "@path": … }` in 1.0), `updateDataModel` and list templates resolve
   inside it.
-- Two-way binding: what the person commits in a bound text field, checkbox,
+- Two-way binding for basic-catalog controls: what the person commits in a bound text field, checkbox,
   slider or single-selection picker is written to its data-model path before
   the next action, so action contexts and `sendDataModel` carry it. Bind the
   inputs (`{ "@path": "/form/email" }`) and read the same paths in the
   button's action context. Multiple-selection pickers and date or time
   inputs still keep their edits local.
-- Every update re-renders the whole surface (focus and scroll reset).
+- On Kimen catalog surfaces, stable data-model updates change props or
+  text in place and preserve focus and component-local state. A component
+  update or a model-driven structural change can replace elements. Bind a
+  declared Kimen event to report a user edit in its action context.
 - The declared action set freezes at the first render that binds one,
   unless you pass `actions` up front; a later update binding a new name is
   rejected.

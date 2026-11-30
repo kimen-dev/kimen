@@ -106,7 +106,7 @@ that created it. The examples below use v0.9.1; [A2UI 1.0](#a2ui-10) lists what
 changes. Every `apply` result is an `A2uiApplyResult`:
 `{ ok, diagnostics, degradations }`.
 
-### 1. `createSurface` binds a surface to the basic catalog
+### 1. `createSurface` selects a catalog
 
 ```json
 { "version": "v0.9.1", "createSurface": {
@@ -117,8 +117,7 @@ changes. Every `apply` result is an `A2uiApplyResult`:
 
 The surface must be created before any other message names it, and creating
 an existing surface is an error until it is deleted. The `catalogId` must name
-the A2UI basic catalog (both spellings the spec uses are accepted; see
-`COMPAT.md`). `theme` is accepted and ignored: appearance stays token-driven.
+a supported catalog. Both upstream basic spellings are accepted in 0.9.1. `theme` is accepted and ignored: appearance stays token-driven.
 
 ### 2. `updateComponents` delivers components
 
@@ -188,9 +187,8 @@ An `updateComponents` or `updateDataModel` stages a candidate state,
 translates, renders — and commits the candidate **only if the render
 succeeds**. A rejected message therefore never poisons prior state: the
 previous surface stays intact on screen and the previous components and model
-remain the base for the next message. Each accepted update re-renders the
-whole surface; that call lives in one module (`src/render-point.ts`) so an
-incremental renderer can replace it.
+remain the base for the next message. Basic-only surfaces rebuild on updates.
+On Kimen catalog surfaces, stable model updates patch the existing elements.
 
 ## The `action` round-trip
 
@@ -271,6 +269,37 @@ Advertise both versions from `A2UI_RENDERER_CAPABILITIES`, preferred first:
 each entry names the transport metadata key (`a2uiRendererCapabilities` for
 1.0, `a2uiClientCapabilities` for 0.9.1) and the value to attach.
 
+## Use the Kimen extension catalog
+
+When the host advertises `KIMEN_A2UI_CATALOG_ID`, the agent can use every
+component and native primitive in the neutral catalog. Set the surface
+default with `createSurface.catalogId` in either supported dialect. In 1.0
+a component can instead name the extension in `@catalogId`, for example
+when adding a Kimen progress indicator to an upstream basic layout.
+
+```json
+{ "version": "1.0", "createSurface": {
+    "surfaceId": "upload",
+    "catalogId": "https://kimen.dev/a2ui/catalogs/kimen/v1.json",
+    "dataModel": { "progress": 35 },
+    "components": [
+      { "id": "root", "component": "ki-progress",
+        "props": { "label": "Upload progress", "value": { "@path": "/progress" } } }
+    ] } }
+```
+
+With 0.9.1, send the same catalog ID at creation, then send the data and
+components separately. Write bindings as `{ "path": "/progress" }`.
+The generated schemas define closed props, required values, slots and events.
+Use the [1.0 schema](https://kimen.dev/a2ui/catalogs/kimen/v1.json) or
+[0.9.1 schema](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json).
+
+On extension surfaces, changes to bound props and text-only slots can
+apply in place. Edits and keyboard focus stay with retained controls.
+Component messages and model-driven tree changes can replace elements.
+See the [extension compatibility notes](../../packages/adapter-a2ui/COMPAT.md#kimen-extension-catalog)
+for wire syntax and state-preservation rules.
+
 ## Degradation and the COMPAT policy
 
 The compatibility matrix
@@ -331,7 +360,7 @@ produced by the adapter itself:
 | `malformed-message` | The envelope or a component has the wrong shape (missing `version`, zero or two message keys, an undeclared envelope field, an empty component list, a component without `id` or `component`, a value that is not a literal, binding or function call) |
 | `unsupported-version` | `version` outside `SUPPORTED_A2UI_VERSIONS` |
 | `version-mismatch` | A message for a surface created with the other A2UI version |
-| `unsupported-catalog` | A catalog other than the basic catalog of the message's version (`createSurface`, a 1.0 `@catalogId` or function `catalogId`) |
+| `unsupported-catalog` | An unsupported component catalog in `createSurface` or a 1.0 `@catalogId`, or a function catalog outside the dialect’s basic catalog |
 | `unresolved-catalog` | A 1.0 component without `@catalogId` on a surface created without a default `catalogId` |
 | `reserved-type` | A 1.0 component of the reserved type `Surface` |
 | `reserved-key` | An unknown `@`-prefixed key in a 1.0 value |
@@ -341,7 +370,7 @@ produced by the adapter itself:
 | `unknown-surface` | A message for a surface no `createSurface` created |
 | `no-host-surface` | The `surface` resolver returned `null` |
 | `forbidden-type` | A security-forbidden type anywhere in the update |
-| `unknown-property` | A property the basic catalog does not declare for the type |
+| `unknown-property` | A property the selected catalog does not declare for the type |
 | `forbidden-function` | A client function that reaches a browser capability (`openUrl`) |
 | `undeclared-action` | An `action.event` name outside the declared action set |
 | `cycle` | A component reachable from itself through the component graph |

@@ -25,7 +25,11 @@ export default defineConfig({
   },
   test: {
     name: 'catalog-browser',
-    include: ['browser-tests/**/*.browser.spec.ts'],
+    include: [
+      'browser-tests/**/*.browser.spec.ts',
+      // Exercise A2UI against the real DOM using this existing harness.
+      '../adapter-a2ui/browser-tests/**/*.browser.spec.ts',
+    ],
     browser: {
       enabled: true,
       headless: true,

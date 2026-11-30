@@ -202,8 +202,12 @@ export interface LiveSurfaceOptions {
   readonly batchBudgets?: Partial<LiveBatchBudgets>;
   /** The catalog schema version the agent authors against (SemVer-compatible gate). */
   readonly catalogSchemaVersion?: string;
+  /** Replaces existing mount contents only when the first non-empty batch succeeds. */
+  readonly replaceContents?: boolean;
   /** The single action channel. */
   readonly onAction?: (event: LiveActionEvent) => void;
+  /** Host-internal changes that update local state without spending the action-rate budget. */
+  readonly isLocalAction?: (event: LiveActionEvent) => boolean;
   /**
    * Receives what goes wrong between batches: once, the first action the
    * action-rate budget holds (spec 162). A rejected batch is reported in its
@@ -1296,14 +1300,19 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
                       noteDelivered(field, prop.name, ownEntry(data, key), components);
                     }
                   }
-                  onAction({
-                    action,
-                    data,
-                    ...(model.id === undefined ? {} : { id: model.id }),
-                    path,
-                    revision: firedAt,
-                  });
+                  onAction(event);
                 };
+                const event: LiveActionEvent = {
+                  action,
+                  data,
+                  ...(model.id === undefined ? {} : { id: model.id }),
+                  path,
+                  revision: firedAt,
+                };
+                if (options.isLocalAction?.(event) === true) {
+                  deliver();
+                  return;
+                }
                 gate.offer({
                   action,
                   deliver,
@@ -1587,6 +1596,9 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     // exactly what step 6 validated on an identical copy, so they cannot
     // fail; a divergence would be a defect, never a partial apply to hide.
     const focus: { replacement?: MNode } = {};
+    if (revision === 0 && options.replaceContents === true) {
+      surface.replaceChildren();
+    }
     const diverged = applyOps(live, batch.ops, {
       allowUserStateOverride,
       components,

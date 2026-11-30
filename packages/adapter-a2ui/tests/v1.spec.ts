@@ -21,6 +21,7 @@ import {
   A2UI_BASIC_CATALOG_IDS,
   A2UI_PROTOCOLS,
   A2UI_RENDERER_CAPABILITIES,
+  KIMEN_A2UI_CATALOG_ID,
   A2UI_V1_BASIC_CATALOG_IDS,
   A2UI_V1_COVERAGE,
   A2UI_V1_EVALUATED_FUNCTIONS,
@@ -938,11 +939,13 @@ describe('the compatibility matrix declares coverage per version', () => {
     expect(A2UI_RENDERER_CAPABILITIES).toStrictEqual([
       {
         metadataKey: 'a2uiRendererCapabilities',
-        value: { '1.0': { supportedCatalogIds: [V1] } },
+        value: { '1.0': { supportedCatalogIds: [V1, KIMEN_A2UI_CATALOG_ID] } },
       },
       {
         metadataKey: 'a2uiClientCapabilities',
-        value: { 'v0.9': { supportedCatalogIds: [...A2UI_BASIC_CATALOG_IDS] } },
+        value: {
+          'v0.9': { supportedCatalogIds: [...A2UI_BASIC_CATALOG_IDS, KIMEN_A2UI_CATALOG_ID] },
+        },
       },
     ]);
     expect(section('## Supported A2UI protocol versions', '## Component-type coverage')).toContain(

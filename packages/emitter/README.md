@@ -14,6 +14,17 @@ purity wall and catalog membership are enforced ONLY by `validateUiSpec`
 and the guarded renderer in `@kimen/catalog` — always run emissions
 through them, whatever your provider's "guaranteed" mode promises.
 
+## Authoring A2UI messages
+
+If your host advertises the Kimen A2UI extension, use the generated A2UI
+catalog schema to guide the model's component messages. Select
+`https://kimen.dev/a2ui/catalogs/kimen/v1.json` in `createSurface.catalogId`,
+or in a 1.0 component's `@catalogId`. Use the schema for your dialect
+([1.0](https://kimen.dev/a2ui/catalogs/kimen/v1.json) or
+[0.9.1](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json)) and validate messages by
+applying them through `@kimen/adapter-a2ui`. The emitter's own artifacts
+describe the neutral UI spec.
+
 ## Install
 
 ```sh

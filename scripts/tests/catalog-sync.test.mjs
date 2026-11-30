@@ -32,6 +32,8 @@ test('S9 a hand-edited committed catalog artifact fails the catalog sync gate', 
     'packages/catalog/src/generated/catalog-structure.ts',
     'packages/catalog/src/generated/catalog.ts',
     'packages/catalog/src/generated/url-scheme.ts',
+    'packages/adapter-a2ui/generated/v1-v0.9.1.json',
+    'packages/adapter-a2ui/generated/v1.json',
   ]);
 
   const root = await mkdtemp(join(tmpdir(), 'kimen-catalog-sync-'));

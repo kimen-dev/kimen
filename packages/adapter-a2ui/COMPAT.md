@@ -59,35 +59,71 @@ written in its version. Surface ids are one namespace across versions.
 calls agent functions); renderer to agent, `rendererFunctionResponse` (only
 as that refusal).
 
-**Catalogs.** A 1.0 surface (its default `catalogId`, every component
-`@catalogId` and every function-call `catalogId`) may only name the 1.0 basic
-catalog:
+**Catalogs.** Both dialects accept the Kimen extension catalog through
+`createSurface.catalogId`. In 1.0 a component may use `@catalogId` to
+choose a catalog independently of the surface default. The 1.0 basic ID is:
 
 - `https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json`
 
-A 0.9.1 `createSurface` must name one of these ids; both designate the 0.9.1
-basic catalog (`catalog.json` declares the first, `docs/a2ui_protocol.md`
-writes the second):
+The two 0.9.1 basic IDs designate the same upstream catalog:
 
 - `https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json`
 - `https://a2ui.org/specification/v0_9_1/catalogs/basic/catalog.json`
 
-Any other `catalogId` is rejected (`unsupported-catalog`); a 1.0 component
-with no `@catalogId` on a surface created without a default `catalogId` is
-rejected (`unresolved-catalog`). Kimen publishes no A2UI catalog of its own
-yet and advertises no inline catalogs, so its components outside the basic
-catalog (badge, alert, progress and others) are not reachable through A2UI
-until a Kimen catalog with its own id and schema document exists.
+A foreign catalog ID is rejected (`unsupported-catalog`). A 1.0 component
+without either a default or an override is rejected (`unresolved-catalog`).
+The function-call vocabulary remains that of each dialect's basic catalog.
+Kimen declares no new client or renderer functions.
 
-**Renderer capabilities.** `A2UI_RENDERER_CAPABILITIES` lists what a host
-transport attaches, preferred version first: under the metadata key
-`a2uiRendererCapabilities`, `{ "1.0": { "supportedCatalogIds": [1.0 basic] } }`;
-under `a2uiClientCapabilities`, `{ "v0.9": { "supportedCatalogIds": [0.9.1
-basic ids] } }`. The A2UI MIME type is a transport concern: 1.0 and 0.9.1
-both name it `application/a2ui+json` (0.9.1 replaced the legacy
-`application/json+a2ui`, which v0.8 and early v0.9 agents may still send).
-Over A2A the extension URIs are `https://a2ui.org/a2a-extension/a2ui/v1.0`
-and `https://a2ui.org/a2a-extension/a2ui/v0.9.1`.
+**Renderer capabilities.** Attach both entries from
+`A2UI_RENDERER_CAPABILITIES` to the transport metadata. Under
+`a2uiRendererCapabilities["1.0"]` and
+`a2uiClientCapabilities["v0.9"]`, each `supportedCatalogIds` list contains
+that dialect's basic IDs plus `KIMEN_A2UI_CATALOG_ID`. Both use
+`application/a2ui+json`. Over A2A the extension URIs are
+`https://a2ui.org/a2a-extension/a2ui/v1.0` and
+`https://a2ui.org/a2a-extension/a2ui/v0.9.1`.
+
+## Kimen extension catalog
+
+Use `https://kimen.dev/a2ui/catalogs/kimen/v1.json` as the catalog ID.
+Use the [1.0 schema](https://kimen.dev/a2ui/catalogs/kimen/v1.json) for 1.0
+and the [0.9.1 schema](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json) for
+`v0.9.1` or `v0.9`. The two documents share the negotiated ID. Local
+copies ship as `@kimen/adapter-a2ui/catalog.json` and
+`@kimen/adapter-a2ui/catalog-v0.9.1.json`.
+
+Each component uses the neutral catalog tag, such as `ki-input` or `p`,
+in its `component` field. Put attribute-named scalar props in `props`.
+Bindings use `{ "@path": "/count" }` in 1.0 and `{ "path": "/count" }`
+in 0.9.1. Send initial data for required bound props before rendering,
+or include it in the 1.0 creation. A `slots` object keys children by slot
+name (`""` is the default): each value is a list of component IDs or
+`{ "text": … }` entries, or an A2UI child template
+`{ "componentId": "row", "path": "/rows" }`. References such as `anchor`
+and `commandfor` use the wire ID of an extension component in the same
+surface and template scope.
+
+Bind the default activation event with `action`, or bind specific declared
+events with `events`. Values in both forms are A2UI event actions
+(`{ "event": { "name": "save" } }`). An event's context resolves from the
+model when it dispatches. A declared Kimen event includes the guarded
+renderer’s scalar `value`, `checked`, and `selected` fields when present.
+An authored context entry of the same name takes precedence. Kimen props
+read from the model, so report edits by binding a declared change event.
+The basic types' automatic write-back is described below.
+
+Unknown extension types, props, slots and events reject the update. The
+neutral guardrail also checks resolved types, closed enums, required props,
+URL policy, content models and declared actions. Model updates patch props
+and text-only slots on the existing elements when the tree shape and event
+bindings are stable. This preserves DOM identity, focus, selection, and
+component-local state of retained elements. A conflicting user-state write
+is rejected by the live renderer. A model change that alters the tree's shape
+or text in a mixed slot can replace the root, subject to the live renderer's
+user-state checks. A component update or a model update that first introduces
+a new set of action bindings can rebuild the surface. The optional
+host-provided `render` callback receives full specifications.
 
 ## Component-type coverage
 
@@ -358,11 +394,9 @@ function is agent-callable (`allowedCallers` defaults to `rendererOnly`).
   update. A multiple-selection `ChoicePicker` and `DateTimeInput` keep their
   edits local to the rendered control until their catalog components report
   one committed value. A control with a literal value writes nothing.
-- **Full re-render per update.** Every accepted `updateComponents` or
-  `updateDataModel` re-renders the whole surface through `renderUiSpec`, so
-  scroll, focus, in-progress input and playback state reset, and degradations are
-  reported on each render. The call lives in one module
-  (`src/render-point.ts`) so an incremental renderer can replace it there.
+- **Basic-only rendering.** Each accepted update on a basic-only surface
+  renders the whole surface again. See the Kimen extension section for
+  in-place model updates.
 - **Declared action set.** Pass `actions` to declare it up front. Otherwise
   the first successful render that binds an action freezes the set for the
   surface (scenario S8), and a later update binding a new action name is

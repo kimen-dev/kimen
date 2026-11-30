@@ -15,16 +15,19 @@
   "sideEffects": false,
   "files": [
     "dist",
+    "generated",
     "NOTICE"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./catalog.json": "./generated/v1.json",
+    "./catalog-v0.9.1.json": "./generated/v1-v0.9.1.json"
   },
   "scripts": {
-    "build": "tsc -b --pretty false",
+    "build": "tsc -b --pretty false && node scripts/generate-a2ui-catalog.mjs",
     "test": "vitest run"
   },
   "dependencies": {
@@ -38,6 +41,20 @@
   "nx": {
     "tags": [
       "scope:adapter"
-    ]
+    ],
+    "targets": {
+      "build": {
+        "inputs": [
+          "default",
+          "^default",
+          "!{projectRoot}/generated/**"
+        ],
+        "outputs": [
+          "{projectRoot}/dist",
+          "{projectRoot}/tsconfig.tsbuildinfo",
+          "{projectRoot}/generated"
+        ]
+      }
+    }
   }
 }

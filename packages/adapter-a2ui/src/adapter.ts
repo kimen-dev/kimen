@@ -18,12 +18,13 @@
  * agent request ever runs a renderer function.
  */
 import type { ActionEvent, RenderBudgets } from '@kimen/catalog';
-import { renderUiSpec } from '@kimen/catalog';
+import { snapshotUiData } from '@kimen/catalog';
 
-import { A2UI_V1_RESERVED_TYPE, forbiddenReason } from './coverage.js';
+import { A2UI_V1_RESERVED_TYPE, forbiddenReason, supportedCatalogIds } from './coverage.js';
 import { isPlainObject, parsePointer, writeAt } from './data-model.js';
 import type { Dialect } from './dialect.js';
 import { dialectOf } from './dialect.js';
+import { checkKimenComponent, componentCatalog, KIMEN_A2UI_CATALOG_ID } from './kimen-catalog.js';
 import type { Classified } from './envelope.js';
 import { classify } from './envelope.js';
 import type {
@@ -34,8 +35,8 @@ import type {
   A2uiRendererDataModel,
 } from './protocol.js';
 import type { A2uiRendererFunctionResponse } from './protocol-v1.js';
-import type { GuardedRender } from './render-point.js';
-import { renderSurface } from './render-point.js';
+import type { GuardedRender, SurfaceRenderer } from './render-point.js';
+import { createSurfaceRenderer } from './render-point.js';
 import type {
   A2uiDegradationReport,
   A2uiDiagnostic,
@@ -118,6 +119,7 @@ export interface A2uiAdapter {
 
 interface SurfaceState {
   readonly element: Element;
+  readonly render: SurfaceRenderer;
   readonly sendDataModel: boolean;
   /** The version family the surface was created with; every later message must match it. */
   readonly dialect: Dialect;
@@ -170,7 +172,7 @@ const failure = (diagnostic: A2uiDiagnostic): A2uiApplyResult => ({
  * The receipt checks every incoming component passes before it joins a
  * surface, reachable from the root or not: a forbidden type rejects the whole
  * message (FR-002/FR-004, S7), the 1.0 reserved `Surface` type and any
- * catalog other than the 1.0 basic catalog reject it too (spec 039 S18, S19),
+ * catalog outside the version's supported list reject it too (spec 039 S18, S19),
  * and an unknown property rejects it at receipt so a component buffered
  * before its root exists cannot carry one (S9).
  */
@@ -192,7 +194,7 @@ function receive(
     }
   }
   if (dialect.reservedNamespace) {
-    const supported = dialect.protocol.basicCatalogIds;
+    const supported = supportedCatalogIds(dialect.protocol);
     for (const [index, instance] of components.entries()) {
       const at = `${base}/${String(index)}`;
       if (instance.component === A2UI_V1_RESERVED_TYPE) {
@@ -231,7 +233,11 @@ function receive(
     }
   }
   for (const instance of components) {
-    const undeclared = undeclaredProperty(instance.id, instance, dialect);
+    const selected = componentCatalog(instance, dialect, catalogId);
+    const undeclared =
+      selected === KIMEN_A2UI_CATALOG_ID
+        ? checkKimenComponent(instance, dialect)
+        : undeclaredProperty(instance.id, instance, dialect);
     if (undeclared !== null) {
       return undeclared;
     }
@@ -240,7 +246,6 @@ function receive(
 }
 
 export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
-  const render: GuardedRender = options.render ?? renderUiSpec;
   const surfaces = new Map<string, SurfaceState>();
   const now = options.now ?? (() => new Date());
 
@@ -265,7 +270,12 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
     return failure(diagnostic);
   };
 
-  const dispatch = (surfaceId: string, state: SurfaceState, binding: ActionBinding): void => {
+  const dispatch = (
+    surfaceId: string,
+    state: SurfaceState,
+    binding: ActionBinding,
+    data: ActionEvent['data'],
+  ): void => {
     if (options.onAction === undefined) {
       return;
     }
@@ -278,6 +288,13 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
       scope: binding.scope,
     };
     const context: Record<string, unknown> = {};
+    if (binding.kimen) {
+      // Only the guarded renderer's scalar control values travel by default.
+      for (const key of ['checked', 'selected', 'value']) {
+        const value = data[key];
+        if (value !== undefined) context[key] = value;
+      }
+    }
     for (const [key, raw] of Object.entries(binding.context)) {
       const resolved = resolveDynamic(raw, values, { literal: true });
       if (resolved.ok && resolved.value !== undefined) {
@@ -350,9 +367,11 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
     state: SurfaceState,
     components: ReadonlyMap<string, A2uiComponent>,
     dataModel: Record<string, unknown>,
+    modelOnly = false,
   ): A2uiApplyResult => {
     const declared = options.actions ?? state.declaredActions;
     const translation = translateSurface({
+      catalogId: state.catalogId,
       components,
       dataModel,
       declaredActions: declared,
@@ -383,10 +402,12 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
     }
     if (translation.spec !== undefined) {
       const { bindings, writes } = translation;
-      const result = renderSurface(render, {
+      const result = state.render({
         budgets: options.budgets,
         catalogSchemaVersion: options.catalogSchemaVersion,
         element: state.element,
+        incremental: translation.usesKimen === true,
+        modelOnly,
         // A write-back only updates this surface's data model and never
         // reaches the agent, so the action-rate budget must not hold it: a
         // held one would be lost if the agent updates the surface first.
@@ -397,9 +418,9 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
             writeBack(state, write, event.data);
             return;
           }
-          const binding = bindings.get(event.path);
+          const binding = bindings.get(event.path)?.find(({ route }) => route === event.action);
           if (binding !== undefined) {
-            dispatch(surfaceId, state, binding);
+            dispatch(surfaceId, state, binding, event.data);
           }
         },
         // The first action the surface's action-rate budget holds (spec 162):
@@ -464,7 +485,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
       );
     }
     const dialect = dialectOf(classified.protocol.family);
-    const supported = dialect.protocol.basicCatalogIds;
+    const supported = supportedCatalogIds(dialect.protocol);
     if (classified.catalogId !== undefined && !supported.includes(classified.catalogId)) {
       return failure({
         message: `catalog "${classified.catalogId}" is not supported for ${dialect.label} (${supported.join(', ')})`,
@@ -509,6 +530,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
       declaredActions: null,
       dialect,
       element,
+      render: createSurfaceRenderer(options.render),
       sendDataModel: classified.sendDataModel,
     };
     if (classified.components === undefined && classified.dataModel === undefined) {
@@ -531,7 +553,19 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
         rule: 'malformed-message',
       });
     }
-    const classified = classify(message);
+    const snapshot = snapshotUiData(message, 8 * 1024 * 1024);
+    const [issue] = snapshot.issues;
+    if (issue !== undefined || !isPlainObject(snapshot.data)) {
+      return reject({
+        message: issue?.message ?? 'an A2UI message must be a plain JSON object',
+        path: issue?.path ?? '/',
+        rule:
+          issue?.code === 'forbidden-key' || issue?.code === 'size-budget'
+            ? issue.code
+            : 'malformed-message',
+      });
+    }
+    const classified = classify(snapshot.data);
     if (classified.kind === 'error') {
       return reject(classified.diagnostic, classified.surfaceId);
     }
@@ -622,7 +656,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter {
         surfaceId,
       );
     }
-    return commit(surfaceId, state, state.components, written.model);
+    return commit(surfaceId, state, state.components, written.model, true);
   };
 
   return { apply };

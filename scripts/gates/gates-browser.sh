@@ -68,7 +68,7 @@ if [ "$ENGINE" = 'chromium' ] && [ "$SHARD_INDEX" = "$SHARD_COUNT" ]; then
     affected "$project" && AFFECTED_WRAPPERS+=("$project")
   done
   [ "${#AFFECTED_WRAPPERS[@]}" -gt 0 ] && SUITES+=(wrappers)
-  affected @kimen/catalog && SUITES+=(catalog)
+  if affected @kimen/catalog || affected @kimen/adapter-a2ui; then SUITES+=(catalog); fi
   affected @kimen/adapter-mcp-apps && SUITES+=(adapter-mcp-apps)
 fi
 selected() {

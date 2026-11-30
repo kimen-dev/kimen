@@ -151,7 +151,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface LiveSurfaceOptions {\n    readonly surface: Element;\n    readonly catalog?: Catalog;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly actions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly batchBudgets?: Partial<LiveBatchBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly onAction?: (event: LiveActionEvent) => void;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly allowUserStateOverride?: boolean;\n}"
+          "signature": "interface LiveSurfaceOptions {\n    readonly surface: Element;\n    readonly catalog?: Catalog;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly actions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly batchBudgets?: Partial<LiveBatchBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly replaceContents?: boolean;\n    readonly onAction?: (event: LiveActionEvent) => void;\n    readonly isLocalAction?: (event: LiveActionEvent) => boolean;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly allowUserStateOverride?: boolean;\n}"
         },
         "LiveTextOp": {
           "kinds": [
@@ -285,6 +285,12 @@
           ],
           "signature": "export declare function createStreamingRenderer(options: RenderOptions & {\n    readonly actions?: readonly string[];\n}): StreamingRenderer;"
         },
+        "getCatalogEntry": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function getCatalogEntry(tag: string): CatalogEntry | undefined;"
+        },
         "preflightUiSpec": {
           "kinds": [
             "value"
@@ -302,6 +308,12 @@
             "value"
           ],
           "signature": "export declare function selectSpecIcons(names: Iterable<string>): void;"
+        },
+        "snapshotUiData": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function snapshotUiData(input: unknown, maxBytes?: number): {\n    data: unknown;\n    issues: readonly ValidationIssue[];\n};"
         },
         "validateUiSpec": {
           "kinds": [

@@ -111,7 +111,7 @@ Feature: A2UI protocol adapter
       When the agent sends components for the surface "checkout"
       Then the adapter rejects the message naming the unknown surface
       And creating "checkout" twice without deleting it is rejected
-      And creating a surface on a catalog other than the A2UI basic catalog is rejected
+      And creating a surface on an unsupported catalog is rejected
 
     # S14
     Scenario: Data-model updates revise bound values inside the adapter

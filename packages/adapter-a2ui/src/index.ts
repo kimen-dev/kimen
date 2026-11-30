@@ -59,6 +59,7 @@ export {
   ROOT_CONTAINER_TAG,
   SUPPORTED_A2UI_VERSIONS,
 } from './coverage.js';
+export { KIMEN_A2UI_CATALOG_ID } from './kimen-catalog.js';
 export type {
   A2uiAction,
   A2uiActionMessage,
